@@ -22,8 +22,47 @@ function normalize(locale: string) {
   }
 }
 
+/** @brief 精确地区、书写系统、主语言与最后的区域回退。只在切换语言时计算。 */
+function candidates(tag: string, choices: readonly string[]) {
+  const requested = new Intl.Locale(tag)
+  const { language } = requested
+  const { region, script } = requested.maximize()
+  const order = new Set([tag, requested.baseName])
+  const regions = choices.filter((key) => key.startsWith(language + '-'))
+  if (script) {
+    if (region && (requested.region || requested.script)) {
+      order.add(language + '-' + script + '-' + region)
+      order.add(language + '-' + region)
+    }
+    order.add(language + '-' + script)
+    const close = regions.find((key) => new Intl.Locale(key).maximize().script === script)
+    if (close && (!choices.includes(language) || new Intl.Locale(language).maximize().script !== script))
+      order.add(close)
+  }
+  order.add(language)
+  if (regions.length && !choices.includes(language)) order.add(regions[0])
+  return [...order].filter((key) => choices.includes(key))
+}
+
 /**
- * @brief 每个游戏独立的词典。按完整语言标记、主语言、备选语言、简中顺序查询。
+ * @brief 在已提供的语言中匹配首个支持的偏好，支持区域与书写系统回退。
+ * @param available 可用的 BCP 47 标记，通常来自项目词典。
+ * @param preferred 按优先级排列的语言偏好，可包含空值、下划线和区域标记。
+ * @return 规范化后的语言标记。全部未命中时返回第一种有效语言。
+ */
+export function matchLocale(available: readonly string[], ...preferred: (string | null | undefined)[]) {
+  const choices = available.map(normalize).filter((tag): tag is string => !!tag)
+  for (const preference of preferred) {
+    const tag = preference && normalize(preference)
+    if (!tag) continue
+    const match = candidates(tag, choices)[0]
+    if (match) return match
+  }
+  return choices.at(0)
+}
+
+/**
+ * @brief 每个游戏独立的词典。按完整语言标记、书写系统、主语言、备选语言、简中顺序查询。
  * @details 只替换已有变量，不执行模板代码。翻译与剧本状态分开，切换时不重放奖励或遭遇。
  */
 export class I18n {
@@ -58,17 +97,7 @@ export class I18n {
   private refresh() {
     const order = new Set<string>()
     for (const locale of [this.current, this.fallback, 'zh-CN']) {
-      let tag = locale
-      while (tag) {
-        order.add(tag)
-        const end = tag.lastIndexOf('-')
-        if (end < 0) break
-        tag = tag.slice(0, end)
-      }
-      if (!this.dictionaries.has(tag)) {
-        const regional = this.locales.find((name) => name.startsWith(tag + '-'))
-        if (regional) order.add(regional)
-      }
+      for (const key of candidates(locale, this.locales)) order.add(key)
     }
     this.order = [...order]
     this.generation++

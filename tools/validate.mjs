@@ -8,7 +8,8 @@ import { project } from '../src/example/project.ts'
 import { scene } from '../src/example/scenes.ts'
 
 const game = new Game(project)
-const languages = ['zh-CN', 'en', 'ja']
+const languages = Object.keys(project.locales ?? {})
+if (!languages.length) throw Error('示例项目缺少语言包')
 const catalogs = { player: playerMessages, site: siteMessages }
 const issues = checkCatalogs({ engine: engineMessages }, undefined, languages)
 if (issues.length) throw new Error(issues.join('\n'))
@@ -25,7 +26,9 @@ const keys = new Set(
   ),
 )
 const refs = await checkReferences(keys)
-console.log('已校验 ' + keys.size + ' 个词条和 ' + refs + ' 个静态引用，覆盖简体中文、英语和日语。')
+console.log(
+  '已校验 ' + keys.size + ' 个词条和 ' + refs + ' 个静态引用，覆盖 ' + languages.join('、') + '。',
+)
 console.log(
   '项目校验通过，共 ' +
     report.rooms +

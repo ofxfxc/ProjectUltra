@@ -1,5 +1,6 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
 import { playerMessages } from './locales/index.ts'
+export { populateLanguages } from './languages.ts'
 export { playerMessages } from './locales/index.ts'
 import {
   Game,

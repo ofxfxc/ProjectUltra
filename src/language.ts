@@ -1,4 +1,4 @@
-import type { Player } from './player/index.ts'
+import { populateLanguages, type Player } from './player/index.ts'
 import { siteMessages } from './locales/index.ts'
 import title from './example/title.json' with { type: 'json' }
 
@@ -18,6 +18,7 @@ const labels: Record<string, string> = {
 export function language(player: Player, refresh: () => void) {
   const tr = player.i18n
   tr.add(siteMessages)
+  if (player.project.locales) tr.add(player.project.locales)
   const field = document.querySelector<HTMLSelectElement>('#language')!
   const preference = 'ultra:' + player.project.id + ':language'
   const request = new URLSearchParams(location.search).get('lang')
@@ -27,8 +28,9 @@ export function language(player: Player, refresh: () => void) {
   } catch {
     /* 文件模式可禁用持久化。 */
   }
-  const preferred = (locale || player.project.locale || 'zh-CN').toLowerCase().split(/[-_]/)[0]
-  field.value = preferred === 'en' || preferred === 'ja' ? preferred : 'zh-CN'
+  const available = Object.keys(player.project.locales ?? {})
+  populateLanguages(field, tr, locale, available.length ? available : tr.locales)
+  const titles: Record<string, { name: string; subtitle: string }> = title.translations
   function apply() {
     const lang = field.value
     tr.use(lang)
@@ -42,7 +44,7 @@ export function language(player: Player, refresh: () => void) {
     }
     for (const pad of document.querySelectorAll<HTMLElement>('[data-key]'))
       pad.setAttribute('aria-label', tr.t('pad.' + pad.dataset.key))
-    const names = lang === 'en' || lang === 'ja' ? (title.translations?.[lang] ?? title) : title
+    const names = titles[lang] ?? titles[lang.split('-')[0]] ?? title
     const adventure = document.documentElement.dataset.edition === 'game'
     document.title = adventure ? names.name : tr.t('site.title')
     for (const node of document.querySelectorAll('.chapter-name, #title h1'))

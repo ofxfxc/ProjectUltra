@@ -1,5 +1,5 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
-import { Player } from 'project-ultra/player'
+import { Player, populateLanguages } from 'project-ultra/player'
 import { createTheme, drawHarbor, drawCast, drawPrompt } from 'project-ultra/kit'
 import { project } from './project.ts'
 
@@ -31,8 +31,12 @@ function localize() {
   language.blur()
 }
 language.onchange = localize
-const preferred = new URLSearchParams(location.search).get('lang') ?? project.locale!
-if (Array.from(language.options).some((o) => o.value === preferred)) language.value = preferred
+populateLanguages(
+  language,
+  tr,
+  new URLSearchParams(location.search).get('lang'),
+  Object.keys(project.locales!),
+)
 localize()
 
 for (const button of document.querySelectorAll<HTMLElement>('[data-key]'))

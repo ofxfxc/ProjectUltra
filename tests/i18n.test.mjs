@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { I18n, Game, typeset, paginate } from '../src/engine/index.ts'
+import { populateLanguages } from '../src/player/index.ts'
+import { I18n, Game, typeset, paginate, matchLocale } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 import { checkCatalogs } from '../src/author/index.ts'
 
@@ -104,4 +105,60 @@ test('发行检查指出缺词、占位符错位与未定义的剧情引用', ()
   assert.match(problems.join(','), /en a/)
   assert.match(problems.join(','), /en b/)
   assert.match(problems.join(','), /bad.reference/)
+})
+
+test('语言优先区分书写系统、地区和主语言，处理不支持的用户偏好', () => {
+  const locales = ['zh-CN', 'en', 'zh-Hant', 'ja', 'en-GB', 'sr-Latn', 'sr-Cyrl']
+  assert.equal(matchLocale(locales, 'zh_TW'), 'zh-Hant')
+  assert.equal(matchLocale(locales, 'zh-HK'), 'zh-Hant')
+  assert.equal(matchLocale(locales, 'zh-SG'), 'zh-CN')
+  assert.equal(matchLocale(locales, 'ja-JP-u-ca-japanese'), 'ja')
+  assert.equal(matchLocale(locales, 'en_GB'), 'en-GB')
+  assert.equal(matchLocale(locales, 'en-IE'), 'en')
+  assert.equal(matchLocale(locales, 'sr-Latn-BA'), 'sr-Latn')
+  assert.equal(matchLocale(locales, 'sr-RS'), 'sr-Cyrl')
+  assert.equal(matchLocale(locales, '???', null, 'fr', 'ja'), 'ja')
+  assert.equal(matchLocale(['???']), undefined)
+  assert.equal(matchLocale(['pt-BR', 'pt-PT'], 'pt_pt'), 'pt-PT')
+  const tr = new I18n('en', {
+    'zh-Hant': { light: '燈' },
+    'zh-CN': { light: '灯' },
+    'zh-HK': { wind: '風' },
+  })
+  tr.use('zh_HK')
+  assert.equal(tr.t('wind'), '風')
+  assert.equal(tr.t('light'), '燈')
+  tr.use('zh-Hans')
+  assert.equal(tr.t('light'), '灯')
+})
+
+test('选择器根据作者的词典显示新增语言，支持自定义标签并去掉重复值', () => {
+  const field = {
+    options: [
+      { value: 'en', text: 'EN' },
+      { value: 'ja', text: '日本語' },
+    ],
+    ownerDocument: {
+      createElement(name) {
+        assert.equal(name, 'option')
+        return {}
+      },
+    },
+    replaceChildren(...options) {
+      this.options = options
+    },
+  }
+  const tr = new I18n('fr', { fr: {}, 'pt-BR': {} })
+  const available = ['en', 'pt-br', 'fr', 'pt_BR', '???']
+  assert.equal(populateLanguages(field, tr, 'pt', available), 'pt-BR')
+  assert.deepEqual(
+    field.options.map((o) => o.lang),
+    ['en', 'pt-BR', 'fr'],
+  )
+  assert.equal(field.options[0].text, 'EN')
+  assert.ok(field.options[1].text.length > 0)
+  assert.equal(field.value, 'pt-BR')
+  assert.equal(tr.locale, 'fr')
+  assert.equal(populateLanguages(field, tr, 'es', available), 'fr')
+  assert.throws(() => populateLanguages(field, tr, null, []), RangeError)
 })
