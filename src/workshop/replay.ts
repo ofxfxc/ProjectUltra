@@ -51,6 +51,8 @@ export function replayTools(
     launch(run)
     current = run
     prior = ''
+    // 新回放在点击后即可操作。同步替换旧范围，避免新输入落在旧片段的末帧。
+    refresh()
   }
   function play(data: unknown) {
     begin(WaveRun.replay(p.project, data))
@@ -95,7 +97,7 @@ export function replayTools(
       toast(tr.t('tape.invalid'))
     }
   }
-  return () => {
+  function refresh() {
     demo.toggleAttribute('hidden', !findDemo())
     recall.toggleAttribute('hidden', !previous)
     const target = seek(current)
@@ -115,4 +117,5 @@ export function replayTools(
     status.dataset.result = key
     status.textContent = tr.t('tape.' + key, { count })
   }
+  return refresh
 }

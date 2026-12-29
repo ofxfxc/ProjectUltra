@@ -111,13 +111,22 @@ export async function testWorkshop(browser, url) {
   await upload(tape)
   await page.waitForSelector('#tape-state[data-result=match]')
   await upload({ ...tape, frames: 1e9 })
-  await page.waitForSelector('#toast:not([hidden])')
+  await page.locator('#toast:not([hidden])').filter({ hasText: '无法读取回放' }).waitFor()
   assert.equal(await page.getAttribute('#tape-state', 'data-result'), 'match')
-  await page.click('#tape-demo')
-  await page.waitForSelector('#tape-seek:not([hidden])')
   const slider = page.locator('#tape-frame')
-  const seek = async (frame) => {
-    await slider.fill(String(frame))
+  assert.equal(await slider.getAttribute('max'), String(tape.frames))
+  // 短片与完整示范共用一个滑块。切换并立刻拖到底，不能被上一份录像的长度截断。
+  assert.deepEqual(
+    await page.evaluate(() => {
+      document.querySelector('#tape-demo').click()
+      const bar = document.querySelector('#tape-frame')
+      bar.value = '564'
+      bar.dispatchEvent(new Event('input', { bubbles: true }))
+      return [bar.max, bar.value]
+    }),
+    ['564', '564'],
+  )
+  const atFrame = async (frame) => {
     await page.waitForFunction((frame) => {
       const text = document.querySelector('#tape-state')
       return text.dataset.result !== 'seeking' && text.textContent.includes(frame + ' / 564')
@@ -128,13 +137,14 @@ export async function testWorkshop(browser, url) {
     const [next] = await Promise.all([page.waitForEvent('download'), page.click('#tape-save')])
     return JSON.parse(await readFile(await next.path(), 'utf8'))
   }
-  await seek(564)
+  await atFrame(564)
   assert.ok(await page.isDisabled('#tape-take'))
   assert.equal(await page.getAttribute('#tape-state', 'data-result'), 'match')
   const demo = await downloadTape()
   assert.equal(demo.result.hits, 0)
   assert.equal(demo.frames, 564)
-  await seek(39)
+  await slider.fill('39')
+  await atFrame(39)
   await page.keyboard.press('n')
   await page.waitForFunction(() => document.querySelector('#tape-frame').value === '40')
   await page.click('#tape-take')
