@@ -45,6 +45,9 @@ export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly A
       const base = layers[0].options
       if (
         (base.mode ?? 'free') !== (options.mode ?? 'free') ||
+        (base.rotation ?? 0) !== (options.rotation ?? 0) ||
+        (base.guardSides ?? 4) !== (options.guardSides ?? 4) ||
+        (base.dashControl ?? 'repeat') !== (options.dashControl ?? 'repeat') ||
         (['left', 'right', 'top', 'bottom'] as const).some((k) => base.box[k] !== options.box[k])
       )
         throw new RangeError('协同波次的初始边界和心形模式必须一致')
@@ -65,7 +68,7 @@ export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly A
 }
 
 function counts(): Record<Contact['kind'], number> {
-  return { graze: 0, hit: 0, heal: 0, break: 0, guard: 0, perfect: 0, parry: 0, purify: 0 }
+  return { pickup: 0, graze: 0, hit: 0, heal: 0, break: 0, guard: 0, perfect: 0, parry: 0, purify: 0 }
 }
 
 /** @brief 按发射者统计结果，帧间只累计增量，不保存弹体引用。 */

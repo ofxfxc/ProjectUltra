@@ -202,5 +202,6 @@
   "coach.exit": "Chapter 2 complete. Head right for the pier. Your choices carry over when you save.",
   "coach.return": "Next stop, Starlight Pier. Please take your tomorrow with you.",
   "scene.arrive": "Chapter 2   Last Call",
-  "scene.baton": "THE MAESTRO"
+  "scene.baton": "THE MAESTRO",
+  "maestro.feint": "{face:smile}Hold it.{wait:0.24} Let go on the beat!"
 }

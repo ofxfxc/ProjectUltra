@@ -1,3 +1,4 @@
+import { soulHint } from './arena/abilities.ts'
 import { timing } from './battle/timing.ts'
 import { tell } from './speech.ts'
 import { paginate, typeset, cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
@@ -280,7 +281,7 @@ export function commands(
     return
   }
   if (stage === 'wave') {
-    text(c, b.i18n.t('soul.' + b.arena!.mode), 384, 362, 20, white)
+    text(c, b.i18n.t(soulHint(b.arena!)), 384, 362, 20, white)
     text(c, b.i18n.t('ui.slow'), 384, 400, 16, '#cbb3eb')
     return
   }

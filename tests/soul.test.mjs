@@ -166,3 +166,75 @@ test('多形态波次在不同刷新率下确定性一致', () => {
   }
   assert.deepEqual(run(30), run(144))
 })
+
+test('橙色灵魂松手起跑。长按增加冲刺距离和时间，击退越早收益越高', () => {
+  const release = () => create('dash', { dashControl: 'release' })
+  const short = release(),
+    long = release()
+  const launch = (a, duration) => {
+    a.update(duration, key('ok'))
+    assert.equal(a.soul.powers.activations, 0)
+    a.update(0.13, empty)
+    assert.equal(a.soul.powers.activations, 1)
+    return a.x
+  }
+  const x = launch(short, 0.045)
+  assert.ok(launch(long, 0.75) > x)
+  short.update(0.08, empty)
+  long.update(0.08, empty)
+  assert.equal(short.soul.powers.dashing, false)
+  assert.equal(long.soul.powers.dashing, true)
+  const parry = (elapsed) => {
+    const a = release()
+    a.update(0.6, key('ok'))
+    a.update(elapsed, empty)
+    a.emit({ ...shot, x: a.x + 7, dash: 'parry' })
+    a.update(step, empty)
+    assert.equal(a.contacts[0].kind, 'parry')
+    return a.tp
+  }
+  assert.ok(parry(0.01) > parry(0.29))
+  assert.throws(() => create('dash', { dashControl: 'invalid' }), RangeError)
+})
+test('TP 拾取物可以穿过盾牌，近擦不计，接触一次后消失，与伤害事件隔离', () => {
+  const a = create('guard')
+  a.emit({ ...shot, x: a.x + 22, dx: -100, rule: 'tp', reward: 3 })
+  a.update(0.12, key('right'))
+  assert.equal(a.contacts.length, 0)
+  a.update(0.1, key('right'))
+  assert.deepEqual(
+    a.contacts.map((c) => [c.kind, c.amount]),
+    [['pickup', 3]],
+  )
+  assert.equal(a.bullets.length, 0)
+  assert.equal(a.tp, 3)
+  assert.equal(a.graze.count, 0)
+  assert.throws(() => a.emit({ ...shot, reward: -1 }), RangeError)
+  assert.throws(() => a.emit({ ...shot, rule: 'typo' }), RangeError)
+})
+
+test('切分音实操：三门两锤、识别佯攻和拾取音符，可全程无伤', async () => {
+  const { syncopation } = await import('../src/example/railway/syncopation.ts')
+  const a = new Arena(syncopation())
+  const events = []
+  for (let i = 0; i < 564; i++) {
+    const held = new Set()
+    if (
+      [
+        [34, 68],
+        [120, 144],
+        [219, 246],
+        [390, 429],
+        [504, 524],
+      ].some(([start, end]) => i >= start && i < end)
+    )
+      held.add('ok')
+    if ((i >= 147 && i < 157) || (i >= 183 && i < 197) || (i >= 529 && i < 538)) held.add('up')
+    if (i >= 311 && i < 356) held.add('down')
+    a.update(1 / 60, held)
+    for (const e of a.contacts) events.push(e.kind)
+  }
+  assert.deepEqual(events, ['break', 'parry', 'pickup', 'break', 'break', 'parry', 'pickup'])
+  assert.equal(a.remaining, 0)
+  assert.equal(a.tp, 15)
+})

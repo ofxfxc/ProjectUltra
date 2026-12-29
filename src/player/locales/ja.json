@@ -57,5 +57,6 @@
   "bag.recruits": "なかま",
   "bag.joined": "なかま",
   "bag.lost": "ロスト",
-  "bag.tally": "にがす {spared}　ねむり {pacified}　たおす {defeated}　こおり {frozen}"
+  "bag.tally": "にがす {spared}　ねむり {pacified}　たおす {defeated}　こおり {frozen}",
+  "soul.charge": "Z を放して突進。ためると延長。青は壊せ、桃ははじけ"
 }

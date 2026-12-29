@@ -28,7 +28,7 @@ export class Soul {
     this.jumpSpeed = options.jumpSpeed ?? 342
     this.direction = options.pull ?? 'down'
     this.rails = new Rails(options.rails, options.lanes)
-    this.powers = new Powers(options.guardSides)
+    this.powers = new Powers(options.guardSides, options.dashControl)
     const { left, right, top, bottom } = options.box
     this.x = (left + right) * 0.5
     this.y = (top + bottom) * 0.5

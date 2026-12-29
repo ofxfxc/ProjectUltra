@@ -202,5 +202,6 @@
   "coach.exit": "第二章结束。往右回码头。你的选择会留在存档里。",
   "coach.return": "下一站，星灯码头。请别忘了带走自己的明天。",
   "scene.arrive": "第二章　末班回声",
-  "scene.baton": "节 拍 长"
+  "scene.baton": "节 拍 长",
+  "maestro.feint": "{face:smile}慢一点。{wait:0.24}听清那一拍再松手！"
 }

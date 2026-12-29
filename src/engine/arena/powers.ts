@@ -22,14 +22,21 @@ export class Powers {
   cooldown = 0
   charge = 0
   light = 0
+  readonly dashControl: 'repeat' | 'release'
+  private dashSpan = 0.185
+  private range = 0.31
+  private burstSpeed = 2.6
   private timer = 0
   private held = false
   private pressed = false
   private released = false
   private aimed = false
+  private winding = false
 
   /** @brief 盾牌可选四向或八向。 */
-  constructor(sides: 4 | 8 = 4) {
+  constructor(sides: 4 | 8 = 4, control: 'repeat' | 'release' = 'repeat') {
+    if (control !== 'repeat' && control !== 'release') throw RangeError('无效的冲刺控制方式')
+    this.dashControl = control
     if (sides !== 4 && sides !== 8) throw RangeError('格挡方向数无效')
     this.sides = sides
   }
@@ -39,9 +46,20 @@ export class Powers {
     return this.timer > 0
   }
 
+  /** @brief 冲刺还剩多少动量。蓄力模式在刚出手时弹反得到更多 TP。 */
+  get momentum() {
+    return this.timer / this.dashSpan
+  }
+
+  /** @brief 本次技能的冷却进度。 */
+  get recovery() {
+    return 1 - this.cooldown / (this.dashControl === 'release' ? this.dashSpan + 0.16 : 0.48)
+  }
+
   /** @brief 清空瞬态，避免上一形态的子弹或输入误触发下一形态。 */
   reset() {
     this.timer = this.cooldown = this.charge = this.light = 0
+    this.winding = false
     this.guard = 0
     this.heldFor = Infinity
     this.rounds.length = 0
@@ -78,6 +96,34 @@ export class Powers {
     this.aimed = !!(dx || dy)
   }
 
+  private dash(actor: Point, box: Box, dt: number) {
+    this.timer = Math.max(0, this.timer - dt)
+    const release = this.dashControl === 'release'
+    if (release && this.pressed) this.winding = true
+    if (this.winding && this.held) this.charge = Math.min(1, this.charge + dt / 0.52)
+    const launch = release ? this.released && this.winding : this.pressed || this.held
+    if (launch && this.cooldown <= 1e-9) {
+      const amount = Math.max(0, (this.charge - 0.18) / 0.82)
+      this.timer = this.dashSpan = release ? 0.147 + 0.196 * amount : 0.185
+      this.range = release ? 0.245 + 0.245 * amount : 0.31
+      this.burstSpeed = release ? 2.6 + 1.35 * amount : 2.6
+      this.cooldown = release ? this.dashSpan + 0.16 : 0.48
+      this.activations++
+    }
+    if (this.released) {
+      this.charge = 0
+      this.winding = false
+    }
+    const width = box.right - box.left
+    const anchor = box.left + width * 0.22
+    if (this.dashing)
+      actor.x = Math.min(anchor + width * this.range, actor.x + dt * width * this.burstSpeed)
+    else {
+      const rest = anchor - this.charge * width * 0.105
+      actor.x += clamp(rest - actor.x, -dt * width * 1.6, dt * width * 1.6)
+    }
+  }
+
   /** @brief 推进射击、照明、格挡与冲刺。橙色形态的横向基准随框宽动态调整。 */
   step(mode: SoulMode, actor: Point, box: Box, dt: number, dx: number, dy: number) {
     this.cooldown = Math.max(0, this.cooldown - dt)
@@ -104,16 +150,7 @@ export class Powers {
       actor.x = (box.left + box.right) / 2
       actor.y = (box.top + box.bottom) / 2
     } else if (mode === 'dash') {
-      this.timer = Math.max(0, this.timer - dt)
-      if ((this.pressed || this.held) && this.cooldown <= 1e-9) {
-        this.timer = 0.185
-        this.cooldown = 0.48
-        this.activations++
-      }
-      const width = box.right - box.left
-      const anchor = box.left + width * 0.22
-      if (this.dashing) actor.x = Math.min(anchor + width * 0.31, actor.x + dt * width * 2.6)
-      else actor.x += clamp(anchor - actor.x, -dt * width * 1.6, dt * width * 1.6)
+      this.dash(actor, box, dt)
     } else if (mode === 'light') {
       if (this.pressed) this.activations++
       this.light = clamp(this.light + dt * (this.held ? 250 : -360), 0, 56)

@@ -1,5 +1,6 @@
 import { Arena, type Point, type Encounter } from '../engine/index.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
+import { soulHint } from './arena/abilities.ts'
 import { grid, text, type Ink } from './paint.ts'
 import { sfx } from './audio.ts'
 
@@ -51,7 +52,7 @@ export class Practice {
       if (event.kind === 'heal') sfx('heal')
       if (event.kind === 'perfect' || event.kind === 'parry') sfx('critical')
       if (event.kind === 'guard') sfx('defend')
-      if (event.kind === 'break' || event.kind === 'purify') sfx('pulse')
+      if (event.kind === 'pickup' || event.kind === 'break' || event.kind === 'purify') sfx('pulse')
       if (event.kind === 'hit') {
         this.hits++
         sfx('hit')
@@ -82,7 +83,7 @@ export class Practice {
       '#ffd366',
     )
     text(c, tr.t('practice.result', { hits: this.hits, tp: this.arena.tp }), 384, 337, 18)
-    const hint = tr.t('soul.' + this.arena.mode)
+    const hint = tr.t(soulHint(this.arena))
     text(
       c,
       (this.arena.remaining ? hint : tr.t('practice.retry')) + '      ' + tr.t('practice.next'),

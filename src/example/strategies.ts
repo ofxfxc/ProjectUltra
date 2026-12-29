@@ -12,18 +12,21 @@ export const conduct: EnemyStrategy = ({ round, enemy, previous }) => {
   const cycle = [
     [0, 1, 2],
     [4, 5, 3],
-    [8, 6, 7],
+    [8, 9, 6, 7],
   ][stage]
   const wave = cycle[stageTurns % cycle.length]
   const responded =
     previous && previous.counts.perfect + previous.counts.parry + previous.counts.purify > 0
-  const text = enemy.tired
-    ? '@maestro.resting'
-    : stageTurns === 0
-      ? ['@maestro.lead', '@maestro.shift', '@maestro.coda'][stage]
-      : responded
-        ? '@maestro.bravo'
-        : '@maestro.drift'
+  const text =
+    wave === 9
+      ? '@maestro.feint'
+      : enemy.tired
+        ? '@maestro.resting'
+        : stageTurns === 0
+          ? ['@maestro.lead', '@maestro.shift', '@maestro.coda'][stage]
+          : responded
+            ? '@maestro.bravo'
+            : '@maestro.drift'
   return {
     wave,
     target: stage === 2 && round % 2 === 0 ? 'all' : stage === 1 ? 'strongest' : 'rotate',

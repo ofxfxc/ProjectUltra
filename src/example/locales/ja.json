@@ -202,5 +202,6 @@
   "coach.exit": "第２章 おわり。右は船着き場。選んだことはセーブに残ります。",
   "coach.return": "次は星灯りの船着き場。明日のお忘れ物にご注意ください。",
   "scene.arrive": "第２章　終電のこだま",
-  "scene.baton": "指 揮 者"
+  "scene.baton": "指 揮 者",
+  "maestro.feint": "{face:smile}ためて。{wait:0.24}拍に合わせて放せ！"
 }

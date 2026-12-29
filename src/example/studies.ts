@@ -1,5 +1,7 @@
-/** @file 节拍长的九首练习曲。波次均可在训练页独立使用。 */
+/** @file 节拍长的练习曲。波次均可在训练页独立使用。 */
 import { continuousGraze, sequence, type RailMap, type WaveFactory } from '../engine/index.ts'
+
+import { syncopation } from './railway/syncopation.ts'
 
 const center = { x: 384, y: 132 }
 const box = { left: 244, right: 524, top: 42, bottom: 222 }
@@ -328,4 +330,5 @@ export const studies: WaveFactory[] = [
   reversal,
   rests,
   bridge,
+  syncopation,
 ]

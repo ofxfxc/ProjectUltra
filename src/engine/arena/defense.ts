@@ -1,4 +1,5 @@
 /** @file 主动防御判定。发射器只需声明弹体可接受的交互。 */
+import type { Powers } from './powers.ts'
 import type { Arena } from '../arena.ts'
 import type { Bullet, Contact } from './model.ts'
 import { distanceSquared, roundness } from './geometry.ts'
@@ -80,6 +81,7 @@ export function defend(
 }
 
 /** @brief 主动防御收益，不和近擦叠加。 */
-export function defenseAward(kind: Contact['kind']) {
+export function defenseAward(kind: Contact['kind'], powers?: Powers) {
+  if (kind === 'parry' && powers?.dashControl === 'release') return 1 + Math.round(powers.momentum * 3)
   return kind === 'perfect' || kind === 'parry' ? 2 : kind === 'guard' ? 0.5 : 1
 }

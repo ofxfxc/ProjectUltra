@@ -42,6 +42,7 @@ function colorOf(b: Bullet) {
   if (b.blocks && b.blocks > 1) return '#ffb632'
   if (b.rule === 'moving') return '#45e3ff'
   if (b.rule === 'still') return '#ff9434'
+  if (b.rule === 'tp') return '#ffdc51'
   if (b.rule === 'heal') return '#49ff73'
   return b.kind === 'gold' ? '#ffcf54' : b.kind === 'ice' ? '#88c1ff' : '#fff'
 }
@@ -77,6 +78,16 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   const color = colorOf(b),
     warn = b.age < b.warning
   const r = Math.max(1, Math.round(b.radius))
+  if (b.rule === 'tp' && !b.shape && !warn && !debug) {
+    c.fillStyle = color
+    for (let i = 1 - r; i < r; i++) {
+      const w = r - Math.abs(i)
+      c.fillRect(x - w, y + i, w * 2, 1)
+    }
+    c.fillStyle = '#fff'
+    c.fillRect(x - 1, y - r + 2, 2, Math.max(1, r * 2 - 4))
+    return
+  }
   if (!b.shape && !warn && !debug && r <= 16) {
     orb(c, x, y, r, color)
     return

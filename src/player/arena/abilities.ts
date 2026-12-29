@@ -125,8 +125,16 @@ export function drawPowers(c: Ink, a: Arena) {
         c.fillRect(x - w, y + i * 3, w, 2)
       }
     }
-    c.fillStyle = p.cooldown ? '#ffc391' : '#fff'
-    c.fillRect(x - 11, y + 13, Math.round(22 * (1 - p.cooldown / 0.48)), 3)
+    c.fillStyle = '#50312a'
+    c.fillRect(x - 12, y + 13, 24, 3)
+    c.fillStyle = p.charge ? '#ff952e' : p.cooldown ? '#ffc391' : '#fff'
+    c.fillRect(x - 12, y + 13, Math.round(24 * (p.charge || p.recovery)), 3)
+    if (p.charge >= 0.99) glint(c, x + 15, y, 5 + 2 * Math.cos(a.time * 24), '#ffb438')
   }
   c.restore()
+}
+
+/** @brief 训练与实战使用同一条、与操作方式相符的提示。 */
+export function soulHint(a: Arena) {
+  return a.mode === 'dash' && a.soul.powers.dashControl === 'release' ? 'soul.charge' : 'soul.' + a.mode
 }

@@ -34,10 +34,13 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
       damage,
       warning,
       shot.invincibility ?? 0,
+      shot.reward ?? 0,
       shot.bonus ?? 0,
       shot.graze === false ? 0 : (shot.graze ?? 0),
     ].every(nonnegative) ||
     !Number.isSafeInteger(damage) ||
+    !['always', 'moving', 'still', 'heal', 'tp', 'decoration'].includes(rule) ||
+    (shot.dash !== undefined && shot.dash !== 'break' && shot.dash !== 'parry') ||
     (shot.durability !== undefined && (!Number.isSafeInteger(shot.durability) || shot.durability < 1)) ||
     (shot.blocks !== undefined &&
       shot.blocks !== false &&
@@ -82,6 +85,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
     blocks: shot.blocks,
     durability: shot.durability,
     dash: shot.dash,
+    reward: shot.reward,
     exposure: shot.exposure,
     lit: 0,
     rebound: 0,
@@ -210,10 +214,19 @@ export class Field {
     )
       return
     const d = distanceSquared(b, x, y, ex, ey, angle)
+    if (b.rule === 'tp') {
+      if (d <= (a.radius + roundness(b)) ** 2) {
+        b.alive = false
+        const award = b.reward ?? 2
+        a.graze.award(award)
+        this.report(a, b, 'pickup', award)
+      }
+      return
+    }
     if (b.rule !== 'heal') {
       const defense = defend(a, b, dt, d, x, y)
       if (defense) {
-        const award = defenseAward(defense)
+        const award = defenseAward(defense, a.soul.powers)
         a.graze.award(award)
         this.report(a, b, defense, award)
         return

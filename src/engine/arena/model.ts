@@ -17,7 +17,7 @@ export interface Emitter {
 }
 
 /** @brief 判定规则。moving 只伤害正在移动的灵魂，still 只伤害静止灵魂。 */
-export type HitRule = 'always' | 'moving' | 'still' | 'heal' | 'decoration'
+export type HitRule = 'always' | 'moving' | 'still' | 'heal' | 'tp' | 'decoration'
 
 /** @brief 不指定形状时使用半径为 radius 的圆。胶囊 length 是两端圆心距离。 */
 export type HitShape =
@@ -41,6 +41,8 @@ export type Shot = Point &
     ay?: number
     radius?: number
     damage?: number
+    /** @brief rule 为 tp 时，接触立即获得的 TP。默认 2，不触发擦弹。 */
+    reward?: number
     kind?: string
     shape?: HitShape
     /** @brief 形状初始朝向。局部 x 轴从向右开始，正值顺时针。 */
@@ -98,7 +100,7 @@ export type Bullet = Shot &
 /** @brief 一次碰撞信号，x、y 是弹体所在的局部位置。 */
 export type Contact = Point &
   Emitter & {
-    kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify'
+    kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify' | 'pickup'
     id: number
     time: number
     amount: number
@@ -149,6 +151,8 @@ export interface ArenaOptions {
   lanes?: number
   pull?: Pull
   guardSides?: 4 | 8
+  /** @brief repeat 按住重复冲刺，release 松开时按蓄力持续时间决定冲刺距离。 */
+  dashControl?: 'repeat' | 'release'
   start?: Point
   speed?: number
   radius?: number
