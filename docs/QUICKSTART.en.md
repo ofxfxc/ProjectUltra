@@ -1,35 +1,56 @@
 # ProjectUltra for creators
 
-ProjectUltra is a TypeScript toolkit for making a turn-based party RPG with real-time bullet dodging. It includes a playable original short chapter, *Borrowed Tomorrow*. The sample interface and story currently use Simplified Chinese.
+[简体中文](../README.md) · [日本語](QUICKSTART.ja.md) · [Downloads](https://github.com/ofxfxc/ProjectUltra/releases) · [API](API.md)
 
-## Play
+Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party commands and real-time bullet dodging with maps, branching dialogue, cutscenes and persistent encounters. The included game, *Borrowed Tomorrow*, tells an original story in two short chapters. Each build runs from a single HTML file with an embedded font, artwork, sound effects and music.
 
-Download and unzip the source archive. Open **adventure.html** to play or **index.html** to test encounters and individual waves. Each page embeds the game, artwork, font and synthesized audio. Sound starts after your first key press or tap. If your browser blocks local pages, use the development server below.
+![The Maestro's battle menu in English](images/english.png)
 
-- Use the arrows or WASD to move. Z confirms, advances dialogue or times an attack. X cancels, runs on the map and slows movement during a wave. C opens the inventory. Press P to pause, M to mute or F for fullscreen.
-- `攻击` attacks, `行动` interacts, `魔法` casts a spell, `道具` uses an item, `饶恕` spares an opponent and `防御` defends. Pick one command per active hero. During a gravity wave, press Up or Z to jump.
-- Travel east through the market and into the tower. Pass below the first column and above the second. At the boss, try `倾听` once, then `回应` twice. Survive the wave and choose `回应`, `饶恕` and `防御`. After the dialogue, interact with the star to the east.
-- In story mode, press 1 to save and 2 to load. Settings let you select one of three slots and export or import a JSON save. Save files store the start of a battle. Browser storage is specific to your browser and site.
+## Play or inspect the demo
 
-## Make a chapter
+Download `adventure.html` for the story or `index.html` for the workshop. Open the downloaded file and choose English in settings. If your browser restricts local storage, use the development server below. The first key press or tap enables sound.
 
-Install Node.js 22.18+ and run these commands in the project root.
+- Move with the arrow keys or WASD. Z confirms a choice, advances dialogue or times a strike. Hold X to run on the map or move slowly in battle. Tap X to cancel. C opens the bag, equipment and recruits. P pauses, M toggles sound and F toggles fullscreen. Touch controls and standard gamepads also work.
+- In story mode, press 1 to save or 2 to load. Settings offer three slots and JSON export/import. Export before changing browsers or sites. A battle save restarts the encounter from its checkpoint.
+- In the workshop, select an encounter below the canvas. Use the practice tab and `[` / `]` to cycle through waves. Press F3 to inspect collisions, slow down time, step a frame with N or record a wave. Export the replay as JSON to share a difficult dodge with another creator using the same build.
+- The Maestro can move or seal menu buttons. Look at the current icons before confirming. During waves you may need to jump against gravity, face a shield, charge a shot, dash, ride rails or illuminate targets. The heart's core takes damage. A near miss inside the outer ring can give TP.
+
+<details>
+<summary>Hints for a peaceful run</summary>
+
+1. Talk to the Guide on the pier. Have Loy and Fei each choose ACT → Prismoth → Mimic. Miru can SPARE it in the same turn.
+2. Head east through the market. Try Guide on each young moth and spare both. In the tower walk below the first column and above the next. At the Warden, use Listen, Reply, Reply. Survive the wave, then use Reply, SPARE and DEFEND. Check the star on the right.
+3. In the station, Double check uses two actions. Spare the ticket punchers. Ring the low bell and then the high one. Look at the seats inside the train if you've recruited both species.
+4. At the Maestro, aim for Ensemble on turn one. Follow with Duet and DEFEND. Try Duet and SPARE next. Skipping the seats changes the ending. The full [route tests](../tests/journey.test.mjs) cover all four endings in each language.
+
+</details>
+
+## Start a game
+
+The `-starter.zip` release contains a tiny standalone project with its own playable `index.html`. Extract it, install Node.js 24 and run `npm install` and `npm run dev` in that directory. To generate a new project from the engine repository, run the following instead.
 
 ```sh
 npm ci
+npm run create -- "../My World"
+cd "../My World"
+npm install
 npm run dev
 ```
 
-Use [the test page](http://localhost:5173/) or [the standalone game](http://localhost:5173/adventure.html). Refresh after editing.
+Open [your game in English](http://127.0.0.1:5174/?lang=en). Edit [messages.ts](../starter/src/messages.ts) for dialogue, [project.ts](../starter/src/project.ts) for the map and combat, and [main.ts](../starter/src/main.ts) for rendering. Try changing the gaps and velocity in `headwind`. Refresh the page to play your changes. Run `npm run build` and share the generated `index.html`.
 
-1. Edit [title.json](../src/example/title.json), then give your story a new `id` in [project.ts](../src/example/project.ts) so your progress is stored separately. Change the first line of the `guide` NPC. Launch story mode and press Z.
-2. Edit the heroes, skills, enemies and shops in the same file. For new patterns, use [waves.ts](../src/example/waves.ts). Select the encounter in the footer and choose the third tab. X cycles waves.
-3. Open [vault.json](../src/example/vault.json) in Tiled. This finite orthogonal map uses an object layer for collision, NPCs, entrances and exits. The sample draws its own background. Map object names resolve to scripts in [chapter.ts](../src/example/chapter.ts).
-4. Add a `scene` ID to any line and register its tracks in [scenes.ts](../src/example/scenes.ts). Keep game progress and rewards on the dialogue event so skipping the cutscene is safe.
-5. Run `npm run build` and share **adventure.html**. Edits to generated HTML will be overwritten.
+## Work on the full example
 
-The platform-independent rules are in [src/engine](../src/engine). [src/player](../src/player) handles Canvas, keyboard, touch and Web Audio. The logical size is 768 × 432. The default UI supports one to three heroes and one to three enemies. Replace the hooks in [main.ts](../src/main.ts) to draw your own world.
+Run `npm ci` and `npm run dev` at the repository root. Open the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en).
 
-Run `npm run validate` to check story links, `npm test` for regressions, `npm run smoke` with Chromium for browser tests, and `npm run docs` to rebuild the API manual. Set `CHROME_PATH` for custom Chromium locations. `npm pack` produces an installable ESM library with TypeScript declarations. Import game logic from `project-ultra` and the optional browser runtime from `project-ultra/player`.
+| Task | A working example |
+| --- | --- |
+| Add a character, item or encounter | [Project](../src/example/project.ts) and [English messages](../src/example/locales/en.json) |
+| Add a trigger or a chase | [Station map](../src/example/railway/station.json) and [scripts](../src/example/railway/chapter.ts) |
+| Program enemies and hazards | [Strategy](../src/example/strategies.ts), [waves](../src/example/studies.ts) and [the hidden encounter](../src/example/angler/encounter.ts) |
+| Animate a scene | [Cutscenes](../src/example/railway/scenes.ts) and [drawing hooks](../src/example/theme.ts) |
+| Translate or add a language | [Localization](I18N.md) and [language tests](../tests/i18n.test.mjs) |
 
-Original code, example artwork and music use the [MIT license](../LICENSE). The bundled [Fusion Pixel Font](../src/fonts/OFL.txt) and [its notices](../src/fonts/LICENSES) follow their respective font licenses. Check the rights for any assets you add before publishing.
+Run `npm run verify` with Chromium or Chrome installed. Set `CHROME_PATH` if necessary. To use the ESM library in another project, install the release tarball locally. Import the rules from `project-ultra`, Canvas and Web Audio from `project-ultra/player`, the sample theme from `project-ultra/kit` and validators from `project-ultra/author`. The default UI fits one to three party members and enemies at 768 × 432.
+
+ProjectUltra is an unofficial fan tool. Original code and content use the [MIT license](../LICENSE). See the [font license](../src/fonts/OFL.txt) and [notices](../src/fonts/LICENSES) before redistributing assets.
