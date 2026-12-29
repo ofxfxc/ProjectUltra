@@ -1,5 +1,6 @@
 /** @file ProjectUltra 独立引擎入口，导入时不启动浏览器或游戏。 */
 export * from './arena.ts'
+export * from './animation.ts'
 export * from './combat.ts'
 export * from './campaign.ts'
 export * from './encounter.ts'
