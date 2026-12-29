@@ -11,6 +11,8 @@ export { engineMessages } from './locales/index.ts'
 export { World, type WorldSave } from './world.ts'
 export type {
   Actor,
+  Footprint,
+  FollowRules,
   Direction,
   Rect,
   NPC,

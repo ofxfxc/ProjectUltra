@@ -20,6 +20,22 @@ export type Direction = 'left' | 'up' | 'right' | 'down'
 export interface Actor extends Point {
   dir: Direction
   walk: number
+  /** @brief 由该角色当前所在的历史路段决定。 */
+  running?: boolean
+}
+
+/** @brief 行走历史中的一个拐点，朝向和速度随队伍逐一传递。 */
+export interface Footprint extends Point {
+  dir?: Direction
+  running?: boolean
+}
+
+/** @brief 队形配置。提供 delay 时按移动时间采样，否则使用固定距离。 */
+export interface FollowRules {
+  /** @brief 出生时尝试在队长身后排队，空间不足时沿墙折返。 */
+  formation?: 'line' | 'stack'
+  spacing?: number
+  delay?: number
 }
 
 /** @brief 剧情变量区间，包含两端，未设置的变量视为零。 */
@@ -81,6 +97,7 @@ export interface NPC extends Point {
 /** @brief 跨入触发区切换房间，可覆盖目标房间的默认出生点。 */
 export interface Exit extends Rect {
   to: string
+  facing?: Direction
   spawn?: Point
   requires?: string
   when?: Condition
@@ -89,6 +106,8 @@ export interface Exit extends Rect {
 /** @brief bounds 限制脚底中心，默认为 768 × 432。 */
 export interface Room {
   id: string
+  facing?: Direction
+  follow?: FollowRules
   spawn: Point
   bounds?: Rect
   solids?: readonly Rect[]

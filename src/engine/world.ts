@@ -4,7 +4,7 @@ import { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
-import type { Actor, Direction, NPC, Point, Room } from './world/model.ts'
+import type { Actor, Direction, Footprint, NPC, Point, Room } from './world/model.ts'
 
 export type {
   Actor,
@@ -27,7 +27,7 @@ export interface WorldSave {
   version: 1
   room: string
   hero: Point & { dir: Direction }
-  trail: Point[]
+  trail: Footprint[]
   flags: string[]
   variables?: Record<string, number>
   conversation?: Cursor
@@ -80,7 +80,7 @@ export class World {
       }
     }
     this.current = rooms[0]
-    this.party = new Party(followerCount, this.current.spawn)
+    this.party = new Party(followerCount, this.current, this.npcs)
   }
 
   /** @brief 当前房间及其静态关卡数据。 */
@@ -176,7 +176,13 @@ export class World {
       return
     }
     this.current = this.rooms.get(exit.to)!
-    this.party = new Party(this.followers.length, exit.spawn ?? this.room.spawn, this.hero.dir)
+    this.party = new Party(
+      this.followers.length,
+      this.room,
+      this.npcs,
+      exit.spawn ?? this.room.spawn,
+      exit.facing ?? this.hero.dir,
+    )
     this.script = undefined
   }
 
@@ -231,8 +237,21 @@ export class World {
     const restored = new Progress(this.grant, flags, variables)
     const script = conversation && Conversation.restore(room.npcs ?? [], restored, conversation)
     if (conversation !== undefined && !script) return false
-    const points = trail.map(({ x, y }) => ({ x, y }))
-    this.party = new Party(this.followers.length, hero, hero.dir, points)
+    if (
+      !trail.every(
+        (p) =>
+          (p.dir === undefined || ['up', 'down', 'left', 'right'].includes(p.dir)) &&
+          (p.running === undefined || typeof p.running === 'boolean'),
+      )
+    )
+      return false
+    const points = trail.map(({ x, y, dir, running }) => ({
+      x,
+      y,
+      ...(dir ? { dir } : {}),
+      ...(running !== undefined ? { running } : {}),
+    }))
+    this.party = new Party(this.followers.length, room, [], hero, hero.dir, points)
     this.current = room
     this.progress = restored
     this.script = script

@@ -1,4 +1,4 @@
-import type { Actor, Game, NPC, World } from '../engine/index.ts'
+import type { Game, NPC, World } from '../engine/index.ts'
 import { layer, Pixel } from './art/pixel.ts'
 import { sky, twinkle } from './art/sky.ts'
 import { tower, light } from './art/tower.ts'
@@ -158,14 +158,13 @@ function characters(c: Canvas, game: Game, time: number) {
     })
   }
   const actors = [world.hero, ...world.followers]
-  const places = formation(game, actors)
   for (let i = actors.length - 1; i >= 0; i--) {
     const actor = actors[i]
     cast.push({
       y: actor.y,
       draw() {
         c.save()
-        c.translate(Math.round(places[i]), Math.round(actor.y))
+        c.translate(Math.round(actor.x), Math.round(actor.y))
         c.fillStyle = '#11143288'
         c.fillRect(-16, -3, 32, 6)
         c.fillRect(-12, -5, 24, 10)
@@ -180,30 +179,6 @@ function characters(c: Canvas, game: Game, time: number) {
   }
   cast.sort((a, b) => a.y - b.y)
   for (const entry of cast) entry.draw()
-}
-
-// 房间入口处历史轨迹还不够长，静止且重合的队员先排成一列。
-function formation(game: Game, actors: readonly Readonly<Actor>[]) {
-  const places = actors.map((a) => a.x)
-  const last = actors[actors.length - 1]
-  if (last.walk >= 0) return places
-  const { id, spawn } = game.world.room
-  const atSpawn =
-    (last.x === spawn.x && last.y === spawn.y) ||
-    game.project.rooms.some((room) =>
-      room.exits?.some((exit) => exit.to === id && exit.spawn?.x === last.x && exit.spawn.y === last.y),
-    )
-  if (!atSpawn) return places
-  const side = last.dir === 'left' ? 1 : -1
-  let missing = 0
-  for (let i = 1; i < actors.length; i++) {
-    const a = actors[i],
-      prev = actors[i - 1]
-    if (a.x !== last.x || a.y !== last.y) continue
-    missing += Math.max(0, 32 - Math.hypot(a.x - prev.x, a.y - prev.y))
-    places[i] = Math.max(34, Math.min(734, a.x + side * missing))
-  }
-  return places
 }
 
 function butterflies(c: Canvas, npc: NPC, time: number) {

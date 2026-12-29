@@ -6,6 +6,7 @@ import { conduct, score, wing } from './strategies.ts'
 import { studies } from './studies.ts'
 import { warden, vault } from './chapter.ts'
 
+const follow = { formation: 'line', delay: 0.29 } as const
 const bounds = { x: 48, y: 278, w: 672, h: 102 }
 
 /** @brief 可编辑同人模板。角色、背包、房间、对话和波次都在引擎之外定义。 */
@@ -176,6 +177,8 @@ export const project: Project = {
   rooms: [
     {
       id: 'pier',
+      follow,
+      facing: 'right',
       bounds,
       spawn: { x: 302, y: 328 },
       exits: [{ x: 704, y: 278, w: 16, h: 102, to: 'cape' }],
@@ -213,6 +216,8 @@ export const project: Project = {
     },
     {
       id: 'cape',
+      follow,
+      facing: 'right',
       bounds,
       spawn: { x: 96, y: 330 },
       exits: [
@@ -271,6 +276,6 @@ export const project: Project = {
         },
       ],
     },
-    vault.room,
+    { ...vault.room, follow, facing: 'right' },
   ],
 }
