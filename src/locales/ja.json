@@ -101,5 +101,21 @@
   "tape.hint": "動かすと一時停止。N でコマ送り、P で再開。引き継ぐと直前までの操作も残ります。",
   "tape.recall": "前の記録を再生",
   "tape.seeking": "{count} フレームへ移動中",
-  "tape.armed": "引き継ぎ完了 · P で再開、N でコマ送り"
+  "tape.armed": "引き継ぎ完了 · P で再開、N でコマ送り",
+  "state.scene": "イベント",
+  "state.dialogue": "会話",
+  "state.free": "自由移動",
+  "state.gravity": "重力ジャンプ",
+  "state.shot": "チャージショット",
+  "state.guard": "ガード",
+  "state.rail": "レール移動",
+  "state.dash": "ダッシュ",
+  "state.light": "照明",
+  "state.detail": "コマンド詳細",
+  "state.timing": "攻撃タイミング",
+  "state.log": "行動結果",
+  "state.speech": "敵のセリフ",
+  "state.wave": "弾幕",
+  "state.shop": "ショップ",
+  "state.slot": "防具スロット"
 }

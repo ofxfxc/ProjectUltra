@@ -1,4 +1,39 @@
+import type { SoulMode, Stage } from '../engine/index.ts'
 import type { Player } from '../player/index.ts'
+
+type InspectorState =
+  | SoulMode
+  | Stage
+  | NonNullable<Player['story']['inventory']['active']>
+  | 'scene'
+  | 'dialogue'
+const names: Record<InspectorState, string> = {
+  free: '@state.free',
+  gravity: '@state.gravity',
+  shot: '@state.shot',
+  guard: '@state.guard',
+  rail: '@state.rail',
+  dash: '@state.dash',
+  light: '@state.light',
+  command: '@ui.action',
+  target: '@ui.target',
+  detail: '@state.detail',
+  timing: '@state.timing',
+  log: '@state.log',
+  speech: '@state.speech',
+  wave: '@state.wave',
+  won: '@ui.won',
+  lost: '@ui.lost',
+  scene: '@state.scene',
+  dialogue: '@state.dialogue',
+  shop: '@state.shop',
+  bag: '@bag.bag',
+  gear: '@bag.wear',
+  buy: '@bag.buy',
+  sell: '@bag.sell',
+  recruits: '@bag.recruits',
+  slot: '@state.slot',
+}
 
 /** @brief 采样每秒绘制次数。逻辑帧来自模拟器，不把暂停时的重绘当作时间推进。 */
 export function meters(p: Player, list: HTMLElement) {
@@ -10,7 +45,7 @@ export function meters(p: Player, list: HTMLElement) {
     fps = '—',
     revision = -1,
     last = -1
-  function pair(key: string, value: string) {
+  function pair(key: string, value: string, code?: string) {
     let item = items.get(key)
     if (!item) {
       const dt = document.createElement('dt'),
@@ -23,6 +58,7 @@ export function meters(p: Player, list: HTMLElement) {
     item.dt.textContent = key === 'TP' ? key : tr.t('tools.' + key)
     item.dt.hidden = item.dd.hidden = false
     if (item.dd.textContent !== value) item.dd.textContent = value
+    if (code !== undefined) item.dd.dataset.code = item.dd.title = code
   }
   return (now: number) => {
     count++
@@ -41,11 +77,14 @@ export function meters(p: Player, list: HTMLElement) {
     for (const { dt, dd } of items.values()) dt.hidden = dd.hidden = true
     pair('fps', fps + ' · ' + p.frames)
     const status =
+      a?.mode ??
       b?.stage ??
-      (p.story.playing ? 'scene' : (p.story.inventory.active ?? (w.dialogue ? 'dialogue' : w.room.id)))
+      (p.story.playing ? 'scene' : (p.story.inventory.active ?? (w.dialogue ? 'dialogue' : undefined)))
+    const name = status ? tr.resolve(names[status]) : tr.t('map.' + w.room.id)
     pair(
       'scene',
-      (p.mode === 'world' && p.testing ? tr.t('tools.test') + ' · ' : '') + (a?.mode ?? status),
+      (p.mode === 'world' && p.testing ? tr.t('tools.test') + ' · ' : '') + name,
+      status ?? w.room.id,
     )
     if (b) pair('turn', b.round + 1 + ' · ' + b.attempt)
     if (a || b) pair('TP', String(b?.combat.tp ?? a?.tp))
@@ -66,7 +105,8 @@ export function meters(p: Player, list: HTMLElement) {
       )
     } else if (!b) {
       pair('pos', w.hero.x.toFixed(1) + ', ' + w.hero.y.toFixed(1))
-      pair('actor', w.nearby?.id ?? '—')
+      const actor = w.nearby
+      pair('actor', actor ? tr.resolve(actor.name) : '—', actor?.id ?? '')
       pair('sceneCount', w.npcs.length + ' · ' + w.trail.length)
     }
   }

@@ -101,5 +101,21 @@
   "tape.hint": "Drag to pause. N steps, P resumes. Taking over keeps earlier inputs.",
   "tape.recall": "Last recording",
   "tape.seeking": "Seeking frame {count}",
-  "tape.armed": "Ready · P resumes, N steps"
+  "tape.armed": "Ready · P resumes, N steps",
+  "state.scene": "Cutscene",
+  "state.dialogue": "Dialogue",
+  "state.free": "Free movement",
+  "state.gravity": "Gravity",
+  "state.shot": "Charge shot",
+  "state.guard": "Guard",
+  "state.rail": "Rails",
+  "state.dash": "Dash",
+  "state.light": "Light",
+  "state.detail": "Command details",
+  "state.timing": "Attack timing",
+  "state.log": "Resolving actions",
+  "state.speech": "Enemy dialogue",
+  "state.wave": "Enemy attack",
+  "state.shop": "Shop",
+  "state.slot": "Armor slot"
 }

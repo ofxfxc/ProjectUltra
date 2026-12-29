@@ -101,5 +101,21 @@
   "tape.hint": "拖动后暂停。N 逐帧，P 继续。接手后保留此前的操作。",
   "tape.recall": "查看上次录制",
   "tape.seeking": "定位至第 {count} 帧",
-  "tape.armed": "已接手 · P 继续，N 逐帧"
+  "tape.armed": "已接手 · P 继续，N 逐帧",
+  "state.scene": "过场",
+  "state.dialogue": "对话",
+  "state.free": "自由移动",
+  "state.gravity": "重力跳跃",
+  "state.shot": "蓄力射击",
+  "state.guard": "举盾格挡",
+  "state.rail": "轨道移动",
+  "state.dash": "冲刺",
+  "state.light": "照明",
+  "state.detail": "指令详情",
+  "state.timing": "攻击判定",
+  "state.log": "行动结算",
+  "state.speech": "敌方台词",
+  "state.wave": "弹幕",
+  "state.shop": "商店",
+  "state.slot": "防具槽"
 }

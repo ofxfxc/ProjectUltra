@@ -21,8 +21,17 @@ export async function testWorkshop(browser, url) {
   await page.click('#tools-pause')
   await state('practice/practice/true')
   await page.waitForFunction(
-    () => document.querySelector('[data-metric="scene"]')?.textContent === 'dash',
+    () => document.querySelector('[data-metric="scene"]')?.dataset.code === 'dash',
   )
+  assert.equal(await page.textContent('[data-metric=scene]'), '冲刺')
+  await page.click('#options')
+  await page.selectOption('#language', 'ja')
+  await page.keyboard.press('Escape')
+  await page.locator('[data-metric=scene]').filter({ hasText: 'ダッシュ' }).waitFor()
+  await page.click('#options')
+  await page.selectOption('#language', 'zh-CN')
+  await page.keyboard.press('Escape')
+  await page.locator('[data-metric=scene]').filter({ hasText: '冲刺' }).waitFor()
   const count = async () => Number((await page.textContent('[data-metric=fps]')).split(' · ')[1])
   await page.waitForTimeout(350)
   const from = await count()
