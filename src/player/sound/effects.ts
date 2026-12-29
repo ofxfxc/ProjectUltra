@@ -1,4 +1,5 @@
 /** @file 每个动作直接定义为一组振荡器、噪声、滑音与包络。 */
+import { VoiceBank } from './voice.ts'
 import type { Bus, Tone } from './synth.ts'
 
 /** @brief 组合带左右声像和清脆泛音的提示铃。 */
@@ -175,7 +176,6 @@ export type Cue = keyof typeof patches | 'talk'
 /** @brief 每种高频事件的最短重触发间隔，单位为秒。 */
 export const cooldown: Partial<Record<Cue, number>> = {
   move: 0.032,
-  talk: 0.041,
   shoot: 0.049,
   graze: 0.057,
   step: 0.091,
@@ -183,15 +183,11 @@ export const cooldown: Partial<Record<Cue, number>> = {
   pulse: 0.051,
 }
 
-/** @brief 合成一次事件，使用角色编号与音节序号交替语调。 */
-export function effect(bus: Bus, time: number, cue: Cue, voice = 0, syllable = 0) {
-  if (cue === 'talk') {
-    const i = Number.isFinite(voice) ? Math.abs(Math.trunc(voice)) % 5 : 0
-    const hz = [326, 209, 478, 264, 381][i] * [1, 0.94, 1.04, 1.09, 0.97][syllable % 5]
-    const wave = (['chip', 'triangle', 'sine', 'square', 'chip'] as const)[i]
-    bus.play(time, [wave, hz, hz * (i % 2 ? 0.89 : 1.14), 0.08, i === 3 ? 0.042 : 0.088])
-    bus.play(time, ['sine', hz * 2.2, hz * 1.8, 0.04, 0.042, 0.004])
-  } else {
-    for (const tone of patches[cue]) bus.play(time, tone)
-  }
+/** @brief 默认声库，可按编号替换任意合成声线或自录短音。 */
+export const voiceBank = new VoiceBank()
+
+/** @brief 触发一次音效。传入 talk 时使用声库单独控制的语调和节奏。 */
+export function effect(bus: Bus, time: number, cue: Cue, voice = 0) {
+  if (cue === 'talk') voiceBank.play(bus, time, voice)
+  else for (const tone of patches[cue]) bus.play(time, tone)
 }

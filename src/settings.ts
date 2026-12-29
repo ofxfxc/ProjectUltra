@@ -12,8 +12,29 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   let wasPaused = false
 
   function mix() {
-    setMix(Number(field('music').value) / 100, Number(field('effects').value) / 100)
+    const values = ['music', 'effects', 'voice'].map((id) => Number(field(id).value) / 100)
+    setMix(values[0], values[1], values[2])
+    try {
+      localStorage.setItem('ultra:mix', JSON.stringify(values))
+    } catch {
+      /* 隐私模式仍然能调整当前会话。 */
+    }
   }
+  try {
+    const stored = JSON.parse(localStorage.getItem('ultra:mix') ?? 'null')
+    if (
+      Array.isArray(stored) &&
+      stored.length === 3 &&
+      stored.every((v) => Number.isFinite(v) && v >= 0 && v <= 1)
+    ) {
+      for (const [i, id] of ['music', 'effects', 'voice'].entries())
+        field(id).value = String(Math.round(stored[i] * 100))
+      setMix(stored[0], stored[1], stored[2])
+    }
+  } catch {
+    /* 损坏的混音数据使用默认值。 */
+  }
+  field('voice').oninput = mix
   field('music').oninput = mix
   field('effects').oninput = mix
   field('options').onclick = () => {

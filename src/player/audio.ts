@@ -1,8 +1,9 @@
 /** @file 共享的 Web Audio 播放器。用户手势触发前不会创建音频设备。 */
-import { cooldown, effect, type Cue } from './sound/effects.ts'
+import { cooldown, effect, voiceBank, type Cue } from './sound/effects.ts'
 import { playStep, tempo, type MusicScene } from './sound/music.ts'
 import { mixer } from './sound/synth.ts'
 export type { Cue, MusicScene }
+export { voiceBank }
 
 let context: AudioContext | undefined
 let buses: ReturnType<typeof mixer> | undefined
@@ -11,10 +12,10 @@ let paused = false
 let scene: MusicScene = 'off'
 let musicLevel = 0.62
 let effectLevel = 0.86
+let voiceLevel = 0.8
 let timer: ReturnType<typeof setInterval> | undefined
 let next = 0,
-  step = 0,
-  syllable = 0
+  step = 0
 const last = new Map<Cue, number>()
 
 function ready() {
@@ -47,6 +48,8 @@ function sync() {
     stopClock()
     buses?.score.stop()
     buses?.effects.stop()
+    buses?.dialogue.stop()
+    voiceBank.reset()
     last.clear()
   } else if (scene !== 'off' && timer === undefined && context) {
     next = context.currentTime + 0.017
@@ -62,7 +65,7 @@ export function unlock() {
     if (!context || context.state === 'closed') {
       context = new AudioContext()
       buses = mixer(context)
-      setMix(musicLevel, effectLevel)
+      setMix(musicLevel, effectLevel, voiceLevel)
       context.onstatechange = sync
     }
     if (context.state !== 'running')
@@ -90,15 +93,19 @@ export function toggleAudio(): boolean {
 /**
  * @brief 触发一次操作音或游戏事件音。高频重复事件由播放器限流。
  * @param cue 音效事件名。
- * @param voice 对话声线编号，0 至 4 循环选取。
+ * @param voice 对白声库的非负整数 ID。
  */
 export function sfx(cue: Cue, voice = 0): void {
-  if (!ready() || !context || !buses || effectLevel === 0) return
+  if (!ready() || !context || !buses) return
   const t = context.currentTime
+  if (cue === 'talk') {
+    if (voiceLevel > 0) voiceBank.play(buses.dialogue, t, voice)
+    return
+  }
+  if (effectLevel === 0) return
   if (t - (last.get(cue) ?? -Infinity) < (cooldown[cue] ?? 0.022)) return
   last.set(cue, t)
-  effect(buses.effects, t, cue, voice, syllable)
-  if (cue === 'talk') syllable = (syllable + 1) % 5
+  effect(buses.effects, t, cue)
 }
 
 /**
@@ -122,14 +129,17 @@ export function pauseAudio(value: boolean): void {
 }
 
 /**
- * @brief 平滑调整两条独立总线的音量，超出范围自动限制。
+ * @brief 平滑调整三条独立总线的音量，超出范围自动限制。
  * @param music 配乐音量 0 至 1，默认 0.62。
  * @param sound 音效音量 0 至 1，默认 0.86。
+ * @param dialogue 对白音量 0 至 1，调用时省略则跟随音效音量。
  */
-export function setMix(music: number, sound: number): void {
+export function setMix(music: number, sound: number, dialogue = sound): void {
   const clamp = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0)
   musicLevel = clamp(music)
   effectLevel = clamp(sound)
+  voiceLevel = clamp(dialogue)
+  buses?.dialogue.level(voiceLevel)
   buses?.score.level(musicLevel)
   buses?.effects.level(effectLevel)
 }
@@ -138,6 +148,7 @@ export function setMix(music: number, sound: number): void {
 export function disposeAudio(): void {
   stopClock()
   buses?.effects.stop()
+  buses?.dialogue.stop()
   buses?.score.stop()
   if (context) {
     context.onstatechange = null
@@ -146,7 +157,7 @@ export function disposeAudio(): void {
   context = undefined
   buses = undefined
   step = 0
-  syllable = 0
+  voiceBank.reset()
   last.clear()
   scene = 'off'
   paused = false

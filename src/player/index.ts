@@ -10,6 +10,7 @@ export {
   unlock,
   music,
   setMix,
+  voiceBank,
   pauseAudio,
   toggleAudio,
   disposeAudio,
@@ -19,6 +20,7 @@ export {
 import { drawBattle } from './battle.ts'
 import { Practice } from './practice.ts'
 import { text, type Ink } from './paint.ts'
+export { VoiceBank, voices, voicePCM, type Voice, type RecordedVoice } from './sound/voice.ts'
 export { Frames, type FramesOptions, type FrameSource } from './frames.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'

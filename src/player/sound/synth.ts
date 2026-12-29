@@ -57,18 +57,47 @@ export class Bus {
     this.voices.delete(source)
   }
 
+  private ensureCapacity() {
+    if (this.voices.size < this.limit) return
+    const oldest = this.voices.keys().next().value
+    if (oldest) {
+      oldest.stop()
+      this.release(oldest)
+    }
+  }
+
+  /** @brief 从单声道 PCM 生成可复用的缓冲。 */
+  buffer(data: Float32Array, rate: number) {
+    const b = this.context.createBuffer(1, data.length, rate)
+    b.getChannelData(0).set(data)
+    return b
+  }
+
+  /** @brief 以指定音量、播放速度播放已解码的短音，首尾带短包络避免爆音。 */
+  sample(time: number, buffer: AudioBuffer, gain: number, rate = 1) {
+    this.ensureCapacity()
+    const c = this.context
+    const src = c.createBufferSource()
+    src.buffer = buffer
+    src.playbackRate.value = rate
+    const env = c.createGain(),
+      duration = buffer.duration / rate
+    env.gain.setValueAtTime(0, time)
+    env.gain.linearRampToValueAtTime(gain, time + Math.min(0.002, duration * 0.2))
+    env.gain.setValueAtTime(gain, time + duration - Math.min(0.012, duration * 0.2))
+    env.gain.linearRampToValueAtTime(0, time + duration)
+    src.connect(env).connect(this.output)
+    this.voices.set(src, env)
+    src.onended = () => this.release(src)
+    src.start(time)
+  }
+
   /** @brief 预约一个滑音或噪声。使用短淡入和指数衰减，避免音符边缘的突变。 */
   play(time: number, tone: Tone) {
     const [wave, hz, end, length, peak, delay = 0, pan = 0, attack = 0.004] = tone
     const c = this.context
     const t = time + delay
-    if (this.voices.size >= this.limit) {
-      const oldest = this.voices.keys().next().value
-      if (oldest) {
-        oldest.stop()
-        this.release(oldest)
-      }
-    }
+    this.ensureCapacity()
     let source: AudioScheduledSourceNode
     let pitch: AudioParam
     const env = c.createGain()
@@ -132,7 +161,7 @@ export class Bus {
   }
 }
 
-/** @brief 创建独立的配乐与音效总线，共用轻压缩和输出余量。 */
+/** @brief 创建独立的配乐、音效与对白总线，共用轻压缩和输出余量。 */
 export function mixer(context: BaseAudioContext, limit = 48) {
   const compressor = context.createDynamicsCompressor()
   compressor.threshold.value = -13
@@ -143,5 +172,9 @@ export function mixer(context: BaseAudioContext, limit = 48) {
   const main = context.createGain()
   main.gain.value = 0.8
   compressor.connect(main).connect(context.destination)
-  return { score: new Bus(compressor, limit), effects: new Bus(compressor, limit) }
+  return {
+    score: new Bus(compressor, limit),
+    effects: new Bus(compressor, limit),
+    dialogue: new Bus(compressor, Math.min(8, limit)),
+  }
 }

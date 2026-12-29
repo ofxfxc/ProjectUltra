@@ -27,7 +27,7 @@ export const conduct: EnemyStrategy = ({ round, enemy, previous }) => {
   return {
     wave,
     target: stage === 2 && round % 2 === 0 ? 'all' : stage === 1 ? 'strongest' : 'rotate',
-    lines: [{ text, voice: 4, speed: 24 }],
+    lines: [{ text, voice: 7, speed: 24 }],
     inflict:
       wave === 6 ? { id: 'burn', name: '@status.drain', turns: 2, regen: -3, harmful: true } : undefined,
     respond: (_, counts) => ({

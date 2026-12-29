@@ -6,6 +6,7 @@ import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
 import * as api from '../src/player/audio.ts'
 import { tempo, playStep } from '../src/player/sound/music.ts'
+import { voicePCM, voices as profiles, VoiceBank } from '../src/player/sound/voice.ts'
 import { patches, effect } from '../src/player/sound/effects.ts'
 
 const cues = [...Object.keys(patches), 'talk']
@@ -29,7 +30,7 @@ test('无音频设备时保留静音模式，全部场景和音效均可安全�
   api.disposeAudio()
 })
 
-test('四首完整乐曲循环及五种对话声线的音色参数有效', () => {
+test('四首完整乐曲循环及八种对话声线的音色参数有效', () => {
   let tones = []
   const bus = {
     play(time, tone) {
@@ -51,12 +52,15 @@ test('四首完整乐曲循环及五种对话声线的音色参数有效', () =>
     assert.deepEqual(tones, first)
   }
   const voices = new Set()
-  for (let i = 0; i < 5; i++) {
-    tones = []
-    effect(bus, 0, 'talk', i)
-    voices.add(JSON.stringify(tones))
-  }
-  assert.equal(voices.size, 5)
+  profiles.forEach((style) => {
+    const pcm = voicePCM(style, 0)
+    assert.ok(pcm.every((x) => Number.isFinite(x) && Math.abs(x) < 0.4))
+    assert.ok(Math.abs(pcm[0]) < 0.001 && Math.abs(pcm.at(-1)) < 0.001)
+    assert.deepEqual(pcm, voicePCM(style))
+    assert.notDeepEqual(pcm, voicePCM(style, 1))
+    voices.add(JSON.stringify(pcm))
+  })
+  assert.equal(voices.size, 8)
 })
 
 test(
@@ -71,7 +75,8 @@ test(
         export * from './audio.ts'
         export { effect, patches } from './sound/effects.ts'
         export { playStep, tempo } from './sound/music.ts'
-        export { mixer } from './sound/synth.ts'`,
+        export { mixer } from './sound/synth.ts'
+        export {VoiceBank,voices} from './sound/voice.ts'`,
         resolveDir: fileURLToPath(new URL('../src/player', import.meta.url)),
       },
       bundle: true,
@@ -109,6 +114,22 @@ test(
         for (const name of [...Object.keys(audio.patches), 'talk']) {
           stats[name] = await render(1.6, (b) => audio.effect(b.effects, 0, name))
         }
+        const bank = new audio.VoiceBank()
+        for (let i = 0; i < audio.voices.length; i++) {
+          stats['voice' + i] = await render(0.9, (b) => {
+            bank.reset()
+            for (let k = 0; k < 8; k++) bank.play(b.dialogue, k * 0.1, i)
+          })
+        }
+        const decoder = new OfflineAudioContext(1, 24000, 24000)
+        const sample = decoder.createBuffer(1, 2400, 24000)
+        const wave = sample.getChannelData(0)
+        for (let i = 0; i < wave.length; i++) wave[i] = Math.sin(i * 0.12) * 0.15
+        bank.set(41, { samples: [sample], rates: [0.95, 1.08] })
+        stats.sample = await render(0.35, (b) => {
+          bank.play(b.dialogue, 0, 41)
+          bank.play(b.dialogue, 0.17, 41)
+        })
         for (const [name, bpm] of Object.entries(audio.tempo)) {
           const unit = 15 / bpm
           stats[name] = await render(unit * 32, (b) => {
@@ -122,13 +143,15 @@ test(
         const silent = await render(1, (b) => {
           audio.effect(b.effects, 0, 'win')
           audio.playStep(b.score, 'battle', 0, 0)
+          bank.play(b.dialogue, 0, 2)
+          b.dialogue.stop()
           b.effects.stop()
           b.score.stop()
         })
         return { stats, silent }
       })
       const entries = Object.entries(result.stats)
-      assert.equal(entries.length, cues.length + 5)
+      assert.equal(entries.length, cues.length + 5 + profiles.length + 1)
       for (const [name, { rms, peak }] of entries) {
         assert.ok(rms > 0.0004 && peak < 1, name + ': rms=' + rms + ' peak=' + peak)
       }
@@ -195,3 +218,48 @@ test(
     }
   },
 )
+test('自定义声线、限流、缓存、采样轮播和解码错误回滚', async () => {
+  const bank = new VoiceBank(),
+    calls = []
+  let count = 0
+  const bus = {
+    buffer(data, rate) {
+      count++
+      return { data, rate }
+    },
+    sample(...args) {
+      calls.push(args)
+    },
+  }
+  const custom = { ...profiles[3], pitch: 123, interval: 0.09 }
+  bank.set(42, custom)
+  assert.ok(bank.play(bus, 0, 42))
+  assert.equal(bank.play(bus, 0.06, 42), false)
+  assert.equal(calls.length, 1)
+  for (let j = 1; j < 12; j++) assert.ok(bank.play(bus, j * 0.1, 42))
+  assert.equal(count, 6)
+  assert.equal(calls[0][1], calls[6][1])
+  assert.deepEqual(calls[0][1].data, voicePCM(custom))
+  bank.remove(42)
+  bank.play(bus, 2, 42)
+  assert.deepEqual(calls.at(-1)[1].data, voicePCM(profiles[0]))
+  const samples = [{ duration: 0.11 }, { duration: 0.25 }]
+  bank.set(42, { samples, rates: [0.8, 0.9], gain: 0.4 })
+  assert.ok(bank.play(bus, 2.04, 42))
+  assert.ok(bank.play(bus, 2.12, 42))
+  assert.deepEqual(calls.at(-2), [2.04, samples[0], 0.4, 0.8])
+  assert.deepEqual(calls.at(-1), [2.12, samples[1], 0.4, 0.9])
+  const fail = {
+    decodeAudioData() {
+      return Promise.reject(new Error('格式不支持'))
+    },
+  }
+  await assert.rejects(() => bank.decode(42, fail, [new ArrayBuffer(10)]))
+  assert.ok(bank.play(bus, 2.2, 42))
+  assert.equal(calls.at(-1)[1], samples[0])
+  assert.throws(() => bank.set(5, { ...custom, formants: [0, 1] }), RangeError)
+  assert.throws(() => bank.set(-1, custom), RangeError)
+  assert.throws(() => bank.set(17, { samples: [] }), RangeError)
+  assert.throws(() => bank.set(17, { samples, rates: [0] }), RangeError)
+  assert.throws(() => voicePCM(custom, 999, 100000000), RangeError)
+})

@@ -12,7 +12,7 @@ export interface Glyph {
  */
 export function typeset(source: string, rate = 30, voice = 0): Glyph[] {
   const out: Glyph[] = []
-  const initialVoice = Number.isSafeInteger(voice) && voice >= 0 ? voice % 5 : 0
+  const initialVoice = Number.isSafeInteger(voice) && voice >= 0 ? voice : 0
   voice = initialVoice
   const speed = Number.isFinite(rate) && rate > 0 ? rate : 30
   let t = 0,
@@ -36,7 +36,7 @@ export function typeset(source: string, rate = 30, voice = 0): Glyph[] {
       const [tag, v] = part.slice(1, -1).split(':')
       if (tag === 'wait' && Number.isFinite(Number(v))) t += Math.min(30, Number(v))
       if (tag === 'speed') cps = Math.max(1, Math.min(240, Number(v)))
-      if (tag === 'voice' && Number.isSafeInteger(Number(v))) voice = Number(v) % 5
+      if (tag === 'voice' && Number.isSafeInteger(Number(v))) voice = Number(v)
       if (tag === 'color' && /^#[a-f0-9]{6}$/i.test(v)) color = v
       continue
     }
