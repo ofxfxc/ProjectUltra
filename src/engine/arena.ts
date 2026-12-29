@@ -7,6 +7,7 @@ import { Graze } from './arena/graze.ts'
 
 export * from './arena/model.ts'
 export { Board, type BoardPose } from './arena/board.ts'
+export { Gravity } from './arena/gravity.ts'
 export { Soul } from './arena/soul.ts'
 export { Powers, type Round } from './arena/powers.ts'
 export { Rails } from './arena/rail.ts'

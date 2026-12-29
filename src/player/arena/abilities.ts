@@ -79,6 +79,24 @@ export function drawUnderlay(c: Ink, a: Arena) {
   }
   if (a.mode === 'gravity') {
     const pull = a.soul.pull
+    for (const p of a.soul.gravity.surfaces) {
+      if (!p.active) continue
+      c.save()
+      c.translate(Math.round(p.x), Math.round(p.y))
+      c.rotate({ down: 0, left: Math.PI / 2, up: Math.PI, right: -Math.PI / 2 }[p.pull ?? 'down'])
+      const start = -Math.floor(p.length / 2)
+      c.fillStyle = p.pull === pull ? '#5b46c0' : '#443465'
+      c.fillRect(start, 0, p.length, 7)
+      c.fillStyle = p.pull === pull ? '#b6fffe' : '#756a9e'
+      c.fillRect(start, 0, p.length, 3)
+      c.fillStyle = '#211a5d'
+      for (let n = 4; n < p.length; n += 8) c.fillRect(start + n, 3, 2, 4)
+      if (a.soul.gravity.support === p.id) {
+        c.fillStyle = '#fff'
+        c.fillRect(start, 0, p.length, 2)
+      }
+      c.restore()
+    }
     c.fillStyle = soulColors.gravity
     if (pull === 'left' || pull === 'right')
       c.fillRect(pull === 'left' ? left : right - 3, top, 3, bottom - top)
@@ -136,5 +154,6 @@ export function drawPowers(c: Ink, a: Arena) {
 
 /** @brief 训练与实战使用同一条、与操作方式相符的提示。 */
 export function soulHint(a: Arena) {
+  if (a.mode === 'gravity' && a.soul.gravity.surfaces.length) return 'soul.platform'
   return a.mode === 'dash' && a.soul.powers.dashControl === 'release' ? 'soul.charge' : 'soul.' + a.mode
 }

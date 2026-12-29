@@ -11,7 +11,7 @@ export const conduct: EnemyStrategy = ({ round, enemy, previous }) => {
   const { stage, stageTurns } = enemy
   const cycle = [
     [0, 1, 2],
-    [4, 5, 3],
+    [4, 5, 3, 10],
     [8, 9, 6, 7],
   ][stage]
   const wave = cycle[stageTurns % cycle.length]

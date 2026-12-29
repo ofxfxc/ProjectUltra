@@ -139,6 +139,18 @@ export interface RailMap {
   start?: number
 }
 
+/** @brief 单向平台的表面中心，长度沿与重力垂直的方向计算。 */
+export interface Platform extends Point {
+  id: string
+  length: number
+  /** @brief 仅在重力指向这一侧时提供支撑。默认向下。 */
+  pull?: Pull
+  /** @brief 相对初始中心的位置偏移。返回 undefined 时平台暂时消失。 */
+  offset?: (time: number, box: Box) => Point | undefined
+  /** @brief 默认可以按重力方向穿过平台。 */
+  drop?: boolean
+}
+
 /** @brief 单轮配置。速度以像素每秒计，重力以像素每二次方秒计。 */
 export interface ArenaOptions {
   box: Box
@@ -162,6 +174,11 @@ export interface ArenaOptions {
   grazeRules?: GrazeRules
   gravity?: number
   jumpSpeed?: number
+  platforms?: readonly Platform[]
+  /** @brief 允许提前输入跳跃、离开平台后补跳的秒数。默认不启用。 */
+  jumpWindow?: number
+  /** @brief 松开跳跃键时提早收势。 */
+  shortHop?: boolean
   /** @brief 活动弹体上限。超出会报告脚本错误，默认 16384。 */
   capacity?: number
   /** @brief 可复现的局部随机数种子。 */

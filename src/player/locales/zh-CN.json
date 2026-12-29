@@ -58,5 +58,6 @@
   "bag.joined": "已加入",
   "bag.lost": "已离去",
   "bag.tally": "饶恕 {spared}  安抚 {pacified}  击败 {defeated}  冻结 {frozen}",
-  "soul.charge": "Z 松开冲刺 · 蓄力延长距离 · 蓝门可破，粉弹可反"
+  "soul.charge": "Z 松开冲刺 · 蓄力延长距离 · 蓝门可破，粉弹可反",
+  "soul.platform": "Z 跳跃 · 短按低跳 · 顺着重力方向穿过平台"
 }

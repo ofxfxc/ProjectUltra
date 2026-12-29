@@ -58,5 +58,6 @@
   "bag.joined": "Recruited",
   "bag.lost": "Lost",
   "bag.tally": "Spared {spared}  Pacified {pacified}  Defeated {defeated}  Frozen {frozen}",
-  "soul.charge": "Release Z to dash. Hold for range. Break blue, parry pink."
+  "soul.charge": "Release Z to dash. Hold for range. Break blue, parry pink.",
+  "soul.platform": "Z Jump. Tap for a short hop. Press toward gravity to drop."
 }

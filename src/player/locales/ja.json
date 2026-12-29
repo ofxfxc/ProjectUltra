@@ -58,5 +58,6 @@
   "bag.joined": "なかま",
   "bag.lost": "ロスト",
   "bag.tally": "にがす {spared}　ねむり {pacified}　たおす {defeated}　こおり {frozen}",
-  "soul.charge": "Z を放して突進。ためると延長。青は壊せ、桃ははじけ"
+  "soul.charge": "Z を放して突進。ためると延長。青は壊せ、桃ははじけ",
+  "soul.platform": "Z ジャンプ。短押しで小さく、重力の向きに押すとすり抜け"
 }
