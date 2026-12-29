@@ -238,18 +238,30 @@ export class World {
         this.script = new Conversation(exit, this.progress)
         return
       }
-      this.field = new Field(this.rooms.get(exit.to)!, this.progress)
-      this.field.refresh()
-      this.party = new Party(
-        this.followers.length,
-        this.room,
-        this.npcs,
-        exit.spawn ?? this.room.spawn,
-        exit.facing ?? this.hero.dir,
-      )
-      this.script = undefined
+      this.travel(exit.to, exit.spawn, exit.facing ?? this.hero.dir)
       return
     }
+  }
+
+  /**
+   * @brief 在空闲时传送整支队伍。校验失败或有未结束事件时保留原场景。
+   * @param id 房间 ID，允许与当前房间相同。
+   * @param spawn 目标脚底坐标，省略时使用房间出生点。
+   * @param facing 入场朝向，默认使用目标房间的配置。
+   */
+  travel(id: string, spawn?: Point, facing?: Direction) {
+    if (this.encounter || this.shop || this.dialogue) return false
+    const room = this.rooms.get(id)
+    if (!room) return false
+    const at = spawn ?? room.spawn
+    const dir = facing ?? room.facing ?? 'down'
+    const field = new Field(room, this.progress)
+    field.refresh()
+    if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir)) return false
+    this.field = field
+    this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
+    this.script = undefined
+    return true
   }
 
   /**

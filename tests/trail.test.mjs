@@ -71,3 +71,35 @@ test('直路压缩、受阻出生、旧轨迹兼容及损坏存档校验', () =>
   wrong.trail[0].running = 'yes'
   assert.ok(!w.restore(wrong))
 })
+
+test('传送与普通入口都重建有朝向的队伍。未知地点、墙内和剧情中途不改变原状态', () => {
+  const spawn = { x: 400, y: 156 }
+  const room = {
+    id: 'hall',
+    spawn,
+    facing: 'left',
+    follow: { formation: 'line', spacing: 30 },
+    solids: [{ x: 10, y: 10, w: 30, h: 90 }],
+    npcs: [{ id: 'gate', x: 370, y: 156, name: '门卫', lines: [{ text: '慢走' }] }],
+  }
+  const w = new World([{ id: 'lane', spawn }, room], 2)
+  assert.ok(w.travel('hall'))
+  assert.equal(w.hero.dir, 'left')
+  assert.deepEqual(
+    w.followers.map((h) => h.x),
+    [430, 460],
+  )
+  const before = w.save()
+  assert.ok(!w.travel('hall', { x: 11, y: 11 }))
+  assert.ok(!w.travel('unknown'))
+  assert.ok(!w.travel('hall', spawn, 'wrong'))
+  assert.deepEqual(w.save(), before)
+  w.step(0.01, new Set(), new Set(['ok']))
+  assert.ok(w.dialogue)
+  assert.ok(!w.travel('lane'))
+  assert.ok(w.dialogue)
+  w.step(0.01, new Set(), new Set(['ok']))
+  assert.ok(w.travel('lane', { x: 275, y: 129 }, 'right'))
+  assert.equal(w.hero.dir, 'right')
+  assert.equal(w.hero.x, 275)
+})
