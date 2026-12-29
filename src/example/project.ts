@@ -96,6 +96,14 @@ export const project: Project = {
       art: 'maestro',
       boss: true,
       tp: 28,
+      defeatLines: ['@maestro.loss1', '@maestro.loss2', '@maestro.loss3'],
+      retryAid: {
+        after: 2,
+        hint: '@maestro.aid',
+        minimumTP: 65,
+        heal: true,
+        status: { id: 'curtain', name: '@maestro.curtain', turns: 3, shield: 16 },
+      },
       flavor: '@maestro.flavor',
       enemies: [
         {

@@ -203,5 +203,13 @@
   "coach.return": "次は星灯りの船着き場。明日のお忘れ物にご注意ください。",
   "scene.arrive": "第２章　終電のこだま",
   "scene.baton": "指 揮 者",
-  "maestro.feint": "{face:smile}ためて。{wait:0.24}拍に合わせて放せ！"
+  "maestro.feint": "{face:smile}ためて。{wait:0.24}拍に合わせて放せ！",
+  "warden.aid": "お助けあり　全員の HP を回復し、TP 45 で開始。",
+  "maestro.aid": "お助けあり　HP 全快、TP 65、全員に３ターンのバリア 16。",
+  "maestro.curtain": "幕",
+  "warden.loss1": "「叩くのはまだだ。何回鳴ったか、聞こえたか？」",
+  "warden.loss2": "「振り子が戻るとき、こだまを返してみなさい。」",
+  "maestro.loss1": "「半拍遅い。もう一度、頭から。」",
+  "maestro.loss2": "「そこの後ろの君！　楽譜を最初のページに戻してくれ。」",
+  "maestro.loss3": "「タクトが下りたら、３人そろって入るんだ。」"
 }

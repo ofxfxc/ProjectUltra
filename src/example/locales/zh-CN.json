@@ -203,5 +203,13 @@
   "coach.return": "下一站，星灯码头。请别忘了带走自己的明天。",
   "scene.arrive": "第二章　末班回声",
   "scene.baton": "节 拍 长",
-  "maestro.feint": "{face:smile}慢一点。{wait:0.24}听清那一拍再松手！"
+  "maestro.feint": "{face:smile}慢一点。{wait:0.24}听清那一拍再松手！",
+  "warden.aid": "可选援助 · 全队满血，以 45 TP 开场。",
+  "maestro.aid": "可选援助 · 满血、65 TP，前三回合每人有 16 点护盾。",
+  "maestro.curtain": "帷幕",
+  "warden.loss1": "「先别急着敲。你听见了几声？」",
+  "warden.loss2": "「钟摆回来时，正好接上你的回音。」",
+  "maestro.loss1": "「慢了半拍。再从头来一次。」",
+  "maestro.loss2": "「喂，后排的！给他们翻回第一页。」",
+  "maestro.loss3": "「棒子一落，三个人一起进。」"
 }

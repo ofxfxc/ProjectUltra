@@ -17,6 +17,7 @@ export {
   type Cue,
   type MusicScene,
 } from './audio.ts'
+import { retryAction } from './battle/retry.ts'
 import { drawBattle } from './battle.ts'
 import { Practice } from './practice.ts'
 import { text, type Ink } from './paint.ts'
@@ -174,6 +175,11 @@ export class Player {
         if (this.mode === 'world' && !b && this.story.touch(this.game, p)) return
         if (this.mode === 'practice' && p.y < 85) {
           this.practice.cycle(p.x < 384 ? -1 : 1)
+          return
+        }
+        if (this.mode === 'world' && b?.stage === 'lost') {
+          const action = retryAction(b, p)
+          if (action) this.input.tap(action)
           return
         }
         if (b && b.options.length) {

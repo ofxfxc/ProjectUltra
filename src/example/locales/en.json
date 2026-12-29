@@ -203,5 +203,13 @@
   "coach.return": "Next stop, Starlight Pier. Please take your tomorrow with you.",
   "scene.arrive": "Chapter 2   Last Call",
   "scene.baton": "THE MAESTRO",
-  "maestro.feint": "{face:smile}Hold it.{wait:0.24} Let go on the beat!"
+  "maestro.feint": "{face:smile}Hold it.{wait:0.24} Let go on the beat!",
+  "warden.aid": "Optional aid · Full HP and 45 starting TP.",
+  "maestro.aid": "Optional aid · Full HP, 65 TP and a 16 HP shield for three turns.",
+  "maestro.curtain": "Curtain",
+  "warden.loss1": "“Wait before you strike. How many chimes did you hear?”",
+  "warden.loss2": "“When the pendulum swings back, answer with your echo.”",
+  "maestro.loss1": "“Half a beat late. From the top.”",
+  "maestro.loss2": "“You in the back! Turn the score to page one.”",
+  "maestro.loss3": "“When my baton drops, all three of you come in.”"
 }

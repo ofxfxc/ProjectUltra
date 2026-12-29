@@ -113,7 +113,15 @@ export class StoryUI {
     const room = w.room.id,
       battle = game.battle
     const gold = game.gold
-    game.step(dt, held, pressed, pointer)
+    if (battle?.stage === 'lost' && !pressed.has('back')) {
+      if (pressed.has('ok') || pressed.has('menu')) {
+        if (!game.retry(pressed.has('menu'))) sfx('error')
+        else this.fade = 0.18
+        return
+      }
+    }
+    const action = battle?.stage === 'lost' && pressed.has('back') ? new Set(['ok']) : pressed
+    game.step(dt, held, action, pointer)
     if (!battle && game.battle) {
       this.fade = 0.35
       sfx('encounter')

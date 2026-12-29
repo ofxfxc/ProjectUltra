@@ -59,5 +59,10 @@
   "bag.lost": "已离去",
   "bag.tally": "饶恕 {spared}  安抚 {pacified}  击败 {defeated}  冻结 {frozen}",
   "soul.charge": "Z 松开冲刺 · 蓄力延长距离 · 蓝门可破，粉弹可反",
-  "soul.platform": "Z 跳跃 · 短按低跳 · 顺着重力方向穿过平台"
+  "soul.platform": "Z 跳跃 · 短按低跳 · 顺着重力方向穿过平台",
+  "ui.attempt": "第 {n} 次挑战",
+  "ui.inventory": "道具和体力将恢复到战前状态。",
+  "retry.ok": "Z 再战",
+  "retry.menu": "C 接受援助",
+  "retry.back": "X 回到地图"
 }

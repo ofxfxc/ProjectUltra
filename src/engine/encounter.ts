@@ -1,3 +1,5 @@
+import { prepareBattle, type Retry } from './encounter/retry.ts'
+export type { Retry, RetryAid } from './encounter/retry.ts'
 import { AttackTrack, attackPattern } from './encounter/timing.ts'
 export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/timing.ts'
 import { beat, cues } from './encounter/playback.ts'
@@ -18,7 +20,7 @@ import { Opposition } from './encounter/opposition.ts'
 export { composeWaves } from './encounter/strategy.ts'
 export type { SpeechFrame } from './encounter/speech.ts'
 import type { Point } from './arena.ts'
-import { Combat, type Command, type Hero, type Item, type Plan } from './combat.ts'
+import { type Combat, type Command, type Hero, type Item, type Plan } from './combat.ts'
 import { actions, options, type Stage } from './encounter/options.ts'
 import type { EncounterSpec, Option, FeedbackSink } from './encounter/model.ts'
 export type * from './encounter/model.ts'
@@ -33,6 +35,15 @@ type Page = { stage: Stage; cursor: number }
 export class Encounter {
   readonly combat: Combat
   readonly spec: EncounterSpec
+  /** @brief 当前是本次遭遇的第几次尝试，从一开始。 */
+  readonly attempt: number
+  /** @brief 本次尝试是否启用了重试援助。 */
+  readonly assisted: boolean
+  /** @brief 战败后可选择的援助，尚未解锁时返回 undefined。 */
+  get aid() {
+    const aid = this.spec.retryAid
+    return this.stage === 'lost' && aid && this.attempt >= aid.after ? aid : undefined
+  }
   stage: Stage = 'command'
   cursor = 0
   /** @brief 从 0 开始的回合序号。 */
@@ -93,12 +104,15 @@ export class Encounter {
     items: Item[] = [],
     notify: FeedbackSink = () => {},
     i18n = new I18n(),
+    retry: Retry = { losses: 0 },
   ) {
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
     if (spec.rules?.timing) attackPattern(spec.rules.timing)
     this.spec = spec
     this.i18n = i18n
-    this.combat = new Combat(heroes, spec.enemies, items, spec.tp, i18n, spec.rules)
+    this.attempt = retry.losses + 1
+    this.assisted = !!retry.assisted
+    this.combat = prepareBattle(spec, heroes, items, i18n, retry)
     this.notify = notify
     this.opposition = new Opposition(spec, this.combat, notify)
     this.disturbance = new MenuTrack(spec.menu)

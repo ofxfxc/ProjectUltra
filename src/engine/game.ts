@@ -3,7 +3,7 @@ import { I18n, type Catalog } from './i18n.ts'
 import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
 import type { Room, Point, Event, Line } from './world.ts'
-import { Encounter, type EncounterSpec, type FeedbackSink } from './encounter.ts'
+import { Encounter, type EncounterSpec, type FeedbackSink, type Retry } from './encounter.ts'
 import type { Hero, Item, BattleRules } from './combat.ts'
 
 /** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
@@ -102,7 +102,7 @@ export class Game extends Campaign {
   }
 
   /** @brief 根据遭遇 ID 实例化独立的战斗，可用于训练或剧情触发。 */
-  encounter(id: string) {
+  encounter(id: string, retry?: Retry) {
     const spec = this.project.encounters[id]
     if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
     return new Encounter(
@@ -113,7 +113,21 @@ export class Game extends Campaign {
       this.bag,
       this.notify,
       this.i18n,
+      retry,
     )
+  }
+
+  /**
+   * @brief 失败后在原剧情游标就地重新挑战，战败时的道具消耗和状态全部丢弃。
+   * @param assisted 是否请求作者定义的援助。未开放时返回 false，保留战败界面。
+   */
+  retry(assisted = false) {
+    const battle = this.battle,
+      id = this.world.encounter
+    if (!id || !battle || battle.stage !== 'lost' || (assisted && !battle.aid)) return false
+    this.battle = this.encounter(id, { losses: battle.attempt, assisted })
+    this.notify(assisted ? 'heal' : 'ok')
+    return true
   }
 
   /**

@@ -59,5 +59,10 @@
   "bag.lost": "Lost",
   "bag.tally": "Spared {spared}  Pacified {pacified}  Defeated {defeated}  Frozen {frozen}",
   "soul.charge": "Release Z to dash. Hold for range. Break blue, parry pink.",
-  "soul.platform": "Z Jump. Tap for a short hop. Press toward gravity to drop."
+  "soul.platform": "Z Jump. Tap for a short hop. Press toward gravity to drop.",
+  "ui.attempt": "Attempt {n}",
+  "ui.inventory": "Your HP and items will return to their pre-battle state.",
+  "retry.ok": "Z Retry",
+  "retry.menu": "C Retry with aid",
+  "retry.back": "X Return to map"
 }

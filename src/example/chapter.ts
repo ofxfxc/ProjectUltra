@@ -107,6 +107,8 @@ export const warden: EncounterSpec = {
   art: 'warden',
   flavor: '@warden.flavor',
   tp: 16,
+  defeatLines: ['@warden.loss1', '@warden.loss2'],
+  retryAid: { after: 2, hint: '@warden.aid', minimumTP: 45, heal: true },
   enemies: [
     {
       name: '@warden.name',

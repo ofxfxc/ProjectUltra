@@ -1,4 +1,5 @@
 import { soulHint } from './arena/abilities.ts'
+import { drawRetry } from './battle/retry.ts'
 import { timing } from './battle/timing.ts'
 import { tell } from './speech.ts'
 import { paginate, typeset, cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
@@ -259,14 +260,19 @@ export function commands(
   if (stage === 'won' || stage === 'lost') {
     const won = stage === 'won'
     const accent = won ? '#ffda58' : '#ff7889'
+    const replies = b.spec.defeatLines
+    const reply = !won && replies?.length ? replies[Math.min(b.attempt, replies.length) - 1] : undefined
     const r = Math.min(100, Math.round(b.elapsed * 420))
-    for (const side of [-1, 1]) {
-      const x = 384 + side * (75 + r)
-      c.fillStyle = accent
-      c.fillRect(x, 360, -side * r, 2)
-      glint(c, x, 361, 5 + Math.sin(b.elapsed * 7), accent)
-    }
-    text(c, won ? b.i18n.t('ui.won') : b.i18n.t('ui.lost'), 384, 361, 24, accent)
+    if (!reply)
+      for (const side of [-1, 1]) {
+        const x = 384 + side * (79 + r)
+        c.fillStyle = accent
+        c.fillRect(x, 360, -side * r, 2)
+        glint(c, x, 361, 5 + Math.sin(b.elapsed * 7), accent)
+      }
+    if (reply) text(c, b.i18n.resolve(reply), 384, 355, 20, accent, 'center', 698)
+    else text(c, won ? b.i18n.t('ui.won') : b.i18n.t('ui.lost'), 384, 357, 24, accent, 'center', 150)
+    if (!won && story) return drawRetry(c, b)
     text(c, story ? b.i18n.t('ui.map') : b.i18n.t('ui.restart'), 384, 402, 17)
     return
   }

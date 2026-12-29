@@ -1,3 +1,4 @@
+import type { RetryAid } from './retry.ts'
 import type { MenuScript } from './menu.ts'
 import type { ArenaOptions, Contact } from '../arena.ts'
 import type { BattleRules, Combat, Enemy, EnemyState, BattleStatus } from '../combat.ts'
@@ -14,6 +15,10 @@ export interface EncounterSpec {
   strategy?: EnemyStrategy
   /** @brief 选令期可按时间扰动按钮或发射菜单弹幕。 */
   menu?: MenuScript
+  /** @brief 剧情战败选项，默认不提供援助。 */
+  retryAid?: RetryAid
+  /** @brief 按失败次数选取台词，超出范围时使用最后一句。 */
+  defeatLines?: readonly string[]
   tp?: number
   rules?: BattleRules
   /** @brief 选择指令时显示的场景文案。 */
