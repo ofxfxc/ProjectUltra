@@ -57,3 +57,18 @@ test('创作页表单和提示使用自己的词典，即使键名与游戏台�
     ],
   )
 })
+
+test('指令键与数据键不冒充消息。内嵌标签、无参数消息和嵌套消息仍检查', () => {
+  const hits = references(
+    'plugin.ts',
+    `
+ const menu={key:'flee',text:'@escape.label',hint:{key:'hint.missing'}}
+ const meta={key:'door',enabled:true}
+ const notice={key:'top',values:{target:{key:'bottom'}}}
+ `,
+  )
+  assert.deepEqual(
+    hits.map((h) => h.key),
+    ['escape.label', 'hint.missing', 'top', 'bottom'],
+  )
+})

@@ -40,7 +40,12 @@ export function references(path, source) {
       node.expression.name.text === 't'
     ) {
       argument(node.arguments[0])
-    } else if (ts.isPropertyAssignment(node) && node.name.getText() === 'key') {
+    } else if (
+      ts.isPropertyAssignment(node) &&
+      node.name.getText() === 'key' &&
+      ts.isObjectLiteralExpression(node.parent) &&
+      node.parent.properties.every((p) => p.name && ['key', 'values'].includes(p.name.getText()))
+    ) {
       argument(node.initializer)
     } else if (ts.isStringLiteralLike(node) && /^@[\w.-]+$/.test(node.text)) {
       if (
