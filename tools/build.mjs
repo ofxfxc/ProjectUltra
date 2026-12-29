@@ -1,4 +1,4 @@
-import { notices, fontPath } from './notices.mjs'
+import { embedFont } from './notices.mjs'
 import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -27,8 +27,6 @@ async function bundle(minify, edition = 'workshop') {
     sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
   })
-  const license = await notices()
-  const font = await readFile(fontPath, 'base64')
   const { 'title.name': name, 'title.subtitle': subtitle } = JSON.parse(
     await readFile('src/example/locales/zh-CN.json', 'utf8'),
   )
@@ -39,12 +37,10 @@ async function bundle(minify, edition = 'workshop') {
     ULTRA_SUBTITLE: subtitle,
     ULTRA_VERSION: version,
   }
-  const template = (await readFile('src/page.html', 'utf8'))
-    .replace(/ULTRA_(?:PAGE_TITLE|GAME_NAME|SUBTITLE|VERSION)/g, (key) =>
-      labels[key].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
-    )
-    .replace('ULTRA_FONT_DATA', () => font)
-    .replace('<!-- LICENSE -->', () => '<!--\n' + license + '-->')
+  const pageTemplate = await embedFont(await readFile('src/page.html', 'utf8'))
+  const template = pageTemplate.replace(/ULTRA_(?:PAGE_TITLE|GAME_NAME|SUBTITLE|VERSION)/g, (key) =>
+    labels[key].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+  )
   const panel = adventure ? '' : await readFile('src/workshop/panel.html', 'utf8')
   const style = adventure ? '' : await readFile('src/workshop/panel.css', 'utf8')
   const page = template

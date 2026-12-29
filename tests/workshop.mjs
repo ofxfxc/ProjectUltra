@@ -1,5 +1,6 @@
 /** @file 测试真实打包后的调试版，不通过全局变量读取私有实例。 */
 import assert from 'node:assert/strict'
+import { checkFonts } from './fonts.mjs'
 import { readFile } from 'node:fs/promises'
 
 export async function testWorkshop(browser, url) {
@@ -14,6 +15,7 @@ export async function testWorkshop(browser, url) {
   const inRoom = (s) => page.waitForSelector('#screen[data-state$="/' + s + '"]')
   await page.waitForSelector('#inspector')
   await state('battle/command')
+  await checkFonts(page, ['#tools-encounter', '#tools-wave', '#tools-heading', '#tools-stats dd'])
   await page.selectOption('#tools-encounter', 'maestro')
   await page.selectOption('#tools-wave', '9')
   await page.click('#tools-play')

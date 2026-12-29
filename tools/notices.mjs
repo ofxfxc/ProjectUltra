@@ -11,3 +11,13 @@ export async function notices() {
   ]
   return (await Promise.all(paths.map((p) => readFile(p, 'utf8')))).join('\n').replace(/[ \t]+$/gm, '')
 }
+
+/** @brief 将字体和上游许可一起封入游戏或素材预览页，离线时不依赖系统已安装的中日文字体。 */
+export async function embedFont(template) {
+  if (!template.includes('ULTRA_FONT_DATA') || !template.includes('<!-- LICENSE -->'))
+    throw new Error('缺少内嵌字体或许可占位符')
+  const [font, license] = await Promise.all([readFile(fontPath, 'base64'), notices()])
+  return template
+    .replace('ULTRA_FONT_DATA', () => font)
+    .replace('<!-- LICENSE -->', () => '<!--\n' + license + '-->')
+}

@@ -440,10 +440,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       html {
         background: #08080e;
         color: #f8f6ff;
-        font:
-          15px system-ui,
-          'Microsoft Yahei',
-          sans-serif;
+        --ui-font:
+          system-ui, 'Microsoft YaHei', 'Hiragino Sans', 'Noto Sans CJK SC', UltraPixel, sans-serif;
+        font: 15px var(--ui-font);
       }
       body {
         margin: 0;
@@ -877,7 +876,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         border: 1px solid #504361;
         padding: 5px 8px;
         border-radius: 4px;
-        font: 14px system-ui;
+        font: 14px var(--ui-font);
       }
       #saves {
         gap: 6px;
@@ -1100,7 +1099,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   color: #bbb3d0;
 }
 #tools-stats dd {
-  font: 13px/1.5 monospace;
+  font:
+    13px/1.5 ui-monospace,
+    'Noto Sans CJK SC',
+    UltraPixel,
+    monospace;
   margin: 0;
   color: #91ece5;
   text-align: right;

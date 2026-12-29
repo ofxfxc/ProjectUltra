@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { openChrome } from '../chrome.mjs'
+import { checkFonts } from '../../tests/fonts.mjs'
 
 /** @brief 只向浏览器提供目录中登记的文件，任何未登记的读取都会导致验收失败。 */
 export async function checkGallery(root, manifest) {
@@ -27,6 +28,7 @@ export async function checkGallery(root, manifest) {
     await page.context().setOffline(true)
     await page.goto('http://127.0.0.1/index.html?lang=en')
     await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('px'))
+    await checkFonts(page, ['#lang', '#tabs button', '#stats', '#names button'])
     assert.equal(await page.getAttribute('html', 'lang'), 'en')
     const buttons = page.locator('#names button')
     assert.equal(await buttons.count(), sprites.length)

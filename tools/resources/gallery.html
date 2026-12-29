@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- LICENSE -->
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -6,6 +7,11 @@
     <meta name="color-scheme" content="dark" />
     <title>ProjectUltra</title>
     <style>
+      @font-face {
+        font-family: UltraPixel;
+        src: url('data:font/woff2;base64,ULTRA_FONT_DATA') format('woff2');
+        font-display: swap;
+      }
       * {
         box-sizing: border-box;
       }
@@ -14,6 +20,10 @@
         color: #f7f6ff;
         font:
           16px/1.6 system-ui,
+          'Microsoft YaHei',
+          'Hiragino Sans',
+          'Noto Sans CJK SC',
+          UltraPixel,
           sans-serif;
         --edge: #382e51;
         --dim: #bcb4d6;
@@ -62,6 +72,8 @@
       small {
         font:
           14px/1.5 ui-monospace,
+          'Noto Sans CJK SC',
+          UltraPixel,
           monospace;
         color: var(--dim);
         overflow-wrap: anywhere;
@@ -191,7 +203,7 @@
         font-size: 14px;
       }
       #names button {
-        font-family: ui-monospace, monospace;
+        font-family: ui-monospace, 'Noto Sans CJK SC', UltraPixel, monospace;
       }
       #names button::before {
         display: block;

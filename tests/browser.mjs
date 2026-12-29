@@ -1,3 +1,4 @@
+import { checkFonts } from './fonts.mjs'
 import { nextInputStep } from './input-step.mjs'
 import { testWorkshop } from './workshop.mjs'
 import { Game } from '../src/engine/index.ts'
@@ -61,6 +62,7 @@ try {
     })
   }
   await state('battle/command')
+  await checkFonts(page, ['.keygroup span', '#save', '#language', '#trial', '[data-mode=practice]'])
   assert.equal(
     await page.evaluate(() => {
       const c = document.querySelector('canvas').getContext('2d')
@@ -214,6 +216,7 @@ try {
   console.log('PASS 手机竖屏确认与返回、横屏控件、滑动斜向输入与释放')
   await touch.goto(url + 'play')
   await touch.waitForSelector('#title')
+  await checkFonts(touch, ['#begin', '#save', '#close', '#bag'])
   assert.equal(await touch.isVisible('nav'), false)
   await touch.tap('#begin')
   await touch.waitForSelector('[data-state^="world/map"]')

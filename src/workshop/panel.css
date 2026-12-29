@@ -131,7 +131,11 @@
   color: #bbb3d0;
 }
 #tools-stats dd {
-  font: 13px/1.5 monospace;
+  font:
+    13px/1.5 ui-monospace,
+    'Noto Sans CJK SC',
+    UltraPixel,
+    monospace;
   margin: 0;
   color: #91ece5;
   text-align: right;

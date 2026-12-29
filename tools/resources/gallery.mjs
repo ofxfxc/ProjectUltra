@@ -2,10 +2,11 @@
 import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { embedFont } from '../notices.mjs'
 
 /** @brief 包装纯数据，避免翻译键中的保留字符结束内联标签。二进制素材仍作为独立文件保存。 */
 export async function gallery(root, manifest) {
-  const markup = await readFile('tools/resources/gallery.html', 'utf8')
+  const markup = await embedFont(await readFile('tools/resources/gallery.html', 'utf8'))
   const sheets = {}
   for (const { name, path } of manifest.sprites)
     sheets[name] = JSON.parse(await readFile(join(root, path), 'utf8'))

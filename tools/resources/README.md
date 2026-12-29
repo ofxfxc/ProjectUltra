@@ -33,4 +33,4 @@ To try the assets in the starter, copy this directory to `src/assets/`, import `
 
 ## License
 
-MIT. Include the copyright and permission notice in `LICENSE` when redistributing these resources. The original game assets, characters and soundtrack of DELTARUNE are not part of this package.
+The original sprites, audio, scripts and data in this pack use the MIT license. Include the copyright and permission notice in `LICENSE` when sharing them. The gallery embeds Fusion Pixel Font and its license notices in `index.html`. Keep those notices when redistributing the gallery.
