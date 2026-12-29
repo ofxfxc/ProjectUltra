@@ -233,5 +233,10 @@
   "wave.bridge": "Bridge",
   "wave.sync": "Syncopation",
   "wave.lift": "Moving Platforms",
-  "wave.spring": "Staccato"
+  "wave.spring": "Staccato",
+  "gear.capeNote": "Graze radius +20%   Graze TP and time cut -20%",
+  "gear.counter": "Pocket Watch",
+  "gear.counterNote": "Grazing cuts 10% more time off the wave.",
+  "gear.charm": "Echo Charm",
+  "gear.charmNote": "Everyone earns 10% more TP from grazing."
 }

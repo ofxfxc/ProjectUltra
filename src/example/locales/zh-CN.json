@@ -233,5 +233,10 @@
   "wave.bridge": "间奏",
   "wave.sync": "切分音",
   "wave.lift": "升降台",
-  "wave.spring": "跳音"
+  "wave.spring": "跳音",
+  "gear.capeNote": "擦弹范围 +20%   擦弹 TP 和缩时效果 -20%",
+  "gear.counter": "旧式怀表",
+  "gear.counterNote": "每次擦弹缩短的时间增加 10%。",
+  "gear.charm": "回声吊坠",
+  "gear.charmNote": "全队擦弹获得的 TP 增加 10%。"
 }

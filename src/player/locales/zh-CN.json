@@ -66,5 +66,12 @@
   "retry.menu": "C 接受援助",
   "retry.back": "X 回到地图",
   "soul.bounce": "Z 冲上蓝踏板，↑ ↓ 控制影子落在下一块",
-  "bag.combat": "战斗中使用"
+  "bag.combat": "战斗中使用",
+  "bag.slot": "{hero} · 选择防具槽",
+  "bag.armor": "防具 {slot}",
+  "bag.emptySlot": "空",
+  "bag.blocked": "无法佩戴",
+  "bag.compare": "攻击 {a} → {b}     防御 {d} → {e}",
+  "bag.wear": "装备",
+  "bag.page": "◀   {page} / {total}   ▶"
 }

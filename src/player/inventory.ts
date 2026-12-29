@@ -1,10 +1,10 @@
-import type { Game, Point, Text } from '../engine/index.ts'
+import { gearRows, slotRows, type Entry } from './loadout.ts'
+import type { Game, Point, Text, Slot } from '../engine/index.ts'
 import type { Skin } from './battle.ts'
 import { sfx, type Cue } from './audio.ts'
 import { frame, text, stamp, type Ink } from './paint.ts'
 
-type Page = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell' | 'recruits'
-type Entry = { label: string; meta: string; accept: () => void }
+type Page = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell' | 'recruits' | 'slot'
 
 /** @brief 用一个控制器处理选择、滚动、购买、出售、治疗和换装。 */
 export class Inventory {
@@ -43,7 +43,6 @@ export class Inventory {
     const tr = g.i18n
     const gear = g.project.gear ?? []
     const shop = g.shop
-    const hero = g.party[this.hero]
     if (this.page === 'shop' && shop) {
       const rows: Entry[] = [
         { label: tr.t('bag.buy'), meta: tr.t('bag.stock'), accept: () => this.enter('buy') },
@@ -65,6 +64,8 @@ export class Inventory {
         const count = 'item' in p ? g.bag[p.item].count : g.gear[p.gear]
         return {
           label: tr.resolve(thing.name) + ' ×' + count,
+          hint: 'gear' in p ? gear[p.gear].hint : undefined,
+          muted: buy ? g.gold < p.price : !count,
           meta: (buy ? p.price : Math.floor(p.price / 2)) + ' G',
           accept: () =>
             this.result(
@@ -114,26 +115,24 @@ export class Inventory {
           )
         },
       }))
-    if (this.page === 'gear') {
-      const rows: Entry[] = gear.map((piece, i) => {
-        const worn = g.equipped[this.hero][piece.slot] === i
-        const bonus =
-          piece.slot === 'armor'
-            ? tr.t('bag.defense', { n: piece.defense ?? 0 })
-            : tr.t('bag.attack', { n: piece.attack ?? 0 })
-        return {
-          label: (worn ? '◆ ' : '') + tr.resolve(piece.name),
-          meta: worn ? tr.t('bag.remove') : bonus + ' ×' + g.gear[i],
-          accept: () =>
-            this.result(
-              worn ? g.unequip(this.hero, piece.slot) : g.equip(this.hero, i),
-              { key: worn ? 'bag.off' : 'bag.on', values: { hero: hero.name, item: piece.name } },
-              'equip',
-            ),
-        }
+    if (this.page === 'slot')
+      return slotRows(g, this.hero, this.item, (slot) => this.wear(g, this.item, slot))
+    if (this.page === 'gear')
+      return gearRows(g, this.hero, (id) => {
+        const slot = gear[id].slot
+        if (!g.fits(this.hero, id, slot)) return this.result(false, '', 'error')
+        if (slot === 'armor' && g.slots.includes('armor2')) {
+          if (!g.gear[id] && !g.slots.some((s) => g.equipped[this.hero][s] === id))
+            return this.result(false, '', 'error')
+          this.item = id
+          const worn = g.equipped[this.hero]
+          const second =
+            worn.armor !== id &&
+            worn.armor !== undefined &&
+            (worn.armor2 === id || worn.armor2 === undefined)
+          this.enter('slot', second ? 1 : 0)
+        } else this.wear(g, id, slot)
       })
-      return rows
-    }
     return g.bag.map((p, i) => ({
       label: tr.resolve(p.name) + ' ×' + p.count,
       meta: p.heal ? 'HP +' + p.heal : tr.t('bag.combat'),
@@ -148,8 +147,23 @@ export class Inventory {
     }))
   }
 
+  private wear(g: Game, id: number, slot: Slot) {
+    const take = g.equipped[this.hero][slot] === id
+    const ok = take ? g.unequip(this.hero, slot) : g.equip(this.hero, id, slot)
+    if (ok && this.page === 'slot') this.enter('gear', id)
+    this.result(
+      ok,
+      {
+        key: take ? 'bag.off' : 'bag.on',
+        values: { hero: g.party[this.hero].name, item: g.project.gear![id].name },
+      },
+      'equip',
+    )
+  }
+
   private back(g: Game) {
-    if (this.page === 'target') this.enter('bag', this.item)
+    if (this.page === 'slot') this.enter('gear', this.item)
+    else if (this.page === 'target') this.enter('bag', this.item)
     else if (this.page === 'sell' || this.page === 'buy') this.enter('shop', this.parent)
     else {
       if (g.shop) g.closeShop()
@@ -189,6 +203,19 @@ export class Inventory {
     }
     const list = this.entries(g)
     if (!list.length) return true
+    const pages = Math.ceil(list.length / 5)
+    if (
+      pages > 1 &&
+      (pressed.has('next') ||
+        pressed.has('previous') ||
+        (point && point.x >= 340 && point.y >= 320 && point.y <= 350))
+    ) {
+      const delta = pressed.has('previous') || (point && point.x < 515) ? -1 : 1
+      this.selected = ((Math.floor(this.selected / 5) + delta + pages) % pages) * 5
+      sfx('move')
+      this.notice = ''
+      return true
+    }
     const dir = Number(pressed.has('down')) - Number(pressed.has('up'))
     if (dir) {
       this.selected = (this.selected + dir + list.length) % list.length
@@ -225,14 +252,22 @@ export class Inventory {
       this.page === 'shop' ? tr.resolve(shop?.name ?? '') : tr.t('bag.' + this.page, { hero: hero.name })
     c.fillStyle = '#040010c9'
     c.fillRect(0, 0, 768, 432)
-    frame(c, 54, 36, 660, 360, 'white', '#07050f', 4)
+    frame(c, 54, 36, 660, 360, 'white', '#000', 4)
     const tabs = this.page === 'gear' || this.page === 'bag' || this.page === 'recruits'
-    text(c, tabs ? '◀   ' + title + '   ▶' : (title ?? ''), 382, 73, 24, gold)
+    text(c, tabs ? '◀   ' + title + '   ▶' : (title ?? ''), 382, 73, 24, gold, 'center', 422)
     text(c, g.gold + ' G', 681, 73, 22, gold, 'right')
     g.party.slice(0, 3).forEach((h, i) => {
       const y = 109 + i * 78
       const color = skin.colors[i] ?? '#eee'
-      frame(c, 76, y, 242, 72, this.page === 'gear' && i === this.hero ? color : '#39314f', '#0d0b17')
+      frame(
+        c,
+        76,
+        y,
+        242,
+        72,
+        (this.page === 'gear' || this.page === 'slot') && i === this.hero ? color : '#39314f',
+        '#0d0b17',
+      )
       skin.drawParty(c, i, 117, y + 67, t, h.hp ? 'idle' : 'ko')
       text(c, tr.resolve(h.name), 158, y + 23, 21, color, 'left')
       text(c, h.hp + '/' + h.maxHp, 306, y + 23, 18, 'white', 'right')
@@ -252,13 +287,50 @@ export class Inventory {
     rows.slice(start, start + 5).forEach((r, i) => {
       const y = 131 + i * 42
       const active = this.selected === start + i
-      if (active) stamp(c, ['#...', '###.', '####', '###.', '#...'], 338, y - 7, 3, '#ff5271')
-      text(c, r.label, 362, y, 21, active ? gold : '#fff', 'left', 174)
-      text(c, r.meta, 681, y, 18, '#c8d4eb', 'right', 142)
+      if (active)
+        stamp(
+          c,
+          ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
+          336,
+          y - 6,
+          2,
+          '#ff263e',
+        )
+      text(
+        c,
+        r.label,
+        362,
+        y,
+        21,
+        active ? gold : r.muted ? '#8f8b9d' : '#fff',
+        'left',
+        this.page === 'slot' ? 218 : 174,
+      )
+      text(
+        c,
+        r.meta,
+        681,
+        y,
+        18,
+        r.muted ? '#8f8b9d' : active ? gold : '#c8d4eb',
+        'right',
+        this.page === 'slot' ? 94 : 142,
+      )
     })
+    if (rows.length > 5)
+      text(
+        c,
+        tr.t('bag.page', { page: 1 + start / 5, total: Math.ceil(rows.length / 5) }),
+        516,
+        335,
+        17,
+        gold,
+      )
+    if (this.page === 'slot') text(c, tr.resolve(g.project.gear![this.item].name), 515, 247, 23, gold)
+    const hint = rows[this.selected]?.hint
     text(
       c,
-      tr.resolve(this.notice) || tr.t(tabs ? 'bag.tabs' : 'bag.help'),
+      tr.resolve(this.notice) || (hint ? tr.resolve(hint) : tr.t(tabs ? 'bag.tabs' : 'bag.help')),
       384,
       367,
       19,

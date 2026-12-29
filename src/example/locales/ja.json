@@ -233,5 +233,10 @@
   "wave.bridge": "間奏",
   "wave.sync": "シンコペーション",
   "wave.lift": "昇降台",
-  "wave.spring": "スタッカート"
+  "wave.spring": "スタッカート",
+  "gear.capeNote": "かすり範囲＋20%   かすりTP・時間短縮-20%",
+  "gear.counter": "古い懐中時計",
+  "gear.counterNote": "かすりで短縮する攻撃時間が10%増える。",
+  "gear.charm": "こだまのお守り",
+  "gear.charmNote": "仲間全員のかすりTPが10%増える。"
 }

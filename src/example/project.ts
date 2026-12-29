@@ -15,6 +15,13 @@ const bounds = { x: 48, y: 278, w: 672, h: 102 }
 export const project: Project = {
   id: 'ultra-demo-1',
   locales: exampleMessages,
+  armorSlots: 2,
+  migrations: [
+    (save) => {
+      // 旧目录以流星拳套为末项，原装备索引保持不变。
+      if (save.campaign.gear.length === 3) save.campaign.gear.push(0, 0)
+    },
+  ],
   gold: 56,
   recruits: {
     sniplet: { name: '@snip.solo', need: 2, note: '@snip.note' },
@@ -23,8 +30,22 @@ export const project: Project = {
   battleRules: { downTurns: 4, attackTP: true, timing: { spacing: [0.37, 0.45] } },
   gear: [
     { name: '@gear.crescent', slot: 'weapon', attack: 14 },
-    { name: '@gear.cape', slot: 'armor', defense: 4 },
+    {
+      name: '@gear.cape',
+      slot: 'armor',
+      defense: 4,
+      grazeBonus: { reach: 0.2, tp: -0.2, time: -0.2 },
+      hint: '@gear.capeNote',
+    },
     { name: '@gear.gloves', slot: 'weapon', attack: 21 },
+    {
+      name: '@gear.counter',
+      slot: 'armor',
+      defense: 1,
+      grazeBonus: { time: 0.1 },
+      hint: '@gear.counterNote',
+    },
+    { name: '@gear.charm', slot: 'armor', defense: 2, grazeBonus: { tp: 0.1 }, hint: '@gear.charmNote' },
   ],
   shops: {
     port: {
@@ -35,6 +56,8 @@ export const project: Project = {
         { gear: 0, price: 32 },
         { gear: 1, price: 28 },
         { gear: 2, price: 60 },
+        { gear: 3, price: 22 },
+        { gear: 4, price: 26 },
       ],
       heal: 12,
     },

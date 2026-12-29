@@ -66,5 +66,12 @@
   "retry.menu": "C Retry with aid",
   "retry.back": "X Return to map",
   "soul.bounce": "Z Dash onto blue pads · ↑ ↓ Aim the landing shadow",
-  "bag.combat": "Battle only"
+  "bag.combat": "Battle only",
+  "bag.slot": "{hero} · Armor slot",
+  "bag.armor": "Armor {slot}",
+  "bag.emptySlot": "Empty",
+  "bag.blocked": "Can't equip",
+  "bag.compare": "ATK {a} → {b}     DEF {d} → {e}",
+  "bag.wear": "Equip",
+  "bag.page": "◀   {page} / {total}   ▶"
 }
