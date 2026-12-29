@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "node tools/build.mjs --serve",
+    "create": "npm run lib && node tools/create.mjs",
     "check": "tsc --noEmit",
     "bench": "node tools/bench.mjs",
     "bench:game": "node tools/bench-game.mjs",
@@ -17,9 +18,10 @@
     "docs": "node tools/docs.mjs",
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/browser.mjs",
+    "test:starter": "npm run lib && node tools/test-starter.mjs",
     "lib": "tsc -p tsconfig.lib.json && node tools/types.mjs",
     "prepack": "npm run lib",
-    "format": "prettier --write src tools tests"
+    "format": "prettier --write src tools tests starter"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

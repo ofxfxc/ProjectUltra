@@ -1,3 +1,4 @@
+import { notices, fontPath } from './notices.mjs'
 import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -19,17 +20,8 @@ async function bundle(minify, edition = 'workshop') {
     sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
   })
-  const notices = [
-    'LICENSE',
-    'src/fonts/OFL.txt',
-    'src/fonts/LICENSES/ark-pixel/OFL.txt',
-    'src/fonts/LICENSES/cubic-11/OFL.txt',
-    'src/fonts/LICENSES/galmuri/LICENSE.txt',
-  ]
-  const license = (await Promise.all(notices.map((path) => readFile(path, 'utf8'))))
-    .join('\n')
-    .replace(/[ \t]+$/gm, '')
-  const font = await readFile('src/fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2', 'base64')
+  const license = await notices()
+  const font = await readFile(fontPath, 'base64')
   const { name, subtitle } = JSON.parse(await readFile('src/example/title.json', 'utf8'))
   const { version } = JSON.parse(await readFile('package.json', 'utf8'))
   const labels = {

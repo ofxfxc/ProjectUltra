@@ -1,0 +1,44 @@
+# 最后一盏航灯
+
+这份小游戏可以单独开发和发行。引擎在 `vendor/` 里，角色、对白、敌人和弹幕都在 `src/` 里。
+
+## 开始游玩
+
+如果包内已有 `index.html`，直接用现代浏览器打开。键盘用方向键移动，Z 确认，X 返回或跑步，C 打开背包。触屏也可以使用画面下方的按钮。第一次输入会开启声音。
+
+靠近渡口向导，按 Z，选「去追它」。和平解法是让岚先用「行动 → 跟着跳」，焰选择防御。在缺口中躲过风，下一回合让岚「吹口哨」，再由焰饶恕。也可以选择攻击，看渡口会有什么变化。
+
+## 改成自己的游戏
+
+安装 Node.js 22.18 以上版本，推荐 24。在本目录打开终端，运行以下命令。
+
+```sh
+npm install
+npm run dev
+```
+
+打开 [本地开发页面](http://127.0.0.1:5174/)，修改源码后刷新页面。首次安装需要下载 TypeScript 和 esbuild。
+
+| 文件              | 可以先试的改动                                                   |
+| ----------------- | ---------------------------------------------------------------- |
+| `src/messages.ts` | 改写向导第一句话，同步修改三种语言中的文字                       |
+| `src/project.ts`  | 修改 `headwind` 的速度、缺口或伤害。用不同项目 ID 分隔浏览器存档 |
+| `src/main.ts`     | 在 `createTheme` 里添加自己的角色、地图或战斗绘制                |
+| `src/page.html`   | 改页面外观和触屏按键                                             |
+| `build.mjs`       | 配置内联资源和开发端口                                           |
+
+`npm run check` 检查 TypeScript。`npm run validate` 检查引用、语言和波次。运行 `npm run build` 会执行这两项检查并覆盖本目录的 `index.html`。发布时只需分发这份 HTML。浏览器可能限制本地文件存储，跨设备游玩请在固定域名托管。
+
+## English
+
+Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm install` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/main.ts` for rendering. Run `npm run build` to bundle the offline page.
+
+## 日本語
+
+ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm install`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、描画は `src/main.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
+
+## 许可
+
+引擎和示例采用 MIT 许可。字体采用 SIL Open Font License。构建脚本会将 `vendor/NOTICES.txt` 内的公告嵌入成品。使用其他素材时请一并保留其许可要求。
+
+[项目与文档](https://github.com/ofxfxc/ProjectUltra)
