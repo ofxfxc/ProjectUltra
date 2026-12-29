@@ -117,5 +117,18 @@
   "state.speech": "敌方台词",
   "state.wave": "弹幕",
   "state.shop": "商店",
-  "state.slot": "防具槽"
+  "state.slot": "防具槽",
+  "translate.title": "翻译试读",
+  "translate.help": "导出当前语言，更改 JSON 的 locale 和译文后载入。预览仅本页有效。",
+  "translate.export": "导出词典",
+  "translate.load": "载入试读",
+  "translate.restore": "还原原有词典",
+  "translate.live": "试读中 · {tag} · {count} 条",
+  "translate.format": "请载入不超过 2 MiB 的翻译 JSON。",
+  "translate.project": "项目不匹配。",
+  "translate.locale": "请检查 locale 语言标记。",
+  "translate.missing": "缺少译文 · {id}",
+  "translate.unknown": "未知词条 · {id}",
+  "translate.text": "译文无效或为空 · {id}",
+  "translate.tags": "变量或演出标记不一致 · {id}"
 }

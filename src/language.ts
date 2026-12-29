@@ -55,8 +55,10 @@ export function language(player: Player, refresh: () => void) {
     document.getElementById('toast')!.hidden = true
     refresh()
   }
+  let temporary: string | undefined
   field.onchange = () => {
     apply()
+    if (field.value === temporary) return
     try {
       localStorage.setItem(preference, field.value)
     } catch {
@@ -64,4 +66,10 @@ export function language(player: Player, refresh: () => void) {
     }
   }
   apply()
+  return (tag: string, preview?: string) => {
+    temporary = preview
+    const entries = available.length ? available : tr.locales
+    populateLanguages(field, tr, tag, preview ? [...entries, preview] : entries)
+    apply()
+  }
 }

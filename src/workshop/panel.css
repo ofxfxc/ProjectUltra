@@ -226,3 +226,18 @@
 #tape-panel > button {
   width: 100%;
 }
+#inspector #translation[open] > :not(summary) {
+  margin-top: 8px;
+}
+#translate-restore {
+  width: 100%;
+}
+#translate-note {
+  display: block;
+  font-size: 13px;
+  color: #8df1ce;
+  overflow-wrap: anywhere;
+}
+#translate-note[data-error] {
+  color: #ffa5a8;
+}

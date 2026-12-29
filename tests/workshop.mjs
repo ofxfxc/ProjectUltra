@@ -43,6 +43,46 @@ export async function testWorkshop(browser, url) {
     from + 3,
   )
   assert.equal(await count(), from + 3)
+  await page.click('#translation summary')
+  const [downloadLanguage] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('#translate-export'),
+  ])
+  const originalLang = JSON.parse(await readFile(await downloadLanguage.path(), 'utf8'))
+  assert.equal(originalLang.locale, 'zh-CN')
+  const loadLanguage = async (data) => {
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.click('#translate-load'),
+    ])
+    await chooser.setFiles({
+      name: 'test.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    })
+  }
+  const translated = structuredClone(originalLang)
+  translated.locale = 'fr-CA'
+  translated.messages['state.dash'] = 'Ruée'
+  translated.messages['title.name'] = 'Demain'
+  translated.messages['site.practice'] = 'Entraînement'
+  await loadLanguage(translated)
+  await page.locator('[data-metric=scene]').filter({ hasText: 'Ruée' }).waitFor()
+  assert.equal(await page.getAttribute('html', 'lang'), 'fr-CA')
+  assert.equal(await page.textContent('.chapter-name'), 'Demain')
+  assert.equal(await page.textContent('[data-mode=practice] span'), 'Entraînement')
+  assert.equal(await count(), from + 3)
+  assert.equal(await page.evaluate(() => localStorage.getItem('ultra:ultra-demo-1:language')), 'zh-CN')
+  delete translated.messages['tape.load']
+  await loadLanguage(translated)
+  await page.locator('#translate-note[data-error]').filter({ hasText: 'tape.load' }).waitFor()
+  assert.equal(await page.getAttribute('html', 'lang'), 'fr-CA')
+  await page.click('#translate-restore')
+  await page.locator('[data-metric=scene]').filter({ hasText: '冲刺' }).waitFor()
+  assert.equal(await page.locator('#language option[value="fr-CA"]').count(), 0)
+  assert.equal(await count(), from + 3)
+  await page.click('#translation summary')
+  console.log('PASS 导出三语项目词典、预览新语种、标出错误词条、保留原语言和暂停帧')
   await page.click('#tape-title')
   await page.click('#tape-record')
   await page.waitForSelector('#tape-state[data-result=recording]')

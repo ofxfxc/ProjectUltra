@@ -21,12 +21,12 @@ trial.onchange = () => {
   trial.blur()
 }
 get('bag').onclick = () => game.input.tap('menu')
-const { save, load } = settings(game, toast, () => {
+const { save, load, selectLanguage } = settings(game, toast, () => {
   start()
   change('world')
 })
 
-const inspect = __WORKSHOP__ ? inspector(game, change, toast) : undefined
+const inspect = __WORKSHOP__ ? inspector(game, change, toast, selectLanguage) : undefined
 
 let timer = 0
 

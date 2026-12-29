@@ -117,5 +117,18 @@
   "state.speech": "敵のセリフ",
   "state.wave": "弾幕",
   "state.shop": "ショップ",
-  "state.slot": "防具スロット"
+  "state.slot": "防具スロット",
+  "translate.title": "翻訳プレビュー",
+  "translate.help": "現在の言語を書き出し、JSON の locale と訳文を編集して読み込みます。再読み込みで元に戻ります。",
+  "translate.export": "書き出す",
+  "translate.load": "読み込む",
+  "translate.restore": "プレビュー終了",
+  "translate.live": "試用中 · {tag} · {count} 件",
+  "translate.format": "2 MiB 以内の翻訳 JSON を選んでください。",
+  "translate.project": "別のプロジェクトのファイルです。",
+  "translate.locale": "locale の言語タグを確認してください。",
+  "translate.missing": "訳文がありません · {id}",
+  "translate.unknown": "不明な項目 · {id}",
+  "translate.text": "訳文が無効または空です · {id}",
+  "translate.tags": "変数または演出タグが一致しません · {id}"
 }

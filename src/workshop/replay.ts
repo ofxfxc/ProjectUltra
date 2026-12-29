@@ -1,4 +1,5 @@
 /** @file 显式录制、导出和复查练习波次。文件中没有键盘文本、存档或脚本。 */
+import { downloadJSON, readJSON } from './files.ts'
 import { scrubber } from './scrub.ts'
 import { WaveRun, type WaveTape } from '../engine/index.ts'
 import type { Player } from '../player/index.ts'
@@ -74,12 +75,7 @@ export function replayTools(
   save.onclick = () => {
     const tape = current?.tape()
     if (!tape) return
-    const url = URL.createObjectURL(new Blob([JSON.stringify(tape)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'wave-' + tape.encounter + '-' + (tape.wave + 1) + '-' + tape.frames + '.json'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    downloadJSON('wave-' + tape.encounter + '-' + (tape.wave + 1) + '-' + tape.frames, tape)
   }
   let resume = false
   load.onclick = () => {
@@ -93,9 +89,7 @@ export function replayTools(
   }
   file.onchange = async () => {
     try {
-      const source = file.files?.[0]
-      if (!source || source.size > 2 * 1024 * 1024) throw RangeError()
-      play(JSON.parse(await source.text()))
+      play(await readJSON(file.files?.[0]))
     } catch {
       if (resume) p.pause(false)
       toast(tr.t('tape.invalid'))

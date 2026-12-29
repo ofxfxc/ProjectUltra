@@ -5,10 +5,16 @@ import demos from '../example/demos.json' with { type: 'json' }
 import { mapCamera } from '../example/map.ts'
 import { storyTools } from './story.ts'
 import { replayTools } from './replay.ts'
+import { translationTools } from './translations.ts'
 import { meters } from './meters.ts'
 
 /** @brief 注册独立工作台，返回每次 Canvas 绘制完成后的检查函数。 */
-export function inspector(p: Player, change: (mode: Mode) => void, toast: (line: string) => void) {
+export function inspector(
+  p: Player,
+  change: (mode: Mode) => void,
+  toast: (line: string) => void,
+  selectLanguage: (tag: string, preview?: string) => void,
+) {
   const get = (key: string) => document.getElementById(key)!
   const panel = get('inspector'),
     button = get('inspect'),
@@ -20,6 +26,7 @@ export function inspector(p: Player, change: (mode: Mode) => void, toast: (line:
   const enemy = get('tools-encounter') as HTMLSelectElement
   const pause = get('tools-pause')
   const c = p.canvas.getContext('2d')!
+  translationTools(p, selectLanguage)
   const stats = meters(p, get('tools-stats'))
   const story = storyTools(p, () => change('world'), toast)
   const tape = replayTools(

@@ -135,9 +135,9 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
       toast(tr.t('site.failed'))
     }
   }
-  language(game, showSlot)
+  const selectLanguage = language(game, showSlot)
   field('save').onclick = save
   field('load').onclick = load
   field('continue').onclick = load
-  return { save, load }
+  return { save, load, selectLanguage }
 }

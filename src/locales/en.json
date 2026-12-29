@@ -117,5 +117,18 @@
   "state.speech": "Enemy dialogue",
   "state.wave": "Enemy attack",
   "state.shop": "Shop",
-  "state.slot": "Armor slot"
+  "state.slot": "Armor slot",
+  "translate.title": "Try a translation",
+  "translate.help": "Export a language. Edit locale and the messages in JSON, then preview here. Changes last until reload.",
+  "translate.export": "Export JSON",
+  "translate.load": "Preview JSON",
+  "translate.restore": "End preview",
+  "translate.live": "Preview · {tag} · {count} entries",
+  "translate.format": "Choose a translation JSON up to 2 MiB.",
+  "translate.project": "This file is for another project.",
+  "translate.locale": "Check the locale tag.",
+  "translate.missing": "Missing translation · {id}",
+  "translate.unknown": "Unknown key · {id}",
+  "translate.text": "Invalid or empty text · {id}",
+  "translate.tags": "Check placeholders and tags · {id}"
 }

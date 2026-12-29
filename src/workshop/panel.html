@@ -86,4 +86,15 @@
     <button id="tools-restore" data-i18n="tools.restore" disabled></button>
     <small data-i18n="tools.note"></small>
   </fieldset>
+  <details id="translation">
+    <summary data-i18n="translate.title"></summary>
+    <small data-i18n="translate.help"></small>
+    <div class="row">
+      <button id="translate-export" data-i18n="translate.export"></button>
+      <button id="translate-load" data-i18n="translate.load"></button>
+    </div>
+    <input type="file" id="translate-file" hidden accept=".json,application/json" />
+    <button id="translate-restore" data-i18n="translate.restore" hidden></button>
+    <output id="translate-note" aria-live="polite"></output>
+  </details>
 </section>
