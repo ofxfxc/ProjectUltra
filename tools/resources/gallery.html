@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>ProjectUltra</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: #0a0912;
+        color: #f7f6ff;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        --edge: #382e51;
+        --dim: #bcb4d6;
+        --a: #53efe5;
+        --b: #ffc445;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1150px;
+        padding: 24px clamp(12px, 3vw, 42px);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      footer,
+      .line,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 26px;
+      }
+      h1 {
+        font-weight: 900;
+        font-size: clamp(20px, 4vw, 29px);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      h1 span {
+        color: var(--a);
+      }
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      code,
+      output,
+      small {
+        font:
+          14px/1.5 ui-monospace,
+          monospace;
+        color: var(--dim);
+        overflow-wrap: anywhere;
+      }
+      p {
+        color: var(--dim);
+        margin: 0 0 16px;
+      }
+      a {
+        color: var(--a);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--b);
+        outline-offset: 3px;
+      }
+      button,
+      select {
+        background: #19152a;
+        border: 1px solid #47385e;
+        border-radius: 4px;
+        padding: 9px 13px;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        min-width: 0;
+        max-width: 100%;
+      }
+      button:hover,
+      select:hover {
+        background: #2c2046;
+      }
+      button:disabled {
+        opacity: 0.58;
+        cursor: default;
+      }
+      button[aria-pressed='true'] {
+        background: #2e2346;
+        color: var(--b);
+        border-color: #615484;
+      }
+      nav {
+        justify-content: start;
+        border-bottom: 1px solid var(--edge);
+        gap: 4px 16px;
+        margin-bottom: 24px;
+      }
+      nav button {
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        padding: 7px 1px;
+      }
+      nav button[aria-pressed='true'] {
+        background: none;
+        border-color: var(--a);
+        color: var(--a);
+      }
+      nav button:hover {
+        background: none;
+        color: var(--a);
+      }
+      #sprites {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(265px, 0.8fr);
+        gap: 24px;
+      }
+      #sprites > div {
+        min-width: 0;
+      }
+      #stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background-color: #110f1e;
+        background-image:
+          linear-gradient(#38294f55 1px, transparent 1px),
+          linear-gradient(90deg, #38294f55 1px, transparent 1px);
+        background-size: 24px 24px;
+        border: 1px solid var(--edge);
+        margin: 12px 0;
+        aspect-ratio: 1.6;
+      }
+      canvas {
+        width: 100%;
+        image-rendering: pixelated;
+      }
+      #at {
+        accent-color: var(--a);
+        min-width: 30px;
+        flex: 1;
+      }
+      #stats {
+        color: var(--dim);
+        margin-top: 6px;
+      }
+      #links {
+        margin: 16px 0;
+      }
+      #links a {
+        margin-right: 16px;
+      }
+      #names,
+      .list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        align-content: start;
+      }
+      #names button,
+      .list a,
+      .list button {
+        display: flex;
+        align-items: center;
+        gap: 6px 10px;
+        flex-wrap: wrap;
+        text-align: left;
+        overflow-wrap: anywhere;
+        padding: 9px 11px;
+        font-size: 14px;
+      }
+      #names button {
+        font-family: ui-monospace, monospace;
+      }
+      #names button::before {
+        display: block;
+        content: '';
+        background: #76658b;
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+      }
+      #names button[aria-pressed='true']::before {
+        background: var(--b);
+      }
+      .list a {
+        border: 1px solid var(--edge);
+      }
+      .list small {
+        margin-left: auto;
+        font-size: 12px;
+      }
+      .listen {
+        position: sticky;
+        top: 0;
+        background: #0a0912;
+        padding: 4px 0 18px;
+      }
+      audio {
+        min-width: 0;
+        width: min(100%, 460px);
+        height: 44px;
+      }
+      footer {
+        justify-content: start;
+        border-top: 1px solid var(--edge);
+        margin-top: 32px;
+        padding: 16px 0;
+        font-size: 14px;
+      }
+      footer small {
+        margin-right: auto;
+      }
+      @media (max-width: 800px) {
+        #sprites,
+        .list {
+          grid-template-columns: 1fr;
+        }
+        #sprites {
+          gap: 8px;
+        }
+        #stage {
+          max-width: 580px;
+        }
+        #names {
+          grid-template-columns: repeat(auto-fit, minmax(min(154px, 100%), 1fr));
+        }
+        nav {
+          gap: 2px 13px;
+          font-size: 14px;
+          margin-bottom: 16px;
+        }
+        header {
+          margin-bottom: 14px;
+        }
+        .listen .line {
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>
+        Project
+        <span>Ultra</span>
+        <small id="version"></small>
+      </h1>
+      <select id="lang" aria-label="Language">
+        <option value="zh-CN">简体中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </header>
+    <nav id="tabs"></nav>
+    <main>
+      <section id="sprites">
+        <div>
+          <div class="line">
+            <h2 id="actor"></h2>
+            <select id="tag"></select>
+          </div>
+          <div id="stage"><canvas width="480" height="300"></canvas></div>
+          <div class="line">
+            <button id="play"></button>
+            <input id="at" type="range" min="0" value="0" step="1" />
+            <output id="frame" for="at"></output>
+          </div>
+          <div id="stats"></div>
+          <div id="links">
+            <a id="png" download>↓ PNG</a>
+            <a id="json" download>↓ JSON</a>
+          </div>
+        </div>
+        <div id="names"></div>
+      </section>
+      <section id="sounds" hidden>
+        <div class="listen">
+          <div class="line">
+            <h2 id="sound"></h2>
+            <audio controls preload="none"></audio>
+            <a id="wav" download>↓ WAV</a>
+          </div>
+        </div>
+        <div class="list" id="library"></div>
+      </section>
+      <section id="data" hidden>
+        <p id="hint"></p>
+        <div class="list" id="files"></div>
+      </section>
+    </main>
+    <footer>
+      <small id="info"></small>
+      <a href="manifest.json" download>manifest.json</a>
+      <a href="LICENSE">MIT</a>
+    </footer>
+    <script id="content" type="application/json">
+      __MANIFEST__
+    </script>
+    <script>
+      /* GALLERY */
+    </script>
+  </body>
+</html>

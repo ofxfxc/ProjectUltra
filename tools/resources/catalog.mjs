@@ -12,10 +12,26 @@ export async function catalog(save) {
   const tr = new I18n('en', playerMessages, siteMessages, project.locales)
   const reference = exportTranslation(project.id, tr)
   const locales = []
+  const cast = {}
+  const names = {
+    loy: 'hero.loy',
+    fei: 'hero.fei',
+    miru: 'hero.miru',
+    guide: 'npc.guide',
+    vendor: 'npc.vendor',
+    sniplet: 'snip.solo',
+    'sniplet-a': 'snip.a',
+    'sniplet-b': 'snip.b',
+    moth: 'moth.name',
+    warden: 'warden.name',
+    maestro: 'maestro.name',
+    angler: 'angler.name',
+  }
   for (const tag of Object.keys(project.locales)) {
     const file = readTranslation(reference, exportTranslation(project.id, tr, tag))
     const src = 'locales/' + file.locale + '.json'
     await save(src, file)
+    cast[tag] = Object.fromEntries(Object.entries(names).map(([id, key]) => [id, file.messages[key]]))
     locales.push({ name: file.locale, src, count: Object.keys(file.messages).length })
   }
   const waves = []
@@ -41,5 +57,5 @@ export async function catalog(save) {
     })
   }
   waves.sort((a, b) => (a.src < b.src ? -1 : a.src > b.src ? 1 : 0))
-  return { project: project.id, locales, waves }
+  return { project: project.id, locales, cast, waves }
 }

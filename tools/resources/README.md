@@ -1,0 +1,26 @@
+# ProjectUltra 创作素材
+
+完整解压，保留目录结构，打开 `index.html`。可以切换界面语言，预览每个动作、逐帧拖动、试听或下载。图集下显示脚本使用的文件名和动作名。音乐会循环，音效和对白单个播放。`manifest.json` 记录发行版本、资源文件、锚点、声音参数与练习编号。
+
+| 目录       | 使用方法                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sprites/` | 同名 PNG 和 JSON 配套。通过 `importAseprite` 读取动作，使用 `meta.anchor` 作为 `drawSprite` 的锚点。行走图每行依次是静止、四帧走路、四帧跑步 |
+| `effects/` | 音效文件名对应 `sfx` 事件。44.1 kHz 立体声                                                                                                   |
+| `voices/`  | 文件名为「声线编号-音节编号」。每位角色六个不同音节，24 kHz 单声道。`interval` 是最小起音间隔，单位为秒                                      |
+| `tracks/`  | 四首原创循环曲，44.1 kHz 立体声。从文件开头到结尾循环，保留跨小节延音                                                                        |
+| `waves/`   | 工作台按 F3，在「录制与回放」点「导入回放」。引擎使用相同版本的示例脚本来还原操作，文件名中的序号从 1 开始，JSON 的 `wave` 从 0 开始         |
+| `locales/` | 对应版本的译文模板。保留键名、变量、演出标签和 `project`，修改 `locale` 和译文后用「翻译试读」检查                                           |
+
+预览页内嵌了原始图集坐标、翻译和录像的发布副本，编辑这些文件后请直接在工程或工作台验证。引擎使用程序化绘制和合成，采样图集是可单独复用的动作片段。运行游戏无需加载此包。
+
+## English
+
+Extract the entire archive, then open `index.html`. Pick a language, select a sprite and animation, drag the timeline or audition a sound. Keep each PNG and its JSON side by side. Use `meta.anchor` when drawing the sprite. Import the wave and translation JSON files in the corresponding version of the workshop with F3. The gallery shows the original exports. Test edits in your own game or the workshop.
+
+## 日本語
+
+すべて展開してから `index.html` を開いてください。日本語を選び、アニメーションや音を確認できます。PNG と同名の JSON を一緒に使い、`meta.anchor` を描画の基準点に設定してください。リプレイと翻訳の JSON は同じバージョンのワークショップで F3 を押して読み込めます。変更したファイルは自分の作品やワークショップで確認してください。
+
+## License
+
+MIT. Include the copyright and permission notice in `LICENSE` when redistributing these resources. The original game assets, characters and soundtrack of DELTARUNE are not part of this package.
