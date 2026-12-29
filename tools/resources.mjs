@@ -23,6 +23,7 @@ export async function makeResources(root) {
   const scripts = await catalog(save)
   const media = await render(save)
   const manifest = { format: 'ultra.resources/1', version: pkg.version, ...scripts, ...media }
+  await copyFile('tools/resources/starter/moth.ts', join(root, 'moth.ts'))
   await copyFile('LICENSE', join(root, 'LICENSE'))
   await copyFile('tools/resources/README.md', join(root, 'README.md'))
   await writeFile(join(root, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')

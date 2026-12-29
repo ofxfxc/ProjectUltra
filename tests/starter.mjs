@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { openChrome } from '../tools/chrome.mjs'
 
 /** @brief 通过完整的创建工程、安装、打包和游玩流程后才发行模板。 */
-export async function playStarter(file, capture) {
+export async function playStarter(file, capture, resources = false) {
   const html = await readFile(file, 'utf8')
   assert.ok(
     html.includes('data:font/woff2;base64,') &&
@@ -25,6 +25,27 @@ export async function playStarter(file, capture) {
         ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
         : r.abort()
     })
+    if (resources) {
+      await page.addInitScript(() => {
+        const counters = (window.mothFiles = { audio: 0, sprites: 0 })
+        const draw = CanvasRenderingContext2D.prototype.drawImage
+        CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+          if (
+            source instanceof HTMLImageElement &&
+            source.src.startsWith('data:image/png') &&
+            source.width >= 800
+          )
+            counters.sprites++
+          return draw.call(this, source, ...args)
+        }
+        const decode = OfflineAudioContext.prototype.decodeAudioData
+        OfflineAudioContext.prototype.decodeAudioData = async function (...args) {
+          const result = await decode.apply(this, args)
+          counters.audio++
+          return result
+        }
+      })
+    }
     await page.goto('https://starter.invalid/')
     await page.context().setOffline(true)
     const stage = (name) => page.waitForSelector('canvas[data-state="' + name + '"]')
@@ -51,6 +72,10 @@ export async function playStarter(file, capture) {
     await shot('talk')
     await key('z')
     await stage('command')
+    if (resources) {
+      await page.waitForFunction(() => window.mothFiles.sprites > 0 && window.mothFiles.audio === 7)
+      console.log('PASS 图集真正参与绘制，六个向导音节与擦弹 WAV 均已解码')
+    }
     await page.selectOption('select', 'ja')
     await key('ArrowRight', 'z', 'z', 'z', 'ArrowLeft', 'z')
     await stage('log')

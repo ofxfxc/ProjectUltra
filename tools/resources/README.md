@@ -13,13 +13,23 @@
 
 预览页内嵌了原始图集坐标、翻译和录像的发布副本，编辑这些文件后请直接在工程或工作台验证。引擎使用程序化绘制和合成，采样图集是可单独复用的动作片段。运行游戏无需加载此包。
 
+## 在独立模板中接入
+
+1. 把解压后的素材目录复制到独立模板的 `src/assets/`，确保能找到 `src/assets/moth.ts`。
+2. 在 `src/main.ts` 顶部加上 `import { moth } from './assets/moth.ts'`，在 `createTheme({` 下一行加上 `drawEnemy: moth,`。
+3. 在模板目录运行 `npm install` 和 `npm run build`，打开新生成的 `index.html`。向导使用六个音节，棱镜蝶使用带受击和饶恕动作的 PNG，擦弹时会播放 `effects/graze.wav`。打包器只嵌入引用的文件。
+
 ## English
 
 Extract the entire archive, then open `index.html`. Pick a language, select a sprite and animation, drag the timeline or audition a sound. Keep each PNG and its JSON side by side. Use `meta.anchor` when drawing the sprite. Import the wave and translation JSON files in the corresponding version of the workshop with F3. The gallery shows the original exports. Test edits in your own game or the workshop.
 
+To try the assets in the starter, copy this directory to `src/assets/`, import `{ moth }` from `'./assets/moth.ts'` in `src/main.ts`, then add `drawEnemy: moth,` inside `createTheme({`. Rebuild to embed the Prismoth sprite, six Guide syllables and the graze sound.
+
 ## 日本語
 
 すべて展開してから `index.html` を開いてください。日本語を選び、アニメーションや音を確認できます。PNG と同名の JSON を一緒に使い、`meta.anchor` を描画の基準点に設定してください。リプレイと翻訳の JSON は同じバージョンのワークショップで F3 を押して読み込めます。変更したファイルは自分の作品やワークショップで確認してください。
+
+テンプレートの `src/assets/` にこのフォルダの中身をコピーし、`src/main.ts` で `import { moth } from './assets/moth.ts'` と記述します。`createTheme({` の次の行に `drawEnemy: moth,` を追加してビルドすると、敵の動き、案内人のセリフ音、かすり音を確認できます。
 
 ## License
 

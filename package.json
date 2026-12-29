@@ -29,7 +29,7 @@
     "format": "prettier --write src tools tests starter",
     "format:check": "prettier --check src tools tests starter",
     "verify:core": "npm run format:check && npm run build && npm run docs && npm run check:guides && npm test && npm run smoke",
-    "verify": "npm run verify:core && node tools/test-starter.mjs && npm run resources -- --check"
+    "verify": "npm run verify:core && node tools/test-starter.mjs --resources"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
+import { tryResources } from './resources/upgrade.mjs'
 import { withResources } from './resources.mjs'
 import { packTo } from './npm.mjs'
 import { checkStarter } from './check-starter.mjs'
@@ -50,9 +51,10 @@ try {
       ],
       { cwd },
     )
-  })
-  await withResources((cwd) => {
-    execFileSync('zip', ['-X', '-q', '-r', join(stage, name + '-resources.zip'), '.'], { cwd })
+    await withResources(async (assets) => {
+      await tryResources(cwd, assets)
+      execFileSync('zip', ['-X', '-q', '-r', join(stage, name + '-resources.zip'), '.'], { cwd: assets })
+    })
   })
   git(
     'archive',
