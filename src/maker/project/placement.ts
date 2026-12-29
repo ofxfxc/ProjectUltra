@@ -1,0 +1,95 @@
+/** @file 单场景的行走范围、追击路线和坐标约束。 */
+import type { NPC, Point } from '../../engine/index.ts'
+
+export const targets = ['spawn', 'post', 'rover', 'turn'] as const
+export const paths = ['absent', 'patrol', 'chase'] as const
+export type Target = (typeof targets)[number]
+/** @brief 所有坐标均为角色脚底逻辑像素。延迟按行走的毫秒计，不包含停留时间。 */
+export type Placement = Record<Target, Point> & {
+  behavior: (typeof paths)[number]
+  delay: number
+  reach: number
+  pace: number
+}
+
+export const area = { x: 48, y: 278, w: 672, h: 102 }
+export const mapLimits = {
+  x: [area.x, area.x + area.w],
+  y: [area.y, area.y + area.h],
+  delay: [110, 550],
+  reach: [60, 320],
+  pace: [70, 270],
+} as const
+
+/** @brief 兼容第一批只包含剧本与战斗的草稿。 */
+export function originalMap(): Placement {
+  return {
+    spawn: { x: 288, y: 334 },
+    post: { x: 343, y: 314 },
+    rover: { x: 604, y: 354 },
+    turn: { x: 390, y: 348 },
+    behavior: 'absent',
+    delay: 290,
+    reach: 182,
+    pace: 166,
+  }
+}
+
+/** @brief 不允许队长与向导重叠，或出生时已经被巡逻员碰到。 */
+export function separated(map: Placement) {
+  const distance = (p: Point) => Math.hypot(map.spawn.x - p.x, map.spawn.y - p.y)
+  return distance(map.post) >= 32 && (map.behavior === 'absent' || distance(map.rover) >= 36)
+}
+
+/** @brief 只接受可落脚的整数坐标。编辑和导入走同一条校验路径。 */
+export function readPlacement(data: unknown): Placement {
+  const p = data as Placement
+  if (!p || !paths.includes(p.behavior)) throw new RangeError('behavior')
+  function within(n: number, name: keyof typeof mapLimits) {
+    const [min, max] = mapLimits[name]
+    if (!Number.isSafeInteger(n) || n < min || n > max) throw new RangeError(name)
+    return n
+  }
+  const result = originalMap()
+  result.behavior = p.behavior
+  for (const name of ['delay', 'reach', 'pace'] as const) result[name] = within(p[name], name)
+  for (const key of targets) result[key] = { x: within(p[key]?.x, 'x'), y: within(p[key]?.y, 'y') }
+  if (!separated(result)) throw new RangeError('spawn')
+  return result
+}
+
+/** @brief 巡逻和追击使用普通地图 NPC，结局与向导的切磋共用同一组标记。 */
+export function wandering(map: Placement): NPC[] {
+  if (map.behavior === 'absent') return []
+  const pursuit = map.behavior === 'chase'
+  return [
+    {
+      id: 'stray',
+      name: '@moth',
+      ...map.rover,
+      passable: true,
+      touch: 26,
+      hiddenBy: 'done',
+      patrol: {
+        facing: map.turn.x < map.rover.x ? 'left' : 'right',
+        speed: 58,
+        pause: 0.5,
+        waypoints: [map.turn],
+        chase: pursuit
+          ? {
+              radius: map.reach,
+              fov: 125,
+              alert: 0.44,
+              speed: map.pace,
+              acceleration: 350,
+              memory: 1.3,
+              grace: 1.7,
+            }
+          : undefined,
+      },
+      lines: [
+        { text: '', auto: true, encounter: 'dusk', set: 'done', onSpare: 'safe', onDefeat: 'quiet' },
+      ],
+    },
+  ]
+}

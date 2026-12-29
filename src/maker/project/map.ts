@@ -1,0 +1,38 @@
+/** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
+import type { Game } from '../../engine/index.ts'
+import {
+  drawHarbor,
+  drawCast,
+  drawPrompt,
+  keeper,
+  drawEnemy,
+  outlined,
+  type Ink,
+} from '../../kit/index.ts'
+
+/** @brief 和怪物战斗后的两种结局改变灯光。威胁标记直接取自当前 NPC 的警觉状态。 */
+export function drawMap(c: Ink, g: Game, t: number) {
+  drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
+  drawCast(c, g, t, {
+    objects(ctx, npc, world, time) {
+      if (npc.id !== 'stray') {
+        keeper(ctx, npc.x, npc.y, time)
+        return
+      }
+      const actor = world.agent(npc.id)
+      const x = Math.round(npc.x),
+        y = Math.round(npc.y)
+      ctx.fillStyle = '#090d28aa'
+      ctx.fillRect(x - 14, y - 3, 28, 5)
+      ctx.fillRect(x - 10, y - 5, 20, 9)
+      ctx.save()
+      ctx.translate(x, y - 27 + Math.round(3 * Math.sin(time * 5.5)))
+      ctx.scale(0.23, 0.23)
+      drawEnemy(ctx, 0, 0, 0, time * (actor?.running ? 1.7 : 1), 0)
+      ctx.restore()
+      if (actor?.state === 'alert') outlined(ctx, '!', x, y - 72, 30, '#ff496a')
+      if (actor?.state === 'search') outlined(ctx, '?', x, y - 70, 23, '#ffe67a')
+    },
+  })
+  drawPrompt(c, g)
+}

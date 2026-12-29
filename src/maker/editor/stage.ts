@@ -1,7 +1,8 @@
 /** @file 所有预览都由 Player 绘制。静帧不运行 requestAnimationFrame，试玩不写剧情存档。 */
 import { WaveRun } from '../../engine/index.ts'
 import { Player, unlock, pauseAudio } from '../../player/index.ts'
-import { createTheme, drawHarbor, drawCast, drawPrompt } from '../../kit/index.ts'
+import { createTheme } from '../../kit/index.ts'
+import { drawMap } from '../project/map.ts'
 import { makeGame } from '../project/game.ts'
 import type { Draft } from '../project/draft.ts'
 import { demonstration } from '../example.ts'
@@ -10,22 +11,26 @@ export type Pane = 'story' | 'battle' | 'waves'
 export type Line = 'hello' | 'safe' | 'quiet'
 export type Mode = Pane | 'world' | 'demo'
 export type Shot = { draft: Draft; index: number; line: Line }
-const theme = createTheme({
-  drawMap(c, g, t) {
-    drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
-    drawCast(c, g, t)
-    drawPrompt(c, g)
-  },
-})
+const theme = createTheme({ drawMap })
 const none = new Set<string>(),
   ok = new Set(['ok']),
   back = new Set(['back'])
+
+// 独立试听时暂时撤下巡逻员，防止它挡在向导和队长之间抢走交互。
+function project(draft: Draft, mode: Mode) {
+  return makeGame(mode === 'story' ? { ...draft, map: { ...draft.map, behavior: 'absent' } } : draft)
+}
 
 function dialogue(p: Player, line: Line, instant: boolean) {
   if (line !== 'hello') {
     const save = p.game.save()
     save.world.flags.push('done', line)
     p.game.restore(save)
+  }
+  const post = p.game.world.npcs.find((n) => n.id === 'guide')!
+  if (p.game.world.nearby?.id !== 'guide') {
+    const right = post.x < 390
+    p.game.world.travel('pier', { x: post.x + (right ? 52 : -52), y: post.y }, right ? 'left' : 'right')
   }
   p.game.world.step(1 / 60, ok, ok)
   if (instant) p.story.step(p.game, 1 / 60, back, back)
@@ -60,7 +65,7 @@ export class Stage {
   still(view: Shot, pane: Pane, col: number) {
     this.stop()
     const { draft, index, line } = view
-    const p = new Player(this.canvas, makeGame(draft), theme)
+    const p = new Player(this.canvas, project(draft, pane), theme)
     p.pauseOverlay = false
     if (pane === 'story') dialogue(p, line, true)
     if (pane === 'battle') p.mode = 'battle'
@@ -79,7 +84,7 @@ export class Stage {
   /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
   play({ draft, index, line }: Shot, mode: Mode) {
     this.stop()
-    const p = new Player(this.canvas, makeGame(draft), theme)
+    const p = new Player(this.canvas, project(draft, mode), theme)
     this.mode = mode
     this.live = p
     unlock()

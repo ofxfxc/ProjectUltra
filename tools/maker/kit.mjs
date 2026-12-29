@@ -23,9 +23,13 @@ async function gameScript() {
       {
         name: 'pier',
         setup(builder) {
-          builder.onResolve({ filter: /^\.\/project\.ts$/ }, (args) => {
+          builder.onResolve({ filter: /^\.\/(project|map)\.ts$/ }, (args) => {
             if (args.importer === resolve('starter/src/main.ts'))
-              return { path: resolve('src/maker/project/entry.ts') }
+              return {
+                path: resolve(
+                  args.path === './map.ts' ? 'src/maker/project/map.ts' : 'src/maker/project/entry.ts',
+                ),
+              }
           })
         },
       },
@@ -45,7 +49,6 @@ export async function createKit(tarball) {
       'src/page.html',
       'src/main.ts',
       'src/messages.ts',
-      'src/map.ts',
       'vendor/NOTICES.txt',
       'tsconfig.json',
       '.gitignore',
@@ -54,10 +57,11 @@ export async function createKit(tarball) {
     ]) {
       files[path] = await readFile(join(folder, path), 'utf8')
     }
-    for (const file of ['game.ts', 'draft.ts', 'wave.ts']) {
+    for (const file of ['game.ts', 'draft.ts', 'wave.ts', 'map.ts', 'placement.ts']) {
       const src = await readFile('src/maker/project/' + file, 'utf8')
       files['src/' + file] = src
         .replaceAll("'../../engine/index.ts'", "'project-ultra'")
+        .replaceAll("'../../kit/index.ts'", "'project-ultra/kit'")
         .replaceAll("'../../../starter/src/messages.ts'", "'./messages.ts'")
     }
     files['src/project.ts'] = await readFile('tools/maker/project.template', 'utf8')

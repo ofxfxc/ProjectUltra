@@ -108,3 +108,70 @@ test('语言范围、选项、和平和击败分支，以及波次和菜单由�
     }
   }
 })
+
+test('地图兼容未指定站位的旧稿，校验脚底边界、跟随参数及启用时的碰撞', () => {
+  const a = fresh(),
+    { map, ...legacy } = a
+  assert.deepEqual(readDraft(legacy), a)
+  for (const changes of [
+    { spawn: { x: 47, y: 320 } },
+    { post: { x: 48, y: 381 } },
+    { turn: null },
+    { rover: { x: 200.5, y: 320 } },
+    { post: map.spawn },
+    { behavior: 'patrol', rover: map.spawn },
+    { behavior: 'unknown' },
+    { delay: 109 },
+    { reach: 321 },
+    { pace: Infinity },
+  ])
+    assert.throws(() => readDraft({ ...a, map: { ...map, ...changes } }), RangeError)
+  a.map.delay = 500
+  const copy = readDraft(a)
+  copy.map.post.x = 550
+  assert.equal(a.map.post.x, 343)
+  assert.equal(makeGame(copy).rooms[0].follow.delay, 0.5)
+  assert.equal(makeGame(copy).rooms[0].npcs.length, 1)
+})
+
+test('港口的两种巡逻员可进入同一场战斗，读档延续追击，战后向导说出对应结局', () => {
+  const idle = new Set(),
+    ok = new Set(['ok'])
+  for (const behavior of ['patrol', 'chase']) {
+    const d = fresh()
+    d.multilingual = true
+    d.map.behavior = behavior
+    if (behavior === 'patrol') d.map.turn = { ...d.map.spawn }
+    const p = makeGame(readDraft(d))
+    assertProject(p, { player: true, catalogs: { player: playerMessages }, languages })
+    let g = new Game(p)
+    const seen = new Set()
+    let saved = false
+    for (let frame = 0; frame < 360 && !g.world.encounter; frame++) {
+      g.world.step(1 / 60, idle, idle)
+      const actor = g.world.agent('stray')
+      seen.add(actor.state)
+      if (!saved && actor.state === 'chase') {
+        const next = new Game(p)
+        assert.ok(next.restore(JSON.parse(JSON.stringify(g.save()))))
+        assert.deepEqual(next.world.agent('stray'), actor)
+        g = next
+        saved = true
+      }
+    }
+    assert.deepEqual([...seen], behavior === 'chase' ? ['patrol', 'alert', 'chase'] : ['patrol'])
+    const w = g.world
+    assert.equal(w.encounter, 'dusk')
+    const spared = behavior === 'chase'
+    w.resume(true, spared)
+    assert.ok(w.has('done'))
+    assert.deepEqual(
+      w.npcs.map((n) => n.id),
+      ['guide'],
+    )
+    for (let i = 0; i < 360; i++) w.step(1 / 60, idle, idle)
+    assert.equal(w.encounter, undefined)
+    w.step(1 / 60, ok, ok)
+    assert.equal(w.dialogue.text, d.lines[d.locale][spared ? 'safe' : 'quiet'])
+  }
+})

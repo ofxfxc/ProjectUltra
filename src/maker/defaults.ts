@@ -1,4 +1,5 @@
 /** @file 三语起始剧本、八拍图样和预设选项。 */
+import { originalMap } from './project/placement.ts'
 import { messages } from '../../starter/src/messages.ts'
 import { fields, languages, type Draft, type Lines, type Locale, type Score } from './project/draft.ts'
 
@@ -94,6 +95,7 @@ export function fresh(locale: Locale = 'zh-CN'): Draft {
     hp: 88,
     mercy: 40,
     menu: 'steady',
+    map: originalMap(),
     waves: [preset('free')],
   }
 }

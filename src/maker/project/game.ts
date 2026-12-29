@@ -2,6 +2,7 @@
 import type { MenuScript, Project } from '../../engine/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
+import { area, wandering } from './placement.ts'
 import { scoreWave } from './wave.ts'
 
 function menuFor(mode: Draft['menu']): MenuScript | undefined {
@@ -84,16 +85,15 @@ export function makeGame(draft: Draft): Project {
     rooms: [
       {
         id: 'pier',
-        spawn: { x: 288, y: 334 },
-        bounds: { x: 48, y: 278, w: 672, h: 102 },
-        facing: 'right',
-        follow: { formation: 'line', delay: 0.29 },
+        spawn: draft.map.spawn,
+        bounds: area,
+        facing: draft.map.post.x >= draft.map.spawn.x ? 'right' : 'left',
+        follow: { formation: 'line', delay: draft.map.delay / 1000 },
         npcs: [
           {
             id: 'guide',
             name: '@guide',
-            x: 343,
-            y: 314,
+            ...draft.map.post,
             lines: [
               {
                 ...guide,
@@ -108,6 +108,7 @@ export function makeGame(draft: Draft): Project {
               { ...guide, text: '@quiet', requires: 'quiet' },
             ],
           },
+          ...wandering(draft.map),
         ],
       },
     ],

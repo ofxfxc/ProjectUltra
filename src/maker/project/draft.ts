@@ -1,4 +1,5 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
+import { originalMap, readPlacement, type Placement } from './placement.ts'
 import type { SoulMode } from '../../engine/index.ts'
 
 /** @brief 字典、编辑界面与发布页使用相同的语言标记。 */
@@ -63,6 +64,7 @@ export interface Draft {
   hp: number
   mercy: number
   menu: (typeof menus)[number]
+  map: Placement
   waves: Score[]
 }
 
@@ -155,6 +157,7 @@ export function readDraft(value: unknown): Draft {
     hp: number(src, 'hp'),
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
+    map: src.map === undefined ? originalMap() : readPlacement(src.map),
     waves: src.waves.map(readScore),
   }
 }
