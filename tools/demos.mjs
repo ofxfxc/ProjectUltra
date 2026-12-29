@@ -1,8 +1,8 @@
 /** @file 将工作台导出的 JSON 登记为无伤示范。只在全部输入通过后替换登记表。 */
-import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { resolve, join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { format, resolveConfig } from 'prettier'
+import { inputJSON, replaceJSON } from './json.mjs'
 import { reviewWave } from '../src/author/index.ts'
 import { project } from '../src/example/project.ts'
 
@@ -30,25 +30,12 @@ export function verifyDemos(game, data) {
 export async function installDemos(files, destination = target) {
   if (!files.length) throw Error('请提供工作台导出的回放文件。用法 npm run demo -- wave.json')
   const clips = []
-  for (const path of files) {
-    const data = await readFile(path)
-    if (data.byteLength > 2 * 1024 * 1024) throw RangeError(path + ' 大于 2 MiB')
-    clips.push(JSON.parse(data.toString('utf8')))
-  }
+  for (const path of files) clips.push(await inputJSON(path))
   const existing = JSON.parse(await readFile(destination, 'utf8'))
   const entries = new Map(existing.map((t) => [key(t), t]))
   for (const tape of verifyDemos(project, clips)) entries.set(key(tape), tape)
   const next = verifyDemos(project, Array.from(entries.values()))
-  const config = await resolveConfig(target)
-  const contents = await format(JSON.stringify(next), { ...config, parser: 'json' })
-  const folder = await mkdtemp(destination + '.tmp-')
-  const temporary = join(folder, 'demos.json')
-  try {
-    await writeFile(temporary, contents, { flag: 'wx' })
-    await rename(temporary, destination)
-  } finally {
-    await rm(folder, { recursive: true, force: true })
-  }
+  await replaceJSON(destination, next)
   console.log('已登记 ' + clips.length + ' 份无伤回放，共 ' + next.length + ' 份。')
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)

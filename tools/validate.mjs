@@ -1,4 +1,7 @@
 /** @file 验证发行模板。自定义游戏可直接导入 project-ultra/author。 */
+import { verifyLanguages } from './locale.mjs'
+import imports from '../src/example/locales/imports.json' with { type: 'json' }
+import { exampleMessages } from '../src/example/locales/index.ts'
 import { verifyDemos } from './demos.mjs'
 import demos from '../src/example/demos.json' with { type: 'json' }
 import { checkReferences } from './messages.mjs'
@@ -10,7 +13,8 @@ import { project } from '../src/example/project.ts'
 import { scene } from '../src/example/scenes.ts'
 
 const game = new Game(project)
-const languages = Object.keys(project.locales ?? {})
+const languages = Object.keys(exampleMessages)
+const extra = verifyLanguages(imports)
 if (!languages.length) throw Error('示例项目缺少语言包')
 const catalogs = { player: playerMessages, site: siteMessages }
 const issues = checkCatalogs({ engine: engineMessages }, undefined, languages)
@@ -29,7 +33,13 @@ const keys = new Set(
 )
 const refs = await checkReferences(keys)
 console.log(
-  '已校验 ' + keys.size + ' 个词条和 ' + refs + ' 个静态引用，覆盖 ' + languages.join('、') + '。',
+  '已校验 ' +
+    keys.size +
+    ' 个词条和 ' +
+    refs +
+    ' 个静态引用，覆盖 ' +
+    [...languages, ...extra].join('、') +
+    '。',
 )
 console.log(
   '项目校验通过，共 ' +

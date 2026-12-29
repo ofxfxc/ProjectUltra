@@ -87,3 +87,34 @@ test('三个发行词典可整包往返，标题、语音标记与运行检查�
     assert.deepEqual(file, next)
   }
 })
+
+test('额外语言可按文件登记和更新。校验失败或试图替换内置语种时不触碰旧文件', async (t) => {
+  const { installLanguage, verifyLanguages } = await import('../tools/locale.mjs')
+  const { mkdtemp, rm, writeFile, readFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const root = await mkdtemp(join(tmpdir(), 'ultra-translation-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const registry = join(root, 'imports.json')
+  const input = join(root, 'team translation.json')
+  await writeFile(registry, '{}')
+  const tr = new I18n('en', playerMessages, siteMessages, project.locales)
+  const pack = exportTranslation(project.id, tr)
+  const install = async (locale) => {
+    await writeFile(input, '\uFEFF' + JSON.stringify({ ...pack, locale }))
+    return installLanguage(input, registry)
+  }
+  await install('fr-ca')
+  await install('fr')
+  pack.messages['title.name'] = 'Demain'
+  await install('fr')
+  const raw = await readFile(registry, 'utf8')
+  const next = JSON.parse(raw)
+  assert.deepEqual(verifyLanguages(next), ['fr-CA', 'fr'])
+  assert.equal(next.fr['title.name'], 'Demain')
+  assert.equal(next['fr-CA']['title.name'], tr.t('title.name'))
+  await assert.rejects(install('ja'), /内置/)
+  delete pack.messages['state.guard']
+  await assert.rejects(install('de'), (e) => e.key === 'state.guard')
+  assert.equal(await readFile(registry, 'utf8'), raw)
+})

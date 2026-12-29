@@ -1,6 +1,7 @@
 import { angler } from './angler/encounter.ts'
 import { station, coach } from './railway/chapter.ts'
 import { inspection } from './railway/inspection.ts'
+import imports from './locales/imports.json' with { type: 'json' }
 import { exampleMessages } from './locales/index.ts'
 import type { Project } from '../engine/index.ts'
 import { fan, hurdles, rain } from './waves.ts'
@@ -15,7 +16,7 @@ const bounds = { x: 48, y: 278, w: 672, h: 102 }
 /** @brief 可编辑同人模板。角色、背包、房间、对话和波次都在引擎之外定义。 */
 export const project: Project = {
   id: 'ultra-demo-1',
-  locales: exampleMessages,
+  locales: { ...exampleMessages, ...imports },
   armorSlots: 2,
   migrations: [
     (save) => {
