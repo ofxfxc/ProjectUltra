@@ -86,3 +86,58 @@ test('每条战报和 TP 在动作命中时揭示，达到 TP 上限后只计实
   }
   assert.match(b.log[1], /\+4/)
 })
+
+test('长帧越过多次行动按先后触发时标，快进不会补发击打，重复绘制不派发', () => {
+  const run = (b) => {
+    const cues = []
+    b.events.on('action:cue', ({ data }) => cues.push(data.index + ' ' + data.moment))
+    b.choose(5)
+    b.choose(5)
+    assert.equal(b.stage, 'log')
+    return cues
+  }
+  const b = new Encounter(spec, [A, A]),
+    log = run(b)
+  assert.deepEqual(log, ['0 start'])
+  b.step(0.61, new Set(), new Set())
+  playback(b)
+  playback(b)
+  b.step(0.39, new Set(), new Set())
+  b.step(0, new Set(), new Set())
+  assert.deepEqual(log, ['0 start', '0 impact', '0 end', '1 start', '1 impact', '1 end'])
+  const c = new Encounter(spec, [A, A]),
+    partial = run(c)
+  press(c, 0.06)
+  assert.deepEqual(partial, ['0 start', '0 skip', '1 skip'])
+})
+test('不同延时的攻击者独立蓄力、出手和收势，同一次发射不重复启动动作', () => {
+  const volleys = []
+  const wave = () => ({
+    box: { left: 0, right: 110, top: 0, bottom: 100 },
+    duration: 1,
+    pattern(a) {
+      if (!a.time) for (let i = 0; i < 4; i++) a.emit({ x: 10 + i, y: 10, dx: 0, dy: 1 })
+    },
+  })
+  const b = new Encounter(
+    { enemies: [enemy, enemy], waves: [wave], rules: { transition: { enter: 0.2 } } },
+    [A],
+  )
+  b.scope.on('arena:volley', (e) => volleys.push([e.target, e.data.volley.index]))
+  b.choose(5)
+  press(b, 0)
+  const poses = () => playback(b).foes.map((e) => e.cast.phase)
+  assert.deepEqual(poses(), ['prepare', 'prepare'])
+  b.step(0.26, new Set(), new Set())
+  assert.deepEqual(poses(), ['release', 'prepare'])
+  b.step(0.21, new Set(), new Set())
+  assert.deepEqual(poses(), ['recover', 'release'])
+  assert.equal(b.arena.volley(0).count, 4)
+  assert.equal(b.arena.volley(1).count, 4)
+  b.step(0.45, new Set(), new Set())
+  assert.deepEqual(poses(), ['hold', 'hold'])
+  assert.deepEqual(volleys, [
+    [0, 0],
+    [1, 0],
+  ])
+})

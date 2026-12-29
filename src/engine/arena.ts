@@ -1,6 +1,7 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
 import { advanceTime, EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
-export type { ProjectileEvent, Removal, ArenaEvents } from './arena/events.ts'
+import type { Volley } from './arena/events.ts'
+export type { Volley, ProjectileEvent, Removal, ArenaEvents } from './arena/events.ts'
 import type {
   Emitter,
   Contact,
@@ -37,6 +38,11 @@ export class Arena {
   readonly duration: number
   readonly radius: number
   private readonly field: Field
+  private readonly volleys = new Map<number, Volley>()
+  /** @brief 指定攻击者最近一次发射动作。以模拟时间计时，不受绘制帧率影响。 */
+  volley(source: number): Readonly<Volley> | undefined {
+    return this.volleys.get(source)
+  }
   private pattern?: Pattern
   readonly scope: GameScope
   readonly events: GameBus
@@ -170,6 +176,25 @@ export class Arena {
       shot = e.data.shot
     }
     const bullet = this.field.emit(shot)
+    if (bullet.source !== undefined && bullet.rule !== 'decoration') {
+      const source = bullet.source
+      const previous = this.volleys.get(source)
+      if (previous && this.elapsed - previous.start < 0.15 - 1e-9) previous.count++
+      else {
+        const volley = {
+          source,
+          start: this.elapsed,
+          index: previous ? previous.index + 1 : 0,
+          count: 1,
+          first: bullet.kind,
+        }
+        this.volleys.set(source, volley)
+        if (this.events.wants('arena:volley'))
+          this.field.within(bullet, () =>
+            this.events.emit('arena:volley', { arena: this, bullet, volley: { ...volley } }, source),
+          )
+      }
+    }
     if (this.events.wants('bullet:spawn'))
       this.field.within(bullet, () => this.events.emit('bullet:spawn', { arena: this, bullet }, bullet))
     return bullet

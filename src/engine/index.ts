@@ -82,6 +82,7 @@ export type {
   BattleInput,
   MenuSelection,
   MenuContact,
+  ActionCue,
   PlanRequest,
   Departure,
 } from './encounter/events.ts'

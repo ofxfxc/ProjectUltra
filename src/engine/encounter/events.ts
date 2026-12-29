@@ -51,6 +51,15 @@ export interface PlanRequest {
   command: Command
 }
 
+/** @brief 行动演出的独立时标。跳过未播完的动作只收到 skip，不补发未发生的 impact。 */
+export interface ActionCue {
+  battle: Encounter
+  result: ActionResult
+  index: number
+  moment: 'start' | 'impact' | 'end' | 'skip'
+  at: number
+}
+
 /** @brief 一个在场敌人的活动作用域。结束回调在该实例离场时运行。 */
 export interface EnemyLife {
   battle: Encounter
@@ -65,6 +74,7 @@ export interface BattleEvents {
   'enemy:phase': EnemyLife & { previous: number; phase: number }
   'enemy:intent': EnemyLife & { intent?: Intent }
   'team:intents': { battle: Encounter; team: TeamTurn; intents: readonly AttackIntent[] }
+  'action:cue': ActionCue
   'action:result': { battle: Encounter; result: ActionResult; index: number }
   'action:change': { battle: Encounter; change: BattleChange; result?: ActionResult }
   'wave:start': { battle: Encounter; arena: Arena; scope: GameScope }

@@ -16,8 +16,15 @@ import { prepareBattle, type Retry } from './encounter/retry.ts'
 export type { Retry, RetryAid } from './encounter/retry.ts'
 import { AttackTrack, attackPattern } from './encounter/timing.ts'
 export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/timing.ts'
-import { beat, cues } from './encounter/playback.ts'
-export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
+import { beat, cues, cuePoints } from './encounter/playback.ts'
+export {
+  beat,
+  impactTime,
+  playback,
+  castPose,
+  type CastPose,
+  type EnemyPose,
+} from './encounter/playback.ts'
 import { I18n } from './i18n.ts'
 import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
 export {
@@ -353,6 +360,8 @@ export class Encounter {
     this.combat.resolve(this.lastQuality)
     this.lifecycle.results()
     this.enter('log')
+    cuePoints(this, -1, 0)
+    if (this.finished || this.scope.disposed) return
     if (this.combat.results[0]?.plan.command.kind === 'magic') this.notify('magic')
   }
 
@@ -569,8 +578,12 @@ export class Encounter {
       this.judge(dt, pressed.has('ok'))
     } else if (this.stage === 'log') {
       const rows = this.combat.results
-      cues(rows, this.elapsed - dt, this.elapsed, this.notify)
-      if (pressed.has('ok') || this.elapsed >= Math.max(2.4, rows.length * beat + 0.5)) this.afterLog()
+      const skip = pressed.has('ok')
+      const from = this.elapsed - dt
+      cuePoints(this, from, this.elapsed, skip)
+      if (this.stage !== 'log' || this.scope.disposed) return
+      cues(rows, from, this.elapsed, this.notify)
+      if (skip || this.elapsed >= Math.max(2.4, rows.length * beat + 0.5)) this.afterLog()
     } else if (!this.finished) {
       if (this.stage === 'branch' || this.spec.commands || this.cursor) {
         const options = this.options
