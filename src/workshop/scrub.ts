@@ -60,7 +60,7 @@ export function scrubber(p: Player, replace: (next: WaveRun) => void, toast: (li
   }
   return (run: WaveRun | undefined) => {
     const active = p.mode === 'practice' && run && p.waveRun === run && run.replaying
-    view.hidden = !active
+    view.toggleAttribute('hidden', !active)
     if (!active || !run) {
       pending = undefined
       return
@@ -74,6 +74,6 @@ export function scrubber(p: Player, replace: (next: WaveRun) => void, toast: (li
     }
     if (Number(slider.max) !== run.total) slider.max = String(run.total)
     if (slider.valueAsNumber !== run.frames) slider.valueAsNumber = run.frames
-    take.disabled = !run.canTakeOver
+    take.toggleAttribute('disabled', !run.canTakeOver)
   }
 }

@@ -96,12 +96,14 @@ export function replayTools(
     }
   }
   return () => {
-    demo.hidden = !findDemo()
-    recall.hidden = !previous
+    demo.toggleAttribute('hidden', !findDemo())
+    recall.toggleAttribute('hidden', !previous)
     const target = seek(current)
     const run = current
     const frames = run?.frames ?? 0
-    save.disabled = replay.disabled = !run || (!frames && !run.replaying)
+    const disabled = !run || (!frames && !run.replaying)
+    save.toggleAttribute('disabled', disabled)
+    replay.toggleAttribute('disabled', disabled)
     const active = p.mode === 'practice' && p.waveRun === run
     const key = target !== undefined ? 'seeking' : statusOf(run, active)
     const count =

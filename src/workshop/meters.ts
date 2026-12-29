@@ -39,6 +39,7 @@ const names: Record<InspectorState, string> = {
 export function meters(p: Player, list: HTMLElement) {
   const tr = p.i18n
   const items = new Map<string, { dt: HTMLElement; dd: HTMLElement }>()
+  const visible = new Set<string>()
   let count = 0,
     basis = performance.now(),
     refresh = 0,
@@ -55,10 +56,11 @@ export function meters(p: Player, list: HTMLElement) {
       items.set(key, item)
       list.append(dt, dd)
     }
-    item.dt.textContent = key === 'TP' ? key : tr.t('tools.' + key)
-    item.dt.hidden = item.dd.hidden = false
+    visible.add(key)
+    const title = key === 'TP' ? key : tr.t('tools.' + key)
+    if (item.dt.textContent !== title) item.dt.textContent = title
     if (item.dd.textContent !== value) item.dd.textContent = value
-    if (code !== undefined) item.dd.dataset.code = item.dd.title = code
+    if (code !== undefined && item.dd.dataset.code !== code) item.dd.dataset.code = item.dd.title = code
   }
   return (now: number) => {
     count++
@@ -74,7 +76,7 @@ export function meters(p: Player, list: HTMLElement) {
     const a = p.arena,
       w = p.game.world,
       b = p.battle
-    for (const { dt, dd } of items.values()) dt.hidden = dd.hidden = true
+    visible.clear()
     pair('fps', fps + ' · ' + p.frames)
     const status =
       a?.mode ??
@@ -108,6 +110,11 @@ export function meters(p: Player, list: HTMLElement) {
       const actor = w.nearby
       pair('actor', actor ? tr.resolve(actor.name) : '—', actor?.id ?? '')
       pair('sceneCount', w.npcs.length + ' · ' + w.trail.length)
+    }
+    for (const [key, { dt, dd }] of items) {
+      const hidden = !visible.has(key)
+      dt.toggleAttribute('hidden', hidden)
+      dd.toggleAttribute('hidden', hidden)
     }
   }
 }
