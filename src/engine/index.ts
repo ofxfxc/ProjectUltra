@@ -49,3 +49,4 @@ export * from './sprite.ts'
 export * from './replay.ts'
 
 export * from './events/index.ts'
+export { PluginHost, PluginContext, pluginAPI, type Plugin } from './plugins.ts'

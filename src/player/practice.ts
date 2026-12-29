@@ -32,7 +32,17 @@ export class Practice {
   constructor(example: () => Encounter) {
     this.example = example
     this.battle = example()
-    this.arena = this.create()
+    try {
+      this.arena = this.create()
+    } catch (error) {
+      this.battle.dispose()
+      throw error
+    }
+  }
+
+  /** @brief 释放训练使用的独立战斗和插件。 */
+  dispose() {
+    this.battle.dispose()
   }
 
   private create() {
@@ -56,7 +66,9 @@ export class Practice {
     if (!Number.isSafeInteger(dir)) throw RangeError('无效的练习波次')
     this.backTime = undefined
     this.run = undefined
-    this.battle = this.example()
+    const next = this.example()
+    if (next !== this.battle) this.battle.dispose()
+    this.battle = next
     this.index = (this.index + n + (dir % n)) % n
     this.arena = this.create()
     sfx('ok')

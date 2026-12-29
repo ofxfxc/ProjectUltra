@@ -91,6 +91,14 @@ export class EventBus<M extends object = Record<string, unknown>> {
   readonly clock: Timeline
   private readonly routes = new Map<Key | symbol, Slot[]>()
   private readonly all = Symbol('observe')
+  private generation = 0
+  /** @brief 读档时丢弃旧时间轴，清除冷却并恢复随机流，保留注册的规则。 */
+  restart(seed = 1) {
+    if (this.depth || this.clock.advancing) throw new Error('请在模拟步之间读档')
+    this.dice.state = seed
+    this.clock.reset()
+    this.generation++
+  }
   private next = 0
   private depth = 0
   private spent = 0
@@ -129,7 +137,8 @@ export class EventBus<M extends object = Record<string, unknown>> {
       !(chance >= 0 && chance <= 1)
     )
       throw new RangeError('无效的监听参数')
-    let ready = -Infinity
+    let ready = -Infinity,
+      generation = this.generation
     const slot: Slot = {
       priority,
       active: true,
@@ -138,7 +147,7 @@ export class EventBus<M extends object = Record<string, unknown>> {
       invoke: (value) => {
         if (
           !slot.active ||
-          this.clock.time + 1e-9 < ready ||
+          (generation === this.generation && this.clock.time + 1e-9 < ready) ||
           (target !== undefined && value.target !== target)
         )
           return false
@@ -150,6 +159,7 @@ export class EventBus<M extends object = Record<string, unknown>> {
         }
         if (!slot.active || !this.dice.chance(chance)) return false
         if (once) slot.remove()
+        generation = this.generation
         ready = this.clock.time + cooldown
         synchronous(call(event))
         return true

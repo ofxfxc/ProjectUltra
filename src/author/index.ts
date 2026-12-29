@@ -121,21 +121,29 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
         }),
       )
       if (!game) return
-      const battle = game.encounter(id)
       const none = new Set<string>()
       for (let i = 0; i < practiceCount(spec); i++) {
         const position =
           i < spec.waves.length ? '.waves[' + i + ']' : '.scenarios[' + (i - spec.waves.length) + ']'
         check(path + position, () => {
-          const combat = i === 0 ? battle.combat : game.encounter(id).combat
-          const arena = practiceArena(battle.spec, combat, i)
-          const limit = Math.min(seconds, arena.duration)
-          for (let n = 0; n / 60 < limit && arena.remaining; n++)
-            arena.update(Math.min(1 / 60, limit - n / 60), none)
-          if (seconds > 0) report.simulated++
+          const battle = game.encounter(id)
+          try {
+            const combat = battle.combat
+            const arena = practiceArena(battle.spec, combat, i)
+            const limit = Math.min(seconds, arena.duration)
+            for (let n = 0; n / 60 < limit && arena.remaining; n++)
+              arena.update(Math.min(1 / 60, limit - n / 60), none)
+            if (seconds > 0) report.simulated++
+          } finally {
+            battle.dispose()
+          }
         })
       }
     })
+  }
+  game?.dispose()
+  for (const problem of game?.diagnostics.issues ?? []) {
+    issues.push([problem.owner, problem.code, problem.site, problem.message].filter(Boolean).join(' · '))
   }
   report.valid = issues.length === 0
   return report

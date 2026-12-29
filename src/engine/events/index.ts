@@ -14,3 +14,12 @@ export {
   type Listen,
 } from './bus.ts'
 export { Flow, type Task } from './flow.ts'
+export {
+  Memory,
+  copyValue,
+  type MemorySpace,
+  type MemorySave,
+  type Change,
+  type SaveValue,
+} from './memory.ts'
+export type { GameEvents, GameScope, GameBus } from './game-events.ts'

@@ -1,0 +1,173 @@
+/** @file 受信任的同步插件。加载模块由宿主完成，纯逻辑层不接触网络或 DOM。 */
+import type { Game } from './game.ts'
+import type { Cancel } from './events/lifetime.ts'
+import { EventScope } from './events/scope.ts'
+import type { GameEvents } from './events/game-events.ts'
+import { synchronous } from './events/diagnostics.ts'
+
+/** @brief 宿主插件协议版本。与项目内容版本、存档迁移版本分开。 */
+export const pluginAPI = 1
+
+/** @brief 安装函数可返回清理函数。requires 声明必需插件的 id，顺序由宿主解析。 */
+export interface Plugin {
+  readonly id: string
+  readonly api: typeof pluginAPI
+  readonly version?: string
+  readonly requires?: readonly string[]
+  setup: (api: PluginContext) => void | Cancel
+}
+
+/** @brief 在一个游戏实例内注册可撤销的事件、定时器和共享服务。 */
+export class PluginContext extends EventScope<GameEvents> {
+  readonly game: Game
+  constructor(game: Game, id: string) {
+    super(game.events, id, game.scope)
+    this.game = game
+  }
+  /** @brief 当前剧情战斗使用战斗草稿，否则写入全局记忆。独立试战请使用 battle.memory。 */
+  get memory() {
+    return (this.game.battle?.memory ?? this.game.memory).space(this.owner)
+  }
+
+  /** @brief 以唯一名称提供能力。随插件卸载自动撤销。 */
+  provide<T>(name: string, service: T): Cancel {
+    if (this.disposed) throw new Error('插件已卸载')
+    return this.game.plugins.provide(this, name, service)
+  }
+
+  /** @brief 获得依赖提供的服务。缺失时抛出带服务名的异常。 */
+  use<T>(name: string): T {
+    const result = this.game.plugins.service<T>(name)
+    if (result === undefined) throw new Error('未提供服务 ' + name)
+    return result
+  }
+}
+interface Active {
+  scope: PluginContext
+  requires: readonly string[]
+}
+const validId = (id: unknown): id is string =>
+  typeof id === 'string' && /^[\w@][\w@./-]{0,127}$/.test(id)
+
+/** @brief 按依赖顺序加载，按逆序卸载。有错误的插件和它的依赖方会被隔离。 */
+export class PluginHost {
+  private readonly game: Game
+  private readonly installed = new Map<string, Active>()
+  private readonly services = new Map<string, unknown>()
+  private changing = false
+  constructor(game: Game) {
+    this.game = game
+  }
+  get ids() {
+    return [...this.installed.keys()]
+  }
+  has(id: string) {
+    return this.installed.has(id)
+  }
+  service<T>(name: string) {
+    return this.services.get(name) as T | undefined
+  }
+  /** @internal 优先使用 PluginContext.provide。 */
+  provide(scope: PluginContext, name: string, value: unknown): Cancel {
+    if (!validId(name) || this.services.has(name) || value === undefined)
+      throw new Error('服务名无效或重复 ' + name)
+    this.services.set(name, value)
+    return scope.own(() => {
+      this.services.delete(name)
+    })
+  }
+  private fail(id: string, code: string, error: unknown) {
+    this.game.events.diagnostics.fault(code, 'plugin', error, id, this.game.events.current)
+    return false
+  }
+
+  /** @brief 同一批次可以乱序提交。返回本次成功安装的 id，重复、缺失依赖或循环引用写入诊断。 */
+  install(...plugins: Plugin[]) {
+    if (this.changing || this.game.scope.disposed) throw new Error('当前无法更改插件')
+    const pending = new Map<string, Plugin>()
+    const loaded: string[] = []
+    this.changing = true
+    try {
+      for (const plugin of plugins) {
+        if (
+          !validId(plugin?.id) ||
+          plugin.api !== pluginAPI ||
+          typeof plugin.setup !== 'function' ||
+          (plugin.requires !== undefined &&
+            (!Array.isArray(plugin.requires) || !plugin.requires.every(validId)))
+        ) {
+          this.fail(String(plugin?.id ?? '?'), 'plugin-api', '无效的插件描述或 API 版本')
+          continue
+        }
+        if (this.has(plugin.id) || pending.has(plugin.id)) {
+          this.fail(plugin.id, 'plugin-duplicate', '插件已注册')
+          continue
+        }
+        pending.set(plugin.id, plugin)
+      }
+      const path = new Set<string>()
+      const visit = (id: string): boolean => {
+        if (this.has(id)) return true
+        if (path.has(id)) return this.fail(id, 'plugin-cycle', [...path, id].join(' → '))
+        const plugin = pending.get(id)
+        if (!plugin) return false
+        path.add(id)
+        pending.delete(id)
+        const requires = [...new Set(plugin.requires)]
+        const missing = requires.find((dep) => !visit(dep))
+        path.delete(id)
+        if (missing) return this.fail(id, 'plugin-dependency', '无法加载依赖 ' + missing)
+        const scope = new PluginContext(this.game, id)
+        const before = this.game.memory.fork()
+        const draft = this.game.battle?.memory.fork()
+        try {
+          const release = plugin.setup(scope)
+          synchronous(release)
+          if (release !== undefined && typeof release !== 'function')
+            throw new Error('setup 只能返回清理函数或 undefined')
+          if (release) scope.own(release)
+          if (scope.disposed) throw new Error('安装期间作用域已结束')
+        } catch (error) {
+          scope.dispose()
+          this.game.memory.replace(before)
+          if (draft) this.game.battle?.memory.replace(draft)
+          return this.fail(id, 'plugin-setup', error)
+        }
+        this.installed.set(id, { scope, requires })
+        loaded.push(id)
+        this.game.events.emit('plugin:load', { id }, id)
+        return true
+      }
+      for (const id of pending.keys()) visit(id)
+    } finally {
+      this.changing = false
+    }
+    return loaded
+  }
+
+  /** @brief 存在依赖方时默认拒绝卸载。cascade=true 会先移除依赖方。 */
+  uninstall(id: string, cascade = false): boolean {
+    if (!this.has(id) || this.changing) return false
+    const remove = (key: string): boolean => {
+      const current = this.installed.get(key)
+      if (!current) return true
+      for (const [other, active] of this.installed) {
+        if (active.requires.includes(key) && (!cascade || !remove(other))) return false
+      }
+      this.game.events.emit('plugin:unload', { id: key }, key)
+      current.scope.dispose()
+      this.installed.delete(key)
+      return true
+    }
+    this.changing = true
+    try {
+      return remove(id)
+    } finally {
+      this.changing = false
+    }
+  }
+  /** @brief 逆序卸载，仅清理这个游戏实例。 */
+  dispose() {
+    for (const id of this.ids.reverse()) this.uninstall(id, true)
+  }
+}

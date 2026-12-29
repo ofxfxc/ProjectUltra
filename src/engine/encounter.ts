@@ -1,3 +1,4 @@
+import { EventBus, EventScope, Memory, type GameBus, type GameScope } from './events/index.ts'
 import { WaveClock } from './encounter/transition.ts'
 export type { WaveTransition, WaveFrame } from './encounter/transition.ts'
 import { prepareBattle, type Retry } from './encounter/retry.ts'
@@ -31,12 +32,28 @@ export type { Stage } from './encounter/options.ts'
 
 type Page = { stage: Stage; cursor: number }
 
+/** @brief 将一场战斗绑定到游戏实例。默认新建独立的事件、作用域和记忆。 */
+export interface EncounterContext {
+  id?: string
+  story?: boolean
+  events?: GameBus
+  memory?: Memory
+  deferStart?: boolean
+}
+
 /**
  * @brief 串联多人指令、攻击判定、行动日志和弹幕的无界面控制器。
  * @details 每个实例只拥有一场遭遇的状态。可自定义界面或直接使用底层 Combat。
  */
 export class Encounter {
   readonly combat: Combat
+  readonly events: GameBus
+  readonly scope: GameScope
+  readonly memory: Memory
+  readonly id: string
+  readonly story: boolean
+  private started = false
+  private disposing = false
   readonly spec: EncounterSpec
   /** @brief 当前是本次遭遇的第几次尝试，从一开始。 */
   readonly attempt: number
@@ -119,7 +136,15 @@ export class Encounter {
     notify: FeedbackSink = () => {},
     i18n = new I18n(),
     retry: Retry = { losses: 0 },
+    context: EncounterContext = {},
   ) {
+    this.events = context.events ?? new EventBus()
+    this.id = context.id ?? ''
+    this.story = !!context.story
+    this.scope = new EventScope(this.events, 'battle/' + this.id)
+    this.memory = (context.memory ?? new Memory()).fork((change) => {
+      this.events.emit('memory:change', { ...change, battle: this }, change.space)
+    })
     this.waveClock = new WaveClock(spec.rules?.transition)
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
     if (spec.rules?.timing) attackPattern(spec.rules.timing)
@@ -132,6 +157,22 @@ export class Encounter {
     this.opposition = new Opposition(spec, this.combat, notify)
     this.disturbance = new MenuTrack(spec.menu)
     if (this.combat.phase === 'lost') this.stage = 'lost'
+    if (!context.deferStart) this.start()
+  }
+
+  /** @brief 存档验证及宿主赋值之后才派发开始事件。重复调用无效。 */
+  start() {
+    if (this.started || this.scope.disposed) return
+    this.started = true
+    this.events.emit('battle:start', { battle: this }, this.id)
+  }
+
+  /** @brief 释放此战斗注册的临时监听与计时器。 */
+  dispose() {
+    if (this.disposing || this.scope.disposed) return
+    this.disposing = true
+    this.events.emit('battle:dispose', { battle: this }, this.id)
+    this.scope.dispose()
   }
 
   /** @brief 当前等待攻击判定的队员索引。 */
@@ -325,6 +366,9 @@ export class Encounter {
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的战斗步长')
+    if (this.scope.disposed) return
+    this.events.clock.advance(dt)
+    if (this.scope.disposed) return
     this.elapsed += dt
     this.flash = Math.max(0, this.flash - dt)
     if (this.stage === 'wave') this.dodge(dt, held, pointer)

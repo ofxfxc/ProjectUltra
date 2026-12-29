@@ -142,9 +142,21 @@ export class Player {
       )
     this.i18n = new I18n(project.locale, playerMessages, project.locales)
     this.game = new Game(project, sfx, this.i18n)
-    this.test = this.game.encounter(encounterId)
-    this.practice = new Practice(() => new Game(project, sfx, this.i18n).encounter(encounterId))
+    this.test = this.trial(encounterId)
+    this.practice = new Practice(() => this.trial(encounterId))
     this.bind()
+  }
+
+  private trial(id: string) {
+    const sandbox = new Game(this.project, sfx, this.i18n)
+    try {
+      const battle = sandbox.encounter(id)
+      battle.scope.own(() => sandbox.dispose())
+      return battle
+    } catch (error) {
+      sandbox.dispose()
+      throw error
+    }
   }
 
   /** @brief 当前用于战斗测试的遭遇。 */
@@ -154,9 +166,16 @@ export class Player {
 
   /** @brief 以新遭遇替换独立战斗和练习，保留剧情存档。 */
   selectEncounter(id: string) {
-    const sandbox = new Game(this.project, sfx, this.i18n)
-    const b = sandbox.encounter(id)
-    const practice = new Practice(() => sandbox.encounter(id))
+    const b = this.trial(id)
+    let practice: Practice
+    try {
+      practice = new Practice(() => this.trial(id))
+    } catch (error) {
+      b.dispose()
+      throw error
+    }
+    this.practice.dispose()
+    this.test.dispose()
     this.test = b
     this.practice = practice
     this.trialId = id
@@ -241,7 +260,11 @@ export class Player {
     const data = this.game.save()
     const g = new Game(this.project, sfx, this.i18n)
     data.world = { ...g.world.save(), flags: data.world.flags, variables: data.world.variables }
-    if (!g.restore(data) || !g.world.travel(id)) return false
+    if (!g.restore(data) || !g.world.travel(id)) {
+      g.dispose()
+      return false
+    }
+    if (this.original) this.game.dispose()
     this.original ??= { game: this.game, story: this.story, time: this.clocks.world }
     this.narrative = new StoryUI(this.ink, this.skin)
     this.game = g
@@ -253,6 +276,7 @@ export class Player {
   /** @brief 丢弃试跑副本并继续原剧情。没有试跑时不影响当前模式。 */
   endPlaytest() {
     if (!this.original) return false
+    this.game.dispose()
     this.game = this.original.game
     this.narrative = this.original.story
     this.clocks.world = this.original.time
@@ -272,11 +296,14 @@ export class Player {
   reset() {
     this.pause(false)
     if (this.mode === 'world') {
+      this.game.dispose()
       this.game = new Game(this.project, sfx, this.i18n)
       this.story.reset()
     }
-    if (this.mode === 'battle')
-      this.test = new Game(this.project, sfx, this.i18n).encounter(this.encounterId)
+    if (this.mode === 'battle') {
+      this.test.dispose()
+      this.test = this.trial(this.encounterId)
+    }
     if (this.mode === 'practice') this.practice.cycle(0)
   }
 
@@ -472,6 +499,10 @@ export class Player {
     if (this.request !== undefined) cancelAnimationFrame(this.request)
     this.listeners.abort()
     this.input.dispose()
+    this.game.dispose()
+    this.original?.game.dispose()
+    this.test.dispose()
+    this.practice.dispose()
     music('off')
   }
 }

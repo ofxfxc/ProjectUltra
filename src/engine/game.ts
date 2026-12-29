@@ -1,3 +1,5 @@
+import { PluginHost, type Plugin } from './plugins.ts'
+import { EventBus, EventScope, Memory, type GameEvents } from './events/index.ts'
 import { upgrade, type GameSave, type Migration } from './checkpoint.ts'
 export type { GameSave, Migration } from './checkpoint.ts'
 import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
@@ -17,6 +19,10 @@ export interface Project extends CampaignOptions {
   locale?: string
   /** @brief 作者词典。角色名、对白、物品等字符串均可写作 @键名。 */
   locales?: Catalog
+  /** @brief 由宿主选择并加载的受信任插件。 */
+  plugins?: readonly Plugin[]
+  /** @brief 游戏事件的随机种子，弹幕仍使用自己的种子。 */
+  seed?: number
   battleRules?: BattleRules
   recruits?: Recruits
   rooms: Room[]
@@ -28,6 +34,12 @@ export interface Project extends CampaignOptions {
 /** @brief 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。 */
 export class Game extends Campaign {
   readonly world: World
+  readonly events: EventBus<GameEvents>
+  readonly scope: EventScope<GameEvents>
+  readonly plugins: PluginHost
+  readonly memory: Memory
+  private checkpointSeed?: number
+  private closing = false
   readonly project: Project
   readonly i18n: I18n
   battle?: Encounter
@@ -42,6 +54,12 @@ export class Game extends Campaign {
     super(project)
     if (!project.heroes.length) throw new RangeError('至少需要一名队员')
     this.project = project
+    this.events = new EventBus<GameEvents>(project.seed)
+    this.scope = new EventScope(this.events, 'game')
+    this.plugins = new PluginHost(this)
+    this.memory = new Memory((change) => {
+      this.events.emit('memory:change', change, change.space)
+    })
     this.i18n = i18n
     this.world = new World(
       project.rooms,
@@ -63,6 +81,23 @@ export class Game extends Campaign {
       }
     }
     this.notify = notify
+    if (project.plugins) this.plugins.install(...project.plugins)
+    this.events.emit('game:start', { game: this }, project.id)
+  }
+
+  /** @brief 撤销游戏、战斗与插件的所有临时资源。 */
+  dispose() {
+    if (this.closing) return
+    this.closing = true
+    this.battle?.dispose()
+    this.events.emit('game:dispose', { game: this }, this.project.id)
+    this.plugins.dispose()
+    this.scope.dispose()
+  }
+
+  /** @brief 游戏自有的错误与事件历史。 */
+  get diagnostics() {
+    return this.events.diagnostics
   }
 
   private validateScript(lines: readonly Line[]) {
@@ -110,7 +145,14 @@ export class Game extends Campaign {
     return this.startBattle(id, this.party, this.bag, retry)
   }
 
-  private startBattle(id: string, party: Hero[], bag: Item[], retry?: Retry) {
+  private startBattle(
+    id: string,
+    party: Hero[],
+    bag: Item[],
+    retry?: Retry,
+    story = false,
+    memory = this.memory,
+  ) {
     const spec = this.project.encounters[id]
     if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
     return new Encounter(
@@ -122,6 +164,7 @@ export class Game extends Campaign {
       this.notify,
       this.i18n,
       retry,
+      { id, events: this.events, memory, story, deferStart: story },
     )
   }
 
@@ -133,7 +176,13 @@ export class Game extends Campaign {
     const battle = this.battle,
       id = this.world.encounter
     if (!id || !battle || battle.stage !== 'lost' || (assisted && !battle.aid)) return false
-    this.battle = this.encounter(id, { losses: battle.attempt, assisted })
+    const attempt = battle.attempt + 1
+    if (this.events.emit('battle:retry', { battle, attempt, assisted }, id).cancelled) return false
+    const next = this.startBattle(id, this.party, this.bag, { losses: battle.attempt, assisted }, true)
+    battle.dispose()
+    this.events.dice.state = this.checkpointSeed ?? this.events.dice.state
+    this.battle = next
+    next.start()
     this.notify(assisted ? 'heal' : 'ok')
     return true
   }
@@ -143,23 +192,37 @@ export class Game extends Campaign {
    * @return 回到地图时报告战斗结果。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    if (this.closing) return
     if (!this.battle) {
+      if (!Number.isFinite(dt) || dt < 0) return
+      this.events.clock.advance(dt)
       this.world.step(dt, held, pressed)
-      if (this.world.encounter) this.battle = this.encounter(this.world.encounter)
+      if (this.world.encounter) {
+        this.checkpointSeed = this.events.dice.state
+        this.battle = this.startBattle(this.world.encounter, this.party, this.bag, undefined, true)
+        this.battle.start()
+      }
       return
     }
     const { stage, combat } = this.battle
     if ((stage === 'won' || stage === 'lost') && pressed.has('ok')) {
+      const battle = this.battle
+      this.events.emit('battle:result', { battle, result: stage }, battle.id)
       if (stage === 'won') {
+        this.memory.replace(battle.memory)
         this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
         this.bag.forEach((item, i) => (item.count = combat.items[i].count))
       }
+      battle.dispose()
+      this.battle = undefined
+      if (stage === 'lost' && this.checkpointSeed !== undefined)
+        this.events.dice.state = this.checkpointSeed
+      this.checkpointSeed = undefined
       this.world.resume(
         stage === 'won',
         combat.enemies.every((enemy) => enemy.spared),
         stage === 'won' ? victory(this.world, combat.enemies, this.project.recruits) : {},
       )
-      this.battle = undefined
       return stage
     }
     this.battle.step(dt, held, pressed, pointer)
@@ -167,7 +230,10 @@ export class Game extends Campaign {
 
   /** @brief 返回可 JSON 序列化的存档。战斗中保存的是战前检查点。 */
   save(): GameSave {
+    const seed = this.checkpointSeed ?? this.events.dice.state
     return {
+      ...(!this.memory.empty ? { memory: this.memory.save() } : {}),
+      ...(seed !== (this.project.seed ?? 1) ? { seed } : {}),
       version: 1,
       revision: this.project.migrations?.length ?? 0,
       project: this.project.id,
@@ -180,6 +246,7 @@ export class Game extends Campaign {
 
   /** @brief 验证存档并载入。失败时保留原状态，不接受其他项目的数据。 */
   restore(data: unknown): boolean {
+    if (this.closing || this.events.current !== undefined || this.events.clock.advancing) return false
     try {
       const save = upgrade(data, this.project.id, this.initialAccount(), this.project.migrations)
       if (!save) return false
@@ -207,6 +274,10 @@ export class Game extends Campaign {
       !this.bag.every((_, i) => valid(s.items[i]))
     )
       return false
+    const seed = s.seed === undefined ? (this.project.seed ?? 1) : s.seed
+    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) return false
+    const memory = new Memory()
+    if (s.memory !== undefined) memory.load(s.memory)
     const account = s.campaign
     if (!this.validAccount(account)) return false
     // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
@@ -223,12 +294,21 @@ export class Game extends Campaign {
           check.encounter,
           party,
           this.bag.map((item, i) => ({ ...item, count: s.items[i] })),
+          undefined,
+          true,
+          memory,
         )
       : undefined
     if (!this.world.restore(s.world)) return false
+    this.battle?.dispose()
+    this.events.restart(seed)
+    this.memory.replace(memory)
+    this.checkpointSeed = pending ? seed : undefined
     this.loadAccount(account, party)
     this.bag.forEach((item, i) => (item.count = s.items[i]))
     this.battle = pending
+    this.events.emit('game:restore', { game: this }, this.project.id)
+    pending?.start()
     return true
   }
 }

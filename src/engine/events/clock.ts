@@ -46,6 +46,9 @@ export class Timeline {
   constructor(diagnostics = new Diagnostics()) {
     this.diagnostics = diagnostics
   }
+  get advancing() {
+    return this.stepping
+  }
   get time() {
     return this.now
   }
