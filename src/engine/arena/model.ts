@@ -44,7 +44,7 @@ export type Shot = Point &
     ay?: number
     radius?: number
     damage?: number
-    /** @brief rule 为 tp 时，接触立即获得的 TP。默认 2，不触发擦弹。 */
+    /** @brief 拾取或主动防御成功时的固定 TP，可设为 0 让玩家另行拾取。省略时按机制结算。 */
     reward?: number
     kind?: string
     shape?: HitShape

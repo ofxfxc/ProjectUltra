@@ -22,6 +22,8 @@ function createHero(hero: Hero): HeroState {
   return { ...hero, skills, maxHp, defending: false, down: 0, statuses: [] }
 }
 
+type ResolvedRules = Readonly<BattleRules & Required<Pick<BattleRules, 'defendTP' | 'hitTP'>>>
+
 /** @brief 仅暴露结算时可读写的数值与成员，不提供控制流入口。 */
 export interface BattleDraft {
   heroes: HeroState[]
@@ -29,7 +31,7 @@ export interface BattleDraft {
   bag: Item[]
   round: number
   points: number
-  rules: Readonly<BattleRules>
+  rules: ResolvedRules
 }
 
 /** @brief 单场战斗持有的可变数据。初始化时复制配置，跨场战斗互不污染。 */
@@ -39,7 +41,7 @@ export class Roster {
   readonly bag: Item[]
   points: number
   round = 0
-  readonly rules: Readonly<BattleRules>
+  readonly rules: ResolvedRules
 
   constructor(
     party: readonly Hero[],
@@ -61,7 +63,12 @@ export class Roster {
         (rules.immediateTP === undefined || typeof rules.immediateTP === 'boolean'),
       'TP rules',
     )
-    this.rules = { ...rules }
+    requireStat(rules.darkness === undefined || typeof rules.darkness === 'boolean', 'darkness')
+    this.rules = {
+      ...rules,
+      defendTP: rules.defendTP ?? (rules.darkness ? 2 : 16),
+      hitTP: rules.hitTP ?? 2,
+    }
     this.heroes = party.map(createHero)
     for (const h of this.heroes) if (!h.hp) h.down = rules.downTurns ?? 0
     this.foes = enemies.map((enemy) => {

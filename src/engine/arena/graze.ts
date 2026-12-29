@@ -61,9 +61,11 @@ export class Graze {
     const weight = first ? 1 : this.sustain * dt
     if (!weight || b.graze === false) return
     const points = (b.graze ?? this.base) * this.scale.tp
+    const cut = (b.bonus ?? this.bonus) * this.scale.time
+    if (!points && !cut) return
     this.award(points * weight)
     const limit = Math.max(0, this.duration - time - dt - this.tail - this.saved)
-    this.saved += Math.min((b.bonus ?? this.bonus) * weight * this.scale.time, limit)
+    this.saved += Math.min(cut * weight, limit)
     this.flashUntil = Math.max(this.flashUntil, time + (first ? 1 / 3 : 0.1))
     if (first) {
       this.count++

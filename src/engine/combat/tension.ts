@@ -16,7 +16,7 @@ export function budget(r: BattleDraft, plans: readonly Plan[]) {
     points -= plan.cost
     if (immediate(r, plan)) {
       const c = plan.command
-      const n = c.kind === 'item' ? r.bag[c.index].tp : (r.rules.defendTP ?? 16)
+      const n = c.kind === 'item' ? r.bag[c.index].tp : r.rules.defendTP
       points = Math.min(100, points + (n ?? 0))
     }
   }

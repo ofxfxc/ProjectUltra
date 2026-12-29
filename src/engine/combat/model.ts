@@ -3,6 +3,8 @@ import type { Text } from '../i18n.ts'
 
 /** @brief 可按项目或遭遇指定的战斗规则。未指定时保持基础规则。 */
 export interface BattleRules {
+  /** @brief 黑暗战。默认防御给 2 TP，普攻奖励按准确度折算到 1 或 2。普通擦弹不产生收益。 */
+  darkness?: boolean
   /** @brief 普攻命中时 true 按时机获得 2 到 6 TP，数字指定固定值。 */
   attackTP?: boolean | number
   /** @brief 每次防御的固定收益，默认 16。 */

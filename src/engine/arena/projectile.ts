@@ -249,7 +249,7 @@ export class Field {
     if (b.rule !== 'heal') {
       const defense = defend(a, b, dt, d, x, y)
       if (defense) {
-        const award = defenseAward(defense, a.soul.powers)
+        const award = b.reward ?? defenseAward(defense, a.soul.powers)
         a.graze.award(award)
         this.report(a, b, defense, award)
         return
@@ -302,7 +302,7 @@ export class Field {
         move(b, dt)
         if (b.durability && b.age > b.warning && shoot(a, b, x + oldX, y + oldY, angle)) {
           b.alive = false
-          const award = defenseAward('break')
+          const award = b.reward ?? defenseAward('break')
           a.graze.award(award)
           this.report(a, b, 'break', award)
         } else this.collide(a, b, dt, x, y, angle, moved)

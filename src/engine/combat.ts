@@ -112,9 +112,14 @@ export class Combat {
     return this.roster.points
   }
 
+  /** @brief 黑暗战会减少常规 TP 来源。供弹幕、训练器和界面共用。 */
+  get darkness() {
+    return !!this.roster.rules.darkness
+  }
+
   /** @brief 当前遭遇中一次防御能提供的 TP，未扣除溢出。 */
   get defendTP() {
-    return this.roster.rules.defendTP ?? 16
+    return this.roster.rules.defendTP
   }
 
   /** @brief 按顺序扣除已选行动的预留，计入防御和固定补给。可直接用于后一名队员的选令。 */
@@ -263,7 +268,7 @@ export class Combat {
       absorb(hero, hero.defending ? Math.ceil(incoming / 2) : incoming),
       this.roster.rules.downTurns,
     )
-    if (dealt) this.graze(this.roster.rules.hitTP ?? 2)
+    if (dealt) this.graze(this.roster.rules.hitTP)
     if (this.roster.heroes.every((member) => !member.hp)) this.state = 'lost'
     return dealt
   }

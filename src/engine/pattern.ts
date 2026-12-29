@@ -131,3 +131,55 @@ export function beam(a: Arena, { from, to, width, warning, active, shot }: Beam)
     persistent: true,
   })
 }
+
+/** @brief 可以在爆炸、净化和格挡后留下的拾取物。指定范围后才会向灵魂靠拢。 */
+export type Pickup = {
+  kind?: string
+  radius?: number
+  lifetime?: number
+  /** @brief 距离小于此值后自动吸引，0 表示保持静止。 */
+  attract?: number
+  /** @brief 吸引速度，单位为逻辑像素每秒。 */
+  speed?: number
+} & ({ tp: number } | { heal: number; target?: number | 'all' })
+
+/** @brief 在事件坐标生成拾取物。默认延续当前发射者，接触才会计入战报。 */
+export function drop(a: Arena, position: Point, pickup: Pickup) {
+  const attract = pickup.attract ?? 0,
+    speed = pickup.speed ?? 124
+  const amount = 'tp' in pickup ? pickup.tp : pickup.heal
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    ('tp' in pickup && 'heal' in pickup) ||
+    !Number.isFinite(attract) ||
+    attract < 0 ||
+    !Number.isFinite(speed) ||
+    speed < 0
+  )
+    throw new RangeError('无效拾取物参数')
+  const item =
+    'tp' in pickup
+      ? { rule: 'tp' as const, reward: amount }
+      : { rule: 'heal' as const, damage: amount, target: pickup.target }
+  return a.emit({
+    ...item,
+    x: position.x,
+    y: position.y,
+    dx: 0,
+    dy: 0,
+    kind: pickup.kind,
+    lifetime: pickup.lifetime ?? 2,
+    radius: pickup.radius ?? 6,
+    tick: attract
+      ? (b, field, dt) => {
+          const x = field.x - b.x,
+            y = field.y - b.y,
+            d = Math.hypot(x, y)
+          const k = d > 0 && d <= attract ? Math.min(speed / d, 1 / dt) : 0
+          b.dx = x * k
+          b.dy = y * k
+        }
+      : undefined,
+  })
+}

@@ -7,7 +7,7 @@ import { frame, glint, text, type Ink } from '../paint.ts'
 /** @brief 竖条同时显示当前可用、已经预留和正在预览的 TP。 */
 export function gauges(c: Ink, b: Encounter, s: Motion, time: number) {
   const tp = s.pose.tp
-  const color = tp === 100 ? '#ffdf4b' : '#ff9228'
+  const color = tp === 100 ? '#ffdf4b' : b.combat.darkness ? '#3295ff' : '#ff9228'
   const pulse = Math.max(0, 1 - (time - s.tp.start) * 3)
   const cost = b.stage === 'detail' || b.stage === 'target' ? (b.options[b.cursor]?.cost ?? 0) : 0
   text(c, 'TP', 36, 30, 24, color)
@@ -21,7 +21,7 @@ export function gauges(c: Ink, b: Encounter, s: Motion, time: number) {
   c.fillRect(27, 235 - base, 18, base)
   c.fillStyle = color
   c.fillRect(27, 235 - v, 18, v)
-  c.fillStyle = '#fff486'
+  c.fillStyle = b.combat.darkness && tp < 100 ? '#8eeeff' : '#fff486'
   c.fillRect(27, 235 - v, 4, v)
   if (cost > 0) {
     c.save()

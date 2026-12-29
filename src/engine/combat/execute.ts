@@ -17,7 +17,7 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
   }
   if (command.kind === 'defend') {
     hero.defending = true
-    const gain = r.rules.defendTP ?? 16
+    const gain = r.rules.defendTP
     changes.push({ side: 'party', kind: 'defend', target: actor, amount: gain })
     return report({ key: 'log.defend', values: { hero: hero.name } }, 0, gain)
   }
@@ -94,7 +94,9 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     r.rules.attackTP && command.kind === 'attack' && hits.length
       ? typeof r.rules.attackTP === 'number'
         ? r.rules.attackTP
-        : 2 + Math.round(4 * quality)
+        : r.rules.darkness
+          ? 1 + Math.round(quality)
+          : 2 + Math.round(4 * quality)
       : 0
   if (targets.length > 1)
     message = { key: 'log.area', values: { name, count: new Set(changes.map((c) => c.target)).size } }
