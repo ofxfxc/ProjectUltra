@@ -1,0 +1,59 @@
+# 开发、排错与发布
+
+## 本地开发
+
+使用 Node.js 22.18 或更新版本，推荐 Node.js 24。仓库保留 npm 锁文件。首次进入执行 `npm ci`，运行 `npm run dev` 后按页面用途选择入口。
+
+| 地址 | 用途 |
+| --- | --- |
+| [工作台](http://127.0.0.1:5173/) | 剧情、独立战斗和弹幕练习。加 `?debug=1` 自动打开 F3 |
+| [剧情版](http://127.0.0.1:5173/adventure.html) | 从标题开始，去掉调试面板，适合发给试玩玩家 |
+| [调试版](http://127.0.0.1:5173/debug.html) | 未压缩并内联源码映射，F3 默认展开。可在开发者工具给原始 TS 下断点 |
+
+开发服务器收到请求时打包。修改文件后刷新即可。可设置 `PORT` 更换端口。开发模式不执行完整内容校验。准备分享前先运行 `npm run build`。工作台和剧情版保存在 Git 中，`debug.html`、`dist/`、`artifacts/` 由构建生成。调试源码映射可能包含整个剧本，发出前请考虑剧透。
+
+## 复现一次失败
+
+1. 在 F3 中选择遭遇与波次，再点练习。勾选判定显示，观察受击核心、擦弹距离、弹体边界和预警。选令阶段可查看光标与按钮实际位置。
+2. 选择 0.25、0.5、1、2 或 4 倍速。N 单步推进一帧并保持暂停。每个逻辑帧对应 1/60 秒。关闭检查器会恢复 1 倍速。
+3. 展开输入录制，开始录制后从波次起点操作。播放或导出 JSON，再用相同版本导入复查。记录仅包含当前练习波次，剧情状态和音视频不在里面。脚本变动后如果摘要不同，面板会报告差异。
+4. 对地图问题，选择房间跳转，在临时剧情里设置或移除标记。打开几何显示检查障碍物、跟随轨迹、巡逻视野和事件区。在测试副本中保存、读取和导入会禁用。点恢复或关闭面板返回原有进度。
+5. 提交问题时附上版本号、操作系统、浏览器、房间或波次、输入方式、复现步骤、预期与实际结果。如果是弹幕判定问题，最好附上最短的录制文件。若是存档问题，请先检查文件中是否有不希望公开的内容。
+
+## 代码边界
+
+- `src/engine` 负责可独立运行的规则与时间轴。游戏数据由调用方创建。避免在这里读取当前页面、设备时钟或站点存储。
+- `src/player` 对接 Canvas、输入、Web Audio 和浏览器图像。`src/kit` 提供可选主题。`src/author` 包含独立的导入器和校验器。
+- `src/example` 放完整示例，`src/workshop` 放调试面板。`starter` 只引用实际发出的引擎包，避免模板依赖仓库里未发布的内部文件。
+- 一个改动聚焦一个任务，测试和文档跟随功能提交。公共符号写 Doxygen 风格的 `@brief`，必要时补充 `@param`、`@return`、`@throws`、单位和边界。`tools/docs.mjs` 根据 TypeScript 声明追踪四个包入口，对缺少说明的导出报告错误。
+
+## 验收
+
+```sh
+npm run format
+npm run verify
+git diff --check
+```
+
+`npm run verify` 包括格式检查、严格类型检查、词典与内容预检、库和单页构建、API 文档生成、手册检查、规则与连续通关测试、浏览器断网测试，以及新建独立项目的演练。`npm run verify:core` 省去最后的模板演练。`npm run check:guides` 单独检查本地 Markdown 链接，并按构建出的库声明编译指南中的 TS 片段。单独运行它之前先执行 `npm run lib`。
+
+浏览器测试使用 Playwright Core，支持手动指定 `CHROME_PATH`。找不到浏览器时可以用 `node node_modules/playwright-core/cli.js install chromium`。首次安装开发依赖需要联网。单页运行时无需联网。性能测试单独运行，详见[测量方法](PERFORMANCE.md)。
+
+## GitHub 工作流
+
+| 事件 | 工作流 | 结果 |
+| --- | --- | --- |
+| 推送到 `main`、发起 PR、手动运行 | `.github/workflows/ci.yml` | Ubuntu 与 Node.js 24 上运行验收，比较 Git 中的成品和文档，生成保留 14 天的调试附件 |
+| 推送 `v主版本.次版本.修订号` 标签 | `.github/workflows/release.yml` | 调用同一套校验，打包对应提交，再由独立发布作业检查 SHA-256 并创建 GitHub Release |
+
+验证作业只读仓库。写入发行版权限只交给发布作业。工作流固定到 action 提交，升级时一并更新旁边的版本注释。发布使用 GitHub 自带的作业令牌。库作为本地安装包随发行版交付，不会上传到 npm 注册表。
+
+## 发版清单
+
+1. 在干净的 Git 分支上运行 `npm version 0.4.0 --no-git-tag-version`。这里用 0.4.0 举例。准备 `docs/releases/0.4.0.md`，更新 README 的示例文件名与迁移说明。
+2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html` 和 `docs/API.md` 已提交。工作区应当干净，包括未跟踪文件。
+3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.4.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.4.0 -m "ProjectUltra v0.4.0"` 标记已验证的提交，再运行 `git push origin v0.4.0`。标签和包版本不一致时打包会停止。
+5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对三个 HTML、源码 ZIP、模板 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
+
+[创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)
