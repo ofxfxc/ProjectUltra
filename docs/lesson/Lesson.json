@@ -1,0 +1,140 @@
+{
+  "format": "ultra.pier/1",
+  "id": "pier-7b5d821d959d87f6",
+  "locale": "zh-CN",
+  "multilingual": false,
+  "lines": {
+    "zh-CN": {
+      "title": "小灯蛾的假条",
+      "guide": "渡口向导",
+      "hero": "岚",
+      "friend": "焰",
+      "hello": "小灯蛾值了七年夜班，头一回请假。\n它说想坐一趟船，\n从海上看看回家的灯。",
+      "yes": "我来换班",
+      "no": "再等等",
+      "safe": "灯又飞回船头了。今晚，有人能回家。",
+      "quiet": "船头空了。我们只好等天亮。",
+      "moth": "小灯蛾",
+      "dance": "记住暗号",
+      "sing": "点亮掌心",
+      "rain": "迎风",
+      "flavor": "翅膀拍起一阵咸咸的风。",
+      "taunt": "别眨眼。我要借你一阵风。"
+    },
+    "en": {
+      "title": "Last Light at the Pier",
+      "guide": "Ferryman",
+      "hero": "Lan",
+      "friend": "Ember",
+      "hello": "See that light on the bow? It grew wings.",
+      "yes": "Follow it",
+      "no": "Wait",
+      "safe": "The light is back on the bow. Someone gets to go home tonight.",
+      "quiet": "The bow is dark. We wait for daylight.",
+      "moth": "Dusk Moth",
+      "dance": "Dance",
+      "sing": "Whistle",
+      "rain": "Headwind",
+      "flavor": "Two wings stir the salty air.",
+      "taunt": "Eyes open. Let me lend you a breeze."
+    },
+    "ja": {
+      "title": "桟橋のともしび",
+      "guide": "渡し守",
+      "hero": "ラン",
+      "friend": "ホノオ",
+      "hello": "船首の灯りが見える？羽が生えたんだ。",
+      "yes": "追いかける",
+      "no": "待つ",
+      "safe": "灯りは船に戻った。今夜は家に帰れる人がいる。",
+      "quiet": "船首は真っ暗だ。夜明けを待とう。",
+      "moth": "宵のガ",
+      "dance": "踊る",
+      "sing": "口笛",
+      "rain": "向かい風",
+      "flavor": "羽ばたくたびに潮の香りがする。",
+      "taunt": "目を開けて。風を貸してあげる。"
+    }
+  },
+  "voice": 3,
+  "rate": 30,
+  "effect": "plain",
+  "hp": 88,
+  "mercy": 40,
+  "menu": "attack",
+  "map": {
+    "spawn": {
+      "x": 288,
+      "y": 334
+    },
+    "post": {
+      "x": 343,
+      "y": 314
+    },
+    "rover": {
+      "x": 604,
+      "y": 354
+    },
+    "turn": {
+      "x": 247,
+      "y": 304
+    },
+    "behavior": "chase",
+    "delay": 290,
+    "reach": 182,
+    "pace": 166
+  },
+  "waves": [
+    {
+      "mode": "free",
+      "speed": 148,
+      "beat": 740,
+      "damage": 9,
+      "tilt": 0,
+      "columns": [
+        "oo...ooo",
+        "ooo...oo",
+        "oooo...o",
+        "ooo...oo",
+        "oo...ooo",
+        "o...oooo",
+        "oo...ooo",
+        "ooo...oo"
+      ]
+    },
+    {
+      "mode": "free",
+      "speed": 148,
+      "beat": 740,
+      "damage": 9,
+      "tilt": 0,
+      "columns": [
+        "oo..+ooo",
+        "ooo.+.oo",
+        "oooo+..o",
+        "ooo...oo",
+        "oo...ooo",
+        "o...oooo",
+        "oo...ooo",
+        "ooo...oo"
+      ]
+    },
+    {
+      "mode": "guard",
+      "speed": 109,
+      "beat": 740,
+      "damage": 9,
+      "tilt": 0,
+      "columns": [
+        "..o.....",
+        "....o...",
+        "......o.",
+        "o.......",
+        "...o....",
+        ".o......",
+        ".......o",
+        ".....o.."
+      ]
+    }
+  ]
+}

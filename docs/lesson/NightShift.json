@@ -1,0 +1,157 @@
+{
+  "format": "ultra.pier/1",
+  "id": "pier-842551ff5671a6fc",
+  "locale": "zh-CN",
+  "multilingual": true,
+  "lines": {
+    "zh-CN": {
+      "title": "小灯蛾的假条",
+      "guide": "值夜人",
+      "hero": "汐",
+      "friend": "阿烬",
+      "hello": "小灯蛾值了七年夜班，头一回请假。\n它说想坐一趟船，\n从海上看看回家的灯。",
+      "yes": "我来换班",
+      "no": "我怕黑",
+      "safe": "船绕过礁石，朝岸上闪了两短一长。\n你把手举高了些。它又闪了一遍。",
+      "quiet": "你捡起那张假条。背面还有一行小字。\n「如果没人替班，就当我没问。」",
+      "moth": "小灯蛾",
+      "dance": "记住暗号",
+      "sing": "点亮掌心",
+      "rain": "两短一长",
+      "flavor": "小灯蛾一边比画，一边偷瞄末班船。",
+      "taunt": "两短一长。你也闪一次给我看？"
+    },
+    "en": {
+      "title": "A Night Off",
+      "guide": "Night watch",
+      "hero": "Tide",
+      "friend": "Ash",
+      "hello": "Wick’s kept watch for seven years.\nTonight he wants a ferry ride.\nTo see his own light from the sea.",
+      "yes": "Take his shift",
+      "no": "Afraid of the dark",
+      "safe": "The ferry rounds the reef. Two short flashes, one long.\nYou raise your hand a little higher. He does it again.",
+      "quiet": "You pick up his request. There’s a note on the back.\n“If nobody can cover for me, forget I asked.”",
+      "moth": "Wick",
+      "dance": "Learn the signal",
+      "sing": "Light your palm",
+      "rain": "Two short, one long",
+      "flavor": "Wick keeps glancing at the last ferry.",
+      "taunt": "Two short, one long. Can you do it too?"
+    },
+    "ja": {
+      "title": "灯り番の休暇届",
+      "guide": "夜警さん",
+      "hero": "シオ",
+      "friend": "アッシュ",
+      "hello": "夜番を始めて七年。初の休暇だって。\n船に乗って、海の上から一度、\n帰り道の灯りを見たいんだと。",
+      "yes": "夜番を代わる",
+      "no": "暗いのは苦手",
+      "safe": "岩場を回った船が、短く二回、長く一回光った。\n手をもう少し高く上げる。もう一度、同じ合図が返ってきた。",
+      "quiet": "休暇届を拾った。裏に小さな字でこう書いてある。\n「代わりがいなければ、今のは忘れてください」",
+      "moth": "あかりガ",
+      "dance": "合図を覚える",
+      "sing": "手のひらを灯す",
+      "rain": "短く二回、長く一回",
+      "flavor": "あかりガは合図を教えながら、ちらちらと最終便を見ている。",
+      "taunt": "短く二回、長く一回。やってみてくれる？"
+    }
+  },
+  "voice": 1,
+  "rate": 28,
+  "effect": "plain",
+  "hp": 88,
+  "mercy": 38,
+  "menu": "attack",
+  "map": {
+    "spawn": {
+      "x": 280,
+      "y": 341
+    },
+    "post": {
+      "x": 331,
+      "y": 312
+    },
+    "rover": {
+      "x": 652,
+      "y": 366
+    },
+    "turn": {
+      "x": 278,
+      "y": 362
+    },
+    "behavior": "chase",
+    "delay": 317,
+    "reach": 156,
+    "pace": 152
+  },
+  "waves": [
+    {
+      "mode": "free",
+      "speed": 135,
+      "beat": 690,
+      "damage": 6,
+      "tilt": 6,
+      "columns": [
+        "..o..o..",
+        "..o..o..",
+        "...**...",
+        "oo....oo",
+        "...bb...",
+        "oo....oo",
+        "...++...",
+        "...o.o.."
+      ]
+    },
+    {
+      "mode": "guard",
+      "speed": 109,
+      "beat": 740,
+      "damage": 9,
+      "tilt": 0,
+      "columns": [
+        "..o.....",
+        "....o...",
+        "......o.",
+        "o.......",
+        "...o....",
+        ".o......",
+        ".......o",
+        ".....o.."
+      ]
+    },
+    {
+      "mode": "shot",
+      "speed": 148,
+      "beat": 740,
+      "damage": 9,
+      "tilt": 0,
+      "columns": [
+        "..oo....",
+        "...oo...",
+        "..o..o..",
+        "...*....",
+        ".oo..oo.",
+        "...oo...",
+        "....+...",
+        "..oooo.."
+      ]
+    },
+    {
+      "mode": "light",
+      "speed": 148,
+      "beat": 740,
+      "damage": 9,
+      "tilt": 0,
+      "columns": [
+        ".o......",
+        "...o....",
+        ".....o..",
+        "......o.",
+        "....o...",
+        "..o.....",
+        "....o...",
+        "...o...."
+      ]
+    }
+  ]
+}

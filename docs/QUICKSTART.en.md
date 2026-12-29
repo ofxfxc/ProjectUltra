@@ -10,6 +10,8 @@ Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party command
 
 Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.5.0/ProjectUltra-v0.5.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
 
+[Watch the 80-second lesson and get both editable drafts](lesson/README.md). Open `NightShift.json` for the full story in three languages, or `Lesson.json` to continue the video exercise. After importing, choose English again. Try taking over at frame 232 and changing just two cells to reverse the dodge.
+
 1. In **Story**, write an opening line and press **Hear dialogue** to try the eight voices. Open **After the battle** to write different lines for sparing and defeating the enemy.
 2. In **Map**, choose **Patrol and chase on sight**. Drag the enemy or the turnaround point onto the ground. Choose **Test paths** to see your ally's trail and the enemy's field of view. Stay still at the default starting point to trigger a battle. When it ends, return to the guide.
 3. In **Battle**, change the command names. For a peaceful ending, use the first ACT and have your ally defend. Next turn, spend 16 TP on the second ACT and have your ally spare.
