@@ -1,0 +1,95 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { WaveRun } from '../src/engine/index.ts'
+import { project } from '../src/example/project.ts'
+
+test('逐一录制全部练习，变更语言后从 JSON 重放。逐帧接触、计时和最终摘要一致', () => {
+  let waves = 0,
+    hits = 0,
+    grazes = 0
+  for (const [id, spec] of Object.entries(project.encounters))
+    for (let i = 0; i < spec.waves.length; i++) {
+      const record = new WaveRun(project, id, i)
+      const events = []
+      while (!record.done) {
+        const frame = record.frames
+        const held = new Set([['left', 'up', 'right', 'down'][Math.floor(frame / 31) % 4]])
+        if (frame % 41 < 29) held.add('ok')
+        if (frame % 65 < 13) held.add('back')
+        const p = frame % 100 < 12 ? { x: 320 + (frame % 80), y: 100 + (frame % 50) } : undefined
+        record.step(held, p)
+        events.push(record.arena.contacts.map((e) => [e.kind, e.id, e.time, e.amount]))
+      }
+      const tape = JSON.parse(JSON.stringify(record.tape()))
+      const replay = WaveRun.replay({ ...project, locale: 'ja' }, tape)
+      assert.ok(replay.replaying)
+      assert.equal(replay.verified, undefined)
+      assert.ok(tape.runs.length * 2 < tape.frames)
+      tape.runs.length = 0
+      while (replay.step(new Set(['ignore', 'down']), { x: 80, y: 91 })) {
+        assert.deepEqual(
+          replay.arena.contacts.map((e) => [e.kind, e.id, e.time, e.amount]),
+          events[replay.frames - 1],
+          id + ' / ' + i + ' / ' + replay.frames,
+        )
+      }
+      assert.equal(replay.step(), false)
+      assert.equal(replay.verified, true, id + ' / ' + i)
+      assert.deepEqual(replay.result, record.result)
+      assert.deepEqual(replay.tape(), record.tape())
+      hits += replay.hits
+      grazes += replay.result.grazes
+      waves++
+    }
+  assert.ok(waves >= 30 && hits > 0 && grazes > 0)
+  console.log('回放核对', waves, '波，受击', hits, '次，擦弹', grazes, '次')
+})
+
+test('部分回放冻结在导出时的帧，导出结果互相隔离，数值改变时报告不一致', () => {
+  const run = new WaveRun(project, 'warden', 0)
+  assert.equal(run.tape(), undefined)
+  for (let i = 0; i < 75; i++) run.step()
+  const data = run.tape()
+  assert.deepEqual(data.runs, [[75, 0]])
+  run.step()
+  const replay = WaveRun.replay(project, data)
+  while (replay.step()) {}
+  assert.equal(replay.frames, 75)
+  assert.equal(replay.total, 75)
+  assert.ok(replay.arena.remaining > 0 && replay.verified)
+  data.result.x++
+  const different = WaveRun.replay(project, data)
+  while (different.step()) {}
+  assert.equal(different.verified, false)
+  assert.equal(replay.verified, true)
+})
+
+test('无效输入在运行项目前拒绝。不得按原型键、外部项目或任意帧数发起回放', () => {
+  const r = new WaveRun(project, 'warden', 0)
+  r.step()
+  const tape = r.tape()
+  for (const patch of [
+    { format: 'v0' },
+    { project: 'other' },
+    { encounter: '__proto__' },
+    { encounter: 'constructor' },
+    { wave: -1 },
+    { wave: 100 },
+    { frames: 18001 },
+    { frames: Infinity },
+    { frames: 1.1 },
+    { frames: 0 },
+    { runs: [] },
+    { runs: [[0, 0]] },
+    { runs: [[1, 64]] },
+    { runs: [[2, 3]] },
+    { runs: [[1, 0, 2]] },
+    { runs: [[1, 0, NaN, 0]] },
+    { runs: [[1, 0, 0, 1e7]] },
+    { result: {} },
+    { result: { ...tape.result, x: null } },
+  ])
+    assert.throws(() => WaveRun.replay(project, { ...tape, ...patch }), RangeError)
+  assert.throws(() => r.step(new Set(), { x: NaN, y: 0 }), RangeError)
+  assert.equal(r.frames, 1)
+})
