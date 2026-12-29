@@ -88,7 +88,7 @@ export const project: Project = {
   ],
   items: [
     { name: '@item.pie', count: 3, heal: 50 },
-    { name: '@item.cocoa', count: 2, heal: 26 },
+    { name: '@item.cocoa', count: 2, heal: 26, tp: 16 },
   ],
   encounters: {
     warden,
@@ -96,6 +96,7 @@ export const project: Project = {
       art: 'maestro',
       boss: true,
       tp: 28,
+      rules: { defendTP: 8 },
       defeatLines: ['@maestro.loss1', '@maestro.loss2', '@maestro.loss3'],
       retryAid: {
         after: 2,

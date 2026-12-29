@@ -65,5 +65,6 @@
   "retry.ok": "Z もう一度",
   "retry.menu": "C お助けで再戦",
   "retry.back": "X マップに戻る",
-  "soul.bounce": "Z で青い台に突進　↑ ↓ で影を次の台に合わせる"
+  "soul.bounce": "Z で青い台に突進　↑ ↓ で影を次の台に合わせる",
+  "bag.combat": "戦闘専用"
 }

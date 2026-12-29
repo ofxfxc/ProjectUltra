@@ -22,7 +22,11 @@ export function options(
 ): Option[] {
   const tr = b.i18n
   if (stage === 'command')
-    return actions.map((key, id) => ({ id, text: tr.t('cmd.' + key), hint: tr.t('hint.' + key) }))
+    return actions.map((key, id) => ({
+      id,
+      text: tr.t('cmd.' + key),
+      hint: tr.t('hint.' + key, { amount: b.defendTP }),
+    }))
   if (stage === 'target') {
     if (
       action === 'item' ||
@@ -101,7 +105,15 @@ export function options(
     return b.items.map((s, id) => ({
       id,
       text: tr.resolve(s.name),
-      hint: tr.t('hint.stock', { count: b.availableItem(id), heal: s.heal }),
+      hint: [
+        tr.t(s.heal ? 'hint.stock' : 'hint.stockCount', { count: b.availableItem(id), heal: s.heal }),
+        s.tp ? 'TP +' + s.tp : '',
+        s.all ? tr.t('hint.all') : '',
+        s.cleanse ? tr.t('hint.cleanse') : '',
+        s.reviveOnly ? tr.t('hint.revive') : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
     }))
   }
   return []

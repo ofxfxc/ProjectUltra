@@ -203,10 +203,12 @@ test('独立训练实例不覆盖剧情战斗，存档校验失败时保留进�
   const battle = enterMoth(game)
   choose(battle, '防御')
   const before = snapshot(game)
+  const guardTP = battle.combat.availableTP
+  assert.equal(guardTP, 16)
   const practice = game.encounter('twins')
   choose(practice, '魔法', '星刃', '幼蝶 1')
   assert.equal(practice.combat.availableTP, 6)
-  assert.equal(battle.combat.availableTP, 0)
+  assert.equal(battle.combat.availableTP, guardTP)
   for (const invalid of [
     { project: 'other' },
     { version: 2 },

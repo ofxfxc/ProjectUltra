@@ -3,8 +3,14 @@ import type { Text } from '../i18n.ts'
 
 /** @brief 可按项目或遭遇指定的战斗规则。未指定时保持基础规则。 */
 export interface BattleRules {
-  /** @brief 普攻命中按时机获得 2 到 6 TP。 */
-  attackTP?: boolean
+  /** @brief 普攻命中时 true 按时机获得 2 到 6 TP，数字指定固定值。 */
+  attackTP?: boolean | number
+  /** @brief 每次防御的固定收益，默认 16。 */
+  defendTP?: number
+  /** @brief 受击后获得的 TP，默认 2。 */
+  hitTP?: number
+  /** @brief 允许后续队员使用同一轮防御和道具提供的 TP，默认开启。 */
+  immediateTP?: boolean
   /** @brief 同步推进队员的攻击条。省略时每个人独立开始计时。 */
   timing?: AttackPattern
   /** @brief 倒下后多少个敌方回合起身，零表示只能使用治疗。 */
@@ -147,6 +153,7 @@ export type Resolution = 'spared' | 'pacified' | 'frozen' | 'defeated'
 export interface Item {
   name: string
   count: number
+  /** @brief 纯 TP 或净化道具设为 0。 */
   heal: number
   all?: boolean
   reviveOnly?: boolean

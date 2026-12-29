@@ -50,6 +50,15 @@ export class Roster {
     requireStat(integer(tp, 0, 100), 'TP')
     this.points = tp
     requireStat(integer(rules.downTurns ?? 0), 'downTurns')
+    requireStat(
+      integer(rules.defendTP ?? 16, 0, 100) &&
+        integer(rules.hitTP ?? 2, 0, 100) &&
+        (rules.attackTP === undefined ||
+          typeof rules.attackTP === 'boolean' ||
+          integer(rules.attackTP, 0, 100)) &&
+        (rules.immediateTP === undefined || typeof rules.immediateTP === 'boolean'),
+      'TP rules',
+    )
     this.rules = { ...rules }
     this.heroes = party.map(createHero)
     for (const h of this.heroes) if (!h.hp) h.down = rules.downTurns ?? 0
@@ -94,7 +103,11 @@ export class Roster {
     })
     this.bag = items.map((item) => {
       requireStat(
-        integer(item.count) && integer(item.heal, 1) && integer(item.tp ?? 0, 0, 100),
+        integer(item.count) &&
+          integer(item.heal) &&
+          integer(item.tp ?? 0, 0, 100) &&
+          !!(item.heal || item.tp || item.cleanse) &&
+          (!item.reviveOnly || item.heal > 0),
         item.name,
       )
       return { ...item }

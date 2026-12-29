@@ -30,6 +30,7 @@ import {
 } from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
+import { immediate, credit } from './combat/tension.ts'
 import { execute } from './combat/execute.ts'
 export type * from './combat/model.ts'
 
@@ -111,7 +112,12 @@ export class Combat {
     return this.roster.points
   }
 
-  /** @brief 扣除魔法预留后可继续使用的 TP。防御收益在本轮结算后入账。 */
+  /** @brief 当前遭遇中一次防御能提供的 TP，未扣除溢出。 */
+  get defendTP() {
+    return this.roster.rules.defendTP ?? 16
+  }
+
+  /** @brief 按顺序扣除已选行动的预留，计入防御和固定补给。可直接用于后一名队员的选令。 */
   get availableTP(): number {
     return this.orders.availableTP
   }
@@ -179,20 +185,12 @@ export class Combat {
       const results: ActionResult[] = []
       for (const plan of this.orders.queue) {
         const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
-        results.push(execute(draft, plan, timing))
+        const row = execute(draft, plan, timing)
+        results.push(row)
+        if (immediate(draft, plan)) credit(draft, row)
         if (!draft.foes.some(present)) break
       }
-      for (const row of results) {
-        row.gain = Math.min(row.gain, 100 - draft.points)
-        draft.points += row.gain
-        if (row.plan.command.kind === 'defend') {
-          row.message = {
-            key: 'log.defend',
-            values: { hero: draft.heroes[row.plan.actor].name, amount: row.gain },
-          }
-          row.changes[0].amount = row.gain
-        }
-      }
+      for (const row of results) if (!immediate(draft, row.plan)) credit(draft, row)
       return results
     })
     this.orders.queue.length = 0
@@ -243,7 +241,7 @@ export class Combat {
   }
 
   /**
-   * @brief 弹幕期间命中队员。防御减半向上取整，命中获得 2 TP，全员倒下则失败。
+   * @brief 弹幕期间命中队员。防御减半向上取整，实际受伤默认获得 2 TP，全员倒下则失败。
    * @param index 队员索引。
    * @param damage 正整数原始伤害。无敌时间和命中频率由弹幕系统管理。
    * @return 实际扣除的生命，越界、已倒下或阶段无效时为零。
@@ -265,7 +263,7 @@ export class Combat {
       absorb(hero, hero.defending ? Math.ceil(incoming / 2) : incoming),
       this.roster.rules.downTurns,
     )
-    this.graze(2)
+    if (dealt) this.graze(this.roster.rules.hitTP ?? 2)
     if (this.roster.heroes.every((member) => !member.hp)) this.state = 'lost'
     return dealt
   }

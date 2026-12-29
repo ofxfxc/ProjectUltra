@@ -195,8 +195,10 @@ export abstract class Campaign {
     if (this.locked || !index(item, this.bag) || !index(hero, this.party)) return false
     const h = this.party[hero]
     const i = this.bag[item]
-    if (!i.count || h.hp >= h.maxHp!) return false
-    h.hp = Math.min(h.maxHp!, h.hp + i.heal)
+    if (!i.count || !i.heal) return false
+    const targets = (i.all ? this.party : [h]).filter((m) => m.hp < m.maxHp! && (!i.reviveOnly || !m.hp))
+    if (!targets.length) return false
+    for (const member of targets) member.hp = Math.min(member.maxHp!, member.hp + i.heal)
     i.count--
     return true
   }

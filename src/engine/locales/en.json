@@ -10,7 +10,7 @@
   "hint.magic": "Spend TP to cast a spell.",
   "hint.item": "Use a consumable.",
   "hint.spare": "Let a foe go at 100% MERCY.",
-  "hint.defend": "Take less damage this turn. Gain 16 TP.",
+  "hint.defend": "Take less damage this turn. Gain {amount} TP.",
   "hint.enemy": "HP {hp}/{max}   MERCY {mercy}%",
   "hint.mercy": "MERCY +{amount}%",
   "hint.heal": "Heal {amount} HP",
@@ -43,5 +43,10 @@
   "hint.tired": "TIRED",
   "hint.all": "All",
   "hint.freeze": "Freeze",
-  "error.locked": "That command is locked."
+  "error.locked": "That command is locked.",
+  "hint.stockCount": "Stock {count}",
+  "hint.cleanse": "Cleanse",
+  "hint.revive": "Downed allies only",
+  "log.restoreTP": "{result} · TP +{amount}",
+  "log.onlyTP": "{name} · TP +{amount}"
 }

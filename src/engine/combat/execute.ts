@@ -17,15 +17,16 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
   }
   if (command.kind === 'defend') {
     hero.defending = true
-    changes.push({ side: 'party', kind: 'defend', target: actor, amount: 16 })
-    return report({ key: 'log.defend', values: { hero: hero.name } }, 0, 16)
+    const gain = r.rules.defendTP ?? 16
+    changes.push({ side: 'party', kind: 'defend', target: actor, amount: gain })
+    return report({ key: 'log.defend', values: { hero: hero.name } }, 0, gain)
   }
   const skill = command.kind === 'magic' ? hero.skills[command.index] : undefined
   const item = command.kind === 'item' ? r.bag[command.index] : undefined
   const aid = item ?? (skill && allyEffect(skill.effect) ? skill.effect : undefined)
   if (aid) {
     const name = item?.name ?? skill!.name
-    let used = false
+    let used = !!(item?.tp && !item.reviveOnly && r.points < 100)
     r.heroes.forEach((h, i) => {
       if ((aid.all || i === target) && support(h, i, aid, changes)) used = true
     })
@@ -90,7 +91,11 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
   }
   const hits = changes.filter((c) => c.kind === 'damage')
   const gain =
-    r.rules.attackTP && command.kind === 'attack' && hits.length ? 2 + Math.round(4 * quality) : 0
+    r.rules.attackTP && command.kind === 'attack' && hits.length
+      ? typeof r.rules.attackTP === 'number'
+        ? r.rules.attackTP
+        : 2 + Math.round(4 * quality)
+      : 0
   if (targets.length > 1)
     message = { key: 'log.area', values: { name, count: new Set(changes.map((c) => c.target)).size } }
   if (!message) {

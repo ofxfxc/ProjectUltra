@@ -1,3 +1,4 @@
+import { budget } from './tension.ts'
 import type { Act, Command, Plan } from './model.ts'
 import type { Roster } from './roster.ts'
 import { integer, present, canSupport, allyEffect } from './rules.ts'
@@ -17,7 +18,7 @@ export class Orders {
     return this.roster.heroes.findIndex((h, i) => h.hp > 0 && !this.busy(i))
   }
   get availableTP() {
-    return this.queue.reduce((tp, p) => tp - p.cost, this.roster.points)
+    return budget(this.roster, this.queue)
   }
   availableItem(index: number) {
     if (!integer(index, 0, this.roster.bag.length - 1)) return 0
@@ -71,6 +72,7 @@ export class Orders {
       case 'item':
         if (this.availableItem(command.index) < 1 || !r.heroes[target]) return
         if (
+          !(r.bag[command.index].tp && !r.bag[command.index].reviveOnly && this.availableTP < 100) &&
           !r.heroes.some(
             (h, i) => (r.bag[command.index].all || i === target) && canSupport(h, r.bag[command.index]),
           )

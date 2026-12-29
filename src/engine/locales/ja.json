@@ -10,7 +10,7 @@
   "hint.magic": "TP を使って まほうをとなえる。",
   "hint.item": "バッグのアイテムを使う。",
   "hint.spare": "ゲージが 100% の相手をにがす。",
-  "hint.defend": "受けるダメージを減らす。TP +16。",
+  "hint.defend": "受けるダメージを減らす。TP +{amount}。",
   "hint.enemy": "HP {hp}/{max}   にがす {mercy}%",
   "hint.mercy": "にがす +{amount}%",
   "hint.heal": "HPを{amount}回復",
@@ -43,5 +43,10 @@
   "hint.tired": "疲労",
   "hint.all": "全体",
   "hint.freeze": "氷結",
-  "error.locked": "そのコマンドは封じられている。"
+  "error.locked": "そのコマンドは封じられている。",
+  "hint.stockCount": "残り{count}",
+  "hint.cleanse": "浄化",
+  "hint.revive": "ダウン時のみ",
+  "log.restoreTP": "{result} ・ TP +{amount}",
+  "log.onlyTP": "{name} ・ TP +{amount}"
 }

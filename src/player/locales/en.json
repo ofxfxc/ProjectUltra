@@ -65,5 +65,6 @@
   "retry.ok": "Z Retry",
   "retry.menu": "C Retry with aid",
   "retry.back": "X Return to map",
-  "soul.bounce": "Z Dash onto blue pads · ↑ ↓ Aim the landing shadow"
+  "soul.bounce": "Z Dash onto blue pads · ↑ ↓ Aim the landing shadow",
+  "bag.combat": "Battle only"
 }

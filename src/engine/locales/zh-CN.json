@@ -10,7 +10,7 @@
   "hint.magic": "消耗 TP 施放技能。",
   "hint.item": "使用背包中的消耗品。",
   "hint.spare": "让饶恕值达到 100% 的敌人离场。",
-  "hint.defend": "本回合减伤，并获得 16 TP。",
+  "hint.defend": "本回合减伤，并获得 {amount} TP。",
   "hint.enemy": "HP {hp}/{max}   饶恕 {mercy}%",
   "hint.mercy": "饶恕 +{amount}%",
   "hint.heal": "回复 {amount}",
@@ -43,5 +43,10 @@
   "hint.tired": "疲惫",
   "hint.all": "全体",
   "hint.freeze": "冰冻",
-  "error.locked": "指令被封锁了。"
+  "error.locked": "指令被封锁了。",
+  "hint.stockCount": "剩余 {count}",
+  "hint.cleanse": "净化",
+  "hint.revive": "仅限倒地队员",
+  "log.restoreTP": "{result} · TP +{amount}",
+  "log.onlyTP": "{name} · TP +{amount}"
 }

@@ -136,9 +136,9 @@ export class Inventory {
     }
     return g.bag.map((p, i) => ({
       label: tr.resolve(p.name) + ' ×' + p.count,
-      meta: 'HP +' + p.heal,
+      meta: p.heal ? 'HP +' + p.heal : tr.t('bag.combat'),
       accept: () => {
-        if (!p.count) {
+        if (!p.count || !p.heal) {
           this.result(false, '', 'error')
           return
         }

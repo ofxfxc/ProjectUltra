@@ -74,7 +74,7 @@ export function playback(b: Encounter) {
   if (b.stage === 'log') {
     b.combat.results.forEach((row, i) => {
       const age = b.elapsed - i * beat - impactTime(row)
-      if (age < 0) tp -= row.gain
+      if (age < 0) tp += row.cost - row.gain
       else lines++
       for (const { side, target, amount, kind } of row.changes) {
         if (side === 'party') {
@@ -114,5 +114,6 @@ export function playback(b: Encounter) {
     if (!leaving.has(i) && f.state === 'idle')
       f.state = f.mercy >= 100 ? 'ready' : f.tired ? 'tired' : 'idle'
   })
-  return { heroes, foes, tp, lines }
+  // 攻击奖励在扣费后入账，先播放攻击时隐藏还未腾出的点数。
+  return { heroes, foes, tp: Math.min(100, tp), lines }
 }
