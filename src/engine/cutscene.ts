@@ -32,6 +32,19 @@ export class Cutscene<T> {
     this.duration = duration
   }
 
+  /** @brief 已播放秒数，宿主可以连同场景 ID 一起保存。 */
+  get elapsed() {
+    return this.clock
+  }
+
+  /** @brief 定位到指定位置，之前的音效不会重放。超出时长则定位至终点。 */
+  seek(time: number) {
+    if (!Number.isFinite(time) || time < 0) throw new RangeError('无效演出时间')
+    this.clock = Math.min(this.duration, time)
+    this.next = 0
+    while (this.next < this.events.length && this.events[this.next].at <= this.clock) this.next++
+  }
+
   /** @brief 是否已经结束。 */
   get done() {
     return this.clock >= this.duration
