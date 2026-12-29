@@ -1,6 +1,7 @@
 import type { Encounter, Game, Point } from '../engine/index.ts'
 import { actionSymbol, commands } from './commands.ts'
-import { frame, grid, stamp, text, glow, glint, drawArena, type Ink } from './paint.ts'
+import { drawArena } from './arena/view.ts'
+import { frame, grid, stamp, text, glow, glint, type Ink } from './paint.ts'
 import {
   action,
   beat,

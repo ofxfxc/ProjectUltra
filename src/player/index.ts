@@ -20,7 +20,7 @@ import { Practice } from './practice.ts'
 import { text, type Ink } from './paint.ts'
 export { Frames, type FramesOptions, type FrameSource } from './frames.ts'
 export { drawBattle, type Skin } from './battle.ts'
-export { drawArena } from './paint.ts'
+export { drawArena, type ArenaView } from './arena/view.ts'
 
 /** @brief story 和独立测试的状态互不覆盖。 */
 export type Mode = 'world' | 'battle' | 'practice'

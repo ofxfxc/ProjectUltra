@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node tools/build.mjs --serve",
     "check": "tsc --noEmit",
+    "bench": "node tools/bench.mjs",
     "validate": "node tools/validate.mjs",
     "build": "npm run check && npm run validate && npm run lib && node tools/build.mjs",
     "docs": "node tools/docs.mjs",

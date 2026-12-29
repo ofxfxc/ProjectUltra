@@ -1,0 +1,132 @@
+/** @file 弹幕的公开数据契约。距离以逻辑像素计，角度用弧度，时长用秒。 */
+import type { Arena } from '../arena.ts'
+
+/** @brief 灵魂中心、弹心或指针的坐标。 */
+export type Point = { x: number; y: number }
+
+/** @brief 旋转前的战斗框内边界。 */
+export type Box = Readonly<{ left: number; right: number; top: number; bottom: number }>
+
+/** @brief 物理步开始时执行。首次调用时 arena.time 为零。 */
+export type Pattern = (arena: Arena, dt: number) => void
+
+/** @brief 判定规则。moving 只伤害正在移动的灵魂，still 只伤害静止灵魂。 */
+export type HitRule = 'always' | 'moving' | 'still' | 'heal' | 'decoration'
+
+/** @brief 不指定形状时使用半径为 radius 的圆。胶囊 length 是两端圆心距离。 */
+export type HitShape =
+  | { type: 'capsule'; length: number }
+  | { type: 'rect'; width: number; height: number }
+
+/** @brief 波次发射参数。运动、碰撞、绘制键与事件互相独立。 */
+export type Shot = Point & {
+  dx: number
+  dy: number
+  ax?: number
+  ay?: number
+  radius?: number
+  damage?: number
+  kind?: string
+  shape?: HitShape
+  /** @brief 形状初始朝向。局部 x 轴从向右开始，正值顺时针。 */
+  angle?: number
+  spin?: number
+  /** @brief 飞行转向角速度，与外观自转相互独立。 */
+  turn?: number
+  /** @brief 预警期内可见且移动，不触发碰撞。lifetime 从发射时开始计。 */
+  warning?: number
+  lifetime?: number
+  rule?: HitRule
+  /** @brief 接触后是否保留，例如贯穿激光。 */
+  persistent?: boolean
+  /** @brief 离场后继续运动，适用于从战场外折返的弹体。 */
+  keepOutside?: boolean
+  invincibility?: number
+  /** @brief 不可擦弹设为 false。数值为该弹初次擦过的 TP。 */
+  graze?: number | false
+  /** @brief 初次擦过缩短的秒数。 */
+  bonus?: number
+  /** @brief 接受伤害的队员索引或全体。省略时使用遭遇的选人策略。 */
+  target?: number | 'all'
+  /** @brief 每个物理步的移动前回调。设 b.alive=false 可移除。 */
+  tick?: (bullet: Bullet, arena: Arena, dt: number) => void
+  /** @brief 首擦、命中、破坏等一次性事件。新发射的弹从下个物理步开始更新。 */
+  onEvent?: (event: Contact, bullet: Bullet, arena: Arena) => void
+}
+
+/** @brief 活动弹体。id 在本轮内单调递增，活动列表压缩不改变它。 */
+export type Bullet = Shot &
+  Required<
+    Pick<
+      Shot,
+      | 'ax'
+      | 'ay'
+      | 'angle'
+      | 'spin'
+      | 'turn'
+      | 'warning'
+      | 'lifetime'
+      | 'rule'
+      | 'radius'
+      | 'damage'
+      | 'kind'
+    >
+  > & {
+    id: number
+    age: number
+    grazed: boolean
+    alive: boolean
+    /** @brief 包围圆半径，仅用于快速剔除。 */
+    extent: number
+  }
+
+/** @brief 一次碰撞信号，x、y 是弹体所在的局部位置。 */
+export type Contact = Point & {
+  kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify'
+  id: number
+  time: number
+  amount: number
+  target?: number | 'all'
+}
+
+/** @brief 初次擦过之外的奖励。持续收益按实际接触时长累积到整点后再交给战斗。 */
+export interface GrazeRules {
+  /** @brief 持续擦过每秒所得为初次 TP 的多少倍。默认 0。 */
+  sustain?: number
+  /** @brief 初次擦过缩短的波次秒数，持续近擦按 sustain 比例结算。 */
+  bonus?: number
+  /** @brief 保留的收尾秒数，不允许擦弹跳过这一段。默认三分之一秒。 */
+  protectTail?: number
+  /** @brief 是否允许受击后的无敌期继续擦弹。 */
+  whileImmune?: boolean
+}
+
+/** @brief 经典持续擦弹规则。示例关卡使用，旧版单次奖励只需省略 grazeRules。 */
+export const continuousGraze: Readonly<GrazeRules> = Object.freeze({
+  sustain: 1,
+  bonus: 1 / 30,
+  protectTail: 1 / 3,
+  whileImmune: false,
+})
+
+/** @brief 单轮配置。速度以像素每秒计，重力以像素每二次方秒计。 */
+export interface ArenaOptions {
+  box: Box
+  duration: number
+  rotation?: number
+  pattern?: Pattern
+  mode?: 'free' | 'gravity'
+  start?: Point
+  speed?: number
+  radius?: number
+  invincibility?: number
+  grazeRadius?: number
+  grazeTP?: number
+  grazeRules?: GrazeRules
+  gravity?: number
+  jumpSpeed?: number
+  /** @brief 活动弹体上限。超出会报告脚本错误，默认 16384。 */
+  capacity?: number
+  /** @brief 可复现的局部随机数种子。 */
+  seed?: number
+}

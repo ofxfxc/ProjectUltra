@@ -1,5 +1,3 @@
-import type { Arena } from '../engine/index.ts'
-
 /** @brief 默认画布的 2D 上下文。 */
 export type Ink = CanvasRenderingContext2D
 
@@ -47,9 +45,6 @@ export function stamp(c: Ink, shape: string[], x: number, y: number, scale: numb
   })
 }
 
-const soul = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...']
-const shard = ['..#..', '.###.', '#####', '.###.', '..#..']
-
 /** @brief 绘制逐渐变细的四角星。 */
 export function glint(c: Ink, x: number, y: number, radius: number, color: string) {
   x = Math.round(x)
@@ -82,71 +77,6 @@ export function outlined(c: Ink, message: string, x: number, y: number, size: nu
   ])
     text(c, message, x + dx, y + dy, size, '#060312')
   text(c, message, x, y, size, color)
-}
-
-interface ArenaTrace {
-  trail: { x: number; y: number; time: number }[]
-  lastTP: number
-  graze: number
-}
-const traces = new WeakMap<Arena, ArenaTrace>()
-
-/** @brief 渲染战斗框、灵魂轨迹、弹幕和倒计时。轨迹随模拟时钟推进，暂停时保持静止。 */
-export function drawArena(c: Ink, a: Arena) {
-  const { left, right, top, bottom } = a.box
-  const w = right - left,
-    h = bottom - top
-  const trace = traces.get(a) ?? { trail: [], lastTP: 0, graze: -1 }
-  if (!traces.has(a)) traces.set(a, trace)
-  if (a.tp > trace.lastTP) trace.graze = a.time
-  trace.lastTP = a.tp
-  if (a.time - (trace.trail.at(-1)?.time ?? -1) >= 0.02) {
-    trace.trail.push({ x: a.x, y: a.y, time: a.time })
-    if (trace.trail.length > 6) trace.trail.shift()
-  }
-  const pulse = a.time - trace.graze
-  const bright = pulse < 0.16 ? '#ffca58' : '#77ffa8'
-  const edge = a.time < 0.15 ? '#ffffff' : bright
-  frame(c, left - 8, top - 8, w + 16, h + 16, '#1a1034', '#020206', 3)
-  frame(c, left - 5, top - 5, w + 10, h + 10, edge, '#020206', 4)
-  c.fillStyle = '#302947'
-  c.fillRect(left - 4, bottom + 10, w + 8, 4)
-  c.fillStyle = bright
-  c.fillRect(left - 4, bottom + 10, Math.round((w + 8) * a.remaining), 4)
-  c.save()
-  c.beginPath()
-  c.rect(left, top, w, h)
-  c.clip()
-  for (const b of a.bullets) {
-    const color = b.kind === 'gold' ? '#ffbb43' : b.kind === 'ice' ? '#62dfff' : '#f1ebff'
-    const s = Math.max(1, Math.round((b.radius * 2) / 5))
-    const x = b.x - 2.5 * s,
-      y = b.y - 2.5 * s
-    stamp(c, shard, x - b.dx * 0.08, y - b.dy * 0.08, s, color + '28')
-    stamp(c, shard, x - b.dx * 0.045, y - b.dy * 0.045, s, color + '55')
-    stamp(c, shard, x, y, s, color)
-    stamp(c, shard, b.x - 2, b.y - 2, 1, b.grazed ? '#ff803d' : '#fff')
-  }
-  const color = a.mode === 'gravity' ? '#4b8bff' : '#ff233f'
-  for (const point of trace.trail) {
-    c.globalAlpha = Math.max(0, 0.4 - (a.time - point.time) * 2)
-    stamp(c, soul, point.x - 7, point.y - 6, 2, color)
-  }
-  if (pulse < 0.36) {
-    c.globalAlpha = 1 - pulse / 0.36
-    for (let i = 0; i < 10; i++) {
-      const r = 11 + pulse * 42,
-        angle = i * 0.628 + pulse * 3
-      glint(c, a.x + Math.cos(angle) * r, a.y + Math.sin(angle) * r, i % 2 ? 2 : 4, '#ffcd59')
-    }
-  }
-  c.globalAlpha = 0.38
-  glow(c, a.x, a.y, 18, color)
-  c.globalAlpha = Math.floor(a.shield * 12) % 2 ? 0.42 : 1
-  stamp(c, soul, a.x - 7, a.y - 6, 2, color)
-  c.fillStyle = '#ffe7ee'
-  c.fillRect(Math.round(a.x) - 5, Math.round(a.y) - 4, 3, 2)
-  c.restore()
 }
 
 /** @brief 双层滚动菱形网格、透视地面与晶体微粒。 */

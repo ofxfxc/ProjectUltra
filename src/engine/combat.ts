@@ -354,6 +354,16 @@ export class Combat {
     return dealt
   }
 
+  /** @brief 接触回复弹时按目标人数恢复，可救起倒下的队员。 */
+  recover(index: number, amount: number): number {
+    if (this.state !== 'wave' || !integer(index, 0, this.heroes.length - 1) || !integer(amount, 1))
+      return 0
+    const hero = this.heroes[index]
+    const gain = Math.min(amount, hero.maxHp - hero.hp)
+    hero.hp += gain
+    return gain
+  }
+
   /** @brief 结束弹幕并取消防御状态，胜负已定时不会开启新回合。 */
   endWave(): void {
     if (this.state !== 'wave') return

@@ -261,19 +261,37 @@ export class Encounter {
     const a = this.arena!
     const previousShots = a.emitted
     const jump = a.jumps
-    const { tp, damage } = a.update(dt, held, pointer)
+    const { tp } = a.update(dt, held, pointer)
     const b = this.combat
     if (a.jumps !== jump) this.notify('jump')
     if (a.emitted !== previousShots) this.notify('shoot')
-    if (tp) {
-      b.graze(tp)
-      this.notify('graze')
-    }
-    if (damage) {
+    if (tp) b.graze(tp)
+    for (const { kind, amount, target } of a.contacts) {
+      if (b.phase === 'lost') break
+      if (kind === 'graze') {
+        this.notify('graze')
+        continue
+      }
+      if (kind === 'heal') {
+        const i =
+          target ??
+          b.party.reduce(
+            (best, h, j) => (h.hp / h.maxHp < b.party[best].hp / b.party[best].maxHp ? j : best),
+            0,
+          )
+        if (i === 'all') b.party.forEach((_, j) => b.recover(j, amount))
+        else b.recover(i, amount)
+        this.notify('heal')
+        continue
+      }
+      if (kind !== 'hit' || !amount) continue
       const living = b.party.flatMap((h, i) => (h.hp > 0 ? [i] : []))
-      this.injured = this.spec.hitTarget?.(b, this.hits) ?? living[this.hits % living.length]
+      const choice = target ?? this.spec.hitTarget?.(b, this.hits)
       this.hits++
-      b.hit(this.injured, damage)
+      const fallback = living[(this.hits - 1) % living.length]
+      this.injured = typeof choice === 'number' && living.includes(choice) ? choice : fallback
+      if (choice === 'all') for (const j of living) b.hit(j, amount)
+      else b.hit(this.injured, amount)
       this.flash = 0.25
       this.notify('hit')
     }

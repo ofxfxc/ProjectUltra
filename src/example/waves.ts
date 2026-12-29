@@ -1,4 +1,4 @@
-import { ring, sequence, type WaveFactory } from '../engine/index.ts'
+import { continuousGraze, ring, sequence, type WaveFactory } from '../engine/index.ts'
 
 const box = { left: 246, top: 44, right: 522, bottom: 234 }
 
@@ -7,6 +7,7 @@ export const rain: WaveFactory = () => {
   let n = 0
   return {
     box,
+    grazeRules: continuousGraze,
     radius: 7,
     duration: 5,
     pattern(a) {
@@ -23,6 +24,7 @@ export const fan: WaveFactory = () => {
   let n = 0
   return {
     box,
+    grazeRules: continuousGraze,
     radius: 7,
     duration: 6,
     pattern(a) {
@@ -44,6 +46,7 @@ export const hurdles: WaveFactory = () => {
   let n = 0
   return {
     box,
+    grazeRules: continuousGraze,
     radius: 7,
     mode: 'gravity',
     duration: 6,
@@ -69,6 +72,7 @@ export const pendulum: WaveFactory = (_round, battle) => {
   const urgent = enemy.hp < enemy.maxHp * 0.5
   return {
     box,
+    grazeRules: continuousGraze,
     radius: 6,
     duration: 6,
     pattern: sequence(
@@ -95,6 +99,7 @@ export const pendulum: WaveFactory = (_round, battle) => {
 /** @brief 留有移动通道的秒针阵列。 */
 export const chimes: WaveFactory = () => ({
   box,
+  grazeRules: continuousGraze,
   radius: 6,
   duration: 5.6,
   pattern: sequence({

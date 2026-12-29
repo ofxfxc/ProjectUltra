@@ -1,5 +1,6 @@
 import { Arena, type Point, type Encounter } from '../engine/index.ts'
-import { grid, text, drawArena, type Ink } from './paint.ts'
+import { drawArena } from './arena/view.ts'
+import { grid, text, type Ink } from './paint.ts'
 import { sfx } from './audio.ts'
 
 /** @brief 单独运行遭遇的每一种弹幕。不消耗剧情背包和队伍生命。 */
@@ -39,13 +40,16 @@ export class Practice {
       return
     }
     const { emitted, jumps } = this.arena
-    const { damage, tp } = this.arena.update(dt, held, pointer)
+    this.arena.update(dt, held, pointer)
     if (this.arena.emitted !== emitted) sfx('shoot')
     if (this.arena.jumps !== jumps) sfx('jump')
-    if (tp) sfx('graze')
-    if (damage) {
-      this.hits++
-      sfx('hit')
+    for (const event of this.arena.contacts) {
+      if (event.kind === 'graze') sfx('graze')
+      if (event.kind === 'heal') sfx('heal')
+      if (event.kind === 'hit') {
+        this.hits++
+        sfx('hit')
+      }
     }
   }
 
