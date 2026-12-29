@@ -1,7 +1,7 @@
 /** @file 把练习录像送进连续进行的 Encounter。只有战斗框展开后的有效帧会消耗输入。 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Game, WaveRun, practiceName } from '../src/engine/index.ts'
+import { Game, WaveRun, practiceName, topActivity } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 import demos from '../src/example/demos.json' with { type: 'json' }
 
@@ -10,7 +10,11 @@ const dt = 1 / 60,
   ok = new Set(['ok'])
 const attacks = [0, 0, 0, 0, 0, 0]
 const chorus = [1, 0, 3]
+const release = (target) => [1, target, 0, 1, target, 0, 'mercy', 'spare', target]
 const exchanges = [
+  ['relay', [[4], [5]]],
+  ['relay', [[0, release(1)], [2]]],
+  ['relay', [[1, release(0)], [3]]],
   ['warden', [[0, attacks], [1, attacks], [2], [3], [4]]],
   ['moth', [[0], [1], [2]]],
   ['snip', [[0], [1], [2]]],
@@ -23,9 +27,12 @@ const exchanges = [
 
 function begin(b, choices) {
   function choose(id) {
-    const index = b.options.findIndex((option) => option.id === id && !option.disabled)
+    const index = b.options.findIndex(
+      (option) => (typeof id === 'string' ? option.key : option.id) === id && !option.disabled,
+    )
     assert.ok(index >= 0, [b.stage, id, b.options.map((o) => o.text)].join(' '))
     b.choose(index)
+    for (let i = 0; i < 180 && topActivity(b.events); i++) b.step(dt, none, none)
   }
   for (const id of choices) choose(id)
   for (let i = 0; i < 3 && b.stage === 'command'; i++) choose(5)

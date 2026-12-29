@@ -1,3 +1,4 @@
+import { relay } from './relay/encounter.ts'
 import { angler } from './angler/encounter.ts'
 import { station, coach } from './railway/chapter.ts'
 import { inspection } from './railway/inspection.ts'
@@ -239,6 +240,7 @@ export const project: Project = {
       tp: 24,
     },
     angler,
+    relay,
   },
   rooms: [
     {
