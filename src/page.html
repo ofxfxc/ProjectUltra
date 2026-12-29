@@ -1,11 +1,20 @@
 <!doctype html>
 <!-- LICENSE -->
-<html lang="zh-CN">
+<html lang="zh-CN" data-edition="workshop">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Project ULTRA · 同人 RPG 引擎</title>
+    <title>ULTRA_PAGE_TITLE</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath fill='%2355e9fe' d='M1 1h8v14h4v5h6v6h-9v-4H5v-5H1z'/%3E%3Cpath fill='%23b77aff' d='M27 1h8v17h-4v5h-5v5h-5v5h-6v-5h4v-7h4v-6h4z'/%3E%3Cpath fill='%23ff59ac' d='M16 3h4v4h4v4h-4v5h-4v-5h-4V7h4z'/%3E%3C/svg%3E"
+    />
     <style>
+      @font-face {
+        font-family: UltraPixel;
+        src: url('data:font/woff2;base64,ULTRA_FONT_DATA') format('woff2');
+        font-display: swap;
+      }
       * {
         box-sizing: border-box;
       }
@@ -344,11 +353,191 @@
           align-items: center;
         }
       }
+
+      .chapter-name,
+      #title {
+        display: none;
+      }
+      [data-edition='game'] nav,
+      [data-edition='game'] .brand {
+        display: none;
+      }
+      [data-edition='game'] .chapter-name {
+        display: block;
+        font:
+          24px UltraPixel,
+          sans-serif;
+        color: #ffda74;
+      }
+      [data-edition='game'] #title {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(#07032670, #030013aa);
+        container-type: inline-size;
+      }
+      #title h1 {
+        font:
+          9cqw/1.3 UltraPixel,
+          sans-serif;
+        margin: 0;
+        letter-spacing: 0.5cqw;
+        color: #fff6b1;
+        text-shadow:
+          0 0.6cqw #ac4735,
+          0 1cqw #211434;
+      }
+      #title span {
+        font:
+          2.3cqw UltraPixel,
+          monospace;
+        letter-spacing: 0.6cqw;
+        margin: 1.4cqw 0 6cqw;
+        color: #cefaff;
+      }
+      #title button {
+        font:
+          3cqw UltraPixel,
+          monospace;
+        padding: 1cqw 3cqw;
+        color: #ffe176;
+        background: #040211de;
+        border: 0.36cqw solid #ffdf7f;
+      }
+      #title button:hover {
+        background: #282345;
+      }
+      #title strong {
+        font:
+          1.85cqw UltraPixel,
+          sans-serif;
+        margin-top: 2cqw;
+        color: #e3dbee;
+      }
+      body:has(#title:not([hidden])) :is(#pad, #bag, #save, #load, #pause, #audio, #reset, #export) {
+        display: none;
+      }
+      #title .start-actions {
+        display: flex;
+        gap: 1.5cqw;
+      }
+      #title #continue {
+        color: #c3f5ff;
+        border-color: #94cfe1;
+      }
+      #title #continue:hover {
+        background: #0b3047;
+      }
+      #title {
+        z-index: 2;
+      }
+      #trial,
+      .config select,
+      .config button {
+        background: #171421;
+        color: #eee5fc;
+        border: 1px solid #504361;
+        padding: 5px 8px;
+        border-radius: 4px;
+        font: 14px system-ui;
+      }
+      #saves {
+        gap: 6px;
+      }
+      #settings {
+        padding: 0;
+        border: 2px solid #8869c4;
+        background: #0d0d1b;
+        color: white;
+        width: min(400px, 90vw);
+        border-radius: 8px;
+      }
+      #settings::backdrop {
+        background: #05030bac;
+      }
+      .config {
+        padding: 22px;
+        display: grid;
+        gap: 18px;
+      }
+      .config label,
+      .config section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .config input {
+        accent-color: #a67cff;
+      }
+      .config h2 {
+        margin: 0;
+        font:
+          24px UltraPixel,
+          sans-serif;
+        color: #f5d587;
+      }
+      .config output {
+        color: #ffc479;
+        font-size: 14px;
+      }
+      #options {
+        color: #ccb3ee;
+      }
+      #middle {
+        pointer-events: auto;
+        opacity: 0.84;
+        border-radius: 8px !important;
+      }
+      @media (max-width: 860px) {
+        #version {
+          display: none;
+        }
+        nav button {
+          padding-inline: 7px;
+        }
+      }
+      @media (max-width: 650px) {
+        .brand {
+          display: none;
+        }
+        nav button {
+          padding: 5px;
+          font-size: 12px;
+        }
+        aside button {
+          width: 24px;
+        }
+        #trial {
+          max-width: 128px;
+          padding: 4px;
+        }
+        footer .keys:first-child {
+          gap: 3px;
+        }
+        #saves {
+          gap: 2px;
+        }
+        #saves button {
+          font-size: 12px;
+          padding: 4px;
+        }
+      }
+      @media (max-width: 365px) {
+        .keys .keygroup:nth-child(2),
+        #full {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
+        <div class="chapter-name">ULTRA_GAME_NAME</div>
         <div class="brand">
           <svg viewBox="0 0 36 34" aria-hidden="true" style="stroke: none">
             <path fill="#55e9fe" d="M1 1h8v14h4v5h6v6h-9v-4H5v-5H1z" />
@@ -371,7 +560,7 @@
           </button>
           <button data-mode="world">
             <svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17" /></svg>
-            地图探索
+            剧情冒险
           </button>
           <button data-mode="practice">
             <svg viewBox="0 0 24 24">
@@ -383,6 +572,11 @@
           </button>
         </nav>
         <aside>
+          <button id="options" title="音量与存档" aria-label="音量与存档">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 3v6m0 4v8M2 9h4v4H2zM12 3v11m0 4v3m-2-7h4v4h-4zM20 3v3m0 4v11M18 6h4v4h-4z" />
+            </svg>
+          </button>
           <button id="audio" aria-label="切换音效" title="音效 (M)">
             <svg viewBox="0 0 24 24">
               <path d="M3 9h4l6-5v16l-6-5H3z" />
@@ -406,11 +600,21 @@
           height="432"
           aria-label="可交互 RPG 画面，方向键移动，Z 确认，X 取消"
         ></canvas>
+        <div id="title" hidden>
+          <h1>ULTRA_GAME_NAME</h1>
+          <span>ULTRA_SUBTITLE</span>
+          <div class="start-actions">
+            <button id="begin">▶ 开始旅程</button>
+            <button id="continue" hidden>继续旅程</button>
+          </div>
+          <strong>方向键移动　Z 确认　X 返回　C 背包</strong>
+        </div>
         <div id="toast" role="status" hidden></div>
         <div id="pad">
           <div>
             <button data-key="up" style="grid-column: 2">↑</button>
             <button data-key="left" style="grid-row: 2">←</button>
+            <button data-key="menu" id="middle" style="grid-row: 2; grid-column: 2">C</button>
             <button data-key="right" style="grid-row: 2; grid-column: 3">→</button>
             <button data-key="down" style="grid-row: 3; grid-column: 2">↓</button>
           </div>
@@ -443,12 +647,44 @@
           </div>
         </div>
         <div id="saves" class="keys" hidden>
+          <button id="bag">背包 C</button>
           <button id="save">存档</button>
           <button id="load">读档</button>
         </div>
-        <small id="version">PROJECT ULTRA &nbsp; v0.1.0</small>
+        <select aria-label="选择遭遇" id="trial"></select>
+        <small id="version">PROJECT ULTRA &nbsp; vULTRA_VERSION</small>
       </footer>
     </main>
+    <dialog id="settings" aria-label="声音与存档">
+      <form method="dialog" class="config">
+        <section>
+          <h2>声音与存档</h2>
+          <button id="close">关闭</button>
+        </section>
+        <label>
+          场景配乐
+          <input id="music" type="range" min="0" max="100" value="62" />
+        </label>
+        <label>
+          动作音效
+          <input id="effects" type="range" min="0" max="100" value="86" />
+        </label>
+        <label>
+          剧情存档槽
+          <select id="slot">
+            <option value="0">01</option>
+            <option value="1">02</option>
+            <option value="2">03</option>
+          </select>
+        </label>
+        <section>
+          <button type="button" id="export">导出当前进度</button>
+          <button type="button" id="import">导入进度</button>
+        </section>
+        <input type="file" id="file" accept=".json,application/json" hidden />
+        <output id="result">战斗中保存会记录战前的进度。</output>
+      </form>
+    </dialog>
     <!-- SCRIPT -->
   </body>
 </html>

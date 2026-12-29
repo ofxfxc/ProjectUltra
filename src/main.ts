@@ -1,19 +1,44 @@
-import { Player, type Mode } from './player/index.ts'
+import { Player, type Mode, unlock } from './player/index.ts'
 import { project } from './example/project.ts'
 import { drawEnemy } from './example/moth.ts'
 import { drawParty } from './example/party.ts'
-import { drawMap } from './example/map.ts'
+import { scene } from './example/scenes.ts'
+import { drawCover, drawMap, portrait } from './example/map.ts'
 
+import { drawWarden } from './example/warden.ts'
+import { settings } from './settings.ts'
+
+const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
 const game = new Player(document.querySelector('canvas')!, project, {
-  drawEnemy,
+  drawEnemy(c, i, x, y, t, mercy, b) {
+    if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy)
+    else drawEnemy(c, i, x, y, t, mercy)
+  },
+  portrait,
+  scene,
+  worldMusic: (g) => (g.world.room.id === 'vault' ? 'quiet' : 'world'),
   drawParty,
   drawMap,
   colors: ['#42eaff', '#ff56b1', '#63f4a6'],
 })
 const modes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
-const key = 'ultra:' + project.id
+const trial = get('trial') as HTMLSelectElement
+for (const [id, b] of Object.entries(project.encounters)) {
+  trial.add(new Option(b.enemies.map((e) => e.name).join(' / '), id))
+}
+trial.onchange = () => {
+  unlock()
+  game.selectEncounter(trial.value)
+  trial.blur()
+}
+get('bag').onclick = () => game.input.tap('menu')
+const { save, load } = settings(game, toast, () => {
+  start()
+  change('world')
+})
+
 let timer = 0
 
 function toast(msg: string) {
@@ -28,26 +53,8 @@ function change(mode: Mode) {
   modes.forEach((button) => button.setAttribute('aria-pressed', String(mode === button.dataset.mode)))
   get('saves').hidden = mode !== 'world'
   get('version').hidden = mode === 'world'
-}
-
-function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(game.game.save()))
-    toast(game.battle ? '已保存战前进度' : '已存档')
-  } catch {
-    toast('浏览器禁止写入存档')
-  }
-}
-
-function load() {
-  try {
-    const data = localStorage.getItem(key)
-    const loaded = data && game.game.restore(JSON.parse(data))
-    if (loaded) game.pause(false)
-    toast(loaded ? '已读取存档' : '没有可用的存档')
-  } catch {
-    toast('无法读取存档')
-  }
+  trial.hidden = mode === 'world'
+  get('middle').style.visibility = mode === 'world' ? 'visible' : 'hidden'
 }
 
 async function fullscreen() {
@@ -59,11 +66,13 @@ async function fullscreen() {
   }
 }
 
-for (const button of modes) button.onclick = () => change(button.dataset.mode as Mode)
+for (const button of modes)
+  button.onclick = () => {
+    unlock()
+    change(button.dataset.mode as Mode)
+  }
 for (const b of document.querySelectorAll<HTMLElement>('[data-key]'))
   game.input.bindButton(b, b.dataset.key!)
-get('save').onclick = save
-get('load').onclick = load
 get('audio').onclick = () => game.input.tap('mute')
 get('pause').onclick = () => game.pause(!game.paused)
 get('reset').onclick = () => {
@@ -72,17 +81,32 @@ get('reset').onclick = () => {
 }
 get('full').onclick = fullscreen
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target === trial) return
   if (e.code === 'KeyF') void fullscreen()
-  if (game.mode === 'world' && e.code === 'Digit1') save()
-  if (game.mode === 'world' && e.code === 'Digit2') load()
+  if (started && game.mode === 'world' && e.code === 'Digit1') save()
+  if (started && game.mode === 'world' && e.code === 'Digit2') load()
 })
 
-change('battle')
+change(adventure ? 'world' : 'battle')
+let started = false
 let last = ''
-game.start((p) => {
+function start() {
+  if (started) return
+  started = true
+  get('title').hidden = true
+  unlock()
+  game.input.clear()
+  game.pause(false)
+  game.start(update)
+}
+function update(p: Player) {
   const stage =
-    p.battle?.stage ?? (p.mode === 'practice' ? 'practice' : p.game.world.dialogue ? 'dialogue' : 'map')
+    p.battle?.stage ??
+    (p.mode === 'practice'
+      ? 'practice'
+      : p.story.playing
+        ? 'scene'
+        : (p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map')))
   const id = [
     p.mode,
     stage,
@@ -98,9 +122,33 @@ game.start((p) => {
   screen.dataset.touch =
     stage === 'wave' || stage === 'practice'
       ? 'dodge'
-      : stage === 'map' || stage === 'dialogue'
+      : p.mode === 'world' && !p.battle
         ? 'move'
         : 'menu'
   get('toggle').setAttribute('d', p.paused ? 'M6 4l13 8-13 8z' : 'M6 4h3v16H6zM15 4h3v16h-3z')
   get('sound').setAttribute('d', p.sound ? 'M16 8q4 4 0 8m3-11q7 7 0 14' : 'M17 9l5 6m-5 0 5-6')
-})
+}
+
+if (adventure) {
+  const canvas = document.querySelector('canvas')!
+  const ctx = canvas.getContext('2d')!
+  get('title').hidden = false
+  const intro = (now: number) => {
+    if (started) return
+    drawCover(ctx, now * 0.001)
+    requestAnimationFrame(intro)
+  }
+  requestAnimationFrame(intro)
+  get('begin').onclick = start
+  window.addEventListener('keydown', (e) => {
+    if (started || (get('settings') as HTMLDialogElement).open) return
+    if (['KeyZ', 'Space', 'Enter'].includes(e.code)) {
+      if (e.target === get('continue')) load()
+      else start()
+    } else if (e.code === 'Digit2') load()
+    game.input.clear()
+  })
+} else {
+  started = true
+  game.start(update)
+}

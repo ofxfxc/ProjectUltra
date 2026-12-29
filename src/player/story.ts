@@ -1,0 +1,160 @@
+import type { Game, Point, Cutscene } from '../engine/index.ts'
+import { DialogueBox, type Portrait } from './dialogue.ts'
+import { Inventory } from './inventory.ts'
+import { sfx } from './audio.ts'
+import type { Ink } from './paint.ts'
+import type { Skin } from './battle.ts'
+
+/** @brief 主界面传入可选的头像绘制器与场景音乐选择规则。 */
+export type Theme = Skin & {
+  portrait?: Portrait
+  scene?: (id: string, game: Game) => Cutscene<Ink> | undefined
+  worldMusic?: (game: Game) => 'world' | 'quiet'
+}
+
+/** @brief 地图层输入路由。菜单、演出、行走、战斗按顺序独占输入。 */
+export class StoryUI {
+  readonly inventory = new Inventory()
+  readonly box = new DialogueBox()
+  private stride = 0
+  private fade = 0
+  private actorTime = 0
+  private skin: Theme
+  private c: Ink
+  private pointer?: Point
+  private scene?: Cutscene<Ink>
+  private played = false
+
+  /** @brief 演出占用输入时，菜单与角色移动都暂停。 */
+  get playing() {
+    return !!this.scene
+  }
+
+  private prepare(game: Game) {
+    const id = game.world.dialogue?.scene
+    if (!id || this.played) return
+    this.played = true
+    this.scene = this.skin.scene?.(id, game)
+    this.scene?.update(0)
+  }
+
+  /** @brief 共享播放器的绘图上下文。 */
+  constructor(c: Ink, skin: Theme) {
+    this.c = c
+    this.skin = skin
+  }
+
+  /** @brief 读档与重置后丢弃旧菜单、字素和过渡动画。 */
+  reset() {
+    this.scene = undefined
+    this.played = false
+    this.inventory.reset()
+    this.box.reset()
+    this.pointer = undefined
+    this.stride = this.fade = 0
+  }
+
+  /** @brief 将一次触摸定位到菜单项或当前对白选项。 */
+  touch(game: Game, p: Point) {
+    if (this.scene) return false
+    if (this.inventory.active || game.shop) {
+      this.pointer = p
+      return true
+    }
+    const d = game.world.dialogue
+    if (d) {
+      const target = this.box.pick(p.x, p.y, d)
+      if (target !== undefined) {
+        for (let i = 0; i < (target - d.selected + d.choices.length) % d.choices.length; i++)
+          game.world.step(0, new Set(), new Set(['right']))
+      }
+    }
+    return false
+  }
+
+  /** @brief 推进剧情并从状态变化产生事件音。 */
+  step(
+    game: Game,
+    dt: number,
+    held: ReadonlySet<string>,
+    pressed: ReadonlySet<string>,
+    pointer?: Point,
+  ) {
+    const w = game.world
+    this.fade = Math.max(0, this.fade - dt)
+    this.actorTime += dt
+    this.prepare(game)
+    if (this.scene) {
+      if (pressed.has('back') || pressed.has('ok')) this.scene.skip()
+      else this.scene.update(dt)
+      if (this.scene.done) this.scene = undefined
+      return
+    }
+    const tap = this.pointer
+    this.pointer = undefined
+    if (this.inventory.handle(game, pressed, tap)) {
+      this.prepare(game)
+      return
+    }
+    const line = w.dialogue
+    if (line) {
+      this.box.layout(this.c, line, this.skin.portrait)
+      if (this.box.advance(dt, pressed, held)) return
+      if (pressed.has('ok')) {
+        this.played = false
+        this.box.reset()
+        sfx('ok')
+      }
+    }
+    const room = w.room.id,
+      battle = game.battle
+    const gold = game.gold
+    game.step(dt, held, pressed, pointer)
+    if (!battle && game.battle) {
+      this.fade = 0.35
+      sfx('encounter')
+    }
+    if (battle && !game.battle) this.fade = 0.25
+    if (room !== w.room.id) {
+      this.fade = 0.25
+      sfx('door')
+    }
+    if (line && w.dialogue && w.dialogue.selected !== line.selected) sfx('move')
+    if (gold < game.gold) sfx('chest')
+    if (!line && w.dialogue) sfx('ok')
+    this.prepare(game)
+    if (!game.battle && !w.dialogue && !game.shop && w.hero.walk >= 0) {
+      this.stride -= dt
+      if (this.stride <= 0) {
+        sfx('step')
+        this.stride = held.has('back') ? 0.17 : 0.27
+      }
+    } else this.stride = 0
+  }
+
+  /** @brief 叠加对话、背包和场景过渡。 */
+  draw(g: Game) {
+    const c = this.c
+    if (this.scene) {
+      c.save()
+      this.scene.draw(c)
+      c.restore()
+      return
+    }
+    if (!g.battle) {
+      const line = g.world.dialogue
+      if (line) {
+        this.box.layout(c, line, this.skin.portrait)
+        this.box.draw(c, line, this.actorTime, this.skin.portrait)
+      }
+      if (this.inventory.active) this.inventory.draw(c, g, this.skin, this.actorTime)
+    }
+    if (this.fade > 0) {
+      c.fillStyle = '#000'
+      for (let y = 0; y < 432; y += 12) {
+        const w = Math.floor(Math.min(1, this.fade * 4) * 768)
+        c.fillRect(y % 24 ? 0 : 768 - w, y, w, 12)
+      }
+    }
+  }
+}

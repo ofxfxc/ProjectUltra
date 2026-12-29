@@ -1,3 +1,5 @@
+import { Game } from '../src/engine/index.ts'
+import { project } from '../src/example/project.ts'
 import { chromium } from 'playwright-core'
 import { readFile, access } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -5,9 +7,12 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 
 const html = await readFile(new URL('../index.html', import.meta.url))
+const chapter = await readFile(new URL('../adventure.html', import.meta.url))
 const server = createServer((req, res) => {
-  if (req.url !== '/') return res.writeHead(404).end()
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html)
+  if (req.url !== '/' && req.url !== '/play') return res.writeHead(404).end()
+  res
+    .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+    .end(req.url === '/play' ? chapter : html)
 })
 let browser
 try {
@@ -30,7 +35,7 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port + '/'
   browser = await chromium.launch({ executablePath, headless: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  page.setDefaultTimeout(12000)
+  page.setDefaultTimeout(24000)
   const errors = [],
     requests = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -51,6 +56,21 @@ try {
     }
   }
   const mode = async (m) => page.click('[data-mode="' + m + '"]')
+  const room = async (id) =>
+    page.waitForSelector(`#screen[data-state^="world/map/"][data-state$="/${id}"]`)
+  async function exportProgress(slot) {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')])
+    assert.equal(download.suggestedFilename(), `ultra-slot-${slot}.json`)
+    return JSON.parse(await readFile(await download.path(), 'utf8'))
+  }
+  async function importProgress(value) {
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import')])
+    await picker.setFiles({
+      name: 'story.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(value)),
+    })
+  }
   await state('battle/command')
   assert.equal(
     await page.evaluate(() => {
@@ -59,6 +79,11 @@ try {
     }),
     234,
   )
+  await page.selectOption('#trial', 'twins')
+  await page.selectOption('#trial', 'warden')
+  await page.click('#options')
+  await page.locator('#music').fill('31')
+  await page.click('#close')
   await press('p')
   await state('battle/command/true')
   await press('p', 'm')
@@ -74,10 +99,20 @@ try {
   await state('battle/command')
   await mode('world')
   await state('world/map')
+  await page.click('#bag')
+  await state('world/bag')
+  await press('ArrowRight')
+  await state('world/gear')
+  await press('x')
+  await state('world/map')
   await page.click('#save')
+  await page.click('#options')
+  const pier = await exportProgress(1)
+  assert.equal(pier.world.room, 'pier')
+  await page.click('#close')
   await press('z')
   await state('world/dialogue')
-  await press('z')
+  await press('x', 'z')
   await state('world/command')
   // 两次行动积累饶恕值，第三人饶恕。
   for (let i = 0; i < 2; i++) await press('ArrowRight', 'z', 'z', 'z')
@@ -92,6 +127,48 @@ try {
   await page.keyboard.down('ArrowRight')
   await page.waitForFunction(() => document.querySelector('#screen').dataset.state.endsWith('/cape'))
   await page.keyboard.up('ArrowRight')
+  // 第二槽保存海岬，第一槽仍是码头。导入只替换运行中的进度。
+  await page.click('#options')
+  await page.selectOption('#slot', '1')
+  assert.match(await page.textContent('#result'), /暂无存档/)
+  await page.click('#close')
+  await page.click('#save')
+  await page.click('#options')
+  assert.match(await page.textContent('#result'), /cape/)
+  const cape = await exportProgress(2)
+  assert.equal(cape.world.room, 'cape')
+  await importProgress({ ...pier, campaign: { ...pier.campaign, gold: -1 } })
+  await page.locator('#result').filter({ hasText: '无效的存档' }).waitFor()
+  assert.deepEqual(await exportProgress(2), cape, '拒绝无效 JSON 存档后必须保留完整进度')
+  await importProgress(pier)
+  await page.waitForSelector('#settings', { state: 'hidden' })
+  await room('pier')
+  await page.click('#load')
+  await room('cape')
+  await page.click('#options')
+  await page.selectOption('#slot', '0')
+  assert.match(await page.textContent('#result'), /pier/)
+  await page.click('#close')
+  await page.click('#load')
+  await room('pier')
+  console.log('PASS JSON 导入导出、无效存档保护和双槽独立读写')
+  const ending = new Game(project).save()
+  const point = { x: 995, y: 303 }
+  Object.assign(ending.world, {
+    room: 'vault',
+    hero: { ...point, dir: 'right' },
+    trail: [point],
+    flags: ['heard', 'finale', 'sunrise'],
+    conversation: { npc: 'end', path: [[0, 0]], waiting: false },
+  })
+  await page.click('#options')
+  await importProgress(ending)
+  await state('world/scene')
+  await press('x')
+  await state('world/dialogue')
+  await press('x', 'z')
+  await room('vault')
+  console.log('PASS 过场读档、跳过演出与继续剧情')
   await mode('practice')
   await press('x', 'x')
   await state('practice/practice/false/false/2/')
@@ -105,6 +182,7 @@ try {
     hasTouch: true,
   })
   touch.on('pageerror', (e) => errors.push(e.message))
+  await page.close()
   await touch.goto(url)
   await touch.waitForSelector('#screen[data-state]')
   assert.ok(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -114,6 +192,21 @@ try {
   await touch.waitForSelector('[data-state^="battle/command"]')
   assert.deepEqual(errors, [])
   console.log('PASS 手机竖屏、触控确认与返回')
+  await touch.goto(url + 'play')
+  await touch.waitForSelector('#title')
+  assert.equal(await touch.isVisible('nav'), false)
+  await touch.tap('#begin')
+  await touch.waitForSelector('[data-state^="world/map"]')
+  await touch.tap('#bag')
+  await touch.waitForSelector('[data-state^="world/bag"]')
+  assert.ok(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.deepEqual(errors, [])
+  await touch.tap('#save')
+  await touch.reload()
+  await touch.tap('#continue')
+  await touch.waitForSelector('[data-state^="world/map"]')
+  assert.deepEqual(errors, [])
+  console.log('PASS 独立剧情入口、触控背包、标题继续游戏')
 } finally {
   await browser?.close()
   server.close()

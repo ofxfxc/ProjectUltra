@@ -1,4 +1,4 @@
-import type { WaveFactory } from '../engine/index.ts'
+import { ring, sequence, type WaveFactory } from '../engine/index.ts'
 
 const box = { left: 246, top: 44, right: 522, bottom: 234 }
 
@@ -62,3 +62,50 @@ export const hurdles: WaveFactory = () => {
     },
   }
 }
+
+/** @brief 两侧的怀表轮流展开，半血时缩短间隔。 */
+export const pendulum: WaveFactory = (_round, battle) => {
+  const enemy = battle.enemies[0]
+  const urgent = enemy.hp < enemy.maxHp * 0.5
+  return {
+    box,
+    radius: 6,
+    duration: 6,
+    pattern: sequence(
+      {
+        at: 0,
+        interval: urgent ? 0.64 : 0.82,
+        repeat: urgent ? 8 : 6,
+        fire(a, i) {
+          ring(a, i % 2 ? box.left : box.right, box.top + 40 + ((i * 37) % 110), 116, 16, i * 0.37, 2)
+        },
+      },
+      {
+        at: 1,
+        interval: 1.7,
+        repeat: 3,
+        fire(a) {
+          a.emit({ x: a.x, y: box.top, dx: 0, dy: 44, ay: 132, damage: 9 })
+        },
+      },
+    ),
+  }
+}
+
+/** @brief 留有移动通道的秒针阵列。 */
+export const chimes: WaveFactory = () => ({
+  box,
+  radius: 6,
+  duration: 5.6,
+  pattern: sequence({
+    at: 0,
+    interval: 0.76,
+    repeat: 6,
+    fire(a, i) {
+      const gap = 384 + Math.sin(i * 1.2) * 65
+      for (let x = box.left + 5; x < box.right; x += 14) {
+        if (Math.abs(x - gap) > 38) a.emit({ x, y: box.top, dx: 0, dy: 126, damage: 12 })
+      }
+    },
+  }),
+})

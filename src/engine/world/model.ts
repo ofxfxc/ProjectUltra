@@ -1,4 +1,5 @@
 /** @file 与绘图、按键来源和存档介质无关的探索数据。 */
+import type { Reward } from '../campaign.ts'
 
 /** @brief 脚底中心，使用画布逻辑像素。 */
 export interface Point {
@@ -21,32 +22,60 @@ export interface Actor extends Point {
   walk: number
 }
 
-/** @brief 选项可插入子对话，结束后接回主线。遭遇获胜才写入 set。 */
-export interface Choice {
-  text: string
+/** @brief 剧情变量区间，包含两端，未设置的变量视为零。 */
+export interface Condition {
+  variable: string
+  min?: number
+  max?: number
+}
+
+/** @brief 台词和选项共用的事件，遭遇获胜或关闭商店后才提交。 */
+export interface Event {
   set?: string
+  clear?: string
   encounter?: string
+  shop?: string
+  reward?: Reward
+  add?: Readonly<Record<string, number>>
+  onSpare?: string
+  onDefeat?: string
+}
+
+/** @brief 选项可插入子对话，结束后接回主线。 */
+export interface Choice extends Event {
+  text: string
   lines?: readonly Line[]
 }
 
+/** @brief 交给宿主渲染的头像键、语音与打字速度。 */
+export interface Presentation {
+  voice?: number
+  portrait?: string
+  /** @brief 台词前的可跳过演出，交给播放器主题解析。 */
+  scene?: string
+  speed?: number
+}
+
 /** @brief requires 需要已有标记，unless 跳过已有标记的台词。 */
-export interface Line {
+export interface Line extends Event, Presentation {
   text: string
   speaker?: string
   requires?: string
   unless?: string
-  set?: string
-  encounter?: string
+  when?: Condition
   choices?: readonly Choice[]
 }
 
-/** @brief 交互对象，满足 requires 后出现，获得 hiddenBy 标记后消失。 */
+/** @brief 交互对象。touch 为进入时自动触发的半径，passable 表示可穿过。 */
 export interface NPC extends Point {
   id: string
   name: string
   lines: readonly Line[]
   requires?: string
   hiddenBy?: string
+  when?: Condition
+  touch?: number
+  passable?: boolean
 }
 
 /** @brief 跨入触发区切换房间，可覆盖目标房间的默认出生点。 */
@@ -54,6 +83,7 @@ export interface Exit extends Rect {
   to: string
   spawn?: Point
   requires?: string
+  when?: Condition
 }
 
 /** @brief bounds 限制脚底中心，默认为 768 × 432。 */
@@ -67,7 +97,7 @@ export interface Room {
 }
 
 /** @brief 渲染层可读的当前台词，selected 为从零开始的选项序号。 */
-export interface Dialogue {
+export interface Dialogue extends Presentation {
   speaker: string
   text: string
   choices: readonly Choice[]

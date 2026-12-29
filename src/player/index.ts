@@ -1,7 +1,20 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
 import { Game, Input, type Project, type Point, type Encounter } from '../engine/index.ts'
-import { sfx, unlock, toggleAudio } from './audio.ts'
-import { drawBattle, type Skin } from './battle.ts'
+import { sfx, unlock, toggleAudio, music, pauseAudio } from './audio.ts'
+import { StoryUI, type Theme } from './story.ts'
+export { type Theme } from './story.ts'
+export {
+  sfx,
+  unlock,
+  music,
+  setMix,
+  pauseAudio,
+  toggleAudio,
+  disposeAudio,
+  type Cue,
+  type MusicScene,
+} from './audio.ts'
+import { drawBattle } from './battle.ts'
 import { slots } from './commands.ts'
 import { Practice } from './practice.ts'
 import { text, type Ink } from './paint.ts'
@@ -16,9 +29,10 @@ export type Mode = 'world' | 'battle' | 'practice'
 export class Player {
   readonly input = new Input(unlock)
   readonly canvas: HTMLCanvasElement
-  readonly skin: Skin
+  readonly skin: Theme
+  readonly story: StoryUI
   readonly project: Project
-  readonly encounterId: string
+  private trialId: string
   game: Game
   mode: Mode = 'world'
   paused = false
@@ -43,21 +57,48 @@ export class Player {
   constructor(
     canvas: HTMLCanvasElement,
     project: Project,
-    skin: Skin,
+    skin: Theme,
     encounterId = Object.keys(project.encounters)[0],
   ) {
     this.canvas = canvas
     this.skin = skin
     this.project = project
-    this.encounterId = encounterId
+    this.trialId = encounterId
     canvas.width = 768
     canvas.height = 432
     this.ink = canvas.getContext('2d')!
     this.ink.imageSmoothingEnabled = false
+    this.story = new StoryUI(this.ink, skin)
     this.game = new Game(project, sfx)
     this.test = this.game.encounter(encounterId)
     this.practice = new Practice(this.game.encounter(encounterId))
     this.bind()
+  }
+
+  /** @brief 当前用于战斗测试的遭遇。 */
+  get encounterId() {
+    return this.trialId
+  }
+
+  /** @brief 以新遭遇替换独立战斗和练习，保留剧情存档。 */
+  selectEncounter(id: string) {
+    const sandbox = new Game(this.project, sfx)
+    const b = sandbox.encounter(id)
+    const practice = new Practice(sandbox.encounter(id))
+    this.test = b
+    this.practice = practice
+    this.trialId = id
+    this.pause(false)
+    sfx('encounter')
+  }
+
+  /** @brief 清除瞬态 UI 后恢复进度，读档失败不会重置。 */
+  restore(data: unknown) {
+    if (!this.game.restore(data)) return false
+    this.story.reset()
+    this.pause(false)
+    sfx('save')
+    return true
   }
 
   /** @brief 获取当前展示的战斗，非战斗画面返回 undefined。 */
@@ -80,7 +121,10 @@ export class Player {
   /** @brief 仅重开当前模式，不清除本地存档。 */
   reset() {
     this.pause(false)
-    if (this.mode === 'world') this.game = new Game(this.project, sfx)
+    if (this.mode === 'world') {
+      this.game = new Game(this.project, sfx)
+      this.story.reset()
+    }
     if (this.mode === 'battle') this.test = new Game(this.project, sfx).encounter(this.encounterId)
     if (this.mode === 'practice') this.practice.cycle(0)
   }
@@ -90,6 +134,7 @@ export class Player {
     this.input.clear()
     this.pointer = undefined
     this.paused = value
+    pauseAudio(value)
   }
 
   private bind() {
@@ -117,6 +162,7 @@ export class Player {
         }
         const p = pos(e)
         const b = this.battle
+        if (this.mode === 'world' && !b && this.story.touch(this.game, p)) return
         if (this.mode === 'practice' && p.y < 85) {
           this.practice.cycle(p.x < 384 ? -1 : 1)
           return
@@ -177,7 +223,7 @@ export class Player {
       this.clock += dt
       // 快速点按也能触发一次重力跳跃。
       const active = pressed.has('ok') || pressed.has('up') ? new Set([...held, ...pressed]) : held
-      if (this.mode === 'world') this.game.step(dt, active, pressed, this.pointer)
+      if (this.mode === 'world') this.story.step(this.game, dt, active, pressed, this.pointer)
       else if (this.mode === 'practice') {
         const p = this.pointer
         this.practice.step(dt, active, pressed, p ? { x: p.x, y: p.y - 58 } : undefined)
@@ -185,6 +231,19 @@ export class Player {
         this.reset()
       else this.test.step(dt, active, pressed, this.pointer)
     }
+    const b = this.battle
+    const score = b
+      ? b.stage === 'won' || b.stage === 'lost'
+        ? 'quiet'
+        : b.spec.boss
+          ? 'boss'
+          : 'battle'
+      : this.mode === 'practice'
+        ? 'battle'
+        : this.game.shop
+          ? 'quiet'
+          : (this.skin.worldMusic?.(this.game) ?? 'world')
+    music(score)
     this.input.endStep()
   }
 
@@ -195,6 +254,7 @@ export class Player {
     if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
     else if (this.mode === 'practice') this.practice.draw(c, this.clock)
     else this.skin.drawMap(c, this.game, this.clock)
+    if (this.mode === 'world') this.story.draw(this.game)
     c.restore()
     if (this.paused) {
       c.fillStyle = '#060313dc'
@@ -226,5 +286,7 @@ export class Player {
     cancelAnimationFrame(this.request)
     this.listeners.abort()
     this.input.dispose()
+    music('off')
   }
 }
+export { drawTiles } from './tiles.ts'

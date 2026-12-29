@@ -1,5 +1,5 @@
 import { Arena, type ArenaOptions, type Point } from './arena.ts'
-import { Combat, type Command, type Enemy, type Hero, type Item } from './combat.ts'
+import { Combat, type Command, type Enemy, type Hero, type Item, type Plan } from './combat.ts'
 
 /** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
 export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
@@ -9,6 +9,12 @@ export interface EncounterSpec {
   enemies: Enemy[]
   waves: WaveFactory[]
   tp?: number
+  /** @brief 选择指令时显示的场景文案。 */
+  flavor?: string
+  /** @brief 开启首领配乐。 */
+  boss?: boolean
+  /** @brief 可选的场景资源标识，供绘图钩子分派。 */
+  art?: string
   /** @brief 返回受击成员的索引。默认依次轮换存活成员。 */
   hitTarget?: (battle: Combat, hits: number) => number
 }
@@ -21,7 +27,24 @@ export interface Option {
 }
 
 /** @brief 一次战斗对宿主发出的音效或反馈事件。 */
-export type Feedback = 'move' | 'ok' | 'pulse' | 'hit' | 'win'
+export type Feedback =
+  | 'move'
+  | 'ok'
+  | 'pulse'
+  | 'hit'
+  | 'win'
+  | 'back'
+  | 'error'
+  | 'attack'
+  | 'critical'
+  | 'heal'
+  | 'magic'
+  | 'spare'
+  | 'defend'
+  | 'graze'
+  | 'shoot'
+  | 'jump'
+  | 'lose'
 
 const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
 const titles = ['攻击', '行动', '魔法', '道具', '饶恕', '防御']
@@ -52,6 +75,10 @@ export class Encounter {
   elapsed = 0
   flash = 0
   injured = -1
+  /** @brief 最近结算的行动快照，供演出使用。 */
+  lastPlans: readonly Plan[] = []
+  /** @brief 按角色下标索引的攻击判定成绩。 */
+  lastQuality: readonly number[] = []
   private history: Page[] = []
   private action: (typeof actions)[number] = 'attack'
   private detail = 0
@@ -154,6 +181,7 @@ export class Encounter {
   private submit(command: Command) {
     if (!this.combat.plan(command)) {
       this.message = '无法使用，请检查 TP、道具数量或目标'
+      this.notify('error')
       return
     }
     this.history = []
@@ -168,14 +196,22 @@ export class Encounter {
   }
 
   private resolve() {
+    this.lastPlans = [...this.combat.plans]
+    this.lastQuality = [...this.quality]
     this.log = this.combat.resolve(this.quality)
     this.enter('log')
-    this.notify(this.combat.phase === 'won' ? 'win' : 'pulse')
+    const used = this.lastPlans.slice(0, this.log.length).map((p) => p.command.kind)
+    if (used.includes('spare') && this.combat.enemies.some((e) => e.spared)) this.notify('spare')
+    else if (used.includes('magic')) this.notify('magic')
+    else if (used.includes('item')) this.notify('heal')
+    else if (used.includes('defend')) this.notify('defend')
+    else if (!used.includes('attack')) this.notify('pulse')
   }
 
   private afterLog() {
     if (this.combat.phase === 'won') {
       this.enter('won')
+      this.notify('win')
       return
     }
     const create = this.spec.waves[this.round % this.spec.waves.length]
@@ -210,22 +246,29 @@ export class Encounter {
     const previous = this.history.pop()
     if (previous) this.enter(previous.stage, previous.cursor)
     else if (this.combat.undo()) this.enter('command')
-    this.notify('move')
+    this.notify('back')
   }
 
   private judge(confirmed: boolean) {
     const actor = this.attacks.shift()!
     this.quality[actor] = confirmed ? Math.max(0.15, 1 - Math.abs(this.meter - 0.75) * 1.7) : 0
+    this.notify(!confirmed ? 'error' : this.quality[actor] > 0.94 ? 'critical' : 'attack')
     this.elapsed = 0
     if (this.attacks.length === 0) this.resolve()
-    else this.notify('pulse')
   }
 
   private dodge(dt: number, held: ReadonlySet<string>, pointer?: Point) {
     const a = this.arena!
+    const previousShots = a.emitted
+    const jump = a.jumps
     const { tp, damage } = a.update(dt, held, pointer)
     const b = this.combat
-    if (tp) b.graze(tp)
+    if (a.jumps !== jump) this.notify('jump')
+    if (a.emitted !== previousShots) this.notify('shoot')
+    if (tp) {
+      b.graze(tp)
+      this.notify('graze')
+    }
     if (damage) {
       const living = b.party.flatMap((h, i) => (h.hp > 0 ? [i] : []))
       this.injured = this.spec.hitTarget?.(b, this.hits) ?? living[this.hits % living.length]
@@ -234,8 +277,10 @@ export class Encounter {
       this.flash = 0.25
       this.notify('hit')
     }
-    if (b.phase === 'lost') this.enter('lost')
-    else if (a.remaining <= 0) {
+    if (b.phase === 'lost') {
+      this.enter('lost')
+      this.notify('lose')
+    } else if (a.remaining <= 0) {
       this.round++
       b.endWave()
       this.arena = undefined

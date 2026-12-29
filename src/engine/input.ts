@@ -15,6 +15,7 @@ const actions: Readonly<Record<string, string>> = {
   Backspace: 'back',
   Escape: 'pause',
   KeyP: 'pause',
+  KeyC: 'menu',
   KeyM: 'mute',
 }
 

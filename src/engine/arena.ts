@@ -76,6 +76,9 @@ export class Arena {
   y: number
   /** @brief 本轮累计获得的擦弹 TP，不设上限。 */
   tp = 0
+  /** @brief 发射与起跳次数。宿主可对比前后值来触发一次声音。 */
+  emitted = 0
+  jumps = 0
 
   private readonly config: Readonly<
     Required<Omit<ArenaOptions, 'box' | 'duration' | 'radius' | 'start' | 'mode' | 'pattern'>>
@@ -164,6 +167,7 @@ export class Arena {
       throw new RangeError('弹体参数无效')
     }
     const bullet = { x, y, dx, dy, ax, ay, radius, damage, kind, age: 0, grazed: false }
+    this.emitted++
     this.bullets.push(bullet)
     return bullet
   }
@@ -185,7 +189,10 @@ export class Arena {
     const factor = length ? Math.min(step / length, target ? 1 : Infinity) : 0
     this.x = clamp(this.x + dx * factor, left + this.radius, right - this.radius)
     if (this.mode === 'gravity') {
-      if (this.y === floor && this.jumpQueued) this.velocityY = -jumpSpeed
+      if (this.y === floor && this.jumpQueued) {
+        this.velocityY = -jumpSpeed
+        this.jumps++
+      }
       this.jumpQueued = false
       this.y = clamp(this.y + dt * (this.velocityY + (gravity * dt) / 2), ceiling, floor)
       this.velocityY = this.y === floor || this.y === ceiling ? 0 : this.velocityY + gravity * dt

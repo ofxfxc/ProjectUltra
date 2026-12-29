@@ -1,6 +1,6 @@
 {
   "name": "project-ultra",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node tools/build.mjs --serve",
     "check": "tsc --noEmit",
-    "build": "npm run check && npm run lib && node tools/build.mjs",
+    "validate": "node tools/validate.mjs",
+    "build": "npm run check && npm run validate && npm run lib && node tools/build.mjs",
     "docs": "node tools/docs.mjs",
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/browser.mjs",

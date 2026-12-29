@@ -1,10 +1,11 @@
+import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
-import type { Room, Point } from './world.ts'
+import type { Room, Point, Event, Line } from './world.ts'
 import { Encounter, type EncounterSpec, type Feedback } from './encounter.ts'
 import type { Hero, Item } from './combat.ts'
 
 /** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
-export interface Project {
+export interface Project extends CampaignOptions {
   id: string
   rooms: Room[]
   heroes: Hero[]
@@ -13,26 +14,56 @@ export interface Project {
 }
 
 /** @brief 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。 */
-export class Game {
+export class Game extends Campaign {
   readonly world: World
   readonly project: Project
-  party: Hero[]
-  bag: Item[]
   battle?: Encounter
   private notify: (event: Feedback) => void
 
   /** @brief 由纯内容配置创建游戏；多个实例间不共享进度。 */
   constructor(project: Project, notify: (event: Feedback) => void = () => {}) {
+    super(project)
     if (!project.heroes.length) throw new RangeError('至少需要一名队员')
     this.project = project
-    this.world = new World(project.rooms, project.heroes.length - 1)
-    this.party = project.heroes.map((h) => ({
-      ...h,
-      maxHp: h.maxHp ?? h.hp,
-      skills: h.skills.map((skill) => ({ ...skill, effect: { ...skill.effect } })),
-    }))
-    this.bag = project.items.map((i) => ({ ...i }))
+    this.world = new World(project.rooms, project.heroes.length - 1, (reward) => this.grant(reward))
+    for (const room of project.rooms) {
+      for (const npc of room.npcs ?? []) this.validateScript(npc.lines)
+    }
     this.notify = notify
+  }
+
+  private validateScript(lines: readonly Line[]) {
+    const check = (event: Event) => {
+      if (event.reward) this.validateReward(event.reward)
+      if (event.shop && event.encounter) throw new RangeError('同一事件不能同时打开商店和遭遇')
+      if (event.shop && !Object.hasOwn(this.project.shops ?? {}, event.shop)) {
+        throw new RangeError('未知商店 ' + event.shop)
+      }
+      if (event.add && !Object.values(event.add).every(Number.isSafeInteger))
+        throw new RangeError('剧情变量增量必须是整数')
+    }
+    for (const line of lines) {
+      check(line)
+      for (const choice of line.choices ?? []) {
+        check(choice)
+        if (choice.lines) this.validateScript(choice.lines)
+      }
+    }
+  }
+
+  protected get locked() {
+    return !!this.battle || !!this.world.encounter
+  }
+
+  /** @brief 由当前对话打开的商店。 */
+  get shop() {
+    const id = this.world.shop
+    return id ? this.project.shops?.[id] : undefined
+  }
+
+  /** @brief 离店后执行本句奖励并恢复剧情。 */
+  closeShop() {
+    return this.world.closeShop()
   }
 
   /** @brief 根据遭遇 ID 实例化独立的战斗，可用于训练或剧情触发。 */
@@ -58,7 +89,10 @@ export class Game {
         this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
         this.bag.forEach((item, i) => (item.count = combat.items[i].count))
       }
-      this.world.resume(stage === 'won')
+      this.world.resume(
+        stage === 'won',
+        combat.enemies.every((enemy) => enemy.spared),
+      )
       this.battle = undefined
       return stage
     }
@@ -71,6 +105,7 @@ export class Game {
       version: 1,
       project: this.project.id,
       world: this.world.save(),
+      campaign: this.saveAccount(),
       hp: this.party.map((h) => h.hp),
       items: this.bag.map((i) => i.count),
     }
@@ -96,14 +131,18 @@ export class Game {
       !this.bag.every((_, i) => valid(s.items[i]))
     )
       return false
+    const account = s.campaign === undefined ? this.initialAccount() : s.campaign
+    if (!this.validAccount(account)) return false
     // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
     const check = new World(this.project.rooms, this.party.length - 1)
     if (
       !check.restore(s.world) ||
-      (check.encounter && !Object.hasOwn(this.project.encounters, check.encounter))
+      (check.encounter && !Object.hasOwn(this.project.encounters, check.encounter)) ||
+      (check.shop && !Object.hasOwn(this.project.shops ?? {}, check.shop))
     )
       return false
     this.world.restore(s.world)
+    this.loadAccount(account)
     this.party.forEach((h, i) => (h.hp = s.hp[i]))
     this.bag.forEach((item, i) => (item.count = s.items[i]))
     this.battle = this.world.encounter ? this.encounter(this.world.encounter) : undefined

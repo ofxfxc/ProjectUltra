@@ -1,4 +1,6 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
+import type { Reward } from './campaign.ts'
+import { Progress } from './world/progress.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
 import type { Actor, Direction, NPC, Point, Room } from './world/model.ts'
@@ -6,6 +8,9 @@ import type { Actor, Direction, NPC, Point, Room } from './world/model.ts'
 export type {
   Actor,
   Choice,
+  Condition,
+  Event,
+  Presentation,
   Dialogue,
   Direction,
   Exit,
@@ -23,6 +28,7 @@ export interface WorldSave {
   hero: Point & { dir: Direction }
   trail: Point[]
   flags: string[]
+  variables?: Record<string, number>
   conversation?: Cursor
 }
 
@@ -35,15 +41,19 @@ export class World {
   private readonly rooms = new Map<string, Room>()
   private current: Room
   private party: Party
-  private flags = new Set<string>()
+  private progress: Progress
+  private readonly grant: (reward: Reward) => void
   private script?: Conversation
 
   /**
    * @brief 从首个房间开始，预先校验标识、出口指向和出生位置。
    * @param rooms 房间列表，运行期间请保持内容不变。
+   * @param grant 处理物品奖励的宿主回调，使用 Game 时自动接入钱包与背包。
    * @param followerCount 跟随主角的队员人数，默认零人。
    */
-  constructor(rooms: readonly Room[], followerCount = 0) {
+  constructor(rooms: readonly Room[], followerCount = 0, grant: (reward: Reward) => void = () => {}) {
+    this.grant = grant
+    this.progress = new Progress(grant)
     if (!rooms.length) throw Error('至少需要一个房间')
     if (!Number.isSafeInteger(followerCount) || followerCount < 0)
       throw RangeError('队员人数必须为非负整数')
@@ -83,9 +93,8 @@ export class World {
   /** @brief 当前可见的交互对象，也参与移动碰撞。 */
   get npcs(): readonly NPC[] {
     return (
-      this.room.npcs?.filter(
-        (n) => (!n.requires || this.has(n.requires)) && (!n.hiddenBy || !this.has(n.hiddenBy)),
-      ) ?? []
+      this.room.npcs?.filter((n) => this.progress.allows(n) && (!n.hiddenBy || !this.has(n.hiddenBy))) ??
+      []
     )
   }
 
@@ -104,9 +113,24 @@ export class World {
     return this.script?.encounter
   }
 
+  /** @brief 打开的商店 ID，未打开时为空。 */
+  get shop() {
+    return this.script?.shop
+  }
+
+  /** @brief 关闭当前商店并继续对话。 */
+  closeShop(): boolean {
+    return this.script?.closeShop() ?? false
+  }
+
+  /** @brief 读取整数剧情变量，默认值为零。 */
+  value(name: string): number {
+    return this.progress.variables.get(name) ?? 0
+  }
+
   /** @brief 查询对话或战斗获得的进度标记。 */
   has(flag: string) {
-    return this.flags.has(flag)
+    return this.progress.flags.has(flag)
   }
 
   /**
@@ -116,7 +140,7 @@ export class World {
    * @param pressed 新按下的动作，ok 交互或确认，方向选择分支。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
-    if (this.encounter) return
+    if (this.encounter || this.shop) return
     if (this.dialogue) {
       this.script?.step(pressed)
       return
@@ -125,12 +149,17 @@ export class World {
       const npc = this.nearby
       if (npc) {
         this.party.stop()
-        this.script = new Conversation(npc, this.flags)
+        this.script = new Conversation(npc, this.progress)
         return
       }
     }
-    const exit = this.party.move(dt, held, this.room, this.npcs, this.flags)
+    const exit = this.party.move(dt, held, this.room, this.npcs, this.progress)
     if (!exit) return
+    if ('lines' in exit) {
+      this.party.stop()
+      this.script = new Conversation(exit, this.progress)
+      return
+    }
     this.current = this.rooms.get(exit.to)!
     this.party = new Party(this.followers.length, exit.spawn ?? this.room.spawn, this.hero.dir)
     this.script = undefined
@@ -138,10 +167,11 @@ export class World {
 
   /**
    * @brief 结算当前遭遇，重复调用无效。
+   * @param spared 是否所有敌人都被饶恕。
    * @param won 胜利后写入对应标记并继续对话，失败则直接回到探索。
    */
-  resume(won: boolean): void {
-    this.script?.resume(won)
+  resume(won: boolean, spared = false): void {
+    this.script?.resume(won, spared)
   }
 
   /** @brief 生成独立存档快照。遭遇中保存时保留请求 ID，具体战斗状态由外部负责。 */
@@ -153,7 +183,8 @@ export class World {
       room: this.room.id,
       hero: { x, y, dir },
       trail: this.party.trail.map((p) => ({ ...p })),
-      flags: [...this.flags],
+      flags: [...this.progress.flags],
+      variables: Object.fromEntries(this.progress.variables),
       ...(conversation ? { conversation } : {}),
     }
   }
@@ -171,15 +202,24 @@ export class World {
     const { hero, trail, flags, conversation } = data
     if (!room || !hero || !validPoint(room, hero) || !['up', 'down', 'left', 'right'].includes(hero.dir))
       return false
-    if (!Array.isArray(flags) || !flags.every((name) => typeof name === 'string')) return false
-    if (!Array.isArray(trail) || !trail.length || !trail.every((p) => validPoint(room, p))) return false
-    const restored = new Set(flags)
+    if (!Array.isArray(flags) || ![...flags].every((name) => typeof name === 'string')) return false
+    if (!Array.isArray(trail) || !trail.length || ![...trail].every((p) => validPoint(room, p)))
+      return false
+    const variables = data.variables ?? {}
+    if (
+      data.variables === null ||
+      Array.isArray(variables) ||
+      typeof variables !== 'object' ||
+      !Object.values(variables).every(Number.isSafeInteger)
+    )
+      return false
+    const restored = new Progress(this.grant, flags, variables)
     const script = conversation && Conversation.restore(room.npcs ?? [], restored, conversation)
     if (conversation !== undefined && !script) return false
     const points = trail.map(({ x, y }) => ({ x, y }))
     this.party = new Party(this.followers.length, hero, hero.dir, points)
     this.current = room
-    this.flags = restored
+    this.progress = restored
     this.script = script
     return true
   }

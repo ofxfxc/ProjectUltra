@@ -7,7 +7,14 @@ export type Effect = { damage?: number; heal?: number; mercy?: number }
 export type Skill = { name: string; cost: number; effect: Readonly<Effect> }
 
 /** @brief 队员配置。hp 为当前生命，省略 maxHp 时视为满血。 */
-export type Hero = { name: string; hp: number; maxHp?: number; attack: number; skills: readonly Skill[] }
+export type Hero = {
+  name: string
+  hp: number
+  maxHp?: number
+  attack: number
+  defense?: number
+  skills: readonly Skill[]
+}
 
 /** @brief 可编程行动。默认使用固定饶恕值，执行时可按当前角色和目标状态返回修正值。 */
 export interface Act {
@@ -60,7 +67,13 @@ function present(enemy: EnemyState) {
 
 function createHero(hero: Hero): HeroState {
   const maxHp = hero.maxHp ?? hero.hp
-  requireStat(integer(maxHp, 1) && integer(hero.hp, 0, maxHp) && integer(hero.attack), hero.name)
+  requireStat(
+    integer(maxHp, 1) &&
+      integer(hero.hp, 0, maxHp) &&
+      integer(hero.attack) &&
+      integer(hero.defense ?? 0),
+    hero.name,
+  )
   const skills = hero.skills.map((skill) => {
     const { damage, heal, mercy } = skill.effect
     const validTarget =
@@ -333,7 +346,8 @@ export class Combat {
       return 0
     const hero = this.heroes[index]
     if (!hero.hp) return 0
-    const dealt = Math.min(hero.hp, hero.defending ? Math.ceil(damage / 2) : damage)
+    const incoming = Math.max(1, damage - (hero.defense ?? 0))
+    const dealt = Math.min(hero.hp, hero.defending ? Math.ceil(incoming / 2) : incoming)
     hero.hp -= dealt
     this.graze(2)
     if (this.heroes.every((member) => !member.hp)) this.state = 'lost'

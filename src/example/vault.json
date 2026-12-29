@@ -1,0 +1,93 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 48,
+  "height": 18,
+  "tilewidth": 24,
+  "tileheight": 24,
+  "nextlayerid": 2,
+  "nextobjectid": 11,
+  "tilesets": [],
+  "layers": [
+    {
+      "id": 1,
+      "name": "events",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        { "id": 1, "type": "spawn", "name": "arrival", "point": true, "x": 90, "y": 320 },
+        { "id": 2, "type": "bounds", "x": 30, "y": 251, "width": 1088, "height": 135 },
+        {
+          "id": 3,
+          "type": "exit",
+          "name": "cape",
+          "x": 30,
+          "y": 252,
+          "width": 12,
+          "height": 134,
+          "properties": [
+            { "name": "spawnX", "type": "int", "value": 654 },
+            { "name": "spawnY", "type": "int", "value": 330 }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "npc",
+          "name": "echo",
+          "point": true,
+          "x": 264,
+          "y": 320,
+          "properties": [
+            { "name": "label", "type": "string", "value": "回声" },
+            { "name": "hiddenBy", "type": "string", "value": "heard" },
+            { "name": "touch", "type": "int", "value": 72 },
+            { "name": "passable", "type": "bool", "value": true }
+          ]
+        },
+        { "id": 5, "type": "solid", "x": 426, "y": 250, "width": 64, "height": 69 },
+        { "id": 6, "type": "solid", "x": 621, "y": 326, "width": 72, "height": 68 },
+        {
+          "id": 7,
+          "type": "npc",
+          "name": "bell",
+          "point": true,
+          "x": 561,
+          "y": 284,
+          "properties": [{ "name": "label", "type": "string", "value": "停摆的钟" }]
+        },
+        {
+          "id": 8,
+          "type": "npc",
+          "name": "guardian",
+          "point": true,
+          "x": 958,
+          "y": 302,
+          "properties": [
+            { "name": "label", "type": "string", "value": "守夜人" },
+            { "name": "hiddenBy", "type": "string", "value": "finale" },
+            { "name": "touch", "type": "int", "value": 64 }
+          ]
+        },
+        {
+          "id": 9,
+          "type": "npc",
+          "name": "end",
+          "point": true,
+          "x": 1000,
+          "y": 300,
+          "properties": [
+            { "name": "label", "type": "string", "value": "最后一刻" },
+            { "name": "requires", "type": "string", "value": "finale" }
+          ]
+        }
+      ]
+    }
+  ]
+}

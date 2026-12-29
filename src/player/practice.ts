@@ -38,7 +38,11 @@ export class Practice {
       if (pressed.has('ok')) this.cycle(0)
       return
     }
-    const { damage } = this.arena.update(dt, held, pointer)
+    const { emitted, jumps } = this.arena
+    const { damage, tp } = this.arena.update(dt, held, pointer)
+    if (this.arena.emitted !== emitted) sfx('shoot')
+    if (this.arena.jumps !== jumps) sfx('jump')
+    if (tp) sfx('graze')
     if (damage) {
       this.hits++
       sfx('hit')

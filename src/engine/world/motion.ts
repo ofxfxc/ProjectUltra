@@ -1,3 +1,4 @@
+import type { Progress } from './progress.ts'
 import type { Actor, Direction, Exit, NPC, Point, Rect, Room } from './model.ts'
 
 const screen: Rect = { x: 0, y: 0, w: 768, h: 432 }
@@ -113,8 +114,8 @@ export class Party {
     held: ReadonlySet<string>,
     room: Room,
     npcs: readonly NPC[],
-    flags: ReadonlySet<string>,
-  ): Exit | undefined {
+    progress: Progress,
+  ): Exit | NPC | undefined {
     const dx = Number(held.has('right')) - Number(held.has('left'))
     const dy = Number(held.has('down')) - Number(held.has('up'))
     const magnitude = Math.hypot(dx, dy)
@@ -128,8 +129,10 @@ export class Party {
     const steps = Math.ceil(length)
     const step = length / steps / magnitude
     const b = room.bounds ?? screen
+    const overlaps = (p: Point, n: NPC) => Math.abs(p.x - n.x) < 16 && Math.abs(p.y - n.y) < 9
     const free = (p: Point) =>
-      walkable(room, p) && !npcs.some((n) => Math.abs(p.x - n.x) < 16 && Math.abs(p.y - n.y) < 9)
+      walkable(room, p) && !npcs.some((n) => !n.passable && overlaps(p, n) && !overlaps(hero, n))
+    let touched: NPC | undefined
     let moved = false
     for (let i = 0; i < steps; i++) {
       const { x, y } = hero
@@ -139,15 +142,22 @@ export class Party {
       if (dy && free({ x: hero.x, y: ny })) hero.y = ny
       if (x === hero.x && y === hero.y) break
       moved = true
-      const exit = room.exits?.find(
-        (e) => (!e.requires || flags.has(e.requires)) && inside(hero, e) && !inside({ x, y }, e),
-      )
+      const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))
       if (exit) return exit
       if (this.followers.length && distance(hero, this.trail[0]) >= 2) {
         this.trail.unshift({ x: hero.x, y: hero.y })
       }
+      touched = npcs.find(
+        (n) =>
+          n.touch !== undefined &&
+          distance(hero, n) <= n.touch &&
+          distance({ x, y }, n) > n.touch &&
+          !room.solids?.some((r) => blocked(hero, n, r)),
+      )
+      if (touched) break
     }
     hero.walk = moved ? Math.max(0, hero.walk) + dt : -1
     this.follow(dt)
+    return touched
   }
 }

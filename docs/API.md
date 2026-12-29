@@ -125,6 +125,8 @@ export class Arena {
   x: number;
   y: number;
   tp: number;
+  emitted: number;
+  jumps: number;
   constructor(options: ArenaOptions);
   get time(): number;
   get remaining(): number;
@@ -152,6 +154,10 @@ export class Arena {
 #### `tp`
 
 本轮累计获得的擦弹 TP，不设上限。
+
+#### `emitted`
+
+发射与起跳次数。宿主可对比前后值来触发一次声音。
 
 #### `constructor`
 
@@ -187,6 +193,155 @@ export class Arena {
 - 参数 `held`　当前按住的动作集合。
 - 参数 `target`　可选指针目标，优先于方向键，重力模式仅控制水平位置。
 - **返回值**　本次更新新增的伤害和 TP。本轮结束后继续调用不会改变状态。
+
+## [src/engine/campaign.ts](../src/engine/campaign.ts)
+
+### `Slot`
+
+每位队员可分别佩戴一件武器和一件防具。
+
+```ts
+export type Slot = 'weapon' | 'armor';
+```
+
+### `Gear`
+
+装备目录条目。count 表示初始库存，默认为零。
+
+```ts
+export interface Gear {
+  name: string;
+  slot: Slot;
+  attack?: number;
+  defense?: number;
+  count?: number;
+}
+```
+
+### `Product`
+
+商品引用道具表或装备表，价格单位为金币。
+
+```ts
+export type Product = {
+    item: number;
+    price: number;
+} | {
+    gear: number;
+    price: number;
+};
+```
+
+### `Shop`
+
+商品按 stock 的顺序展示。heal 是全队恢复的价格，省略则不提供服务。
+
+```ts
+export interface Shop {
+  name: string;
+  stock: readonly Product[];
+  heal?: number;
+}
+```
+
+### `Reward`
+
+剧情奖励。count 为每种指定物品的发放数量，默认各一件。
+
+```ts
+export interface Reward {
+  gold?: number;
+  item?: number;
+  gear?: number;
+  count?: number;
+  heal?: boolean;
+}
+```
+
+### `CampaignOptions`
+
+可选的经济系统配置。未配置时仍支持原有道具。
+
+```ts
+export interface CampaignOptions {
+  gold?: number;
+  gear?: readonly Gear[];
+  shops?: Readonly<Record<string, Shop>>;
+}
+```
+
+### `CampaignSave`
+
+装备快照只记目录索引。攻击与防御由原始配置重新计算。
+
+```ts
+export interface CampaignSave {
+  gold: number;
+  gear: number[];
+  equipped: Partial<Record<Slot, number>>[];
+}
+```
+
+### `Campaign`
+
+统一管理菜单操作。宿主只需提供当前商店和是否处于战斗中。
+
+```ts
+export abstract class Campaign {
+  readonly party: Hero[];
+  readonly bag: Item[];
+  abstract get shop(): Shop | undefined;
+  get gold(): number;
+  get gear(): readonly number[];
+  get equipped(): readonly Readonly<CampaignSave['equipped'][number]>[];
+  equip(hero: number, gear: number): boolean;
+  unequip(hero: number, slot: Slot): boolean;
+  use(item: number, hero: number): boolean;
+  buy(stockIndex: number): boolean;
+  sell(stockIndex: number): boolean;
+  heal(): boolean;
+}
+```
+
+#### `shop`
+
+当前可交易的商店，探索和战斗时为空。
+
+#### `gold`
+
+钱包余额。
+
+#### `gear`
+
+未穿戴的装备数量，索引对应项目装备目录。
+
+#### `equipped`
+
+按队员顺序返回每个槽位的装备目录索引。
+
+#### `equip`
+
+穿戴一件库存装备。若槽位已有装备，先归还旧装备。
+
+#### `unequip`
+
+卸下指定槽位的装备，返回未穿戴库存。
+
+#### `use`
+
+在战斗外消耗一件道具治疗队员。满血时不扣除数量。
+
+#### `buy`
+
+按当前商店的商品序号购买一件物品。
+
+#### `sell`
+
+出售一件未穿戴物品，回收价为当前标价的一半向下取整。
+
+#### `heal`
+
+使用当前商店的全队恢复服务。全员满血时不收费。
 
 ## [src/engine/combat.ts](../src/engine/combat.ts)
 
@@ -224,6 +379,7 @@ export type Hero = {
     hp: number;
     maxHp?: number;
     attack: number;
+    defense?: number;
     skills: readonly Skill[];
 };
 ```
@@ -446,6 +602,66 @@ export class Combat {
 
 结束弹幕并取消防御状态，胜负已定时不会开启新回合。
 
+## [src/engine/cutscene.ts](../src/engine/cutscene.ts)
+
+### `Track`
+
+一个画面轨道。at 与 duration 均以秒为单位，重叠轨道按声明顺序合成。
+
+```ts
+export interface Track<T> {
+  at: number;
+  duration: number;
+  enter?: () => void;
+  draw?: (target: T, progress: number, elapsed: number) => void;
+}
+```
+
+#### `enter`
+
+轨道开始时触发一次音效等瞬时表现。跳过演出时不补发。
+
+#### `draw`
+
+采样当前画面，progress 范围为 [0,1)，elapsed 为本轨已播放秒数。
+
+### `Cutscene`
+
+纯时间驱动的演出。通过泛型传入渲染目标，不依赖 Canvas。
+
+可以同时叠加背景、镜头、角色和字幕。剧情进度应写在台词事件中，以允许安全跳过。
+
+```ts
+export class Cutscene<T> {
+  readonly duration: number;
+  constructor(...tracks: Track<T>[]);
+  get done(): boolean;
+  update(dt: number): void;
+  skip(): void;
+  draw(target: T): void;
+}
+```
+
+#### `constructor`
+
+每次播放新建实例，不共享计时或音效状态。
+
+#### `done`
+
+是否已经结束。
+
+#### `update`
+
+按顺序触发跨过的事件。首次传入 0 可触发开场音。
+
+#### `skip`
+
+跳过余下演出和未触发的提示音。
+
+#### `draw`
+
+重绘当前帧，不推进时间。
+
 ## [src/engine/encounter.ts](../src/engine/encounter.ts)
 
 签名中使用的本地类型
@@ -471,9 +687,24 @@ export interface EncounterSpec {
   enemies: Enemy[];
   waves: WaveFactory[];
   tp?: number;
+  flavor?: string;
+  boss?: boolean;
+  art?: string;
   hitTarget?: (battle: Combat, hits: number) => number;
 }
 ```
+
+#### `flavor`
+
+选择指令时显示的场景文案。
+
+#### `boss`
+
+开启首领配乐。
+
+#### `art`
+
+可选的场景资源标识，供绘图钩子分派。
 
 #### `hitTarget`
 
@@ -496,7 +727,7 @@ export interface Option {
 一次战斗对宿主发出的音效或反馈事件。
 
 ```ts
-export type Feedback = 'move' | 'ok' | 'pulse' | 'hit' | 'win';
+export type Feedback = 'move' | 'ok' | 'pulse' | 'hit' | 'win' | 'back' | 'error' | 'attack' | 'critical' | 'heal' | 'magic' | 'spare' | 'defend' | 'graze' | 'shoot' | 'jump' | 'lose';
 ```
 
 ### `Encounter`
@@ -518,6 +749,8 @@ export class Encounter {
   elapsed: number;
   flash: number;
   injured: number;
+  lastPlans: readonly Plan[];
+  lastQuality: readonly number[];
   constructor(spec: EncounterSpec, heroes: Hero[], items?: Item[], notify?: (event: Feedback) => void);
   get attacker(): number;
   get meter(): number;
@@ -526,6 +759,14 @@ export class Encounter {
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): void;
 }
 ```
+
+#### `lastPlans`
+
+最近结算的行动快照，供演出使用。
+
+#### `lastQuality`
+
+按角色下标索引的攻击判定成绩。
 
 #### `constructor`
 
@@ -563,7 +804,7 @@ export class Encounter {
 游戏内容入口。id 应随不兼容的存档格式一起升级。
 
 ```ts
-export interface Project {
+export interface Project extends CampaignOptions {
   id: string;
   rooms: Room[];
   heroes: Hero[];
@@ -577,19 +818,20 @@ export interface Project {
 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。
 
 ```ts
-export class Game {
+export class Game extends Campaign {
   readonly world: World;
   readonly project: Project;
-  party: Hero[];
-  bag: Item[];
   battle?: Encounter;
   constructor(project: Project, notify?: (event: Feedback) => void);
+  get shop(): import("./campaign.ts").Shop | undefined;
+  closeShop(): boolean;
   encounter(id: string): Encounter;
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): "won" | "lost" | undefined;
   save(): {
       version: number;
       project: string;
       world: import("./world.ts").WorldSave;
+      campaign: import("./campaign.ts").CampaignSave;
       hp: number[];
       items: number[];
   };
@@ -600,6 +842,14 @@ export class Game {
 #### `constructor`
 
 由纯内容配置创建游戏；多个实例间不共享进度。
+
+#### `shop`
+
+由当前对话打开的商店。
+
+#### `closeShop`
+
+离店后执行本句奖励并恢复剧情。
 
 #### `encounter`
 
@@ -677,6 +927,156 @@ export class Input {
 
 解除所有键盘、触控及焦点监听，并清空状态。
 
+## [src/engine/pattern.ts](../src/engine/pattern.ts)
+
+### `Emission`
+
+相对波次起点的事件。repeat 计入首次，interval 单位为秒。
+
+```ts
+export type Emission = {
+    at: number;
+    interval?: number;
+    repeat?: number;
+    fire: (arena: Arena, index: number) => void;
+};
+```
+
+### `sequence`
+
+编译可在多轮复用的时序谱，相同时间点按声明顺序发射。
+
+```ts
+export function sequence(...events: Emission[]): Pattern;
+```
+
+### `ring`
+
+均匀发射圆环，可在任一相位留出缺口。角度单位为弧度。
+
+```ts
+export function ring(a: Arena, x: number, y: number, speed: number, count: number, angle: number, gap?: number): void;
+```
+
+## [src/engine/tiled.ts](../src/engine/tiled.ts)
+
+### `TileProperties`
+
+Tiled 基本属性，使用编辑器中的原始属性名。
+
+```ts
+export type TileProperties = Readonly<Record<string, string | number | boolean>>;
+```
+
+### `TiledOptions`
+
+给房间分配稳定标识，并将编辑器的脚本键映射到项目对话。
+
+```ts
+export interface TiledOptions {
+  id: string;
+  script?: (name: string, properties: TileProperties) => readonly Line[];
+  tilesets?: Readonly<Record<string, unknown>>;
+}
+```
+
+#### `tilesets`
+
+外部 TSJ 数据表，按 Tiled 中的 source 路径查找。
+
+### `TileSet`
+
+图集元数据。图片由渲染层按 firstgid 提供。
+
+```ts
+export interface TileSet {
+  firstgid: number;
+  columns: number;
+  count?: number;
+  margin: number;
+  spacing: number;
+  image?: string;
+}
+```
+
+### `TileLayer`
+
+图层的宽高以格为单位，偏移量以像素为单位。
+
+```ts
+export interface TileLayer {
+  name: string;
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  opacity: number;
+  foreground: boolean;
+  data: readonly number[];
+}
+```
+
+### `TileMap`
+
+room 交给游戏逻辑，其他字段供渲染。地图的宽高以像素为单位。
+
+```ts
+export interface TileMap {
+  room: Room;
+  width: number;
+  height: number;
+  tileWidth: number;
+  tileHeight: number;
+  layers: TileLayer[];
+  tilesets: TileSet[];
+}
+```
+
+### `importTiled`
+
+导入对象层、图块层与嵌套图层组。需要一个 spawn 点。
+
+- 参数 `data`　已解析的 Tiled JSON 地图。
+- 参数 `options`　房间标识、脚本映射及可选的外部图集。
+- **异常**　Error 不支持的坐标系、压缩层或无效几何数据。
+
+```ts
+export function importTiled(data: unknown, options: TiledOptions): TileMap;
+```
+
+### `cameraFor`
+
+以目标为中心跟随，限制在地图边缘内，返回相机左上角整数像素位置。
+
+```ts
+export function cameraFor(map: TileMap, target: Point, width?: number, height?: number): Point;
+```
+
+## [src/engine/typewriter.ts](../src/engine/typewriter.ts)
+
+### `Glyph`
+
+一个字素的显示时间和样式。
+
+```ts
+export interface Glyph {
+  value: string;
+  color: string;
+  time: number;
+  voice: number;
+}
+```
+
+### `typeset`
+
+将对白编译为带时间戳的字素，支持换行、等待、颜色、声线和语速。
+
+只识别有限标记，不执行外来脚本。时间单位为秒。未知标记原样显示。
+
+```ts
+export function typeset(source: string, rate?: number, voice?: number): Glyph[];
+```
+
 ## [src/engine/world.ts](../src/engine/world.ts)
 
 ### `WorldSave`
@@ -692,6 +1092,7 @@ export interface WorldSave {
   };
   trail: Point[];
   flags: string[];
+  variables?: Record<string, number>;
   conversation?: Cursor;
 }
 ```
@@ -702,7 +1103,7 @@ export interface WorldSave {
 
 ```ts
 export class World {
-  constructor(rooms: readonly Room[], followerCount?: number);
+  constructor(rooms: readonly Room[], followerCount?: number, grant?: (reward: Reward) => void);
   get room(): Room;
   get hero(): Readonly<Actor>;
   get followers(): readonly Readonly<Actor>[];
@@ -710,9 +1111,12 @@ export class World {
   get nearby(): NPC | undefined;
   get dialogue(): import("./world.ts").Dialogue | undefined;
   get encounter(): string | undefined;
+  get shop(): string | undefined;
+  closeShop(): boolean;
+  value(name: string): number;
   has(flag: string): boolean;
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void;
-  resume(won: boolean): void;
+  resume(won: boolean, spared?: boolean): void;
   save(): WorldSave;
   restore(value: unknown): boolean;
 }
@@ -723,6 +1127,7 @@ export class World {
 从首个房间开始，预先校验标识、出口指向和出生位置。
 
 - 参数 `rooms`　房间列表，运行期间请保持内容不变。
+- 参数 `grant`　处理物品奖励的宿主回调，使用 Game 时自动接入钱包与背包。
 - 参数 `followerCount`　跟随主角的队员人数，默认零人。
 
 #### `room`
@@ -753,6 +1158,18 @@ export class World {
 
 外部战斗模块应处理的遭遇 ID，结束后调用 resume。
 
+#### `shop`
+
+打开的商店 ID，未打开时为空。
+
+#### `closeShop`
+
+关闭当前商店并继续对话。
+
+#### `value`
+
+读取整数剧情变量，默认值为零。
+
 #### `has`
 
 查询对话或战斗获得的进度标记。
@@ -769,6 +1186,7 @@ export class World {
 
 结算当前遭遇，重复调用无效。
 
+- 参数 `spared`　是否所有敌人都被饶恕。
 - 参数 `won`　胜利后写入对应标记并继续对话，失败则直接回到探索。
 
 #### `save`
@@ -805,13 +1223,15 @@ export interface Cursor {
 
 ```ts
 export class Conversation {
-  constructor(npc: NPC, flags: Set<string>);
+  constructor(npc: NPC, progress: Progress);
   get encounter(): string | undefined;
+  get shop(): string | undefined;
   get dialogue(): Dialogue | undefined;
   step(pressed: ReadonlySet<string>): void;
-  resume(won: boolean): void;
+  resume(won: boolean, spared: boolean): void;
+  closeShop(): boolean;
   save(): Cursor | undefined;
-  static restore(npcs: readonly NPC[], flags: Set<string>, cursor: Cursor): Conversation | undefined;
+  static restore(npcs: readonly NPC[], progress: Progress, cursor: Cursor): Conversation | undefined;
 }
 ```
 
@@ -822,6 +1242,10 @@ export class Conversation {
 #### `encounter`
 
 遭遇期间暂停对白，等待外部处理战斗。
+
+#### `shop`
+
+正在使用的商店 ID。
 
 #### `dialogue`
 
@@ -834,6 +1258,10 @@ export class Conversation {
 #### `resume`
 
 胜利时提交动作，失败时丢弃待提交动作并结束本次对话。
+
+#### `closeShop`
+
+关闭商店并推进到下一行。
 
 #### `save`
 
@@ -886,38 +1314,81 @@ export interface Actor extends Point {
 }
 ```
 
-### `Choice`
+### `Condition`
 
-选项可插入子对话，结束后接回主线。遭遇获胜才写入 set。
+剧情变量区间，包含两端，未设置的变量视为零。
 
 ```ts
-export interface Choice {
-  text: string;
+export interface Condition {
+  variable: string;
+  min?: number;
+  max?: number;
+}
+```
+
+### `Event`
+
+台词和选项共用的事件，遭遇获胜或关闭商店后才提交。
+
+```ts
+export interface Event {
   set?: string;
+  clear?: string;
   encounter?: string;
+  shop?: string;
+  reward?: Reward;
+  add?: Readonly<Record<string, number>>;
+  onSpare?: string;
+  onDefeat?: string;
+}
+```
+
+### `Choice`
+
+选项可插入子对话，结束后接回主线。
+
+```ts
+export interface Choice extends Event {
+  text: string;
   lines?: readonly Line[];
 }
 ```
+
+### `Presentation`
+
+交给宿主渲染的头像键、语音与打字速度。
+
+```ts
+export interface Presentation {
+  voice?: number;
+  portrait?: string;
+  scene?: string;
+  speed?: number;
+}
+```
+
+#### `scene`
+
+台词前的可跳过演出，交给播放器主题解析。
 
 ### `Line`
 
 requires 需要已有标记，unless 跳过已有标记的台词。
 
 ```ts
-export interface Line {
+export interface Line extends Event, Presentation {
   text: string;
   speaker?: string;
   requires?: string;
   unless?: string;
-  set?: string;
-  encounter?: string;
+  when?: Condition;
   choices?: readonly Choice[];
 }
 ```
 
 ### `NPC`
 
-交互对象，满足 requires 后出现，获得 hiddenBy 标记后消失。
+交互对象。touch 为进入时自动触发的半径，passable 表示可穿过。
 
 ```ts
 export interface NPC extends Point {
@@ -926,6 +1397,9 @@ export interface NPC extends Point {
   lines: readonly Line[];
   requires?: string;
   hiddenBy?: string;
+  when?: Condition;
+  touch?: number;
+  passable?: boolean;
 }
 ```
 
@@ -938,6 +1412,7 @@ export interface Exit extends Rect {
   to: string;
   spawn?: Point;
   requires?: string;
+  when?: Condition;
 }
 ```
 
@@ -961,7 +1436,7 @@ export interface Room {
 渲染层可读的当前台词，selected 为从零开始的选项序号。
 
 ```ts
-export interface Dialogue {
+export interface Dialogue extends Presentation {
   speaker: string;
   text: string;
   choices: readonly Choice[];
@@ -998,7 +1473,7 @@ export class Party {
   readonly trail: Point[];
   constructor(count: number, spawn: Point, dir?: Direction, trail?: Point[]);
   stop(): void;
-  move(dt: number, held: ReadonlySet<string>, room: Room, npcs: readonly NPC[], flags: ReadonlySet<string>): Exit | undefined;
+  move(dt: number, held: ReadonlySet<string>, room: Room, npcs: readonly NPC[], progress: Progress): Exit | NPC | undefined;
 }
 ```
 
@@ -1014,6 +1489,37 @@ export class Party {
 
 归一化斜向速度，分轴处理碰撞。每小步不超过一像素，以免越过狭窄的出口。
 
+## [src/engine/world/progress.ts](../src/engine/world/progress.ts)
+
+### `Progress`
+
+同一故事实例共享的标记和整数变量。物品奖励交由宿主处理。
+
+```ts
+export class Progress {
+  readonly flags: Set<string>;
+  readonly variables: Map<string, number>;
+  constructor(grant: (reward: Reward) => void, flags?: string[], variables?: Record<string, number>);
+  allows(event: {
+      requires?: string;
+      when?: Condition;
+  }): boolean;
+  apply(event: Event, spared?: boolean): void;
+}
+```
+
+#### `constructor`
+
+建立独立的进度，变量可使用任意字符串键。
+
+#### `allows`
+
+同时检查标记与变量，未配置条件时可直接进入。
+
+#### `apply`
+
+结算一个事件。spared 仅在战斗胜利时有值。
+
 ## [src/example/art/island.ts](../src/example/art/island.ts)
 
 ### `island`
@@ -1024,6 +1530,18 @@ export class Party {
 
 ```ts
 export function island(p: Pixel): void;
+```
+
+## [src/example/art/market.ts](../src/example/art/market.ts)
+
+### `market`
+
+绘制第二间房的夜市、贸易港与钟塔入口。行走带和摊主位置预留给角色层。
+
+- 参数 `p`　采用 384 × 216 网格的背景绘图器。
+
+```ts
+export function market(p: Pixel): void;
 ```
 
 ## [src/example/art/pixel.ts](../src/example/art/pixel.ts)
@@ -1119,12 +1637,56 @@ export function tower(p: Pixel, x: number, y: number): void;
 export function light(p: Pixel, x: number, y: number, time: number, power?: number): void;
 ```
 
+## [src/example/art/vault.ts](../src/example/art/vault.ts)
+
+### `hall`
+
+钟塔的缓存背景、动态钟面与前景光尘，使用世界坐标。
+
+```ts
+export function hall(c: CanvasRenderingContext2D, w: World, time: number): void;
+```
+
+## [src/example/chapter.ts](../src/example/chapter.ts)
+
+### `vault`
+
+可直接用 Tiled 编辑的第三张地图。
+
+```ts
+export const vault: import("../engine/tiled.ts").TileMap;
+```
+
+### `warden`
+
+示例首领，先倾听再回应可更快结束战斗。
+
+```ts
+export const warden: EncounterSpec;
+```
+
 ## [src/example/map.ts](../src/example/map.ts)
 
 签名中使用的本地类型
 
 ```ts
 type Canvas = CanvasRenderingContext2D;
+```
+
+### `drawCover`
+
+只绘制港口风景，供标题画面和过场使用。
+
+```ts
+export function drawCover(c: Canvas, time: number): void;
+```
+
+### `portrait`
+
+为剧情角色绘制肖像。传入的画布坐标已经移到头像中心。
+
+```ts
+export function portrait(c: Canvas, id: string, t: number, speaking: boolean): void;
 ```
 
 ### `drawMap`
@@ -1188,6 +1750,16 @@ export function drawParty(c: CanvasRenderingContext2D, i: number, x: number, y: 
 export const project: Project;
 ```
 
+## [src/example/scenes.ts](../src/example/scenes.ts)
+
+### `scene`
+
+每次进入含 scene 字段的台词创建一条独立时间线。
+
+```ts
+export function scene(id: string): Cutscene<CanvasRenderingContext2D> | undefined;
+```
+
 ## [src/example/sprites.ts](../src/example/sprites.ts)
 
 签名中使用的本地类型
@@ -1223,6 +1795,16 @@ export function keeper(c: Canvas, x: number, y: number, time: number): void;
 export function beacon(c: Canvas, x: number, y: number, time: number, on: boolean): void;
 ```
 
+## [src/example/warden.ts](../src/example/warden.ts)
+
+### `drawWarden`
+
+原创首领。分层绘制浮动铠甲、摆锤、时钟与收拢的光翼。
+
+```ts
+export function drawWarden(c: CanvasRenderingContext2D, x: number, y: number, t: number, mercy: number): void;
+```
+
 ## [src/example/waves.ts](../src/example/waves.ts)
 
 ### `rain`
@@ -1249,19 +1831,27 @@ export const fan: WaveFactory;
 export const hurdles: WaveFactory;
 ```
 
-## [src/player/audio.ts](../src/player/audio.ts)
+### `pendulum`
 
-### `Cue`
-
-播放器接受的事件名称。
+两侧的怀表轮流展开，半血时缩短间隔。
 
 ```ts
-export type Cue = 'move' | 'ok' | 'pulse' | 'hit' | 'win';
+export const pendulum: WaveFactory;
 ```
+
+### `chimes`
+
+留有移动通道的秒针阵列。
+
+```ts
+export const chimes: WaveFactory;
+```
+
+## [src/player/audio.ts](../src/player/audio.ts)
 
 ### `unlock`
 
-在首次用户手势中初始化。拒绝音频权限时保留静音玩法。
+在键盘或指针的用户手势内调用。设备不可用或浏览器拒绝自动播放时继续静默运行。
 
 ```ts
 export function unlock(): void;
@@ -1269,7 +1859,7 @@ export function unlock(): void;
 
 ### `toggleAudio`
 
-切换音效并返回切换后的开关状态。
+开关配乐和音效。关闭时立即断开所有声音，返回切换后的开关状态。
 
 ```ts
 export function toggleAudio(): boolean;
@@ -1277,10 +1867,50 @@ export function toggleAudio(): boolean;
 
 ### `sfx`
 
-触发一次带快速起音和衰减的音效。
+触发一次操作音或游戏事件音。高频重复事件由播放器限流。
+
+- 参数 `cue`　音效事件名。
+- 参数 `voice`　对话声线编号，0 至 4 循环选取。
 
 ```ts
-export function sfx(cue: Cue): void;
+export function sfx(cue: Cue, voice?: number): void;
+```
+
+### `music`
+
+选择场景配乐，重复选择同一场景不会重新起奏。
+
+- 参数 `value`　战斗、地图、首领、安静场景或 off。可在首次手势前预选。
+
+```ts
+export function music(value: MusicScene): void;
+```
+
+### `pauseAudio`
+
+暂停时停止发声并保留乐曲步号。恢复时从下一个十六分音符继续。
+
+```ts
+export function pauseAudio(value: boolean): void;
+```
+
+### `setMix`
+
+平滑调整两条独立总线的音量，超出范围自动限制。
+
+- 参数 `music`　配乐音量 0 至 1，默认 0.62。
+- 参数 `sound`　音效音量 0 至 1，默认 0.86。
+
+```ts
+export function setMix(music: number, sound: number): void;
+```
+
+### `disposeAudio`
+
+宿主卸载最后一个播放器时释放共享设备、计时器和所有声音。
+
+```ts
+export function disposeAudio(): void;
 ```
 
 ## [src/player/battle.ts](../src/player/battle.ts)
@@ -1324,12 +1954,152 @@ export function slots(b: Encounter): {
 }[];
 ```
 
+### `actionSymbol`
+
+显示队员已锁定的指令，图标顺序和选令界面保持一致。
+
+```ts
+export function actionSymbol(c: Ink, kind: string, x: number, y: number, color: string): void;
+```
+
 ### `commands`
 
 根据当前阶段绘制指令、判定条或结算提示。
 
 ```ts
 export function commands(c: Ink, b: Encounter, story: boolean): void;
+```
+
+## [src/player/dialogue.ts](../src/player/dialogue.ts)
+
+### `Portrait`
+
+头像绘制函数。原点在 88×88 区域中心。
+
+```ts
+export type Portrait = (c: Ink, key: string, time: number, speaking: boolean) => void;
+```
+
+### `DialogueBox`
+
+管理分页、逐字声线和快进。只在最后一页播放完毕后向剧情层发送确认。
+
+```ts
+export class DialogueBox {
+  reset(): void;
+  layout(c: Ink, d: Dialogue, portrait?: Portrait): void;
+  advance(dt: number, pressed: ReadonlySet<string>, held: ReadonlySet<string>): boolean;
+  pick(x: number, y: number, d: Dialogue): number | undefined;
+  draw(c: Ink, d: Dialogue, t: number, portrait?: Portrait): void;
+}
+```
+
+#### `reset`
+
+离开对话或读档时清空播放进度。
+
+#### `layout`
+
+逐字换行，独立测量不同语言的字素宽度。
+
+#### `advance`
+
+返回 true 表示按键用于翻页或快进。
+
+#### `pick`
+
+点击命中对话选项时返回原始下标。
+
+#### `draw`
+
+绘制姓名、头像、彩色文字与分支。
+
+## [src/player/effects/motion.ts](../src/player/effects/motion.ts)
+
+### `beat`
+
+将同一轮指令分成独立的动作节拍，时间单位为秒。
+
+```ts
+export const beat = 0.36;
+```
+
+### `Meter`
+
+记录一次血量变化，延迟层从 from 缓动到 value。
+
+```ts
+export interface Meter {
+  from: number;
+  value: number;
+  start: number;
+}
+```
+
+### `Motion`
+
+每场遭遇独立持有的表现层快照，不写入逻辑状态或存档。
+
+```ts
+export interface Motion {
+  heroes: Meter[];
+  foes: Meter[];
+  mercy: Meter[];
+  tp: Meter;
+  actor: number;
+  selected: number;
+  round: number;
+  turn: number;
+  opening: number;
+}
+```
+
+### `motion`
+
+获取当前遭遇的画面状态，同一模拟帧重复绘制不会重复触发变化。
+
+```ts
+export function motion(b: Encounter, time: number): Motion;
+```
+
+### `shown`
+
+插值显示血量或能量条，结算后的真实数值始终取自模型。
+
+```ts
+export function shown(m: Meter, time: number): number;
+```
+
+### `numberPop`
+
+显示一次真实的血量变化，位置和颜色仅由状态差值决定。
+
+```ts
+export function numberPop(c: Ink, m: Meter, time: number, x: number, y: number): void;
+```
+
+### `action`
+
+返回当前正在表演的行动。结算提前结束时忽略未执行的指令。
+
+```ts
+export function action(b: Encounter): Plan | undefined;
+```
+
+### `impact`
+
+绘制当前行动的斩击、魔法、治疗与饶恕粒子。
+
+```ts
+export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], colors: string[]): void;
+```
+
+### `transition`
+
+结算后为胜利、落败和换回合绘制过场。
+
+```ts
+export function transition(c: Ink, b: Encounter, state: Motion, time: number): void;
 ```
 
 ## [src/player/frames.ts](../src/player/frames.ts)
@@ -1457,14 +2227,17 @@ export type Mode = 'world' | 'battle' | 'practice';
 export class Player {
   readonly input: Input;
   readonly canvas: HTMLCanvasElement;
-  readonly skin: Skin;
+  readonly skin: Theme;
+  readonly story: StoryUI;
   readonly project: Project;
-  readonly encounterId: string;
   game: Game;
   mode: Mode;
   paused: boolean;
   sound: boolean;
-  constructor(canvas: HTMLCanvasElement, project: Project, skin: Skin, encounterId?: string);
+  constructor(canvas: HTMLCanvasElement, project: Project, skin: Theme, encounterId?: string);
+  get encounterId(): string;
+  selectEncounter(id: string): void;
+  restore(data: unknown): boolean;
   get battle(): Encounter | undefined;
   get waveIndex(): number;
   switchMode(mode: Mode): void;
@@ -1483,6 +2256,18 @@ export class Player {
 - 参数 `project`　项目数据。
 - 参数 `skin`　自定义绘图钩子。
 - 参数 `encounterId`　可选，指定测试战斗与训练波次。
+
+#### `encounterId`
+
+当前用于战斗测试的遭遇。
+
+#### `selectEncounter`
+
+以新遭遇替换独立战斗和练习，保留剧情存档。
+
+#### `restore`
+
+清除瞬态 UI 后恢复进度，读档失败不会重置。
 
 #### `battle`
 
@@ -1511,6 +2296,43 @@ export class Player {
 #### `dispose`
 
 停止更新并移除指针和键盘监听器。
+
+## [src/player/inventory.ts](../src/player/inventory.ts)
+
+签名中使用的本地类型
+
+```ts
+type Page = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell';
+```
+
+### `Inventory`
+
+用一个控制器处理选择、滚动、购买、出售、治疗和换装。
+
+```ts
+export class Inventory {
+  get active(): Page | undefined;
+  reset(): void;
+  handle(g: Game, pressed: ReadonlySet<string>, point?: Point): boolean;
+  draw(c: Ink, g: Game, skin: Skin, t: number): void;
+}
+```
+
+#### `active`
+
+当前面板标识。
+
+#### `reset`
+
+清空临时 UI 状态，保留剧情进度。
+
+#### `handle`
+
+面板打开期间消费动作，阻止角色移动。
+
+#### `draw`
+
+绘制队伍属性和当前页的五个操作。
 
 ## [src/player/paint.ts](../src/player/paint.ts)
 
@@ -1546,9 +2368,33 @@ export function frame(c: Ink, x: number, y: number, w: number, h: number, edge: 
 export function stamp(c: Ink, shape: string[], x: number, y: number, scale: number, color: string): void;
 ```
 
+### `glint`
+
+绘制逐渐变细的四角星。
+
+```ts
+export function glint(c: Ink, x: number, y: number, radius: number, color: string): void;
+```
+
+### `glow`
+
+用径向渐变叠加局部高光，接受 Canvas 支持的颜色。
+
+```ts
+export function glow(c: Ink, x: number, y: number, radius: number, color: string): void;
+```
+
+### `outlined`
+
+加黑色描边的浮动数值和战斗提示。
+
+```ts
+export function outlined(c: Ink, message: string, x: number, y: number, size: number, color: string): void;
+```
+
 ### `drawArena`
 
-渲染战斗框、灵魂、弹幕和倒计时。
+渲染战斗框、灵魂轨迹、弹幕和倒计时。轨迹随模拟时钟推进，暂停时保持静止。
 
 ```ts
 export function drawArena(c: Ink, a: Arena): void;
@@ -1556,7 +2402,7 @@ export function drawArena(c: Ink, a: Arena): void;
 
 ### `grid`
 
-像素战斗舞台，背景网格和地面分别滚动。
+双层滚动菱形网格、透视地面与晶体微粒。
 
 ```ts
 export function grid(c: Ink, time: number, height?: number): void;
@@ -1595,3 +2441,568 @@ export class Practice {
 #### `draw`
 
 渲染训练 HUD 和结束提示。
+
+## [src/player/sound/effects.ts](../src/player/sound/effects.ts)
+
+### `patches`
+
+音效表。出招强调高频，受击采用低频下坠，导航采用简短轮廓。
+
+```ts
+export const patches: {
+    move: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sine",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    ok: ([
+        "chip",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    back: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "chip",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    menu: ([
+        "sine",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "chip",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    error: ([
+        "square",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "square",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    pulse: ([
+        "sine",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "chip",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sine",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    attack: ([
+        "noise",
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sawtooth",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    critical: Tone[];
+    hit: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "square",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    heal: Tone[];
+    magic: Tone[];
+    spare: Tone[];
+    defend: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sine",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    graze: ([
+        "sine",
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    shoot: ([
+        "chip",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    jump: ([
+        "square",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sine",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    encounter: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "chip",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sawtooth",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    win: Tone[];
+    lose: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sine",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "chip",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    step: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    save: Tone[];
+    buy: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sine",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    equip: ([
+        "chip",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "triangle",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number
+    ])[];
+    door: ([
+        "triangle",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "sawtooth",
+        number,
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number
+    ] | [
+        "noise",
+        number,
+        number,
+        number,
+        number,
+        number
+    ])[];
+    chest: Tone[];
+};
+```
+
+### `Cue`
+
+可触发的音效事件。talk 可按角色选择不同音区和波形。
+
+```ts
+export type Cue = keyof typeof patches | 'talk';
+```
+
+### `cooldown`
+
+每种高频事件的最短重触发间隔，单位为秒。
+
+```ts
+export const cooldown: Partial<Record<Cue, number>>;
+```
+
+### `effect`
+
+合成一次事件，使用角色编号与音节序号交替语调。
+
+```ts
+export function effect(bus: Bus, time: number, cue: Cue, voice?: number, syllable?: number): void;
+```
+
+## [src/player/sound/music.ts](../src/player/sound/music.ts)
+
+签名中使用的本地类型
+
+```ts
+type Track = keyof typeof tempo;
+```
+
+### `tempo`
+
+场景名和每分钟四分音符数。
+
+```ts
+export const tempo: {
+    world: number;
+    battle: number;
+    boss: number;
+    quiet: number;
+};
+```
+
+### `MusicScene`
+
+off 停止配乐，保留界面与战斗音效。
+
+```ts
+export type MusicScene = keyof typeof tempo | 'off';
+```
+
+### `playStep`
+
+按乐曲步号在音频时间轴上预约音符，独立于显示帧率。
+
+- 参数 `bus`　配乐总线。
+- 参数 `track`　场景曲目。
+- 参数 `step`　从 0 开始的十六分音符步号。
+- 参数 `time`　Web Audio 上下文的绝对起音时刻。
+
+```ts
+export function playStep(bus: Bus, track: Track, step: number, time: number): void;
+```
+
+## [src/player/sound/synth.ts](../src/player/sound/synth.ts)
+
+### `Tone`
+
+单个音色层。频率单位为赫兹，延迟、音长和起音单位为秒，声像范围为 -1 到 1。
+
+```ts
+export type Tone = readonly [
+    wave: OscillatorType | 'noise' | 'chip',
+    startHz: number,
+    endHz: number,
+    length: number,
+    peak: number,
+    delay?: number,
+    pan?: number,
+    attack?: number
+];
+```
+
+### `Bus`
+
+可调节的声部总线。对同时播放和已预约的音色层设定共同上限。
+
+```ts
+export class Bus {
+  constructor(destination: AudioNode, limit: number);
+  level(value: number): void;
+  play(time: number, tone: Tone): void;
+  stop(fade?: number): void;
+}
+```
+
+#### `constructor`
+
+连接到指定混音节点。
+
+#### `level`
+
+平滑调节总线音量。
+
+#### `play`
+
+预约一个滑音或噪声。使用短淡入和指数衰减，避免音符边缘的突变。
+
+#### `stop`
+
+清除未来音符，已起音的声部按指定秒数淡出。传入 0 时立即断开。
+
+### `mixer`
+
+创建独立的配乐与音效总线，共用轻压缩和输出余量。
+
+```ts
+export function mixer(context: BaseAudioContext, limit?: number): {
+    score: Bus;
+    effects: Bus;
+};
+```
+
+## [src/player/story.ts](../src/player/story.ts)
+
+### `Theme`
+
+主界面传入可选的头像绘制器与场景音乐选择规则。
+
+```ts
+export type Theme = Skin & {
+    portrait?: Portrait;
+    scene?: (id: string, game: Game) => Cutscene<Ink> | undefined;
+    worldMusic?: (game: Game) => 'world' | 'quiet';
+};
+```
+
+### `StoryUI`
+
+地图层输入路由。菜单、演出、行走、战斗按顺序独占输入。
+
+```ts
+export class StoryUI {
+  readonly inventory: Inventory;
+  readonly box: DialogueBox;
+  get playing(): boolean;
+  constructor(c: Ink, skin: Theme);
+  reset(): void;
+  touch(game: Game, p: Point): boolean;
+  step(game: Game, dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): void;
+  draw(g: Game): void;
+}
+```
+
+#### `playing`
+
+演出占用输入时，菜单与角色移动都暂停。
+
+#### `constructor`
+
+共享播放器的绘图上下文。
+
+#### `reset`
+
+读档与重置后丢弃旧菜单、字素和过渡动画。
+
+#### `touch`
+
+将一次触摸定位到菜单项或当前对白选项。
+
+#### `step`
+
+推进剧情并从状态变化产生事件音。
+
+#### `draw`
+
+叠加对话、背包和场景过渡。
+
+## [src/player/tiles.ts](../src/player/tiles.ts)
+
+### `drawTiles`
+
+仅绘制相机可见的格子，保留图层透明度和翻转标记。
+
+- 参数 `ctx`　已按游戏逻辑尺寸设置的上下文。
+- 参数 `map`　importTiled 返回的地图。
+- 参数 `camera`　相机左上角的世界坐标。
+- 参数 `images`　按 firstgid 提供的图集。尚未加载的图集暂时跳过。
+- 参数 `foreground`　传 true 时只绘制前景层，可在角色绘制后调用。
+
+```ts
+export function drawTiles(ctx: CanvasRenderingContext2D, map: TileMap, camera: Point, images: Readonly<Record<number, CanvasImageSource>>, foreground?: boolean): void;
+```
+
+## [src/settings.ts](../src/settings.ts)
+
+### `settings`
+
+绑定示例站点的混音与三个存档槽。仅操作用户选择的本地 JSON。
+
+```ts
+export function settings(game: Player, toast: (msg: string) => void, onImport: () => void): {
+    save: () => void;
+    load: () => void;
+};
+```

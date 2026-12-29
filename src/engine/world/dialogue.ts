@@ -1,3 +1,4 @@
+import type { Progress } from './progress.ts'
 import type { Dialogue, Line, NPC } from './model.ts'
 
 interface Frame {
@@ -18,12 +19,12 @@ export class Conversation {
   private readonly stack: Frame[] = []
   private waiting = false
   private readonly npc: NPC
-  private readonly flags: Set<string>
+  private readonly progress: Progress
 
   /** @brief 跳过不满足条件的开场台词。 */
-  constructor(npc: NPC, flags: Set<string>) {
+  constructor(npc: NPC, progress: Progress) {
     this.npc = npc
-    this.flags = flags
+    this.progress = progress
     this.stack.push({ lines: npc.lines, index: 0, selected: 0 })
     this.seek()
   }
@@ -38,19 +39,33 @@ export class Conversation {
     return this.line.choices?.[this.frame.selected]
   }
   private get request() {
-    return this.choice?.encounter ?? this.line.encounter
+    return this.choice?.shop || this.choice?.encounter ? this.choice : this.line
   }
 
   /** @brief 遭遇期间暂停对白，等待外部处理战斗。 */
   get encounter() {
-    return this.waiting ? this.request : undefined
+    return this.waiting ? this.request.encounter : undefined
+  }
+
+  /** @brief 正在使用的商店 ID。 */
+  get shop() {
+    return this.waiting ? this.request.shop : undefined
   }
 
   /** @brief 对话结束或等待遭遇结果时返回 undefined。 */
   get dialogue(): Dialogue | undefined {
     if (!this.frame || this.waiting) return
-    const { speaker, text, choices = [] } = this.line
-    return { speaker: speaker ?? this.npc.name, text, choices, selected: this.frame.selected }
+    const { speaker, text, choices = [], voice, portrait, speed, scene } = this.line
+    return {
+      speaker: speaker ?? this.npc.name,
+      text,
+      choices,
+      selected: this.frame.selected,
+      ...(voice !== undefined ? { voice } : {}),
+      ...(portrait !== undefined ? { portrait } : {}),
+      ...(scene !== undefined ? { scene } : {}),
+      ...(speed !== undefined ? { speed } : {}),
+    }
   }
 
   private seek() {
@@ -61,16 +76,16 @@ export class Conversation {
         continue
       }
       this.frame.selected = 0
-      const { requires, unless } = this.line
-      if ((!requires || this.flags.has(requires)) && (!unless || !this.flags.has(unless))) return
+      const { unless } = this.line
+      if (this.progress.allows(this.line) && (!unless || !this.progress.flags.has(unless))) return
       this.frame.index++
     }
   }
 
-  private advance() {
+  private advance(spared?: boolean) {
     const choice = this.choice
-    if (this.line.set) this.flags.add(this.line.set)
-    if (choice?.set) this.flags.add(choice.set)
+    this.progress.apply(this.line, spared)
+    if (choice) this.progress.apply(choice, spared)
     if (choice?.lines?.length) this.stack.push({ lines: choice.lines, index: 0, selected: 0 })
     else this.frame.index++
     this.seek()
@@ -86,16 +101,24 @@ export class Conversation {
       this.frame.selected = (this.frame.selected + Number(next) - Number(prev) + count) % count
     }
     if (!pressed.has('ok')) return
-    if (this.request) this.waiting = true
+    if (this.request.encounter || this.request.shop) this.waiting = true
     else this.advance()
   }
 
   /** @brief 胜利时提交动作，失败时丢弃待提交动作并结束本次对话。 */
-  resume(won: boolean) {
-    if (!this.waiting) return
+  resume(won: boolean, spared: boolean) {
+    if (!this.encounter) return
     this.waiting = false
-    if (won) this.advance()
+    if (won) this.advance(spared)
     else this.stack.length = 0
+  }
+
+  /** @brief 关闭商店并推进到下一行。 */
+  closeShop() {
+    if (!this.shop) return false
+    this.waiting = false
+    this.advance()
+    return true
   }
 
   /** @brief 保存各层台词及选项的序号。 */
@@ -106,11 +129,11 @@ export class Conversation {
   }
 
   /** @brief 从当前安装的剧本重建分支，拒绝已失效的游标。 */
-  static restore(npcs: readonly NPC[], flags: Set<string>, cursor: Cursor) {
+  static restore(npcs: readonly NPC[], progress: Progress, cursor: Cursor) {
     const { npc, path, waiting } = cursor
     const target = npcs.find((item) => item.id === npc)
     if (!target || !Array.isArray(path) || !path.length || typeof waiting !== 'boolean') return
-    const script = new Conversation(target, flags)
+    const script = new Conversation(target, progress)
     script.stack.length = 0
     let lines = target.lines
     for (const pair of path) {
@@ -122,7 +145,7 @@ export class Conversation {
       script.stack.push({ lines, index, selected })
       lines = choices?.[selected]?.lines ?? []
     }
-    if (waiting && !script.request) return
+    if (waiting && !script.request.encounter && !script.request.shop) return
     script.waiting = waiting
     return script
   }

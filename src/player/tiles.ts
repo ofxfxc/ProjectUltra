@@ -1,0 +1,72 @@
+import type { TileMap } from '../engine/tiled.ts'
+import type { Point } from '../engine/world.ts'
+
+/**
+ * @brief 仅绘制相机可见的格子，保留图层透明度和翻转标记。
+ * @param ctx 已按游戏逻辑尺寸设置的上下文。
+ * @param map importTiled 返回的地图。
+ * @param camera 相机左上角的世界坐标。
+ * @param images 按 firstgid 提供的图集。尚未加载的图集暂时跳过。
+ * @param foreground 传 true 时只绘制前景层，可在角色绘制后调用。
+ */
+export function drawTiles(
+  ctx: CanvasRenderingContext2D,
+  map: TileMap,
+  camera: Point,
+  images: Readonly<Record<number, CanvasImageSource>>,
+  foreground = false,
+): void {
+  const { tileWidth: w, tileHeight: h, tilesets } = map
+  ctx.save()
+  ctx.imageSmoothingEnabled = false
+  const alpha = ctx.globalAlpha
+  for (const layer of map.layers) {
+    if (layer.foreground !== foreground || layer.opacity <= 0) continue
+    ctx.globalAlpha = alpha * layer.opacity
+    const x0 = layer.x - camera.x
+    const y0 = layer.y - camera.y
+    const left = Math.max(0, Math.floor(-x0 / w))
+    const top = Math.max(0, Math.floor(-y0 / h))
+    const right = Math.min(layer.width, Math.ceil((ctx.canvas.width - x0) / w))
+    const bottom = Math.min(layer.height, Math.ceil((ctx.canvas.height - y0) / h))
+    for (let row = top; row < bottom; row++) {
+      for (let col = left; col < right; col++) {
+        const raw = layer.data[row * layer.width + col]
+        // 清除四个高位，包括正交地图不使用的六边形旋转位。
+        const gid = raw & 0x0fffffff
+        if (!gid) continue
+        let i = tilesets.length - 1
+        while (i >= 0 && tilesets[i].firstgid > gid) i--
+        const set = tilesets[i]
+        if (!set) continue
+        const image = images[set.firstgid]
+        const id = gid - set.firstgid
+        if (!image || (set.count !== undefined && id >= set.count)) continue
+        const sx = set.margin + (id % set.columns) * (w + set.spacing)
+        const sy = set.margin + Math.floor(id / set.columns) * (h + set.spacing)
+        const x = x0 + col * w
+        const y = y0 + row * h
+        if (!(raw & 0xe0000000)) {
+          ctx.drawImage(image, sx, sy, w, h, x, y, w, h)
+          continue
+        }
+        // 先交换局部坐标轴，再做水平与垂直翻转。
+        const dx = raw & 0x80000000 ? -w : w
+        const dy = raw & 0x40000000 ? -h : h
+        const diagonal = raw & 0x20000000
+        ctx.save()
+        ctx.transform(
+          diagonal ? 0 : dx,
+          diagonal ? dy : 0,
+          diagonal ? dx : 0,
+          diagonal ? 0 : dy,
+          dx < 0 ? x + w : x,
+          dy < 0 ? y + h : y,
+        )
+        ctx.drawImage(image, sx, sy, w, h, 0, 0, 1, 1)
+        ctx.restore()
+      }
+    }
+  }
+  ctx.restore()
+}

@@ -1,8 +1,26 @@
 /** @file ProjectUltra 独立引擎入口，导入时不启动浏览器或游戏。 */
 export * from './arena.ts'
 export * from './combat.ts'
+export * from './campaign.ts'
 export * from './encounter.ts'
 export * from './game.ts'
 export * from './input.ts'
 export { World, type WorldSave } from './world.ts'
-export type { Actor, Direction, Rect, NPC, Room, Choice, Line, Exit, Dialogue } from './world/model.ts'
+export type {
+  Actor,
+  Direction,
+  Rect,
+  NPC,
+  Room,
+  Choice,
+  Line,
+  Exit,
+  Dialogue,
+  Condition,
+  Presentation,
+  Event,
+} from './world/model.ts'
+export * from './pattern.ts'
+export * from './typewriter.ts'
+export * from './tiled.ts'
+export * from './cutscene.ts'
