@@ -1,6 +1,8 @@
 /** @file 节拍长。分层像素木偶，手臂、指挥棒、眼睛和琴键衣摆分别采样动作。 */
+import { SpriteCache } from '../player/cache.ts'
 import { Pixel } from './art/pixel.ts'
 
+const puppet = new SpriteCache(282, 246, 4)
 const black = '#080719',
   shadow = '#232344',
   violet = '#624e9b',
@@ -103,34 +105,39 @@ export function drawMaestro(
   c.save()
   const beat = Math.floor(t * 12) / 12
   c.translate(Math.round(x), Math.round(y + 7 + Math.sin(beat * 3) * 4))
-  c.scale(2.6, 2.6)
-  const p = new Pixel(c)
-  for (let j = 0; j < 22; j++) {
-    const w = 9 + Math.round(j * j * 0.023)
-    p.rect(-w, 2 + j, w * 2 + 1, 1, black)
-    p.rect(-w + 1, 2 + j, w * 2 - 1, 1, j % 6 === 0 ? violet : shadow)
-    p.rect(-w + 1, 2 + j, 2, 1, violet)
-    p.rect(w - 1, 2 + j, 1, 1, ice)
-    if (j < 13) p.rect(-6 + (j >> 1), 2 + j, 13 - 2 * (j >> 1), 1, white)
-    if (j % 4 === 1 && j < 13) p.rect(-1, 2 + j, 2, 2, brass)
-  }
-  for (let i = -4; i <= 4; i++) {
-    const y = 20 + Math.round(Math.sin(beat * 6 + i * 0.67) * 2)
-    p.rect(i * 4 - 2, y - 1, 4, 10, black)
-    p.rect(i * 4 - 1, y, 3, 7, white)
-    p.rect(i * 4 - 1, y + 6, 3, 2, ice)
-    if (i % 3) p.rect(i * 4 + 1, y, 2, 4, black)
-  }
-  for (const s of [-1, 1]) arm(p, s, beat, hurt)
-  face(p, beat, hurt, mercy, speaking, tired)
-  for (const s of [-1, 1]) {
-    for (let j = 1; j <= 8; j++) {
-      const d = Math.floor(j * 0.62)
-      p.rect(j * s, 3 - d, 1, 2 * d + 1, j === 8 ? black : j === 7 ? gold : pink)
-      if (j > 3) p.rect(j * s, 4, 1, d - 1, '#af2848')
+  // 保留每秒十二拍的精确分数缩放。同一拍复用姿势，开口与受击仍可立即换帧。
+  const key = [beat, mercy === 100, hurt, speaking, tired].join('/')
+  puppet.draw(c, key, -144, -130, (c) => {
+    c.translate(144, 130)
+    c.scale(2.6, 2.6)
+    const p = new Pixel(c)
+    for (let j = 0; j < 22; j++) {
+      const w = 9 + Math.round(j * j * 0.023)
+      p.rect(-w, 2 + j, w * 2 + 1, 1, black)
+      p.rect(-w + 1, 2 + j, w * 2 - 1, 1, j % 6 === 0 ? violet : shadow)
+      p.rect(-w + 1, 2 + j, 2, 1, violet)
+      p.rect(w - 1, 2 + j, 1, 1, ice)
+      if (j < 13) p.rect(-6 + (j >> 1), 2 + j, 13 - 2 * (j >> 1), 1, white)
+      if (j % 4 === 1 && j < 13) p.rect(-1, 2 + j, 2, 2, brass)
     }
-  }
-  p.oval(0, 3, 2, 2, gold)
-  p.star(-1, 2, 1, white)
+    for (let i = -4; i <= 4; i++) {
+      const y = 20 + Math.round(Math.sin(beat * 6 + i * 0.67) * 2)
+      p.rect(i * 4 - 2, y - 1, 4, 10, black)
+      p.rect(i * 4 - 1, y, 3, 7, white)
+      p.rect(i * 4 - 1, y + 6, 3, 2, ice)
+      if (i % 3) p.rect(i * 4 + 1, y, 2, 4, black)
+    }
+    for (const s of [-1, 1]) arm(p, s, beat, hurt)
+    face(p, beat, hurt, mercy, speaking, tired)
+    for (const s of [-1, 1]) {
+      for (let j = 1; j <= 8; j++) {
+        const d = Math.floor(j * 0.62)
+        p.rect(j * s, 3 - d, 1, 2 * d + 1, j === 8 ? black : j === 7 ? gold : pink)
+        if (j > 3) p.rect(j * s, 4, 1, d - 1, '#af2848')
+      }
+    }
+    p.oval(0, 3, 2, 2, gold)
+    p.star(-1, 2, 1, white)
+  })
   c.restore()
 }

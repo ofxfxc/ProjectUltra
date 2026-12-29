@@ -1,5 +1,8 @@
 /** @file 三位队员的分层像素图。画布只用于绘制，不参与动作状态判断。 */
 import type { PartyPose as Pose } from '../player/index.ts'
+import { SpriteCache } from '../player/cache.ts'
+
+const poses = new SpriteCache(128, 104, 96)
 type Bitmap = readonly string[]
 type Stamp = (x: number, y: number, rows: Bitmap) => void
 type Palette = Readonly<Record<string, string>>
@@ -169,9 +172,13 @@ const cloak = [
 
 const boots = ['..####..', '..#DB#..', '.#bma#..', '.#baD#..', '.#BDDP#.', '.#DDDBS#', '.######.']
 
-function scarf(draw: Stamp, wave: number) {
-  for (let i = 0; i < 15; i++) {
-    const offset = Math.round(Math.sin(wave + i * 0.34) * (i * 0.12) - i * 0.16)
+function folds(wave: number) {
+  return Array.from({ length: 15 }, (_, i) =>
+    Math.round(Math.sin(wave + i * 0.34) * (i * 0.12) - i * 0.16),
+  )
+}
+function scarf(draw: Stamp, offsets: number[]) {
+  for (const [i, offset] of offsets.entries()) {
     draw(-3 - i, -17 + offset, i < 12 ? ['#', 'm', 'b', 'a', '#'] : ['#', 'w', '#', '.', 'b', '#'])
   }
 }
@@ -241,90 +248,96 @@ export function drawParty(
 ): void {
   const palette = colors[i]
   if (!palette) return
-  const draw: Stamp = (x, y, rows) => {
-    rows.forEach((row, j) => {
-      for (let k = 0; k < row.length; k++) {
-        const color = palette[row[k]]
-        if (!color) continue
-        c.fillStyle = color
-        c.fillRect(x + k, y + j, 1, 1)
-      }
-    })
-  }
-  c.save()
-  c.translate(Math.round(x), Math.round(y))
-  c.scale(2, 2)
   const walk = pose === 'walk'
   const step = walk ? Math.round(Math.sin(time * 12) * 3) : 0
   const bob = pose !== 'ko' && Math.sin(time * 4 + i * 1.8) > 0 ? 1 : 0
-  const guard = pose === 'guard'
-  const attack = pose === 'attack'
-  const gesture = pose === 'cast' || pose === 'act' || pose === 'item' || pose === 'victory'
-  const lift = gesture ? (pose === 'victory' ? 7 : pose === 'cast' ? 5 : 2) : 0
-  if (pose === 'ko') {
-    c.translate(-16, i === 2 ? -13 : -10)
-    c.rotate(Math.PI / 2)
-    c.globalAlpha *= 0.7
-  }
-  draw(-8 - step, -7 - (step < 0 ? 2 : 0), boots)
-  draw(1 + step, -7 - (step > 0 ? 2 : 0), boots)
-  c.translate(attack ? 2 : pose === 'hit' ? -2 : 0, guard ? 3 : walk ? -Math.abs(step % 2) : -bob)
-  if (i === 0) {
-    scarf(draw, time * 6)
-    draw(-8, -17, armor)
-    draw(-10, -31, knight)
-    draw(-5, -17, ['.##mmmbbbbbb#', '#bwmmmmmbba#', '.##bbbbba#'])
-    if (pose !== 'ko' && !gesture) sword(draw, pose)
-  } else if (i === 1) {
-    draw(-9, -17, jacket)
-    draw(-14, -32, fighter)
-    if (attack) draw(4, -14, ['.#########', 'nnppfffffn', 'nnppppppnn', 'n#########'])
-    if (!gesture)
-      draw(attack ? 10 : guard ? 4 : pose === 'ko' ? 0 : 4, attack ? -16 : guard ? -21 : -15, fist)
-    draw(guard ? -5 : -11, guard ? -19 : -12, fist)
-  } else {
-    draw(-8, -16, cloak)
-    draw(-10, -24, witch)
-    draw(-14, -32, hat)
-    if (pose !== 'ko' && !gesture) staff(draw, pose, bob)
-  }
-  if (gesture) {
-    for (let j = 0; j < 7; j++)
-      draw(5 + j, -14 - Math.floor((j * lift) / 6), ['###', '#m#', '#b#', '###'])
-    draw(10, -16 - lift, ['.####.', '#Wffp#', '#wmpn#', '.####.'])
-    if (pose === 'cast') {
-      const frame = Math.floor(time * 10) % 3
-      draw(9, -25 - lift, ['...W...', '..mwm..', '.mwWwm.', 'wwWWWww', '.mwWwm.', '..mwm..', '...W...'])
-      for (let a = 0; a < 6; a++) {
-        const theta = (a * Math.PI) / 3 + frame * 0.25
-        draw(12 + Math.round(6 * Math.cos(theta)), -22 - lift + Math.round(6 * Math.sin(theta)), ['Y'])
-      }
-    } else if (pose === 'item') {
-      draw(9, -24 - lift, [
-        '..###..',
-        '..#G#..',
-        '..#W#..',
-        '.##W##.',
-        '#Wwwmw#',
-        '#Wmmmb#',
-        '#wbbba#',
-        '.#####.',
-      ])
-    } else if (pose === 'act') {
-      draw(12, -23 - lift + Math.floor(Math.sin(time * 14)), [
-        '.####.',
-        '.GYYG.',
-        '.G..G.',
-        '.G....',
-        'GG....',
-        'YY....',
-      ])
-    } else {
-      draw(9, -23 - lift, ['.#..#.', '#f##f#', '#p##p#', '.p##p.', '.ffff.', '.nnnn.'])
+  const offsets = i === 0 ? folds(time * 6) : []
+  const frame =
+    pose === 'cast' ? Math.floor(time * 10) % 3 : pose === 'act' ? Math.floor(Math.sin(time * 14)) : 0
+  const key = [i, pose, step, bob, frame, ...offsets].join(',')
+  poses.draw(c, key, Math.round(x) - 64, Math.round(y) - 84, (c) => {
+    const draw: Stamp = (x, y, rows) => {
+      rows.forEach((row, j) => {
+        for (let k = 0; k < row.length; k++) {
+          const color = palette[row[k]]
+          if (!color) continue
+          c.fillStyle = color
+          c.fillRect(x + k, y + j, 1, 1)
+        }
+      })
     }
-  }
-  if (pose === 'hit' || pose === 'ko') {
-    draw(i === 0 ? 2 : 1, -21, ['fffffff', 'f##ff##', 'fffffff'])
-  }
-  c.restore()
+    c.save()
+    c.translate(64, 84)
+    c.scale(2, 2)
+    const guard = pose === 'guard'
+    const attack = pose === 'attack'
+    const gesture = pose === 'cast' || pose === 'act' || pose === 'item' || pose === 'victory'
+    const lift = gesture ? (pose === 'victory' ? 7 : pose === 'cast' ? 5 : 2) : 0
+    if (pose === 'ko') {
+      c.translate(-16, i === 2 ? -13 : -10)
+      c.rotate(Math.PI / 2)
+      c.globalAlpha *= 0.7
+    }
+    draw(-8 - step, -7 - (step < 0 ? 2 : 0), boots)
+    draw(1 + step, -7 - (step > 0 ? 2 : 0), boots)
+    c.translate(attack ? 2 : pose === 'hit' ? -2 : 0, guard ? 3 : walk ? -Math.abs(step % 2) : -bob)
+    if (i === 0) {
+      scarf(draw, offsets)
+      draw(-8, -17, armor)
+      draw(-10, -31, knight)
+      draw(-5, -17, ['.##mmmbbbbbb#', '#bwmmmmmbba#', '.##bbbbba#'])
+      if (pose !== 'ko' && !gesture) sword(draw, pose)
+    } else if (i === 1) {
+      draw(-9, -17, jacket)
+      draw(-14, -32, fighter)
+      if (attack) draw(4, -14, ['.#########', 'nnppfffffn', 'nnppppppnn', 'n#########'])
+      if (!gesture)
+        draw(attack ? 10 : guard ? 4 : pose === 'ko' ? 0 : 4, attack ? -16 : guard ? -21 : -15, fist)
+      draw(guard ? -5 : -11, guard ? -19 : -12, fist)
+    } else {
+      draw(-8, -16, cloak)
+      draw(-10, -24, witch)
+      draw(-14, -32, hat)
+      if (pose !== 'ko' && !gesture) staff(draw, pose, bob)
+    }
+    if (gesture) {
+      for (let j = 0; j < 7; j++)
+        draw(5 + j, -14 - Math.floor((j * lift) / 6), ['###', '#m#', '#b#', '###'])
+      draw(10, -16 - lift, ['.####.', '#Wffp#', '#wmpn#', '.####.'])
+      if (pose === 'cast') {
+        draw(9, -25 - lift, [
+          '...W...',
+          '..mwm..',
+          '.mwWwm.',
+          'wwWWWww',
+          '.mwWwm.',
+          '..mwm..',
+          '...W...',
+        ])
+        for (let a = 0; a < 6; a++) {
+          const theta = (a * Math.PI) / 3 + frame * 0.25
+          draw(12 + Math.round(6 * Math.cos(theta)), -22 - lift + Math.round(6 * Math.sin(theta)), ['Y'])
+        }
+      } else if (pose === 'item') {
+        draw(9, -24 - lift, [
+          '..###..',
+          '..#G#..',
+          '..#W#..',
+          '.##W##.',
+          '#Wwwmw#',
+          '#Wmmmb#',
+          '#wbbba#',
+          '.#####.',
+        ])
+      } else if (pose === 'act') {
+        draw(12, -23 - lift + frame, ['.####.', '.GYYG.', '.G..G.', '.G....', 'GG....', 'YY....'])
+      } else {
+        draw(9, -23 - lift, ['.#..#.', '#f##f#', '#p##p#', '.p##p.', '.ffff.', '.nnnn.'])
+      }
+    }
+    if (pose === 'hit' || pose === 'ko') {
+      draw(i === 0 ? 2 : 1, -21, ['fffffff', 'f##ff##', 'fffffff'])
+    }
+    c.restore()
+  })
 }

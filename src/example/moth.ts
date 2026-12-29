@@ -1,3 +1,5 @@
+import { SpriteCache } from '../player/cache.ts'
+const rim = new SpriteCache(100, 100, 1)
 type Ctx = CanvasRenderingContext2D
 
 const cyan = '#71ffea'
@@ -159,8 +161,11 @@ export function drawEnemy(
   c.save()
   c.translate(x, y)
   c.scale(2, 2)
-  orbit(c, 49, '#383270')
-  orbit(c, 45, '#494085', 2)
+  rim.draw(c, 0, -50, -50, (c) => {
+    c.translate(50, 50)
+    orbit(c, 49, '#383270')
+    orbit(c, 45, '#494085', 2)
+  })
   orbit(c, 41, '#9074ae', 6, time * 0.07)
   for (let i = 0; i < 8; i++) {
     const angle = time * 0.14 + (Math.PI * i) / 4

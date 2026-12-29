@@ -1,4 +1,9 @@
+import { SpriteCache } from '../player/cache.ts'
 import { Pixel } from './art/pixel.ts'
+
+const armor = new SpriteCache(60, 100, 16)
+const feathers = new SpriteCache(46, 68, 108)
+const clock = new SpriteCache(40, 40, 1)
 
 const ink = '#080618',
   shade = '#241541',
@@ -41,55 +46,64 @@ function wing(p: Pixel, t: number) {
     const tipY = -40 + i * 19 + Math.round(3 * Math.sin(t * 2.8 + i))
     const x = 23 + i * 3,
       y = -10 + i * 10
-    facet(
-      p,
-      ink,
-      [x - 7, y - 3],
-      [x + 8, y - 8],
-      [tipX + 1, tipY - 2],
-      [tipX - 2, tipY + 13],
-      [x + 12, y + 4],
-      [x, y + 9],
-    )
-    facet(
-      p,
-      '#654bc6',
-      [x - 4, y - 2],
-      [x + 7, y - 6],
-      [tipX, tipY],
-      [tipX - 4, tipY + 11],
-      [x + 10, y + 2],
-      [x, y + 7],
-    )
-    facet(
-      p,
-      '#bfafff',
-      [x, y - 1],
-      [x + 8, y - 6],
-      [tipX, tipY],
-      [tipX - 4, tipY + 7],
-      [x + 10, y],
-      [x + 2, y + 3],
-    )
-    p.line(x + 7, y - 6, tipX, tipY, ice)
-    p.line(x + 4, y - 2, tipX - 5, tipY + 6, shade)
-    p.line(x + 7, y + 1, tipX - 6, tipY + 8, ink)
-    p.line(x + 12, y + 3, tipX - 4, tipY + 11, gold)
-    p.star(x + 7, y - 2, 1, ice)
+    const key = (i * 100 + tipX) * 100 + tipY
+    feathers.draw(p.c, key, 14, -46, (c) => {
+      c.translate(-14, 46)
+      const p = new Pixel(c)
+      facet(
+        p,
+        ink,
+        [x - 7, y - 3],
+        [x + 8, y - 8],
+        [tipX + 1, tipY - 2],
+        [tipX - 2, tipY + 13],
+        [x + 12, y + 4],
+        [x, y + 9],
+      )
+      facet(
+        p,
+        '#654bc6',
+        [x - 4, y - 2],
+        [x + 7, y - 6],
+        [tipX, tipY],
+        [tipX - 4, tipY + 11],
+        [x + 10, y + 2],
+        [x, y + 7],
+      )
+      facet(
+        p,
+        '#bfafff',
+        [x, y - 1],
+        [x + 8, y - 6],
+        [tipX, tipY],
+        [tipX - 4, tipY + 7],
+        [x + 10, y],
+        [x + 2, y + 3],
+      )
+      p.line(x + 7, y - 6, tipX, tipY, ice)
+      p.line(x + 4, y - 2, tipX - 5, tipY + 6, shade)
+      p.line(x + 7, y + 1, tipX - 6, tipY + 8, ink)
+      p.line(x + 12, y + 3, tipX - 4, tipY + 11, gold)
+      p.star(x + 7, y - 2, 1, ice)
+    })
   }
   // 肩甲与垂落的钟摆。
-  facet(p, ink, [10, -15], [25, -22], [32, -4], [21, 6], [11, -2])
-  facet(p, lilac, [11, -13], [24, -20], [30, -5], [20, 3])
-  facet(p, ice, [11, -13], [24, -20], [26, -16], [18, -10], [29, -5], [20, -6])
-  facet(p, shade, [18, -10], [25, -16], [28, -7])
-  facet(p, ink, [19, -9], [24, -14], [28, -7], [23, -1])
-  p.star(23, -8, 3, pink)
   const swing = Math.round(Math.sin(t * 2.7) * 4)
-  p.line(34, 6, 38 + swing, 21, gold)
-  p.line(36, 6, 40 + swing, 21, '#ab664f')
-  p.star(39 + swing, 23, 4, gold)
-  p.star(39 + swing, 23, 2, ice)
-  facet(p, '#f67887', [39 + swing, 25], [41 + swing, 28], [39 + swing, 34], [37 + swing, 28])
+  armor.draw(p.c, 's' + swing, 0, -50, (c) => {
+    c.translate(0, 50)
+    const p = new Pixel(c)
+    facet(p, ink, [10, -15], [25, -22], [32, -4], [21, 6], [11, -2])
+    facet(p, lilac, [11, -13], [24, -20], [30, -5], [20, 3])
+    facet(p, ice, [11, -13], [24, -20], [26, -16], [18, -10], [29, -5], [20, -6])
+    facet(p, shade, [18, -10], [25, -16], [28, -7])
+    facet(p, ink, [19, -9], [24, -14], [28, -7], [23, -1])
+    p.star(23, -8, 3, pink)
+    p.line(34, 6, 38 + swing, 21, gold)
+    p.line(36, 6, 40 + swing, 21, '#ab664f')
+    p.star(39 + swing, 23, 4, gold)
+    p.star(39 + swing, 23, 2, ice)
+    facet(p, '#f67887', [39 + swing, 25], [41 + swing, 28], [39 + swing, 34], [37 + swing, 28])
+  })
 }
 
 function helm(p: Pixel) {
@@ -109,26 +123,30 @@ function helm(p: Pixel) {
 }
 
 function dial(p: Pixel, t: number, lit: boolean) {
-  for (const [r, col] of [
-    [17, ink],
-    [15, '#c76c55'],
-    [14, gold],
-    [13, ink],
-    [11, '#483374'],
-    [10, ink],
-  ] as const)
-    p.oval(0, 10, r, r, col)
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6
-    const r = i % 3 === 0 ? 9 : 11
-    p.line(
-      Math.cos(a) * r,
-      10 + Math.sin(a) * r,
-      Math.cos(a) * 13,
-      10 + Math.sin(a) * 13,
-      i % 3 === 0 ? ice : gold,
-    )
-  }
+  clock.draw(p.c, 0, -20, -10, (c) => {
+    c.translate(20, 10)
+    const p = new Pixel(c)
+    for (const [r, col] of [
+      [17, ink],
+      [15, '#c76c55'],
+      [14, gold],
+      [13, ink],
+      [11, '#483374'],
+      [10, ink],
+    ] as const)
+      p.oval(0, 10, r, r, col)
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6
+      const r = i % 3 === 0 ? 9 : 11
+      p.line(
+        Math.cos(a) * r,
+        10 + Math.sin(a) * r,
+        Math.cos(a) * 13,
+        10 + Math.sin(a) * 13,
+        i % 3 === 0 ? ice : gold,
+      )
+    }
+  })
   for (const a of [t * 0.74, t * -0.18 + 2]) {
     p.line(0, 10, Math.cos(a) * 10, 10 + Math.sin(a) * 10, ice)
   }
@@ -167,7 +185,12 @@ export function drawWarden(
         if (draw === helm) c.translate(0, 4)
         if (draw === mantle) c.translate(2, -2)
       }
-      draw(p, t)
+      if (draw === wing) wing(p, t)
+      else
+        armor.draw(c, draw === helm ? 'helm' : Math.round(2 * Math.sin(t * 3)), 0, -50, (ctx) => {
+          ctx.translate(0, 50)
+          draw(new Pixel(ctx), t)
+        })
       c.restore()
     }
   }
