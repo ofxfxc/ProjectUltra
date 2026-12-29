@@ -95,5 +95,15 @@
   "maestro.duet": "二重奏",
   "maestro.duetHint": "合唱主旋律，饶恕 +36%",
   "maestro.chorus": "齐奏",
-  "maestro.chorusHint": "用全队的回合合奏，饶恕 +55%"
+  "maestro.chorusHint": "用全队的回合合奏，饶恕 +55%",
+  "spell.hush": "安眠曲",
+  "spell.frost": "霜降",
+  "spell.shield": "星幕",
+  "status.shield": "护盾",
+  "status.weak": "虚弱",
+  "status.drain": "灼烧",
+  "spell.shieldHint": "全队获得 18 点护盾，持续 2 回合",
+  "spell.frostHint": "造成 84 点伤害，致命一击可冻结",
+  "maestro.tire": "放慢拍子",
+  "maestro.tireHint": "疲劳 +35，下波攻击减弱"
 }

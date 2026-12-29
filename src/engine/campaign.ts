@@ -69,7 +69,11 @@ export abstract class Campaign {
     this.party = options.heroes.map((h) => ({
       ...h,
       maxHp: h.maxHp ?? h.hp,
-      skills: h.skills.map((skill) => ({ ...skill, effect: { ...skill.effect } })),
+      skills: h.skills.map((skill) => {
+        const effect = { ...skill.effect }
+        if (effect.status) effect.status = { ...effect.status }
+        return { ...skill, effect }
+      }),
     }))
     this.bag = options.items.map((i) => ({ ...i }))
     this.account = this.initialAccount()

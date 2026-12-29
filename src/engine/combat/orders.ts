@@ -1,5 +1,6 @@
 import type { Act, Command, Plan } from './model.ts'
-import { integer, present, type Roster } from './roster.ts'
+import type { Roster } from './roster.ts'
+import { integer, present, canSupport, allyEffect } from './rules.ts'
 
 /** @brief 唯一的选令校验入口。只通过已接受的订单计算可用资源，撤销时不必逆推角色状态。 */
 export class Orders {
@@ -68,12 +69,25 @@ export class Orders {
         break
       }
       case 'item':
-        if (!r.canHeal(target) || this.availableItem(command.index) < 1) return
+        if (this.availableItem(command.index) < 1 || !r.heroes[target]) return
+        if (
+          !r.heroes.some(
+            (h, i) => (r.bag[command.index].all || i === target) && canSupport(h, r.bag[command.index]),
+          )
+        )
+          return
         break
       case 'magic': {
         if (!integer(command.index)) return
         const skill = r.heroes[actor].skills[command.index]
-        if (!skill || !(skill.effect.heal ? r.canHeal(target) : validEnemy)) return
+        if (!skill) return
+        if (allyEffect(skill.effect)) {
+          if (
+            !r.heroes[target] ||
+            !r.heroes.some((h, i) => (skill.effect.all || i === target) && canSupport(h, skill.effect))
+          )
+            return
+        } else if (!validEnemy) return
         cost = skill.cost
         break
       }

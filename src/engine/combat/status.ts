@@ -1,0 +1,136 @@
+import type { BattleStatus, HeroState, EnemyState, BattleChange, Effect, Item } from './model.ts'
+import type { BattleDraft } from './roster.ts'
+import { canSupport, present, validateStatus } from './rules.ts'
+
+type Fighter = HeroState | EnemyState
+type Changes = BattleChange[]
+
+/** @brief 汇总所有状态的同名属性，不写入角色基础值。 */
+export function modifier(unit: Fighter, key: 'attack' | 'defense' | 'shield' | 'regen') {
+  return unit.statuses.reduce((sum, s) => sum + (s[key] ?? 0), 0)
+}
+
+/** @brief 同名刷新，不同名并存。用新列表替换以保留上一帧状态。 */
+export function addStatus(unit: Fighter, status: Readonly<BattleStatus>) {
+  validateStatus(status)
+  unit.statuses = [...unit.statuses.filter((s) => s.id !== status.id), { ...status }]
+}
+
+/** @brief 按施加顺序消耗护盾，返回穿透后的伤害。 */
+export function absorb(unit: Fighter, damage: number) {
+  if (!damage || !unit.statuses.some((s) => s.shield)) return damage
+  unit.statuses = unit.statuses
+    .map((s) => {
+      if (!s.shield || !damage) return s
+      const used = Math.min(s.shield, damage)
+      damage -= used
+      return { ...s, shield: s.shield - used }
+    })
+    .filter((s) => s.shield !== 0 || s.attack || s.defense || s.regen)
+  return damage
+}
+
+export function healHero(h: HeroState, hp: number) {
+  const gain = Math.min(h.maxHp - h.hp, hp)
+  h.hp += gain
+  if (h.hp) h.down = 0
+  return gain
+}
+
+export function hurtHero(h: HeroState, amount: number, turns = 0) {
+  const dealt = Math.min(h.hp, amount)
+  h.hp -= dealt
+  if (!h.hp && dealt) {
+    h.down = turns
+    h.statuses = []
+  }
+  return dealt
+}
+
+/** @brief 支援型技能统一在目标结算时复查，避免重复消耗。 */
+export function support(
+  h: HeroState,
+  index: number,
+  effect: Effect & Pick<Item, 'reviveOnly'>,
+  events: Changes,
+) {
+  if (!canSupport(h, effect)) return false
+  if (effect.heal) {
+    const down = !h.hp
+    const amount = healHero(h, effect.heal)
+    if (amount) events.push({ side: 'party', target: index, kind: down ? 'rise' : 'heal', amount })
+  }
+  if (effect.cleanse) h.statuses = h.statuses.filter((s) => !s.harmful)
+  if (effect.status) addStatus(h, effect.status)
+  if (effect.status || effect.cleanse)
+    events.push({ side: 'party', target: index, kind: 'status', amount: 0 })
+  return true
+}
+
+/** @brief 生命门槛和疲劳均可触发安眠条件。未通过阶段锁的首领免疫。 */
+export function checkTired(e: EnemyState, index: number, events: Changes) {
+  if (e.tired || !present(e) || e.gates?.[e.stage]) return
+  const threshold = e.tiredAt ?? 0.5
+  if ((threshold !== false && e.hp <= e.maxHp * threshold) || e.fatigue >= (e.fatigueLimit ?? 100)) {
+    e.tired = true
+    events.push({ side: 'enemy', target: index, kind: 'tired', amount: 0 })
+  }
+}
+
+function tick(unit: Fighter) {
+  const regen = modifier(unit, 'regen')
+  unit.statuses = unit.statuses.filter((s) => s.turns > 1).map((s) => ({ ...s, turns: s.turns - 1 }))
+  return regen
+}
+
+/** @brief 结算回合结束效果，包括自然复苏和首领的阶段阈值。 */
+export function finishTurn(r: BattleDraft) {
+  const changes: Changes = []
+  r.heroes.forEach((h, i) => {
+    h.defending = false
+    if (!h.hp) {
+      if (h.down > 0 && --h.down === 0) {
+        const amount = healHero(h, Math.ceil(h.maxHp / 6))
+        changes.push({ side: 'party', kind: 'rise', target: i, amount })
+      }
+      return
+    }
+    const amount = tick(h)
+    if (amount > 0) changes.push({ side: 'party', kind: 'heal', target: i, amount: healHero(h, amount) })
+    if (amount < 0)
+      changes.push({
+        side: 'party',
+        kind: 'damage',
+        target: i,
+        amount: hurtHero(h, -amount, r.rules.downTurns),
+      })
+  })
+  r.foes.forEach((e, i) => {
+    if (!present(e)) return
+    const gate = e.gates?.[e.stage]
+    const regen = tick(e)
+    if (regen) {
+      const before = e.hp
+      e.hp = Math.max(gate?.hp ?? 0, Math.min(e.maxHp, e.hp + regen))
+      changes.push({
+        side: 'enemy',
+        kind: regen > 0 ? 'heal' : 'damage',
+        target: i,
+        amount: Math.abs(e.hp - before),
+      })
+      if (!e.hp) {
+        e.outcome = 'defeated'
+        changes.push({ side: 'enemy', kind: 'defeated', target: i, amount: 0 })
+        return
+      }
+    }
+    e.stageTurns++
+    if (gate && e.stageTurns >= (gate.rounds ?? 1) && (e.hp <= gate.hp || e.mercy >= gate.mercy)) {
+      e.stage++
+      e.stageTurns = 0
+      changes.push({ side: 'enemy', kind: 'phase', target: i, amount: e.stage })
+    }
+    checkTired(e, i, changes)
+  })
+  return changes
+}

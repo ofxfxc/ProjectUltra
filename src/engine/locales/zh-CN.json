@@ -29,5 +29,18 @@
   "log.outcome": "{name} · {enemy}{damage}{mercy}",
   "log.mercy": " 饶恕 {amount}%",
   "error.team": "需要空闲队友和足够的 TP",
-  "hint.team": "与{names}合力"
+  "hint.team": "与{names}合力",
+  "log.miss": "{hero} 没有命中。",
+  "log.dodge": "{enemy} 闪开了。",
+  "log.pacify": "{enemy} 睡着了，安静地离开了。",
+  "log.awake": "{enemy} 还不困。",
+  "log.freeze": "{enemy} 被冻住了。",
+  "log.party": "全队",
+  "log.affect": "{target} 的状态发生了变化。",
+  "log.area": "{name} · 影响了 {count} 个目标",
+  "hint.pacify": "让疲惫的敌人入睡",
+  "hint.fatigue": "疲劳 +{amount}",
+  "hint.tired": "疲惫",
+  "hint.all": "全体",
+  "hint.freeze": "冰冻"
 }

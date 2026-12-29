@@ -1,3 +1,4 @@
+import { allyEffect } from '../../engine/combat.ts'
 import type { Encounter, Plan, Point } from '../../engine/index.ts'
 import { glint, glow, outlined, type Ink } from '../paint.ts'
 
@@ -129,7 +130,7 @@ export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], col
   const from = heroes[actor]
   const kind = command.kind
   const skill = kind === 'magic' ? b.combat.party[actor].skills[command.index] : undefined
-  const heal = kind === 'item' || !!skill?.effect.heal
+  const heal = kind === 'item' || (skill && allyEffect(skill.effect))
   const to = kind === 'defend' ? from : heal ? heroes[command.target] : foes[command.target]
   if (!from || !to) return
   const color =

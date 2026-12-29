@@ -95,5 +95,15 @@
   "maestro.duet": "二重奏",
   "maestro.duetHint": "主旋律を歌う。みのがし +36%",
   "maestro.chorus": "合奏",
-  "maestro.chorusHint": "全員で演奏。みのがし +55%"
+  "maestro.chorusHint": "全員で演奏。みのがし +55%",
+  "spell.hush": "子守唄",
+  "spell.frost": "霜柱",
+  "spell.shield": "星の幕",
+  "status.shield": "結界",
+  "status.weak": "弱体",
+  "status.drain": "やけど",
+  "spell.shieldHint": "全員に２ターン、18の盾を付与",
+  "spell.frostHint": "84ダメージ。とどめで氷結",
+  "maestro.tire": "テンポを落とす",
+  "maestro.tireHint": "疲労 +35、次の攻撃を弱める"
 }

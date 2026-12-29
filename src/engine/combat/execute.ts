@@ -1,84 +1,109 @@
 import type { Text } from '../i18n.ts'
-import type { Plan } from './model.ts'
-import { integer, present, requireStat, type Roster } from './roster.ts'
+import type { ActionResult, BattleChange, Effect, Plan } from './model.ts'
+import type { BattleDraft } from './roster.ts'
+import { allyEffect, present, validateAct } from './rules.ts'
+import { modifier, support } from './status.ts'
+import { strike } from './strike.ts'
 
-function heal(r: Roster, target: number, amount: number) {
-  const hero = r.heroes[target]
-  const gain = Math.min(amount, hero.maxHp - hero.hp)
-  hero.hp += gain
-  return { key: 'log.recover', values: { hero: hero.name, hp: gain } }
-}
-
-export function execute(r: Roster, { actor, command, helpers, cost }: Plan, timing: number): Text {
+/** @brief 在草稿中结算一条指令，记录有序结果，失效目标不扣费。 */
+export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResult {
+  const { actor, command, helpers, cost } = plan
   const hero = r.heroes[actor]
   const target = command.target
+  const changes: BattleChange[] = []
+  const report = (message: Text, paid = 0, gain = 0): ActionResult => {
+    r.points -= paid
+    return { plan, message, changes, cost: paid, gain }
+  }
   if (command.kind === 'defend') {
     hero.defending = true
-    return { key: 'log.defend', values: { hero: hero.name } }
+    changes.push({ side: 'party', kind: 'defend', target: actor, amount: 16 })
+    return report({ key: 'log.defend', values: { hero: hero.name } }, 0, 16)
   }
   const skill = command.kind === 'magic' ? hero.skills[command.index] : undefined
-  if (command.kind === 'item' || skill?.effect.heal) {
-    if (!r.canHeal(target)) return { key: 'log.full', values: { hero: r.heroes[target].name } }
-    if (command.kind === 'item') {
-      const item = r.bag[command.index]
-      item.count--
-      return { key: 'log.heal', values: { name: item.name, result: heal(r, target, item.heal) } }
-    }
-    if (skill?.effect.heal) {
-      r.points -= skill.cost
-      return {
-        key: 'log.heal',
-        values: { name: skill.name, result: heal(r, target, skill.effect.heal) },
-      }
-    }
+  const item = command.kind === 'item' ? r.bag[command.index] : undefined
+  const aid = item ?? (skill && allyEffect(skill.effect) ? skill.effect : undefined)
+  if (aid) {
+    const name = item?.name ?? skill!.name
+    let used = false
+    r.heroes.forEach((h, i) => {
+      if ((aid.all || i === target) && support(h, i, aid, changes)) used = true
+    })
+    if (!used) return report({ key: 'log.full', values: { hero: r.heroes[target].name } })
+    if (item) item.count--
+    const hp = changes.reduce((n, c) => n + c.amount, 0)
+    const result: Text = hp
+      ? { key: 'log.recover', values: { hero: aid.all ? '@log.party' : r.heroes[target].name, hp } }
+      : { key: 'log.affect', values: { target: aid.all ? '@log.party' : r.heroes[target].name } }
+    return report({ key: 'log.heal', values: { name, result } }, cost, item?.tp ?? 0)
   }
 
   const enemy = r.foes[target]
-  if (!present(enemy)) return { key: 'log.gone', values: { enemy: enemy.name } }
+  const targets = skill?.effect.all
+    ? r.foes.flatMap((e, i) => (present(e) ? [i] : []))
+    : present(enemy)
+      ? [target]
+      : []
+  if (!targets.length) return report({ key: 'log.gone', values: { enemy: enemy.name } })
   if (command.kind === 'spare') {
-    if (enemy.mercy < 100) return { key: 'log.refuse', values: { enemy: enemy.name } }
+    if (enemy.mercy < 100) return report({ key: 'log.refuse', values: { enemy: enemy.name } })
     enemy.spared = true
-    return { key: 'log.spare', values: { enemy: enemy.name, hero: hero.name } }
+    enemy.outcome = 'spared'
+    changes.push({ side: 'enemy', target, kind: 'spared', amount: 0 })
+    return report({ key: 'log.spare', values: { enemy: enemy.name, hero: hero.name } })
   }
+
   let name: Text = { key: 'log.attack', values: { hero: hero.name } }
-  let damage = 0
-  let mercy = 0
   let message: Text | undefined
+  let effect: Effect
+  const quality = Number.isFinite(timing) ? Math.max(0, Math.min(1, timing)) : 0
   if (command.kind === 'act') {
     const act = enemy.acts[command.index]
     name = act.name
-    const effect = act.perform?.(hero, enemy, {
-      round: r.round,
-      actor,
-      helpers,
-      party: r.heroes,
-      enemies: r.foes,
-    })
-    mercy = effect?.mercy ?? act.mercy
-    damage = effect?.damage ?? 0
-    message = effect?.message
-    requireStat(integer(mercy) && integer(damage), act.name)
-    r.points -= cost
+    const result =
+      act.perform?.(hero, enemy, { round: r.round, actor, helpers, party: r.heroes, enemies: r.foes }) ??
+      {}
+    validateAct(result, act.name)
+    message = result.message
+    effect = {
+      mercy: result.mercy ?? act.mercy,
+      damage: result.damage,
+      status: result.status,
+      fatigue: result.fatigue,
+    }
+    if (result.boostParty || result.healParty)
+      r.heroes.forEach((h, i) =>
+        support(h, i, { status: result.boostParty, heal: result.healParty }, changes),
+      )
   } else if (skill) {
-    r.points -= skill.cost
     name = skill.name
-    damage = skill.effect.damage ?? 0
-    mercy = skill.effect.mercy ?? 0
+    effect = skill.effect
   } else {
-    const quality = Number.isFinite(timing) ? Math.max(0, Math.min(1, timing)) : 0
-    damage = Math.round(hero.attack * quality)
+    const attack = Math.max(0, hero.attack + modifier(hero, 'attack'))
+    effect = { damage: Math.round(attack * quality) }
   }
-  const dealt = Math.min(enemy.hp, damage)
-  enemy.hp -= dealt
-  enemy.mercy = Math.min(100, enemy.mercy + mercy)
-  if (message) return message
-  return {
-    key: 'log.outcome',
-    values: {
-      name,
-      enemy: enemy.name,
-      damage: damage || !mercy ? ' -' + dealt + ' HP' : '',
-      mercy: mercy ? { key: 'log.mercy', values: { amount: enemy.mercy } } : '',
-    },
+  if (effect.pacify && !targets.some((i) => r.foes[i].tired))
+    return report({ key: 'log.awake', values: { enemy: enemy.name } })
+  for (const i of targets) {
+    const reaction = strike(r, plan, i, quality, effect, changes)
+    message ??= reaction
   }
+  const hits = changes.filter((c) => c.kind === 'damage')
+  const gain =
+    r.rules.attackTP && command.kind === 'attack' && hits.length ? 2 + Math.round(4 * quality) : 0
+  if (targets.length > 1)
+    message = { key: 'log.area', values: { name, count: new Set(changes.map((c) => c.target)).size } }
+  if (!message) {
+    const dealt = hits.reduce((sum, c) => sum + c.amount, 0)
+    message = {
+      key: 'log.outcome',
+      values: {
+        name,
+        enemy: enemy.name,
+        damage: effect.damage !== undefined ? ' -' + dealt + ' HP' : '',
+        mercy: effect.mercy ? { key: 'log.mercy', values: { amount: enemy.mercy } } : '',
+      },
+    }
+  }
+  return report(message, cost, gain)
 }

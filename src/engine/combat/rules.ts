@@ -1,0 +1,68 @@
+import type { ActEffect, BattleStatus, Effect, EnemyState, HeroState, Item } from './model.ts'
+
+export function integer(n: number, min = 0, max = Number.MAX_SAFE_INTEGER) {
+  return Number.isSafeInteger(n) && n >= min && n <= max
+}
+export function requireStat(valid: boolean, field: string) {
+  if (!valid) throw new RangeError('无效战斗配置：' + field)
+}
+
+export function present(enemy: Readonly<EnemyState>) {
+  return enemy.hp > 0 && !enemy.spared
+}
+
+/** @brief 判断法术菜单应该列出哪一方的目标。 */
+export function allyEffect(effect: Effect) {
+  return !!(effect.heal || effect.ally || effect.cleanse)
+}
+
+/** @brief 支援指令是否有实际目标。倒下成员可以通过恢复复活。 */
+export function canSupport(h: Readonly<HeroState>, effect: Effect & Pick<Item, 'reviveOnly'>) {
+  if (effect.reviveOnly && h.hp) return false
+  return !!(
+    (effect.heal && h.hp < h.maxHp) ||
+    (h.hp && effect.status) ||
+    (effect.cleanse && h.statuses.some((s) => s.harmful))
+  )
+}
+
+export function validateStatus(s: Readonly<BattleStatus>) {
+  requireStat(
+    typeof s.id === 'string' &&
+      s.id.length > 0 &&
+      !!s.name &&
+      integer(s.turns, 1) &&
+      integer(s.shield ?? 0) &&
+      [s.defense, s.attack, s.regen].every((n) => Number.isSafeInteger(n ?? 0)),
+    s.id,
+  )
+}
+export function validateAct(e: ActEffect, name: string) {
+  requireStat(
+    [e.mercy, e.damage, e.healParty, e.fatigue].every((n) => integer(n ?? 0)),
+    name,
+  )
+  if (e.status) validateStatus(e.status)
+  if (e.boostParty) validateStatus(e.boostParty)
+}
+export function validateEffect(e: Effect, name: string) {
+  validateAct(e, name)
+  const foe =
+    e.damage !== undefined || e.mercy !== undefined || e.pacify || e.fatigue !== undefined || e.freeze
+  if (allyEffect(e)) {
+    requireStat(
+      !foe && (e.heal === undefined || integer(e.heal, 1)) && !!(e.heal || e.status || e.cleanse),
+      name,
+    )
+  } else {
+    requireStat(
+      !!(e.damage || e.mercy || e.pacify || e.fatigue || e.status) && e.heal === undefined,
+      name,
+    )
+    requireStat(
+      !(e.pacify && (e.damage || e.mercy || e.freeze || e.status || e.fatigue)) &&
+        (!e.freeze || !!e.damage),
+      name,
+    )
+  }
+}

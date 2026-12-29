@@ -29,5 +29,18 @@
   "log.outcome": "{name} · {enemy}{damage}{mercy}",
   "log.mercy": " MERCY {amount}%",
   "error.team": "Requires free allies and enough TP.",
-  "hint.team": "With {names}"
+  "hint.team": "With {names}",
+  "log.miss": "{hero} missed.",
+  "log.dodge": "{enemy} dodged.",
+  "log.pacify": "{enemy} drifted off peacefully.",
+  "log.awake": "{enemy} isn't tired yet.",
+  "log.freeze": "{enemy} froze solid.",
+  "log.party": "The party",
+  "log.affect": "{target} gained an effect.",
+  "log.area": "{name} · Targets affected {count}",
+  "hint.pacify": "Spare a TIRED foe.",
+  "hint.fatigue": "Fatigue +{amount}",
+  "hint.tired": "TIRED",
+  "hint.all": "All",
+  "hint.freeze": "Freeze"
 }

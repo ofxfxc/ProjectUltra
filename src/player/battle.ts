@@ -218,11 +218,11 @@ function enemyLabel(
   const w = mini ? 31 : 56
   text(
     c,
-    b.i18n.resolve(e.name),
+    (e.tired ? 'Zz ' : '') + b.i18n.resolve(e.name),
     x,
     y,
     mini ? 15 : 18,
-    ready ? '#ffe456' : '#fff',
+    ready ? '#ffe456' : e.tired ? '#62baff' : '#fff',
     'center',
     mini ? 102 : 168,
   )

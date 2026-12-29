@@ -3,7 +3,7 @@ import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
 import type { Room, Point, Event, Line } from './world.ts'
 import { Encounter, type EncounterSpec, type Feedback } from './encounter.ts'
-import type { Hero, Item } from './combat.ts'
+import type { Hero, Item, BattleRules } from './combat.ts'
 
 /** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
 export interface Project extends CampaignOptions {
@@ -12,6 +12,7 @@ export interface Project extends CampaignOptions {
   locale?: string
   /** @brief 作者词典。角色名、对白、物品等字符串均可写作 @键名。 */
   locales?: Catalog
+  battleRules?: BattleRules
   rooms: Room[]
   heroes: Hero[]
   items: Item[]
@@ -86,7 +87,15 @@ export class Game extends Campaign {
   encounter(id: string) {
     const spec = this.project.encounters[id]
     if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
-    return new Encounter(spec, this.party, this.bag, this.notify, this.i18n)
+    return new Encounter(
+      this.project.battleRules
+        ? { ...spec, rules: { ...this.project.battleRules, ...spec.rules } }
+        : spec,
+      this.party,
+      this.bag,
+      this.notify,
+      this.i18n,
+    )
   }
 
   /**

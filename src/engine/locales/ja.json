@@ -29,5 +29,18 @@
   "log.outcome": "{name} · {enemy}{damage}{mercy}",
   "log.mercy": " にがす {amount}%",
   "error.team": "仲間の行動と TP が必要。",
-  "hint.team": "{names}と協力"
+  "hint.team": "{names}と協力",
+  "log.miss": "{hero}の攻撃は外れた。",
+  "log.dodge": "{enemy}はかわした。",
+  "log.pacify": "{enemy}は静かに眠りについた。",
+  "log.awake": "{enemy}はまだ眠くない。",
+  "log.freeze": "{enemy}は凍りついた。",
+  "log.party": "全員",
+  "log.affect": "{target}の状態が変わった。",
+  "log.area": "{name} · 対象 {count} 体",
+  "hint.pacify": "疲れた相手を眠らせる。",
+  "hint.fatigue": "疲労 +{amount}",
+  "hint.tired": "疲労",
+  "hint.all": "全体",
+  "hint.freeze": "氷結"
 }

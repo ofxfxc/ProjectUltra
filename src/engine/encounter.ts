@@ -1,6 +1,15 @@
 import { I18n } from './i18n.ts'
 import { Arena, type ArenaOptions, type Point } from './arena.ts'
-import { Combat, type Command, type Enemy, type Hero, type Item, type Plan } from './combat.ts'
+import {
+  Combat,
+  allyEffect,
+  type BattleRules,
+  type Command,
+  type Enemy,
+  type Hero,
+  type Item,
+  type Plan,
+} from './combat.ts'
 
 /** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
 export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
@@ -10,6 +19,7 @@ export interface EncounterSpec {
   enemies: Enemy[]
   waves: WaveFactory[]
   tp?: number
+  rules?: BattleRules
   /** @brief 选择指令时显示的场景文案。 */
   flavor?: string
   /** @brief 开启首领配乐。 */
@@ -104,7 +114,7 @@ export class Encounter {
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
     this.spec = spec
     this.i18n = i18n
-    this.combat = new Combat(heroes, spec.enemies, items, spec.tp, i18n)
+    this.combat = new Combat(heroes, spec.enemies, items, spec.tp, i18n, spec.rules)
     this.notify = notify
     if (this.combat.phase === 'lost') this.stage = 'lost'
   }
@@ -123,7 +133,7 @@ export class Encounter {
     return (
       this.action === 'item' ||
       (this.action === 'magic' &&
-        !!this.combat.party[this.combat.actor].skills[this.detail]?.effect.heal)
+        allyEffect(this.combat.party[this.combat.actor].skills[this.detail]?.effect ?? {}))
     )
   }
 
@@ -146,7 +156,9 @@ export class Encounter {
               {
                 id,
                 text: tr.resolve(e.name),
-                hint: tr.t('hint.enemy', { hp: e.hp, max: e.maxHp, mercy: e.mercy }),
+                hint:
+                  tr.t('hint.enemy', { hp: e.hp, max: e.maxHp, mercy: e.mercy }) +
+                  (e.tired ? ' · ' + tr.t('hint.tired') : ''),
               },
             ]
           : [],
@@ -181,12 +193,21 @@ export class Encounter {
           text: tr.resolve(s.name),
           hint:
             s.cost +
-            ' TP  ·  ' +
-            (s.effect.heal
-              ? tr.t('hint.heal', { amount: s.effect.heal })
-              : s.effect.damage
-                ? tr.t('hint.damage', { amount: s.effect.damage })
-                : tr.t('hint.mercy', { amount: s.effect.mercy ?? 0 })),
+            ' TP · ' +
+            (s.hint
+              ? tr.resolve(s.hint)
+              : [
+                  s.effect.all ? tr.t('hint.all') : '',
+                  s.effect.heal ? tr.t('hint.heal', { amount: s.effect.heal }) : '',
+                  s.effect.damage ? tr.t('hint.damage', { amount: s.effect.damage }) : '',
+                  s.effect.mercy ? tr.t('hint.mercy', { amount: s.effect.mercy }) : '',
+                  s.effect.fatigue ? tr.t('hint.fatigue', { amount: s.effect.fatigue }) : '',
+                  s.effect.freeze ? tr.t('hint.freeze') : '',
+                  s.effect.pacify ? tr.t('hint.pacify') : '',
+                  s.effect.status ? tr.resolve(s.effect.status.name) : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')),
         }))
       return b.items.map((s, id) => ({
         id,
@@ -339,8 +360,9 @@ export class Encounter {
       this.hits++
       const fallback = living[(this.hits - 1) % living.length]
       this.injured = typeof choice === 'number' && living.includes(choice) ? choice : fallback
-      if (choice === 'all') for (const j of living) b.hit(j, amount)
-      else b.hit(this.injured, amount)
+      if (choice === 'all')
+        for (const j of living) b.hit(j, amount, b.enemies.length === 1 ? 0 : undefined)
+      else b.hit(this.injured, amount, b.enemies.length === 1 ? 0 : undefined)
       this.flash = 0.25
       this.notify('hit')
     }
@@ -351,7 +373,13 @@ export class Encounter {
       this.round++
       b.endWave()
       this.arena = undefined
-      this.enter('command')
+      if (b.phase === 'won') {
+        this.enter('won')
+        this.notify('win')
+      } else if (this.combat.phase === 'lost') {
+        this.enter('lost')
+        this.notify('lose')
+      } else this.enter('command')
     }
   }
 

@@ -1,16 +1,5 @@
-import type { Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
-
-export function integer(n: number, min = 0, max = Number.MAX_SAFE_INTEGER) {
-  return Number.isSafeInteger(n) && n >= min && n <= max
-}
-
-export function requireStat(valid: boolean, field: string) {
-  if (!valid) throw new RangeError('无效战斗配置：' + field)
-}
-
-export function present(enemy: EnemyState) {
-  return enemy.hp > 0 && !enemy.spared
-}
+import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
+import { integer, requireStat, validateEffect } from './rules.ts'
 
 function createHero(hero: Hero): HeroState {
   const maxHp = hero.maxHp ?? hero.hp
@@ -22,15 +11,23 @@ function createHero(hero: Hero): HeroState {
     hero.name,
   )
   const skills = hero.skills.map((skill) => {
-    const { damage, heal, mercy } = skill.effect
-    const validTarget =
-      heal !== undefined
-        ? damage === undefined && mercy === undefined && integer(heal, 1)
-        : integer(damage ?? 0) && integer(mercy ?? 0) && !!(damage || mercy)
-    requireStat(integer(skill.cost, 0, 100) && validTarget, skill.name)
-    return { ...skill, effect: { ...skill.effect } }
+    requireStat(integer(skill.cost, 0, 100), skill.name)
+    validateEffect(skill.effect, skill.name)
+    const effect = { ...skill.effect }
+    if (effect.status) effect.status = { ...effect.status }
+    return { ...skill, effect }
   })
-  return { ...hero, skills, maxHp, defending: false }
+  return { ...hero, skills, maxHp, defending: false, down: 0, statuses: [] }
+}
+
+/** @brief 仅暴露结算时可读写的数值与成员，不提供控制流入口。 */
+export interface BattleDraft {
+  heroes: HeroState[]
+  foes: EnemyState[]
+  bag: Item[]
+  round: number
+  points: number
+  rules: Readonly<BattleRules>
 }
 
 /** @brief 单场战斗持有的可变数据。初始化时复制配置，跨场战斗互不污染。 */
@@ -40,23 +37,66 @@ export class Roster {
   readonly bag: Item[]
   points: number
   round = 0
+  readonly rules: Readonly<BattleRules>
 
-  constructor(party: readonly Hero[], enemies: readonly Enemy[], items: readonly Item[], tp: number) {
+  constructor(
+    party: readonly Hero[],
+    enemies: readonly Enemy[],
+    items: readonly Item[],
+    tp: number,
+    rules: BattleRules,
+  ) {
     requireStat(party.length > 0 && enemies.length > 0, '双方都必须有成员')
     requireStat(integer(tp, 0, 100), 'TP')
     this.points = tp
+    requireStat(integer(rules.downTurns ?? 0), 'downTurns')
+    this.rules = { ...rules }
     this.heroes = party.map(createHero)
+    for (const h of this.heroes) if (!h.hp) h.down = rules.downTurns ?? 0
     this.foes = enemies.map((enemy) => {
-      requireStat(integer(enemy.hp, 1), enemy.name)
+      requireStat(
+        integer(enemy.hp, 1) &&
+          Number.isSafeInteger(enemy.defense ?? 0) &&
+          integer(enemy.fatigueLimit ?? 100, 1),
+        enemy.name,
+      )
+      const t = enemy.tiredAt ?? 0.5
+      requireStat(t === false || (Number.isFinite(t) && t >= 0 && t <= 1), enemy.name)
+      let hp = enemy.hp,
+        mercy = 0
+      const gates = enemy.gates?.map((g) => {
+        requireStat(
+          integer(g.hp, 1, hp - 1) && integer(g.mercy, mercy + 1, 99) && integer(g.rounds ?? 1, 1),
+          enemy.name,
+        )
+        hp = g.hp
+        mercy = g.mercy
+        return { ...g }
+      })
       const acts = enemy.acts.map((act) => {
         requireStat(integer(act.mercy), act.name)
         requireStat(integer(act.cost ?? 0, 0, 100), act.name)
         return { ...act, helpers: act.helpers && act.helpers !== 'all' ? [...act.helpers] : act.helpers }
       })
-      return { ...enemy, acts, maxHp: enemy.hp, mercy: 0, spared: false }
+      return {
+        ...enemy,
+        gates,
+        acts,
+        maxHp: enemy.hp,
+        mercy: 0,
+        spared: false,
+        stage: 0,
+        stageTurns: 0,
+        tired: false,
+        fatigue: 0,
+        statuses: [],
+      }
     })
     this.bag = items.map((item) => {
-      requireStat(integer(item.count) && integer(item.heal, 1), item.name)
+      requireStat(
+        integer(item.count) && integer(item.heal, 1) && integer(item.tp ?? 0, 0, 100),
+        item.name,
+      )
       return { ...item }
     })
 
@@ -70,8 +110,21 @@ export class Roster {
     if (typeof ref === 'string') return this.heroes.findIndex((h) => h.id === ref)
     return integer(ref, 0, this.heroes.length - 1) ? ref : -1
   }
-  canHeal(target: number) {
-    const hero = this.heroes[target]
-    return !!hero && hero.hp < hero.maxHp
+  /** @brief 在草稿中运行整轮指令。脚本返回非法数据时不留下半轮伤害或道具消耗。 */
+  transact<T>(fn: (draft: BattleDraft) => T) {
+    const draft: BattleDraft = {
+      heroes: this.heroes.map((h) => ({ ...h })),
+      foes: this.foes.map((e) => ({ ...e })),
+      bag: this.bag.map((i) => ({ ...i })),
+      round: this.round,
+      points: this.points,
+      rules: this.rules,
+    }
+    const result = fn(draft)
+    draft.heroes.forEach((h, i) => Object.assign(this.heroes[i], h))
+    draft.foes.forEach((e, i) => Object.assign(this.foes[i], e))
+    draft.bag.forEach((item, i) => Object.assign(this.bag[i], item))
+    this.points = draft.points
+    return result
   }
 }

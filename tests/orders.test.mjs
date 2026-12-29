@@ -95,7 +95,11 @@ test('队员专属指令按原始下标执行。界面撤销后恢复合作者�
   assert.equal(battle.combat.availableTP, 20)
   select(1)
   select(0)
-  assert.equal(battle.options.length, 2)
+  assert.deepEqual(
+    battle.options.map((o) => o.id),
+    [0, 1, 4],
+  )
+  assert.equal(battle.options[2].text, '放慢拍子')
   for (let i = 0; i < 3; i++) battle.step(0, new Set(), new Set(['back']))
   assert.equal(battle.combat.actor, 0)
   assert.equal(battle.combat.availableTP, 28)

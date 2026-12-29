@@ -1,10 +1,55 @@
 import type { Text } from '../i18n.ts'
 
-/** @brief 单体魔法效果。治疗指向队友，伤害和饶恕值可同时作用于同一名敌人。 */
-export type Effect = { damage?: number; heal?: number; mercy?: number }
+/** @brief 可按项目或遭遇指定的战斗规则。未指定时保持基础规则。 */
+export interface BattleRules {
+  /** @brief 普攻命中按时机获得 2 到 6 TP。 */
+  attackTP?: boolean
+  /** @brief 倒下后多少个敌方回合起身，零表示只能使用治疗。 */
+  downTurns?: number
+}
+
+/** @brief 在敌方回合结束时结算。重复施加相同 id 会刷新数值与持续时间。 */
+export interface BattleStatus {
+  id: string
+  name: string
+  turns: number
+  attack?: number
+  defense?: number
+  shield?: number
+  /** @brief 每波结束治疗，负数表示持续伤害。 */
+  regen?: number
+  /** @brief 净化时移除此状态。 */
+  harmful?: boolean
+}
+
+/** @brief 法术效果。治疗自动指向友方。纯增益使用 ally 指定友方。 */
+export interface Effect {
+  damage?: number
+  heal?: number
+  mercy?: number
+  fatigue?: number
+  pacify?: boolean
+  freeze?: boolean
+  ally?: boolean
+  all?: boolean
+  status?: Readonly<BattleStatus>
+  cleanse?: boolean
+  element?: string
+}
+
+/** @brief 行动可同时作用于敌人和全队。返回值会在提交前校验。 */
+export interface ActEffect {
+  mercy?: number
+  damage?: number
+  fatigue?: number
+  status?: Readonly<BattleStatus>
+  boostParty?: Readonly<BattleStatus>
+  healParty?: number
+  message?: Text
+}
 
 /** @brief 角色的魔法配置，cost 表示所需 TP。 */
-export type Skill = { name: string; cost: number; effect: Readonly<Effect> }
+export type Skill = { name: string; cost: number; effect: Readonly<Effect>; hint?: string }
 
 /** @brief 队员配置。hp 为当前生命，省略 maxHp 时视为满血。 */
 export type Hero = {
@@ -44,20 +89,86 @@ export interface Act {
     actor: Readonly<HeroState>,
     target: Readonly<EnemyState>,
     context: Readonly<ActContext>,
-  ) => { mercy?: number; damage?: number; message?: Text }
+  ) => ActEffect
 }
 
 /** @brief 敌人配置。每名敌人拥有独立的交互列表及饶恕增量。 */
-export type Enemy = { name: string; hp: number; acts: readonly Act[] }
+export interface Enemy {
+  id?: string
+  name: string
+  hp: number
+  defense?: number
+  acts: readonly Act[]
+  /** @brief 受击后进入疲惫的剩余生命比例。默认一半，false 禁用按血量疲惫。 */
+  tiredAt?: number | false
+  /** @brief 通过行动累积的疲劳阈值，默认 100。 */
+  fatigueLimit?: number
+  /** @brief 当前阶段的生命下限和饶恕上限。每波结束最多解锁一层。 */
+  gates?: readonly PhaseGate[]
+  /** @brief 对普攻、技能或行动的伤害作出响应。 */
+  react?: (attack: Readonly<Strike>) => Reaction | undefined
+}
 
-/** @brief 可消耗的单体恢复道具。 */
-export type Item = { name: string; count: number; heal: number }
+/** @brief 任一阈值达标且满足最少回合数后进入下一阶段。 */
+export interface PhaseGate {
+  hp: number
+  mercy: number
+  rounds?: number
+  name?: string
+}
+
+/** @brief 受击前信息。power 已应用攻防，尚未应用护盾和阶段锁。 */
+export interface Strike {
+  target: Readonly<EnemyState>
+  attacker: Readonly<HeroState>
+  plan: Plan
+  quality: number
+  power: number
+  round: number
+  element?: string
+}
+
+/** @brief 闪避，或覆写本次实际伤害并提供战报。 */
+export interface Reaction {
+  dodge?: boolean
+  power?: number
+  message?: Text
+}
+
+/** @brief 记录离场原因，供剧情、战利品与招募判定。 */
+export type Resolution = 'spared' | 'pacified' | 'frozen' | 'defeated'
+
+/** @brief 消耗品。战斗时支持群体治疗、复活限制、净化及 TP 回复。 */
+export interface Item {
+  name: string
+  count: number
+  heal: number
+  all?: boolean
+  reviveOnly?: boolean
+  cleanse?: boolean
+  tp?: number
+}
 
 /** @brief 战斗中的队员，生命为零时跳过选令，可由治疗复活。 */
-export type HeroState = Hero & { maxHp: number; defending: boolean }
+export type HeroState = Hero & {
+  maxHp: number
+  defending: boolean
+  down: number
+  statuses: readonly BattleStatus[]
+}
 
 /** @brief 战斗中的敌人，生命归零或被饶恕后离场。 */
-export type EnemyState = Enemy & { maxHp: number; mercy: number; spared: boolean }
+export type EnemyState = Enemy & {
+  maxHp: number
+  mercy: number
+  spared: boolean
+  outcome?: Resolution
+  fatigue: number
+  tired: boolean
+  stage: number
+  stageTurns: number
+  statuses: readonly BattleStatus[]
+}
 
 /**
  * @brief 所有索引从零开始。治疗目标为队员，其余目标为敌人，防御忽略目标。
@@ -73,6 +184,35 @@ export interface Plan {
   readonly command: Readonly<Command>
   readonly helpers: readonly number[]
   readonly cost: number
+}
+
+/** @brief 单个目标上发生的效果。下标保持初始位置，amount 是非负变化量。 */
+export interface BattleChange {
+  side: 'party' | 'enemy'
+  target: number
+  kind:
+    | 'damage'
+    | 'miss'
+    | 'dodge'
+    | 'heal'
+    | 'tired'
+    | 'mercy'
+    | 'status'
+    | 'shield'
+    | 'defend'
+    | 'rise'
+    | 'phase'
+    | Resolution
+  amount: number
+}
+
+/** @brief 一条已结算的指令，包含每个目标的独立表现事件。 */
+export interface ActionResult {
+  plan: Plan
+  message: Text
+  changes: readonly BattleChange[]
+  cost: number
+  gain: number
 }
 
 /** @brief 选令、敌方弹幕、胜利或失败。 */

@@ -11,8 +11,15 @@ import type {
   HeroState,
   EnemyState,
   Act,
+  BattleRules,
+  ActionResult,
+  BattleChange,
+  BattleStatus,
 } from './combat/model.ts'
-import { integer, present, Roster } from './combat/roster.ts'
+import { Roster } from './combat/roster.ts'
+import { integer, present } from './combat/rules.ts'
+import { modifier, addStatus, absorb, hurtHero, healHero, finishTurn } from './combat/status.ts'
+export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { execute } from './combat/execute.ts'
 export type * from './combat/model.ts'
@@ -28,6 +35,10 @@ export class Combat {
   readonly i18n: I18n
   /** @brief 运行时解析的上轮消息，切换语言无需重新结算。 */
   lastReport: readonly Text[] = []
+  /** @brief 每条指令的实际结果，供演出和脚本读取。 */
+  results: readonly ActionResult[] = []
+  /** @brief 上一波结束时的阶段、复苏和持续效果。 */
+  aftermath: readonly BattleChange[] = []
 
   /**
    * @brief 复制配置并建立独立战斗实例。
@@ -43,9 +54,10 @@ export class Combat {
     items: readonly Item[] = [],
     tp = 0,
     i18n = new I18n(),
+    rules: BattleRules = {},
   ) {
     this.i18n = i18n
-    this.roster = new Roster(party, enemies, items, tp)
+    this.roster = new Roster(party, enemies, items, tp, rules)
     this.orders = new Orders(this.roster)
     if (this.roster.heroes.every((hero) => !hero.hp)) this.state = 'lost'
   }
@@ -154,18 +166,37 @@ export class Combat {
    */
   resolve(quality: number | readonly number[] = 1): string[] {
     if (this.state !== 'plan' || this.actor !== -1) return []
-    const log: Text[] = []
-    for (const plan of this.orders.queue) {
-      const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
-      log.push(execute(this.roster, plan, timing))
-      if (!this.roster.foes.some(present)) break
-    }
+    this.results = this.roster.transact((draft) => {
+      const results: ActionResult[] = []
+      for (const plan of this.orders.queue) {
+        const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
+        results.push(execute(draft, plan, timing))
+        if (!draft.foes.some(present)) break
+      }
+      draft.points = Math.min(100, draft.points + results.reduce((sum, row) => sum + row.gain, 0))
+      return results
+    })
     this.orders.queue.length = 0
-    const defenders = this.roster.heroes.filter((hero) => hero.defending).length
-    this.roster.points = Math.min(100, this.roster.points + defenders * 16)
     this.state = this.roster.foes.some(present) ? 'wave' : 'won'
-    this.lastReport = log
-    return log.map((line) => this.i18n.resolve(line))
+    this.lastReport = this.results.map((row) => row.message)
+    return this.lastReport.map((line) => this.i18n.resolve(line))
+  }
+
+  /** @brief 弹幕后果，如诅咒、屏障或下一轮的虚弱。战斗结束或目标离场时返回 false。 */
+  affect(side: 'party' | 'enemy', target: number, status: BattleStatus) {
+    if (!integer(target) || this.state === 'won' || this.state === 'lost') return false
+    const unit = side === 'party' ? this.roster.heroes[target] : this.roster.foes[target]
+    if (!unit?.hp || ('spared' in unit && unit.spared)) return false
+    addStatus(unit, status)
+    return true
+  }
+
+  /** @brief 供敌人干扰选令时使用。只有选令期有效，不会让队员倒下。 */
+  pressure(index: number, amount: number) {
+    if (this.state !== 'plan' || !integer(index) || !integer(amount, 1)) return 0
+    const hero = this.roster.heroes[index]
+    if (!hero?.hp) return 0
+    return hurtHero(hero, Math.min(hero.hp - 1, absorb(hero, amount)))
   }
 
   /**
@@ -183,7 +214,7 @@ export class Combat {
    * @param damage 正整数原始伤害。无敌时间和命中频率由弹幕系统管理。
    * @return 实际扣除的生命，越界、已倒下或阶段无效时为零。
    */
-  hit(index: number, damage: number): number {
+  hit(index: number, damage: number, source?: number): number {
     if (
       this.state !== 'wave' ||
       !integer(index, 0, this.roster.heroes.length - 1) ||
@@ -192,9 +223,14 @@ export class Combat {
       return 0
     const hero = this.roster.heroes[index]
     if (!hero.hp) return 0
-    const incoming = Math.max(1, damage - (hero.defense ?? 0))
-    const dealt = Math.min(hero.hp, hero.defending ? Math.ceil(incoming / 2) : incoming)
-    hero.hp -= dealt
+    const owner = source === undefined ? undefined : this.roster.foes[source]
+    const power = damage + (owner ? modifier(owner, 'attack') : 0)
+    const incoming = Math.max(1, power - (hero.defense ?? 0) - modifier(hero, 'defense'))
+    const dealt = hurtHero(
+      hero,
+      absorb(hero, hero.defending ? Math.ceil(incoming / 2) : incoming),
+      this.roster.rules.downTurns,
+    )
     this.graze(2)
     if (this.roster.heroes.every((member) => !member.hp)) this.state = 'lost'
     return dealt
@@ -209,16 +245,18 @@ export class Combat {
     )
       return 0
     const hero = this.roster.heroes[index]
-    const gain = Math.min(amount, hero.maxHp - hero.hp)
-    hero.hp += gain
-    return gain
+    return healHero(hero, amount)
   }
 
   /** @brief 结束弹幕并取消防御状态，胜负已定时不会开启新回合。 */
   endWave(): void {
     if (this.state !== 'wave') return
-    for (const hero of this.roster.heroes) hero.defending = false
+    this.aftermath = finishTurn(this.roster)
     this.roster.round++
-    this.state = 'plan'
+    this.state = this.roster.heroes.every((h) => !h.hp)
+      ? 'lost'
+      : this.roster.foes.some(present)
+        ? 'plan'
+        : 'won'
   }
 }

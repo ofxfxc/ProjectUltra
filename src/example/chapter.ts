@@ -111,6 +111,7 @@ export const warden: EncounterSpec = {
     {
       name: '@warden.name',
       hp: 286,
+      tiredAt: false,
       acts: [
         { name: '@warden.listen', mercy: 20, hint: '@warden.listenHint' },
         {

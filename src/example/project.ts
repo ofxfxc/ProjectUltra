@@ -12,6 +12,7 @@ export const project: Project = {
   id: 'ultra-demo-1',
   locales: exampleMessages,
   gold: 56,
+  battleRules: { downTurns: 4, attackTP: true },
   gear: [
     { name: '@gear.crescent', slot: 'weapon', attack: 14 },
     { name: '@gear.cape', slot: 'armor', defense: 4 },
@@ -36,14 +37,34 @@ export const project: Project = {
       name: '@hero.loy',
       hp: 90,
       attack: 38,
-      skills: [{ name: '@spell.blade', cost: 18, effect: { damage: 52 } }],
+      skills: [
+        { name: '@spell.blade', cost: 18, effect: { damage: 52 } },
+        {
+          name: '@spell.shield',
+          cost: 28,
+          hint: '@spell.shieldHint',
+          effect: {
+            ally: true,
+            all: true,
+            status: { id: 'ward', name: '@status.shield', shield: 18, turns: 2 },
+          },
+        },
+      ],
     },
     {
       id: 'fei',
       name: '@hero.fei',
       hp: 110,
       attack: 46,
-      skills: [{ name: '@spell.fist', cost: 32, effect: { damage: 78 } }],
+      skills: [
+        { name: '@spell.fist', cost: 32, effect: { damage: 78 } },
+        {
+          name: '@spell.frost',
+          cost: 44,
+          hint: '@spell.frostHint',
+          effect: { damage: 84, freeze: true, element: 'ice' },
+        },
+      ],
     },
     {
       id: 'miru',
@@ -53,6 +74,7 @@ export const project: Project = {
       skills: [
         { name: '@spell.heal', cost: 16, effect: { heal: 45 } },
         { name: '@spell.soothe', cost: 24, effect: { mercy: 60 } },
+        { name: '@spell.hush', cost: 16, effect: { pacify: true } },
       ],
     },
   ],
@@ -71,9 +93,16 @@ export const project: Project = {
         {
           name: '@maestro.name',
           hp: 485,
+          defense: 3,
+          tiredAt: false,
+          gates: [
+            { hp: 350, mercy: 32 },
+            { hp: 176, mercy: 68 },
+          ],
           acts: [
             { name: '@maestro.act', mercy: 12, hint: '@maestro.sync' },
             { name: '@maestro.wait', mercy: 8, hint: '@maestro.rest' },
+
             {
               name: '@maestro.duet',
               mercy: 36,
@@ -89,6 +118,15 @@ export const project: Project = {
               helpers: 'all',
               cost: 20,
               hint: '@maestro.chorusHint',
+            },
+            {
+              name: '@maestro.tire',
+              mercy: 12,
+              hint: '@maestro.tireHint',
+              perform: () => ({
+                fatigue: 35,
+                status: { id: 'weak', name: '@status.weak', turns: 1, attack: -3, harmful: true },
+              }),
             },
           ],
         },
