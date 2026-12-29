@@ -245,3 +245,60 @@
 #translate-note[data-error] {
   color: #ffa5a8;
 }
+
+#inspector :is(#addons, #events)[open] > :not(summary) {
+  margin-top: 8px;
+}
+#addons button#addon-load,
+#trace-events {
+  width: 100%;
+}
+#inspector #addon-active .row {
+  margin-bottom: 4px;
+}
+#addon-active code {
+  overflow-wrap: anywhere;
+  color: #a8f5df;
+}
+#inspector #addon-active button {
+  flex: 0 0 auto;
+}
+#addon-message {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #8df1ce;
+}
+#addon-message[data-error],
+#inspector #trace-errors:not([data-empty]) {
+  color: #ffa6b3;
+}
+#inspector #trace-events {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  overflow: auto;
+  white-space: pre;
+}
+#inspector #trace-events option {
+  padding: 3px;
+}
+#inspector #trace-events option:checked {
+  background: #52357f;
+  color: white;
+}
+#inspector :is(#trace-errors, #trace-chain) {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  max-height: 12em;
+  overflow: auto;
+}
+#events label {
+  min-width: 0;
+}
+#events .row {
+  flex-wrap: wrap;
+}
+#events input:disabled {
+  opacity: 0.4;
+}

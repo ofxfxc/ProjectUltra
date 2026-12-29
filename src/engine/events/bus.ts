@@ -113,7 +113,7 @@ export class EventBus<M extends object = Record<string, unknown>> {
 
   /** @brief 用在弹体等高频路径，未监听时可省去载荷分配。 */
   wants(key: EventKey<M>) {
-    return this.diagnostics.tracing || this.routes.has(key) || this.routes.has(this.all)
+    return this.diagnostics.traces(label(key)) || this.routes.has(key) || this.routes.has(this.all)
   }
 
   /** @brief 只有直接注册者才请求额外的采样。开启全局跟踪不会改变模拟步数。 */

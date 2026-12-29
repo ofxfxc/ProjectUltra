@@ -237,3 +237,22 @@ test('串联、并行、抢先、随机任务和等待自定义信号可以任�
   assert.equal(bus.clock.pending, 0)
   assert.equal(bus.diagnostics.issues[0].code, 'flow')
 })
+
+test('检查器过滤掉高频记录时，直接监听仍生效，清空后沿用原有过滤范围', () => {
+  const bus = new EventBus()
+  bus.diagnostics.trace(4, ['frame'])
+  assert.equal(bus.wants('frame'), false)
+  let frame = 0
+  bus.on('frame', () => frame++)
+  for (let i = 0; i < 5; i++) bus.emit('frame', i)
+  bus.emit('choice', true)
+  assert.equal(frame, 5)
+  assert.deepEqual(
+    bus.diagnostics.history().map((e) => e.type),
+    ['choice'],
+  )
+  bus.diagnostics.clear()
+  bus.emit('frame', 8)
+  assert.equal(frame, 6)
+  assert.deepEqual(bus.diagnostics.history(), [])
+})

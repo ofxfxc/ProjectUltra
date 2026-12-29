@@ -29,18 +29,26 @@ export class Diagnostics {
   private readonly records: EventRecord[] = []
   private cursor = 0
   private capacity = 0
+  private readonly excluded = new Set<string>()
   /** @brief 可选的外部报告器。报告器自身崩溃时停止调用它。 */
   report?: (incident: Readonly<Incident>) => void
 
   /** @brief 启用环形记录。长度为零时禁用。 */
-  trace(capacity = 256) {
+  trace(capacity = 256, exclude: readonly string[] = []) {
     if (!Number.isSafeInteger(capacity) || capacity < 0 || capacity > 65536)
       throw new RangeError('事件跟踪容量超出范围')
     this.capacity = capacity
+    this.excluded.clear()
+    for (const name of exclude) this.excluded.add(name)
     this.records.length = this.cursor = 0
   }
   get tracing() {
     return this.capacity > 0
+  }
+
+  /** @brief 调试工具可跳过高频采样，防止关键事件被挤出历史记录。 */
+  traces(name: string) {
+    return this.capacity > 0 && !this.excluded.has(name)
   }
 
   /** @brief 追加一条诊断。重复项合并计数，最多保留最近的 64 类。 */
@@ -76,12 +84,12 @@ export class Diagnostics {
   /** @brief 清除问题与历史，不改变是否启用跟踪。 */
   clear() {
     this.errors.length = 0
-    this.trace(this.capacity)
+    this.records.length = this.cursor = 0
   }
 
   /** @internal 以常量空间保存最近派发记录。 */
   record(row: EventRecord) {
-    if (!this.capacity) return
+    if (!this.traces(row.type)) return
     this.records[this.cursor] = row
     this.cursor = (this.cursor + 1) % this.capacity
   }

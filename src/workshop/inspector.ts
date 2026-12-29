@@ -6,6 +6,8 @@ import { mapCamera } from '../example/map.ts'
 import { storyTools } from './story.ts'
 import { replayTools } from './replay.ts'
 import { translationTools } from './translations.ts'
+import { addonTools } from './addons.ts'
+import { feedbackTools } from './feedback.ts'
 import { meters } from './meters.ts'
 
 /** @brief 注册独立工作台，返回每次 Canvas 绘制完成后的检查函数。 */
@@ -27,6 +29,8 @@ export function inspector(
   const pause = get('tools-pause')
   const c = p.canvas.getContext('2d')!
   translationTools(p, selectLanguage)
+  const addons = addonTools(p)
+  const diagnostics = feedbackTools(p)
   const stats = meters(p, get('tools-stats'))
   const story = storyTools(p, () => change('world'), toast)
   const tape = replayTools(
@@ -131,8 +135,10 @@ export function inspector(
       new URLSearchParams(location.search).get('debug') === '1',
   )
   return () => {
-    if (panel.hidden) return
     const now = performance.now()
+    diagnostics(now, !panel.hidden)
+    if (panel.hidden) return
+    addons()
     if (hit.checked && !p.arena) {
       if (p.battle) drawMenuGeometry(c, p.battle)
       else if (!p.story.playing && !p.story.inventory.active)

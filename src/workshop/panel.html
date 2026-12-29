@@ -86,6 +86,47 @@
     <button id="tools-restore" data-i18n="tools.restore" disabled></button>
     <small data-i18n="tools.note"></small>
   </fieldset>
+  <details id="addons">
+    <summary data-i18n="plugin.title"></summary>
+    <small data-i18n="plugin.trust"></small>
+    <button id="addon-load" data-i18n="plugin.load"></button>
+    <input
+      type="file"
+      id="addon-file"
+      hidden
+      multiple
+      accept=".mjs,.js,text/javascript,application/javascript"
+    />
+    <div id="addon-active"></div>
+    <output id="addon-message" aria-live="polite"></output>
+  </details>
+  <details id="events">
+    <summary data-i18n="trace.title"></summary>
+    <div class="row">
+      <label>
+        <input type="checkbox" id="trace-run" />
+        <span data-i18n="trace.run"></span>
+      </label>
+      <label>
+        <input type="checkbox" id="trace-dense" />
+        <span data-i18n="trace.dense"></span>
+      </label>
+    </div>
+    <small data-i18n="trace.help"></small>
+    <label>
+      <span data-i18n="trace.filter"></span>
+      <input id="trace-filter" type="text" maxlength="80" spellcheck="false" />
+    </label>
+    <select id="trace-events" size="5" aria-labelledby="trace-label"></select>
+    <small data-i18n="trace.chain" id="trace-label"></small>
+    <pre id="trace-chain"></pre>
+    <small id="trace-label-errors" data-i18n="trace.errors"></small>
+    <pre id="trace-errors" aria-labelledby="trace-label-errors"></pre>
+    <div class="row">
+      <button id="trace-export" data-i18n="trace.export"></button>
+      <button id="trace-clear" data-i18n="trace.clear"></button>
+    </div>
+  </details>
   <details id="translation">
     <summary data-i18n="translate.title"></summary>
     <small data-i18n="translate.help"></small>
