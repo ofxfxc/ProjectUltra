@@ -453,3 +453,5 @@ export class Player {
 export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
 export { drawTiles } from './tiles.ts'
 export { drawSprite, loadSprite, type SpriteOptions } from './sheet.ts'
+export { heartShield, type SoulPainter } from './arena/heart.ts'
+export type { ContactPainter } from './arena/contacts.ts'

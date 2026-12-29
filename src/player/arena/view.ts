@@ -1,45 +1,27 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
 import { colorOf, rasterize, threshold } from './raster.ts'
 import { sparks } from './contacts.ts'
-import { drawPowers, drawUnderlay, soulColors } from './abilities.ts'
+import { drawSoul, grazeLayer, type SoulPainter } from './heart.ts'
+export { heart, soulAngle } from './heart.ts'
+import { drawPowers, drawUnderlay } from './abilities.ts'
 import type { Arena, Bullet } from '../../engine/index.ts'
-import { frame, stamp, type Ink } from '../paint.ts'
+import { frame, type Ink } from '../paint.ts'
 
 /** @brief 调试层和自定义弹体画笔。画笔返回 true 时接管默认绘制。 */
 export interface ArenaView {
   hitboxes?: boolean
+  /** @brief 擦弹画笔位于弹幕下方，false 只关闭外沿，不影响判定与计分。 */
+  drawGraze?: SoulPainter | false
+  /** @brief 自定义灵魂本体，强度为无敌闪烁透明度。 */
+  drawSoul?: SoulPainter
+  /** @brief 每次接触的粒子效果。返回 true 代替默认火花。 */
+  drawContact?: import('./contacts.ts').ContactPainter
   /** @brief 为密集普通弹启用合批，默认自动选择。设为 false 可逐发比对。 */
   batch?: boolean
   /** @brief 画笔只处理这些 kind。未声明时，有自定义画笔的场景始终逐弹绘制。 */
   customKinds?: readonly string[]
   drawBullet?: (c: Ink, b: Bullet, a: Arena) => boolean
 }
-
-export const heart = [
-  '.###.###.',
-  '#########',
-  '#########',
-  '#########',
-  '.#######.',
-  '..#####..',
-  '...###...',
-  '....#....',
-]
-const outline = [
-  '..###...###..',
-  '.#####.#####.',
-  '###.#####.###',
-  '##...###...##',
-  '#.....#.....#',
-  '#...........#',
-  '##.........##',
-  '.##.......##.',
-  '..##.....##..',
-  '...##...##...',
-  '....##.##....',
-  '.....###.....',
-  '......#......',
-]
 
 // 每颗普通弹只需一次 drawImage。仅为一组常用尺寸和固定色板建立缓存。
 const sprites = new Map<string, HTMLCanvasElement>()
@@ -189,50 +171,6 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   c.restore()
 }
 
-/** @brief 由模式和重力方向确定的朝向，过场和实际判定阶段共用。 */
-export function soulAngle(a: Arena) {
-  if (a.mode === 'dash' || a.mode === 'shot') return -Math.PI / 2
-  if (a.mode === 'gravity')
-    return { down: 0, right: -Math.PI / 2, left: Math.PI / 2, up: Math.PI }[a.soul.pull]
-  return 0
-}
-
-/** @brief 绘制带可衰减双层擦弹轮廓的灵魂。 */
-function drawSoul(c: Ink, a: Arena, debug: boolean) {
-  const x = Math.round(a.x),
-    y = Math.round(a.y)
-  const color = soulColors[a.mode]
-  const flash = a.graze.intensity(a.time)
-  c.save()
-  const elevation = Math.min(a.soul.powers.bounce.height, Math.max(0, y - a.box.top - 9))
-  c.translate(x, y - Math.round(elevation))
-  c.rotate(soulAngle(a))
-  if (flash > 0) {
-    c.save()
-    const scale = Math.max(0.8, Math.min(1.85, a.graze.scale.reach))
-    c.scale(scale, scale)
-    c.globalAlpha = flash * 0.74
-    stamp(c, outline, -19, -18, 3, color)
-    c.globalAlpha = Math.max(0, flash * 1.4 - 0.24)
-    stamp(c, outline, -13, -12, 2, '#fff')
-    c.restore()
-  }
-  c.globalAlpha = Math.floor(a.shield * 8) % 2 ? 0.46 : 1
-  stamp(c, heart, -9, -8, 2, color)
-  if (debug) {
-    c.globalAlpha = 1
-    if (elevation) c.translate(-Math.round(elevation), 0)
-    for (const r of [a.radius + a.graze.radius, a.radius]) {
-      c.strokeStyle = r === a.radius ? '#fff' : '#58ffac'
-      c.lineWidth = 1
-      c.beginPath()
-      c.arc(0, 0, r, 0, Math.PI * 2)
-      c.stroke()
-    }
-  }
-  c.restore()
-}
-
 /** @brief 与物理模拟使用同一个旋转中心，支持指针逆变换和可视化判定。 */
 export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
   const { left, right, top, bottom, rotation } = a.board.current
@@ -255,6 +193,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
   c.rect(left, top, w, h)
   c.clip()
   drawUnderlay(c, a)
+  grazeLayer(c, a, options.drawGraze)
   const single = (b: Bullet) => {
     const r = b.extent
     if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) return
@@ -279,7 +218,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
     rasterize(c, a, single, options.customKinds)
   else for (const b of a.bullets) single(b)
   drawPowers(c, a)
-  sparks(c, a)
-  drawSoul(c, a, !!options.hitboxes)
+  sparks(c, a, options.drawContact)
+  drawSoul(c, a, !!options.hitboxes, options.drawSoul)
   c.restore()
 }
