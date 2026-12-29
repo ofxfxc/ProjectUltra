@@ -1,3 +1,4 @@
+import type { SaveValue } from '../events/memory.ts'
 import type { EnemyMove } from './agent.ts'
 import type { EnemyStrategy } from '../encounter/model.ts'
 import type { EnemyLife } from '../encounter/events.ts'
@@ -86,6 +87,9 @@ export type Hero = {
 export type MemberRef = string | number
 /** @brief 行动结算上下文，round 从零开始。 */
 export interface ActContext {
+  /** @brief 当前指令携带的可序列化参数，例如小游戏成绩或先前选择的符号。 */
+  data?: SaveValue
+  target: number
   round: number
   actor: number
   helpers: readonly number[]
@@ -203,9 +207,10 @@ export type EnemyState = Enemy & {
  * @brief 所有索引从零开始。治疗目标为队员，其余目标为敌人，防御忽略目标。
  * @details index 分别指对应敌人的交互、当前角色的魔法或背包道具。
  */
-export type Command =
+export type Command = { data?: SaveValue } & (
   | { kind: 'attack' | 'spare' | 'defend'; target: number }
   | { kind: 'act' | 'magic' | 'item'; target: number; index: number }
+)
 
 /** @brief 已选但尚未执行的行动，actor 是队员的固定位置。 */
 export interface Plan {

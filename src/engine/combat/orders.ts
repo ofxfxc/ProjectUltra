@@ -1,3 +1,4 @@
+import { copyValue } from '../events/memory.ts'
 import { budget } from './tension.ts'
 import type { Act, Command, Plan } from './model.ts'
 import type { Roster } from './roster.ts'
@@ -97,6 +98,12 @@ export class Orders {
         return
     }
     if (cost > this.availableTP) return
-    return { actor, command: { ...command }, helpers, cost }
+    try {
+      const snapshot = { ...command }
+      if (command.data !== undefined) snapshot.data = copyValue(command.data)
+      return { actor, command: snapshot, helpers, cost }
+    } catch {
+      return
+    }
   }
 }

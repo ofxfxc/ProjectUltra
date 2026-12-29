@@ -51,6 +51,8 @@ export class Combat {
   lastReport: readonly Text[] = []
   /** @brief 每条指令的实际结果，供演出和脚本读取。 */
   results: readonly ActionResult[] = []
+  /** @brief 最近一次失败的行动位置，新的成功结算会清空。 */
+  rejected?: Plan
   /** @brief 上一波结束时的阶段、复苏和持续效果。 */
   aftermath: readonly BattleChange[] = []
 
@@ -197,11 +199,14 @@ export class Combat {
    */
   resolve(quality: number | readonly number[] = 1): string[] {
     if (this.state !== 'plan' || this.actor !== -1) return []
+    const lines: string[] = []
     this.results = this.roster.transact((draft) => {
       const results: ActionResult[] = []
       for (const plan of this.orders.queue) {
         const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
+        this.rejected = plan
         const row = execute(draft, plan, timing)
+        lines.push(this.i18n.resolve(row.message))
         results.push(row)
         if (immediate(draft, plan)) credit(draft, row)
         if (!draft.foes.some(present)) break
@@ -209,10 +214,11 @@ export class Combat {
       for (const row of results) if (!immediate(draft, row.plan)) credit(draft, row)
       return results
     })
+    this.rejected = undefined
     this.orders.queue.length = 0
     this.state = this.roster.foes.some(present) ? 'wave' : 'won'
     this.lastReport = this.results.map((row) => row.message)
-    return this.lastReport.map((line) => this.i18n.resolve(line))
+    return lines
   }
 
   /** @brief 弹幕后果，如诅咒、屏障或下一轮的虚弱。战斗结束或目标离场时返回 false。 */

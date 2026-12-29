@@ -135,8 +135,8 @@ export class Roster {
   /** @brief 在草稿中运行整轮指令。脚本返回非法数据时不留下半轮伤害或道具消耗。 */
   transact<T>(fn: (draft: BattleDraft) => T) {
     const draft: BattleDraft = {
-      heroes: this.heroes.map((h) => ({ ...h })),
-      foes: this.foes.map((e) => ({ ...e })),
+      heroes: this.heroes.map((h) => ({ ...h, statuses: h.statuses.map((s) => ({ ...s })) })),
+      foes: this.foes.map((e) => ({ ...e, statuses: e.statuses.map((s) => ({ ...s })) })),
       bag: this.bag.map((i) => ({ ...i })),
       round: this.round,
       points: this.points,

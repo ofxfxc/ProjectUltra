@@ -4,7 +4,8 @@ import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../comb
 import type { Intent, AttackIntent, TeamTurn, WaveReport } from './model.ts'
 import type { Arena, Contact } from '../arena.ts'
 import type { Encounter } from '../encounter.ts'
-import type { Command } from '../combat.ts'
+import type { Incident } from '../events/diagnostics.ts'
+import type { Command, Plan } from '../combat.ts'
 import type { Point } from '../arena.ts'
 import type { Text } from '../i18n.ts'
 import type { Stage } from './options.ts'
@@ -74,6 +75,7 @@ export interface BattleEvents {
   'enemy:phase': EnemyLife & { previous: number; phase: number }
   'enemy:intent': EnemyLife & { intent?: Intent }
   'team:intents': { battle: Encounter; team: TeamTurn; intents: readonly AttackIntent[] }
+  'action:reject': { battle: Encounter; issue: Incident; plan?: Plan }
   'action:cue': ActionCue
   'action:result': { battle: Encounter; result: ActionResult; index: number }
   'action:change': { battle: Encounter; change: BattleChange; result?: ActionResult }

@@ -48,5 +48,6 @@
   "hint.cleanse": "浄化",
   "hint.revive": "ダウン時のみ",
   "log.restoreTP": "{result} ・ TP +{amount}",
-  "log.onlyTP": "{name} ・ TP +{amount}"
+  "log.onlyTP": "{name} ・ TP +{amount}",
+  "error.action": "行動を取り消しました。消費はありません。もう一度選んでください。"
 }

@@ -351,20 +351,38 @@ export class Encounter {
     }
     const actors = this.combat.plans.filter((p) => p.command.kind === 'attack').map((p) => p.actor)
     this.timing = actors.length ? new AttackTrack(actors, this.spec.rules?.timing) : undefined
-    if (this.timing) this.enter('timing')
-    else this.resolve()
+    if (!this.timing) return this.resolve()
+    this.enter('timing')
     return true
   }
 
   private resolve() {
     this.lastPlans = [...this.combat.plans]
     this.lastQuality = [...(this.timing?.scores ?? [])]
-    this.combat.resolve(this.lastQuality)
+    try {
+      this.combat.resolve(this.lastQuality)
+    } catch (error) {
+      const plan = this.combat.rejected
+      const key = plan?.command.kind ?? 'resolve'
+      const issue = this.events.diagnostics.fault('action', key, error, this.id, this.events.current)
+      while (this.combat.undo()) {
+        /* 整轮在草稿上失败，一并释放道具、协作和资源预留。 */
+      }
+      this.timing = undefined
+      this.lastPlans = []
+      this.lastQuality = []
+      this.enter('command')
+      this.warning = '@error.action'
+      this.notify('error')
+      this.events.emit('action:reject', { battle: this, issue, plan }, key)
+      return false
+    }
     this.lifecycle.results()
     this.enter('log')
     cuePoints(this, -1, 0)
-    if (this.finished || this.scope.disposed) return
-    if (this.combat.results[0]?.plan.command.kind === 'magic') this.notify('magic')
+    if (!this.finished && !this.scope.disposed && this.combat.results[0]?.plan.command.kind === 'magic')
+      this.notify('magic')
+    return true
   }
 
   private afterLog() {

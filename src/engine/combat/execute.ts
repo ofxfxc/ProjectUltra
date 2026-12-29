@@ -1,3 +1,4 @@
+import { synchronous } from '../events/diagnostics.ts'
 import type { Text } from '../i18n.ts'
 import type { ActionResult, BattleChange, Effect, Plan } from './model.ts'
 import type { BattleDraft } from './roster.ts'
@@ -62,8 +63,16 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     const act = enemy.acts[command.index]
     name = act.name
     const result =
-      act.perform?.(hero, enemy, { round: r.round, actor, helpers, party: r.heroes, enemies: r.foes }) ??
-      {}
+      act.perform?.(hero, enemy, {
+        data: command.data,
+        target,
+        round: r.round,
+        actor,
+        helpers,
+        party: r.heroes,
+        enemies: r.foes,
+      }) ?? {}
+    synchronous(result)
     validateAct(result, act.name)
     message = result.message
     effect = {

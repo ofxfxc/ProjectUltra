@@ -1,3 +1,4 @@
+import { synchronous } from '../events/diagnostics.ts'
 import type { Text } from '../i18n.ts'
 import type { BattleChange, Effect, Plan } from './model.ts'
 import type { BattleDraft } from './roster.ts'
@@ -43,6 +44,7 @@ export function strike(
       round: r.round,
       element: effect.element,
     })
+    synchronous(reaction)
     if (reaction?.dodge) {
       log('dodge')
       return reaction.message ?? { key: 'log.dodge', values: { enemy: e.name } }

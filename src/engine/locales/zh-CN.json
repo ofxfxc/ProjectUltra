@@ -48,5 +48,6 @@
   "hint.cleanse": "净化",
   "hint.revive": "仅限倒地队员",
   "log.restoreTP": "{result} · TP +{amount}",
-  "log.onlyTP": "{name} · TP +{amount}"
+  "log.onlyTP": "{name} · TP +{amount}",
+  "error.action": "这轮行动未能完成。资源已退回，请重新选择。"
 }

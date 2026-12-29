@@ -48,5 +48,6 @@
   "hint.cleanse": "Cleanse",
   "hint.revive": "Downed allies only",
   "log.restoreTP": "{result} · TP +{amount}",
-  "log.onlyTP": "{name} · TP +{amount}"
+  "log.onlyTP": "{name} · TP +{amount}",
+  "error.action": "That turn failed. Your resources are back. Choose again."
 }
