@@ -87,3 +87,10 @@ export type {
   Departure,
 } from './encounter/events.ts'
 export type { EnemyLife } from './encounter/events.ts'
+export {
+  Particles,
+  type ParticleSeed,
+  type Particle,
+  type ParticleEvents,
+  type ParticleOptions,
+} from './particles.ts'

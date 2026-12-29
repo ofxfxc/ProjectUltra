@@ -540,3 +540,4 @@ export {
   type WorldView,
 } from './layers.ts'
 export { actionPose, type ActionPose } from './effects/windup.ts'
+export { drawParticles, type ParticlePainter } from './effects/particles.ts'

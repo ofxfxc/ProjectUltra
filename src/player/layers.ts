@@ -11,6 +11,7 @@ import type {
   GameScope,
   MenuButton,
   NPC,
+  Particle,
   Point,
   Cancel,
 } from '../engine/index.ts'
@@ -126,6 +127,7 @@ export const layers = {
   cursor: new PaintLayer<BattleView & { button: MenuButton }>('cursor'),
   arena: new PaintLayer<BoardView>('arena'),
   field: new PaintLayer<BoardView>('field'),
+  particle: new PaintLayer<{ c: Ink; particle: Particle; progress: number }>('particle'),
   projectile: new PaintLayer<BoardView & { bullet: Bullet }>('projectile'),
   graze: new PaintLayer<BoardView>('graze'),
   soul: new PaintLayer<BoardView>('soul'),
