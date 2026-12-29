@@ -136,6 +136,10 @@ export interface Patrol {
 /** @brief 交互对象。touch 为进入时自动触发的半径，passable 表示可穿过。 */
 export interface NPC extends Point, Gate {
   id: string
+  /** @brief 实例的模板、分类标签与自定义数据。动态对象通过 World.place 更新。 */
+  prefab?: string
+  tags?: readonly string[]
+  data?: SaveValue
   name: string
   lines: readonly Line[]
   hiddenBy?: string

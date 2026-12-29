@@ -1,4 +1,6 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
+import type { Observation } from './sensors.ts'
+import type { Entity } from './objects.ts'
 import type { World } from '../world.ts'
 import type { Choice, Dialogue, Direction, Event, Line, NPC, Point, Room, Verdict } from './model.ts'
 import type { FieldSignal } from './pursuit.ts'
@@ -45,8 +47,23 @@ export interface WorldInput {
   pressed: ReadonlySet<string>
 }
 
+/** @brief 放置、移除或恢复地图对象。instance 在 put 时可被修改。 */
+export interface ObjectRequest {
+  world: World
+  room: string
+  id: string
+  action: 'put' | 'remove' | 'reset'
+  instance?: Entity
+}
+
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
+  'object:before': ObjectRequest
+  'object:change': ObjectRequest & { before?: NPC; after?: NPC }
+  'world:motion': { world: World; dt: number }
+  'sense:enter': Observation
+  'sense:stay': Observation
+  'sense:leave': Observation
   'world:input': WorldInput
   'world:step': WorldInput
   'room:before': Travel

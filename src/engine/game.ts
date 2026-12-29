@@ -6,6 +6,7 @@ import { recruits, validateRecruits, victory, type Recruits } from './recruits.t
 import { I18n, type Catalog } from './i18n.ts'
 import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
+import type { Prefabs } from './world/objects.ts'
 import type { Room, Point, Event, Line } from './world.ts'
 import { Encounter, type EncounterSpec, type FeedbackSink, type Retry } from './encounter.ts'
 import type { Hero, Item, BattleRules } from './combat.ts'
@@ -26,6 +27,7 @@ export interface Project extends CampaignOptions {
   battleRules?: BattleRules
   recruits?: Recruits
   rooms: Room[]
+  prefabs?: Prefabs
   heroes: Hero[]
   items: Item[]
   encounters: Record<string, EncounterSpec>
@@ -69,7 +71,7 @@ export class Game extends Campaign {
       (cue) => {
         if (cue === 'notice') notify('notice')
       },
-      { events: this.events, memory: this.memory, deferStart: true },
+      { events: this.events, memory: this.memory, deferStart: true, prefabs: project.prefabs },
     )
     for (const room of project.rooms) {
       for (const npc of room.npcs ?? []) this.validateScript(npc.lines)

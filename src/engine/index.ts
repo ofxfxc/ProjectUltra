@@ -59,3 +59,12 @@ export type {
   StoryFacts,
   DialogueDecision,
 } from './world/events.ts'
+export type { Entity, ObjectChange, Prefab, Prefabs } from './world/objects.ts'
+export type { ObjectRequest } from './world/events.ts'
+export {
+  watch,
+  type Subject,
+  type SubjectFilter,
+  type Sensor,
+  type Observation,
+} from './world/sensors.ts'

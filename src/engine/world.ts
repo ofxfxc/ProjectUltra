@@ -1,5 +1,7 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
 import { EventBus, EventScope, Memory, type GameBus, type GameScope } from './events/index.ts'
+import { Objects, type Entity, type ObjectChange, type Prefab, type Prefabs } from './world/objects.ts'
+import type { ObjectRequest } from './world/events.ts'
 import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
@@ -47,6 +49,8 @@ export interface WorldSave {
   variables?: Record<string, number>
   conversation?: Cursor
   agents?: AgentSave[]
+  objects?: ObjectChange[]
+  speaker?: Entity | 'base'
 }
 
 function validPoint(room: Room, point: Point) {
@@ -58,6 +62,7 @@ export interface WorldContext {
   events?: GameBus
   memory?: Memory
   deferStart?: boolean
+  prefabs?: Prefabs
 }
 
 /** @brief 在房间中移动队伍、推进对话、请求遭遇。关卡数据由调用者提供。 */
@@ -65,6 +70,9 @@ export class World {
   readonly i18n: I18n
   private readonly rooms = new Map<string, Room>()
   private field: Field
+  private objects: Objects
+  private readonly forms: Map<string, Prefab>
+  private origin?: Entity | 'base'
   private party: Party
   private progress: Progress
   readonly events: GameBus
@@ -129,6 +137,8 @@ export class World {
         if (exit.spawn && !validPoint(destination, exit.spawn)) throw Error('出口落点无效 ' + exit.to)
       }
     }
+    this.forms = new Map(Object.entries(context.prefabs ?? {}))
+    this.objects = new Objects(this.rooms, this.forms)
     this.field = new Field(rooms[0], this.progress)
     this.field.refresh()
     this.party = new Party(followerCount, this.room, this.npcs)
@@ -175,6 +185,60 @@ export class World {
   /** @brief 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。 */
   agent(id: string) {
     return this.patrols.read(id)
+  }
+
+  /** @brief 注册额外的模板，注销后现有实例仍能使用，包含它的存档需要对应插件才能载入。 */
+  registerPrefab(key: string, factory: Prefab) {
+    if (!key || this.forms.has(key)) throw new RangeError('对象模板名无效或重复 ' + key)
+    this.forms.set(key, factory)
+    return () => {
+      if (this.forms.get(key) === factory) this.forms.delete(key)
+    }
+  }
+  /** @brief 查询某个房间的持久化实例描述，不暴露底层可变对象。 */
+  entity(id: string, room = this.room.id) {
+    const entry = this.objects.get(room, id)
+    if (entry && 'prefab' in entry) return structuredClone(entry)
+  }
+  /** @brief 创建或替换可交互对象，默认在当前房间。传入其他 room 可安排异地后果。 */
+  place(value: Omit<Entity, 'room'> & { room?: string }) {
+    const { id, room = this.room.id } = value
+    return this.mutate({ action: 'put', world: this, id, room, instance: { ...value, room } })
+  }
+  /** @brief 移除指定对象，离开房间和存档后仍然生效。 */
+  remove(id: string, room = this.room.id) {
+    return this.mutate({ action: 'remove', world: this, id, room })
+  }
+  /** @brief 清除实例覆盖，恢复原始地图中的对象或空位。 */
+  resetObject(id: string, room = this.room.id) {
+    return this.mutate({ action: 'reset', world: this, id, room })
+  }
+
+  private mutate(request: ObjectRequest): boolean {
+    const { id, room, action } = request
+    if (this.events.emit('object:before', request, id).cancelled) return false
+    const find = (source: Objects) => source.room(room)?.npcs?.find((n) => n.id === id)
+    const before = find(this.objects)
+    if ((action === 'remove' && !before) || (action === 'reset' && !this.objects.get(room, id)))
+      return false
+    try {
+      if (request.instance && (request.instance.id !== id || request.instance.room !== room))
+        throw new Error('不能更改对象目标')
+      const next = this.objects.change(room, id, action, request.instance)
+      const field = new Field(next.room(room)!, this.progress)
+      if (room === this.room.id) {
+        field.patrols.inherit(this.patrols, id)
+        field.refresh(this.party)
+        if (this.script?.id === id && !this.origin) this.origin = this.entity(id, room) ?? 'base'
+        this.field = field
+      }
+      this.objects = next
+      this.events.emit('object:change', { ...request, id, room, action, before, after: find(next) }, id)
+      return true
+    } catch (error) {
+      this.events.diagnostics.fault('object', action, error, room + '/' + id, this.events.current)
+      return false
+    }
   }
 
   /** @brief 最近的可交互对象，交互距离为 68 像素。 */
@@ -269,21 +333,30 @@ export class World {
       const npc = this.nearby
       if (npc) {
         this.party.stop()
+        this.origin = undefined
         this.narration.interact(npc, 'key', this.progress)
         return
       }
     }
     if (!Number.isFinite(dt) || dt < 0) return
-    const steps = this.patrols.active ? Math.max(1, Math.ceil(dt * 120)) : 1
+    const sample = this.events.listening('world:motion')
+    const steps = this.patrols.active || sample ? Math.max(1, Math.ceil(dt * 120)) : 1
     const delta = dt / steps
-    const npcs = this.npcs
+    let npcs = this.npcs
+    const scene = this.scene
     for (let i = 0; i < steps; i++) {
       const exit =
         this.party.move(delta, held, this.room, npcs, this.progress) ??
         this.patrols.step(delta, this.hero, npcs, this.signal)
+      if (sample) {
+        this.events.emit('world:motion', { world: this, dt: delta }, this.room.id)
+        if (scene.disposed || this.script?.active) return
+        npcs = this.npcs
+      }
       if (!exit) continue
       if ('lines' in exit) {
         this.party.stop()
+        this.origin = undefined
         this.narration.interact(exit, 'contact', this.progress)
         return
       }
@@ -297,6 +370,7 @@ export class World {
     const npc = this.npcs.find((n) => n.id === id)
     if (!npc || this.moving || this.script?.active) return false
     this.party.stop()
+    this.origin = undefined
     const ok = this.narration.interact(npc, 'script', this.progress)
     this.field.refresh(this.party)
     return ok
@@ -319,7 +393,7 @@ export class World {
         from,
       )
       if (request.cancelled) return false
-      const room = this.rooms.get(request.data.to)
+      const room = this.objects.room(request.data.to)
       if (!room) return false
       const at = request.data.spawn ?? room.spawn
       const dir = request.data.facing ?? room.facing ?? 'down'
@@ -364,6 +438,8 @@ export class World {
       flags: [...this.progress.flags],
       variables: Object.fromEntries(this.progress.variables),
       ...(conversation ? { conversation } : {}),
+      ...(conversation && this.origin ? { speaker: structuredClone(this.origin) } : {}),
+      ...(!this.objects.empty ? { objects: this.objects.snapshot() } : {}),
       ...(this.patrols.active ? { agents: this.patrols.save() } : {}),
     }
   }
@@ -390,7 +466,8 @@ export class World {
     if (!value || typeof value !== 'object') return false
     const data = value as Partial<WorldSave>
     if (data.version !== 1 || typeof data.room !== 'string') return false
-    const source = this.rooms.get(data.room)
+    const objects = this.objects.load(data.objects === undefined ? [] : data.objects)
+    const source = objects.room(data.room)
     if (!source) return false
     const room = permanent(source)
     const { hero, trail, flags, conversation } = data
@@ -408,7 +485,18 @@ export class World {
     )
       return false
     const restored = this.narration.progress(flags, variables, () => staged ?? this.memory)
-    const script = conversation && Conversation.restore(room.npcs ?? [], restored, conversation)
+    let speakers = room.npcs ?? []
+    if (data.speaker !== undefined) {
+      if (!conversation) return false
+      if (data.speaker === 'base') speakers = this.rooms.get(data.room)?.npcs ?? []
+      else {
+        if (data.speaker.room !== data.room || data.speaker.id !== conversation.npc) return false
+        const old = objects.create(data.speaker)
+        if (!old.actor) return false
+        speakers = [old.actor]
+      }
+    }
+    const script = conversation && Conversation.restore(speakers, restored, conversation)
     if (conversation !== undefined && !script) return false
     if (
       !trail.every(
@@ -437,6 +525,8 @@ export class World {
         this.field = field
         this.party = party
         this.progress = restored
+        this.objects = objects
+        this.origin = structuredClone(data.speaker)
         this.narration.script = script
         this.narration.serial++
         this.location = new EventScope(this.events, 'room/' + this.room.id)

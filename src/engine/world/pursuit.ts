@@ -236,6 +236,12 @@ export class Patrols {
     for (const npc of room.npcs ?? []) if (npc.patrol) this.agents.set(npc.id, new Agent(npc, room))
   }
 
+  /** @brief 修改其他对象时保留同一房间中所有未变巡逻者的状态与导航进度。 */
+  inherit(previous: Patrols, changed: string) {
+    for (const [id, unit] of previous.agents)
+      if (id !== changed && this.agents.has(id)) this.agents.set(id, unit)
+  }
+
   terrain(room: Room) {
     this.room = room
     this.nav = new Navigation(room)

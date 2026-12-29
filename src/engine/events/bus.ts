@@ -116,6 +116,11 @@ export class EventBus<M extends object = Record<string, unknown>> {
     return this.diagnostics.tracing || this.routes.has(key) || this.routes.has(this.all)
   }
 
+  /** @brief 只有直接注册者才请求额外的采样。开启全局跟踪不会改变模拟步数。 */
+  listening(key: EventKey<M>) {
+    return this.routes.has(key)
+  }
+
   /** @brief 仅对后续派发生效。注销立即生效，包括本次尚未轮到的监听器。 */
   on<K extends EventKey<M>>(
     key: K,
