@@ -1,60 +1,79 @@
-# 对白、头像与过场
+# 从一句对白到多人过场
 
-先打开 [chapter.ts](../src/example/chapter.ts) 的 `lines`。对象键对应地图里的事件名。给 `echo` 追加一句台词，就可以在钟塔入口试播。要在开场立刻看效果，也可以把台词放进 [project.ts](../src/example/project.ts) 的 `guide.lines` 第一项。
+先在 [project.ts](../src/example/project.ts) 找到 `guide`，把下列 `line` 放到它的 `lines` 第一项。进剧情后按 Z 即可测试。要在独立模板里使用，给主题注册下一节的 `scene`。加入完整示例时，在现有 [scene(id, g)](../src/example/scenes.ts) 中分发新的场景 ID，保留已有分支。
 
 ```ts
-{
-  speaker: '米露',
-  portrait: '2',
-  voice: 2,
-  speed: 24,
-  text: '听。{wait:0.45}是{color:#ffee77}明天{reset}的钟声。\n{voice:3}{speed:10}咚，咚。',
+import type { Line } from 'project-ultra'
+
+const line: Line = {
+  speaker: '米露', portrait: '2', voice: 2, speed: 24,
+  scene: 'lantern',
+  text: '听。{wait:0.45}是{color:#ffee77}明天{reset}的钟声。\n{face:shock}{shake:2}{voice:3}{speed:10}咚，咚。',
   choices: [{ text: '再听一会', set: 'listened' }, { text: '走吧' }],
 }
 ```
 
-`speaker` 默认取 NPC 名字。`portrait` 由主题函数 [portrait](../src/example/map.ts) 解析。示例支持 `0`、`1`、`2`、`guide`、`vendor`、`warden`。声音编号为 0 到 4，语速单位为每秒字素数。对白支持换行，绘制器按实际字宽换行并分页，选项在最后一页出现。
+`speaker` 默认取 NPC 名字。示例主题里的[肖像画笔](../src/example/map.ts) 识别 `0`、`1`、`2`、`guide`、`vendor`、`warden`、`sniplet`、`angler`、`maestro`。自定义主题按 `portrait` 的键选择表情图。默认声线编号 0–7，可在[声音库](SOUND.md)注册更多音色或自己的录音。语速单位为每秒字素数。
 
 | 标记 | 效果 |
 | --- | --- |
 | `{wait:0.45}` | 下一个字出现前等待 0.45 秒 |
-| `{speed:10}` | 调整语速 |
+| `{speed:10}` | 调整语速，范围为 1–240 |
 | `{color:#ffee77}` | 切换为六位 RGB 颜色 |
-| `{voice:3}` | 切换声线 |
-| `{reset}` | 恢复白色与本句初始语速、声线 |
+| `{voice:3}`、`{voice:off}` | 切换声线或让一段文字静默 |
+| `{face:smile}` | 将当前表情键传给头像或敌人画笔 |
+| `{wave:2}`、`{shake:2}` | 以逻辑像素指定波浪或抖动的振幅，最多 10 |
+| `{reset}` | 恢复白色、本句初始语速和声线，移除临时表情及文字特效 |
 
-Z 在播放时显示本页余下文字，再按一次翻页或确认。X 快速显示文字。标记不会执行脚本。未知格式作为普通文字显示。`typeset` 在支持 `Intl.Segmenter` 的环境按字素切分，其他环境按 Unicode 码点切分。
+打字机按 `Intl.Segmenter` 字素分段，不支持时按 Unicode 码点切分。空格、标点、表情符号和静默段不会发声。同一帧跨过多个字时只播最后一个有声字。系统按实际字宽分页，选项在最后一页出现。Z 显示本页余下文字，再按一次翻页或确认。X 快速显示文字。未知标记按原样显示。敌方发言也能使用相同的标记。
 
-## 添加过场
+## 给角色一条动作轨道
 
-给台词设置 `scene: 'lantern'`，再在 [scenes.ts](../src/example/scenes.ts) 的 `scene(id)` 内加入这个分支。示例文件已导入 `Cutscene`、`Ink`、`sfx` 和 `text`。
+这个场景在码头上让一名队员跑近、跳起、落地转身，并在起跳时发出提示音。`ActorTrack` 的第二段在 0.6 秒开始。`Cutscene` 的音效轨与动作轨共享同一个起点。演出用到的几何和时间都在引擎侧，`drawWalker` 可以换成你的绘图函数。
 
 ```ts
-if (id === 'lantern') {
+import { ActorTrack, Cutscene, curve } from 'project-ultra'
+import { sfx, type Theme } from 'project-ultra/player'
+import { createTheme, drawHarbor, drawWalker, text, type Ink } from 'project-ultra/kit'
+
+export const scene: NonNullable<Theme['scene']> = (id) => {
+  if (id !== 'lantern') return
+  const actor = new ActorTrack(
+    { x: 216, y: 330, dir: 'right' },
+    { duration: 0.6, to: { x: 330, y: 330 }, pace: 'run' },
+    { duration: 0.4, to: { x: 370, y: 330 }, jump: 32, emote: '!', pace: 'slide' },
+    { duration: 0.9, dir: 'up' },
+  )
+  const lamp = curve([0, 0.1, 'smooth'], [0.8, 1], [actor.duration, 1])
   return new Cutscene<Ink>(
     {
-      at: 0, duration: 2,
-      draw(c, progress) {
-        c.save()
-        c.globalAlpha = Math.sin(progress * Math.PI)
-        c.fillStyle = '#09041f'
-        c.fillRect(0, 0, 768, 432)
-        c.restore()
+      at: 0, duration: actor.duration,
+      draw(c, progress, seconds) {
+        drawHarbor(c, seconds, lamp(seconds))
+        const a = actor.sample(seconds)
+        drawWalker(c, 2, a, seconds, false, a.elevation)
+        if (a.emote) text(c, a.emote, a.x, a.y - a.elevation - 76, 24, '#ffed72')
       },
     },
-    {
-      at: 0.4, duration: 1.2,
-      enter: () => sfx('pulse'),
-      draw(c, progress) {
-        text(c, '港口亮起了第一盏灯', 384, 230 - 20 * progress, 24, '#ffe3ac')
-      },
-    },
+    { at: 0.6, duration: 0.4, enter: () => sfx('jump') },
   )
 }
+export const theme = createTheme({ scene })
 ```
 
-时间单位为秒。`at` 是从演出起点算起的时刻。轨道可以并行，后声明的内容画在上面。`enter` 在轨道开始时触发一次。`draw` 可获取绘图目标、零到一的进度和本轨已播放秒数。绘图过程中用 `save` 与 `restore` 隔离变换和透明度。
+每次播放都新建 `Cutscene`，让音效和时钟彼此独立。`at` 是相对演出起点的秒数。`draw` 收到的 `seconds` 是相对该轨开始的秒数，`progress` 从 0 走到接近 1。重叠轨道按声明顺序绘制。每条轨道修改画笔前后分别调用 `save` 和 `restore`，避免影响下一条轨道。
 
-播放器在台词出现前播放演出。期间暂停探索、背包和对话。按 Z 或 X 可立即跳过，未开始的音效不会补播。存档保存当前台词位置，重读时从该句的过场开头播放。请把金币、物品和标记变更写到 `Line` 或 `Choice` 的事件字段，保证玩家跳过演出后仍能取得奖励。
+多人同框时给每个人一条轨道，按脚底 y 排序。跳跃时只把角色向上抬 `elevation`，影子和遮挡依旧按地面坐标计算。用 `pose` 指定动作名，让自己的画笔选择图集。月台的[列车进站](../src/example/railway/scenes.ts) 用了三条不同起跳时间的轨道和一条列车位移曲线。
 
-`Cutscene<T>` 不依赖 Canvas。使用其他渲染器时，可以把 `T` 换成自己的场景对象。每帧先 `update(dt)` 再 `draw(target)`，用 `done` 判断结束。示例的 `strike` 是守夜人登场，`sunrise` 和 `midnight` 是两条结局。
+## 区分帧动画、战斗反应和剧情事件
+
+| 需要 | 接口与用法 |
+| --- | --- |
+| 跑步、眨眼、待机循环 | `Animator` 接收带时长的帧。`play`、`queue`、`next` 控制衔接，`pingPong` 支持往返。`update(dt)` 返回经过的 `cue`，可用于脚步声 |
+| 指定时间取样 | `Animator.sample(clip, seconds)` 和 `ActorTrack.sample(seconds)` 可用于多个实例、慢放和检查特定帧。帧动画进度可用 `save`、`restore` 单独保存 |
+| 受伤、闪避、疲倦、施法、说话或离场 | `Skin.drawEnemy` 的 `pose` 含状态、经过时间、生命值、饶恕、表情与正在发声的标志。战报通过 `playback` 恢复每一击的可见时机。详见[图集接入](SPRITES.md) |
+| 跳播、定位、暂停 | `Cutscene.update(dt)` 推进，`draw` 只采样，`seek` 定位时不会重放前面的音效。按 Z 或 X 跳过，尚未开始的提示音不补播 |
+
+播放器在台词出现前播放演出。期间暂停探索、背包和对话。故事存档记录当前台词位置，重读时从该句的过场开头播放。把金币、道具、开门和剧情标记放在 `Line` 或 `Choice` 的事件字段里，这样跳过动画仍会获得同样的结果。
+
+[逐帧动画测试](../tests/animation.test.mjs) · [动作轨测试](../tests/choreography.test.mjs) · [语言与字素](I18N.md)
