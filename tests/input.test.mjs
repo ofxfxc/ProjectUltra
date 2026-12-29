@@ -60,5 +60,5 @@ test('练习长按 X 慢移，短按切换，暂停取消尚未松开的短按',
   p.step(0.01, none, keys('previous'))
   assert.equal(p.index, 0)
   p.step(0.01, none, keys('previous'))
-  assert.equal(p.index, 10)
+  assert.equal(p.index, project.encounters.maestro.waves.length - 1)
 })
