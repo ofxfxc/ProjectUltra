@@ -417,3 +417,4 @@ export class Player {
 }
 export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
 export { drawTiles } from './tiles.ts'
+export { drawSprite, loadSprite, type SpriteOptions } from './sheet.ts'

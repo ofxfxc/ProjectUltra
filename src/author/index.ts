@@ -144,3 +144,4 @@ export function assertProject(project: Project, options: CheckOptions = {}) {
   if (!result.valid) throw new RangeError(result.issues.join('\n'))
   return result
 }
+export { importAseprite } from './aseprite.ts'

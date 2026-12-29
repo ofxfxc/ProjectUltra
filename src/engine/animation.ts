@@ -35,7 +35,13 @@ export interface Marker {
   at: number
 }
 
-type Compiled<T> = { frames: readonly KeyPose<T>[]; order: number[]; repeat: number; next?: string }
+type Compiled<T> = {
+  frames: readonly KeyPose<T>[]
+  order: number[]
+  ends: number[]
+  repeat: number
+  next?: string
+}
 const fresh = (name: string): AnimationCursor => ({
   name,
   step: 0,
@@ -66,7 +72,13 @@ export class Animator<T> {
       if (clip.pingPong) order.push(...order.slice(1, -1).reverse())
       if (clip.next !== undefined && !Object.hasOwn(clips, clip.next))
         throw new RangeError('未知的后继动画 ' + clip.next)
-      this.clips.set(name, { frames, order, repeat, next: clip.next })
+      let duration = 0
+      const ends = order.map((i) => {
+        const end = duration + frames[i].duration
+        if (!Number.isFinite(end) || end <= duration) throw new RangeError('动画总时长超出精度 ' + name)
+        return (duration = end)
+      })
+      this.clips.set(name, { frames, order, ends, repeat, next: clip.next })
     }
     this.require(initial)
     this.cursor = fresh(initial)
@@ -97,6 +109,29 @@ export class Animator<T> {
   /** @brief 当前帧内进度，范围 0 至 1。 */
   get progress() {
     return this.cursor.elapsed / this.require(this.name).frames[this.frame].duration
+  }
+
+  /**
+   * @brief 按绝对时间只读采样一个片段，可用于多人共享图集、暂停和倒带。
+   * @param name 片段 ID。
+   * @param seconds 从片段开始计算的秒数。负数取首帧，有限次数播完后取末帧。
+   * @return 当前帧的值。此方法不发送标记、不改变游标，也不沿 next 跨片段播放。
+   */
+  sample(name: string, seconds: number): T {
+    if (!Number.isFinite(seconds)) throw new RangeError('采样时间必须是有限数值')
+    const { ends, order, frames, repeat } = this.require(name)
+    const length = ends[ends.length - 1]
+    const time = Math.max(0, seconds)
+    if (time + 1e-10 >= length * repeat) return frames[order[order.length - 1]].value
+    const elapsed = (time + 1e-10) % length
+    let left = 0,
+      right = ends.length - 1
+    while (left < right) {
+      const mid = (left + right) >>> 1
+      if (elapsed < ends[mid]) right = mid
+      else left = mid + 1
+    }
+    return frames[order[left]].value
   }
 
   /** @brief 立即切换。连续设置相同的状态不会每帧重启动画。 */
