@@ -1,3 +1,5 @@
+import { AttackTrack, attackPattern } from './encounter/timing.ts'
+export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/timing.ts'
 import { beat, cues } from './encounter/playback.ts'
 export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
 import { I18n } from './i18n.ts'
@@ -77,8 +79,8 @@ export class Encounter {
   private action: (typeof actions)[number] = 'attack'
   private detail = 0
   private target = 0
-  private attacks: number[] = []
-  private quality: number[] = []
+  /** @brief 当前攻击时序。保留到下一次结算，方便回看各队员成绩。 */
+  timing?: AttackTrack
   private readonly opposition: Opposition
   private readonly disturbance: MenuTrack
   injuredParty: readonly number[] = []
@@ -93,6 +95,7 @@ export class Encounter {
     i18n = new I18n(),
   ) {
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
+    if (spec.rules?.timing) attackPattern(spec.rules.timing)
     this.spec = spec
     this.i18n = i18n
     this.combat = new Combat(heroes, spec.enemies, items, spec.tp, i18n, spec.rules)
@@ -104,12 +107,12 @@ export class Encounter {
 
   /** @brief 当前等待攻击判定的队员索引。 */
   get attacker() {
-    return this.attacks[0]
+    return this.timing?.next?.actor ?? -1
   }
 
   /** @brief 0 到 1 的判定条位置，目标为 0.75。 */
   get meter() {
-    return Math.min(1, this.elapsed / 1.3)
+    return this.timing?.meter ?? 0
   }
 
   /** @brief 当前阶段的选项。 */
@@ -180,16 +183,16 @@ export class Encounter {
       this.enter('command')
       return
     }
-    this.attacks = this.combat.plans.filter((p) => p.command.kind === 'attack').map((p) => p.actor)
-    this.quality = []
-    if (this.attacks.length) this.enter('timing')
+    const actors = this.combat.plans.filter((p) => p.command.kind === 'attack').map((p) => p.actor)
+    this.timing = actors.length ? new AttackTrack(actors, this.spec.rules?.timing) : undefined
+    if (this.timing) this.enter('timing')
     else this.resolve()
   }
 
   private resolve() {
     this.lastPlans = [...this.combat.plans]
-    this.lastQuality = [...this.quality]
-    this.combat.resolve(this.quality)
+    this.lastQuality = [...(this.timing?.scores ?? [])]
+    this.combat.resolve(this.lastQuality)
     this.enter('log')
     if (this.combat.results[0]?.plan.command.kind === 'magic') this.notify('magic')
   }
@@ -252,12 +255,14 @@ export class Encounter {
     this.notify('back')
   }
 
-  private judge(confirmed: boolean) {
-    const actor = this.attacks.shift()!
-    this.quality[actor] = confirmed ? Math.max(0.15, 1 - Math.abs(this.meter - 0.75) * 1.7) : 0
-    this.notify(!confirmed ? 'error' : this.quality[actor] > 0.94 ? 'critical' : 'attack')
-    this.elapsed = 0
-    if (this.attacks.length === 0) this.resolve()
+  private judge(dt: number, confirmed: boolean) {
+    const timing = this.timing!
+    const changes = timing.advance(dt, confirmed)
+    if (changes.length) {
+      const score = changes.at(-1)!.quality!
+      this.notify(!score ? 'error' : score > 0.94 ? 'critical' : 'attack')
+    }
+    if (!timing.next) this.resolve()
   }
 
   private dodge(dt: number, held: ReadonlySet<string>, pointer?: Point) {
@@ -287,7 +292,7 @@ export class Encounter {
       track.advance(dt, pressed, held, this.notify)
       if (!track.active) this.beginWave()
     } else if (this.stage === 'timing') {
-      if (pressed.has('ok') || this.meter >= 1) this.judge(pressed.has('ok'))
+      this.judge(dt, pressed.has('ok'))
     } else if (this.stage === 'log') {
       const rows = this.combat.results
       cues(rows, this.elapsed - dt, this.elapsed, this.notify)

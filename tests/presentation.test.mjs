@@ -92,7 +92,7 @@ test('每位攻击者独立判定，超时不扣血，精准输入按攻击力�
   }
   assert.equal(battle.stage, 'timing')
   battle.step(1.31, empty, empty)
-  battle.step(1.3 * 0.75, empty, new Set(['ok']))
+  battle.step(0.035, empty, new Set(['ok']))
   battle.step(1.31, empty, empty)
   assert.deepEqual(battle.lastQuality, [0, 1, 0])
   assert.equal(battle.combat.enemies[0].hp, before - project.heroes[1].attack)

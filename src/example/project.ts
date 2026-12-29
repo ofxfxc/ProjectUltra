@@ -20,7 +20,7 @@ export const project: Project = {
     sniplet: { name: '@snip.solo', need: 2, note: '@snip.note' },
     prismite: { need: 2, name: '@recruit.prismite', note: '@recruit.wings' },
   },
-  battleRules: { downTurns: 4, attackTP: true },
+  battleRules: { downTurns: 4, attackTP: true, timing: { spacing: [0.37, 0.45] } },
   gear: [
     { name: '@gear.crescent', slot: 'weapon', attack: 14 },
     { name: '@gear.cape', slot: 'armor', defense: 4 },

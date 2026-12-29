@@ -97,7 +97,7 @@ function resolveRound(game, spare, turn) {
     for (const _ of game.party) choose(battle, '攻击', '守夜人')
     for (const _ of game.party) {
       assert.equal(battle.stage, 'timing')
-      game.step(1.3 * 0.75, none, new Set(['ok']))
+      game.step(battle.timing.next.at - battle.timing.time, none, new Set(['ok']))
     }
   }
   assert.equal(battle.stage, 'log')

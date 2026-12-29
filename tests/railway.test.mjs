@@ -41,7 +41,7 @@ function runTurn(g, ...keys) {
     assert.notEqual(index, -1, '没有可选指令 ' + b.stage + ' ' + k)
     b.choose(index)
   }
-  while (b.stage === 'timing') g.step(0.975, empty, new Set(['ok']))
+  while (b.stage === 'timing') g.step(b.timing.next.at - b.timing.time, empty, new Set(['ok']))
   assert.equal(b.stage, 'log')
   press(g)
   for (let i = 0; i < 8 && b.stage === 'speech'; i++) press(g)

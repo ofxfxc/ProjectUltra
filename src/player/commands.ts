@@ -1,3 +1,4 @@
+import { timing } from './battle/timing.ts'
 import { tell } from './speech.ts'
 import { paginate, typeset, cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
@@ -182,30 +183,6 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
   c.restore()
 }
 
-function timing(c: Ink, b: Encounter) {
-  text(c, b.i18n.t('ui.timing', { hero: b.combat.party[b.attacker].name }), 384, 348, 18)
-  frame(c, 126, 370, 516, 34, white, '#240f2d')
-  for (let i = 0; i < 32; i++) {
-    c.fillStyle = i % 4 ? '#52223d' : '#a54b52'
-    c.fillRect(128 + i * 16, 372, 2, i % 4 ? 6 : 11)
-    c.fillRect(128 + i * 16, i % 4 ? 396 : 391, 2, i % 4 ? 6 : 11)
-  }
-  c.fillStyle = '#f68325'
-  c.fillRect(480, 372, 64, 30)
-  c.fillStyle = '#ffdc44'
-  c.fillRect(494, 372, 36, 30)
-  c.fillStyle = '#fff9e2'
-  c.fillRect(506, 366, 12, 42)
-  const x = Math.round(128 + b.meter * 512)
-  for (let j = 5; j > 0; j--) {
-    c.fillStyle = '#fb365844'
-    c.fillRect(Math.max(128, x - j * 5), 369, 4, 36)
-  }
-  frame(c, x - 6, 362, 12, 50, '#2c111d', '#ff244c')
-  c.fillStyle = '#fff'
-  c.fillRect(x - 2, 366, 4, 42)
-}
-
 const hints = new WeakMap<Ink, { key: string; pages: string[][] }>()
 
 /** @brief 提示中的消耗和协作信息支持自动折行。只在文案或字体变化时重新测量。 */
@@ -267,11 +244,17 @@ function footer(c: Ink, b: Encounter) {
 }
 
 /** @brief 根据当前阶段绘制指令、判定条或结算提示。 */
-export function commands(c: Ink, b: Encounter, story: boolean, lines: number) {
+export function commands(
+  c: Ink,
+  b: Encounter,
+  story: boolean,
+  lines: number,
+  colors: readonly string[],
+) {
   const { stage } = b
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
   if (stage === 'speech') return tell(c, b)
-  if (stage === 'timing') return timing(c, b)
+  if (stage === 'timing') return timing(c, b, colors)
   if (stage === 'won' || stage === 'lost') {
     const won = stage === 'won'
     const accent = won ? '#ffda58' : '#ff7889'

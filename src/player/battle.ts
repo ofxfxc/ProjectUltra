@@ -236,6 +236,6 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
   transition(c, b, s, time)
   c.restore()
   b.combat.party.forEach((_, i) => partyCard(c, b, s, skin, time, i))
-  commands(c, b, story, s.pose.lines)
+  commands(c, b, story, s.pose.lines, skin.colors)
   c.restore()
 }

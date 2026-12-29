@@ -137,7 +137,7 @@ test('使用道具、多人判定和受击后，仅胜利才带回队员 HP 与�
   const perfect = (actor) => {
     assert.equal(battle.stage, 'timing')
     assert.equal(battle.attacker, actor)
-    game.step(1.3 * 0.75, none, new Set(['ok']))
+    game.step(battle.timing.next.at - battle.timing.time, none, new Set(['ok']))
   }
   perfect(1)
   perfect(2)
