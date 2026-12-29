@@ -1,4 +1,9 @@
 /** @file 验证发行模板。自定义游戏可直接导入 project-ultra/author。 */
+import { sep } from 'node:path'
+import { labels } from '../src/maker/editor/labels.ts'
+import { fresh } from '../src/maker/defaults.ts'
+import { makeGame } from '../src/maker/project/game.ts'
+import { languages as makerLanguages } from '../src/maker/project/draft.ts'
 import { verifyLanguages } from './locale.mjs'
 import imports from '../src/example/locales/imports.json' with { type: 'json' }
 import { exampleMessages } from '../src/example/locales/index.ts'
@@ -31,7 +36,21 @@ const keys = new Set(
     Object.keys(pack[languages[0]]),
   ),
 )
-const refs = await checkReferences(keys)
+// 剧情示例与一幕剧场互不依赖，不能用另一份游戏恰好同名的词条补全缺失的翻译。
+const short = makeGame({ ...fresh(), multilingual: true })
+assertProject(short, {
+  languages: makerLanguages,
+  catalogs: { player: playerMessages },
+  player: true,
+  simulate: 16,
+})
+const makerKeys = new Set([
+  ...Object.keys(short.locales['zh-CN']),
+  ...Object.keys(labels).map((name) => 'maker.' + name),
+  ...[...keys].filter((key) => key.startsWith('pad.')),
+])
+const refs = await checkReferences((file) => (file.startsWith('maker' + sep) ? makerKeys : keys))
+console.log('创作页校验通过，共 ' + Object.keys(labels).length + ' 个三语界面词条。')
 console.log(
   '已校验 ' +
     keys.size +

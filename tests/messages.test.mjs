@@ -38,3 +38,14 @@ test('检查宿主页面标题和触屏按钮的辅助标签', () => {
     ],
   )
 })
+
+test('创作页表单和提示使用自己的词典，即使键名与游戏台词重复', () => {
+  const hits = references(
+    'maker/page.html',
+    '<label data-field="title"></label>\n<span data-t="story"></span>\n<input data-hint="scrub">\n<label data-scale="beat">',
+  )
+  assert.deepEqual(
+    hits.map((x) => x.key),
+    ['maker.title', 'maker.story', 'maker.scrub', 'maker.beat'],
+  )
+})

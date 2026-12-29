@@ -10,9 +10,9 @@ export function references(path, source) {
     result.push({ path, key, line })
   }
   if (path.endsWith('.html')) {
-    for (const match of source.matchAll(/\bdata-(i18n|key)=["']([\w.-]+)["']/g)) {
+    for (const match of source.matchAll(/\bdata-(i18n|key|t|hint|scale|field)=["']([\w.-]+)["']/g)) {
       requireKey(
-        (match[1] === 'key' ? 'pad.' : '') + match[2],
+        (match[1] === 'key' ? 'pad.' : match[1] === 'i18n' ? '' : 'maker.') + match[2],
         source.slice(0, match.index).split('\n').length,
       )
     }
@@ -59,7 +59,8 @@ export async function checkReferences(known, root = 'src') {
     const path = join(root, file)
     for (const entry of references(path, await readFile(path, 'utf8'))) {
       count++
-      if (!known.has(entry.key)) issues.push(path + ':' + entry.line + ' 缺少词条 ' + entry.key)
+      const table = typeof known === 'function' ? known(file) : known
+      if (!table.has(entry.key)) issues.push(path + ':' + entry.line + ' 缺少词条 ' + entry.key)
     }
   }
   if (issues.length) throw Error(issues.join('\n'))
