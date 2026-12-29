@@ -143,6 +143,7 @@ function characters(c: Canvas, game: Game, time: number) {
   const world = game.world
   const cast: { y: number; draw: () => void }[] = []
   for (const npc of world.npcs) {
+    if (npc.zone) continue
     cast.push({
       y: npc.y,
       draw() {

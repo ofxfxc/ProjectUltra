@@ -62,7 +62,8 @@ export class Party {
     const b = room.bounds ?? screen
     const overlaps = (p: Point, n: NPC) => Math.abs(p.x - n.x) < 16 && Math.abs(p.y - n.y) < 9
     const free = (p: Point) =>
-      walkable(room, p) && !npcs.some((n) => !n.passable && overlaps(p, n) && !overlaps(hero, n))
+      walkable(room, p) &&
+      !npcs.some((n) => !n.zone && !n.passable && overlaps(p, n) && !overlaps(hero, n))
     let touched: NPC | undefined
     let moved = false
     for (let i = 0; i < steps; i++) {
@@ -76,13 +77,14 @@ export class Party {
       const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))
       if (exit) return exit
       if (this.followers.length) this.route.record(hero)
-      touched = npcs.find(
-        (n) =>
-          !n.patrol &&
-          n.touch !== undefined &&
-          distance(hero, n) <= n.touch &&
-          distance({ x, y }, n) > n.touch &&
-          !room.solids?.some((r) => blocked(hero, n, r)),
+      touched = npcs.find((n) =>
+        n.zone
+          ? inside(hero, n.zone) && !inside({ x, y }, n.zone)
+          : !n.patrol &&
+            n.touch !== undefined &&
+            distance(hero, n) <= n.touch &&
+            distance({ x, y }, n) > n.touch &&
+            !room.solids?.some((r) => blocked(hero, n, r)),
       )
       if (touched) break
     }

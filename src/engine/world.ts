@@ -1,6 +1,7 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
 import type { Reward } from './campaign.ts'
-import { Patrols, type AgentSave, type SignalSink } from './world/pursuit.ts'
+import { Field, permanent } from './world/field.ts'
+import type { AgentSave, SignalSink } from './world/pursuit.ts'
 export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
 import { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
@@ -54,12 +55,14 @@ function validPoint(room: Room, point: Point) {
 export class World {
   readonly i18n: I18n
   private readonly rooms = new Map<string, Room>()
-  private current: Room
+  private field: Field
   private party: Party
   private progress: Progress
   private readonly grant: (reward: Reward) => void
   private script?: Conversation
-  private patrols: Patrols
+  private get patrols() {
+    return this.field.patrols
+  }
   private readonly signal: SignalSink
 
   /**
@@ -96,14 +99,14 @@ export class World {
         if (exit.spawn && !validPoint(destination, exit.spawn)) throw Error('出口落点无效 ' + exit.to)
       }
     }
-    this.current = rooms[0]
-    this.patrols = new Patrols(this.current)
-    this.party = new Party(followerCount, this.current, this.npcs)
+    this.field = new Field(rooms[0], this.progress)
+    this.field.refresh()
+    this.party = new Party(followerCount, this.room, this.npcs)
   }
 
-  /** @brief 当前房间及其静态关卡数据。 */
+  /** @brief 当前房间与实际生效的阻挡区域。 */
   get room() {
-    return this.current
+    return this.field.room
   }
 
   /** @brief 主角的脚底坐标、朝向和动画时间。 */
@@ -159,7 +162,9 @@ export class World {
 
   /** @brief 关闭当前商店并继续对话。 */
   closeShop(): boolean {
-    return this.script?.closeShop() ?? false
+    const closed = this.script?.closeShop() ?? false
+    this.field.refresh(this.party)
+    return closed
   }
 
   /** @brief 对话、地图和自定义界面公用的剧情条件检查。 */
@@ -171,6 +176,7 @@ export class World {
   record(change: Pick<Event, 'add' | 'set' | 'clear'>) {
     const { add, set, clear } = change
     this.progress.apply({ add, set, clear })
+    this.field.refresh(this.party)
   }
 
   /** @brief 读取整数剧情变量，默认值为零。 */
@@ -190,6 +196,11 @@ export class World {
    * @param pressed 新按下的动作，ok 交互或确认，方向选择分支。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
+    this.advance(dt, held, pressed)
+    this.field.refresh(this.party)
+  }
+
+  private advance(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>) {
     if (this.encounter || this.shop) return
     if (this.dialogue) {
       this.script?.step(pressed)
@@ -217,8 +228,8 @@ export class World {
         this.script = new Conversation(exit, this.progress)
         return
       }
-      this.current = this.rooms.get(exit.to)!
-      this.patrols = new Patrols(this.room)
+      this.field = new Field(this.rooms.get(exit.to)!, this.progress)
+      this.field.refresh()
       this.party = new Party(
         this.followers.length,
         this.room,
@@ -240,6 +251,7 @@ export class World {
     if (!this.encounter) return
     this.script?.resume(won, { ...outcomes, spared })
     this.patrols.reset()
+    this.field.refresh(this.party)
   }
 
   /** @brief 生成独立存档快照。遭遇中保存时保留请求 ID，具体战斗状态由外部负责。 */
@@ -267,7 +279,9 @@ export class World {
     if (!value || typeof value !== 'object') return false
     const data = value as Partial<WorldSave>
     if (data.version !== 1 || typeof data.room !== 'string') return false
-    const room = this.rooms.get(data.room)
+    const source = this.rooms.get(data.room)
+    if (!source) return false
+    const room = permanent(source)
     const { hero, trail, flags, conversation } = data
     if (!room || !hero || !validPoint(room, hero) || !['up', 'down', 'left', 'right'].includes(hero.dir))
       return false
@@ -299,11 +313,11 @@ export class World {
       ...(dir ? { dir } : {}),
       ...(running !== undefined ? { running } : {}),
     }))
-    const patrols = new Patrols(room)
-    if (data.agents !== undefined && !patrols.restore(data.agents)) return false
-    this.patrols = patrols
+    const field = new Field(source, restored)
+    if (data.agents !== undefined && !field.patrols.restore(data.agents)) return false
     this.party = new Party(this.followers.length, room, [], hero, hero.dir, points)
-    this.current = room
+    field.refresh(this.party)
+    this.field = field
     this.progress = restored
     this.script = script
     return true

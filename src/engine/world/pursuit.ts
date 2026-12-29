@@ -106,6 +106,11 @@ class Agent {
     return true
   }
 
+  reroute() {
+    this.target = undefined
+    this.steps = []
+  }
+
   retreat(cooldown = 0) {
     const a = this.a
     a.state = 'return'
@@ -235,12 +240,18 @@ class Agent {
 /** @brief 一个房间内各移动对象共享导航数据，各实例持有自己的状态与路径。 */
 export class Patrols {
   private readonly agents = new Map<string, Agent>()
-  private readonly nav: Navigation
-  private readonly room: Room
+  private nav: Navigation
+  private room: Room
   constructor(room: Room) {
     this.room = room
     this.nav = new Navigation(room)
     for (const npc of room.npcs ?? []) if (npc.patrol) this.agents.set(npc.id, new Agent(npc, room))
+  }
+
+  terrain(room: Room) {
+    this.room = room
+    this.nav = new Navigation(room)
+    for (const unit of this.agents.values()) unit.reroute()
   }
 
   get active() {

@@ -1,5 +1,5 @@
 /** @file 有限正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
-import type { Patrol, Direction } from './world/model.ts'
+import type { Patrol, Direction, Gate } from './world/model.ts'
 import type { Room, Point, Rect, Exit, NPC, Line } from './world.ts'
 
 /** @brief Tiled 基本属性，使用编辑器中的原始属性名。 */
@@ -124,7 +124,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     .map((raw) => tileset(raw, options, tileWidth, tileHeight))
     .sort((a, b) => a.firstgid - b.firstgid)
   const layers: TileLayer[] = []
-  const solids: Rect[] = []
+  const solids: (Rect & Gate)[] = []
   const exits: Exit[] = []
   const npcs: NPC[] = []
   let spawn: Point | undefined
@@ -132,7 +132,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
 
   function addObject(o: Json, offsetX: number, offsetY: number) {
     const kind = (string(o.type) ?? string(o.class) ?? '').toLowerCase()
-    if (!['spawn', 'solid', 'bounds', 'npc', 'exit'].includes(kind)) return
+    if (!['spawn', 'solid', 'bounds', 'npc', 'trigger', 'exit'].includes(kind)) return
     if (o.rotation || o.ellipse || o.polygon || (o.polyline && kind !== 'npc') || o.capsule)
       throw Error('请使用不旋转的点或矩形 ' + kind)
     const x = number(o.x, 'x') + offsetX
@@ -145,6 +145,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     const p = properties(o)
     const name = string(o.name)
     const requires = string(p.requires)
+    const unless = string(p.unless)
     const when = string(p.variable)
       ? {
           variable: String(p.variable),
@@ -152,7 +153,12 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
           max: p.max === undefined ? undefined : number(p.max, 'max'),
         }
       : undefined
-    if (kind === 'npc') {
+    if (kind === 'npc' || kind === 'trigger') {
+      const zone =
+        kind === 'trigger'
+          ? { x, y, w: number(o.width, 'width'), h: number(o.height, 'height') }
+          : undefined
+      if (zone && (zone.w <= 0 || zone.h <= 0)) throw new RangeError('无效的事件区域')
       const id = name ?? 'npc-' + integer(o.id, 'NPC ID')
       if (npcs.some((n) => n.id === id)) throw Error('重复的 NPC ID ' + id)
       const text = string(p.text)
@@ -195,6 +201,8 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         y,
         name: string(p.label) ?? id,
         lines,
+        zone,
+        unless,
         requires,
         when,
         hiddenBy: string(p.hiddenBy),
@@ -206,7 +214,8 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     }
     const rect = { x, y, w: number(o.width, 'width'), h: number(o.height, 'height') }
     if (rect.w <= 0 || rect.h <= 0) throw RangeError('无效的矩形 ' + kind)
-    if (kind === 'solid') solids.push(rect)
+    if (kind === 'solid')
+      solids.push(requires || unless || when ? { ...rect, requires, unless, when } : rect)
     if (kind === 'bounds') {
       if (bounds) throw Error('地图中只能有一个 bounds')
       bounds = rect
@@ -218,7 +227,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         p.spawnX === undefined && p.spawnY === undefined
           ? undefined
           : { x: number(p.spawnX, 'spawnX'), y: number(p.spawnY, 'spawnY') }
-      exits.push({ ...rect, to, requires, when, spawn: destination })
+      exits.push({ ...rect, to, requires, unless, when, spawn: destination })
     }
   }
 

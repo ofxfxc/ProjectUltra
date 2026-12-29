@@ -21,7 +21,7 @@ function formation(
   if (room.follow?.formation !== 'line' || !length) return route
   const safe = (p: Point) =>
     walkable(room, p) &&
-    !npcs.some((n) => !n.passable && Math.abs(n.x - p.x) < 16 && Math.abs(n.y - p.y) < 9)
+    !npcs.some((n) => !n.zone && !n.passable && Math.abs(n.x - p.x) < 16 && Math.abs(n.y - p.y) < 9)
   const back = flow[start.dir]
   const directions = [back, { x: -back.y, y: back.x }, { x: back.y, y: -back.x }]
   for (const d of directions) {

@@ -3,6 +3,7 @@ import type { Condition, Event, Gate, Verdict } from './model.ts'
 
 /** @brief 同一故事实例共享的标记和整数变量。物品奖励交由宿主处理。 */
 export class Progress {
+  revision = 0
   readonly flags: Set<string>
   readonly variables: Map<string, number>
   private readonly grant: (reward: Reward) => void
@@ -36,6 +37,7 @@ export class Progress {
 
   /** @brief 结算一个事件。verdict 仅在战斗胜利时有值。 */
   apply(event: Event, verdict?: Verdict) {
+    this.revision++
     if (event.clear) this.flags.delete(event.clear)
     if (event.set) this.flags.add(event.set)
     if (verdict) {

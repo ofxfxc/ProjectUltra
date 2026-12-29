@@ -131,6 +131,8 @@ export interface NPC extends Point, Gate {
   name: string
   lines: readonly Line[]
   hiddenBy?: string
+  /** @brief 仅在跨入矩形时执行的事件。此类对象不占据碰撞格，也不响应手动交互。 */
+  zone?: Rect
   patrol?: Patrol
   touch?: number
   passable?: boolean
@@ -150,7 +152,8 @@ export interface Room {
   follow?: FollowRules
   spawn: Point
   bounds?: Rect
-  solids?: readonly Rect[]
+  /** @brief 条件为真时才阻挡移动和视线，可实现门、开关和穿梭机关。 */
+  solids?: readonly (Rect & Gate)[]
   exits?: readonly Exit[]
   npcs?: readonly NPC[]
 }
