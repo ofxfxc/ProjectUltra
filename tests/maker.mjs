@@ -1,0 +1,255 @@
+/** @file 浏览器操作创作页，全程封锁外网；导出文件用独立目录、独立浏览器验收。 */
+import { readFile, writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
+import { join, dirname, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import assert from 'node:assert/strict'
+import { unzipSync } from 'fflate'
+import { openChrome } from '../tools/chrome.mjs'
+import { npm } from '../tools/npm.mjs'
+import { playStarter } from './starter.mjs'
+import { nextInputStep } from './input-step.mjs'
+import { importFile } from '../src/maker/files.ts'
+import { modes } from '../src/maker/project/draft.ts'
+
+async function layouts(page) {
+  // 外层允许裁剪时，只有 body.scrollWidth 会漏掉被切断的末列。
+  for (const width of [320, 390, 768, 905, 1280]) {
+    await page.setViewportSize({ width, height: 760 })
+    for (const lang of ['en', 'ja', 'zh-CN']) {
+      await page.selectOption('#lang', lang)
+      const issues = await page.evaluate(() => {
+        const errors = []
+        for (const tab of document.querySelectorAll('[data-tab]')) {
+          tab.click()
+          const pane = document.querySelector('.desk').getBoundingClientRect()
+          for (const e of document.querySelectorAll(
+            'button, label, .pair, #matrix, select, #game, #frame, summary',
+          )) {
+            if (!e.offsetWidth) continue
+            const r = e.getBoundingClientRect()
+            const left = e.closest('.desk') ? pane.left : 0
+            const right = e.closest('.desk') ? pane.right : innerWidth
+            if (r.left < left - 1 || r.right > right + 1)
+              errors.push([tab.dataset.tab, e.id || e.dataset.cell || e.tagName, r.left, r.right])
+          }
+        }
+        return errors
+      })
+      assert.deepEqual(issues, [], lang + ' / ' + width + ' / ' + JSON.stringify(issues.slice(0, 4)))
+    }
+  }
+  console.log('PASS 创作页三语各 5 个宽度，剧本、战斗和弹幕操作区没有被裁切')
+}
+
+async function studio(page, html, root) {
+  const errors = [],
+    traffic = []
+  page.setDefaultTimeout(24000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.route('**/*', (r) => {
+    traffic.push(r.request().url())
+    return r.request().url() === 'https://studio.invalid/'
+      ? r.fulfill({ body: html, contentType: 'text/html;charset=utf-8' })
+      : r.abort()
+  })
+  await page.goto('https://studio.invalid/')
+  await page.context().setOffline(true)
+  const hit = (id) => page.locator('#' + id).click()
+  const set = (id, val) => page.locator('#' + id).fill(String(val))
+  const choose = (id, v) => page.selectOption('#' + id, v)
+  const waitView = (name) => page.waitForSelector('#game[data-state="' + name + '"]')
+  const tab = async (id) => {
+    await page.click('[data-tab="' + id + '"]')
+    await waitView('edit/' + id)
+  }
+  const frame = async (n) => {
+    await page.waitForFunction((n) => document.querySelector('#frame').value === String(n), n)
+  }
+  const download = async (ext) => {
+    if (ext !== 'json') await hit('export')
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator((ext === 'json' ? 'header' : 'dialog') + ' [data-download=' + ext + ']').click(),
+    ])
+    assert.ok(file.suggestedFilename().endsWith('.' + ext))
+    return readFile(await file.path())
+  }
+  const open = async (name, buffer) => {
+    const [file] = await Promise.all([page.waitForEvent('filechooser'), hit('open')])
+    await file.setFiles({
+      name,
+      mimeType: name.endsWith('json') ? 'application/json' : 'text/html',
+      buffer,
+    })
+  }
+
+  await waitView('edit/story')
+  await page.evaluate(() => document.fonts.ready)
+  assert.ok(await page.evaluate(() => document.fonts.check('18px UltraPixel')))
+  const title = '明天启航 $&'
+  await set('edit-title', title)
+  await set('edit-hello', '十点的船。')
+  await choose('edit-voice', '2')
+  await choose('edit-effect', 'gold')
+  await hit('try')
+  await waitView('world/dialogue/false')
+  await page.keyboard.press('x')
+  await page.evaluate(nextInputStep)
+  await page.keyboard.press('z')
+  await waitView('world/command/false')
+  await hit('stop')
+  await waitView('edit/story')
+  await choose('lang', 'ja')
+  await page.locator('#endings summary').click()
+  await set('edit-safe', '灯りが帰ってきた。')
+  await choose('lang', 'zh-CN')
+  assert.equal(await page.inputValue('#edit-title'), title)
+  await page.reload()
+  await waitView('edit/story')
+  assert.equal(await page.inputValue('#edit-title'), title)
+  await set('edit-hello', '')
+  await hit('export')
+  assert.ok(await page.isDisabled('dialog [data-download=html]'))
+  assert.ok(await page.isVisible('#invalid'))
+  await hit('close')
+  await hit('undo')
+  assert.equal(await page.inputValue('#edit-hello'), '十点的船。')
+  console.log('PASS 开场试听与存稿')
+  await tab('battle')
+  await choose('edit-menu', 'drift')
+  await hit('try')
+  await waitView('battle/command/false')
+  await hit('stop')
+  await choose('edit-menu', 'steady')
+  await tab('waves')
+  // 快速一笔跨过整行，撤回后重新出现原预设的示范按钮。
+  const get = async (i) => page.locator('[data-cell="' + i + '"]').boundingBox()
+  await page.locator('#matrix').scrollIntoViewIfNeeded()
+  const a = await get(0),
+    b = await get(7)
+  await page.mouse.move(a.x + 5, a.y + 5)
+  await page.mouse.down()
+  await page.mouse.move(b.x + 5, b.y + 5)
+  await page.mouse.up()
+  assert.ok(await page.isHidden('#demo'))
+  assert.equal(
+    await page.locator('#matrix button').evaluateAll((nodes) =>
+      nodes
+        .slice(0, 8)
+        .map((n) => n.dataset.ink)
+        .join(''),
+    ),
+    '........',
+  )
+  await hit('undo')
+  await page.locator('#demo').waitFor()
+  await hit('demo')
+  await waitView('practice/practice/false')
+  await set('frame', 120)
+  await waitView('practice/practice/true')
+  await frame(120)
+  await hit('step')
+  await frame(121)
+  await hit('take')
+  await waitView('practice/practice/false')
+  await page.keyboard.press(']')
+  const then = await page.inputValue('#frame')
+  await page.waitForFunction((n) => Number(document.querySelector('#frame').value) > n + 5, Number(then))
+  await hit('pause')
+  await waitView('practice/practice/true')
+  await set('frame', 59)
+  await frame(59)
+  await hit('stop')
+  await waitView('edit/waves')
+  console.log('PASS 逐帧拖动与接管')
+  for (const mode of modes) {
+    await choose('edit-mode', mode)
+    await hit('restore')
+    await hit('demo')
+    await waitView('practice/practice/false')
+    await page.locator('#frame').evaluate((el) => {
+      el.value = el.max
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await waitView('practice/practice/true')
+    assert.ok(await page.isDisabled('#take'))
+    assert.ok(await page.isDisabled('#step'))
+    await hit('stop')
+  }
+  await choose('edit-mode', 'free')
+  await hit('restore')
+  console.log('PASS 七种演示的最后一帧')
+  await hit('copy')
+  await set('edit-speed', 112)
+  await set('edit-tilt', 12)
+  await hit('add')
+  await hit('add')
+  assert.ok(await page.isDisabled('#add'))
+  assert.ok(await page.isDisabled('#copy'))
+  await hit('remove')
+  await hit('remove')
+  await page.locator('#matrix button').first().focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Space')
+  assert.equal(await page.getAttribute('[data-cell="1"]', 'data-ink'), '.')
+  const draft = await download('json')
+  const saved = importFile(draft.toString('utf8'))
+  assert.equal(saved.waves.length, 2)
+  assert.equal(saved.waves[1].speed, 112)
+  assert.equal(saved.waves[1].tilt, 12)
+  assert.equal(saved.waves[1].columns[1][0], '.')
+  await hit('new')
+  await waitView('edit/story')
+  assert.notEqual(await page.inputValue('#edit-title'), title)
+  await open('script.json', draft)
+  await page.waitForFunction((t) => document.querySelector('#edit-title').value === t, title)
+  await open('invalid.json', Buffer.from('{"format":"future"}'))
+  await page.locator('#note').filter({ hasText: '无法打开' }).waitFor()
+  assert.equal(await page.inputValue('#edit-title'), title)
+  await hit('export')
+  await page.check('#multi')
+  await hit('close')
+  const file = await download('html')
+  const zip = await download('zip')
+  const back = importFile(file.toString('utf8'))
+  assert.deepEqual(back, { ...saved, multilingual: true })
+  await hit('new')
+  await open('export.html', file)
+  await page.waitForFunction((t) => document.querySelector('#edit-title').value === t, title)
+  const entries = unzipSync(zip)
+  assert.deepEqual(Buffer.from(entries['index.html']), file)
+  assert.deepEqual(importFile(Buffer.from(entries['src/draft.json']).toString()), back)
+  for (const [name, data] of Object.entries(entries)) {
+    assert.ok(!name.includes('..') && /^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/i.test(name))
+    const path = join(root, name)
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, data)
+  }
+  await layouts(page)
+  assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
+  assert.deepEqual(errors, [])
+  console.log('PASS 三语创作、保存恢复、连续笔画、逐帧接手、七种预设、草稿与发行导入')
+}
+
+const tmp = await mkdtemp(join(tmpdir(), 'ultra-maker-test-'))
+const html = await readFile(resolve(process.argv[2] ?? 'maker.html'), 'utf8')
+assert.ok(
+  html.includes('SIL OPEN FONT LICENSE') && html.includes('fflate') && html.includes('MIT License'),
+)
+try {
+  const browser = await openChrome()
+  try {
+    const page = await browser.newPage({ viewport: { width: 1340, height: 920 } })
+    await studio(page, html, tmp)
+  } finally {
+    await browser.close()
+  }
+  const game = join(tmp, 'index.html')
+  await playStarter(game)
+  npm(['install', '--no-audit', '--no-fund', '--prefer-offline'], tmp)
+  npm(['run', 'build'], tmp)
+  await playStarter(game)
+  console.log('PASS 浏览器导出的单页与重新编译的两波工程均已离线通关')
+} finally {
+  await rm(tmp, { recursive: true, force: true })
+}

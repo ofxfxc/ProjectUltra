@@ -6,6 +6,7 @@ import { basename, join, resolve } from 'node:path'
 import { tryResources } from './resources/upgrade.mjs'
 import { withResources } from './resources.mjs'
 import { packTo } from './npm.mjs'
+import { buildMaker } from './maker.mjs'
 import { checkStarter } from './check-starter.mjs'
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -26,10 +27,14 @@ try {
     ['adventure', ''],
     ['index', '-workshop'],
     ['debug', '-debug'],
+    ['maker', '-maker'],
   ]) {
     await copyFile(file + '.html', join(stage, name + suffix + '.html'))
   }
   const tgz = await packTo(stage)
+  // 已通过浏览器验收的页面必须恰好包含本次发行的库包，不能在上传前静默换包。
+  if ((await buildMaker(tgz)) !== (await readFile(join(stage, name + '-maker.html'), 'utf8')))
+    throw Error('创作页和当前发行包不一致，请重新构建')
   const starter = join(stage, name + '-starter.zip')
   await checkStarter(tgz, async (cwd) => {
     execFileSync(

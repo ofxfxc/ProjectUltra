@@ -49,6 +49,7 @@ jobs:
           name: debug-${{ github.sha }}
           path: |
             debug.html
+            maker.html
             adventure.html
             index.html
             docs/API.md
