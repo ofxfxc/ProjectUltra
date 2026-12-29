@@ -6278,6 +6278,7 @@ export class Player {
   switchMode(mode: Mode): void;
   reset(): void;
   pause(value: boolean): void;
+  draw(): void;
   start(afterDraw?: (p: Player) => void): void;
   dispose(): void;
 }
@@ -6375,6 +6376,10 @@ export class Player {
 #### `pause`
 
 设置暂停并清空尚未消费的按键。
+
+#### `draw`
+
+立即重绘当前状态，不推进逻辑帧、不读取按键。可在调用 start 前绘制静态预览。
 
 #### `start`
 

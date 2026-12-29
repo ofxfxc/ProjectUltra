@@ -92,7 +92,7 @@ export class Player {
   }
   private last = 0
   private lag = 0
-  private request = 0
+  private request?: number
   private listeners = new AbortController()
 
   /**
@@ -405,7 +405,8 @@ export class Player {
     this.input.endStep()
   }
 
-  private draw() {
+  /** @brief 立即重绘当前状态，不推进逻辑帧、不读取按键。可在调用 start 前绘制静态预览。 */
+  draw() {
     const c = this.ink
     const b = this.battle
     c.save()
@@ -424,7 +425,7 @@ export class Player {
 
   /** @brief 使用固定逻辑步长运行；切换标签页后不追赶长时间积压的帧。 */
   start(afterDraw?: (p: Player) => void) {
-    if (this.request) return
+    if (this.request !== undefined || this.listeners.signal.aborted) return
     const loop = (now: number) => {
       this.lag += Math.min(0.1, (now - (this.last || now)) * 0.001) * (this.paused ? 1 : this.rate)
       this.last = now
@@ -434,14 +435,16 @@ export class Player {
       }
       this.draw()
       afterDraw?.(this)
-      this.request = requestAnimationFrame(loop)
+      // 宿主可以在 afterDraw 中卸载页面或切换到另一份预览。
+      if (!this.listeners.signal.aborted) this.request = requestAnimationFrame(loop)
     }
     this.request = requestAnimationFrame(loop)
   }
 
   /** @brief 停止更新并移除指针和键盘监听器。 */
   dispose() {
-    cancelAnimationFrame(this.request)
+    if (this.listeners.signal.aborted) return
+    if (this.request !== undefined) cancelAnimationFrame(this.request)
     this.listeners.abort()
     this.input.dispose()
     music('off')
