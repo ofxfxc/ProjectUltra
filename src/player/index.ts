@@ -1,4 +1,6 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { Extensions } from './extensions.ts'
+export { Extensions } from './extensions.ts'
 import { layers } from './layers.ts'
 import { prepareSpeech, invalidateBubble } from './bubbles.ts'
 export {
@@ -17,7 +19,7 @@ import { playerMessages } from './locales/index.ts'
 export { populateLanguages } from './languages.ts'
 export { playerMessages } from './locales/index.ts'
 import {
-  Game,
+  type Game,
   practiceCount,
   I18n,
   Input,
@@ -61,6 +63,7 @@ export type Mode = 'world' | 'battle' | 'practice'
 
 /** @brief 实例化后调用 start 启动；组件卸载时调用 dispose。 */
 export class Player {
+  readonly extensions = new Extensions()
   readonly input = new Input(unlock)
   readonly canvas: HTMLCanvasElement
   readonly skin: Theme
@@ -142,14 +145,14 @@ export class Player {
         { signal: this.listeners.signal },
       )
     this.i18n = new I18n(project.locale, playerMessages, project.locales)
-    this.game = new Game(project, sfx, this.i18n)
+    this.game = this.extensions.create(project, sfx, this.i18n, 'story')
     this.test = this.trial(encounterId)
-    this.practice = new Practice(() => this.trial(encounterId))
+    this.practice = new Practice(() => this.trial(encounterId, true))
     this.bind()
   }
 
-  private trial(id: string) {
-    const sandbox = new Game(this.project, sfx, this.i18n)
+  private trial(id: string, practice = false) {
+    const sandbox = this.extensions.create(this.project, sfx, this.i18n, practice ? 'practice' : 'trial')
     try {
       const battle = sandbox.encounter(id)
       battle.scope.own(() => sandbox.dispose())
@@ -170,7 +173,7 @@ export class Player {
     const b = this.trial(id)
     let practice: Practice
     try {
-      practice = new Practice(() => this.trial(id))
+      practice = new Practice(() => this.trial(id, true))
     } catch (error) {
       b.dispose()
       throw error
@@ -259,7 +262,7 @@ export class Player {
     const room = this.project.rooms.find((r) => r.id === id)
     if (!room) return false
     const data = this.game.save()
-    const g = new Game(this.project, sfx, this.i18n)
+    const g = this.extensions.create(this.project, sfx, this.i18n, 'playtest')
     data.world = { ...g.world.save(), flags: data.world.flags, variables: data.world.variables }
     if (!g.restore(data) || !g.world.travel(id)) {
       g.dispose()
@@ -298,7 +301,12 @@ export class Player {
     this.pause(false)
     if (this.mode === 'world') {
       this.game.dispose()
-      this.game = new Game(this.project, sfx, this.i18n)
+      this.game = this.extensions.create(
+        this.project,
+        sfx,
+        this.i18n,
+        this.testing ? 'playtest' : 'story',
+      )
       this.story.reset()
     }
     if (this.mode === 'battle') {
@@ -512,6 +520,7 @@ export class Player {
     this.original?.game.dispose()
     this.test.dispose()
     this.practice.dispose()
+    this.extensions.dispose()
     music('off')
   }
 }
@@ -541,3 +550,4 @@ export {
 } from './layers.ts'
 export { actionPose, type ActionPose } from './effects/windup.ts'
 export { drawParticles, type ParticlePainter } from './effects/particles.ts'
+export { pluginKit, readPlugin, type PluginKit, type PluginModule } from './plugin-file.ts'

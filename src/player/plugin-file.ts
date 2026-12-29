@@ -1,0 +1,56 @@
+/** @file 由本地文件显式加载受信任的独立 ES 模块。不要把存档、URL 或地图字段交给本接口。 */
+import * as engine from '../engine/index.ts'
+import * as paint from './paint.ts'
+import { PaintLayer, layers } from './layers.ts'
+import { drawParticles } from './effects/particles.ts'
+import { actionPose } from './effects/windup.ts'
+import { sfx } from './audio.ts'
+import { drawSprite } from './sheet.ts'
+import { fitLabel, label } from './typography.ts'
+import { SpriteCache } from './cache.ts'
+
+/** @brief 与播放器共享的引擎类和画笔。离线插件无需重复打包底层实现。 */
+export function pluginKit() {
+  return Object.freeze({
+    engine,
+    paint,
+    layers,
+    PaintLayer,
+    drawParticles,
+    actionPose,
+    sfx,
+    drawSprite,
+    fitLabel,
+    label,
+    SpriteCache,
+  })
+}
+
+/** @brief 传给 ES 模块默认工厂的参数。 */
+export type PluginKit = ReturnType<typeof pluginKit>
+/** @brief 单文件 ESM 可默认导出插件、插件数组或工厂。工厂可以在安装前异步准备资源。 */
+export type PluginModule =
+  | engine.Plugin
+  | readonly engine.Plugin[]
+  | ((
+      kit: PluginKit,
+    ) => engine.Plugin | readonly engine.Plugin[] | Promise<engine.Plugin | readonly engine.Plugin[]>)
+
+/**
+ * @brief 加载用户选择并信任的本地模块。模块在当前页面执行，拥有页面的脚本权限。
+ * @details 必须将依赖预打包为一个 ESM 文件。Blob URL 只在求值时存活，不自动存储或重新执行插件。
+ */
+export async function readPlugin(file: Blob): Promise<readonly engine.Plugin[]> {
+  if (!(file instanceof Blob) || !file.size) throw new TypeError('需要非空的本地插件文件')
+  const url = URL.createObjectURL(file.slice(0, file.size, 'text/javascript'))
+  try {
+    const entry: PluginModule = (await import(url)).default
+    const value = typeof entry === 'function' ? await entry(pluginKit()) : entry
+    const plugins: readonly engine.Plugin[] = Array.isArray(value) ? value : [value as engine.Plugin]
+    if (!plugins.length || plugins.some((p) => !p || typeof p.setup !== 'function'))
+      throw new TypeError('ESM default 缺少插件 setup')
+    return plugins
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}

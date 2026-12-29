@@ -33,8 +33,22 @@ export interface Project extends CampaignOptions {
   encounters: Record<string, EncounterSpec>
 }
 
+/** @brief 区分剧情、地图试跑、独立战斗和普通训练。录制的回放保持自己的输入与脚本。 */
+export type GameRole = 'story' | 'playtest' | 'trial' | 'practice'
+/** @brief 宿主可追加仅在本次运行中生效的扩展，不会更改项目或存档。 */
+export interface GameOptions {
+  role?: GameRole
+  extensions?: readonly Plugin[]
+}
+
 /** @brief 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。 */
 export class Game extends Campaign {
+  readonly role: GameRole
+  private readonly running = new Set<Encounter>()
+  /** @brief 取得尚未释放的遭遇，供运行中加载的插件接管已有实例。 */
+  get battles(): readonly Encounter[] {
+    return [...this.running]
+  }
   readonly world: World
   readonly events: EventBus<GameEvents>
   readonly scope: EventScope<GameEvents>
@@ -52,10 +66,12 @@ export class Game extends Campaign {
     project: Project,
     notify: FeedbackSink = () => {},
     i18n = new I18n(project.locale, project.locales),
+    options: GameOptions = {},
   ) {
     super(project)
     if (!project.heroes.length) throw new RangeError('至少需要一名队员')
     this.project = project
+    this.role = options.role ?? 'story'
     this.events = new EventBus<GameEvents>(project.seed)
     this.scope = new EventScope(this.events, 'game')
     this.plugins = new PluginHost(this)
@@ -84,7 +100,8 @@ export class Game extends Campaign {
       }
     }
     this.notify = notify
-    if (project.plugins) this.plugins.install(...project.plugins)
+    if (project.plugins || options.extensions)
+      this.plugins.install(...(project.plugins ?? []), ...(options.extensions ?? []))
     this.events.emit('game:start', { game: this }, project.id)
     this.world.activate()
   }
@@ -93,7 +110,7 @@ export class Game extends Campaign {
   dispose() {
     if (this.closing) return
     this.closing = true
-    this.battle?.dispose()
+    for (const battle of this.battles) battle.dispose()
     this.events.emit('game:dispose', { game: this }, this.project.id)
     this.world.scene.dispose()
     this.plugins.dispose()
@@ -158,9 +175,10 @@ export class Game extends Campaign {
     story = false,
     memory = this.memory,
   ) {
+    if (this.closing) throw new Error('游戏已释放')
     const spec = this.project.encounters[id]
     if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
-    return new Encounter(
+    const instance = new Encounter(
       this.project.battleRules
         ? { ...spec, rules: { ...this.project.battleRules, ...spec.rules } }
         : spec,
@@ -169,8 +187,14 @@ export class Game extends Campaign {
       this.notify,
       this.i18n,
       retry,
-      { id, events: this.events, memory, story, deferStart: story },
+      { id, events: this.events, memory, story, deferStart: true },
     )
+    this.running.add(instance)
+    instance.scope.own(() => {
+      this.running.delete(instance)
+    })
+    if (!story) instance.start()
+    return instance
   }
 
   /**

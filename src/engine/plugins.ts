@@ -1,4 +1,6 @@
 /** @file 受信任的同步插件。加载模块由宿主完成，纯逻辑层不接触网络或 DOM。 */
+import type { Encounter } from './encounter.ts'
+import type { GameScope } from './events/game-events.ts'
 import type { Game } from './game.ts'
 import type { Cancel } from './events/lifetime.ts'
 import { EventScope } from './events/scope.ts'
@@ -27,6 +29,33 @@ export class PluginContext extends EventScope<GameEvents> {
   /** @brief 当前剧情战斗使用战斗草稿，否则写入全局记忆。独立试战请使用 battle.memory。 */
   get memory() {
     return (this.game.battle?.memory ?? this.game.memory).space(this.owner)
+  }
+
+  /** @brief 在已有与未来的战斗中各安装一次。返回的撤销函数、战斗结束或插件卸载都会清理对应资源。 */
+  forBattles(install: (battle: Encounter, scope: GameScope) => void | Cancel): Cancel {
+    const watch = this.fork()
+    const attached = new WeakSet<Encounter>()
+    const visit = (battle: Encounter) => {
+      if (attached.has(battle) || battle.scope.disposed || watch.disposed) return
+      const scope = watch.fork(battle.scope)
+      attached.add(battle)
+      try {
+        const release = install(battle, scope)
+        synchronous(release)
+        if (typeof release === 'function') scope.own(release)
+      } catch (error) {
+        scope.dispose()
+        throw error
+      }
+    }
+    watch.on('battle:start', (e) => visit(e.data.battle))
+    try {
+      for (const battle of this.game.battles) visit(battle)
+    } catch (error) {
+      watch.dispose()
+      throw error
+    }
+    return () => watch.dispose()
   }
 
   /** @brief 以唯一名称提供能力。随插件卸载自动撤销。 */
@@ -143,6 +172,13 @@ export class PluginHost {
       this.changing = false
     }
     return loaded
+  }
+
+  /** @brief 查询直接依赖当前插件的已安装插件。 */
+  dependents(id: string) {
+    return Array.from(this.installed, ([key, plugin]) =>
+      plugin.requires.includes(id) ? key : undefined,
+    ).filter((key): key is string => key !== undefined)
   }
 
   /** @brief 存在依赖方时默认拒绝卸载。cascade=true 会先移除依赖方。 */
