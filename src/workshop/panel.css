@@ -194,3 +194,35 @@
 #tape-state[data-result='drift'] {
   color: #ff8a8a;
 }
+
+#inspector #tape-demo {
+  border-color: #385e70;
+  background-color: #132939;
+  color: #9ceeff;
+}
+#inspector #tape-demo:hover {
+  background-color: #225376;
+}
+#tape-seek {
+  display: grid;
+  gap: 6px;
+}
+#tape-frame {
+  min-width: 0;
+  height: 24px;
+  accent-color: #74e5ff;
+  touch-action: pan-y;
+}
+#tape-take:enabled {
+  color: #ffabb8;
+  border-color: #75415f;
+}
+#tape-panel > summary {
+  margin-bottom: 4px;
+}
+#tape-panel[open] > :not(summary) {
+  margin-top: 6px;
+}
+#tape-panel > button {
+  width: 100%;
+}

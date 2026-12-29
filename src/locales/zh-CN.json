@@ -83,7 +83,7 @@
   "tools.test": "试跑",
   "tools.fail": "此操作需要一个有效的房间和标记。",
   "tape.title": "录制与回放",
-  "tape.help": "从选定波次的开头录制。可暂停截取，X 只用于慢速。",
+  "tape.help": "录制时 X 仅用于慢移。可暂停并导出片段。",
   "tape.record": "从头录制",
   "tape.replay": "回放",
   "tape.save": "导出 JSON",
@@ -94,5 +94,12 @@
   "tape.ready": "已录制 · {count} 帧",
   "tape.match": "结果一致 · {count} 帧",
   "tape.drift": "结果不同 · {count} 帧",
-  "tape.invalid": "无法读取回放，请检查项目、波次和文件大小。"
+  "tape.invalid": "无法读取回放，请检查项目、波次和文件大小。",
+  "tape.demo": "无伤示范",
+  "tape.frame": "定位",
+  "tape.take": "从这里接手",
+  "tape.hint": "拖动后暂停。N 逐帧，P 继续。接手后保留此前的操作。",
+  "tape.recall": "查看上次录制",
+  "tape.seeking": "定位至第 {count} 帧",
+  "tape.armed": "已接手 · P 继续，N 逐帧"
 }

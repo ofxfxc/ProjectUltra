@@ -1,5 +1,6 @@
 /** @file 只由工作台和调试版加载。发行游戏剔除检查器脚本、样式和面板。 */
 import { type Player, type Mode, drawFieldGeometry, drawMenuGeometry, unlock } from '../player/index.ts'
+import demos from '../example/demos.json' with { type: 'json' }
 import { mapCamera } from '../example/map.ts'
 import { storyTools } from './story.ts'
 import { replayTools } from './replay.ts'
@@ -32,6 +33,7 @@ export function inspector(p: Player, change: (mode: Mode) => void, toast: (line:
       change('practice')
     },
     toast,
+    demos,
   )
   const normalGeometry = p.skin.arena?.hitboxes ?? false
   let revision = -1,

@@ -83,7 +83,7 @@
   "tools.test": "テスト",
   "tools.fail": "マップとフラグ名を確認してください。",
   "tape.title": "操作リプレイ",
-  "tape.help": "選んだ弾幕の最初から記録。途中で一時停止も可能です。X は低速移動のみ。",
+  "tape.help": "記録中の X は低速移動のみ。一時停止して途中まで保存できます。",
   "tape.record": "最初から記録",
   "tape.replay": "再生",
   "tape.save": "JSON 保存",
@@ -94,5 +94,12 @@
   "tape.ready": "記録済み · {count} フレーム",
   "tape.match": "結果一致 · {count} フレーム",
   "tape.drift": "結果不一致 · {count} フレーム",
-  "tape.invalid": "プロジェクト、弾幕、ファイルサイズを確認してください。"
+  "tape.invalid": "プロジェクト、弾幕、ファイルサイズを確認してください。",
+  "tape.demo": "ノーダメージのお手本",
+  "tape.frame": "コマ",
+  "tape.take": "ここから操作",
+  "tape.hint": "動かすと一時停止。N でコマ送り、P で再開。引き継ぐと直前までの操作も残ります。",
+  "tape.recall": "前の記録を再生",
+  "tape.seeking": "{count} フレームへ移動中",
+  "tape.armed": "引き継ぎ完了 · P で再開、N でコマ送り"
 }

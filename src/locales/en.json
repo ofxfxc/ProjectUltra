@@ -83,7 +83,7 @@
   "tools.test": "Test",
   "tools.fail": "Select a room and enter a valid flag.",
   "tape.title": "Input replay",
-  "tape.help": "Record the selected wave from the start. Pause for a clip. X only slows movement.",
+  "tape.help": "X slows movement while recording. Pause to export a clip.",
   "tape.record": "Record from start",
   "tape.replay": "Replay",
   "tape.save": "Export JSON",
@@ -94,5 +94,12 @@
   "tape.ready": "Recorded · {count} frames",
   "tape.match": "Result matched · {count} frames",
   "tape.drift": "Result differed · {count} frames",
-  "tape.invalid": "Check the project, wave and replay size."
+  "tape.invalid": "Check the project, wave and replay size.",
+  "tape.demo": "No-hit demo",
+  "tape.frame": "Frame",
+  "tape.take": "Take over here",
+  "tape.hint": "Drag to pause. N steps, P resumes. Taking over keeps earlier inputs.",
+  "tape.recall": "Last recording",
+  "tape.seeking": "Seeking frame {count}",
+  "tape.armed": "Ready · P resumes, N steps"
 }

@@ -64,7 +64,50 @@ export async function testWorkshop(browser, url) {
   await upload({ ...tape, frames: 1e9 })
   await page.waitForSelector('#toast:not([hidden])')
   assert.equal(await page.getAttribute('#tape-state', 'data-result'), 'match')
+  await page.click('#tape-demo')
+  await page.waitForSelector('#tape-seek:not([hidden])')
+  const slider = page.locator('#tape-frame')
+  const seek = async (frame) => {
+    await slider.fill(String(frame))
+    await page.waitForFunction((frame) => {
+      const text = document.querySelector('#tape-state')
+      return text.dataset.result !== 'seeking' && text.textContent.includes(frame + ' / 564')
+    }, frame)
+    await state('practice/practice/true')
+  }
+  const downloadTape = async () => {
+    const [next] = await Promise.all([page.waitForEvent('download'), page.click('#tape-save')])
+    return JSON.parse(await readFile(await next.path(), 'utf8'))
+  }
+  await seek(564)
+  assert.ok(await page.isDisabled('#tape-take'))
+  assert.equal(await page.getAttribute('#tape-state', 'data-result'), 'match')
+  const demo = await downloadTape()
+  assert.equal(demo.result.hits, 0)
+  assert.equal(demo.frames, 564)
+  await seek(39)
+  await page.keyboard.press('n')
+  await page.waitForFunction(() => document.querySelector('#tape-frame').value === '40')
+  await page.click('#tape-take')
+  await page.waitForSelector('#tape-seek', { state: 'hidden' })
+  await state('practice/practice/true')
+  await page.keyboard.down('ArrowUp')
+  await page.keyboard.press('n')
+  await page.keyboard.up('ArrowUp')
+  const branch = await downloadTape()
+  assert.equal(branch.frames, 41)
+  assert.deepEqual(branch.runs, [
+    [34, 0],
+    [6, 16],
+    [1, 4],
+  ])
+  await page.click('#tape-demo')
+  await page.click('#tape-recall')
+  await page.waitForSelector('#tape-state[data-result=match]')
+  assert.deepEqual(await downloadTape(), branch)
+  assert.ok(await page.isEnabled('#tape-take'))
   await page.click('#tape-title')
+  console.log('PASS 无伤演示、定位、逐帧接管、保留按键前缀和原录制')
   console.log('PASS 练习录制、JSON 下载与导入、片段回放、结果校验和异常输入保护')
   await page.uncheck('#tools-hit')
   await page.selectOption('#tools-rate', '0.5')
