@@ -275,5 +275,9 @@
   "angler.lit": "A school of fish waits under the lamp to cross the bridge.",
   "angler.lost": "Only your reflection looks back.",
   "angler.title": "A Sea Beneath the Bell",
-  "scene.lastHour": "K E E P E R   O F   T H E   L A S T   H O U R"
+  "scene.lastHour": "K E E P E R   O F   T H E   L A S T   H O U R",
+  "scenario.urgent": "Pendulum · Low HP",
+  "scenario.twins": "Wings · Pincer",
+  "scenario.shift": "Stubs and Stamps",
+  "scenario.swap": "Changing Shifts"
 }

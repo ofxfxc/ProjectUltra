@@ -275,5 +275,9 @@
   "angler.lit": "小魚が灯の下で橋を渡る順番を待っている。",
   "angler.lost": "鐘の底にいるのは自分だけ。",
   "angler.title": "鐘の底の海",
-  "scene.lastHour": "最 後 の 一 時 間 を 守 る 者"
+  "scene.lastHour": "最 後 の 一 時 間 を 守 る 者",
+  "scenario.urgent": "振り子・加速",
+  "scenario.twins": "折れた翼・挟み撃ち",
+  "scenario.shift": "半券と日付印・連携",
+  "scenario.swap": "半券と日付印・交代"
 }

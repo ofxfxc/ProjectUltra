@@ -136,6 +136,9 @@ export function inspection(pair = false): EncounterSpec {
     enemies: pair ? [inspector('a'), inspector('b')] : [inspector('solo')],
     waves: [stubs, stamp, punches],
     waveNames: ['@wave.stubs', '@wave.stamp', '@wave.punch'],
+    scenarios: pair
+      ? [{ name: '@scenario.shift' }, { name: '@scenario.swap', turns: [{}, {}] }]
+      : undefined,
     tp: 30,
     strategy: ({ enemy, index, round, combat, previous }) => {
       const alone = combat.enemies.filter((e) => e.hp && !e.spared).length === 1

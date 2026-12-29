@@ -102,6 +102,8 @@ const lines: Record<string, Line[]> = {
 /** @brief 可直接用 Tiled 编辑的第三张地图。 */
 export const vault = importTiled(data, { id: 'vault', script: (key) => lines[key] ?? [] })
 
+const volley = { commands: Array.from({ length: 3 }, () => ({ kind: 'attack' as const, target: 0 })) }
+
 /** @brief 示例首领，先倾听再回应可更快结束战斗。 */
 export const warden: EncounterSpec = {
   boss: true,
@@ -134,4 +136,11 @@ export const warden: EncounterSpec = {
   ],
   waves: [pendulum, chimes, hurdles, fan],
   waveNames: ['@wave.pendulum', '@wave.chimes', '@wave.hurdles', '@wave.fan'],
+  scenarios: [
+    {
+      name: '@scenario.urgent',
+      // 前两轮三人合攻，防御两轮后第五轮再次使出钟摆，此时已低于半血。
+      turns: [volley, volley, {}, {}, {}],
+    },
+  ],
 }

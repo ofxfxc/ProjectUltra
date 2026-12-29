@@ -1011,5 +1011,119 @@
       "active": 13,
       "jumps": 0
     }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "shift",
+    "wave": 3,
+    "frames": 318,
+    "runs": [
+      [41, 0],
+      [16, 9],
+      [59, 0],
+      [32, 2],
+      [13, 0],
+      [16, 5],
+      [89, 0],
+      [10, 8],
+      [42, 0]
+    ],
+    "result": {
+      "time": 5.295833333333334,
+      "x": 408.8373449553801,
+      "y": 162.49999999999977,
+      "hits": 0,
+      "grazes": 10,
+      "saved": 0.3041666666666655,
+      "tp": 23,
+      "emitted": 50,
+      "active": 11,
+      "jumps": 0
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "shift",
+    "wave": 4,
+    "frames": 316,
+    "runs": [
+      [41, 0],
+      [16, 10],
+      [59, 0],
+      [32, 1],
+      [13, 0],
+      [16, 6],
+      [89, 0],
+      [10, 8],
+      [40, 0]
+    ],
+    "result": {
+      "time": 5.262500000000001,
+      "x": 359.1626550446199,
+      "y": 162.49999999999977,
+      "hits": 0,
+      "grazes": 11,
+      "saved": 0.3374999999999988,
+      "tp": 25,
+      "emitted": 50,
+      "active": 11,
+      "jumps": 0
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "twins",
+    "wave": 2,
+    "frames": 310,
+    "runs": [
+      [54, 0],
+      [16, 8],
+      [132, 0],
+      [10, 4],
+      [98, 0]
+    ],
+    "result": {
+      "time": 5.163333333333334,
+      "x": 384,
+      "y": 154.89999999999986,
+      "hits": 0,
+      "grazes": 6,
+      "saved": 0.23666666666666591,
+      "tp": 14,
+      "emitted": 30,
+      "active": 30,
+      "jumps": 0
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "warden",
+    "wave": 4,
+    "frames": 353,
+    "runs": [
+      [36, 0],
+      [32, 9],
+      [152, 0],
+      [16, 10],
+      [95, 0],
+      [10, 1],
+      [12, 0]
+    ],
+    "result": {
+      "time": 5.8825,
+      "x": 327.51867247769064,
+      "y": 228,
+      "hits": 0,
+      "grazes": 4,
+      "saved": 0.11750000000000012,
+      "tp": 9,
+      "emitted": 115,
+      "active": 4,
+      "jumps": 0
+    }
   }
 ]

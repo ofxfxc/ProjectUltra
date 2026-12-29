@@ -233,6 +233,7 @@ export const project: Project = {
       })),
       waves: [wing(1), wing(-1)],
       waveNames: ['@wave.wingL', '@wave.wingR'],
+      scenarios: [{ name: '@scenario.twins' }],
       strategy: ({ index }) => ({ wave: index, target: 'rotate' }),
       tp: 24,
     },

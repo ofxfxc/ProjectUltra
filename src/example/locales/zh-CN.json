@@ -275,5 +275,9 @@
   "angler.lit": "有一排小鱼在灯下排队，等着过桥。",
   "angler.lost": "钟底只有你的倒影。",
   "angler.title": "钟底有海",
-  "scene.lastHour": "守 着 最 后 一 小 时"
+  "scene.lastHour": "守 着 最 后 一 小 时",
+  "scenario.urgent": "钟摆 · 残血加速",
+  "scenario.twins": "折翼 · 两面夹击",
+  "scenario.shift": "残票与落印 · 合击",
+  "scenario.swap": "残票与落印 · 换班"
 }
