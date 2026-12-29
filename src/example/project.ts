@@ -1,3 +1,4 @@
+import { inspection } from './railway/inspection.ts'
 import { exampleMessages } from './locales/index.ts'
 import type { Project } from '../engine/index.ts'
 import { fan, hurdles, rain } from './waves.ts'
@@ -14,7 +15,10 @@ export const project: Project = {
   id: 'ultra-demo-1',
   locales: exampleMessages,
   gold: 56,
-  recruits: { prismite: { need: 2, name: '@recruit.prismite', note: '@recruit.wings' } },
+  recruits: {
+    sniplet: { name: '@snip.solo', need: 2, note: '@snip.note' },
+    prismite: { need: 2, name: '@recruit.prismite', note: '@recruit.wings' },
+  },
   battleRules: { downTurns: 4, attackTP: true },
   gear: [
     { name: '@gear.crescent', slot: 'weapon', attack: 14 },
@@ -164,6 +168,8 @@ export const project: Project = {
       waves: [rain, fan, hurdles],
       tp: 0,
     },
+    snip: inspection(),
+    shift: inspection(true),
     twins: {
       enemies: [1, 2].map((n) => ({
         name: '@twin.' + n,

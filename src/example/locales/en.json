@@ -117,5 +117,22 @@
   "maestro.flip": "The commands have traded places.",
   "maestro.lock": "One command is locked. Dodge both notes!",
   "recruit.prismite": "Prismite",
-  "recruit.wings": "Expert guides. Say hello by landing on your nose."
+  "recruit.wings": "Expert guides. Say hello by landing on your nose.",
+  "snip.solo": "Sniplet",
+  "snip.a": "Sniplet A",
+  "snip.b": "Sniplet B",
+  "snip.show": "Show ticket",
+  "snip.showHint": "Ask for your seat. MERCY +55%",
+  "snip.fold": "Fold a boat",
+  "snip.sleep": "The boat rocks gently. Sniplet is nodding off.",
+  "snip.stamp": "Double check",
+  "snip.stampHint": "Help punch the ticket. MERCY +100%",
+  "snip.brittle": "Raindrops freeze on the punch!",
+  "snip.flavor": "Sniplet waits while you check every pocket.",
+  "snip.rest": "Snip… zzz…",
+  "snip.torn": "Leave me the stubs!",
+  "snip.check": "Tickets!{wait:0.15} Empty seats this way.",
+  "snip.bang": "One more stamp!",
+  "snip.punch": "You can punch, right?{wait:0.2} Hold Z!",
+  "snip.note": "On slow nights they punch holes in each other's tails."
 }

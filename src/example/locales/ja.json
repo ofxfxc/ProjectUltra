@@ -117,5 +117,22 @@
   "maestro.flip": "コマンドが入れ替わった！",
   "maestro.lock": "１つ封印された！２つの音符をよけろ！",
   "recruit.prismite": "コチョウ",
-  "recruit.wings": "道案内の名人。鼻の先にとまるのが あいさつ。"
+  "recruit.wings": "道案内の名人。鼻の先にとまるのが あいさつ。",
+  "snip.solo": "パッチン",
+  "snip.a": "パッチンＡ",
+  "snip.b": "パッチンＢ",
+  "snip.show": "きっぷを出す",
+  "snip.showHint": "座席をきく。みのがし +55%",
+  "snip.fold": "紙ぶね",
+  "snip.sleep": "ゆらゆら…　パッチンは ねむそうだ。",
+  "snip.stamp": "ダブル改札",
+  "snip.stampHint": "穴あけを手伝う。みのがし +100%",
+  "snip.brittle": "雨つぶが パッチンに こおりついた！",
+  "snip.flavor": "ポケットを全部さぐる間 パッチンは待っている。",
+  "snip.rest": "パチ…　ぐう…",
+  "snip.torn": "半券は のこしてよ！",
+  "snip.check": "きっぷ拝見！{wait:0.15}空席はこちら。",
+  "snip.bang": "もうひとつ ポン！",
+  "snip.punch": "穴をあけて！{wait:0.2}Ｚ長押し！",
+  "snip.note": "ひまな夜は おたがいの しっぽに穴をあける。"
 }

@@ -117,5 +117,22 @@
   "maestro.flip": "指令换位了。看准再按！",
   "maestro.lock": "一项指令被封锁了。躲开双声部！",
   "recruit.prismite": "幼蝶",
-  "recruit.wings": "找路很在行。停在鼻尖上是它们打招呼的方式。"
+  "recruit.wings": "找路很在行。停在鼻尖上是它们打招呼的方式。",
+  "snip.solo": "票钳仔",
+  "snip.a": "票钳仔甲",
+  "snip.b": "票钳仔乙",
+  "snip.show": "出示车票",
+  "snip.showHint": "请它找座位号，饶恕 +55%",
+  "snip.fold": "折纸船",
+  "snip.sleep": "纸船晃呀晃。票钳仔的眼皮打起了架。",
+  "snip.stamp": "双人检票",
+  "snip.stampHint": "帮忙打孔，饶恕 +100%",
+  "snip.brittle": "票钳上的雨水结了冰！",
+  "snip.flavor": "票钳仔等着你把口袋翻遍。",
+  "snip.rest": "咔……呼……",
+  "snip.torn": "存根留给我啊！",
+  "snip.check": "查票！{wait:0.15}空位请走这边。",
+  "snip.bang": "再盖一个！",
+  "snip.punch": "打孔会吧？{wait:0.2}按住 Z！",
+  "snip.note": "值夜班时没客人，就互相给尾巴打孔。"
 }

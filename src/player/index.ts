@@ -252,7 +252,7 @@ export class Player {
     const b = this.battle
     c.save()
     if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
-    else if (this.mode === 'practice') this.practice.draw(c, this.clock)
+    else if (this.mode === 'practice') this.practice.draw(c, this.clock, this.skin.arena)
     else this.skin.drawMap(c, this.game, this.clock)
     if (this.mode === 'world') this.story.draw(this.game)
     c.restore()

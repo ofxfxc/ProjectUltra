@@ -1,5 +1,5 @@
 import { Arena, type Point, type Encounter } from '../engine/index.ts'
-import { drawArena } from './arena/view.ts'
+import { drawArena, type ArenaView } from './arena/view.ts'
 import { grid, text, type Ink } from './paint.ts'
 import { sfx } from './audio.ts'
 
@@ -60,12 +60,12 @@ export class Practice {
   }
 
   /** @brief 渲染训练 HUD 和结束提示。 */
-  draw(c: Ink, t: number) {
+  draw(c: Ink, t: number, options?: ArenaView) {
     const tr = this.example.i18n
     grid(c, t, 432)
     c.save()
     c.translate(0, 58)
-    drawArena(c, this.arena)
+    drawArena(c, this.arena, options)
     c.restore()
     text(
       c,

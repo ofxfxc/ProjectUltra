@@ -2,7 +2,7 @@ import { reaction, overprint } from './effects/reaction.ts'
 import { balloon } from './speech.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
 import { actionSymbol, commands } from './commands.ts'
-import { drawArena } from './arena/view.ts'
+import { drawArena, type ArenaView } from './arena/view.ts'
 import { frame, grid, stamp, text, glow, glint, type Ink } from './paint.ts'
 import {
   action,
@@ -31,6 +31,8 @@ export type PartyPose =
 /** @brief 可替换的美术接口。默认战斗布局用于 1 至 3 名队员和 1 至 3 个敌人。 */
 export interface Skin {
   colors: string[]
+  /** @brief 自定义绘制弹体或叠加调试判定。训练与剧情共用。 */
+  arena?: ArenaView
   drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose): void
   drawEnemy(
     c: Ink,
@@ -366,7 +368,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
   const foes = enemies(c, b, s, time, skin)
   impact(c, b, heroes, foes, skin.colors)
   if (b.stage === 'speech') balloon(c, b, foes)
-  if (b.stage === 'wave' && b.arena) drawArena(c, b.arena)
+  if (b.stage === 'wave' && b.arena) drawArena(c, b.arena, skin.arena)
   transition(c, b, s, time)
   c.restore()
   b.combat.party.forEach((_, i) => partyCard(c, b, s, skin, time, i))

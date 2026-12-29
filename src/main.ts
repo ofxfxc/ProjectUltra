@@ -1,5 +1,6 @@
 import { Player, type Mode, unlock } from './player/index.ts'
 import { project } from './example/project.ts'
+import { drawSniplet, railwayBullet } from './example/railway/sniplet.ts'
 import { drawEnemy } from './example/moth.ts'
 import { drawParty } from './example/party.ts'
 import { scene } from './example/scenes.ts'
@@ -13,12 +14,24 @@ const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
 const game = new Player(document.querySelector('canvas')!, project, {
+  arena: { drawBullet: railwayBullet },
   drawEnemy(c, i, x, y, t, mercy, b, pose) {
     const hurt = pose.state === 'hurt' || pose.state === 'frozen' || pose.state === 'defeated'
     if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy, hurt)
     else if (b.spec.art === 'maestro')
       drawMaestro(c, x, y, t, mercy, hurt, pose.state === 'speak', pose.tired)
-    else drawEnemy(c, i, x, y, t, mercy, hurt, pose.tired)
+    else if (b.spec.art === 'snip') {
+      c.save()
+      c.translate(x, y)
+      c.scale(3, 3)
+      drawSniplet(
+        c,
+        t,
+        { hurt, tired: pose.tired, friendly: pose.mercy >= 100, speak: pose.state === 'speak' },
+        i === 1,
+      )
+      c.restore()
+    } else drawEnemy(c, i, x, y, t, mercy, hurt, pose.tired)
   },
   portrait,
   scene,

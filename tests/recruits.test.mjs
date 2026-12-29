@@ -24,6 +24,7 @@ const npc = {
 const room = { id: 'r', spawn: { x: 50, y: 70 }, npcs: [npc] }
 const gameData = {
   ...project,
+  recruits: { prismite: project.recruits.prismite },
   rooms: [room],
   encounters: {
     meet: {
