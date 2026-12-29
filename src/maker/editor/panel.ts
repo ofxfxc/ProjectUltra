@@ -12,6 +12,7 @@ import {
   type Score,
 } from '../project/draft.ts'
 import { button, el, options, select, setText, translate } from './dom.ts'
+import { PlacementUI } from './placement.ts'
 import { Matrix } from './matrix.ts'
 import type { Session } from './state.ts'
 import type { Pane } from './stage.ts'
@@ -112,12 +113,14 @@ function message(box: HTMLElement, key: Field, book: Session) {
 /** @brief 页面布局由模板决定，所有文案按语言即时替换。 */
 export class Panel {
   readonly matrix: Matrix
+  private readonly placement: PlacementUI
   private readonly book: Session
   private readonly sync: (() => void)[] = []
   private readonly numbers: (() => void)[] = []
   constructor(s: Session) {
     this.book = s
     this.matrix = new Matrix(s)
+    this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
       this.sync.push(message(label, label.dataset.field as Field, s))
     for (const label of document.querySelectorAll<HTMLElement>('[data-scale]'))
@@ -219,6 +222,7 @@ export class Panel {
     }
     for (const fn of this.numbers) fn()
     if (s.pane === 'waves') this.matrix.draw()
+    if (s.pane === 'map') this.placement.draw(full)
     setText(el('name'), d.lines[d.locale].title)
     button('undo').disabled = !s.history.canUndo
     button('redo').disabled = !s.history.canRedo

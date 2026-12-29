@@ -2,6 +2,7 @@
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
 import type { Draft } from '../project/draft.ts'
+import type { Target } from '../project/placement.ts'
 import type { Pane, Line } from './stage.ts'
 import { History } from './history.ts'
 import { translator } from './labels.ts'
@@ -27,6 +28,7 @@ function initial() {
 export class Session {
   readonly history = new History(initial())
   pane: Pane = 'story'
+  target: Target = 'spawn'
   line: Line = 'hello'
   index = 0
   column = 2
@@ -61,6 +63,7 @@ export class Session {
     this.column = 2
     this.line = 'hello'
     this.pane = 'story'
+    this.target = 'spawn'
     this.change(true)
   }
   edit(update: (d: Draft) => void, group?: string) {

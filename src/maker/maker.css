@@ -380,13 +380,13 @@ button.square {
 }
 #tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--edge);
 }
 #tabs button {
   height: 53px;
-  padding: 8px;
-  gap: 9px;
+  padding: 5px;
+  gap: 6px;
   border-radius: 0;
   border: none;
   color: var(--dim);
@@ -430,6 +430,40 @@ summary {
 }
 details label {
   margin-top: 10px;
+}
+body[data-map]:not([data-live]) #game {
+  cursor: crosshair;
+}
+#positions {
+  margin-top: 7px;
+  gap: 8px;
+}
+#positions button {
+  gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
+}
+#positions b {
+  background: var(--pin);
+  color: #0d0c19;
+  font: 700 14px/22px monospace;
+  width: 22px;
+  flex: none;
+  text-align: center;
+}
+#positions [aria-pressed='true'] {
+  border-color: var(--pin);
+  color: var(--pin);
+  background: #10101b;
+}
+#overlap {
+  color: var(--pink);
+  font-size: 14px;
+}
+#paths-tip {
+  border-top: 1px solid var(--edge);
+  padding-top: 13px;
+  line-height: 1.65;
 }
 #waves {
   gap: 12px;
@@ -781,7 +815,17 @@ dialog small {
     height: 45px;
   }
 }
+@media (max-width: 1050px) and (min-width: 871px), (max-width: 435px) {
+  #tabs svg {
+    display: none;
+  }
+}
 @media (max-width: 410px) {
+  #positions button {
+    padding: 6px;
+    gap: 6px;
+  }
+
   .actions {
     flex-wrap: wrap;
     justify-content: flex-start;

@@ -4,14 +4,25 @@ import { Player, unlock, pauseAudio } from '../../player/index.ts'
 import { createTheme } from '../../kit/index.ts'
 import { drawMap } from '../project/map.ts'
 import { makeGame } from '../project/game.ts'
+import type { Target } from '../project/placement.ts'
+import { drawPaths } from './paths.ts'
 import type { Draft } from '../project/draft.ts'
 import { demonstration } from '../example.ts'
 
-export type Pane = 'story' | 'battle' | 'waves'
+export type Pane = 'story' | 'map' | 'battle' | 'waves'
 export type Line = 'hello' | 'safe' | 'quiet'
 export type Mode = Pane | 'world' | 'demo'
-export type Shot = { draft: Draft; index: number; line: Line }
+export type Shot = { draft: Draft; index: number; line: Line; target: Target }
 const theme = createTheme({ drawMap })
+function skin(draft: Draft, mode: Mode, target?: Target) {
+  if (mode !== 'map') return theme
+  return createTheme({
+    drawMap(c, g, t) {
+      drawMap(c, g, t)
+      drawPaths(c, g.world, draft.map, target)
+    },
+  })
+}
 const none = new Set<string>(),
   ok = new Set(['ok']),
   back = new Set(['back'])
@@ -65,7 +76,7 @@ export class Stage {
   still(view: Shot, pane: Pane, col: number) {
     this.stop()
     const { draft, index, line } = view
-    const p = new Player(this.canvas, project(draft, pane), theme)
+    const p = new Player(this.canvas, project(draft, pane), skin(draft, pane, view.target))
     p.pauseOverlay = false
     if (pane === 'story') dialogue(p, line, true)
     if (pane === 'battle') p.mode = 'battle'
@@ -84,7 +95,7 @@ export class Stage {
   /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
   play({ draft, index, line }: Shot, mode: Mode) {
     this.stop()
-    const p = new Player(this.canvas, project(draft, mode), theme)
+    const p = new Player(this.canvas, project(draft, mode), skin(draft, mode))
     this.mode = mode
     this.live = p
     unlock()

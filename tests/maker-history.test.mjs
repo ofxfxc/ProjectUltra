@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { History, paint } from '../src/maker/editor/history.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { fields, languages, modes, menus, brushes, delivery } from '../src/maker/project/draft.ts'
+import { paths, targets } from '../src/maker/project/placement.ts'
 import { translator } from '../src/maker/editor/labels.ts'
 
 test('涂抹、连打、打开工程均可一次撤回，多次重做后继续分支', () => {
@@ -45,7 +46,7 @@ test('涂抹、连打、打开工程均可一次撤回，多次重做后继续�
 })
 test('所有脚本字段、心形、特效、指令与笔刷都有三语标题', () => {
   for (const lang of languages) {
-    for (const k of [...fields, ...modes, ...menus, ...delivery, ...brushes])
+    for (const k of [...fields, ...modes, ...menus, ...delivery, ...brushes, ...paths, ...targets])
       assert.ok(translator(lang)(k).trim())
   }
 })

@@ -53,8 +53,16 @@ function update(p: Player) {
   panel.matrix.beat(col >= 0 && col < 8 ? col : -1)
 }
 
+const preview = {
+  story: ['listen', 'storyHelp'],
+  map: ['mapTest', 'mapHelp'],
+  battle: ['fight', 'combo'],
+  waves: ['dodge', 'waveHelp'],
+} as const
+
 function view(live: boolean) {
   document.body.toggleAttribute('data-live', live)
+  document.body.toggleAttribute('data-map', book.pane === 'map')
   el('static').hidden = live
   el('live').hidden = !live
   el('touch').hidden = !live
@@ -62,20 +70,15 @@ function view(live: boolean) {
   const t = book.tr
   const sample = book.pane === 'waves' && original(book.score)
   button('demo').hidden = !sample
-  setText(
-    button('try'),
-    t(book.pane === 'story' ? 'listen' : book.pane === 'battle' ? 'fight' : 'dodge'),
-  )
-  if (!live) setText(el('view'), t('editor'))
-  const help =
-    book.pane === 'story'
-      ? 'storyHelp'
-      : book.pane === 'battle'
-        ? 'combo'
-        : sample
-          ? 'sampleHelp'
-          : 'waveHelp'
-  setText(el('hint'), live ? (stage.mode === 'world' ? t('start') + ' ' : '') + t('controls') : t(help))
+  const [action, help] = preview[book.pane]
+  setText(button('try'), t(action))
+  if (!live) {
+    setText(el('view'), t('editor'))
+    setText(el('hint'), t(sample ? 'sampleHelp' : help))
+    return
+  }
+  const field = stage.mode === 'world' || stage.mode === 'map'
+  setText(el('hint'), (field ? t('start') + ' ' : '') + t('controls'))
 }
 
 book.refresh = (full) => {
