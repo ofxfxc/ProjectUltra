@@ -1,4 +1,4 @@
-import { Arena, type Point, type Encounter } from '../engine/index.ts'
+import { createArena, type Arena, type Point, type Encounter } from '../engine/index.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { soulHint } from './arena/abilities.ts'
 import { grid, text, type Ink } from './paint.ts'
@@ -25,7 +25,8 @@ export class Practice {
 
   private create() {
     this.hits = 0
-    return new Arena(this.example.spec.waves[this.index](this.index, this.example.combat))
+    const { spec, combat } = this.example
+    return createArena(spec.waves[this.index](this.index, combat), combat)
   }
 
   /** @brief 选择波次，支持前后循环。 */

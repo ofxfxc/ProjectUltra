@@ -1,3 +1,4 @@
+import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
 import { integer, requireStat, validateEffect } from './rules.ts'
 
@@ -17,6 +18,7 @@ function createHero(hero: Hero): HeroState {
     if (effect.status) effect.status = { ...effect.status }
     return { ...skill, effect }
   })
+  if (hero.grazeBonus !== undefined) hero = { ...hero, grazeBonus: combineGraze(hero.grazeBonus) }
   return { ...hero, skills, maxHp, defending: false, down: 0, statuses: [] }
 }
 

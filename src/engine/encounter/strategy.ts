@@ -1,4 +1,4 @@
-import { Arena, type ArenaOptions, type Contact } from '../arena.ts'
+import { Arena, combineGraze, type ArenaOptions, type Contact } from '../arena.ts'
 import type { Combat } from '../combat.ts'
 import type { Intent, AttackIntent, EncounterSpec, WaveReport } from './model.ts'
 
@@ -31,6 +31,12 @@ export function decide(spec: EncounterSpec, b: Combat, previous?: WaveReport): A
   })
 }
 
+/** @brief 在普通、协同与练习波次中使用相同的全队加成。不会改写作者的配置。 */
+export function createArena(options: ArenaOptions, b: Combat) {
+  const grazeBonus = combineGraze(options.grazeBonus, ...b.party.map((h) => h.grazeBonus))
+  return new Arena({ ...options, grazeBonus })
+}
+
 type Layer = { options: ArenaOptions; intent: AttackIntent }
 
 /** @brief 多个来源共享一个碰撞场。第一层提供心形和边框，所有层必须兼容，持续时间取最大值。 */
@@ -55,16 +61,19 @@ export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly A
     layers.push({ options, intent })
   }
   if (!layers.length) return
-  return new Arena({
-    ...layers[0].options,
-    duration: Math.max(...layers.map((l) => l.options.duration)),
-    pattern(a, dt) {
-      for (const { options, intent } of layers) {
-        const fire = options.pattern
-        if (fire && a.time < options.duration) a.within(intent, () => fire(a, dt))
-      }
+  return createArena(
+    {
+      ...layers[0].options,
+      duration: Math.max(...layers.map((l) => l.options.duration)),
+      pattern(a, dt) {
+        for (const { options, intent } of layers) {
+          const fire = options.pattern
+          if (fire && a.time < options.duration) a.within(intent, () => fire(a, dt))
+        }
+      },
     },
-  })
+    b,
+  )
 }
 
 function counts(): Record<Contact['kind'], number> {

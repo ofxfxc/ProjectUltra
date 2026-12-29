@@ -187,7 +187,10 @@ export interface ArenaOptions {
   speed?: number
   radius?: number
   invincibility?: number
+  /** @brief 加在受击圆外的额外擦弹距离，默认 10。 */
   grazeRadius?: number
+  /** @brief 设置本波的增减量，与队员加成相加。 */
+  grazeBonus?: import('./bonuses.ts').GrazeBonus
   grazeTP?: number
   grazeRules?: GrazeRules
   gravity?: number

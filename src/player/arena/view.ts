@@ -203,10 +203,14 @@ function drawSoul(c: Ink, a: Arena, debug: boolean) {
     c.rotate({ down: 0, right: -Math.PI / 2, left: Math.PI / 2, up: Math.PI }[a.soul.pull])
   }
   if (flash > 0) {
+    c.save()
+    const scale = Math.max(0.8, Math.min(1.85, a.graze.scale.reach))
+    c.scale(scale, scale)
     c.globalAlpha = flash * 0.74
     stamp(c, outline, -19, -18, 3, color)
     c.globalAlpha = Math.max(0, flash * 1.4 - 0.24)
     stamp(c, outline, -13, -12, 2, '#fff')
+    c.restore()
   }
   c.globalAlpha = Math.floor(a.shield * 8) % 2 ? 0.46 : 1
   stamp(c, heart, -9, -8, 2, color)

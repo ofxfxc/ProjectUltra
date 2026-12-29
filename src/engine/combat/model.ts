@@ -62,6 +62,8 @@ export type Skill = { name: string; cost: number; effect: Readonly<Effect>; hint
 
 /** @brief 队员配置。hp 为当前生命，省略 maxHp 时视为满血。 */
 export type Hero = {
+  /** @brief 加法叠加至全队的擦弹范围、TP、时间奖励。 */
+  grazeBonus?: import('../arena/bonuses.ts').GrazeBonus
   /** @brief 稳定 ID，合同行动引用它，不依赖名字或译文。 */
   id?: string
   name: string

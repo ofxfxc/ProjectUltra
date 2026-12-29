@@ -21,6 +21,7 @@ export { Gravity } from './arena/gravity.ts'
 export { Soul } from './arena/soul.ts'
 export { Powers, type Round } from './arena/powers.ts'
 export { Rails } from './arena/rail.ts'
+export { combineGraze, type GrazeBonus } from './arena/bonuses.ts'
 export { Graze } from './arena/graze.ts'
 
 const hz = 120

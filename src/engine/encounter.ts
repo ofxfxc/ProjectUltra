@@ -17,7 +17,7 @@ export {
   type MenuHazard,
 } from './encounter/menu.ts'
 import { Opposition } from './encounter/opposition.ts'
-export { composeWaves } from './encounter/strategy.ts'
+export { composeWaves, createArena } from './encounter/strategy.ts'
 export type { SpeechFrame } from './encounter/speech.ts'
 import type { Point } from './arena.ts'
 import { type Combat, type Command, type Hero, type Item, type Plan } from './combat.ts'
