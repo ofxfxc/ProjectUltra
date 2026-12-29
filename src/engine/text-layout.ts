@@ -1,7 +1,7 @@
 import type { Glyph } from './typewriter.ts'
 
 /** @brief 已排版字素，坐标相对于当前页正文起点。 */
-export type Letter = Glyph & { x: number; y: number }
+export type Letter = Glyph & { x: number; y: number; index: number }
 
 /** @brief 由宿主提供测量函数，逻辑层不依赖 DOM 或字体文件。 */
 export interface TextArea {
@@ -72,7 +72,7 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
     if (x && x + size > width && size <= width) newline()
     for (; i < end; i++) {
       if (x && x + sizes[i] > width) newline()
-      pages.at(-1)!.push({ ...glyphs[i], x, y: row * lineHeight })
+      pages.at(-1)!.push({ ...glyphs[i], x, y: row * lineHeight, index: i })
       x += sizes[i]
     }
   }

@@ -110,6 +110,15 @@ export class Conversation {
     this.seek()
   }
 
+  /** @brief 根据可见编号选择分支，存档仍使用原剧本下标。 */
+  select(index: number) {
+    if (!this.frame || this.waiting || !Number.isInteger(index)) return false
+    const raw = this.available[index]
+    if (raw === undefined) return false
+    this.frame.selected = raw
+    return true
+  }
+
   /** @brief 切换选项或确认。相反方向同时按下时选项保持不变。 */
   step(pressed: ReadonlySet<string>) {
     if (!this.frame || this.waiting) return

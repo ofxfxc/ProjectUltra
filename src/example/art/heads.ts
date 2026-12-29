@@ -60,6 +60,7 @@ export function head(
   back: boolean,
   blink: boolean,
   mouth: boolean,
+  mood = 'normal',
 ) {
   draw(-7, -8, hair[i])
   const d = side ? 2 : 0
@@ -88,11 +89,20 @@ export function head(
       ])
     }
     for (const x of side ? [2] : [-3, 2]) {
-      if (blink) draw(d + x, 0, ['##'])
+      if (mood === 'smile') draw(d + x - 1, -1, ['.##.', '#..#'])
+      else if (mood === 'shock') draw(d + x - 1, -2, ['.##.', '#WW#', '#W##', '.##.'])
+      else if (mood === 'sad') draw(d + x - 1, -1, [x < 0 ? '..##' : '##..', '#..#', '.cc.'])
+      else if (blink) draw(d + x, 0, ['##'])
       else draw(d + x, -1, ['##', 'W#', i === 0 ? 'zz' : i === 1 ? 'z#' : 'bb'])
       draw(d + x, 2, ['cc'])
     }
-    if (mouth) draw(d + (side ? 2 : -1), 2, ['n#', 'cc'])
+    if (mood === 'angry') {
+      draw(-4, -3, ['##......##', '..#....#..'])
+    }
+    if (mouth) draw(d + (side ? 2 : -1), 2, ['##', 'nc'])
+    else if (mood === 'smile') draw(-1, 2, ['nn'])
+    else if (mood === 'shock') draw(-1, 2, ['#n'])
+    else if (mood === 'sad') draw(-1, 2, ['pp'])
     if (i === 2) draw(-6 + d, 0, ['#Y#', '#G#', '.#.'])
   }
   if (i === 2) {

@@ -150,6 +150,11 @@ export class World {
     }
   }
 
+  /** @brief 直接移动分支光标。可供触摸和无障碍菜单使用，不执行确认。 */
+  selectChoice(index: number): boolean {
+    return this.script?.select(index) ?? false
+  }
+
   /** @brief 外部战斗模块应处理的遭遇 ID，结束后调用 resume。 */
   get encounter() {
     return this.script?.encounter

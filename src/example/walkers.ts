@@ -202,3 +202,28 @@ export function drawWalker(
   c.drawImage(frame, -40, -74 - Math.round(lift), 80, 80)
   c.restore()
 }
+/** @brief 供对白使用的半身像。与地图角色共享发型和衣装，表情可独立于走路动作。 */
+export function drawPortrait(c: Canvas, index: number, t: number, talking: boolean, mood?: string) {
+  const i = colors[index] ? index : 0
+  const size = i === 2 ? 4 : 5
+  const palette = colors[i]
+  const draw: Stamp = (x, y, rows) => {
+    for (let j = 0; j < rows.length; j++)
+      for (let k = 0; k < rows[j].length; k++) {
+        const color = palette[rows[j][k]]
+        if (color) {
+          c.fillStyle = color
+          c.fillRect(x + k, y + j, 1, 1)
+        }
+      }
+  }
+  c.save()
+  c.translate(0, i === 2 ? 8 : -2)
+  c.scale(size, size)
+  draw(-6, 5, coats[i])
+  if (i === 0) draw(-7, 4, ['mmmwwmmmmmmmb', 'bbmmmmwwmmbbb', '..bbmmmmbbb..'])
+  else if (i === 1) draw(-6, 4, ['.mmwGbbGwmm.', '..mmYmmYmm..'])
+  else draw(-6, 4, ['.wmmYGGYmmw.', 'mbbbmYYmbbbm'])
+  head(draw, i, false, false, t % 3.37 < 0.1, talking && Math.sin(37 * t) > -0.35, mood)
+  c.restore()
+}

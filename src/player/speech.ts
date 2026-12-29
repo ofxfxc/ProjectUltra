@@ -1,7 +1,14 @@
-import { paginate, typeset, type Encounter, type Point, type Letter } from '../engine/index.ts'
+import {
+  paginate,
+  glyphOffset,
+  type Glyph,
+  type Encounter,
+  type Point,
+  type Letter,
+} from '../engine/index.ts'
 import { text, type Ink } from './paint.ts'
 
-const cache = new WeakMap<Encounter, { full: string; rows: Letter[][] }>()
+const cache = new WeakMap<Encounter, { glyphs: readonly Glyph[]; rows: Letter[][] }>()
 
 /** @brief 对准当前说话者的气泡。按完整句子排版，逐字显示时不改变断行位置。 */
 export function balloon(c: Ink, b: Encounter, positions: Point[]) {
@@ -16,14 +23,14 @@ export function balloon(c: Ink, b: Encounter, positions: Point[]) {
   c.save()
   c.font = '18px UltraPixel,monospace'
   let memory = cache.get(b)
-  if (!memory || memory.full !== line.full) {
-    const rows = paginate(typeset(line.full), {
+  if (!memory || memory.glyphs !== line.glyphs) {
+    const rows = paginate(line.glyphs, {
       width: w - 24,
       lineHeight: 20,
       rows: 4,
       measure: (v) => Math.round(c.measureText(v).width),
     })
-    cache.set(b, (memory = { full: line.full, rows }))
+    cache.set(b, (memory = { glyphs: line.glyphs, rows }))
   }
   for (const n of [3, 0]) {
     c.fillStyle = n ? '#020107' : '#fffefa'
@@ -34,20 +41,16 @@ export function balloon(c: Ink, b: Encounter, positions: Point[]) {
   c.textAlign = 'left'
   c.textBaseline = 'middle'
   c.fillStyle = '#080610'
-  let visible = line.text.length
-  for (const page of memory.rows) {
-    const n = page.reduce((sum, g) => sum + g.value.length, 0)
-    if (visible > n) {
-      visible -= n
-      continue
-    }
-    const shift = (h - (page.at(-1)?.y ?? 0)) / 2
-    for (const g of page) {
-      visible -= g.value.length
-      if (visible < 0) break
-      c.fillText(g.value, x + 12 + g.x, Math.floor(y + shift + g.y))
-    }
-    break
+  const page =
+    memory.rows.find((group) => (group.at(-1)?.index ?? -1) >= line.shown - 1) ??
+    memory.rows.at(-1) ??
+    []
+  const shift = (h - (page.at(-1)?.y ?? 0)) / 2
+  for (const g of page) {
+    if (g.index >= line.shown) break
+    const d = glyphOffset(g, g.index, line.clock)
+    c.fillStyle = g.color === '#fff' ? '#080610' : g.color
+    c.fillText(g.value, Math.round(x + 12 + g.x + d.x), Math.floor(y + shift + g.y + d.y))
   }
   c.restore()
 }

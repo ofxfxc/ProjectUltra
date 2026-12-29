@@ -18,8 +18,7 @@ const game = new Player(document.querySelector('canvas')!, project, {
   drawEnemy(c, i, x, y, t, mercy, b, pose) {
     const hurt = pose.state === 'hurt' || pose.state === 'frozen' || pose.state === 'defeated'
     if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy, hurt)
-    else if (b.spec.art === 'maestro')
-      drawMaestro(c, x, y, t, mercy, hurt, pose.state === 'speak', pose.tired)
+    else if (b.spec.art === 'maestro') drawMaestro(c, x, y, t, mercy, hurt, !!pose.talking, pose.tired)
     else if (b.spec.art === 'snip') {
       c.save()
       c.translate(x, y)
@@ -27,7 +26,7 @@ const game = new Player(document.querySelector('canvas')!, project, {
       drawSniplet(
         c,
         t,
-        { hurt, tired: pose.tired, friendly: pose.mercy >= 100, speak: pose.state === 'speak' },
+        { hurt, tired: pose.tired, friendly: pose.mercy >= 100, speak: !!pose.talking },
         i === 1,
       )
       c.restore()

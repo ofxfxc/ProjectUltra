@@ -5,7 +5,7 @@ import { tower, light } from './art/tower.ts'
 import { island } from './art/island.ts'
 import { keeper, beacon } from './sprites.ts'
 import { drawWalker } from './walkers.ts'
-import { drawParty } from './party.ts'
+import { drawPortrait } from './walkers.ts'
 import { drawWarden } from './warden.ts'
 import { market } from './art/market.ts'
 import { hall } from './art/vault.ts'
@@ -115,7 +115,7 @@ function objects(c: Canvas, npc: NPC, world: World, time: number) {
 }
 
 /** @brief 为剧情角色绘制肖像。传入的画布坐标已经移到头像中心。 */
-export function portrait(c: Canvas, id: string, t: number, speaking: boolean) {
+export function portrait(c: Canvas, id: string, t: number, speaking: boolean, expression?: string) {
   c.beginPath()
   c.rect(-46, -46, 92, 92)
   c.clip()
@@ -135,8 +135,7 @@ export function portrait(c: Canvas, id: string, t: number, speaking: boolean) {
     c.scale(1.2, 1.2)
     drawWarden(c, 0, 48, t, 0)
   } else {
-    c.scale(2.4, 2.4)
-    drawParty(c, Number(id) || 0, 0, 46, t, 'idle')
+    drawPortrait(c, Number(id) || 0, t, speaking, expression)
   }
 }
 

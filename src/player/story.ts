@@ -63,10 +63,14 @@ export class StoryUI {
     }
     const d = game.world.dialogue
     if (d) {
+      this.box.layout(this.c, d, this.skin.portrait)
       const target = this.box.pick(p.x, p.y, d)
       if (target !== undefined) {
-        for (let i = 0; i < (target - d.selected + d.choices.length) % d.choices.length; i++)
-          game.world.step(0, new Set(), new Set(['right']))
+        game.world.selectChoice(target)
+        if (p.x < 82 || p.x >= 684) {
+          sfx('move')
+          return true
+        }
       }
     }
     return false

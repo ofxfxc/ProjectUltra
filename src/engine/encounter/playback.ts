@@ -38,6 +38,8 @@ export function cues(rows: readonly ActionResult[], from: number, to: number, no
 
 /** @brief 当前要绘制的敌人状态。age 是从反应开始到现在的秒数。 */
 export interface EnemyPose {
+  talking?: boolean
+  expression?: string
   state: 'idle' | 'speak' | 'cast' | 'hurt' | 'dodge' | 'tired' | 'ready' | 'block' | Resolution
   age: number
   hp: number
@@ -49,9 +51,12 @@ export interface EnemyPose {
 /** @brief 按真实的结算顺序回放，不能提前显示还未发生的治疗、倒地或离场。 */
 export function playback(b: Encounter) {
   const heroes = b.combat.party.map((h) => ({ hp: h.hp, defending: h.defending }))
+  const line = b.stage === 'speech' ? b.speech : undefined
   const foes: EnemyPose[] = b.combat.enemies.map((e, i) => ({
+    talking: line?.source === i && line.talking,
+    expression: line?.source === i ? line.face : undefined,
     state:
-      b.stage === 'speech' && b.speech?.source === i
+      line?.source === i
         ? 'speak'
         : b.stage === 'wave' &&
             b.intents.some((intent) => intent.source === i && intent.wave !== undefined)
