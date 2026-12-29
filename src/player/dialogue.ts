@@ -92,10 +92,16 @@ export class DialogueBox {
     return false
   }
 
-  /** @brief 点击命中对话选项时返回原始下标。 */
+  /** @brief 只有当前台词最后一页显字完毕后才能提交分支。 */
+  get complete() {
+    return (
+      this.pages.length > 0 && this.shown === this.letters.length && this.page === this.pages.length - 1
+    )
+  }
+
+  /** @brief 点击命中对话选项时返回可见下标，翻页按钮指向目标页的首项。 */
   pick(x: number, y: number, d: Dialogue) {
-    if (this.shown < this.letters.length || this.page + 1 < this.pages.length || y < 148 || y > 195)
-      return
+    if (!this.complete || y < 148 || y > 195) return
     const start = Math.floor(d.selected / 3) * 3
     const n = Math.min(3, d.choices.length - start)
     if (d.choices.length > 3) {

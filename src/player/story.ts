@@ -65,12 +65,12 @@ export class StoryUI {
     if (d) {
       this.box.layout(this.c, d, this.skin.portrait)
       const target = this.box.pick(p.x, p.y, d)
-      if (target !== undefined) {
-        game.world.selectChoice(target)
-        if (p.x < 82 || p.x >= 684) {
-          sfx('move')
-          return true
-        }
+      // 点到选项外的空白只吞掉这次触摸。快进台词和键盘确认仍由输入层处理。
+      if (target === undefined) return this.box.complete && d.choices.length > 0
+      game.world.selectChoice(target)
+      if (p.x < 82 || p.x >= 684) {
+        sfx('move')
+        return true
       }
     }
     return false
