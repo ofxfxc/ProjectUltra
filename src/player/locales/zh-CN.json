@@ -53,5 +53,9 @@
   "ui.block": "格挡",
   "ui.down": "倒地",
   "ui.turn": "回合",
-  "ui.aim": "目标"
+  "ui.aim": "目标",
+  "bag.recruits": "招募名册",
+  "bag.joined": "已加入",
+  "bag.lost": "已离去",
+  "bag.tally": "饶恕 {spared}  安抚 {pacified}  击败 {defeated}  冻结 {frozen}"
 }

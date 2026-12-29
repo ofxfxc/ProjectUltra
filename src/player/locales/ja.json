@@ -53,5 +53,9 @@
   "ui.block": "防御",
   "ui.down": "ダウン",
   "ui.turn": "ターン",
-  "ui.aim": "標的"
+  "ui.aim": "標的",
+  "bag.recruits": "なかま",
+  "bag.joined": "なかま",
+  "bag.lost": "ロスト",
+  "bag.tally": "にがす {spared}　ねむり {pacified}　たおす {defeated}　こおり {frozen}"
 }

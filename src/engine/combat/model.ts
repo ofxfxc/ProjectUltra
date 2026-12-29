@@ -95,6 +95,8 @@ export interface Act {
 /** @brief 敌人配置。每名敌人拥有独立的交互列表及饶恕增量。 */
 export interface Enemy {
   id?: string
+  /** @brief 引用 Project.recruits 的物种 ID。省略则不参与招募。 */
+  recruit?: string
   name: string
   hp: number
   defense?: number

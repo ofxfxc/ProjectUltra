@@ -3,7 +3,7 @@ import type { Skin } from './battle.ts'
 import { sfx, type Cue } from './audio.ts'
 import { frame, text, stamp, type Ink } from './paint.ts'
 
-type Page = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell'
+type Page = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell' | 'recruits'
 type Entry = { label: string; meta: string; accept: () => void }
 
 /** @brief 用一个控制器处理选择、滚动、购买、出售、治疗和换装。 */
@@ -75,6 +75,31 @@ export class Inventory {
         }
       })
     }
+    if (this.page === 'recruits')
+      return g.recruits.map((r) => ({
+        label: r.state === 'unknown' ? '???' : tr.resolve(r.name),
+        meta:
+          r.state === 'joined'
+            ? tr.t('bag.joined')
+            : r.state === 'lost'
+              ? tr.t('bag.lost')
+              : r.count + ' / ' + r.need,
+        accept: () => {
+          this.notice =
+            r.state === 'joined' && r.note
+              ? r.note
+              : {
+                  key: 'bag.tally',
+                  values: {
+                    spared: r.spared,
+                    pacified: r.pacified,
+                    frozen: r.frozen,
+                    defeated: r.defeated,
+                  },
+                }
+          sfx('ok')
+        },
+      }))
     if (this.page === 'target')
       return g.party.map((h, i) => ({
         label: tr.resolve(h.name),
@@ -134,11 +159,12 @@ export class Inventory {
   }
 
   private tabs(g: Game, dir: number) {
-    const count = g.party.length + 1
-    const index = this.page === 'bag' ? 0 : this.hero + 1
+    const count = g.party.length + (g.recruits.length ? 2 : 1)
+    const index = this.page === 'bag' ? 0 : this.page === 'recruits' ? count - 1 : this.hero + 1
     const next = (index + dir + count) % count
-    this.hero = Math.max(0, next - 1)
-    this.enter(next === 0 ? 'bag' : 'gear')
+    const guide = next > g.party.length
+    this.hero = guide ? 0 : Math.max(0, next - 1)
+    this.enter(next === 0 ? 'bag' : guide ? 'recruits' : 'gear')
   }
 
   /** @brief 面板打开期间消费动作，阻止角色移动。 */
@@ -155,7 +181,7 @@ export class Inventory {
       this.back(g)
       return true
     }
-    if (this.page === 'gear' || this.page === 'bag') {
+    if (this.page === 'gear' || this.page === 'bag' || this.page === 'recruits') {
       if (pressed.has('right') || pressed.has('left') || (point && point.y < 103)) {
         this.tabs(g, pressed.has('left') || (point && point.x < 384) ? -1 : 1)
         return true
@@ -200,7 +226,7 @@ export class Inventory {
     c.fillStyle = '#040010c9'
     c.fillRect(0, 0, 768, 432)
     frame(c, 54, 36, 660, 360, 'white', '#07050f', 4)
-    const tabs = this.page === 'gear' || this.page === 'bag'
+    const tabs = this.page === 'gear' || this.page === 'bag' || this.page === 'recruits'
     text(c, tabs ? '◀   ' + title + '   ▶' : (title ?? ''), 382, 73, 24, gold)
     text(c, g.gold + ' G', 681, 73, 22, gold, 'right')
     g.party.slice(0, 3).forEach((h, i) => {
@@ -230,6 +256,15 @@ export class Inventory {
       text(c, r.label, 362, y, 21, active ? gold : '#fff', 'left', 174)
       text(c, r.meta, 681, y, 18, '#c8d4eb', 'right', 142)
     })
-    text(c, tr.resolve(this.notice) || tr.t(tabs ? 'bag.tabs' : 'bag.help'), 384, 367, 19, '#c9c2eb')
+    text(
+      c,
+      tr.resolve(this.notice) || tr.t(tabs ? 'bag.tabs' : 'bag.help'),
+      384,
+      367,
+      19,
+      '#c9c2eb',
+      'center',
+      610,
+    )
   }
 }

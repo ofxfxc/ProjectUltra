@@ -1,3 +1,4 @@
+import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
 import { I18n, type Catalog } from './i18n.ts'
 import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
@@ -13,6 +14,7 @@ export interface Project extends CampaignOptions {
   /** @brief 作者词典。角色名、对白、物品等字符串均可写作 @键名。 */
   locales?: Catalog
   battleRules?: BattleRules
+  recruits?: Recruits
   rooms: Room[]
   heroes: Hero[]
   items: Item[]
@@ -49,6 +51,13 @@ export class Game extends Campaign {
     for (const room of project.rooms) {
       for (const npc of room.npcs ?? []) this.validateScript(npc.lines)
     }
+    validateRecruits(project.recruits)
+    for (const spec of Object.values(project.encounters)) {
+      for (const e of spec.enemies) {
+        if (e.recruit && !Object.hasOwn(project.recruits ?? {}, e.recruit))
+          throw new RangeError('未知招募对象 ' + e.recruit)
+      }
+    }
     this.notify = notify
   }
 
@@ -74,6 +83,11 @@ export class Game extends Campaign {
 
   protected get locked() {
     return !!this.battle || !!this.world.encounter
+  }
+
+  /** @brief 所有物种的累计招募进度。 */
+  get recruits() {
+    return recruits(this.world, this.project.recruits)
   }
 
   /** @brief 由当前对话打开的商店。 */
@@ -121,6 +135,7 @@ export class Game extends Campaign {
       this.world.resume(
         stage === 'won',
         combat.enemies.every((enemy) => enemy.spared),
+        stage === 'won' ? victory(this.world, combat.enemies, this.project.recruits) : {},
       )
       this.battle = undefined
       return stage

@@ -53,5 +53,9 @@
   "ui.block": "BLOCK",
   "ui.down": "DOWN",
   "ui.turn": "TURN",
-  "ui.aim": "TARGET"
+  "ui.aim": "TARGET",
+  "bag.recruits": "Recruits",
+  "bag.joined": "Recruited",
+  "bag.lost": "Lost",
+  "bag.tally": "Spared {spared}  Pacified {pacified}  Defeated {defeated}  Frozen {frozen}"
 }

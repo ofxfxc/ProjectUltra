@@ -115,5 +115,7 @@
   "maestro.dodge": "The Maestro slipped past the downbeat.",
   "maestro.menu": "Move your cursor away from pink notes!",
   "maestro.flip": "The commands have traded places.",
-  "maestro.lock": "One command is locked. Dodge both notes!"
+  "maestro.lock": "One command is locked. Dodge both notes!",
+  "recruit.prismite": "Prismite",
+  "recruit.wings": "Expert guides. Say hello by landing on your nose."
 }

@@ -6,7 +6,17 @@ import { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
-import type { Actor, Direction, Footprint, NPC, Point, Room } from './world/model.ts'
+import type {
+  Actor,
+  Direction,
+  Footprint,
+  NPC,
+  Point,
+  Room,
+  Verdict,
+  Gate,
+  Event,
+} from './world/model.ts'
 
 export type {
   Actor,
@@ -152,6 +162,17 @@ export class World {
     return this.script?.closeShop() ?? false
   }
 
+  /** @brief 对话、地图和自定义界面公用的剧情条件检查。 */
+  allows(condition: Gate) {
+    return this.progress.allows(condition)
+  }
+
+  /** @brief 向剧情写入标记与计数。适用于小游戏或自定义战斗的结算。 */
+  record(change: Pick<Event, 'add' | 'set' | 'clear'>) {
+    const { add, set, clear } = change
+    this.progress.apply({ add, set, clear })
+  }
+
   /** @brief 读取整数剧情变量，默认值为零。 */
   value(name: string): number {
     return this.progress.variables.get(name) ?? 0
@@ -215,9 +236,9 @@ export class World {
    * @param spared 是否所有敌人都被饶恕。
    * @param won 胜利后写入对应标记并继续对话，失败则直接回到探索。
    */
-  resume(won: boolean, spared = false): void {
+  resume(won: boolean, spared = false, outcomes: Omit<Verdict, 'spared'> = {}): void {
     if (!this.encounter) return
-    this.script?.resume(won, spared)
+    this.script?.resume(won, { ...outcomes, spared })
     this.patrols.reset()
   }
 

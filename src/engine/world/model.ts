@@ -39,10 +39,25 @@ export interface FollowRules {
 }
 
 /** @brief 剧情变量区间，包含两端，未设置的变量视为零。 */
-export interface Condition {
-  variable: string
-  min?: number
-  max?: number
+export type Condition =
+  | { variable: string; min?: number; max?: number }
+  | { flag: string }
+  | { all: readonly Condition[] }
+  | { any: readonly Condition[] }
+  | { not: Condition }
+
+/** @brief 选项、剧本和地图共用的可见性条件，按与关系计算。 */
+export interface Gate {
+  requires?: string
+  unless?: string
+  when?: Condition
+}
+
+/** @brief 遭遇结局。混合队伍可以同时有冻结与安抚，spared 只在全体和平离场时成立。 */
+export interface Verdict {
+  spared: boolean
+  frozen?: boolean
+  pacified?: boolean
 }
 
 /** @brief 台词和选项共用的事件，遭遇获胜或关闭商店后才提交。 */
@@ -55,10 +70,12 @@ export interface Event {
   add?: Readonly<Record<string, number>>
   onSpare?: string
   onDefeat?: string
+  onFreeze?: string
+  onPacify?: string
 }
 
 /** @brief 选项可插入子对话，结束后接回主线。 */
-export interface Choice extends Event {
+export interface Choice extends Event, Gate {
   text: string
   lines?: readonly Line[]
 }
@@ -73,14 +90,11 @@ export interface Presentation {
 }
 
 /** @brief requires 需要已有标记，unless 跳过已有标记的台词。 */
-export interface Line extends Event, Presentation {
+export interface Line extends Event, Presentation, Gate {
   text: string
   /** @brief 自动执行无选项的事件或直接进入遭遇，text 可置空。 */
   auto?: boolean
   speaker?: string
-  requires?: string
-  unless?: string
-  when?: Condition
   choices?: readonly Choice[]
 }
 
@@ -112,25 +126,21 @@ export interface Patrol {
 }
 
 /** @brief 交互对象。touch 为进入时自动触发的半径，passable 表示可穿过。 */
-export interface NPC extends Point {
+export interface NPC extends Point, Gate {
   id: string
   name: string
   lines: readonly Line[]
-  requires?: string
   hiddenBy?: string
-  when?: Condition
   patrol?: Patrol
   touch?: number
   passable?: boolean
 }
 
 /** @brief 跨入触发区切换房间，可覆盖目标房间的默认出生点。 */
-export interface Exit extends Rect {
+export interface Exit extends Rect, Gate {
   to: string
   facing?: Direction
   spawn?: Point
-  requires?: string
-  when?: Condition
 }
 
 /** @brief bounds 限制脚底中心，默认为 768 × 432。 */

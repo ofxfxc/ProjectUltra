@@ -1,5 +1,5 @@
 import type { Progress } from './progress.ts'
-import type { Dialogue, Line, NPC } from './model.ts'
+import type { Dialogue, Line, NPC, Verdict } from './model.ts'
 
 interface Frame {
   lines: readonly Line[]
@@ -39,6 +39,10 @@ export class Conversation {
   private get choice() {
     return this.line.choices?.[this.frame.selected]
   }
+  private get available() {
+    return (this.line.choices ?? []).flatMap((choice, i) => (this.progress.allows(choice) ? [i] : []))
+  }
+
   private get request() {
     return this.choice?.shop || this.choice?.encounter ? this.choice : this.line
   }
@@ -56,12 +60,13 @@ export class Conversation {
   /** @brief 对话结束或等待遭遇结果时返回 undefined。 */
   get dialogue(): Dialogue | undefined {
     if (!this.frame || this.waiting) return
-    const { speaker, text, choices = [], voice, portrait, speed, scene } = this.line
+    const { speaker, text, voice, portrait, speed, scene } = this.line
+    const available = this.available
     return {
       speaker: speaker ?? this.npc.name,
       text,
-      choices,
-      selected: this.frame.selected,
+      choices: available.map((i) => this.line.choices![i]),
+      selected: Math.max(0, available.indexOf(this.frame.selected)),
       ...(voice !== undefined ? { voice } : {}),
       ...(portrait !== undefined ? { portrait } : {}),
       ...(scene !== undefined ? { scene } : {}),
@@ -77,8 +82,13 @@ export class Conversation {
         continue
       }
       this.frame.selected = 0
-      const { unless } = this.line
-      if (this.progress.allows(this.line) && (!unless || !this.progress.flags.has(unless))) {
+      if (this.progress.allows(this.line)) {
+        const available = this.available
+        if (this.line.choices?.length && !available.length) {
+          this.frame.index++
+          continue
+        }
+        this.frame.selected = available[0] ?? 0
         if (!this.line.auto) return
         if (this.line.choices?.length) throw new RangeError('自动事件不能包含选项')
         if (this.request.encounter || this.request.shop) {
@@ -91,10 +101,10 @@ export class Conversation {
     }
   }
 
-  private advance(spared?: boolean) {
+  private advance(verdict?: Verdict) {
     const choice = this.choice
-    this.progress.apply(this.line, spared)
-    if (choice) this.progress.apply(choice, spared)
+    this.progress.apply(this.line, verdict)
+    if (choice) this.progress.apply(choice, verdict)
     if (choice?.lines?.length) this.stack.push({ lines: choice.lines, index: 0, selected: 0 })
     else this.frame.index++
     this.seek()
@@ -103,11 +113,13 @@ export class Conversation {
   /** @brief 切换选项或确认。相反方向同时按下时选项保持不变。 */
   step(pressed: ReadonlySet<string>) {
     if (!this.frame || this.waiting) return
-    const count = this.line.choices?.length ?? 0
+    const indices = this.available
+    const count = indices.length
     if (count) {
       const next = pressed.has('down') || pressed.has('right')
       const prev = pressed.has('up') || pressed.has('left')
-      this.frame.selected = (this.frame.selected + Number(next) - Number(prev) + count) % count
+      const pos = Math.max(0, indices.indexOf(this.frame.selected))
+      this.frame.selected = indices[(pos + Number(next) - Number(prev) + count) % count]
     }
     if (!pressed.has('ok')) return
     if (this.request.encounter || this.request.shop) this.waiting = true
@@ -115,10 +127,10 @@ export class Conversation {
   }
 
   /** @brief 胜利时提交动作，失败时丢弃待提交动作并结束本次对话。 */
-  resume(won: boolean, spared: boolean) {
+  resume(won: boolean, verdict: Verdict) {
     if (!this.encounter) return
     this.waiting = false
-    if (won) this.advance(spared)
+    if (won) this.advance(verdict)
     else this.stack.length = 0
   }
 
@@ -154,6 +166,7 @@ export class Conversation {
       lines = choices?.[selected]?.lines ?? []
     }
     if (script.line.auto && !waiting) return
+    if (!progress.allows(script.line) || (script.choice && !progress.allows(script.choice))) return
     if (waiting && !script.request.encounter && !script.request.shop) return
     script.waiting = waiting
     return script

@@ -1,5 +1,5 @@
 import type { Reward } from '../campaign.ts'
-import type { Condition, Event } from './model.ts'
+import type { Condition, Event, Gate, Verdict } from './model.ts'
 
 /** @brief 同一故事实例共享的标记和整数变量。物品奖励交由宿主处理。 */
 export class Progress {
@@ -19,20 +19,29 @@ export class Progress {
   }
 
   /** @brief 同时检查标记与变量，未配置条件时可直接进入。 */
-  allows(event: { requires?: string; when?: Condition }) {
+  allows(event: Gate) {
     if (event.requires && !this.flags.has(event.requires)) return false
-    const c = event.when
-    if (!c) return true
+    if (event.unless && this.flags.has(event.unless)) return false
+    return !event.when || this.matches(event.when)
+  }
+
+  private matches(c: Condition): boolean {
+    if ('flag' in c) return this.flags.has(c.flag)
+    if ('all' in c) return c.all.every((child) => this.matches(child))
+    if ('any' in c) return c.any.some((child) => this.matches(child))
+    if ('not' in c) return !this.matches(c.not)
     const v = this.variables.get(c.variable) ?? 0
     return (c.min === undefined || v >= c.min) && (c.max === undefined || v <= c.max)
   }
 
-  /** @brief 结算一个事件。spared 仅在战斗胜利时有值。 */
-  apply(event: Event, spared?: boolean) {
+  /** @brief 结算一个事件。verdict 仅在战斗胜利时有值。 */
+  apply(event: Event, verdict?: Verdict) {
     if (event.clear) this.flags.delete(event.clear)
     if (event.set) this.flags.add(event.set)
-    if (spared !== undefined) {
-      const result = spared ? event.onSpare : event.onDefeat
+    if (verdict) {
+      if (verdict.frozen && event.onFreeze) this.flags.add(event.onFreeze)
+      if (verdict.pacified && event.onPacify) this.flags.add(event.onPacify)
+      const result = verdict.spared ? event.onSpare : event.onDefeat
       if (result) this.flags.add(result)
     }
     for (const [name, amount] of Object.entries(event.add ?? {})) {

@@ -5,6 +5,7 @@ export * from './combat.ts'
 export * from './campaign.ts'
 export * from './encounter.ts'
 export * from './game.ts'
+export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'
 export * from './input.ts'
 export * from './i18n.ts'
 export { engineMessages } from './locales/index.ts'
@@ -31,6 +32,8 @@ export type {
   Exit,
   Dialogue,
   Condition,
+  Gate,
+  Verdict,
   Presentation,
   Event,
 } from './world/model.ts'

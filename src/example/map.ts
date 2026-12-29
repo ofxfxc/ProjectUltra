@@ -189,7 +189,7 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
   new Pixel(c).star(41, 41, 7, coral)
   label(c, world.i18n.t('map.' + world.room.id), 94, 40)
   for (const exit of world.room.exits ?? []) {
-    if (exit.requires && !world.has(exit.requires)) continue
+    if (!world.allows(exit)) continue
     if (exit.x < offset || exit.x > offset + 768) continue
     const dir = exit.x > 384 ? 1 : -1
     const x = dir === 1 ? 686 : 82
