@@ -12,6 +12,7 @@
     "create": "npm run lib && node tools/create.mjs",
     "check": "tsc --noEmit",
     "bench": "node tools/bench.mjs",
+    "bench:events": "node tools/bench-events.mjs",
     "bench:game": "node tools/bench-game.mjs",
     "bench:browser": "node tools/bench-browser.mjs",
     "resources": "node tools/resources.mjs",

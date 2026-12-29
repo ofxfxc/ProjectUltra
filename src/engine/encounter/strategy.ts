@@ -1,3 +1,4 @@
+import type { GameScope } from '../events/game-events.ts'
 import type { Lifecycle } from './lifecycle.ts'
 import { synchronous } from '../events/diagnostics.ts'
 import { Arena, combineGraze, type ArenaOptions, type Contact } from '../arena.ts'
@@ -78,57 +79,102 @@ export function decide(
 }
 
 /** @brief 在普通、协同与练习波次中使用相同的全队加成。不会改写作者的配置。 */
-export function createArena(options: ArenaOptions, b: Combat) {
+export function createArena(options: ArenaOptions, b: Combat, parent?: GameScope) {
   const grazeBonus = combineGraze(options.grazeBonus, ...b.party.map((h) => h.grazeBonus))
-  if (!b.darkness) return new Arena({ ...options, grazeBonus })
+  if (!b.darkness) return new Arena({ ...options, grazeBonus }, parent)
   // 仅修改波次默认值。特殊弹体仍可显式指定 graze 或 bonus。
-  return new Arena({
-    ...options,
-    grazeBonus,
-    grazeTP: options.grazeTP ?? 0,
-    grazeRules: { ...options.grazeRules, bonus: 0 },
-  })
+  return new Arena(
+    {
+      ...options,
+      grazeBonus,
+      grazeTP: options.grazeTP ?? 0,
+      grazeRules: { ...options.grazeRules, bonus: 0 },
+    },
+    parent,
+  )
 }
 
 type Layer = { options: ArenaOptions; intent: AttackIntent; start: number }
 
 /** @brief 多个来源共享一个碰撞场。第一层提供心形和边框，所有层必须兼容，持续时间取最大值。 */
-export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly AttackIntent[]) {
-  const layers: Layer[] = []
+export function composeWaves(
+  spec: EncounterSpec,
+  b: Combat,
+  intents: readonly AttackIntent[],
+  parent?: GameScope,
+) {
+  const pending: Layer[] = []
+  const reject = (intent: AttackIntent, error: unknown) => {
+    if (!parent) throw error
+    parent.events.diagnostics.fault(
+      'wave-setup',
+      String(intent.source),
+      error,
+      'enemy/' + intent.source,
+      parent.events.current,
+    )
+  }
   for (const intent of intents) {
     if (intent.wave === undefined) continue
-    const make = typeof intent.wave === 'number' ? spec.waves[intent.wave] : intent.wave
-    const options = make(b.round, b, b.agents[intent.source])
-    if (!Number.isFinite(options.duration) || options.duration <= 0) throw new RangeError('无效波次时长')
-    if (layers.length) {
-      const base = layers[0].options
-      if (
-        (base.mode ?? 'free') !== (options.mode ?? 'free') ||
-        (base.rotation ?? 0) !== (options.rotation ?? 0) ||
-        (base.guardSides ?? 4) !== (options.guardSides ?? 4) ||
-        (base.dashControl ?? 'repeat') !== (options.dashControl ?? 'repeat') ||
-        (['left', 'right', 'top', 'bottom'] as const).some((k) => base.box[k] !== options.box[k])
-      )
-        throw new RangeError('协同波次的初始边界和心形模式必须一致')
+    try {
+      const make = typeof intent.wave === 'number' ? spec.waves[intent.wave] : intent.wave
+      const options = make(b.round, b, b.agents[intent.source])
+      if (!Number.isFinite(options.duration) || options.duration <= 0 || !options.box)
+        throw new RangeError('无效波次时长或边界')
+      pending.push({
+        options: { ...options },
+        intent,
+        start: Math.round((intent.delay ?? 0) * 120) / 120,
+      })
+    } catch (error) {
+      reject(intent, error)
     }
-    layers.push({ options, intent, start: Math.round((intent.delay ?? 0) * 120) / 120 })
   }
-  if (!layers.length) return
-  return createArena(
-    {
-      ...layers[0].options,
-      duration: Math.max(...layers.map((l) => l.start + l.options.duration)),
-      pattern(a, dt) {
-        for (const { options, intent, start } of layers) {
-          if (b.agents[intent.source] && !b.agents[intent.source].active) continue
-          const fire = options.pattern,
-            t = a.globalTime - start
-          if (fire && t >= 0 && t < options.duration) a.within(intent, () => fire(a, dt), t)
-        }
-      },
-    },
-    b,
-  )
+  // 工厂可能消耗随机数或产生副作用。每位参战者只求值一次，首个框无效时沿用下一位的框。
+  while (pending.length) {
+    const base = pending[0].options
+    const layers = pending.filter(
+      ({ options }) =>
+        (base.mode ?? 'free') === (options.mode ?? 'free') &&
+        (base.rotation ?? 0) === (options.rotation ?? 0) &&
+        (base.guardSides ?? 4) === (options.guardSides ?? 4) &&
+        (base.dashControl ?? 'repeat') === (options.dashControl ?? 'repeat') &&
+        (['left', 'right', 'top', 'bottom'] as const).every((k) => base.box[k] === options.box[k]),
+    )
+    let arena: Arena
+    try {
+      arena = createArena(
+        {
+          ...base,
+          duration: Math.max(...layers.map((l) => l.start + l.options.duration)),
+          pattern(a, dt) {
+            for (const { options, intent, start } of layers) {
+              if (b.agents[intent.source] && !b.agents[intent.source].active) continue
+              const fire = options.pattern,
+                t = a.globalTime - start
+              if (fire && t >= 0 && t < options.duration) {
+                try {
+                  a.within(intent, () => fire(a, dt), t)
+                } catch (error) {
+                  a.fault('wave-layer', error, intent.source)
+                  options.pattern = undefined
+                }
+              }
+            }
+          },
+        },
+        b,
+        parent,
+      )
+    } catch (error) {
+      reject(pending.shift()!.intent, error)
+      continue
+    }
+    for (const candidate of pending)
+      if (!layers.includes(candidate))
+        reject(candidate.intent, new RangeError('协同波次的初始边界和心形模式必须一致'))
+    return arena
+  }
 }
 
 function counts(): Record<Contact['kind'], number> {

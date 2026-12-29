@@ -355,7 +355,7 @@ export class Encounter {
 
   private beginWave() {
     if (this.opposition.start()) {
-      const scope = (this.opposition.waveScope = this.scope.fork())
+      const scope = (this.opposition.waveScope = this.arena!.scope)
       this.enter('wave')
       this.events.emit('wave:start', { battle: this, scope, arena: this.arena! }, this.id)
       if (this.waveClock.start()) this.notify('spinIn')

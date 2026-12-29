@@ -46,19 +46,9 @@ export class Opposition {
 
   start() {
     try {
-      this.arena = composeWaves(this.spec, this.combat, this.intents)
+      this.arena = composeWaves(this.spec, this.combat, this.intents, this.battle.scope)
     } catch (error) {
       this.life.fault('wave-setup', 'team', error)
-      for (const intent of this.intents) {
-        if (intent.wave === undefined) continue
-        try {
-          this.arena = composeWaves(this.spec, this.combat, [intent])
-          this.intents = [intent]
-          break
-        } catch (failure) {
-          this.life.fault('wave-setup', String(intent.source), failure)
-        }
-      }
     }
     return !!this.arena
   }
@@ -136,6 +126,8 @@ export class Opposition {
       if (this.combat.phase === 'lost') break
       this.resolve(event, injured)
     }
+    this.life.refresh()
+    if (!this.combat.agents.some((agent) => agent.active)) a.finish()
     return [...injured]
   }
 

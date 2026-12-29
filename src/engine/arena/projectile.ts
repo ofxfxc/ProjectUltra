@@ -1,3 +1,4 @@
+import type { Removal } from './events.ts'
 import type { Arena } from '../arena.ts'
 import type { Box, Bullet, Contact, Shot, Emitter } from './model.ts'
 import { defend, defenseAward, returnVolley, shoot } from './defense.ts'
@@ -110,10 +111,8 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
   }
 }
 
-function move(b: Bullet, dt: number) {
+function move(b: Bullet, dt: number, cos: number, sin: number) {
   if (b.turn) {
-    const cos = Math.cos(b.turn * dt),
-      sin = Math.sin(b.turn * dt)
     const x = b.dx * cos - b.dy * sin
     b.dy = b.dx * sin + b.dy * cos
     b.dx = x
@@ -175,7 +174,12 @@ export class Field {
   }
 
   /** @brief 创建弹体。回调发射的子弹延迟到本步之后入列。 */
-  emit(shot: Shot) {
+  emit(shot: Shot, discard = false) {
+    if (discard) {
+      const ignored = projectile(shot, 0, this.emitter)
+      ignored.alive = false
+      return ignored
+    }
     if (this.bullets.length + this.pending.length >= this.capacity)
       throw RangeError('弹体数超过波次上限 ' + this.capacity)
     const b = projectile(shot, this.emitted + 1, this.emitter)
@@ -206,7 +210,15 @@ export class Field {
     this.contacts.push(event)
     if (this.recent.length === 24) this.recent.shift()
     this.recent.push(event)
-    if (b.onEvent) this.within(b, () => b.onEvent!(event, b, a))
+    if (a.events.wants('bullet:contact'))
+      this.within(b, () => a.events.emit('bullet:contact', { arena: a, bullet: b, contact: event }, b))
+    if (b.onEvent)
+      try {
+        this.within(b, () => b.onEvent!(event, b, a))
+      } catch (error) {
+        a.fault('contact/' + b.kind, error, b.source)
+        b.onEvent = undefined
+      }
   }
 
   private collide(a: Arena, b: Bullet, dt: number, x: number, y: number, angle: number, moved: boolean) {
@@ -237,6 +249,17 @@ export class Field {
     )
       return
     const d = distanceSquared(b, x, y, ex, ey, angle)
+    if (a.events.listening('bullet:overlap') && d <= reach * reach) {
+      let skip = false
+      this.within(b, () => {
+        skip = a.events.emit(
+          'bullet:overlap',
+          { arena: a, bullet: b, dt, moving: moved, distanceSquared: d },
+          b,
+        ).cancelled
+      })
+      if (skip || !b.alive) return
+    }
     if (b.rule === 'tp') {
       if (d <= (a.radius + roundness(b)) ** 2) {
         b.alive = false
@@ -283,30 +306,84 @@ export class Field {
     }
   }
 
+  private tick(a: Arena, b: Bullet, dt: number, notify: boolean) {
+    const previous = this.emitter
+    this.emitter = b
+    try {
+      if (notify) a.events.emit('bullet:tick', { arena: a, bullet: b, dt }, b)
+      if (b.alive && b.tick) b.tick(b, a, dt)
+      if (
+        !(
+          Number.isFinite(b.x) &&
+          Number.isFinite(b.y) &&
+          Number.isFinite(b.dx) &&
+          Number.isFinite(b.dy) &&
+          Number.isFinite(b.ax) &&
+          Number.isFinite(b.ay) &&
+          Number.isFinite(b.turn) &&
+          Number.isFinite(b.spin) &&
+          Number.isFinite(b.angle) &&
+          Number.isSafeInteger(b.damage) &&
+          b.damage >= 0
+        )
+      )
+        throw new RangeError('弹体回调产生无效数值')
+      if (!b.alive) this.remove(a, b, 'removed')
+      return b.alive
+    } catch (error) {
+      a.fault('tick/' + b.kind, error, b.source)
+      this.remove(a, b, 'fault')
+      return false
+    } finally {
+      this.emitter = previous
+    }
+  }
+
+  private remove(a: Arena, b: Bullet, reason: Removal) {
+    b.alive = false
+    if (a.events.wants('bullet:remove'))
+      this.within(b, () => a.events.emit('bullet:remove', { arena: a, bullet: b, reason }, b))
+  }
+
   /** @brief 扫描上一位置到当前位置的相对位移。压缩原数组避免每帧分配弹体副本。 */
   advance(a: Arena, dt: number, oldX: number, oldY: number) {
     const moved = Math.abs(a.x - oldX) + Math.abs(a.y - oldY) > 1e-9
     let n = 0
     this.damage = 0
+    const notify = a.events.listening('bullet:tick')
+    // 同批旋转弹通常共享角速度。每次改变角速度才重算正弦和余弦。
+    let turn = 0,
+      cos = 1,
+      sin = 0
     this.updating = true
     try {
       for (let i = 0; i < this.bullets.length; i++) {
         const b = this.bullets[i]
-        if (!b.alive) continue
+        if (!b.alive) {
+          this.remove(a, b, 'removed')
+          continue
+        }
         if (b.rebound) returnVolley(a, b, dt)
         const x = b.x - oldX,
           y = b.y - oldY,
           angle = b.angle
-        if (b.tick) this.within(b, () => b.tick!(b, a, dt))
-        if (!b.alive) continue
-        move(b, dt)
+        if ((notify || b.tick) && !this.tick(a, b, dt, notify)) continue
+        if (b.turn && b.turn !== turn) {
+          turn = b.turn
+          cos = Math.cos(turn * dt)
+          sin = Math.sin(turn * dt)
+        }
+        move(b, dt, cos, sin)
         if (b.durability && b.age > b.warning && shoot(a, b, x + oldX, y + oldY, angle)) {
           b.alive = false
           const award = b.reward ?? defenseAward('break')
           a.graze.award(award)
           this.report(a, b, 'break', award)
         } else this.collide(a, b, dt, x, y, angle, moved)
-        if (b.alive && b.age + 1e-10 < b.lifetime && !outside(b, a.box)) this.bullets[n++] = b
+        if (!b.alive) this.remove(a, b, 'consumed')
+        else if (b.age + 1e-10 >= b.lifetime) this.remove(a, b, 'expired')
+        else if (outside(b, a.box)) this.remove(a, b, 'outside')
+        else this.bullets[n++] = b
       }
       this.bullets.length = n
       for (const b of this.pending) this.bullets.push(b)

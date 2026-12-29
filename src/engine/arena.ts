@@ -1,4 +1,6 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
+import { EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
+export type { ProjectileEvent, Removal, ArenaEvents } from './arena/events.ts'
 import type {
   Emitter,
   Contact,
@@ -35,7 +37,11 @@ export class Arena {
   readonly duration: number
   readonly radius: number
   private readonly field: Field
-  private readonly pattern?: Pattern
+  private pattern?: Pattern
+  readonly scope: GameScope
+  readonly events: GameBus
+  private readonly local: boolean
+  private readonly strict: boolean
   private state: number
   private ticks = 0
   private pending = 0
@@ -44,7 +50,10 @@ export class Arena {
   private patternTime?: number
 
   /** @brief 创建一轮弹幕，可直接发射或在首个物理步由脚本发射。 */
-  constructor(options: ArenaOptions) {
+  constructor(options: ArenaOptions, parent?: GameScope) {
+    this.local = !parent
+    this.strict = options.faults ? options.faults === 'strict' : !parent
+    this.events = parent?.events ?? new EventBus()
     this.duration = options.duration
     this.radius = options.radius ?? 4
     this.pattern = options.pattern
@@ -61,6 +70,7 @@ export class Arena {
     this.soul = new Soul(options, this.radius)
     this.field = new Field(options.capacity ?? 16384, options.invincibility ?? 1)
     this.graze = new Graze(options)
+    this.scope = parent ? parent.fork() : new EventScope(this.events, 'arena')
   }
 
   /** @brief 未旋转的局部边界。 */
@@ -129,17 +139,52 @@ export class Arena {
 
   /** @brief 波次中途改变灵魂能力。切换到重力后可用 soul.redirect 重新指定落脚边。 */
   setMode(mode: SoulMode) {
+    if (this.events.wants('arena:mode')) {
+      const e = this.events.emit('arena:mode', { arena: this, previous: this.mode, mode }, this)
+      if (e.cancelled) return
+      mode = e.data.mode
+    }
     this.soul.change(mode, this.box)
   }
 
   /** @brief 改变框的绝对位置、形状或旋转角。 */
   reshape(pose: Partial<BoardPose>, seconds = 0) {
+    if (this.events.wants('arena:reshape')) {
+      const e = this.events.emit('arena:reshape', { arena: this, pose: { ...pose }, seconds }, this)
+      if (e.cancelled) return
+      pose = e.data.pose
+      seconds = e.data.seconds
+    }
     this.board.reshape(pose, seconds)
   }
 
   /** @brief 按给定初始状态创建弹体，默认半径 5、伤害 1。 */
   emit(shot: Shot) {
-    return this.field.emit(shot)
+    if (this.events.wants('bullet:before')) {
+      const e = this.events.emit(
+        'bullet:before',
+        { arena: this, shot: { ...shot } },
+        shot.source ?? this.source,
+      )
+      if (e.cancelled) return this.field.emit(shot, true)
+      shot = e.data.shot
+    }
+    const bullet = this.field.emit(shot)
+    if (this.events.wants('bullet:spawn'))
+      this.field.within(bullet, () => this.events.emit('bullet:spawn', { arena: this, bullet }, bullet))
+    return bullet
+  }
+
+  /** @internal 严格校验时抛出，运行中按弹体或攻击来源隔离。 */
+  fault(site: string, error: unknown, source?: number) {
+    if (this.strict) throw error
+    this.events.diagnostics.fault(
+      'arena',
+      site,
+      error,
+      source === undefined ? this.scope.owner : 'enemy/' + source,
+      this.events.current,
+    )
   }
 
   /** @brief 当前发射作用域的敌人索引，脚本独立运行时可以为空。 */
@@ -188,7 +233,17 @@ export class Arena {
       }
       if (this.pending + eps < step) break
       this.pending -= step
-      this.pattern?.(this, step)
+      if (this.local) this.events.clock.advance(step)
+      if (this.events.wants('arena:step'))
+        this.events.emit('arena:step', { arena: this, dt: step, held }, this)
+      if (this.pattern) {
+        try {
+          this.pattern(this, step)
+        } catch (error) {
+          this.fault('pattern', error, this.source)
+          this.pattern = undefined
+        }
+      }
       this.board.update(step)
       const { x, y } = this.soul
       this.soul.move(this.board.current, step, held, target && this.board.local(target))

@@ -169,6 +169,8 @@ export interface Platform extends Point {
 
 /** @brief 单轮配置。速度以像素每秒计，重力以像素每二次方秒计。 */
 export interface ArenaOptions {
+  /** @brief 独立验证默认抛出脚本异常；游戏场景默认隔离失败弹体并记录诊断。 */
+  faults?: 'strict' | 'isolate'
   box: Box
   duration: number
   rotation?: number
