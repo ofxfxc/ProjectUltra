@@ -4,7 +4,7 @@
 
 ## 核心规则　`project-ultra`
 
-[`Act`](#engine-Act) · [`ActContext`](#engine-ActContext) · [`ActEffect`](#engine-ActEffect) · [`ActionResult`](#engine-ActionResult) · [`Actor`](#engine-Actor) · [`ActorTrack`](#engine-ActorTrack) · [`AgentSave`](#engine-AgentSave) · [`AnimationCursor`](#engine-AnimationCursor) · [`Animator`](#engine-Animator) · [`Arena`](#engine-Arena) · [`ArenaOptions`](#engine-ArenaOptions) · [`AttackIntent`](#engine-AttackIntent) · [`AttackPattern`](#engine-AttackPattern) · [`AttackTrack`](#engine-AttackTrack) · [`BattleChange`](#engine-BattleChange) · [`BattleRules`](#engine-BattleRules) · [`BattleStatus`](#engine-BattleStatus) · [`Beam`](#engine-Beam) · [`Behaviour`](#engine-Behaviour) · [`Board`](#engine-Board) · [`BoardPose`](#engine-BoardPose) · [`Bounce`](#engine-Bounce) · [`BounceRules`](#engine-BounceRules) · [`Box`](#engine-Box) · [`Bullet`](#engine-Bullet) · [`Campaign`](#engine-Campaign) · [`CampaignOptions`](#engine-CampaignOptions) · [`CampaignSave`](#engine-CampaignSave) · [`Catalog`](#engine-Catalog) · [`Choice`](#engine-Choice) · [`Clip`](#engine-Clip) · [`Combat`](#engine-Combat) · [`CombatPhase`](#engine-CombatPhase) · [`Command`](#engine-Command) · [`Condition`](#engine-Condition) · [`Contact`](#engine-Contact) · [`ContactCounts`](#engine-ContactCounts) · [`Cutscene`](#engine-Cutscene) · [`Dialogue`](#engine-Dialogue) · [`Dictionary`](#engine-Dictionary) · [`Direction`](#engine-Direction) · [`Effect`](#engine-Effect) · [`Emission`](#engine-Emission) · [`Emitter`](#engine-Emitter) · [`Encounter`](#engine-Encounter) · [`EncounterSpec`](#engine-EncounterSpec) · [`Enemy`](#engine-Enemy) · [`EnemyPose`](#engine-EnemyPose) · [`EnemyState`](#engine-EnemyState) · [`EnemyStrategy`](#engine-EnemyStrategy) · [`EnemyTurn`](#engine-EnemyTurn) · [`Event`](#engine-Event) · [`Exit`](#engine-Exit) · [`Feedback`](#engine-Feedback) · [`FeedbackSink`](#engine-FeedbackSink) · [`FieldSignal`](#engine-FieldSignal) · [`FollowRules`](#engine-FollowRules) · [`Footprint`](#engine-Footprint) · [`Game`](#engine-Game) · [`GameSave`](#engine-GameSave) · [`Gate`](#engine-Gate) · [`Gear`](#engine-Gear) · [`Gesture`](#engine-Gesture) · [`Glyph`](#engine-Glyph) · [`Gravity`](#engine-Gravity) · [`Graze`](#engine-Graze) · [`GrazeBonus`](#engine-GrazeBonus) · [`GrazeRules`](#engine-GrazeRules) · [`Hero`](#engine-Hero) · [`HeroState`](#engine-HeroState) · [`HitRule`](#engine-HitRule) · [`HitShape`](#engine-HitShape) · [`I18n`](#engine-I18n) · [`Input`](#engine-Input) · [`InputRun`](#engine-InputRun) · [`Intent`](#engine-Intent) · [`Item`](#engine-Item) · [`KeyPose`](#engine-KeyPose) · [`Keyframe`](#engine-Keyframe) · [`Letter`](#engine-Letter) · [`Line`](#engine-Line) · [`Loadout`](#engine-Loadout) · [`Marker`](#engine-Marker) · [`MemberRef`](#engine-MemberRef) · [`MenuButton`](#engine-MenuButton) · [`MenuContext`](#engine-MenuContext) · [`MenuFrame`](#engine-MenuFrame) · [`MenuHazard`](#engine-MenuHazard) · [`MenuPlacement`](#engine-MenuPlacement) · [`MenuRepeat`](#engine-MenuRepeat) · [`MenuScript`](#engine-MenuScript) · [`Message`](#engine-Message) · [`Migration`](#engine-Migration) · [`NPC`](#engine-NPC) · [`Observer`](#engine-Observer) · [`Option`](#engine-Option) · [`PadSample`](#engine-PadSample) · [`Patrol`](#engine-Patrol) · [`Pattern`](#engine-Pattern) · [`PhaseGate`](#engine-PhaseGate) · [`Pickup`](#engine-Pickup) · [`Plan`](#engine-Plan) · [`Platform`](#engine-Platform) · [`Plural`](#engine-Plural) · [`Point`](#engine-Point) · [`Powers`](#engine-Powers) · [`Presentation`](#engine-Presentation) · [`Product`](#engine-Product) · [`Project`](#engine-Project) · [`Pull`](#engine-Pull) · [`Pursuit`](#engine-Pursuit) · [`RailMap`](#engine-RailMap) · [`Rails`](#engine-Rails) · [`Reaction`](#engine-Reaction) · [`Recruit`](#engine-Recruit) · [`RecruitEntry`](#engine-RecruitEntry) · [`Recruits`](#engine-Recruits) · [`Rect`](#engine-Rect) · [`Resolution`](#engine-Resolution) · [`Response`](#engine-Response) · [`Retry`](#engine-Retry) · [`RetryAid`](#engine-RetryAid) · [`Reward`](#engine-Reward) · [`Room`](#engine-Room) · [`Round`](#engine-Round) · [`Shop`](#engine-Shop) · [`Shot`](#engine-Shot) · [`SignalSink`](#engine-SignalSink) · [`Skill`](#engine-Skill) · [`Slot`](#engine-Slot) · [`Soul`](#engine-Soul) · [`SoulMode`](#engine-SoulMode) · [`Speech`](#engine-Speech) · [`SpeechFrame`](#engine-SpeechFrame) · [`Spread`](#engine-Spread) · [`SpriteClips`](#engine-SpriteClips) · [`SpriteFrame`](#engine-SpriteFrame) · [`Stage`](#engine-Stage) · [`StageActor`](#engine-StageActor) · [`Strike`](#engine-Strike) · [`StrikeLane`](#engine-StrikeLane) · [`Text`](#engine-Text) · [`TextArea`](#engine-TextArea) · [`TileAnimation`](#engine-TileAnimation) · [`TileLayer`](#engine-TileLayer) · [`TileMap`](#engine-TileMap) · [`TileProperties`](#engine-TileProperties) · [`TileSet`](#engine-TileSet) · [`TiledOptions`](#engine-TiledOptions) · [`Track`](#engine-Track) · [`Verdict`](#engine-Verdict) · [`WaveFactory`](#engine-WaveFactory) · [`WaveFrame`](#engine-WaveFrame) · [`WaveMark`](#engine-WaveMark) · [`WaveReport`](#engine-WaveReport) · [`WaveRun`](#engine-WaveRun) · [`WaveTape`](#engine-WaveTape) · [`WaveTransition`](#engine-WaveTransition) · [`World`](#engine-World) · [`WorldSave`](#engine-WorldSave) · [`allyEffect`](#engine-allyEffect) · [`beam`](#engine-beam) · [`beat`](#engine-beat) · [`cameraFor`](#engine-cameraFor) · [`canSee`](#engine-canSee) · [`combineGraze`](#engine-combineGraze) · [`composeWaves`](#engine-composeWaves) · [`continuousGraze`](#engine-continuousGraze) · [`createArena`](#engine-createArena) · [`cursorPoint`](#engine-cursorPoint) · [`curve`](#engine-curve) · [`drop`](#engine-drop) · [`engineMessages`](#engine-engineMessages) · [`gamepadActions`](#engine-gamepadActions) · [`gearSlots`](#engine-gearSlots) · [`glyphOffset`](#engine-glyphOffset) · [`impactTime`](#engine-impactTime) · [`importTiled`](#engine-importTiled) · [`layout`](#engine-layout) · [`matchLocale`](#engine-matchLocale) · [`padDirection`](#engine-padDirection) · [`paginate`](#engine-paginate) · [`playback`](#engine-playback) · [`recruits`](#engine-recruits) · [`ring`](#engine-ring) · [`sequence`](#engine-sequence) · [`sightArea`](#engine-sightArea) · [`spokenBetween`](#engine-spokenBetween) · [`spread`](#engine-spread) · [`spriteGrid`](#engine-spriteGrid) · [`tileFrame`](#engine-tileFrame) · [`typeset`](#engine-typeset)
+[`Act`](#engine-Act) · [`ActContext`](#engine-ActContext) · [`ActEffect`](#engine-ActEffect) · [`ActionResult`](#engine-ActionResult) · [`Actor`](#engine-Actor) · [`ActorTrack`](#engine-ActorTrack) · [`AgentSave`](#engine-AgentSave) · [`AnimationCursor`](#engine-AnimationCursor) · [`Animator`](#engine-Animator) · [`Arena`](#engine-Arena) · [`ArenaOptions`](#engine-ArenaOptions) · [`AttackIntent`](#engine-AttackIntent) · [`AttackPattern`](#engine-AttackPattern) · [`AttackTrack`](#engine-AttackTrack) · [`BattleChange`](#engine-BattleChange) · [`BattleRules`](#engine-BattleRules) · [`BattleStatus`](#engine-BattleStatus) · [`Beam`](#engine-Beam) · [`Behaviour`](#engine-Behaviour) · [`Board`](#engine-Board) · [`BoardPose`](#engine-BoardPose) · [`Bounce`](#engine-Bounce) · [`BounceRules`](#engine-BounceRules) · [`Box`](#engine-Box) · [`Bullet`](#engine-Bullet) · [`Campaign`](#engine-Campaign) · [`CampaignOptions`](#engine-CampaignOptions) · [`CampaignSave`](#engine-CampaignSave) · [`Catalog`](#engine-Catalog) · [`Choice`](#engine-Choice) · [`Clip`](#engine-Clip) · [`Combat`](#engine-Combat) · [`CombatPhase`](#engine-CombatPhase) · [`Command`](#engine-Command) · [`Condition`](#engine-Condition) · [`Contact`](#engine-Contact) · [`ContactCounts`](#engine-ContactCounts) · [`Cutscene`](#engine-Cutscene) · [`Dialogue`](#engine-Dialogue) · [`Dictionary`](#engine-Dictionary) · [`Direction`](#engine-Direction) · [`Effect`](#engine-Effect) · [`Emission`](#engine-Emission) · [`Emitter`](#engine-Emitter) · [`Encounter`](#engine-Encounter) · [`EncounterSpec`](#engine-EncounterSpec) · [`Enemy`](#engine-Enemy) · [`EnemyPose`](#engine-EnemyPose) · [`EnemyState`](#engine-EnemyState) · [`EnemyStrategy`](#engine-EnemyStrategy) · [`EnemyTurn`](#engine-EnemyTurn) · [`Event`](#engine-Event) · [`Exit`](#engine-Exit) · [`Feedback`](#engine-Feedback) · [`FeedbackSink`](#engine-FeedbackSink) · [`FieldSignal`](#engine-FieldSignal) · [`FollowRules`](#engine-FollowRules) · [`Footprint`](#engine-Footprint) · [`Game`](#engine-Game) · [`GameSave`](#engine-GameSave) · [`Gate`](#engine-Gate) · [`Gear`](#engine-Gear) · [`Gesture`](#engine-Gesture) · [`Glyph`](#engine-Glyph) · [`Gravity`](#engine-Gravity) · [`Graze`](#engine-Graze) · [`GrazeBonus`](#engine-GrazeBonus) · [`GrazeRules`](#engine-GrazeRules) · [`Hero`](#engine-Hero) · [`HeroState`](#engine-HeroState) · [`HitRule`](#engine-HitRule) · [`HitShape`](#engine-HitShape) · [`I18n`](#engine-I18n) · [`Input`](#engine-Input) · [`InputRun`](#engine-InputRun) · [`Intent`](#engine-Intent) · [`Item`](#engine-Item) · [`KeyPose`](#engine-KeyPose) · [`Keyframe`](#engine-Keyframe) · [`Letter`](#engine-Letter) · [`Line`](#engine-Line) · [`Loadout`](#engine-Loadout) · [`Marker`](#engine-Marker) · [`MemberRef`](#engine-MemberRef) · [`MenuButton`](#engine-MenuButton) · [`MenuContext`](#engine-MenuContext) · [`MenuFrame`](#engine-MenuFrame) · [`MenuHazard`](#engine-MenuHazard) · [`MenuPlacement`](#engine-MenuPlacement) · [`MenuRepeat`](#engine-MenuRepeat) · [`MenuScript`](#engine-MenuScript) · [`Message`](#engine-Message) · [`Migration`](#engine-Migration) · [`NPC`](#engine-NPC) · [`Observer`](#engine-Observer) · [`Option`](#engine-Option) · [`PadSample`](#engine-PadSample) · [`Patrol`](#engine-Patrol) · [`Pattern`](#engine-Pattern) · [`PhaseGate`](#engine-PhaseGate) · [`Pickup`](#engine-Pickup) · [`Plan`](#engine-Plan) · [`Platform`](#engine-Platform) · [`Plural`](#engine-Plural) · [`Point`](#engine-Point) · [`Powers`](#engine-Powers) · [`PracticeScenario`](#engine-PracticeScenario) · [`PracticeTurn`](#engine-PracticeTurn) · [`Presentation`](#engine-Presentation) · [`Product`](#engine-Product) · [`Project`](#engine-Project) · [`Pull`](#engine-Pull) · [`Pursuit`](#engine-Pursuit) · [`RailMap`](#engine-RailMap) · [`Rails`](#engine-Rails) · [`Reaction`](#engine-Reaction) · [`Recruit`](#engine-Recruit) · [`RecruitEntry`](#engine-RecruitEntry) · [`Recruits`](#engine-Recruits) · [`Rect`](#engine-Rect) · [`Resolution`](#engine-Resolution) · [`Response`](#engine-Response) · [`Retry`](#engine-Retry) · [`RetryAid`](#engine-RetryAid) · [`Reward`](#engine-Reward) · [`Room`](#engine-Room) · [`Round`](#engine-Round) · [`Shop`](#engine-Shop) · [`Shot`](#engine-Shot) · [`SignalSink`](#engine-SignalSink) · [`Skill`](#engine-Skill) · [`Slot`](#engine-Slot) · [`Soul`](#engine-Soul) · [`SoulMode`](#engine-SoulMode) · [`Speech`](#engine-Speech) · [`SpeechFrame`](#engine-SpeechFrame) · [`Spread`](#engine-Spread) · [`SpriteClips`](#engine-SpriteClips) · [`SpriteFrame`](#engine-SpriteFrame) · [`Stage`](#engine-Stage) · [`StageActor`](#engine-StageActor) · [`Strike`](#engine-Strike) · [`StrikeLane`](#engine-StrikeLane) · [`Text`](#engine-Text) · [`TextArea`](#engine-TextArea) · [`TileAnimation`](#engine-TileAnimation) · [`TileLayer`](#engine-TileLayer) · [`TileMap`](#engine-TileMap) · [`TileProperties`](#engine-TileProperties) · [`TileSet`](#engine-TileSet) · [`TiledOptions`](#engine-TiledOptions) · [`Track`](#engine-Track) · [`Verdict`](#engine-Verdict) · [`WaveFactory`](#engine-WaveFactory) · [`WaveFrame`](#engine-WaveFrame) · [`WaveMark`](#engine-WaveMark) · [`WaveReport`](#engine-WaveReport) · [`WaveRun`](#engine-WaveRun) · [`WaveTape`](#engine-WaveTape) · [`WaveTransition`](#engine-WaveTransition) · [`World`](#engine-World) · [`WorldSave`](#engine-WorldSave) · [`allyEffect`](#engine-allyEffect) · [`beam`](#engine-beam) · [`beat`](#engine-beat) · [`cameraFor`](#engine-cameraFor) · [`canSee`](#engine-canSee) · [`combineGraze`](#engine-combineGraze) · [`composeWaves`](#engine-composeWaves) · [`continuousGraze`](#engine-continuousGraze) · [`createArena`](#engine-createArena) · [`cursorPoint`](#engine-cursorPoint) · [`curve`](#engine-curve) · [`drop`](#engine-drop) · [`engineMessages`](#engine-engineMessages) · [`gamepadActions`](#engine-gamepadActions) · [`gearSlots`](#engine-gearSlots) · [`glyphOffset`](#engine-glyphOffset) · [`impactTime`](#engine-impactTime) · [`importTiled`](#engine-importTiled) · [`layout`](#engine-layout) · [`matchLocale`](#engine-matchLocale) · [`padDirection`](#engine-padDirection) · [`paginate`](#engine-paginate) · [`playback`](#engine-playback) · [`practiceArena`](#engine-practiceArena) · [`practiceCount`](#engine-practiceCount) · [`practiceName`](#engine-practiceName) · [`recruits`](#engine-recruits) · [`ring`](#engine-ring) · [`sequence`](#engine-sequence) · [`sightArea`](#engine-sightArea) · [`spokenBetween`](#engine-spokenBetween) · [`spread`](#engine-spread) · [`spriteGrid`](#engine-spriteGrid) · [`tileFrame`](#engine-tileFrame) · [`typeset`](#engine-typeset)
 
 ## Canvas 播放器　`project-ultra/player`
 
@@ -12,7 +12,7 @@
 
 ## 创作校验　`project-ultra/author`
 
-[`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`importAseprite`](#author-importAseprite) · [`validateProject`](#author-validateProject)
+[`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`validateProject`](#author-validateProject)
 
 ## 可选绘制工具　`project-ultra/kit`
 
@@ -136,6 +136,125 @@ export function validateProject(project: Project, options?: CheckOptions): Proje
 
 ```ts
 export function assertProject(project: Project, options?: CheckOptions): ProjectReport;
+```
+
+## [src/author/review.ts](../src/author/review.ts)
+
+<a id="author-WaveReview"></a>
+
+### `WaveReview`
+
+来自 `project-ultra/author`
+
+验收记录。短片段也可能摘要相符，检查无伤示范时还应检查 complete。
+
+```ts
+export interface WaveReview {
+  tape: WaveTape;
+  actual: WaveMark;
+  complete: boolean;
+  verified: boolean;
+  contacts: Partial<Record<Contact['kind'], number>>;
+}
+```
+
+#### `tape`
+
+校验并清理过的原始输入与预期结果。
+
+#### `actual`
+
+在本地项目中实测的结束摘要。
+
+#### `complete`
+
+从头播放到波次自然结束，包括擦弹减时。
+
+#### `verified`
+
+执行的帧数和结束摘要均与录像相符。
+
+#### `contacts`
+
+每类接触的实际次数。未出现的事件不占键。
+
+<a id="author-reviewWave"></a>
+
+### `reviewWave`
+
+来自 `project-ultra/author`
+
+在独立练习中完整回放，供作者在测试或打包时检查关卡改动。
+
+- 参数 `project`　本地可信的脚本与遭遇定义。
+- 参数 `data`　由 WaveRun.tape 导出的对象。回放只提供动作，格式无效会抛出 RangeError。
+同步执行最多五分钟的模拟帧。界面播放长片段时请分批执行 WaveRun.step。
+
+```ts
+export function reviewWave(project: Project, data: unknown): WaveReview;
+```
+
+## [src/author/translation.ts](../src/author/translation.ts)
+
+<a id="author-TranslationFile"></a>
+
+### `TranslationFile`
+
+来自 `project-ultra/author`
+
+特定项目的一份独立翻译，不包含脚本、字体、设置或游戏进度。
+
+```ts
+export interface TranslationFile {
+  format: 'ultra.locale/1';
+  project: string;
+  locale: string;
+  messages: Dictionary;
+}
+```
+
+<a id="author-TranslationIssue"></a>
+
+### `TranslationIssue`
+
+来自 `project-ultra/author`
+
+供宿主翻译的错误类型。key 表示有问题的词条或文件字段。
+
+```ts
+export class TranslationIssue extends RangeError {
+  readonly reason: 'format' | 'project' | 'locale' | 'missing' | 'unknown' | 'text' | 'tags';
+  readonly key: string;
+  constructor(reason: TranslationIssue['reason'], key: string);
+}
+```
+
+<a id="author-exportTranslation"></a>
+
+### `exportTranslation`
+
+来自 `project-ultra/author`
+
+导出已注册词典的副本。使用实际登记的标记，不会把其他语言的备用词条写入文件。
+
+```ts
+export function exportTranslation(project: string, tr: I18n, tag?: string): TranslationFile;
+```
+
+<a id="author-readTranslation"></a>
+
+### `readTranslation`
+
+来自 `project-ultra/author`
+
+在切换界面之前校验项目、语言、键、变量、逐字标签与复数分支，返回一份新对象。
+
+- 参数 `reference`　原始项目导出的一份完整语言包。
+- 参数 `data`　JSON.parse 后的数据，允许更改 locale 并改变复数形式的数量。
+- **异常**　TranslationIssue 文件不兼容或译文损坏。失败时不改变任何已生效的词典。
+
+```ts
+export function readTranslation(reference: TranslationFile, data: unknown): TranslationFile;
 ```
 
 ## [src/engine/animation.ts](../src/engine/animation.ts)
@@ -2747,6 +2866,51 @@ export function cursorPoint(button: MenuButton): Point;
 export type WaveFactory = (round: number, combat: Combat) => ArenaOptions;
 ```
 
+<a id="engine-PracticeTurn"></a>
+
+### `PracticeTurn`
+
+来自 `project-ultra`
+
+一个练习情境中的选令阶段。按真实出手顺序填写，未指定的空闲队员自动防御。
+
+```ts
+export interface PracticeTurn {
+  commands?: readonly Command[];
+  quality?: number | readonly number[];
+}
+```
+
+#### `quality`
+
+攻击时机。省略时按满分，数组按队员原始下标索引。
+
+<a id="engine-PracticeScenario"></a>
+
+### `PracticeScenario`
+
+来自 `project-ultra`
+
+用敌人实际选招逻辑生成合击或阶段变体。仅作为练习目录的附加项，不改变正式轮换。
+
+从新战斗开始按顺序结算指令，跳过前面回合的弹幕，只模拟最后一回合的攻击。
+
+```ts
+export interface PracticeScenario {
+  name: string;
+  turns?: readonly PracticeTurn[];
+  previous?: WaveReport;
+}
+```
+
+#### `turns`
+
+默认首回合全员防御。
+
+#### `previous`
+
+可选的上波报告，用于复现依赖接触统计的策略分支。
+
 <a id="engine-EncounterSpec"></a>
 
 ### `EncounterSpec`
@@ -2760,6 +2924,7 @@ export interface EncounterSpec {
   enemies: Enemy[];
   waves: WaveFactory[];
   waveNames?: readonly string[];
+  scenarios?: readonly PracticeScenario[];
   strategy?: EnemyStrategy;
   menu?: MenuScript;
   retryAid?: RetryAid;
@@ -2776,6 +2941,10 @@ export interface EncounterSpec {
 #### `waveNames`
 
 可选的波次名，顺序与 waves 对应，可使用翻译键。
+
+#### `scenarios`
+
+附加的实战情境，排列在所有单独波次之后。
 
 #### `strategy`
 
@@ -3081,6 +3250,48 @@ export function playback(b: Encounter): {
     tp: number;
     lines: number;
 };
+```
+
+## [src/engine/encounter/practice.ts](../src/engine/encounter/practice.ts)
+
+<a id="engine-practiceCount"></a>
+
+### `practiceCount`
+
+来自 `project-ultra`
+
+独立波次在前，追加实战情境。原波次序号和正式战斗轮换不受影响。
+
+```ts
+export function practiceCount(spec: EncounterSpec): number;
+```
+
+<a id="engine-practiceName"></a>
+
+### `practiceName`
+
+来自 `project-ultra`
+
+取得尚未翻译的练习标题。未命名的独立波次返回 undefined。
+
+```ts
+export function practiceName(spec: EncounterSpec, index: number): string | undefined;
+```
+
+<a id="engine-practiceArena"></a>
+
+### `practiceArena`
+
+来自 `project-ultra`
+
+构造单波或由敌方实际选招生成的联合攻击。
+
+- 参数 `spec`　该场遭遇，包括项目的共享规则。
+- 参数 `combat`　本次独占的新战斗。情境会结算指令并改变回合，请勿传入正在进行的剧情战斗。
+- 参数 `index`　从 0 开始的练习序号。
+
+```ts
+export function practiceArena(spec: EncounterSpec, combat: Combat, index: number): import("../arena.ts").Arena;
 ```
 
 ## [src/engine/encounter/retry.ts](../src/engine/encounter/retry.ts)
@@ -3594,6 +3805,8 @@ export class I18n {
   get locales(): string[];
   get version(): number;
   add(pack: Catalog): this;
+  dictionary(locale?: string): Dictionary | undefined;
+  replace(locale: string, dictionary: Dictionary | undefined): this;
   use(locale: string): boolean;
   resolve(value: Text): string;
   t(key: string, values?: Message['values']): string;
@@ -3619,6 +3832,14 @@ export class I18n {
 #### `add`
 
 载入或覆盖部分词条。非法语言标记将被忽略。
+
+#### `dictionary`
+
+导出一个语言的全部已登记词条。返回独立副本，不混入回退语言。
+
+#### `replace`
+
+替换一种语言的整份词典。传入 undefined 移除该语言并重新计算回退顺序。
 
 #### `use`
 
@@ -4122,11 +4343,20 @@ export class WaveRun {
   readonly wave: number;
   readonly arena: Arena;
   constructor(project: Project, encounter: string, wave: number);
-  static replay(project: Project, data: unknown): WaveRun;
+  static replay(project: Project, data: unknown, frame?: number): WaveRun;
   get frames(): number;
   get total(): number | undefined;
   get hits(): number;
   get replaying(): boolean;
+  get lastInput(): {
+      held: Set<string>;
+      pointer: {
+          x: number;
+          y: number;
+      } | undefined;
+  } | undefined;
+  get canTakeOver(): boolean;
+  takeOver(): boolean;
   get done(): boolean;
   get verified(): boolean | undefined;
   get result(): WaveMark;
@@ -4141,7 +4371,10 @@ export class WaveRun {
 
 #### `replay`
 
-复制并校验输入后，从指定的本地项目开始回放。未知版本或不匹配项目会抛出异常。
+校验并复制本地项目的输入，建立独立回放。
+
+- 参数 `frame`　从头静默执行的帧数。0 表示第一帧之前。项目变更导致波次提前结束时停在实际末帧。
+定位会重现脚本的闭包、随机序列和按键边沿。长录像可从 0 开始分批调用 step。
 
 #### `frames`
 
@@ -4158,6 +4391,20 @@ export class WaveRun {
 #### `replaying`
 
 true 表示当前由录像控制输入。
+
+#### `lastInput`
+
+刚执行的游戏动作与指针位置。返回副本，外部调试工具可以安全地标注或修改它。
+
+#### `canTakeOver`
+
+是否仍可从当前回放位置继续录制。短片段放完后只要波次未结束就能接手。
+
+#### `takeOver`
+
+原地从回放切换为录制，保留已经执行的输入前缀与完整战场。无可操作帧时返回 false。
+
+在连续长按中间切换只保留已执行的长度。下一次 step 使用调用方传入的真实按键。
 
 #### `done`
 
@@ -6021,7 +6268,7 @@ export class Player {
   get battle(): Encounter | undefined;
   get waveIndex(): number;
   get waveRun(): WaveRun | undefined;
-  runWave(run: WaveRun): void;
+  runWave(run: WaveRun, paused?: boolean): void;
   get arena(): import("../engine/arena.ts").Arena | undefined;
   selectWave(index: number): void;
   stepFrame(keys?: readonly string[]): void;
@@ -6087,7 +6334,9 @@ export class Player {
 
 #### `runWave`
 
-运行独立的波次录制或回放，不改写剧情进度与存档。
+运行独立的波次录制或回放，不改写剧情进度与存档。同一遭遇可在不重置战斗的情况下反复定位。
+
+- 参数 `paused`　进入时是否停在给定的帧。在练习中拖动进度条时不会播放切换声。
 
 #### `arena`
 
@@ -6246,6 +6495,8 @@ export const playerMessages: {
         "bag.compare": string;
         "bag.wear": string;
         "bag.page": string;
+        "practice.replay": string;
+        "practice.record": string;
     };
     en: {
         "pause.title": string;
@@ -6323,6 +6574,8 @@ export const playerMessages: {
         "bag.compare": string;
         "bag.wear": string;
         "bag.page": string;
+        "practice.replay": string;
+        "practice.record": string;
     };
     ja: {
         "pause.title": string;
@@ -6400,6 +6653,8 @@ export const playerMessages: {
         "bag.compare": string;
         "bag.wear": string;
         "bag.page": string;
+        "practice.replay": string;
+        "practice.record": string;
     };
 };
 ```
