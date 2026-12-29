@@ -82,7 +82,13 @@ export class Practice {
       22,
       '#ffd366',
     )
-    text(c, tr.t('practice.result', { hits: this.hits, tp: this.arena.tp }), 384, 337, 18)
+    text(
+      c,
+      tr.t('practice.result', { hits: this.hits, grazes: this.arena.graze.count, tp: this.arena.tp }),
+      384,
+      337,
+      18,
+    )
     const hint = tr.t(soulHint(this.arena))
     text(
       c,

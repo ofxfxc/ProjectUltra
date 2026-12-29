@@ -1,5 +1,14 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
-import type { Emitter, ArenaOptions, Box, Pattern, Point, Shot, SoulMode } from './arena/model.ts'
+import type {
+  Emitter,
+  Contact,
+  ArenaOptions,
+  Box,
+  Pattern,
+  Point,
+  Shot,
+  SoulMode,
+} from './arena/model.ts'
 import { Soul } from './arena/soul.ts'
 import { Board, type BoardPose } from './arena/board.ts'
 import { Field } from './arena/projectile.ts'
@@ -66,6 +75,10 @@ export class Arena {
   /** @brief 最近一次 update 产生的事件，下次更新前有效。 */
   get contacts() {
     return this.field.contacts
+  }
+  /** @brief 最近 24 次接触，供多步追帧后绘制余辉。声音只消费 contacts。 */
+  get recent(): readonly Readonly<Contact>[] {
+    return this.field.recent
   }
   /** @brief 主角中心相对战场的逻辑位置。 */
   get x() {

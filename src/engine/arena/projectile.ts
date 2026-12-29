@@ -132,6 +132,7 @@ function outside(b: Bullet, box: Box) {
 export class Field {
   readonly bullets: Bullet[] = []
   readonly contacts: Contact[] = []
+  readonly recent: Contact[] = []
   emitted = 0
   private readonly capacity: number
   private readonly invincibility: number
@@ -186,12 +187,16 @@ export class Field {
       amount,
       time: a.time,
       id: b.id,
+      soulX: a.x,
+      soulY: a.y,
       x: b.x,
       y: b.y,
       target: b.target,
       source: b.source,
     }
     this.contacts.push(event)
+    if (this.recent.length === 24) this.recent.shift()
+    this.recent.push(event)
     if (b.onEvent) this.within(b, () => b.onEvent!(event, b, a))
   }
 

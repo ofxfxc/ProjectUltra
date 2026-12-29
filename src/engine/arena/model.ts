@@ -102,6 +102,9 @@ export type Contact = Point &
   Emitter & {
     kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify' | 'pickup'
     id: number
+    /** @brief 接触发生时的灵魂位置，与弹心一起用于定位特效。 */
+    soulX: number
+    soulY: number
     time: number
     amount: number
   }

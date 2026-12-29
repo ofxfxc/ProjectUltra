@@ -153,3 +153,16 @@ test('同一宿主步分开结算指定队员、全体、回复弹及主动结�
   )
   assert.equal(e.stage, 'command')
 })
+
+test('绘图追帧可重读最近的接触位置，单步音效队列和特效历史互相独立', () => {
+  const a = new Arena({ box: { left: 0, right: 200, top: 0, bottom: 200 }, duration: 2 })
+  for (let i = 0; i < 40; i++) a.emit({ x: 100, y: 100, dx: 0, dy: 0, rule: 'tp' })
+  a.update(1 / 60, new Set())
+  assert.equal(a.contacts.length, 40)
+  assert.equal(a.recent.length, 24)
+  assert.equal(a.recent[0].id, 17)
+  a.update(1 / 60, new Set(['up']))
+  assert.equal(a.contacts.length, 0)
+  assert.equal(a.recent[0].soulY, 100)
+  assert.ok(a.y < 100)
+})

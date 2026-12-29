@@ -2,7 +2,7 @@
   "pause.title": "PAUSED",
   "pause.help": "Tap the screen or press P to resume",
   "practice.wave": "WAVE",
-  "practice.result": "Hits {hits}     Graze +{tp} TP",
+  "practice.result": "Hits {hits}     Grazes {grazes}     +{tp} TP",
   "practice.next": "X  Next wave",
   "practice.retry": "Z  Retry",
   "soul.free": "Move with arrows. Graze bullets for TP.",

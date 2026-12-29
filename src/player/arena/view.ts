@@ -1,4 +1,5 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
+import { sparks } from './contacts.ts'
 import { drawPowers, drawUnderlay, soulColors } from './abilities.ts'
 import type { Arena, Bullet } from '../../engine/index.ts'
 import { frame, stamp, type Ink } from '../paint.ts'
@@ -88,6 +89,26 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
     c.fillRect(x - 1, y - r + 2, 2, Math.max(1, r * 2 - 4))
     return
   }
+  if (!b.shape && !debug && b.dash === 'parry') {
+    c.save()
+    c.translate(x, y)
+    c.fillStyle = warn ? '#fff6ae' : color
+    const flash = warn && Math.sin(b.age * 34) > 0
+    for (let j = -r + 1; j < r; j++) {
+      const w = Math.round(Math.sqrt(r * r - j * j))
+      c.fillRect(-w, j, 2 * w, 1)
+      if (!flash && w > 3 && Math.abs(j) < r - 3) {
+        c.fillStyle = '#360c26'
+        c.fillRect(-w + 3, j, 2 * w - 6, 1)
+        c.fillStyle = warn ? '#fff6ae' : color
+      }
+    }
+    c.fillStyle = flash ? '#ed4771' : '#fff'
+    const n = Math.max(2, Math.floor(r * 0.45))
+    for (let j = -n; j <= n; j++) c.fillRect(Math.abs(j) - Math.floor(n * 0.6), j, 3, 1)
+    c.restore()
+    return
+  }
   if (!b.shape && !warn && !debug && r <= 16) {
     orb(c, x, y, r, color)
     return
@@ -128,8 +149,18 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
     c.beginPath()
     c.moveTo(-l, 0)
     c.lineTo(l, 0)
-    if (!warn) {
-      c.lineCap = 'round'
+    c.lineCap = 'round'
+    if (warn && !debug) {
+      c.setLineDash([])
+      c.lineWidth = Math.max(1, 2 * b.radius)
+      c.strokeStyle = '#ee3048'
+      c.globalAlpha = 0.13 + (0.2 * b.age) / b.warning
+      c.stroke()
+      c.setLineDash([8, 6])
+      c.lineWidth = 2
+      c.strokeStyle = '#ff7170'
+      c.globalAlpha = 0.58 + 0.42 * Math.cos(b.age * 29)
+    } else {
       c.lineWidth = Math.max(1, 2 * b.radius)
       if (debug) c.globalAlpha = 0.5
     }
@@ -219,6 +250,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
     if (options.hitboxes) paint(c, b, true)
   }
   drawPowers(c, a)
+  sparks(c, a)
   drawSoul(c, a, !!options.hitboxes)
   c.restore()
 }
