@@ -20,6 +20,21 @@
 4. 对地图问题，选择房间跳转，在临时剧情里设置或移除标记。打开几何显示检查障碍物、跟随轨迹、巡逻视野和事件区。在测试副本中保存、读取和导入会禁用。点恢复或关闭面板返回原有进度。
 5. 提交问题时附上版本号、操作系统、浏览器、房间或波次、输入方式、复现步骤、预期与实际结果。如果是弹幕判定问题，最好附上最短的录制文件。若是存档问题，请先检查文件中是否有不希望公开的内容。
 
+## 把一次成功操作交给其他创作者
+
+1. 在 F3 中选遭遇和波次，展开「录制与回放」。从头录制，也可以先播放「无伤示范」，拖到要改的位置后点「从这里接手」。用 P 继续，N 单步。部分片段也能导出，适合报告问题。
+2. 完成整波且没有受击后，点「导出 JSON」。在仓库根目录执行以下命令。请将文件名换成自己的路径。
+
+```sh
+npm run demo -- wave.json
+npm run validate
+npm test
+```
+
+`demo` 接受一个或多个文件。工具用当前项目重新执行每个按键，要求帧数与结果相符、自然结束且受击为 0。输入或登记表中任意一份不通过时，原登记表保持不变。成功后，仅替换 [demos.json](../src/example/demos.json) 中同一项目、遭遇与练习序号的录像。工作台刷新后可以直接播放。发布剧情页不会把工作台面板一起带入。
+
+完整示例的[目录测试](../tests/demos.test.mjs)检查所有练习都有示范。[连战测试](../tests/live-waves.test.mjs)用指定队伍和选令在正式战斗中重演它们，逐帧比较事件类型、弹体 ID、时间和数值，最后检查 TP、发射总数与零伤害。改动敌方策略、队伍数值或波次顺序后，记得更新对应的操作路线与示范。在自己的工程可以只引入 `reviewWave` 做检查，无需沿用示例的全目录覆盖要求。
+
 ## 代码边界
 
 - `src/engine` 负责可独立运行的规则与时间轴。游戏数据由调用方创建。避免在这里读取当前页面、设备时钟或站点存储。
@@ -50,10 +65,10 @@ git diff --check
 
 ## 发版清单
 
-1. 在干净的 Git 分支上运行 `npm version 0.4.0 --no-git-tag-version`。这里用 0.4.0 举例。准备 `docs/releases/0.4.0.md`，更新 README 的示例文件名与迁移说明。
+1. 在干净的 Git 分支上运行 `npm version 0.5.0 --no-git-tag-version`。这里用 0.5.0 举例。准备 `docs/releases/0.5.0.md`，更新 README 的示例文件名与迁移说明。
 2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html` 和 `docs/API.md` 已提交。工作区应当干净，包括未跟踪文件。
-3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.4.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
-4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.4.0 -m "ProjectUltra v0.4.0"` 标记已验证的提交，再运行 `git push origin v0.4.0`。标签和包版本不一致时打包会停止。
+3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.5.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.5.0 -m "ProjectUltra v0.5.0"` 标记已验证的提交，再运行 `git push origin v0.5.0`。标签和包版本不一致时打包会停止。
 5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对三个 HTML、源码 ZIP、模板 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)

@@ -114,6 +114,31 @@ export const beacon: EncounterSpec = {
 
 全队装备、角色与本波的 `grazeBonus` 按 `reach`、`tp`、`time` 分开相加，再将各自最终倍率限制到 0–3 倍。加大近擦范围不扩大受击核心。`rules.darkness` 会关闭默认近擦收益，默认防御只给 2 TP。可以让玩家通过照亮、净化、拾取和格挡获得资源。
 
+## 在练习场复现一次合击
+
+单波工厂适合调弹速。调试两名敌人轮流出招，或首领进入残血阶段时，把前置回合写在 `EncounterSpec.scenarios`。例如下列情境让全队防御两轮，取得第二轮的实际选招。
+
+```ts
+import { Game, practiceArena, practiceCount, practiceName, type Project } from 'project-ultra'
+
+export function secondTurn(project: Project, id: string) {
+  const { spec, combat } = new Game(project).encounter(id)
+  const rehearsal = {
+    ...spec,
+    scenarios: [{ name: '第二轮合击', turns: [{}, {}] }],
+  }
+  const index = practiceCount(rehearsal) - 1
+  const label = practiceName(rehearsal, index)
+  const arena = practiceArena(rehearsal, combat, index)
+  return { label, arena }
+}
+```
+
+- `practiceCount` 按 `waves` 在前、`scenarios` 在后计数。接口从 0 编号，工作台从 1 显示。`practiceName` 保留翻译键，未命名单波可能返回 `undefined`。
+- 每次使用新建的战斗。`turns` 中的 `commands` 按选令顺序提交，未安排的队员自动防御。攻击默认满分，`quality` 可传统一的分数或按队员原始下标提供数组。无法提交的指令、提前结束战斗或没有出招都会报错。
+- 系统结算前几轮的指令，跳过前几轮的弹幕、受击和波后反应，只在最后一轮运行敌方策略。依赖上一波接触统计的选招可提供 `previous`。想测试完整的状态变化，请在 [Encounter 连战测试](../tests/live-waves.test.mjs) 中推进所有回合。
+- [双敌检票](../src/example/railway/inspection.ts) 使用相同的两套波次，按回合交换发射者。[守夜人](../src/example/chapter.ts) 前两轮全员攻击，随后防御，进入第 5 回合时剩 72/286 HP，再次使出的钟摆会加速。两者都沿用正式战斗的工厂。
+
 ## 录制与验证
 
 ```ts
@@ -129,5 +154,26 @@ export function verifyWave(project: Project, encounter: string, wave: number) {
 ```
 
 练习录制使用 60 Hz 的按键和指针输入，最长 5 分钟。文件保存项目 ID、遭遇、波次和结束摘要。`verified` 对比摘要，不能证明所有中间帧完全相同。[回归测试](../tests/replay.test.mjs) 还会逐一比较接触事件。在脚本中使用 `a.random()` 和固定 `seed`，避免系统时间与 `Math.random()` 改变回放。
+
+### 从失误前一帧接手
+
+```ts
+import { WaveRun, type Project } from 'project-ultra'
+import { reviewWave } from 'project-ultra/author'
+
+export function redo(project: Project, data: unknown, frame: number) {
+  const run = WaveRun.replay(project, data, frame)
+  if (!run.takeOver()) return
+  run.step(new Set(['up']))
+  return run.tape()
+}
+
+export function noHit(project: Project, data: unknown) {
+  const check = reviewWave(project, data)
+  return check.verified && check.complete && check.actual.hits === 0
+}
+```
+
+第三个参数是已执行的帧数。传 0 停在最初，`lastInput` 此时为空。接手后此前的按键、指针和战场状态保留，从下一帧改用调用方输入。片段结束时若波次还在继续，也可接手。`reviewWave` 会同步复演并给出接触计数，`verified` 只表示与文件摘要相符，检查完整示范时还要检查 `complete`。交互式工具处理长片段时可参考[分帧定位](../src/workshop/scrub.ts)。
 
 [战斗测试](../tests/combat.test.mjs) · [菜单测试](../tests/menu.test.mjs) · [敌方策略](../tests/strategy.test.mjs) · [擦弹加成](../tests/graze-bonus.test.mjs) · [性能实测](PERFORMANCE.md) · [API](API.md)
