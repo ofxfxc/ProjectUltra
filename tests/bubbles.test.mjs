@@ -148,3 +148,29 @@ test('只有换行、空字符串和极端容器有稳定页界', () => {
     assert.equal(track.active, false)
   }
 })
+
+test('气泡脚本报错时回退到默认布局并显示当前页，记录来源', async () => {
+  const { EventBus } = await import('../src/engine/index.ts')
+  const track = dialogue('Ready')
+  track.advance(0, skip, none, silent)
+  const battle = { events: new EventBus(), speech: track.frame }
+  const c = canvas()
+  balloon(c, battle, [foeAnchor(1, 0)], {
+    base: {
+      draw() {
+        throw Error('paint')
+      },
+    },
+    resolve() {
+      throw Error('layout')
+    },
+  })
+  assert.ok(c.marks.length)
+  assert.deepEqual(
+    battle.events.diagnostics.issues.map((i) => [i.site, i.owner]),
+    [
+      ['style', 'loud'],
+      ['draw', 'loud'],
+    ],
+  )
+})

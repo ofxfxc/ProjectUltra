@@ -1,3 +1,4 @@
+import { layers } from './layers.ts'
 import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
 import { balloon, foeAnchor, type BubbleTheme } from './bubbles.ts'
@@ -119,24 +120,26 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     )
     const y = Math.round(156 + (i - (party.length - 1) / 2) * 76)
     pad(c, x, y, color, active, time)
-    if (attacking) {
-      c.save()
-      c.globalAlpha = 0.28
-      skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose)
-      c.restore()
-    }
-    if (exit > 0) {
-      c.save()
-      c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
-      c.scale(-1, 1)
-      skin.drawParty(c, i, 0, 0, time, pose)
-      c.restore()
-    } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose)
-    if (hero.defending) {
-      const ox = x + 34
-      c.fillStyle = color
-      for (let j = -5; j <= 5; j++) c.fillRect(ox - Math.abs(j) * 2, y - 35 + j * 5, 4, 5)
-    }
+    layers.party.draw(b.events, { c, battle: b, time, index: i, x, y, pose }, () => {
+      if (attacking) {
+        c.save()
+        c.globalAlpha = 0.28
+        skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose)
+        c.restore()
+      }
+      if (exit > 0) {
+        c.save()
+        c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
+        c.scale(-1, 1)
+        skin.drawParty(c, i, 0, 0, time, pose)
+        c.restore()
+      } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose)
+      if (hero.defending) {
+        const ox = x + 34
+        c.fillStyle = color
+        for (let j = -5; j <= 5; j++) c.fillRect(ox - Math.abs(j) * 2, y - 35 + j * 5, 4, 5)
+      }
+    })
     numberPop(c, s.heroes[i], time, x + 31, y - 48)
     return { x, y: y - 32 }
   })
@@ -200,8 +203,10 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     c.globalAlpha = opacity
     c.translate(x + dx, y + dy)
     c.scale(scale, scale)
-    skin.drawEnemy(c, i, 0, 0, time + i, pose.mercy, b, pose)
-    overprint(c, pose, b.i18n, time)
+    layers.enemy.draw(b.events, { c, battle: b, time, index: i, x, y, pose, scale }, () => {
+      skin.drawEnemy(c, i, 0, 0, time + i, pose.mercy, b, pose)
+      overprint(c, pose, b.i18n, time)
+    })
     c.restore()
     const option = b.stage === 'target' ? b.options[b.cursor] : undefined
     if (option?.side === 'enemy' && option.id === i) {
@@ -216,15 +221,17 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
         }
     }
     if (!['defeated', 'spared', 'pacified', 'frozen'].includes(pose.state))
-      enemyLabel(
-        c,
-        b,
-        s,
-        time,
-        i,
-        single ? x : Math.round(647 + 38 * shift),
-        single ? Math.round(211 + 21 * shift) : y - 9,
-        !single && mini,
+      layers.label.draw(b.events, { c, battle: b, time, index: i, pose }, () =>
+        enemyLabel(
+          c,
+          b,
+          s,
+          time,
+          i,
+          single ? x : Math.round(647 + 38 * shift),
+          single ? Math.round(211 + 21 * shift) : y - 9,
+          !single && mini,
+        ),
       )
     numberPop(c, s.foes[i], time, x + Math.round(85 * scale), Math.max(48, y - 36))
     return at
@@ -233,41 +240,53 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
 
 /** @brief 渲染完整战斗帧，保持战斗模型不变。 */
 export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story = false) {
-  c.save()
-  c.imageSmoothingEnabled = false
-  c.fillStyle = '#000'
-  c.fillRect(0, 0, 768, 432)
-  if (skin.background) skin.background(c, time, b)
-  else grid(c, time, 272)
-  const s = motion(b, time)
-  c.save()
-  c.beginPath()
-  c.rect(0, 0, 768, 271)
-  c.clip()
-  gauges(c, b, s, time)
-  const heroes = members(c, b, s, time, skin)
-  const foes = enemies(c, b, s, time, skin)
-  impact(c, b, heroes, foes, skin.colors)
-  if (b.stage === 'speech') balloon(c, b, foes, skin.bubbles)
-  const wave = b.waveFrame
-  if (wave && b.arena) {
-    if (wave.phase === 'active') drawArena(c, b.arena, skin.arena)
-    else
-      entrance(
-        c,
-        b.arena,
-        wave,
-        heroes[
-          Math.max(
-            0,
-            b.combat.party.findIndex((h) => h.hp > 0),
-          )
-        ],
+  const view = { c, battle: b, time }
+  layers.battle.draw(b.events, view, () => {
+    c.save()
+    try {
+      c.imageSmoothingEnabled = false
+      c.fillStyle = '#000'
+      c.fillRect(0, 0, 768, 432)
+      layers.background.draw(b.events, view, () => {
+        if (skin.background) skin.background(c, time, b)
+        else grid(c, time, 272)
+      })
+      const s = motion(b, time)
+      c.save()
+      c.beginPath()
+      c.rect(0, 0, 768, 271)
+      c.clip()
+      layers.gauge.draw(b.events, view, () => gauges(c, b, s, time))
+      const heroes = members(c, b, s, time, skin)
+      const foes = enemies(c, b, s, time, skin)
+      layers.impact.draw(b.events, { ...view, heroes, foes }, () =>
+        impact(c, b, heroes, foes, skin.colors),
       )
-  }
-  transition(c, b, s, time)
-  c.restore()
-  b.combat.party.forEach((_, i) => partyCard(c, b, s, skin, time, i))
-  commands(c, b, story, s.pose.lines, skin.colors)
-  c.restore()
+      if (b.stage === 'speech') balloon(c, b, foes, skin.bubbles)
+      const wave = b.waveFrame
+      if (wave && b.arena) {
+        if (wave.phase === 'active') drawArena(c, b.arena, skin.arena)
+        else
+          entrance(
+            c,
+            b.arena,
+            wave,
+            heroes[
+              Math.max(
+                0,
+                b.combat.party.findIndex((h) => h.hp > 0),
+              )
+            ],
+          )
+      }
+      transition(c, b, s, time)
+      c.restore()
+      b.combat.party.forEach((_, i) =>
+        layers.card.draw(b.events, { ...view, index: i }, () => partyCard(c, b, s, skin, time, i)),
+      )
+      layers.commands.draw(b.events, view, () => commands(c, b, story, s.pose.lines, skin.colors, time))
+    } finally {
+      c.restore()
+    }
+  })
 }

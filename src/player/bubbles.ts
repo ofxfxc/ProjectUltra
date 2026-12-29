@@ -9,6 +9,8 @@ import {
   type Rect,
   type SpeechFrame,
 } from '../engine/index.ts'
+import { layers } from './layers.ts'
+import { synchronous } from '../engine/events/diagnostics.ts'
 import type { Ink } from './paint.ts'
 import { fontFace, limit, type Typeface } from './typography.ts'
 
@@ -135,10 +137,14 @@ function compose(
 }
 
 function resolveStyle(theme: BubbleTheme | undefined, b: Encounter, line: SpeechFrame) {
-  return {
-    ...theme?.base,
-    ...(line.bubble && theme?.variants?.[line.bubble]),
-    ...theme?.resolve?.(b, line),
+  const base = { ...theme?.base, ...(line.bubble && theme?.variants?.[line.bubble]) }
+  try {
+    const resolved = theme?.resolve?.(b, line)
+    synchronous(resolved)
+    return { ...base, ...resolved }
+  } catch (error) {
+    b.events.diagnostics.fault('bubble', 'style', error, line.bubble ?? b.id)
+    return base
   }
 }
 
@@ -273,12 +279,20 @@ export function balloon(c: Ink, b: Encounter, positions: readonly Point[], theme
     drawBody()
     drawText()
   }
-  c.save()
-  try {
-    if (style.draw)
-      style.draw(c, { ...plan, battle: b, line, style, page, letters, drawBody, drawText, drawDefault })
-    else drawDefault()
-  } finally {
-    c.restore()
-  }
+  const view = { ...plan, c, battle: b, line, style, page, letters, drawBody, drawText, drawDefault }
+  layers.bubble.draw(b.events, view, () => {
+    let failed = false
+    c.save()
+    try {
+      if (style.draw) synchronous(style.draw(c, view))
+      else drawDefault()
+    } catch (error) {
+      if (!style.draw) throw error
+      b.events.diagnostics.fault('bubble', 'draw', error, line.bubble ?? b.id)
+      failed = true
+    } finally {
+      c.restore()
+    }
+    if (failed) drawDefault()
+  })
 }

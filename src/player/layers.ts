@@ -1,0 +1,129 @@
+/** @file 可组合的表现层。逻辑事件推进状态，绘制装饰器只读取状态，重绘不会派发游戏事件。 */
+import type {
+  Actor,
+  Arena,
+  Bullet,
+  Dialogue,
+  Encounter,
+  EnemyPose,
+  Game,
+  GameBus,
+  GameScope,
+  MenuButton,
+  NPC,
+  Point,
+  Cancel,
+} from '../engine/index.ts'
+import { synchronous } from '../engine/events/diagnostics.ts'
+import type { PartyPose } from './battle.ts'
+import type { BubbleView } from './bubbles.ts'
+import type { Ink } from './paint.ts'
+
+/** @brief 调用 next() 绘制下一层。可以在前后绘制、设置变换，或省略 next 完全接管。 */
+export type Painter<T> = (view: Readonly<T>, next: () => void) => void
+type Pass<T> = { paint: Painter<T>; priority: number; scope: GameScope; remove: Cancel; active: boolean }
+
+/** @brief 一类可装饰的绘图组件。注册按事件总线实例隔离，作用域释放时撤销。 */
+export class PaintLayer<T extends { c: Ink }> {
+  private readonly stacks = new WeakMap<GameBus, Pass<T>[]>()
+  readonly name: string
+  constructor(name: string) {
+    this.name = name
+  }
+  /** @brief 高优先级在最外层，同优先级先注册的在外层。 */
+  wrap(scope: GameScope, paint: Painter<T>, priority = 0): Cancel {
+    if (!Number.isFinite(priority) || typeof paint !== 'function') throw new TypeError('无效绘制装饰器')
+    if (scope.disposed) return () => {}
+    const events = scope.events
+    const pass: Pass<T> = { scope, paint, priority, active: true, remove: () => {} }
+    const list = [...(this.stacks.get(events) ?? []), pass].sort((a, b) => b.priority - a.priority)
+    this.stacks.set(events, list)
+    pass.remove = scope.own(() => {
+      pass.active = false
+      const rest = this.stacks.get(events)?.filter((p) => p !== pass)
+      if (rest?.length) this.stacks.set(events, rest)
+      else this.stacks.delete(events)
+    })
+    return pass.remove
+  }
+
+  /** @brief 大量弹体走批绘时可据此避免构造每个视图。 */
+  active(events: GameBus) {
+    return this.stacks.has(events)
+  }
+
+  /** @brief 在当前画布栈上绘制。失效的自定义层自动注销，默认内容最多补画一次。 */
+  draw(events: GameBus, view: T, base: () => void) {
+    const passes = this.stacks.get(events)
+    if (!passes) return base()
+    const c = view.c
+    const render = (index: number): void => {
+      const pass = passes[index]
+      if (!pass) return base()
+      if (!pass.active) return render(index + 1)
+      let entered = false,
+        closed = false,
+        failed = false,
+        downstream = false
+      const next = () => {
+        if (closed) throw new Error('绘图回调只能同步使用')
+        entered = true
+        try {
+          render(index + 1)
+        } catch (error) {
+          downstream = true
+          throw error
+        }
+      }
+      c.save()
+      try {
+        synchronous(pass.paint(view, next))
+      } catch (error) {
+        if (downstream) throw error
+        pass.remove()
+        events.diagnostics.fault('paint', this.name, error, pass.scope.owner, events.current)
+        failed = true
+      } finally {
+        closed = true
+        c.restore()
+      }
+      if (failed && !entered) render(index + 1)
+    }
+    render(0)
+  }
+}
+
+/** @brief 宿主地图视图。底图、过场、对白、物品栏和角色使用同一个游戏实例。 */
+export type WorldView = { c: Ink; game: Game; time: number }
+/** @brief 战斗视图。time 只供表现使用，逻辑时刻请读 battle.elapsed 或 arena.time。 */
+export type BattleView = { c: Ink; battle: Encounter; time: number }
+/** @brief 弹幕局部空间。frame 在旋转之前，其余层已应用当前旋转。 */
+export type BoardView = { c: Ink; arena: Arena; time: number }
+
+/** @brief 默认渲染器的可替换组件。world 和 battle 包住完整画面，npc、walker 位于地图相机内，enemy 位于局部原点。 */
+export const layers = {
+  world: new PaintLayer<WorldView>('world'),
+  map: new PaintLayer<WorldView>('map'),
+  npc: new PaintLayer<WorldView & { npc: NPC }>('npc'),
+  walker: new PaintLayer<WorldView & { actor: Actor; index: number }>('walker'),
+  scene: new PaintLayer<WorldView>('scene'),
+  dialogue: new PaintLayer<WorldView & { line: Dialogue }>('dialogue'),
+  inventory: new PaintLayer<WorldView>('inventory'),
+  battle: new PaintLayer<BattleView>('battle'),
+  background: new PaintLayer<BattleView>('background'),
+  gauge: new PaintLayer<BattleView>('gauge'),
+  party: new PaintLayer<BattleView & Point & { index: number; pose: PartyPose }>('party'),
+  enemy: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('enemy'),
+  label: new PaintLayer<BattleView & { index: number; pose: EnemyPose }>('label'),
+  impact: new PaintLayer<BattleView & { heroes: readonly Point[]; foes: readonly Point[] }>('impact'),
+  bubble: new PaintLayer<BubbleView & { c: Ink }>('bubble'),
+  card: new PaintLayer<BattleView & { index: number }>('card'),
+  commands: new PaintLayer<BattleView>('commands'),
+  button: new PaintLayer<BattleView & { button: MenuButton }>('button'),
+  cursor: new PaintLayer<BattleView & { button: MenuButton }>('cursor'),
+  arena: new PaintLayer<BoardView>('arena'),
+  field: new PaintLayer<BoardView>('field'),
+  projectile: new PaintLayer<BoardView & { bullet: Bullet }>('projectile'),
+  graze: new PaintLayer<BoardView>('graze'),
+  soul: new PaintLayer<BoardView>('soul'),
+}

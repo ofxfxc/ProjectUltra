@@ -1,4 +1,5 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { layers } from './layers.ts'
 import { prepareSpeech, invalidateBubble } from './bubbles.ts'
 export {
   balloon,
@@ -464,8 +465,16 @@ export class Player {
     c.save()
     if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
     else if (this.mode === 'practice') this.practice.draw(c, this.clock, this.skin.arena)
-    else this.skin.drawMap(c, this.game, this.clock)
-    if (this.mode === 'world') this.story.draw(this.game)
+    else {
+      const game = this.game,
+        time = this.clock
+      const view = { c, game, time }
+      layers.world.draw(game.events, view, () => {
+        layers.map.draw(game.events, view, () => this.skin.drawMap(c, game, time))
+        this.story.draw(game)
+      })
+    }
+    if (b && this.mode === 'world') this.story.draw(this.game)
     c.restore()
     if (this.paused && this.pauseOverlay) {
       c.fillStyle = '#060313dc'
@@ -522,3 +531,11 @@ export {
   type DialoguePanel,
   type ChoiceArea,
 } from './dialogue-layout.ts'
+export {
+  PaintLayer,
+  layers,
+  type Painter,
+  type BattleView,
+  type BoardView,
+  type WorldView,
+} from './layers.ts'

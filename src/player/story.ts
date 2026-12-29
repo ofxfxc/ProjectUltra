@@ -1,3 +1,4 @@
+import { layers } from './layers.ts'
 import type { DialogueTheme } from './dialogue-layout.ts'
 import type { Game, Point, Cutscene } from '../engine/index.ts'
 import { DialogueBox, type Portrait } from './dialogue.ts'
@@ -158,9 +159,10 @@ export class StoryUI {
   /** @brief 叠加对话、背包和场景过渡。 */
   draw(g: Game) {
     const c = this.c
+    const view = { c, game: g, time: this.actorTime }
     if (this.scene) {
       c.save()
-      this.scene.draw(c)
+      layers.scene.draw(g.events, view, () => this.scene?.draw(c))
       c.restore()
       return
     }
@@ -168,9 +170,12 @@ export class StoryUI {
       const line = g.world.dialogue
       if (line) {
         this.box.layout(c, line, this.skin.portrait, this.skin.dialogue)
-        this.box.draw(c, line, this.actorTime, this.skin.portrait)
+        layers.dialogue.draw(g.events, { ...view, line }, () =>
+          this.box.draw(c, line, this.actorTime, this.skin.portrait),
+        )
       }
-      if (this.inventory.active) this.inventory.draw(c, g, this.skin, this.actorTime)
+      if (this.inventory.active)
+        layers.inventory.draw(g.events, view, () => this.inventory.draw(c, g, this.skin, this.actorTime))
     }
     if (this.fade > 0) {
       c.fillStyle = '#000'

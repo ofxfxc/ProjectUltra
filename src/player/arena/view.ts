@@ -1,4 +1,5 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
+import { layers } from '../layers.ts'
 import { colorOf, rasterize, threshold } from './raster.ts'
 import { sparks } from './contacts.ts'
 import { drawSoul, grazeLayer, type SoulPainter } from './heart.ts'
@@ -173,52 +174,63 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
 
 /** @brief 与物理模拟使用同一个旋转中心，支持指针逆变换和可视化判定。 */
 export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
-  const { left, right, top, bottom, rotation } = a.board.current
-  const w = right - left,
-    h = bottom - top
-  c.save()
-  if (rotation) {
-    c.translate((left + right) * 0.5, (top + bottom) * 0.5)
-    c.rotate(rotation)
-    c.translate(-(left + right) * 0.5, -(top + bottom) * 0.5)
-  }
-  const edge = a.time < 0.12 ? '#fff' : '#39f56a'
-  frame(c, left - 7, top - 7, w + 14, h + 14, '#000', '#000', 2)
-  frame(c, left - 5, top - 5, w + 10, h + 10, edge, '#000', 5)
-  c.fillStyle = '#242438'
-  c.fillRect(left - 4, bottom + 10, w + 8, 3)
-  c.fillStyle = edge
-  c.fillRect(left - 4, bottom + 10, Math.round((w + 8) * a.remaining), 3)
-  c.beginPath()
-  c.rect(left, top, w, h)
-  c.clip()
-  drawUnderlay(c, a)
-  grazeLayer(c, a, options.drawGraze)
-  const single = (b: Bullet) => {
-    const r = b.extent
-    if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) return
-    if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
-    if (b.exposure && b.lit) {
-      c.fillStyle = '#fff'
-      c.fillRect(
-        Math.round(b.x - b.extent),
-        Math.round(b.y - b.extent - 5),
-        Math.ceil((2 * b.extent * b.lit) / b.exposure),
-        3,
-      )
+  const view = { c, arena: a, time: a.time }
+  layers.arena.draw(a.events, view, () => {
+    const { left, right, top, bottom, rotation } = a.board.current
+    const w = right - left,
+      h = bottom - top
+    c.save()
+    if (rotation) {
+      c.translate((left + right) * 0.5, (top + bottom) * 0.5)
+      c.rotate(rotation)
+      c.translate(-(left + right) * 0.5, -(top + bottom) * 0.5)
     }
-    if (options.hitboxes) paint(c, b, true)
-  }
-  if (
-    options.batch !== false &&
-    !options.hitboxes &&
-    (!options.drawBullet || options.customKinds) &&
-    a.bullets.length >= threshold
-  )
-    rasterize(c, a, single, options.customKinds)
-  else for (const b of a.bullets) single(b)
-  drawPowers(c, a)
-  sparks(c, a, options.drawContact)
-  drawSoul(c, a, !!options.hitboxes, options.drawSoul)
-  c.restore()
+    const edge = a.time < 0.12 ? '#fff' : '#39f56a'
+    frame(c, left - 7, top - 7, w + 14, h + 14, '#000', '#000', 2)
+    frame(c, left - 5, top - 5, w + 10, h + 10, edge, '#000', 5)
+    c.fillStyle = '#242438'
+    c.fillRect(left - 4, bottom + 10, w + 8, 3)
+    c.fillStyle = edge
+    c.fillRect(left - 4, bottom + 10, Math.round((w + 8) * a.remaining), 3)
+    c.beginPath()
+    c.rect(left, top, w, h)
+    c.clip()
+    layers.field.draw(a.events, view, () => {
+      drawUnderlay(c, a)
+      layers.graze.draw(a.events, view, () => grazeLayer(c, a, options.drawGraze))
+      const custom = layers.projectile.active(a.events)
+      const sprite = (b: Bullet) => {
+        if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
+      }
+      const single = (b: Bullet) => {
+        const r = b.extent
+        if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) return
+        if (custom) layers.projectile.draw(a.events, { ...view, bullet: b }, () => sprite(b))
+        else sprite(b)
+        if (b.exposure && b.lit) {
+          c.fillStyle = '#fff'
+          c.fillRect(
+            Math.round(b.x - b.extent),
+            Math.round(b.y - b.extent - 5),
+            Math.ceil((2 * b.extent * b.lit) / b.exposure),
+            3,
+          )
+        }
+        if (options.hitboxes) paint(c, b, true)
+      }
+      if (
+        !custom &&
+        options.batch !== false &&
+        !options.hitboxes &&
+        (!options.drawBullet || options.customKinds) &&
+        a.bullets.length >= threshold
+      )
+        rasterize(c, a, single, options.customKinds)
+      else for (const b of a.bullets) single(b)
+      drawPowers(c, a)
+      sparks(c, a, options.drawContact)
+      layers.soul.draw(a.events, view, () => drawSoul(c, a, !!options.hitboxes, options.drawSoul))
+    })
+    c.restore()
+  })
 }

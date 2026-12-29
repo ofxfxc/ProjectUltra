@@ -1,3 +1,4 @@
+import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
 import { drawRetry } from './battle/retry.ts'
 import { timing } from './battle/timing.ts'
@@ -301,6 +302,7 @@ export function commands(
   story: boolean,
   lines: number,
   colors: readonly string[],
+  time = b.elapsed,
 ) {
   const { stage } = b
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
@@ -346,9 +348,12 @@ export function commands(
     return
   }
   const buttons = b.buttons
-  for (const slot of buttons) button(c, b, slot)
+  for (const slot of buttons)
+    layers.button.draw(b.events, { c, battle: b, time, button: slot }, () => button(c, b, slot))
   footer(c, b)
   const selected = buttons.find((slot) => slot.index === b.cursor)
   if (selected && (selected.list || selected.marker || b.menu.hazards?.length))
-    interference(c, b, selected)
+    layers.cursor.draw(b.events, { c, battle: b, time, button: selected }, () =>
+      interference(c, b, selected),
+    )
 }

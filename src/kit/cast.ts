@@ -1,5 +1,6 @@
 /** @file 按脚底纵坐标混合队伍、道具和 NPC。 */
 import type { Game, World, NPC } from '../engine/index.ts'
+import { layers } from '../player/layers.ts'
 import type { Ink } from '../player/paint.ts'
 import { drawWalker } from './walkers.ts'
 import { keeper } from './sprites.ts'
@@ -36,7 +37,7 @@ export function drawCast(
         c.save()
         if (npc.y > world.hero.y && npc.y - world.hero.y < 66 && Math.abs(world.hero.x - npc.x) < 30)
           c.globalAlpha *= 0.45
-        objects(c, npc, world, time)
+        layers.npc.draw(game.events, { c, game, time, npc }, () => objects(c, npc, world, time))
         c.restore()
       },
     })
@@ -47,7 +48,9 @@ export function drawCast(
     cast.push({
       y: actor.y,
       draw() {
-        walker(c, i, actor, time, game.party[i].hp === 0)
+        layers.walker.draw(game.events, { c, game, time, index: i, actor }, () =>
+          walker(c, i, actor, time, game.party[i].hp === 0),
+        )
       },
     })
   }
