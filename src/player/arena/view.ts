@@ -1,4 +1,5 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
+import { colorOf, rasterize, threshold } from './raster.ts'
 import { sparks } from './contacts.ts'
 import { drawPowers, drawUnderlay, soulColors } from './abilities.ts'
 import type { Arena, Bullet } from '../../engine/index.ts'
@@ -7,6 +8,10 @@ import { frame, stamp, type Ink } from '../paint.ts'
 /** @brief 调试层和自定义弹体画笔。画笔返回 true 时接管默认绘制。 */
 export interface ArenaView {
   hitboxes?: boolean
+  /** @brief 为密集普通弹启用合批，默认自动选择。设为 false 可逐发比对。 */
+  batch?: boolean
+  /** @brief 画笔只处理这些 kind。未声明时，有自定义画笔的场景始终逐弹绘制。 */
+  customKinds?: readonly string[]
   drawBullet?: (c: Ink, b: Bullet, a: Arena) => boolean
 }
 
@@ -35,18 +40,6 @@ const outline = [
   '.....###.....',
   '......#......',
 ]
-
-function colorOf(b: Bullet) {
-  if (b.dash === 'parry') return '#ff68db'
-  if (b.dash === 'break' || b.durability) return '#369aff'
-  if (b.exposure) return '#ae72ff'
-  if (b.blocks && b.blocks > 1) return '#ffb632'
-  if (b.rule === 'moving') return '#45e3ff'
-  if (b.rule === 'still') return '#ff9434'
-  if (b.rule === 'tp') return '#ffdc51'
-  if (b.rule === 'heal') return '#49ff73'
-  return b.kind === 'gold' ? '#ffcf54' : b.kind === 'ice' ? '#88c1ff' : '#fff'
-}
 
 // 每颗普通弹只需一次 drawImage。仅为一组常用尺寸和固定色板建立缓存。
 const sprites = new Map<string, HTMLCanvasElement>()
@@ -234,9 +227,9 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
   c.rect(left, top, w, h)
   c.clip()
   drawUnderlay(c, a)
-  for (const b of a.bullets) {
+  const single = (b: Bullet) => {
     const r = b.extent
-    if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) continue
+    if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) return
     if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
     if (b.exposure && b.lit) {
       c.fillStyle = '#fff'
@@ -249,6 +242,14 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
     }
     if (options.hitboxes) paint(c, b, true)
   }
+  if (
+    options.batch !== false &&
+    !options.hitboxes &&
+    (!options.drawBullet || options.customKinds) &&
+    a.bullets.length >= threshold
+  )
+    rasterize(c, a, single, options.customKinds)
+  else for (const b of a.bullets) single(b)
   drawPowers(c, a)
   sparks(c, a)
   drawSoul(c, a, !!options.hitboxes)

@@ -14,7 +14,7 @@ const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
 const game = new Player(document.querySelector('canvas')!, project, {
-  arena: { drawBullet: railwayBullet },
+  arena: { drawBullet: railwayBullet, customKinds: ['ticket', 'seal', 'confetti'] },
   drawEnemy(c, i, x, y, t, mercy, b, pose) {
     const hurt = pose.state === 'hurt' || pose.state === 'frozen' || pose.state === 'defeated'
     if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy, hurt)

@@ -3,7 +3,10 @@ import { build } from 'esbuild'
 import { openChrome } from './chrome.mjs'
 import assert from 'node:assert/strict'
 
-const counts = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [512, 2048, 4096]
+const args = process.argv.slice(2)
+const batch = !args.includes('--plain')
+const requested = args.filter((p) => p !== '--plain').map(Number)
+const counts = requested.length ? requested : [512, 2048, 4096]
 const frames = 180
 const warmup = 60
 const { outputFiles } = await build({
@@ -14,7 +17,7 @@ const { outputFiles } = await build({
     const c = document.querySelector('canvas').getContext('2d')
     c.imageSmoothingEnabled=false
     const frame=()=>new Promise(requestAnimationFrame)
-    window.measure=async({count,frames,warmup})=>{
+    window.measure=async({count,frames,warmup,batch})=>{
       const costs=[],intervals=[],physics=[],draw=[]
       const arena=scenario(count)
       let last=await frame()
@@ -23,7 +26,7 @@ const { outputFiles } = await build({
         const t=performance.now()
         simulate(arena,n)
         const sim=performance.now()
-        drawArena(c,arena)
+        drawArena(c,arena,{batch})
         const end=performance.now()
         if(n>=0){
           intervals.push(now-last)
@@ -58,11 +61,17 @@ try {
       frames +
       ' frames after ' +
       warmup +
-      ' warmup · physics + canvas',
+      ' warmup · physics + canvas · batch=' +
+      batch,
   )
   const results = []
   for (const count of counts) {
-    const result = await page.evaluate((params) => window.measure(params), { count, frames, warmup })
+    const result = await page.evaluate((params) => window.measure(params), {
+      count,
+      frames,
+      warmup,
+      batch,
+    })
     assert.equal(result.live, count)
     assert.ok(Math.abs(result.time - (frames + warmup) / 60) < 1e-6)
     results.push(result)
