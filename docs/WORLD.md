@@ -1,0 +1,55 @@
+# 房间、队伍与追逐
+
+[雨线月台](../src/example/railway/station.json) 把出生点、巡逻和条件门放在 Tiled 图层中。[chapter.ts](../src/example/railway/chapter.ts) 提供对白与结果。[platform.ts](../src/example/railway/platform.ts) 负责场景画面。使用 TypeScript 创建房间也会进入同一个 `World`。
+
+## 一个巡逻事件
+
+以下房间使用独立模板中已经登记的 `dusk` 遭遇。将它加入 `project.rooms` 后，需要在相邻房间放一个通向 `quay` 的出口，并为 `watch` 指定画笔。
+
+```ts
+import type { Room } from 'project-ultra'
+
+export const quay: Room = {
+  id: 'quay',
+  spawn: { x: 120, y: 324 },
+  bounds: { x: 40, y: 220, w: 680, h: 180 },
+  facing: 'right',
+  follow: { formation: 'line', delay: 0.29 },
+  solids: [
+    { x: 318, y: 220, w: 64, h: 100 },
+    { x: 628, y: 220, w: 20, h: 180, unless: 'passed' },
+  ],
+  npcs: [{
+    id: 'watch', name: '巡夜员', x: 520, y: 278,
+    hiddenBy: 'passed', touch: 28,
+    patrol: {
+      facing: 'left',
+      waypoints: [{ x: 520, y: 355 }, { x: 425, y: 355 }],
+      speed: 52, pause: 0.4,
+      chase: { radius: 230, fov: 120, alert: 0.35, speed: 170,
+        acceleration: 380, memory: 1.1, grace: 1.2 },
+    },
+    lines: [{ text: '', auto: true, encounter: 'dusk', set: 'passed' }],
+  }],
+  exits: [{ x: 40, y: 260, w: 24, h: 100, to: 'pier', facing: 'left' }],
+}
+```
+
+- `bounds` 约束角色脚底位置。`solids` 是房间固体矩形。门打开后交互、视线、寻路和角色碰撞会共同使用新地形。出生点、巡逻点和出口落点都要落在可走区域。
+- `touch` 是接触距离。`zone` 可设为矩形事件区。`passable` 允许走过该事件。想在再次战败后让人有机会绕路，需要留出撤离空间并给出 `grace`。
+- `auto: true` 会立即执行无选项事件。剧情奖励和 `passed` 要等玩家确认胜利才提交。若想先讲一句话，去掉 `auto` 并填入对白。
+- 没有 `waypoints` 时，角色在原地守望。路径会从最后一点返回出生点。`fov` 表示整个视角的度数。`alert` 给玩家反应时间。追击者丢失视线后会去最后看见玩家的位置搜索，超时返回巡逻。`world.agent('watch')` 可以读到 `patrol`、`alert`、`chase`、`search` 或 `return`，以及朝向、速度等运动数据。
+
+## 跟随不能直接朝队长走
+
+房间设置 `follow: { formation: 'line', delay: 0.29 }` 时，第一名队友在路线上落后 0.29 秒的移动时间，第二名落后 0.58 秒。跑步时自然拉开距离，停步后队形保留。若更希望保持固定距离，改为 `follow: { formation: 'line', spacing: 32 }`。同时指定时优先使用 `delay`。
+
+[轨迹模块](../src/engine/world/trail.ts) 保留拐点、速度和朝向变化，合并同向的共线段。队员从队长走过的路径上采样，过拐角时仍会经过实际的拐点。`line` 让入场队伍从身后排开，遇墙尝试折返。`stack` 让队员从同一位置开始。
+
+绘制队伍时读取 `world.hero` 和 `world.followers`。移动动画用各自的 `walk`、`running` 与 `dir`。画巡逻员要读 `world.npcs` 的实时坐标。按脚底 y 排序，头顶提示最后画。可将队员、地面物件放在同一次排序里，参考 [kit](../src/kit/index.ts)。
+
+## 复现与检查
+
+按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。
+
+[Tiled 图层](TILED.md) · [事件与存档](CAMPAIGN.md) · [队伍测试](../tests/trail.test.mjs) · [追逐测试](../tests/pursuit.test.mjs)
