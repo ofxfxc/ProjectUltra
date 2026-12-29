@@ -7,7 +7,8 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "node tools/build.mjs --serve",
+    "dev": "npm run maker && node tools/build.mjs --serve",
+    "maker": "npm run lib && node tools/maker.mjs",
     "create": "npm run lib && node tools/create.mjs",
     "check": "tsc --noEmit",
     "bench": "node tools/bench.mjs",
@@ -17,7 +18,7 @@
     "locale": "node tools/locale.mjs",
     "demo": "node tools/demos.mjs",
     "validate": "node tools/validate.mjs",
-    "build": "npm run check && npm run validate && npm run lib && node tools/build.mjs",
+    "build": "npm run check && npm run validate && npm run maker && node tools/build.mjs",
     "docs": "node tools/docs.mjs",
     "check:guides": "node tools/guides.mjs",
     "test": "node --test tests/*.test.mjs",

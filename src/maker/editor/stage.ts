@@ -1,0 +1,149 @@
+/** @file 所有预览都由 Player 绘制。静帧不运行 requestAnimationFrame，试玩不写剧情存档。 */
+import { WaveRun } from '../../engine/index.ts'
+import { Player, unlock, pauseAudio } from '../../player/index.ts'
+import { createTheme, drawHarbor, drawCast, drawPrompt } from '../../kit/index.ts'
+import { makeGame } from '../project/game.ts'
+import type { Draft } from '../project/draft.ts'
+import { demonstration } from '../example.ts'
+
+export type Pane = 'story' | 'battle' | 'waves'
+export type Line = 'hello' | 'safe' | 'quiet'
+export type Mode = Pane | 'world' | 'demo'
+export type Shot = { draft: Draft; index: number; line: Line }
+const theme = createTheme({
+  drawMap(c, g, t) {
+    drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
+    drawCast(c, g, t)
+    drawPrompt(c, g)
+  },
+})
+const none = new Set<string>(),
+  ok = new Set(['ok']),
+  back = new Set(['back'])
+
+function dialogue(p: Player, line: Line, instant: boolean) {
+  if (line !== 'hello') {
+    const save = p.game.save()
+    save.world.flags.push('done', line)
+    p.game.restore(save)
+  }
+  p.game.world.step(1 / 60, ok, ok)
+  if (instant) p.story.step(p.game, 1 / 60, back, back)
+}
+
+/** @brief 管理独立播放器实例，替换图样时移除旧监听器。 */
+export class Stage {
+  private readonly canvas: HTMLCanvasElement
+  private readonly update: (player: Player) => void
+  private readonly controls: HTMLElement[]
+  private live?: Player
+  mode?: Mode
+
+  constructor(canvas: HTMLCanvasElement, keys: HTMLElement[], update: (p: Player) => void) {
+    this.canvas = canvas
+    this.controls = keys
+    this.update = update
+  }
+
+  /** @brief 销毁旧试跑并清除暂停状态。 */
+  stop() {
+    if (this.live) {
+      this.live.dispose()
+      this.live = undefined
+    }
+    this.mode = undefined
+    pauseAudio(true)
+    this.canvas.style.cursor = ''
+  }
+
+  /** @brief 编辑视图按当前选择定位。弹幕预览推进至选定列进入战场。 */
+  still(view: Shot, pane: Pane, col: number) {
+    this.stop()
+    const { draft, index, line } = view
+    const p = new Player(this.canvas, makeGame(draft), theme)
+    p.pauseOverlay = false
+    if (pane === 'story') dialogue(p, line, true)
+    if (pane === 'battle') p.mode = 'battle'
+    if (pane === 'waves') {
+      const w = draft.waves[index]
+      const run = new WaveRun(p.project, 'dusk', index)
+      const at = 0.36 + (col * w.beat) / 1000 + (w.mode === 'guard' ? 21 : 32) / w.speed
+      while (!run.done && run.arena.time < at) run.step(none)
+      p.runWave(run, true)
+    }
+    p.draw()
+    p.dispose()
+    this.canvas.dataset.state = 'edit/' + pane
+  }
+
+  /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
+  play({ draft, index, line }: Shot, mode: Mode) {
+    this.stop()
+    const p = new Player(this.canvas, makeGame(draft), theme)
+    this.mode = mode
+    this.live = p
+    unlock()
+    p.pause(false)
+    if (mode === 'story') dialogue(p, line, false)
+    if (mode === 'battle') p.switchMode('battle')
+    if (mode === 'waves' || mode === 'demo') {
+      p.pauseOverlay = false
+      const run =
+        mode === 'demo'
+          ? WaveRun.replay(p.project, demonstration(p.project, index))
+          : new WaveRun(p.project, 'dusk', index)
+      p.runWave(run)
+    }
+    for (const button of this.controls) p.input.bindButton(button, button.dataset.key!)
+    this.canvas.focus({ preventScroll: true })
+    const next = (player: Player) => {
+      const run = player.waveRun
+      if (run?.done && !player.paused) player.pause(true)
+      const state =
+        player.mode +
+        '/' +
+        (player.battle?.stage ?? (player.game.world.dialogue ? 'dialogue' : player.mode)) +
+        '/' +
+        player.paused
+      if (this.canvas.dataset.state !== state) this.canvas.dataset.state = state
+      this.update(player)
+    }
+    p.draw()
+    next(p)
+    p.start(next)
+  }
+
+  pause() {
+    const p = this.live
+    if (!p || p.waveRun?.done) return
+    p.pause(!p.paused)
+    this.update(p)
+    this.canvas.focus({ preventScroll: true })
+  }
+
+  /** @brief 将当前录制或示范重演到准确帧，保留后半段供反复检查。 */
+  seek(frame: number) {
+    const p = this.live,
+      tape = p?.waveRun?.tape()
+    if (!p || !tape) return
+    p.runWave(WaveRun.replay(p.project, tape, Math.min(frame, tape.frames)), true)
+    p.draw()
+    this.update(p)
+  }
+
+  step() {
+    const p = this.live
+    if (!p || !p.waveRun || p.waveRun.done) return
+    p.stepFrame()
+    this.update(p)
+  }
+
+  take() {
+    const p = this.live
+    if (!p?.waveRun?.takeOver()) return
+    this.mode = 'waves'
+    this.canvas.focus({ preventScroll: true })
+    p.pause(false)
+    this.update(p)
+  }
+}

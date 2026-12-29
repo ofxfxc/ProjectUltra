@@ -1,0 +1,116 @@
+/** @file 一幕剧场。可选的浏览器创作页，玩家版不引入编辑器和 ZIP 依赖。 */
+import { drawEnemy } from '../kit/index.ts'
+import type { Player } from '../player/index.ts'
+import { matchLocale } from '../engine/index.ts'
+import { languages } from './project/draft.ts'
+import { original } from './example.ts'
+import type { Kit } from './files.ts'
+import { el, button, input, setText } from './editor/dom.ts'
+import { Panel } from './editor/panel.ts'
+import { files } from './editor/share.ts'
+import { Stage, type Mode } from './editor/stage.ts'
+import { Session } from './editor/state.ts'
+
+const kit = JSON.parse(el('kit').textContent!) as Kit
+const font = new FontFace('UltraPixel', 'url(data:font/woff2;base64,' + kit.font + ')')
+document.fonts.add(font)
+const mark = el<HTMLCanvasElement>('mark').getContext('2d')!
+mark.scale(0.45, 0.45)
+drawEnemy(mark, 0, 142, 113, 1.9, 0)
+const book = new Session()
+const lang = new URLSearchParams(location.search).get('lang')
+if (lang) {
+  const locale = matchLocale(languages, lang, book.draft.locale)
+  if (locale)
+    book.edit((d) => {
+      d.locale = locale as typeof d.locale
+    })
+}
+const panel = new Panel(book)
+const frame = input('frame')
+const stage = new Stage(
+  el('game'),
+  Array.from(document.querySelectorAll<HTMLElement>('[data-key]')),
+  update,
+)
+let painting = 0
+
+function update(p: Player) {
+  const r = p.waveRun,
+    t = book.tr
+  setText(el('view'), t(r?.done ? 'end' : p.paused ? 'pause' : 'playing'))
+  const pause = button('pause')
+  setText(pause, t(p.paused ? 'resume' : 'pause'))
+  pause.disabled = !!r?.done
+  if (!r) return
+  const total = r.total ?? r.frames
+  if (frame.max !== String(total)) frame.max = String(total)
+  if (frame.value !== String(r.frames)) frame.value = String(r.frames)
+  setText(el('counter'), r.frames + ' / ' + total + ' ' + t('frame'))
+  button('step').disabled = r.done
+  button('take').disabled = !r.canTakeOver
+  const col = Math.floor(((r.arena.time - 0.36) * 1000) / book.score.beat)
+  panel.matrix.beat(col >= 0 && col < 8 ? col : -1)
+}
+
+function view(live: boolean) {
+  document.body.toggleAttribute('data-live', live)
+  el('static').hidden = live
+  el('live').hidden = !live
+  el('touch').hidden = !live
+  el('seeker').hidden = !live || !(stage.mode === 'waves' || stage.mode === 'demo')
+  const t = book.tr
+  const sample = book.pane === 'waves' && original(book.score)
+  button('demo').hidden = !sample
+  setText(
+    button('try'),
+    t(book.pane === 'story' ? 'listen' : book.pane === 'battle' ? 'fight' : 'dodge'),
+  )
+  if (!live) setText(el('view'), t('editor'))
+  const help =
+    book.pane === 'story'
+      ? 'storyHelp'
+      : book.pane === 'battle'
+        ? 'combo'
+        : sample
+          ? 'sampleHelp'
+          : 'waveHelp'
+  setText(el('hint'), live ? (stage.mode === 'world' ? t('start') + ' ' : '') + t('controls') : t(help))
+}
+
+book.refresh = (full) => {
+  stage.stop()
+  cancelAnimationFrame(painting)
+  panel.draw(full)
+  view(false)
+  painting = requestAnimationFrame(() => stage.still(book, book.pane, book.column))
+}
+function run(mode: Mode) {
+  cancelAnimationFrame(painting)
+  stage.play(book, mode)
+  view(true)
+  const screen = el('stage')
+  const rect = screen.getBoundingClientRect()
+  if (rect.top < 0 || rect.bottom > innerHeight) screen.scrollIntoView({ block: 'start' })
+}
+button('play').onclick = () => run('world')
+button('try').onclick = () => run(book.pane)
+button('demo').onclick = () => run('demo')
+button('stop').onclick = () => book.refresh(false)
+button('pause').onclick = () => stage.pause()
+button('restart').onclick = () => run(stage.mode ?? 'world')
+button('take').onclick = () => stage.take()
+button('step').onclick = () => stage.step()
+frame.oninput = () => stage.seek(Number(frame.value))
+files(book, kit, () => {
+  if (stage.mode) book.refresh(false)
+})
+setText(el('version'), 'ProjectUltra ' + kit.version)
+book.persist()
+book.refresh(true)
+void font
+  .load()
+  .then(() => {
+    if (!stage.mode) book.refresh(false)
+  })
+  .catch(() => {})

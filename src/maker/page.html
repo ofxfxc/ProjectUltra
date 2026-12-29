@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>ProjectUltra</title>
+    <!-- LICENSE -->
+    <style>
+      /* CSS */
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="bank" aria-hidden="true">
+      <symbol id="i-save" viewBox="0 0 20 20">
+        <path d="M3 3h12l2 2v12H3zM6 3v5h7V3M6 17v-5h8v5" />
+      </symbol>
+      <symbol id="i-open" viewBox="0 0 20 20"><path d="M2 16V4h6l2 2h7v3H5l-3 7h14l3-7h-2" /></symbol>
+      <symbol id="i-export" viewBox="0 0 20 20"><path d="M10 2v11m-5-5 5 5 5-5M2 12v5h16v-5" /></symbol>
+      <symbol id="i-add" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" /></symbol>
+      <symbol id="i-play" viewBox="0 0 20 20">
+        <path fill="currentColor" stroke="none" d="M5 2v16l13-8z" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 3 2 8l5 5M2 8h10q6 0 6 6v2" /></symbol>
+      <symbol id="i-text" viewBox="0 0 20 20"><path d="M2 3h16v12H8l-4 3v-3H2zM5 7h10M5 11h7" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 20 20">
+        <path
+          d="M3 4h5v2h4V4h5v2h2v4h-2v2h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-2H1V6h2z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="i-dots" viewBox="0 0 20 20">
+        <path
+          d="M1 1h4v4H1zM8 1h4v4H8zM15 1h4v4h-4zM1 8h4v4H1zM15 8h4v4h-4zM8 15h4v4H8zM1 15h4v4H1zM15 15h4v4h-4z"
+          stroke="none"
+          fill="currentColor"
+        />
+      </symbol>
+    </svg>
+    <header class="mast">
+      <div class="brand">
+        <canvas id="mark" width="128" height="100" aria-hidden="true"></canvas>
+        <b>
+          Project
+          <span>Ultra</span>
+        </b>
+        <h1 data-t="maker"></h1>
+      </div>
+      <nav class="actions">
+        <button id="new">
+          <svg><use href="#i-add" /></svg>
+          <span data-t="create"></span>
+        </button>
+        <button id="open">
+          <svg><use href="#i-open" /></svg>
+          <span data-t="open"></span>
+        </button>
+        <input type="file" id="file" accept=".json,.html,application/json,text/html" hidden />
+        <button data-download="json">
+          <svg><use href="#i-save" /></svg>
+          <span data-t="draft"></span>
+        </button>
+        <select id="lang" data-hint="language">
+          <option value="zh-CN" lang="zh-CN">中文</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+        <button class="primary" id="export">
+          <svg><use href="#i-export" /></svg>
+          <span data-t="share"></span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="stage">
+        <div class="bar">
+          <div class="view">
+            <i></i>
+            <span id="view"></span>
+          </div>
+          <h2 id="name"></h2>
+          <div class="history">
+            <button class="square" id="undo" data-hint="undo">
+              <svg><use href="#i-undo" /></svg>
+            </button>
+            <button class="square" id="redo" data-hint="redo">
+              <svg><use href="#i-undo" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="screen">
+          <canvas tabindex="0" aria-label="Game" id="game" width="768" height="432"></canvas>
+        </div>
+        <div id="seeker" hidden>
+          <input type="range" id="frame" data-hint="scrub" value="0" min="0" max="1" />
+          <output id="counter" for="frame"></output>
+          <button id="step" data-t="step"></button>
+          <button id="take" data-t="take"></button>
+        </div>
+        <div id="static" class="transport">
+          <button id="play" class="gold">
+            <svg><use href="#i-play" /></svg>
+            <span data-t="run"></span>
+          </button>
+          <button id="try"></button>
+          <button id="demo" hidden data-t="demo"></button>
+        </div>
+        <div id="live" class="transport" hidden>
+          <button id="stop" data-t="stop"></button>
+          <button id="pause" class="gold"></button>
+          <button id="restart" data-t="restart"></button>
+        </div>
+        <div id="touch" hidden>
+          <div>
+            <button data-key="left">←</button>
+            <button data-key="up">↑</button>
+            <button data-key="down">↓</button>
+            <button data-key="right">→</button>
+          </div>
+          <div>
+            <button data-key="menu">C</button>
+            <button data-key="back">X</button>
+            <button data-key="ok">Z</button>
+          </div>
+        </div>
+        <div class="hint">
+          <span aria-hidden="true">✦</span>
+          <p id="hint"></p>
+        </div>
+        <div class="status">
+          <small id="cache"></small>
+          <small id="version"></small>
+        </div>
+      </section>
+
+      <section class="desk">
+        <nav id="tabs">
+          <button data-tab="story">
+            <svg><use href="#i-text" /></svg>
+            <span data-t="story"></span>
+          </button>
+          <button data-tab="battle">
+            <svg><use href="#i-heart" /></svg>
+            <span data-t="battle"></span>
+          </button>
+          <button data-tab="waves">
+            <svg><use href="#i-dots" /></svg>
+            <span data-t="waves"></span>
+          </button>
+        </nav>
+        <div class="pane" id="story">
+          <label data-field="title"></label>
+          <div class="pair trio">
+            <label data-field="guide"></label>
+            <label data-field="hero"></label>
+            <label data-field="friend"></label>
+          </div>
+          <label data-field="hello" data-rows="3"></label>
+          <div class="pair">
+            <label data-choice="voice"></label>
+            <label data-choice="effect"></label>
+          </div>
+          <label data-scale="rate"></label>
+          <div class="pair">
+            <label data-field="yes"></label>
+            <label data-field="no"></label>
+          </div>
+          <details id="endings">
+            <summary data-t="outcomes"></summary>
+            <label data-field="safe" data-rows="2"></label>
+            <label data-field="quiet" data-rows="2"></label>
+          </details>
+        </div>
+        <div class="pane" id="battle" hidden>
+          <div class="pair">
+            <label data-field="moth"></label>
+            <label data-scale="hp"></label>
+          </div>
+          <label data-field="flavor" data-rows="2"></label>
+          <label data-field="taunt" data-rows="2"></label>
+          <div class="pair">
+            <label data-field="dance"></label>
+            <label data-field="sing"></label>
+          </div>
+          <label data-scale="mercy"></label>
+          <label data-choice="menu"></label>
+        </div>
+        <div class="pane" id="waves" hidden>
+          <div id="wave-tabs">
+            <select id="wave" data-hint="pattern"></select>
+            <button id="add" data-t="add"></button>
+            <button id="copy" data-t="copy"></button>
+            <button id="remove" data-t="remove"></button>
+          </div>
+          <div class="pair">
+            <label data-field="rain"></label>
+            <label data-choice="mode"></label>
+          </div>
+          <div id="gridbar">
+            <div id="brushes"></div>
+            <button id="clear" data-t="clear"></button>
+            <button id="restore" data-t="restore"></button>
+          </div>
+          <div id="matrix"></div>
+          <p id="paint-help"></p>
+          <div class="pair">
+            <label data-scale="speed"></label>
+            <label data-scale="beat"></label>
+          </div>
+          <div class="pair">
+            <label data-scale="damage"></label>
+            <label data-scale="tilt"></label>
+          </div>
+        </div>
+      </section>
+    </main>
+    <output id="note" role="status" hidden></output>
+    <dialog aria-labelledby="publish">
+      <div class="bar">
+        <h2 data-t="publish" id="publish"></h2>
+        <button class="square" id="close" data-hint="close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <label id="scope">
+        <input type="checkbox" id="multi" />
+        <span data-t="multilingual"></span>
+      </label>
+      <p id="explain"></p>
+      <div id="invalid" role="alert" hidden></div>
+      <button data-download="html">
+        <b>HTML</b>
+        <span>
+          <strong data-t="html"></strong>
+          <small data-t="playerHelp"></small>
+        </span>
+      </button>
+      <button data-download="zip">
+        <b>ZIP</b>
+        <span>
+          <strong data-t="source"></strong>
+          <small data-t="sourceHelp"></small>
+        </span>
+      </button>
+      <button data-download="json">
+        <b>JSON</b>
+        <span>
+          <strong data-t="draft"></strong>
+          <small data-t="draftHelp"></small>
+        </span>
+      </button>
+    </dialog>
+    <script id="kit" type="application/json">
+      __KIT__
+    </script>
+    <!-- MAKER -->
+  </body>
+</html>

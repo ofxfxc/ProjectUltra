@@ -68,12 +68,13 @@ if (process.argv.includes('--serve')) {
   const port = Number(process.env.PORT ?? 5173)
   createServer(async (req, res) => {
     const url = req.url.split('?')[0]
-    if (!Object.hasOwn(pages, url)) {
+    if (url !== '/maker.html' && !Object.hasOwn(pages, url)) {
       res.writeHead(404).end()
       return
     }
     try {
-      const html = await bundle(false, pages[url])
+      // 创作页含有整份发布库，需要 npm run maker 同步更新代码和模板。
+      const html = url === '/maker.html' ? await readFile('maker.html') : await bundle(false, pages[url])
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
       res.end(html)
     } catch (error) {
