@@ -1,17 +1,16 @@
 /** @file 跨房间的队伍、物品、装备与交易。所有公开索引从零开始。 */
 import type { Hero, Item } from './combat.ts'
 
-/** @brief 每位队员可分别佩戴一件武器和一件防具。 */
-export type Slot = 'weapon' | 'armor'
-
-/** @brief 装备目录条目。count 表示初始库存，默认为零。 */
-export interface Gear {
-  name: string
-  slot: Slot
-  attack?: number
-  defense?: number
-  count?: number
-}
+import {
+  accepts,
+  checkGear,
+  gearSlots,
+  outfitted,
+  type Gear,
+  type Slot,
+  type Loadout,
+} from './equipment.ts'
+export { gearSlots, type Gear, type Slot, type Loadout } from './equipment.ts'
 
 /** @brief 商品引用道具表或装备表，价格单位为金币。 */
 export type Product = { item: number; price: number } | { gear: number; price: number }
@@ -34,6 +33,8 @@ export interface Reward {
 
 /** @brief 可选的经济系统配置。未配置时仍支持原有道具。 */
 export interface CampaignOptions {
+  /** @brief 同时可用的防具槽位数，默认 1。 */
+  armorSlots?: 1 | 2
   gold?: number
   gear?: readonly Gear[]
   shops?: Readonly<Record<string, Shop>>
@@ -43,10 +44,9 @@ export interface CampaignOptions {
 export interface CampaignSave {
   gold: number
   gear: number[]
-  equipped: Partial<Record<Slot, number>>[]
+  equipped: Loadout[]
 }
 
-const slots: readonly Slot[] = ['weapon', 'armor']
 const valid = (value: number) => Number.isSafeInteger(value) && value >= 0
 const index = (i: number, list: readonly unknown[]) => valid(i) && i < list.length
 const credit = (a: number, b: number) => Math.min(Number.MAX_SAFE_INTEGER, a + b)
@@ -55,6 +55,8 @@ const credit = (a: number, b: number) => Math.min(Number.MAX_SAFE_INTEGER, a + b
 export abstract class Campaign {
   readonly party: Hero[]
   readonly bag: Item[]
+  /** @brief 项目开启的装备槽位。 */
+  readonly slots: readonly Slot[]
   private readonly options: CampaignOptions & { heroes: Hero[] }
   private readonly catalog: readonly Gear[]
   private account: CampaignSave
@@ -65,6 +67,7 @@ export abstract class Campaign {
 
   protected constructor(options: CampaignOptions & { heroes: Hero[]; items: Item[] }) {
     this.options = options
+    this.slots = gearSlots(options.armorSlots ?? 1)
     this.catalog = options.gear ?? []
     this.party = options.heroes.map((h) => ({
       ...h,
@@ -78,10 +81,8 @@ export abstract class Campaign {
     this.bag = options.items.map((i) => ({ ...i }))
     this.account = this.initialAccount()
     if (!this.validAccount(this.account)) throw new RangeError('初始金币或装备数量无效')
-    for (const g of this.catalog) {
-      if (!slots.includes(g.slot) || !valid(g.attack ?? 0) || !valid(g.defense ?? 0))
-        throw new RangeError('装备属性无效 ' + g.name)
-    }
+    for (const g of this.catalog) checkGear(g, this.party)
+    this.party.forEach((_, i) => this.refresh(i))
     for (const shop of Object.values(options.shops ?? {})) {
       if (shop.heal !== undefined && !valid(shop.heal)) throw new RangeError('治疗价格无效 ' + shop.name)
       for (const product of shop.stock) {
@@ -138,7 +139,7 @@ export abstract class Campaign {
       const set = account.equipped[i]
       if (!set || typeof set !== 'object' || Array.isArray(set)) return false
       return Object.entries(set).every(
-        ([slot, id]) => index(id, this.catalog) && this.catalog[id].slot === slot,
+        ([slot, id]) => index(id, this.catalog) && this.fits(i, id, slot as Slot),
       )
     })
   }
@@ -152,42 +153,59 @@ export abstract class Campaign {
     this.party.forEach((_, i) => this.refresh(i))
   }
 
-  private refresh(i: number) {
-    const base = this.options.heroes[i]
-    let attack = base.attack
-    let defense = base.defense ?? 0
-    for (const slot of slots) {
-      const id = this.equipped[i][slot]
-      if (id === undefined) continue
-      attack = credit(attack, this.catalog[id].attack ?? 0)
-      defense = credit(defense, this.catalog[id].defense ?? 0)
-    }
-    this.party[i].attack = attack
-    this.party[i].defense = defense
+  /** @brief 某件装备是否适合角色和槽位，适合商店和换装界面的条件显示。 */
+  fits(hero: number, id: number, slot: Slot) {
+    return (
+      index(hero, this.party) &&
+      index(id, this.catalog) &&
+      this.slots.includes(slot) &&
+      accepts(this.catalog[id], slot, this.party[hero], hero)
+    )
   }
 
-  /** @brief 穿戴一件库存装备。若槽位已有装备，先归还旧装备。 */
-  equip(hero: number, gear: number): boolean {
-    if (this.locked || !index(hero, this.party) || !index(gear, this.gear) || !this.gear[gear])
-      return false
-    const slot = this.catalog[gear].slot
+  /** @brief 查看换装后属性。传入 undefined 可预览卸下该槽位的效果，无需持有对应物品。 */
+  outfit(hero: number, slot: Slot, id?: number) {
+    if (
+      !index(hero, this.party) ||
+      !this.slots.includes(slot) ||
+      (id !== undefined && !this.fits(hero, id, slot))
+    )
+      return
+    return outfitted(this.options.heroes[hero], this.catalog, { ...this.equipped[hero], [slot]: id })
+  }
+
+  private refresh(i: number) {
+    Object.assign(this.party[i], outfitted(this.options.heroes[i], this.catalog, this.equipped[i]))
+  }
+
+  private replace(hero: number, slot: Slot, id?: number) {
+    if (this.locked || !index(hero, this.party) || !this.slots.includes(slot)) return false
     const previous = this.equipped[hero][slot]
-    if (previous === gear || (previous !== undefined && !this.unequip(hero, slot))) return false
-    this.account.gear[gear]--
-    this.account.equipped[hero][slot] = gear
-    this.refresh(hero)
+    if (previous === id || (previous !== undefined && !valid(this.gear[previous] + 1))) return false
+    const stats = this.outfit(hero, slot, id)
+    if (!stats || (id !== undefined && !this.gear[id])) return false
+    if (previous !== undefined) this.account.gear[previous]++
+    if (id === undefined) delete this.account.equipped[hero][slot]
+    else {
+      this.account.gear[id]--
+      this.account.equipped[hero][slot] = id
+    }
+    Object.assign(this.party[hero], stats)
     return true
+  }
+
+  /** @brief 选择可用的空槽。都已占用时默认替换首槽，显式传入槽位可改穿第二件。 */
+  equip(hero: number, gear: number, slot?: Slot): boolean {
+    if (!index(hero, this.party) || !index(gear, this.catalog)) return false
+    const preferred = this.slots.find(
+      (s) => this.fits(hero, gear, s) && this.equipped[hero][s] === undefined,
+    )
+    return this.replace(hero, slot ?? preferred ?? this.catalog[gear].slot, gear)
   }
 
   /** @brief 卸下指定槽位的装备，返回未穿戴库存。 */
   unequip(hero: number, slot: Slot): boolean {
-    if (this.locked || !index(hero, this.party) || !slots.includes(slot)) return false
-    const gear = this.equipped[hero][slot]
-    if (gear === undefined || !valid(this.gear[gear] + 1)) return false
-    this.account.gear[gear]++
-    delete this.account.equipped[hero][slot]
-    this.refresh(hero)
-    return true
+    return this.replace(hero, slot)
   }
 
   /** @brief 在战斗外消耗一件道具治疗队员。满血时不扣除数量。 */
