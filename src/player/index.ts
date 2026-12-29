@@ -45,6 +45,7 @@ export class Player {
   private test: Encounter
   private practice: Practice
   private pointer?: Point
+  private pointerId?: number
   private clock = 0
   private last = 0
   private lag = 0
@@ -139,6 +140,8 @@ export class Player {
   pause(value: boolean) {
     this.input.clear()
     this.pointer = undefined
+    this.pointerId = undefined
+    this.practice.cancelInput()
     this.paused = value
     pauseAudio(value)
   }
@@ -180,16 +183,20 @@ export class Player {
           else if (p.y >= 389 && p.x >= 652) this.input.tap('back')
           return
         }
-        c.setPointerCapture(e.pointerId)
-        this.pointer = p
-        this.input.tap('ok')
+        if (b?.stage === 'wave' || this.mode === 'practice') {
+          if (this.pointerId !== undefined) return
+          c.setPointerCapture(e.pointerId)
+          this.pointerId = e.pointerId
+          this.pointer = p
+          this.input.set('canvas', 'ok')
+        } else this.input.tap('ok')
       },
       { signal },
     )
     c.addEventListener(
       'pointermove',
       (e) => {
-        if (c.hasPointerCapture(e.pointerId)) this.pointer = pos(e)
+        if (this.pointerId === e.pointerId && c.hasPointerCapture(e.pointerId)) this.pointer = pos(e)
         else if (e.pointerType === 'mouse' && this.battle && !this.paused) {
           const p = pos(e)
           const slot = this.battle.pick(p.x, p.y)
@@ -204,8 +211,11 @@ export class Player {
     )
     c.addEventListener(
       'lostpointercapture',
-      () => {
+      (e) => {
+        if (this.pointerId !== e.pointerId) return
         this.pointer = undefined
+        this.pointerId = undefined
+        this.input.set('canvas')
       },
       { signal },
     )
@@ -219,13 +229,30 @@ export class Player {
   }
 
   private step(dt: number) {
+    const stage = this.battle?.stage
+    const navigating =
+      stage === 'command' ||
+      stage === 'detail' ||
+      stage === 'target' ||
+      (this.mode === 'world' &&
+        !stage &&
+        !!(this.story.inventory.active || this.game.shop || this.game.world.dialogue?.choices.length))
+    this.input.poll(dt, navigating && !this.paused)
     const { held, pressed } = this.input
     if (pressed.has('mute')) this.sound = toggleAudio()
     if (pressed.has('pause') || (this.paused && pressed.has('ok'))) this.pause(!this.paused)
     if (!this.paused) {
       this.clock += dt
-      // 快速点按也能触发一次重力跳跃。
-      const active = pressed.has('ok') || pressed.has('up') ? new Set([...held, ...pressed]) : held
+      // 两帧之间的方向轻点也要传给向左、向右、向上翻转的重力。
+      const active =
+        pressed.size &&
+        (pressed.has('ok') ||
+          pressed.has('up') ||
+          pressed.has('left') ||
+          pressed.has('right') ||
+          pressed.has('down'))
+          ? new Set([...held, ...pressed])
+          : held
       if (this.mode === 'world') this.story.step(this.game, dt, active, pressed, this.pointer)
       else if (this.mode === 'practice') {
         const p = this.pointer

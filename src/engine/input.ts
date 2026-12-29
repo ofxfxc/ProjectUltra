@@ -1,3 +1,5 @@
+import { gamepadActions, MenuRepeat, padDirection } from './controls.ts'
+
 const actions: Readonly<Record<string, string>> = {
   ArrowUp: 'up',
   KeyW: 'up',
@@ -16,6 +18,10 @@ const actions: Readonly<Record<string, string>> = {
   Escape: 'pause',
   KeyP: 'pause',
   KeyC: 'menu',
+  ShiftLeft: 'back',
+  ShiftRight: 'back',
+  BracketLeft: 'previous',
+  BracketRight: 'next',
   KeyM: 'mute',
 }
 
@@ -25,6 +31,11 @@ export class Input {
   readonly held = new Set<string>()
   /** @brief 本步新触发的动作，包括两帧之间按下又松开的短按。 */
   readonly pressed = new Set<string>()
+
+  private pad = new Set<string>()
+  private readonly repeat = new MenuRepeat()
+  private canReadPad = true
+  private blocked = false
 
   private readonly sources = new Map<string, string>()
   private readonly listeners = new AbortController()
@@ -40,11 +51,15 @@ export class Input {
     window.addEventListener(
       'keydown',
       (event) => {
+        if (this.blocked) return
         const action = actions[event.code]
         if (!action || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
         if (
           event.target instanceof HTMLElement &&
-          (event.target.isContentEditable || event.target.matches('input, textarea, select'))
+          (event.target.isContentEditable ||
+            event.target.matches('input, textarea, select') ||
+            (event.target.matches('button:focus-visible,a:focus-visible,summary:focus-visible') &&
+              ['Space', 'Enter', 'NumpadEnter'].includes(event.code)))
         )
           return
         event.preventDefault()
@@ -64,7 +79,8 @@ export class Input {
   }
 
   private hold(source: string, action: string) {
-    if (this.sources.has(source)) return
+    if (this.blocked || this.sources.get(source) === action) return
+    this.release(source)
     this.sources.set(source, action)
     if (!this.held.has(action)) this.pressed.add(action)
     this.held.add(action)
@@ -77,6 +93,79 @@ export class Input {
     this.sources.delete(source)
     for (const remaining of this.sources.values()) if (remaining === action) return
     this.held.delete(action)
+  }
+
+  /** @brief 对话框打开时隔离所有输入，关闭时不补发按住的按钮。 */
+  suspend(value: boolean) {
+    this.blocked = value
+    this.clear()
+  }
+
+  /** @brief 接收自制控制器。source 是物理按键标识，省略 action 释放按键。 */
+  set(source: string, action?: string) {
+    const id = 'custom:' + source
+    if (action) this.hold(id, action)
+    else this.release(id)
+  }
+
+  /** @brief 每个逻辑步开始时调用。失去窗口焦点或系统不允许时禁用手柄轮询。 */
+  poll(dt: number, menu = false) {
+    if (this.canReadPad && navigator.getGamepads) {
+      let next: Set<string>
+      try {
+        next = gamepadActions(
+          document.hidden || !document.hasFocus() ? [] : navigator.getGamepads(),
+          this.pad,
+        )
+      } catch {
+        this.canReadPad = false
+        next = new Set()
+      }
+      for (const key of this.pad) if (!next.has(key)) this.release('pad:' + key)
+      for (const key of next) if (!this.pad.has(key)) this.hold('pad:' + key, key)
+      this.pad = next
+    }
+    if (menu && !this.blocked) this.repeat.step(dt, this.held, this.pressed)
+    else this.repeat.clear()
+  }
+
+  /** @brief 绑定方向盘。一个手指可滑动转弯，第二个手指仍可按住操作键。 */
+  bindPad(pad: HTMLElement) {
+    const { signal } = this.listeners
+    const slide = (e: PointerEvent) => {
+      const rect = pad.getBoundingClientRect()
+      const d = padDirection(
+        ((e.clientX - rect.left) * 2) / rect.width - 1,
+        ((e.clientY - rect.top) * 2) / rect.height - 1,
+      )
+      this.set('dpadX' + e.pointerId, d.x)
+      this.set('dpadY' + e.pointerId, d.y)
+    }
+    pad.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0 || (e.target instanceof Element && e.target.closest('[data-key="menu"]')))
+          return
+        e.preventDefault()
+        pad.setPointerCapture(e.pointerId)
+        slide(e)
+      },
+      { signal },
+    )
+    pad.addEventListener(
+      'pointermove',
+      (e) => {
+        if (pad.hasPointerCapture(e.pointerId)) slide(e)
+      },
+      { signal },
+    )
+    const release = (e: PointerEvent) => {
+      this.set('dpadX' + e.pointerId)
+      this.set('dpadY' + e.pointerId)
+    }
+    pad.addEventListener('pointerup', release, { signal })
+    pad.addEventListener('pointercancel', release, { signal })
+    pad.addEventListener('lostpointercapture', release, { signal })
   }
 
   /**
@@ -107,6 +196,7 @@ export class Input {
    * @param action 要发送的游戏动作。
    */
   tap(action: string): void {
+    if (this.blocked) return
     this.pressed.add(action)
     this.onGesture()
   }
@@ -118,6 +208,7 @@ export class Input {
 
   /** @brief 清空全部输入状态，防止失焦或切换场景时持续移动。 */
   clear(): void {
+    this.repeat.clear()
     this.sources.clear()
     this.held.clear()
     this.endStep()

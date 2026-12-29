@@ -3,7 +3,7 @@
   "pause.help": "点击画面或按 P 继续",
   "practice.wave": "波次",
   "practice.result": "受击 {hits}     擦弹 {grazes}     +{tp} TP",
-  "practice.next": "X  下一波",
+  "practice.next": "X 轻按换波 · 按住慢移",
   "practice.retry": "Z  重试",
   "soul.free": "方向键移动，擦过弹幕积累 TP",
   "soul.gravity": "Z  逆重力跳跃",

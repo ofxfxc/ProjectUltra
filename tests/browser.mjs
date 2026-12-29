@@ -120,7 +120,12 @@ try {
   await page.click('#close')
   await page.click('#save')
   await page.click('#options')
-  assert.match(await page.textContent('#result'), /cape/)
+  assert.match(await page.textContent('#result'), /海岬夜市/)
+  await page.selectOption('#language', 'en')
+  assert.equal(await page.textContent('#result'), 'Saved · Cape Market')
+  await page.selectOption('#language', 'ja')
+  assert.match(await page.textContent('#result'), /岬の夜市/)
+  await page.selectOption('#language', 'zh-CN')
   const cape = await exportProgress(2)
   assert.equal(cape.world.room, 'cape')
   await importProgress({ ...pier, campaign: { ...pier.campaign, gold: -1 } })
@@ -133,7 +138,7 @@ try {
   await room('cape')
   await page.click('#options')
   await page.selectOption('#slot', '0')
-  assert.match(await page.textContent('#result'), /pier/)
+  assert.match(await page.textContent('#result'), /星灯码头/)
   await page.click('#close')
   await page.click('#load')
   await room('pier')
@@ -177,7 +182,20 @@ try {
   await touch.tap('[data-key=back]')
   await touch.waitForSelector('[data-state^="battle/command"]')
   assert.deepEqual(errors, [])
-  console.log('PASS 手机竖屏、触控确认与返回')
+  await touch.setViewportSize({ width: 844, height: 390 })
+  const dial = await touch.locator('#direction').boundingBox()
+  const panel = await touch.locator('canvas').boundingBox()
+  const confirm = await touch.locator('[data-key=ok]').boundingBox()
+  assert.ok(dial.x + dial.width <= panel.x && confirm.x >= panel.x + panel.width)
+  await touch.mouse.move(dial.x + dial.width * 0.85, dial.y + dial.height * 0.5)
+  await touch.mouse.down()
+  await touch.mouse.move(dial.x + 0.16 * dial.width, dial.y + 0.2 * dial.height)
+  await touch.waitForSelector('[data-key=up][data-held]')
+  await touch.waitForSelector('[data-key=left][data-held]')
+  await touch.mouse.up()
+  await touch.waitForSelector('[data-held]', { state: 'detached' })
+  await touch.setViewportSize({ width: 390, height: 844 })
+  console.log('PASS 手机竖屏确认与返回、横屏控件、滑动斜向输入与释放')
   await touch.goto(url + 'play')
   await touch.waitForSelector('#title')
   assert.equal(await touch.isVisible('nav'), false)
@@ -193,6 +211,51 @@ try {
   await touch.waitForSelector('[data-state^="world/map"]')
   assert.deepEqual(errors, [])
   console.log('PASS 独立剧情入口、触控背包、标题继续游戏')
+  await touch.close()
+  const controller = await browser.newPage()
+  controller.on('pageerror', (e) => errors.push(e.message))
+  await controller.addInitScript(() => {
+    window.pad = {
+      mapping: 'standard',
+      connected: true,
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false })),
+      axes: [0, 0],
+    }
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [window.pad] })
+  })
+  async function button(index, pressed) {
+    await controller.evaluate(
+      ([n, held]) => {
+        window.pad.buttons[n].pressed = held
+        return new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))),
+          ),
+        )
+      },
+      [index, pressed],
+    )
+  }
+  await controller.goto(url + 'play')
+  await controller.waitForSelector('#begin')
+  await button(0, true)
+  await controller.waitForSelector('[data-state^="world/map"]')
+  await button(0, false)
+  await button(9, true)
+  await controller.waitForSelector('[data-state^="world/map/true"]')
+  await button(9, false)
+  await button(9, true)
+  await controller.waitForSelector('[data-state^="world/map/false"]')
+  await button(9, false)
+  await controller.click('#options')
+  await button(2, true)
+  await controller.click('#close')
+  await button(2, false)
+  await controller.waitForSelector('[data-state^="world/map/false"]')
+  await button(2, true)
+  await controller.waitForSelector('[data-state^="world/bag"]')
+  assert.deepEqual(errors, [])
+  console.log('PASS 标准手柄映射、长按暂停、设置焦点隔离、背包')
 } finally {
   await browser?.close()
   server.close()

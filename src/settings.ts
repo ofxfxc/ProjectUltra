@@ -40,11 +40,12 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   field('options').onclick = () => {
     wasPaused = game.paused
     game.pause(true)
+    game.input.suspend(true)
     modal.showModal()
   }
   modal.onclose = () => {
+    game.input.suspend(false)
     game.pause(wasPaused)
-    game.input.clear()
   }
   modal.onkeydown = (e) => e.stopPropagation()
   function showSlot() {

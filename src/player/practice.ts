@@ -10,6 +10,12 @@ export class Practice {
   arena: Arena
   hits = 0
   private example: Encounter
+  private backTime?: number
+
+  /** @brief 暂停或切模式时取消短按计时。 */
+  cancelInput() {
+    this.backTime = undefined
+  }
 
   /** @brief 复用遭遇定义，首波立即开始。 */
   constructor(example: Encounter) {
@@ -25,16 +31,30 @@ export class Practice {
   /** @brief 选择波次，支持前后循环。 */
   cycle(dir: number) {
     const n = this.example.spec.waves.length
-    this.index = (this.index + n + dir) % n
+    if (!Number.isSafeInteger(dir)) throw RangeError('无效的练习波次')
+    this.backTime = undefined
+    this.index = (this.index + n + (dir % n)) % n
     this.arena = this.create()
     sfx('ok')
   }
 
   /** @brief 训练结束后，确认重试，返回切换波次。 */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
-    if (pressed.has('back')) {
-      this.cycle(1)
+    if (pressed.has('next') || pressed.has('previous')) {
+      this.cycle(pressed.has('previous') ? -1 : 1)
       return
+    }
+    if (pressed.has('back')) this.backTime = 0
+    if (this.backTime !== undefined) {
+      if (held.has('back')) this.backTime += dt
+      else {
+        const tap = this.backTime < 0.21
+        this.backTime = undefined
+        if (tap) {
+          this.cycle(1)
+          return
+        }
+      }
     }
     if (!this.arena.remaining) {
       if (pressed.has('ok')) this.cycle(0)

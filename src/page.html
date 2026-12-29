@@ -206,6 +206,10 @@
       [hidden] {
         display: none !important;
       }
+      #direction {
+        touch-action: none;
+        pointer-events: auto;
+      }
       #pad {
         display: none;
       }
@@ -304,8 +308,11 @@
           height: var(--size);
           font: bold 21px monospace;
         }
+        #pad [data-held],
         #pad button:active {
-          background: #654b90;
+          background: #654b90 !important;
+          border-color: #efe1ff;
+          opacity: 1;
         }
         #pad div + div button {
           border-radius: 50%;
@@ -328,29 +335,38 @@
           padding: 4px 7px;
         }
       }
-      @media (pointer: coarse) and (orientation: landscape),
-        (pointer: coarse) and (display-mode: fullscreen) {
+      @media (pointer: coarse) and (orientation: landscape) {
+        #screen {
+          --size: clamp(32px, 9.4dvh, 52px);
+          --inset: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
+          --rail: calc(var(--size) * 3 + 14px + var(--inset));
+          --space: calc(100vw - var(--rail) * 2);
+          width: min(100%, var(--space));
+          margin-inline: auto;
+        }
+        #screen:fullscreen canvas {
+          width: min(var(--space), 177.77778dvh);
+        }
         #pad {
+          --size: inherit;
           position: absolute;
-          inset: 0;
           pointer-events: none;
           background: none;
-          align-items: flex-end;
-          padding: 0 6px 6px;
-          --size: clamp(32px, 7vh, 54px);
+          top: 60%;
+          transform: translateY(-50%);
+          left: calc(0px - var(--rail));
+          right: calc(0px - var(--rail));
+          padding: 0 var(--inset);
+        }
+        #screen:fullscreen #pad {
+          left: 0;
+          right: 0;
         }
         #pad button {
           pointer-events: auto;
-          opacity: 0.54;
         }
         #pad div + div {
-          margin-bottom: 4px;
-        }
-        #screen[data-touch='menu'] #pad {
-          display: none;
-        }
-        #screen[data-touch='move'] #pad {
-          align-items: center;
+          margin-inline-end: calc(var(--size) * 0.5);
         }
       }
 
@@ -611,7 +627,7 @@
         </div>
         <div id="toast" role="status" hidden></div>
         <div id="pad">
-          <div>
+          <div id="direction">
             <button data-key="up" style="grid-column: 2">↑</button>
             <button data-key="left" style="grid-row: 2">←</button>
             <button data-key="menu" id="middle" style="grid-row: 2; grid-column: 2">C</button>

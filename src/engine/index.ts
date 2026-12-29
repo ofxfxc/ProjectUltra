@@ -8,6 +8,7 @@ export * from './encounter.ts'
 export * from './game.ts'
 export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'
 export * from './input.ts'
+export * from './controls.ts'
 export * from './i18n.ts'
 export { engineMessages } from './locales/index.ts'
 export {

@@ -87,8 +87,10 @@ for (const button of modes)
     unlock()
     change(button.dataset.mode as Mode)
   }
-for (const b of document.querySelectorAll<HTMLElement>('[data-key]'))
-  game.input.bindButton(b, b.dataset.key!)
+game.input.bindPad(get('direction'))
+const padButtons = Array.from(document.querySelectorAll<HTMLElement>('[data-key]'))
+for (const b of padButtons)
+  if (['back', 'ok', 'menu'].includes(b.dataset.key!)) game.input.bindButton(b, b.dataset.key!)
 get('audio').onclick = () => game.input.tap('mute')
 get('pause').onclick = () => game.pause(!game.paused)
 get('reset').onclick = () => {
@@ -97,7 +99,16 @@ get('reset').onclick = () => {
 }
 get('full').onclick = fullscreen
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target === trial) return
+  if (
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.repeat ||
+    e.isComposing ||
+    (e.target instanceof HTMLElement &&
+      (e.target.isContentEditable || e.target.matches('input,textarea,select')))
+  )
+    return
   if (e.code === 'KeyF') void fullscreen()
   if (started && game.mode === 'world' && e.code === 'Digit1') save()
   if (started && game.mode === 'world' && e.code === 'Digit2') load()
@@ -132,13 +143,17 @@ function update(p: Player) {
     p.battle?.combat.actor,
     p.game.world.room.id,
   ].join('/')
+  for (const button of padButtons) {
+    const active = p.input.held.has(button.dataset.key!)
+    if (active !== button.hasAttribute('data-held')) button.toggleAttribute('data-held', active)
+  }
   if (last === id) return
   last = id
   screen.dataset.state = id
   screen.dataset.touch =
     stage === 'wave' || stage === 'practice'
       ? 'dodge'
-      : p.mode === 'world' && !p.battle
+      : p.mode === 'world' && !p.battle && stage === 'map'
         ? 'move'
         : 'menu'
   get('toggle').setAttribute('d', p.paused ? 'M6 4l13 8-13 8z' : 'M6 4h3v16H6zM15 4h3v16h-3z')
@@ -151,13 +166,32 @@ if (adventure) {
   get('title').hidden = false
   const intro = (now: number) => {
     if (started) return
+    game.input.poll(0)
+    if (game.input.pressed.has('ok')) return start()
+    if (game.input.pressed.has('menu') && !get('continue').hidden) load()
+    game.input.endStep()
     drawCover(ctx, now * 0.001)
     requestAnimationFrame(intro)
   }
   requestAnimationFrame(intro)
   get('begin').onclick = start
   window.addEventListener('keydown', (e) => {
-    if (started || (get('settings') as HTMLDialogElement).open) return
+    if (
+      started ||
+      (get('settings') as HTMLDialogElement).open ||
+      e.repeat ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.isComposing
+    )
+      return
+    if (
+      e.target instanceof HTMLButtonElement &&
+      !e.defaultPrevented &&
+      (e.code === 'Enter' || e.code === 'Space')
+    )
+      return
     if (['KeyZ', 'Space', 'Enter'].includes(e.code)) {
       if (e.target === get('continue')) load()
       else start()

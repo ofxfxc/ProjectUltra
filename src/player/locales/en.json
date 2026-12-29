@@ -3,7 +3,7 @@
   "pause.help": "Tap the screen or press P to resume",
   "practice.wave": "WAVE",
   "practice.result": "Hits {hits}     Grazes {grazes}     +{tp} TP",
-  "practice.next": "X  Next wave",
+  "practice.next": "X Tap next · Hold slow",
   "practice.retry": "Z  Retry",
   "soul.free": "Move with arrows. Graze bullets for TP.",
   "soul.gravity": "Z  Jump against gravity",

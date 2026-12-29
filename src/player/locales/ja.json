@@ -3,7 +3,7 @@
   "pause.help": "画面をタップ、または P で再開",
   "practice.wave": "ウェーブ",
   "practice.result": "被弾 {hits}     かすり {grazes}     +{tp} TP",
-  "practice.next": "X  次の波",
+  "practice.next": "X 短押しで次へ・長押しで低速",
   "practice.retry": "Z  リトライ",
   "soul.free": "方向キーで移動　弾をかすめて TP をためる",
   "soul.gravity": "Z  重力と逆にジャンプ",
