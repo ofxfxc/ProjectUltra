@@ -10,6 +10,7 @@
     "dev": "node tools/build.mjs --serve",
     "check": "tsc --noEmit",
     "bench": "node tools/bench.mjs",
+    "bench:game": "node tools/bench-game.mjs",
     "bench:browser": "node tools/bench-browser.mjs",
     "validate": "node tools/validate.mjs",
     "build": "npm run check && npm run validate && npm run lib && node tools/build.mjs",
