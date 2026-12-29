@@ -1,5 +1,5 @@
 import { PluginHost, type Plugin } from './plugins.ts'
-import { EventBus, EventScope, Memory, type GameEvents } from './events/index.ts'
+import { advanceTime, EventBus, EventScope, Memory, type GameEvents } from './events/index.ts'
 import { upgrade, type GameSave, type Migration } from './checkpoint.ts'
 export type { GameSave, Migration } from './checkpoint.ts'
 import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
@@ -197,9 +197,8 @@ export class Game extends Campaign {
    * @return 回到地图时报告战斗结果。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
-    if (this.closing) return
+    if (this.closing || !Number.isFinite(dt) || dt < 0) return
     if (!this.battle) {
-      if (!Number.isFinite(dt) || dt < 0) return
       this.world.step(dt, held, pressed)
       if (this.world.encounter) {
         this.checkpointSeed = this.events.dice.state
@@ -211,6 +210,8 @@ export class Game extends Campaign {
     const { stage, combat } = this.battle
     if ((stage === 'won' || stage === 'lost' || stage === 'escaped') && pressed.has('ok')) {
       const battle = this.battle
+      advanceTime(this.events, dt, 'result')
+      if (this.battle !== battle || battle.scope.disposed) return
       this.events.emit('battle:result', { battle, result: stage }, battle.id)
       const exit = battle.departure
       if (stage === 'won' || stage === 'escaped') {

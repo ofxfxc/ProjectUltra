@@ -1,5 +1,5 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
-import { EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
+import { advanceTime, EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
 export type { ProjectileEvent, Removal, ArenaEvents } from './arena/events.ts'
 import type {
   Emitter,
@@ -233,7 +233,7 @@ export class Arena {
       }
       if (this.pending + eps < step) break
       this.pending -= step
-      if (this.local) this.events.clock.advance(step)
+      if (this.local) advanceTime(this.events, step, 'arena')
       if (this.events.wants('arena:step'))
         this.events.emit('arena:step', { arena: this, dt: step, held }, this)
       if (this.pattern) {

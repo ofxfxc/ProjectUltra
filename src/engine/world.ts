@@ -1,5 +1,12 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
-import { EventBus, EventScope, Memory, type GameBus, type GameScope } from './events/index.ts'
+import {
+  advanceTime,
+  EventBus,
+  EventScope,
+  Memory,
+  type GameBus,
+  type GameScope,
+} from './events/index.ts'
 import { Objects, type Entity, type ObjectChange, type Prefab, type Prefabs } from './world/objects.ts'
 import type { ObjectRequest } from './world/events.ts'
 import { Narration } from './world/narration.ts'
@@ -310,7 +317,7 @@ export class World {
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
     if (!Number.isFinite(dt) || dt < 0 || this.location.disposed) return
-    this.events.clock.advance(dt)
+    advanceTime(this.events, dt, 'world')
     const input = { world: this, dt, held, pressed }
     if (
       this.events.wants('world:input') &&

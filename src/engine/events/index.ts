@@ -22,5 +22,11 @@ export {
   type Change,
   type SaveValue,
 } from './memory.ts'
-export type { GameEvents, GameScope, GameBus } from './game-events.ts'
+export {
+  advanceTime,
+  type SimulationPhase,
+  type GameEvents,
+  type GameScope,
+  type GameBus,
+} from './game-events.ts'
 export { Pipeline, type Transform } from './pipeline.ts'

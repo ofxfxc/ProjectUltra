@@ -1,4 +1,5 @@
 import {
+  advanceTime,
   practiceArena,
   practiceCount,
   practiceName,
@@ -48,7 +49,7 @@ export class Practice {
   private create() {
     this.hits = 0
     const { spec, combat } = this.battle
-    return practiceArena(spec, combat, this.index)
+    return practiceArena(spec, combat, this.index, this.battle.scope)
   }
 
   /** @brief 切换为显式录制或回放，使用该次试跑独立的战斗状态与时钟。 */
@@ -99,7 +100,10 @@ export class Practice {
     const { emitted, jumps } = this.arena
     const activations = this.arena.soul.powers.activations
     if (this.run) this.run.step(held, pointer)
-    else this.arena.update(dt, held, pointer)
+    else {
+      advanceTime(this.battle.events, dt, 'practice')
+      this.arena.update(dt, held, pointer)
+    }
     if (this.arena.emitted !== emitted) sfx('shoot')
     if (this.arena.jumps !== jumps) sfx('jump')
     if (this.arena.soul.powers.activations !== activations)

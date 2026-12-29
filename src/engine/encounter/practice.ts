@@ -1,4 +1,5 @@
 /** @file 共用练习目录，供播放器、回放和项目检查使用。 */
+import type { GameScope } from '../events/game-events.ts'
 import type { Combat } from '../combat.ts'
 import { composeWaves, createArena, decide } from './strategy.ts'
 import type { EncounterSpec, PracticeTurn } from './model.ts'
@@ -32,11 +33,12 @@ function prepare(b: Combat, turn: PracticeTurn) {
  * @param spec 该场遭遇，包括项目的共享规则。
  * @param combat 本次独占的新战斗。情境会结算指令并改变回合，请勿传入正在进行的剧情战斗。
  * @param index 从 0 开始的练习序号。
+ * @param parent 可选的训练实例作用域。传入后由宿主负责推进时钟。
  */
-export function practiceArena(spec: EncounterSpec, combat: Combat, index: number) {
+export function practiceArena(spec: EncounterSpec, combat: Combat, index: number, parent?: GameScope) {
   if (!Number.isSafeInteger(index) || index < 0 || index >= practiceCount(spec))
     throw RangeError('无效的训练波次')
-  if (index < spec.waves.length) return createArena(spec.waves[index](index, combat), combat)
+  if (index < spec.waves.length) return createArena(spec.waves[index](index, combat), combat, parent)
   if (combat.phase !== 'plan' || combat.round !== 0 || combat.plans.length)
     throw RangeError('练习情境需要新的独立战斗')
   const scene = spec.scenarios![index - spec.waves.length]
@@ -46,7 +48,7 @@ export function practiceArena(spec: EncounterSpec, combat: Combat, index: number
     prepare(combat, turn)
     if (i + 1 < turns.length) combat.endWave()
   }
-  const arena = composeWaves(spec, combat, decide(spec, combat, scene.previous))
+  const arena = composeWaves(spec, combat, decide(spec, combat, scene.previous), parent)
   if (!arena) throw RangeError('练习情境的敌人没有发动攻击')
   return arena
 }

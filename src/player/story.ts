@@ -1,6 +1,6 @@
 import { layers } from './layers.ts'
 import type { DialogueTheme } from './dialogue-layout.ts'
-import type { Game, Point, Cutscene } from '../engine/index.ts'
+import { advanceTime, type Game, type Point, type Cutscene } from '../engine/index.ts'
 import { DialogueBox, type Portrait } from './dialogue.ts'
 import { Inventory } from './inventory.ts'
 import { sfx, type MusicScene, type Score } from './audio.ts'
@@ -40,8 +40,14 @@ export class StoryUI {
     if (!id || this.played) return
     this.played = true
     if (game.events.emit('scene:start', { world: game.world, id }, id).cancelled) return
-    this.scene = this.skin.scene?.(id, game)
-    this.scene?.update(0)
+    try {
+      this.scene = this.skin.scene?.(id, game)
+      this.scene?.update(0)
+    } catch (error) {
+      this.scene = undefined
+      game.diagnostics.fault('scene', 'start', error, id)
+    }
+    if (!this.scene) game.events.emit('scene:end', { world: game.world, id, skipped: true }, id)
   }
 
   /** @brief 共享播放器的绘图上下文。 */
@@ -95,11 +101,17 @@ export class StoryUI {
     this.actorTime += dt
     this.prepare(game)
     if (this.scene) {
-      const skipped = pressed.has('back') || pressed.has('ok')
-      if (skipped) this.scene.skip()
-      else this.scene.update(dt)
-      if (this.scene.done) {
-        const id = w.dialogue?.scene
+      const id = w.dialogue?.scene
+      let skipped = pressed.has('back') || pressed.has('ok')
+      advanceTime(game.events, dt, 'scene')
+      try {
+        if (skipped) this.scene.skip()
+        else this.scene.update(dt)
+      } catch (error) {
+        skipped = true
+        game.diagnostics.fault('scene', 'step', error, id)
+      }
+      if (skipped || this.scene.done) {
         this.scene = undefined
         if (id) game.events.emit('scene:end', { world: w, id, skipped }, id)
       }
@@ -108,6 +120,7 @@ export class StoryUI {
     const tap = this.pointer
     this.pointer = undefined
     if (this.inventory.handle(game, pressed, tap)) {
+      advanceTime(game.events, dt, 'inventory')
       this.prepare(game)
       return
     }
@@ -115,13 +128,14 @@ export class StoryUI {
     const line = w.dialogue
     if (line) {
       this.box.layout(this.c, line, this.skin.portrait, this.skin.dialogue)
-      if (this.box.advance(dt, pressed, held)) return
+      if (this.box.advance(dt, pressed, held)) return advanceTime(game.events, dt, 'dialogue')
     }
     const room = w.room.id,
       battle = game.battle
     const gold = game.gold
     if (battle?.stage === 'lost' && !pressed.has('back')) {
       if (pressed.has('ok') || pressed.has('menu')) {
+        advanceTime(game.events, dt, 'result')
         if (!game.retry(pressed.has('menu'))) sfx('error')
         else this.fade = 0.18
         return

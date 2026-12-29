@@ -2,7 +2,14 @@ import { Lifecycle } from './encounter/lifecycle.ts'
 import { CommandTree, type Row } from './encounter/tree.ts'
 import type { BattleInput, Departure, MenuSelection } from './encounter/events.ts'
 import { synchronous } from './events/diagnostics.ts'
-import { EventBus, EventScope, Memory, type GameBus, type GameScope } from './events/index.ts'
+import {
+  advanceTime,
+  EventBus,
+  EventScope,
+  Memory,
+  type GameBus,
+  type GameScope,
+} from './events/index.ts'
 import { WaveClock } from './encounter/transition.ts'
 export type { WaveTransition, WaveFrame } from './encounter/transition.ts'
 import { prepareBattle, type Retry } from './encounter/retry.ts'
@@ -540,7 +547,7 @@ export class Encounter {
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的战斗步长')
     if (this.scope.disposed) return
-    this.events.clock.advance(dt)
+    advanceTime(this.events, dt, 'battle')
     if (this.scope.disposed) return
     const input: BattleInput = { battle: this, dt, held, pressed, pointer }
     if (this.events.wants('battle:input') && this.events.emit('battle:input', input, this.id).cancelled)

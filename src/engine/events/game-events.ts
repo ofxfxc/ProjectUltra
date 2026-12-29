@@ -13,8 +13,28 @@ export type GameBus = EventBus<GameEvents>
 /** @brief 游戏事件的有界订阅。 */
 export type GameScope = EventScope<GameEvents>
 
+/** @brief 逻辑步所属场景。扩展的小型活动可以用自定义字符串作为通道名。 */
+export type SimulationPhase =
+  | 'world'
+  | 'battle'
+  | 'arena'
+  | 'practice'
+  | 'dialogue'
+  | 'inventory'
+  | 'scene'
+  | 'result'
+  | `user:${string}`
+
+/** @brief 一次模拟步只由当前独占输入的子系统推进。不会在静态重绘中调用。 */
+export function advanceTime(events: GameBus, dt: number, phase: SimulationPhase) {
+  events.clock.advance(dt)
+  if (events.listening('simulation:step'))
+    events.emit('simulation:step', { dt, phase, time: events.clock.time }, phase)
+}
+
 /** @brief 公开的同步事件。before 类信号在默认效果之前派发，允许取消或修改参数。 */
 export interface GameEvents extends WorldEvents, BattleEvents, ArenaEvents {
+  'simulation:step': { dt: number; phase: SimulationPhase; time: number }
   'game:start': { game: Game }
   'game:restore': { game: Game }
   'game:dispose': { game: Game }
