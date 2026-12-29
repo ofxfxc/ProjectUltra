@@ -1,4 +1,7 @@
 /** @file 有限正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+import { object, entries, integer, number, string, type Json } from './tiles/format.ts'
+import { tileset, type TileAnimation } from './tiles/atlas.ts'
+export { tileFrame, type TileAnimation } from './tiles/atlas.ts'
 import type { Patrol, Direction, Gate } from './world/model.ts'
 import type { Room, Point, Rect, Exit, NPC, Line } from './world.ts'
 
@@ -23,6 +26,8 @@ export interface TileSet {
   margin: number
   spacing: number
   image?: string
+  /** @brief 按图集的局部图块编号索引。 */
+  animations?: Readonly<Record<number, TileAnimation>>
 }
 
 /** @brief 图层的宽高以格为单位，偏移量以像素为单位。 */
@@ -35,6 +40,8 @@ export interface TileLayer {
   opacity: number
   foreground: boolean
   data: readonly number[]
+  /** @brief 含父图层组的相乘结果，省略时为 (1, 1)。 */
+  parallax?: Point
 }
 
 /** @brief room 交给游戏逻辑，其他字段供渲染。地图的宽高以像素为单位。 */
@@ -46,34 +53,8 @@ export interface TileMap {
   tileHeight: number
   layers: TileLayer[]
   tilesets: TileSet[]
-}
-
-type Json = Record<string, unknown>
-
-function object(value: unknown): Json {
-  if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw TypeError('需要 Tiled JSON 对象')
-  return value as Json
-}
-
-function entries(value: unknown): Json[] {
-  if (!Array.isArray(value)) throw TypeError('需要 Tiled JSON 数组')
-  return value.map(object)
-}
-
-function number(value: unknown, field: string) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) throw TypeError('无效数字 ' + field)
-  return value
-}
-
-function integer(value: unknown, field: string, min = 1) {
-  const n = number(value, field)
-  if (!Number.isSafeInteger(n) || n < min) throw RangeError('无效整数 ' + field)
-  return n
-}
-
-function string(value: unknown) {
-  return typeof value === 'string' && value ? value : undefined
+  /** @brief Tiled 地图指定的视差原点。 */
+  parallaxOrigin?: Point
 }
 
 function properties(raw: Json): TileProperties {
@@ -86,23 +67,6 @@ function properties(raw: Json): TileProperties {
       result[p.name] = p.value
   }
   return result
-}
-
-function tileset(raw: Json, options: TiledOptions, w: number, h: number): TileSet {
-  const firstgid = integer(raw.firstgid, 'firstgid')
-  const source = string(raw.source)
-  if (source && !Object.hasOwn(options.tilesets ?? {}, source)) throw Error('缺少外部图集 ' + source)
-  const set = source ? object(options.tilesets?.[source]) : raw
-  if ((set.tilewidth ?? w) !== w || (set.tileheight ?? h) !== h)
-    throw RangeError('图集与地图的格子尺寸必须一致')
-  return {
-    firstgid,
-    columns: integer(set.columns, 'columns'),
-    count: set.tilecount === undefined ? undefined : integer(set.tilecount, 'tilecount'),
-    margin: integer(set.margin ?? 0, 'margin', 0),
-    spacing: integer(set.spacing ?? 0, 'spacing', 0),
-    image: string(set.image),
-  }
 }
 
 /**
@@ -123,6 +87,15 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
   const tilesets = entries(map.tilesets ?? [])
     .map((raw) => tileset(raw, options, tileWidth, tileHeight))
     .sort((a, b) => a.firstgid - b.firstgid)
+  for (let i = 1; i < tilesets.length; i++) {
+    const prev = tilesets[i - 1]
+    if (prev.firstgid + (prev.count ?? 1) > tilesets[i].firstgid)
+      throw new RangeError('图集 GID 范围重叠')
+  }
+  const parallaxOrigin = {
+    x: number(map.parallaxoriginx ?? 0, 'parallaxoriginx'),
+    y: number(map.parallaxoriginy ?? 0, 'parallaxoriginy'),
+  }
   const layers: TileLayer[] = []
   const solids: (Rect & Gate)[] = []
   const exits: Exit[] = []
@@ -231,14 +204,18 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     }
   }
 
-  function visit(raw: unknown, ox = 0, oy = 0, alpha = 1, front = false) {
+  function visit(raw: unknown, ox = 0, oy = 0, alpha = 1, front = false, px = 1, py = 1) {
     for (const layer of entries(raw)) {
       if (layer.visible === false) continue
       const x = ox + number(layer.offsetx ?? 0, 'offsetx') + number(layer.x ?? 0, 'x') * tileWidth
       const y = oy + number(layer.offsety ?? 0, 'offsety') + number(layer.y ?? 0, 'y') * tileHeight
       const opacity = alpha * number(layer.opacity ?? 1, 'opacity')
+      const parallax = {
+        x: number(px * number(layer.parallaxx ?? 1, 'parallaxx'), 'parallaxx'),
+        y: number(py * number(layer.parallaxy ?? 1, 'parallaxy'), 'parallaxy'),
+      }
       const foreground = front || properties(layer).foreground === true
-      if (layer.type === 'group') visit(layer.layers, x, y, opacity, foreground)
+      if (layer.type === 'group') visit(layer.layers, x, y, opacity, foreground, parallax.x, parallax.y)
       if (layer.type === 'objectgroup') {
         for (const o of entries(layer.objects)) if (o.visible !== false) addObject(o, x, y)
       }
@@ -260,6 +237,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         width: w,
         height: h,
         opacity,
+        parallax,
         foreground,
         data,
       })
@@ -276,7 +254,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     npcs,
     bounds: bounds ?? { x: 0, y: 0, w: width, h: height },
   }
-  return { room, width, height, tileWidth, tileHeight, layers, tilesets }
+  return { room, width, height, tileWidth, tileHeight, layers, tilesets, parallaxOrigin }
 }
 
 /** @brief 以目标为中心跟随，限制在地图边缘内，返回相机左上角整数像素位置。 */

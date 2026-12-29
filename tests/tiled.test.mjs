@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cameraFor, importTiled } from '../src/engine/tiled.ts'
+import { cameraFor, importTiled, tileFrame } from '../src/engine/tiled.ts'
 import { World } from '../src/engine/world.ts'
 import { drawTiles } from '../src/player/tiles.ts'
 
@@ -206,4 +206,100 @@ test('拒绝不支持的地图格式、错误的图层长度和缺失的对象�
   assert.throws(() => load({ layers: [objectLayer, { type: 'tilelayer', data: 'base64' }] }), /未压缩/)
   assert.throws(() => load({ layers: [objectLayer, { type: 'tilelayer', data: [1, 2] }] }), /长度/)
   assert.throws(() => load({ tilesets: [{ firstgid: 1, source: 'missing.tsj' }] }), /missing.tsj/)
+})
+
+const animationMap = (animation) =>
+  importTiled(
+    {
+      ...base,
+      tilesets: [{ firstgid: 7, source: 'wave.tsj' }],
+      layers: [objectLayer, { type: 'tilelayer', width: 2, height: 1, data: [7, 0x80000007] }],
+    },
+    {
+      ...options,
+      tilesets: { 'wave.tsj': { columns: 2, tilecount: 4, tiles: [{ id: 0, animation }] } },
+    },
+  )
+
+test('外部图集按局部编号与毫秒时长跳转，循环或翻转时保持同相', () => {
+  const map = animationMap([
+    { tileid: 1, duration: 100 },
+    { tileid: 3, duration: 240 },
+    { tileid: 0, duration: 10 },
+  ])
+  const set = map.tilesets[0]
+  assert.deepEqual(
+    [0, 0.099, 0.1, 0.339, 0.34, 0.35, 0.45, 35.34, 700.35].map((t) => tileFrame(set, 0, t)),
+    [1, 1, 3, 3, 0, 1, 3, 0, 1],
+  )
+  assert.equal(tileFrame(set, 2, 0.12), 2)
+  const ctx = recorder(32, 16)
+  drawTiles(ctx, map, { x: 0, y: 0 }, { 7: 'wave' }, false, 0.1)
+  assert.deepEqual(
+    ctx.calls.map((c) => c.args.slice(0, 5)),
+    Array(2).fill(['wave', 16, 16, 16, 16]),
+  )
+  assert.deepEqual(ctx.calls[1].matrix, [-16, 0, 0, 16, 32, 0])
+  assert.throws(() => drawTiles(ctx, map, { x: 0, y: 0 }, {}, false, NaN), RangeError)
+  assert.equal(ctx.globalAlpha, 0.8)
+})
+test('图块帧必须可用，不容许空动画、越界、重叠图集或零毫秒', () => {
+  assert.throws(() => animationMap([]), /空的图块/)
+  assert.throws(() => animationMap([{ tileid: 4, duration: 5 }]), /超出/)
+  assert.throws(() => animationMap([{ tileid: 2, duration: 0 }]), /duration/)
+  assert.throws(
+    () =>
+      importTiled(
+        {
+          ...base,
+          layers: [objectLayer],
+          tilesets: [
+            { firstgid: 4, tilecount: 8, columns: 4 },
+            { firstgid: 8, columns: 2 },
+          ],
+        },
+        options,
+      ),
+    /重叠/,
+  )
+})
+
+test('视口中心是视差基准，组因子相乘。场景滚动不改变逻辑位置', () => {
+  const map = importTiled(
+    {
+      ...base,
+      parallaxoriginx: 48,
+      parallaxoriginy: 16,
+      tilesets: [{ firstgid: 1, columns: 1 }],
+      layers: [
+        objectLayer,
+        {
+          type: 'group',
+          parallaxx: 0.5,
+          parallaxy: 0,
+          layers: [
+            { type: 'tilelayer', parallaxx: 1.4, width: 1, height: 1, offsetx: 34, data: [1] },
+            { type: 'tilelayer', parallaxx: -2, width: 1, height: 1, offsetx: 34, data: [1] },
+          ],
+        },
+      ],
+    },
+    options,
+  )
+  const ctx = recorder(96, 32)
+  const positions = (x, y) => {
+    ctx.calls.length = 0
+    drawTiles(ctx, map, { x, y }, { 1: 'wave' })
+    return ctx.calls.map((c) => c.args.slice(5, 7))
+  }
+  assert.deepEqual(positions(0, 0), [
+    [34, 0],
+    [34, 0],
+  ])
+  assert.deepEqual(positions(10, 300), [
+    [27, 0],
+    [44, 0],
+  ])
+  assert.deepEqual(positions(99, 0), [])
+  assert.deepEqual(map.room.spawn, { x: 60, y: 80 })
 })

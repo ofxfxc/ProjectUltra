@@ -1,4 +1,4 @@
-import type { TileMap } from '../engine/tiled.ts'
+import { tileFrame, type TileMap } from '../engine/tiled.ts'
 import type { Point } from '../engine/world.ts'
 
 /**
@@ -8,6 +8,7 @@ import type { Point } from '../engine/world.ts'
  * @param camera 相机左上角的世界坐标。
  * @param images 按 firstgid 提供的图集。尚未加载的图集暂时跳过。
  * @param foreground 传 true 时只绘制前景层，可在角色绘制后调用。
+ * @param seconds 场景逻辑时间，单位为秒。前后景传相同值，省略时停在首帧。
  */
 export function drawTiles(
   ctx: CanvasRenderingContext2D,
@@ -15,16 +16,21 @@ export function drawTiles(
   camera: Point,
   images: Readonly<Record<number, CanvasImageSource>>,
   foreground = false,
+  seconds = 0,
 ): void {
   const { tileWidth: w, tileHeight: h, tilesets } = map
+  if (!Number.isFinite(seconds * 1000) || seconds < 0) throw new RangeError('无效动画时间')
+  const dxView = camera.x + ctx.canvas.width / 2 - (map.parallaxOrigin?.x ?? 0)
+  const dyView = camera.y + ctx.canvas.height / 2 - (map.parallaxOrigin?.y ?? 0)
   ctx.save()
   ctx.imageSmoothingEnabled = false
   const alpha = ctx.globalAlpha
   for (const layer of map.layers) {
     if (layer.foreground !== foreground || layer.opacity <= 0) continue
     ctx.globalAlpha = alpha * layer.opacity
-    const x0 = layer.x - camera.x
-    const y0 = layer.y - camera.y
+    // 用视口中心相对于地图视差原点的位移计算每一层，最后一次性对齐像素。
+    const x0 = Math.round(layer.x - camera.x + dxView * (1 - (layer.parallax?.x ?? 1)))
+    const y0 = Math.round(layer.y - camera.y + dyView * (1 - (layer.parallax?.y ?? 1)))
     const left = Math.max(0, Math.floor(-x0 / w))
     const top = Math.max(0, Math.floor(-y0 / h))
     const right = Math.min(layer.width, Math.ceil((ctx.canvas.width - x0) / w))
@@ -40,7 +46,7 @@ export function drawTiles(
         const set = tilesets[i]
         if (!set) continue
         const image = images[set.firstgid]
-        const id = gid - set.firstgid
+        const id = set.animations ? tileFrame(set, gid - set.firstgid, seconds) : gid - set.firstgid
         if (!image || (set.count !== undefined && id >= set.count)) continue
         const sx = set.margin + (id % set.columns) * (w + set.spacing)
         const sy = set.margin + Math.floor(id / set.columns) * (h + set.spacing)

@@ -6,26 +6,30 @@
 
 先在对象层添加一个点，把它的类型设置为 `spawn`。再按需要加入下面的对象。类型使用 Tiled 的 `type` 或旧版 `class` 字段，大小写均可。
 
-| 类型 | 形状 | 用途 |
-| --- | --- | --- |
-| `spawn` | 点 | 唯一的默认出生位置 |
-| `bounds` | 矩形 | 可选的脚底移动范围，未指定时覆盖整幅地图 |
-| `solid` | 矩形 | 不可穿过的墙或障碍 |
-| `npc` | 点 | 坐标在脚底中心，名称是稳定的角色 ID。未命名时使用 `npc-对象编号` |
-| `exit` | 矩形 | 进入时切换到对象名指定的房间，也可用字符串属性 `to` 指定 |
+| 类型      | 形状     | 用途                                                             |
+| --------- | -------- | ---------------------------------------------------------------- |
+| `spawn`   | 点       | 唯一的默认出生位置                                               |
+| `bounds`  | 矩形     | 可选的脚底移动范围，未指定时覆盖整幅地图                         |
+| `solid`   | 矩形     | 不可穿过的墙或障碍                                               |
+| `trigger` | 矩形     | 每次从外面进入时自动触发脚本。不会阻挡角色，也不会响应手动交互   |
+| `npc`     | 点或折线 | 坐标在脚底中心，名称是稳定的角色 ID。未命名时使用 `npc-对象编号` |
+| `exit`    | 矩形     | 进入时切换到对象名指定的房间，也可用字符串属性 `to` 指定         |
 
 属性在编辑器的“自定义属性”中添加，注意类型与大小写。
 
 - NPC 的 `label` 是角色显示名，`script` 是交给脚本回调的键，默认使用对象名。若没有提供回调，可在 `text` 中写一句对白。用字符串 `hiddenBy` 让角色在取得指定标记后消失。数字 `touch` 是自动触发半径，布尔值 `passable` 控制是否可穿过。
 - 出口的数字 `spawnX` 和 `spawnY` 成对填写，指向**目标房间**的像素坐标。省略时使用目标的 `spawn` 点。
-- NPC 和出口都支持字符串 `requires`、`variable` 和数值 `min`、`max`。这些条件对应[连续剧情](CAMPAIGN.md)中的标记和变量。
+- NPC、出口、事件区和墙都支持字符串 `requires`、`unless`、`variable` 和数值 `min`、`max`。例如墙的 `unless` 设为 `doorOpen`，在按钮脚本中用 `set: 'doorOpen'` 开门。队员还站在门里时，引擎会等人离开后再关门。
+- 把 NPC 画成折线就能指定巡逻路线，原点是出生点，最后一个节点自动连回起点。用 `speed` 指定每秒移动的像素数，用 `pause` 指定节点停留秒数。
+- 追兵需要 `radius` 警戒半径。可选的 `facing` 为 `left`、`right`、`up`、`down` 之一。`fov` 为完整视角的度数，`chaseSpeed` 是冲刺速度，`acceleration` 是加速度。`alert`、`memory`、`grace` 分别控制发现目标时的停顿、丢失视线后的搜索时间和战后宽限时间，单位均为秒。可通过 `patrol(id, properties)` 在代码中覆盖配置。
+- 追兵的第一行可设为 `{ text: '', auto: true, encounter: 'watch', set: 'passed' }`，再用 `hiddenBy` 绑定 `passed`。胜利后追兵消失，团灭后仍在。
 
 ## 接入项目
 
 以下代码放在地图 JSON 同目录的 TypeScript 文件中。地图文件随构建打包，导入器不会发出网络请求。
 
 ```ts
-import { Game, importTiled, type Line, type Project } from '../engine/index.ts'
+import { Game, importTiled, type Line, type Project } from 'project-ultra'
 import vaultData from './vault.json' with { type: 'json' }
 
 const scripts: Record<string, Line[]> = {
@@ -39,12 +43,11 @@ const scripts: Record<string, Line[]> = {
 }
 const vault = importTiled(vaultData, {
   id: 'vault',
-  script: (name, properties) =>
-    scripts[name] ?? [{ text: String(properties.text ?? '……') }],
+  script: (name, properties) => scripts[name] ?? [{ text: String(properties.text ?? '……') }],
 })
 
 export function startProject(project: Project) {
-  const otherRooms = project.rooms.filter(room => room.id !== vault.room.id)
+  const otherRooms = project.rooms.filter((room) => room.id !== vault.room.id)
   return new Game({ ...project, rooms: [vault.room, ...otherRooms] })
 }
 ```
@@ -56,8 +59,8 @@ export function startProject(project: Project) {
 图集使用与地图相同的格子宽高。使用内嵌图集时，渲染层从 `map.tilesets` 读取 `firstgid`，用它对应项目已经加载的图片或离屏画布。使用外部 TSJ 时，还要把已解析的 TSJ 数据以 `tilesets: { 'tiles/forest.tsj': forestData }` 的形式传给 `importTiled`，键与地图中的 `source` 一致。
 
 ```ts
-import { cameraFor, type World, type TileMap } from '../engine/index.ts'
-import { drawTiles } from '../player/tiles.ts'
+import { cameraFor, type World, type TileMap } from 'project-ultra'
+import { drawTiles } from 'project-ultra/player'
 
 function drawMap(
   ctx: CanvasRenderingContext2D,
@@ -65,14 +68,15 @@ function drawMap(
   world: World,
   images: Record<number, CanvasImageSource>,
   drawActors: () => void,
+  seconds: number,
 ) {
   const view = cameraFor(map, world.hero, ctx.canvas.width, ctx.canvas.height)
-  drawTiles(ctx, map, view, images)
+  drawTiles(ctx, map, view, images, false, seconds)
   ctx.save()
   ctx.translate(-view.x, -view.y)
   drawActors()
   ctx.restore()
-  drawTiles(ctx, map, view, images, true)
+  drawTiles(ctx, map, view, images, true, seconds)
 }
 ```
 
@@ -80,6 +84,12 @@ function drawMap(
 
 ## 格式范围与验证
 
-不支持无限地图、Base64 或压缩图块、图像集合图集、旋转碰撞体和多边形。图像层、视差、图块动画和自定义混合模式需自行绘制。地图逻辑与渲染可以分别使用。
+## 动画与视差
+
+在 [Tiled 图块动画编辑器](https://doc.mapeditor.org/en/stable/manual/editing-tilesets/)中为水面添加数帧并分别设置毫秒时长。调用 `drawTiles` 时给前后景传入同一个游戏时钟，单位为秒。图块动画会同步暂停和恢复，省略时间时只显示第一帧。自定义绘制可调用 `tileFrame(set, gid - set.firstgid, seconds)`，传入前要用 `gid & 0x0fffffff` 去掉翻转标志。
+
+在 [图层属性](https://doc.mapeditor.org/en/stable/manual/layers/)里把远景的水平视差设为 0.7，镜头右移 10 像素，远景向左移 7 像素。每层以视口中心和地图的视差原点为基准，父子系数相乘。保持碰撞墙、NPC 和对应的地面在系数 1 的图层上，逻辑对象始终使用世界坐标。用 `drawFieldGeometry(ctx, world, view)` 检查判定区。
+
+不支持无限地图、Base64 或压缩图块、图像集合图集、旋转碰撞体和多边形。图像层、色调叠加和自定义混合模式需自行绘制。
 
 运行 `node --test tests/tiled.test.mjs` 验证对象映射、房间跳转、摄像机、图层剔除和翻转。完整字段定义见 [Tiled JSON 文档](https://doc.mapeditor.org/en/stable/reference/json-map-format/)。
