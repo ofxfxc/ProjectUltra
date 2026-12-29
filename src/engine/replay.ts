@@ -40,11 +40,18 @@ export class WaveRun {
     this.arena = createArena(spec.waves[wave](wave, combat), combat)
   }
 
-  /** @brief 复制并校验输入后，从指定的本地项目开始回放。未知版本或不匹配项目会抛出异常。 */
-  static replay(project: Project, data: unknown) {
+  /**
+   * @brief 校验并复制本地项目的输入，建立独立回放。
+   * @param frame 从头静默执行的帧数。0 表示第一帧之前。项目变更导致波次提前结束时停在实际末帧。
+   * @details 定位会重现脚本的闭包、随机序列和按键边沿。长录像可从 0 开始分批调用 step。
+   */
+  static replay(project: Project, data: unknown, frame = 0) {
     const tape = readTape(project, data)
+    if (!Number.isSafeInteger(frame) || frame < 0 || frame > tape.frames)
+      throw new RangeError('回放定位超出帧范围')
     const run = new WaveRun(project, tape.encounter, tape.wave)
     run.source = tape
+    while (run.frames < frame && !run.done) run.step()
     return run
   }
 
@@ -63,6 +70,35 @@ export class WaveRun {
   /** @brief true 表示当前由录像控制输入。 */
   get replaying() {
     return !!this.source
+  }
+  /** @brief 刚执行的游戏动作与指针位置。返回副本，外部调试工具可以安全地标注或修改它。 */
+  get lastInput() {
+    const row = this.source
+      ? this.source.runs[this.offset ? this.row : this.row - 1]
+      : this.output.at(-1)
+    if (!row) return
+    const { held, pointer } = controls(row)
+    return { held: new Set(held), pointer }
+  }
+  /** @brief 是否仍可从当前回放位置继续录制。短片段放完后只要波次未结束就能接手。 */
+  get canTakeOver() {
+    return !!this.source && this.tick < limit && this.arena.remaining > 0
+  }
+  /**
+   * @brief 原地从回放切换为录制，保留已经执行的输入前缀与完整战场。无可操作帧时返回 false。
+   * @details 在连续长按中间切换只保留已执行的长度。下一次 step 使用调用方传入的真实按键。
+   */
+  takeOver() {
+    const tape = this.source
+    if (!tape || !this.canTakeOver) return false
+    for (let i = 0; i < this.row; i++) this.output.push(tape.runs[i])
+    if (this.offset) {
+      const row = tape.runs[this.row]
+      this.output.push(row.length === 4 ? [this.offset, row[1], row[2], row[3]] : [this.offset, row[1]])
+    }
+    this.source = undefined
+    this.row = this.offset = 0
+    return true
   }
   /** @brief 到达录像末尾、波次结束或达到时长限制。 */
   get done() {

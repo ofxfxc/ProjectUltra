@@ -93,3 +93,68 @@ test('无效输入在运行项目前拒绝。不得按原型键、外部项目�
   assert.throws(() => r.step(new Set(), { x: NaN, y: 0 }), RangeError)
   assert.equal(r.frames, 1)
 })
+
+test('定位与接手涵盖首帧、段边界、长按中途和片段结尾。原录像与输入快照互不影响', () => {
+  const source = new WaveRun(project, 'maestro', 9)
+  const keys = new Set(['ok', 'left'])
+  const point = { x: 302, y: 156 }
+  for (let i = 0; i < 120; i++)
+    i < 44 ? source.step(keys, point) : i < 80 ? source.step() : source.step(keys)
+  const tape = source.tape()
+  const original = structuredClone(tape)
+  for (const n of [-1, 1.2, '1', NaN, 121])
+    assert.throws(() => WaveRun.replay(project, tape, n), RangeError)
+  for (const frame of [0, 1, 43, 44, 45, 79, 80, 81, 120]) {
+    const replay = WaveRun.replay(project, tape, frame)
+    const control = new WaveRun(project, 'maestro', 9)
+    for (let i = 0; i < frame; i++)
+      i < 44 ? control.step(keys, point) : i < 80 ? control.step() : control.step(keys)
+    assert.equal(replay.frames, frame)
+    assert.deepEqual(replay.lastInput, control.lastInput)
+    if (frame === 0) assert.equal(replay.lastInput, undefined)
+    if (frame > 0 && frame <= 44) {
+      const view = replay.lastInput
+      view.held.clear()
+      view.pointer.x = -100
+      assert.deepEqual(replay.lastInput, { held: keys, pointer: point })
+    }
+    assert.deepEqual(replay.result, control.result)
+    const arena = replay.arena
+    assert.equal(replay.canTakeOver, true)
+    assert.equal(replay.takeOver(), true)
+    assert.equal(replay.takeOver(), false)
+    assert.equal(replay.replaying, false)
+    assert.equal(replay.done, false)
+    assert.equal(replay.arena, arena)
+    assert.equal(replay.total, undefined)
+    assert.equal(replay.verified, undefined)
+    assert.deepEqual(replay.tape(), control.tape())
+    for (let i = 0; i < 60; i++) {
+      replay.step(keys, point)
+      control.step(keys, point)
+    }
+    assert.deepEqual(replay.tape(), control.tape())
+    const check = WaveRun.replay(project, replay.tape(), replay.frames)
+    assert.equal(check.verified, true)
+    assert.deepEqual(tape, original)
+  }
+})
+
+test('完整波次结束后不能接手，数据漂移导致提前结束时定位也会停止', () => {
+  const source = new WaveRun(project, 'warden', 0)
+  while (source.step()) {}
+  const tape = source.tape()
+  const before = WaveRun.replay(project, tape, tape.frames - 1)
+  assert.equal(before.takeOver(), true)
+  assert.equal(before.step(), true)
+  assert.deepEqual(before.tape(), tape)
+  const end = WaveRun.replay(project, tape, tape.frames)
+  assert.equal(end.canTakeOver, false)
+  assert.equal(end.takeOver(), false)
+  assert.equal(end.verified, true)
+  const longer = { ...tape, frames: tape.frames + 3, runs: [[tape.frames + 3, 0]] }
+  const changed = WaveRun.replay(project, longer, longer.frames)
+  assert.equal(changed.frames, tape.frames)
+  assert.equal(changed.verified, false)
+  assert.equal(changed.takeOver(), false)
+})
