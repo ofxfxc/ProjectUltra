@@ -1,4 +1,4 @@
-import { createArena, type Arena, type Point, type Encounter } from '../engine/index.ts'
+import { createArena, type Arena, type Point, type Encounter, type WaveRun } from '../engine/index.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { soulHint } from './arena/abilities.ts'
 import { grid, text, type Ink } from './paint.ts'
@@ -8,6 +8,7 @@ import { sfx } from './audio.ts'
 export class Practice {
   index = 0
   arena: Arena
+  run?: WaveRun
   hits = 0
   private example: Encounter
   private backTime?: number
@@ -29,11 +30,21 @@ export class Practice {
     return createArena(spec.waves[this.index](this.index, combat), combat)
   }
 
+  /** @brief 切换为显式录制或回放，使用该次试跑独立的战斗状态与时钟。 */
+  attach(run: WaveRun) {
+    this.run = run
+    this.index = run.wave
+    this.hits = run.hits
+    this.arena = run.arena
+    this.cancelInput()
+  }
+
   /** @brief 选择波次，支持前后循环。 */
   cycle(dir: number) {
     const n = this.example.spec.waves.length
     if (!Number.isSafeInteger(dir)) throw RangeError('无效的练习波次')
     this.backTime = undefined
+    this.run = undefined
     this.index = (this.index + n + (dir % n)) % n
     this.arena = this.create()
     sfx('ok')
@@ -45,7 +56,7 @@ export class Practice {
       this.cycle(pressed.has('previous') ? -1 : 1)
       return
     }
-    if (pressed.has('back')) this.backTime = 0
+    if (!this.run && pressed.has('back')) this.backTime = 0
     if (this.backTime !== undefined) {
       if (held.has('back')) this.backTime += dt
       else {
@@ -57,13 +68,14 @@ export class Practice {
         }
       }
     }
-    if (!this.arena.remaining) {
+    if (this.run?.done || !this.arena.remaining) {
       if (pressed.has('ok')) this.cycle(0)
       return
     }
     const { emitted, jumps } = this.arena
     const activations = this.arena.soul.powers.activations
-    this.arena.update(dt, held, pointer)
+    if (this.run) this.run.step(held, pointer)
+    else this.arena.update(dt, held, pointer)
     if (this.arena.emitted !== emitted) sfx('shoot')
     if (this.arena.jumps !== jumps) sfx('jump')
     if (this.arena.soul.powers.activations !== activations)
@@ -92,13 +104,13 @@ export class Practice {
     c.restore()
     text(
       c,
-      '◀     ' +
+      (this.run ? '' : '◀     ') +
         tr.t('practice.wave') +
         ' ' +
         (this.index + 1) +
         ' / ' +
         this.example.spec.waves.length +
-        '     ▶',
+        (this.run ? '' : '     ▶'),
       384,
       51,
       22,
@@ -116,7 +128,8 @@ export class Practice {
     const hint = tr.t(soulHint(this.arena))
     text(
       c,
-      (this.arena.remaining ? hint : tr.t('practice.retry')) + '      ' + tr.t('practice.next'),
+      (this.arena.remaining && !this.run?.done ? hint : tr.t('practice.retry')) +
+        (this.run ? '' : '      ' + tr.t('practice.next')),
       384,
       388,
       17,

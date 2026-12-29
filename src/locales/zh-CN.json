@@ -81,5 +81,18 @@
   "tools.actor": "交互对象",
   "tools.sceneCount": "交互数 · 足迹数",
   "tools.test": "试跑",
-  "tools.fail": "此操作需要一个有效的房间和标记。"
+  "tools.fail": "此操作需要一个有效的房间和标记。",
+  "tape.title": "录制与回放",
+  "tape.help": "从选定波次的开头录制。可暂停截取，X 只用于慢速。",
+  "tape.record": "从头录制",
+  "tape.replay": "回放",
+  "tape.save": "导出 JSON",
+  "tape.load": "导入回放",
+  "tape.idle": "尚未录制",
+  "tape.recording": "录制中 · {count} 帧",
+  "tape.playing": "回放中 · {count} 帧",
+  "tape.ready": "已录制 · {count} 帧",
+  "tape.match": "结果一致 · {count} 帧",
+  "tape.drift": "结果不同 · {count} 帧",
+  "tape.invalid": "无法读取回放，请检查项目、波次和文件大小。"
 }

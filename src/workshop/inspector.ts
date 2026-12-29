@@ -2,6 +2,7 @@
 import { type Player, type Mode, drawFieldGeometry, drawMenuGeometry, unlock } from '../player/index.ts'
 import { mapCamera } from '../example/map.ts'
 import { storyTools } from './story.ts'
+import { replayTools } from './replay.ts'
 import { meters } from './meters.ts'
 
 /** @brief 注册独立工作台，返回每次 Canvas 绘制完成后的检查函数。 */
@@ -19,6 +20,19 @@ export function inspector(p: Player, change: (mode: Mode) => void, toast: (line:
   const c = p.canvas.getContext('2d')!
   const stats = meters(p, get('tools-stats'))
   const story = storyTools(p, () => change('world'), toast)
+  const tape = replayTools(
+    p,
+    () => [enemy.value, wave.selectedIndex],
+    (run) => {
+      unlock()
+      p.runWave(run)
+      trial.value = enemy.value = run.encounter
+      populate()
+      wave.selectedIndex = run.wave
+      change('practice')
+    },
+    toast,
+  )
   const normalGeometry = p.skin.arena?.hitboxes ?? false
   let revision = -1,
     prior = '',
@@ -137,5 +151,6 @@ export function inspector(p: Player, change: (mode: Mode) => void, toast: (line:
     }
     story.refresh(now)
     stats(now)
+    tape()
   }
 }

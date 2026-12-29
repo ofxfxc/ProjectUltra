@@ -81,5 +81,18 @@
   "tools.actor": "話しかける相手",
   "tools.sceneCount": "NPC ・ 足跡",
   "tools.test": "テスト",
-  "tools.fail": "マップとフラグ名を確認してください。"
+  "tools.fail": "マップとフラグ名を確認してください。",
+  "tape.title": "操作リプレイ",
+  "tape.help": "選んだ弾幕の最初から記録。途中で一時停止も可能です。X は低速移動のみ。",
+  "tape.record": "最初から記録",
+  "tape.replay": "再生",
+  "tape.save": "JSON 保存",
+  "tape.load": "記録を開く",
+  "tape.idle": "記録なし",
+  "tape.recording": "記録中 · {count} フレーム",
+  "tape.playing": "再生中 · {count} フレーム",
+  "tape.ready": "記録済み · {count} フレーム",
+  "tape.match": "結果一致 · {count} フレーム",
+  "tape.drift": "結果不一致 · {count} フレーム",
+  "tape.invalid": "プロジェクト、弾幕、ファイルサイズを確認してください。"
 }

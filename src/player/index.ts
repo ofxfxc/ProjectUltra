@@ -1,7 +1,15 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
 import { playerMessages } from './locales/index.ts'
 export { playerMessages } from './locales/index.ts'
-import { Game, I18n, Input, type Project, type Point, type Encounter } from '../engine/index.ts'
+import {
+  Game,
+  I18n,
+  Input,
+  type Project,
+  type Point,
+  type Encounter,
+  type WaveRun,
+} from '../engine/index.ts'
 import { sfx, unlock, toggleAudio, music, pauseAudio } from './audio.ts'
 import { StoryUI, type Theme } from './story.ts'
 export { type Theme } from './story.ts'
@@ -150,6 +158,19 @@ export class Player {
     return this.practice.index
   }
 
+  /** @brief 当前的独立训练录制或回放。切换至普通波次时清除。 */
+  get waveRun() {
+    return this.practice.run
+  }
+
+  /** @brief 运行独立的波次录制或回放，不改写剧情进度与存档。 */
+  runWave(run: WaveRun) {
+    if (run.project !== this.project) throw new RangeError('录制与游戏项目不一致')
+    this.selectEncounter(run.encounter)
+    this.practice.attach(run)
+    this.switchMode('practice')
+  }
+
   /** @brief 当前正在显示的战场。练习模式结束后保留最后一帧。 */
   get arena() {
     return this.mode === 'practice' ? this.practice.arena : this.battle?.arena
@@ -266,7 +287,7 @@ export class Player {
         const p = pos(e)
         const b = this.battle
         if (this.mode === 'world' && !b && this.story.touch(this.game, p)) return
-        if (this.mode === 'practice' && p.y < 85) {
+        if (this.mode === 'practice' && p.y < 85 && !this.practice.run) {
           this.practice.cycle(p.x < 384 ? -1 : 1)
           return
         }

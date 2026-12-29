@@ -36,6 +36,20 @@
       <button id="tools-fight" data-i18n="tools.fight"></button>
       <button id="tools-play" data-i18n="tools.play"></button>
     </div>
+    <details>
+      <summary data-i18n="tape.title" id="tape-title"></summary>
+      <small data-i18n="tape.help"></small>
+      <div class="row">
+        <button id="tape-record" data-i18n="tape.record"></button>
+        <button id="tape-replay" data-i18n="tape.replay" disabled></button>
+      </div>
+      <div class="row">
+        <button id="tape-save" data-i18n="tape.save" disabled></button>
+        <button id="tape-load" data-i18n="tape.load"></button>
+      </div>
+      <input type="file" id="tape-file" hidden accept=".json,application/json" />
+      <div id="tape-state"></div>
+    </details>
   </fieldset>
   <fieldset>
     <legend data-i18n="tools.plot"></legend>

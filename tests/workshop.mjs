@@ -1,5 +1,6 @@
 /** @file 测试真实打包后的调试版，不通过全局变量读取私有实例。 */
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 export async function testWorkshop(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 780 } })
@@ -33,6 +34,38 @@ export async function testWorkshop(browser, url) {
     from + 3,
   )
   assert.equal(await count(), from + 3)
+  await page.click('#tape-title')
+  await page.click('#tape-record')
+  await page.waitForSelector('#tape-state[data-result=recording]')
+  await page.keyboard.down('ArrowDown')
+  await page.waitForTimeout(230)
+  await page.keyboard.up('ArrowDown')
+  await page.click('#tools-pause')
+  await state('practice/practice/true')
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#tape-save')])
+  const tape = JSON.parse(await readFile(await download.path(), 'utf8'))
+  assert.equal(tape.wave, 9)
+  assert.equal(tape.encounter, 'maestro')
+  assert.ok(tape.runs.some((row) => row[1] === 8))
+  await page.click('#tape-replay')
+  await page.waitForSelector('#tape-state[data-result=match]')
+  async function upload(data) {
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click('#tape-load')])
+    await picker.setFiles({
+      name: 'clip.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    })
+  }
+  await upload({ ...tape, result: { ...tape.result, hits: tape.result.hits + 1 } })
+  await page.waitForSelector('#tape-state[data-result=drift]')
+  await upload(tape)
+  await page.waitForSelector('#tape-state[data-result=match]')
+  await upload({ ...tape, frames: 1e9 })
+  await page.waitForSelector('#toast:not([hidden])')
+  assert.equal(await page.getAttribute('#tape-state', 'data-result'), 'match')
+  await page.click('#tape-title')
+  console.log('PASS 练习录制、JSON 下载与导入、片段回放、结果校验和异常输入保护')
   await page.uncheck('#tools-hit')
   await page.selectOption('#tools-rate', '0.5')
   await page.click('[data-mode=world]')
@@ -45,7 +78,7 @@ export async function testWorkshop(browser, url) {
   assert.ok(await page.isDisabled('#save'))
   await page.keyboard.press('1')
   assert.equal(await page.evaluate(() => localStorage.getItem('ultra:ultra-demo-1')), null)
-  await page.click('#inspector summary')
+  await page.click('summary[data-i18n="tools.flags"]')
   await page.fill('#tools-flag', 'progress.test')
   await page.click('#tools-set')
   await page.locator('#tools-state').filter({ hasText: 'progress.test' }).waitFor()

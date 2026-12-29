@@ -1,0 +1,89 @@
+/** @file 显式录制、导出和复查练习波次。文件中没有键盘文本、存档或脚本。 */
+import { WaveRun } from '../engine/index.ts'
+import type { Player } from '../player/index.ts'
+
+/** @brief 保留最近一次练习的输入，支持导出中途截取的片段。 */
+export function replayTools(
+  p: Player,
+  selected: () => [string, number],
+  launch: (run: WaveRun) => void,
+  toast: (line: string) => void,
+) {
+  const get = (name: string) => document.getElementById('tape-' + name) as HTMLButtonElement
+  const record = get('record'),
+    replay = get('replay'),
+    save = get('save'),
+    load = get('load')
+  const status = document.getElementById('tape-state')!
+  const file = document.getElementById('tape-file') as HTMLInputElement
+  const tr = p.i18n
+  let current: WaveRun | undefined,
+    prior = '',
+    revision = -1
+  function begin(run: WaveRun) {
+    launch(run)
+    current = run
+    prior = ''
+  }
+  function play(data: unknown) {
+    begin(WaveRun.replay(p.project, data))
+  }
+  record.onclick = () => begin(new WaveRun(p.project, ...selected()))
+  replay.onclick = () => {
+    if (current?.frames || current?.replaying) play(current.tape())
+  }
+  save.onclick = () => {
+    const tape = current?.tape()
+    if (!tape) return
+    const url = URL.createObjectURL(new Blob([JSON.stringify(tape)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'wave-' + tape.encounter + '-' + (tape.wave + 1) + '-' + tape.frames + '.json'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  let resume = false
+  load.onclick = () => {
+    resume = !p.paused
+    p.pause(true)
+    file.value = ''
+    file.click()
+  }
+  file.oncancel = () => {
+    if (resume) p.pause(false)
+  }
+  file.onchange = async () => {
+    try {
+      const source = file.files?.[0]
+      if (!source || source.size > 2 * 1024 * 1024) throw RangeError()
+      play(JSON.parse(await source.text()))
+    } catch {
+      if (resume) p.pause(false)
+      toast(tr.t('tape.invalid'))
+    }
+  }
+  return () => {
+    const run = current
+    const frames = run?.frames ?? 0
+    save.disabled = replay.disabled = !run || (!frames && !run.replaying)
+    const active = p.mode === 'practice' && p.waveRun === run
+    const key = !run
+      ? 'idle'
+      : run.verified === true
+        ? 'match'
+        : run.verified === false
+          ? 'drift'
+          : !active || run.done
+            ? 'ready'
+            : run.replaying
+              ? 'playing'
+              : 'recording'
+    const count = run?.total ? frames + ' / ' + run.total : String(frames)
+    const tag = key + ' ' + count
+    if (prior === tag && revision === tr.version) return
+    prior = tag
+    revision = tr.version
+    status.dataset.result = key
+    status.textContent = tr.t('tape.' + key, { count })
+  }
+}

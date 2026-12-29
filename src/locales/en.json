@@ -81,5 +81,18 @@
   "tools.actor": "Interaction",
   "tools.sceneCount": "NPCs · trail",
   "tools.test": "Test",
-  "tools.fail": "Select a room and enter a valid flag."
+  "tools.fail": "Select a room and enter a valid flag.",
+  "tape.title": "Input replay",
+  "tape.help": "Record the selected wave from the start. Pause for a clip. X only slows movement.",
+  "tape.record": "Record from start",
+  "tape.replay": "Replay",
+  "tape.save": "Export JSON",
+  "tape.load": "Open replay",
+  "tape.idle": "No recording yet",
+  "tape.recording": "Recording · {count} frames",
+  "tape.playing": "Replaying · {count} frames",
+  "tape.ready": "Recorded · {count} frames",
+  "tape.match": "Result matched · {count} frames",
+  "tape.drift": "Result differed · {count} frames",
+  "tape.invalid": "Check the project, wave and replay size."
 }

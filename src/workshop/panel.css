@@ -183,3 +183,14 @@
     flex-direction: column;
   }
 }
+#tape-state {
+  color: #aad9fc;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+#tape-state[data-result='match'] {
+  color: #7effae;
+}
+#tape-state[data-result='drift'] {
+  color: #ff8a8a;
+}
