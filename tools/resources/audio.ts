@@ -30,7 +30,7 @@ async function renderTrack(track: keyof typeof tempo) {
   const step = 15 / tempo[track]
   const frames = Math.round(256 * step * rate)
   const c = new OfflineAudioContext(2, frames * 2, rate)
-  // 一次性排程，不使用实时总线的并发音符上限。末尾混响折回同一采样边界。
+  // 一次性排程，不使用实时总线的并发音符上限。末尾延音折回同一采样边界。
   const bus = new Bus(c.destination, Number.MAX_SAFE_INTEGER)
   for (let i = 0; i < 256; i++) playStep(bus, track, i, i * step)
   const song = await c.startRendering()
@@ -42,6 +42,14 @@ async function renderTrack(track: keyof typeof tempo) {
 
 async function encode(rendered: ReturnType<typeof encodeWave> | Promise<ReturnType<typeof encodeWave>>) {
   const { data, ...meta } = await rendered
+  const decoder = new OfflineAudioContext(meta.channels, 1, meta.rate)
+  const copy = await decoder.decodeAudioData(data.slice().buffer)
+  if (
+    copy.length !== meta.frames ||
+    copy.numberOfChannels !== meta.channels ||
+    copy.sampleRate !== meta.rate
+  )
+    throw Error('解码后的时长或声道不匹配')
   const reader = new FileReader()
   const base64 = await new Promise<string>((resolve, reject) => {
     reader.onerror = () => reject(reader.error)
