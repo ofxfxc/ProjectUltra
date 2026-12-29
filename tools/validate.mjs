@@ -1,4 +1,6 @@
 /** @file 验证发行模板。自定义游戏可直接导入 project-ultra/author。 */
+import { verifyDemos } from './demos.mjs'
+import demos from '../src/example/demos.json' with { type: 'json' }
 import { checkReferences } from './messages.mjs'
 import { assertProject, checkCatalogs } from '../src/author/index.ts'
 import { playerMessages } from '../src/player/locales/index.ts'
@@ -42,3 +44,6 @@ console.log(
     report.waves +
     ' 个波次。',
 )
+const recordings = verifyDemos(project, demos)
+const frames = recordings.reduce((sum, t) => sum + t.frames, 0)
+console.log('无伤示范校验通过，共 ' + recordings.length + ' 波、' + frames + ' 帧。')

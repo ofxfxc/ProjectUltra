@@ -145,3 +145,4 @@ export function assertProject(project: Project, options: CheckOptions = {}) {
   return result
 }
 export { importAseprite } from './aseprite.ts'
+export { reviewWave, type WaveReview } from './review.ts'
