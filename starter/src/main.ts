@@ -1,20 +1,11 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
 import { Player, populateLanguages } from 'project-ultra/player'
-import { createTheme, drawHarbor, drawCast, drawPrompt } from 'project-ultra/kit'
+import { createTheme } from 'project-ultra/kit'
 import { project } from './project.ts'
+import { drawMap } from './map.ts'
 
 const canvas = document.querySelector('canvas')!
-const player = new Player(
-  canvas,
-  project,
-  createTheme({
-    drawMap(c, g, t) {
-      drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
-      drawCast(c, g, t)
-      drawPrompt(c, g)
-    },
-  }),
-)
+const player = new Player(canvas, project, createTheme({ drawMap }))
 const language = document.querySelector('select')!
 const tr = player.i18n
 const slot = 'ultra:' + project.id

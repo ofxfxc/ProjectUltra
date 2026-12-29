@@ -9,13 +9,13 @@ import { playStarter } from '../../tests/starter.mjs'
 export async function tryResources(project, assets) {
   const file = join(project, 'src', 'main.ts')
   const main = await readFile(file, 'utf8')
-  const prefix = 'createTheme({'
+  const prefix = 'createTheme({ drawMap })'
   assert.ok(main.includes(prefix))
   await cp(assets, join(project, 'src', 'assets'), { recursive: true, errorOnExist: true, force: false })
   await writeFile(
     file,
     "import { moth } from './assets/moth.ts'\n" +
-      main.replace(prefix, prefix + '\n    drawEnemy: moth,'),
+      main.replace(prefix, 'createTheme({ drawMap, drawEnemy: moth })'),
   )
   npm(['run', 'build'], project)
   await playStarter(join(project, 'index.html'), undefined, true)

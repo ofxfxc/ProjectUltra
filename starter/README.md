@@ -23,6 +23,7 @@ npm run dev
 | ----------------- | ---------------------------------------------------------------- |
 | `src/messages.ts` | 改写向导第一句话，同步修改三种语言中的文字                       |
 | `src/project.ts`  | 修改 `headwind` 的速度、缺口或伤害。用不同项目 ID 分隔浏览器存档 |
+| `src/map.ts`      | 调整灯光、角色排序和提示框                                       |
 | `src/main.ts`     | 在 `createTheme` 里添加自己的角色、地图或战斗绘制                |
 | `src/page.html`   | 改页面外观和触屏按键                                             |
 | `build.mjs`       | 配置内联资源和开发端口                                           |
@@ -31,11 +32,11 @@ npm run dev
 
 ## English
 
-Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm install` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/main.ts` for rendering. Run `npm run build` to bundle the offline page.
+Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm install` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/map.ts` for map rendering. Run `npm run build` to bundle the offline page.
 
 ## 日本語
 
-ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm install`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、描画は `src/main.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
+ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm install`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、マップの描画は `src/map.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
 
 ## 许可
 

@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-[日本語で開く](http://127.0.0.1:5174/?lang=ja)。まず [messages.ts](../starter/src/messages.ts) の最初のセリフを書き換えてみましょう。マップや戦闘は [project.ts](../starter/src/project.ts)、描画は [main.ts](../starter/src/main.ts) にあります。`headwind` の風の速さや隙間を変え、ページを再読み込みして確かめます。`npm run build` で配布用の `index.html` ができます。
+[日本語で開く](http://127.0.0.1:5174/?lang=ja)。まず [messages.ts](../starter/src/messages.ts) の最初のセリフを書き換えてみましょう。マップや戦闘は [project.ts](../starter/src/project.ts)、マップの描画は [map.ts](../starter/src/map.ts) にあります。`headwind` の風の速さや隙間を変え、ページを再読み込みして確かめます。`npm run build` で配布用の `index.html` ができます。
 
 ## サンプルの仕組みを調べる
 

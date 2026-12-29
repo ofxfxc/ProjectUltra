@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-Open [your game in English](http://127.0.0.1:5174/?lang=en). Edit [messages.ts](../starter/src/messages.ts) for dialogue, [project.ts](../starter/src/project.ts) for the map and combat, and [main.ts](../starter/src/main.ts) for rendering. Try changing the gaps and velocity in `headwind`. Refresh the page to play your changes. Run `npm run build` and share the generated `index.html`.
+Open [your game in English](http://127.0.0.1:5174/?lang=en). Edit [messages.ts](../starter/src/messages.ts) for dialogue, [project.ts](../starter/src/project.ts) for the map and combat, and [map.ts](../starter/src/map.ts) for map rendering. Try changing the gaps and velocity in `headwind`. Refresh the page to play your changes. Run `npm run build` and share the generated `index.html`.
 
 ## Work on the full example
 

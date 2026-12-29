@@ -16,7 +16,7 @@ npm run dev
 
 1. 改 `src/messages.ts` 三份词典的 `hello`。保留 `{face:smile}` 和 `{wait:0.2}`，刷新并按 Z 试听。把 `src/project.ts` 里向导的 `voice` 从 4 换成 1，听两种音色的差别。
 2. 在 `headwind` 里把 `dx: -148` 改为 `dx: -110`，每行风会从右往左慢一些。`gap` 数组是每一列的安全行，修改时要给玩家留下从上一个缺口到下一个缺口的时间。
-3. 向导的选项使用 `encounter: 'dusk'` 指向遭遇，胜利后设 `done`。`onSpare` 与 `onDefeat` 分别设置 `safe` 和 `quiet`。在 `src/main.ts` 查找这两个键，调整天色。这样可以在两种结局下复用同一张地图。
+3. 向导的选项使用 `encounter: 'dusk'` 指向遭遇，胜利后设 `done`。`onSpare` 与 `onDefeat` 分别设置 `safe` 和 `quiet`。在 `src/map.ts` 查找这两个键，调整天色。这样可以在两种结局下复用同一张地图。
 4. 给下个 NPC 添加 `requires: 'safe'`，让它只在玩家放过蝴蝶后出现。`drawCast` 默认给普通 NPC 绘制向导形象。自定义画笔时按 `npc.id` 选择外观。用[追逐示例](WORLD.md)把它改成巡逻员。
 5. 运行 `npm run build`。把输出的 `index.html` 单独拷到空目录，断网重新打开。写下一条含操作步骤的回归测试，再开始扩写下一张地图。
 
