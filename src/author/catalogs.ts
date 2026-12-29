@@ -1,15 +1,24 @@
-/** @file 检查发行模板中的词条、插值变量和剧本引用。 */
+/** @file 检查词条、插值变量和内容中的翻译引用。 */
+import type { Catalog } from '../engine/i18n.ts'
 const tokenPattern = /\{[\w.-]+(?::[^{}]*)?\}/g
 
-function tags(entry) {
+function tags(entry: string) {
   return (entry.match(tokenPattern) ?? []).sort().join('\n')
 }
 
 /** @brief 对发行模板执行严格的全语种校验。库用户可按需依靠备选语言。 */
-export function checkCatalogs(packs, content, langs = ['zh-CN', 'en', 'ja']) {
-  const issues = []
-  const known = new Set()
+export function checkCatalogs(
+  packs: Readonly<Record<string, Catalog>>,
+  content: unknown,
+  langs: readonly string[] = ['zh-CN', 'en', 'ja'],
+) {
+  const issues: string[] = []
+  const known = new Set<string>()
   for (const [group, pack] of Object.entries(packs)) {
+    if (!langs.length) {
+      for (const entries of Object.values(pack)) for (const key of Object.keys(entries)) known.add(key)
+      continue
+    }
     const base = pack[langs[0]]
     if (!base) {
       issues.push(group + ' 缺少 ' + langs[0])
@@ -34,15 +43,16 @@ export function checkCatalogs(packs, content, langs = ['zh-CN', 'en', 'ja']) {
           issues.push(path + ' 复数类别不完整')
         else
           for (const variant of Object.values(value))
-            if (tags(variant) !== tags(ref.other)) issues.push(path + ' 复数变量不匹配')
+            if (typeof variant !== 'string' || tags(variant) !== tags(ref.other))
+              issues.push(path + ' 复数变量不匹配')
       }
     }
   }
-  const seen = new Set()
-  function walk(node, path) {
+  const seen = new Set<object>()
+  function walk(node: unknown, path: string) {
     if (typeof node === 'string' && /^@[\w.-]+$/.test(node) && !known.has(node.slice(1)))
       issues.push(path + ' 未定义 ' + node)
-    if (node && typeof node === 'object' && !seen.has(node)) {
+    if (node && typeof node === 'object' && !seen.has(node) && !ArrayBuffer.isView(node)) {
       seen.add(node)
       for (const [k, v] of Object.entries(node)) if (k !== 'locales') walk(v, path + '.' + k)
     }

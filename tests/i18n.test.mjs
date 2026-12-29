@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { I18n, Game, typeset, paginate } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
-import { checkCatalogs } from '../tools/locales.mjs'
+import { checkCatalogs } from '../src/author/index.ts'
 
 test('词典互相隔离，按区域回退，支持增量覆盖、转义、占位符及复数', () => {
   const first = new I18n('en', {
