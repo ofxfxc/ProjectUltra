@@ -10,9 +10,14 @@ export function references(path, source) {
     result.push({ path, key, line })
   }
   if (path.endsWith('.html')) {
-    for (const match of source.matchAll(/\bdata-(i18n|key|t|hint|scale|field)=["']([\w.-]+)["']/g)) {
+    for (const match of source.matchAll(
+      /\bdata-(i18n|key|t|hint|scale|field|knob|choice)=["']([\w.-]+)["']/g,
+    )) {
+      const [, kind, name] = match
+      if (kind === 'knob' && (name === 'x' || name === 'y')) continue
+      const key = kind === 'choice' && name === 'mode' ? 'soul' : name
       requireKey(
-        (match[1] === 'key' ? 'pad.' : match[1] === 'i18n' ? '' : 'maker.') + match[2],
+        (kind === 'key' ? 'pad.' : kind === 'i18n' ? '' : 'maker.') + key,
         source.slice(0, match.index).split('\n').length,
       )
     }
