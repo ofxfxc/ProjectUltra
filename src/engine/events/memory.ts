@@ -66,6 +66,11 @@ export interface MemorySpace {
 
 /** @brief 脚本记忆。通过 fork 创建战斗草稿，提交时整体替换所有名字空间。 */
 export class Memory {
+  private serial = 0
+  /** @brief 内容或快照改变后单调递增，供地形和其他条件缓存失效。 */
+  get revision() {
+    return this.serial
+  }
   private values = new Map<string, Map<string, SaveValue>>()
   private readonly notify?: (change: Change) => void
   constructor(notify?: (change: Change) => void) {
@@ -95,6 +100,7 @@ export class Memory {
         const group = store() ?? new Map<string, SaveValue>()
         group.set(key, item)
         this.values.set(name, group)
+        this.serial++
         this.notify?.({ space: name, key, before, value: structuredClone(item) })
       },
       delete: (key) => {
@@ -102,6 +108,7 @@ export class Memory {
         const group = store()
         if (!group?.delete(key)) return false
         if (!group.size) this.values.delete(name)
+        this.serial++
         this.notify?.({ space: name, key, before })
         return true
       },
@@ -130,11 +137,13 @@ export class Memory {
       if (group.size) values.set(name, group)
     }
     this.values = values
+    this.serial++
   }
 
   /** @brief 用独立的键表替换当前内容。只在内部共享不会被原地修改的值。 */
   replace(snapshot: Memory) {
     this.values = new Map(Array.from(snapshot.values, ([k, v]) => [k, new Map(v)]))
+    this.serial++
   }
   fork(notify?: (change: Change) => void) {
     const copy = new Memory(notify)

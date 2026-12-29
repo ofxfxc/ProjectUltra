@@ -4,6 +4,7 @@ import type { Reward } from '../campaign.ts'
 import type { Condition, Event, Gate, Verdict } from './model.ts'
 
 interface Hooks {
+  revision: () => number
   read: StoryFacts['read']
   fault: (error: unknown) => void
   before: (action: Event, verdict?: Verdict) => Event | undefined
@@ -12,7 +13,10 @@ interface Hooks {
 
 /** @brief 同一故事实例共享的标记和整数变量。物品奖励交由宿主处理。 */
 export class Progress {
-  revision = 0
+  private edits = 0
+  get revision() {
+    return this.edits + (this.hooks?.revision() ?? 0)
+  }
   private readonly facts: StoryFacts
   private readonly hooks?: Hooks
   readonly flags: Set<string>
@@ -70,7 +74,7 @@ export class Progress {
     for (const [name, amount] of Object.entries(event.add ?? {})) {
       if (!Number.isSafeInteger(amount)) throw new RangeError('剧情变量增量必须是整数 ' + name)
     }
-    this.revision++
+    this.edits++
     if (event.clear) this.flags.delete(event.clear)
     if (event.set) this.flags.add(event.set)
     if (verdict) {

@@ -28,6 +28,7 @@ export class Narration {
     const fail = (site: string, error: unknown) =>
       events.diagnostics.fault('story', site, error, this.script?.id, events.current)
     return new Progress(this.grant, flags, variables, {
+      revision: () => memory().revision,
       read: (space, key) => memory().space(space).get(key),
       fault: (error) => fail('condition', error),
       before: (event, verdict) => {

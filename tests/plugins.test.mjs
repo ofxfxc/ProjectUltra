@@ -171,6 +171,11 @@ test('独立试战、剧情检查点、读档和胜利各有准确的记忆与�
   assert.equal(checkpoint.memory.ledger.count, 2)
   assert.equal(g.battle.memory.space('ledger').get('count'), 3)
   assert.ok(!g.restore({ ...checkpoint, memory: { ledger: { invalid: NaN } } }))
+  assert.deepEqual(
+    g.diagnostics.issues.map((i) => [i.code, i.site]),
+    [['restore', 'memory']],
+  )
+  g.diagnostics.clear()
   assert.deepEqual(snap(g), checkpoint)
   assert.ok(g.restore(checkpoint))
   assert.equal(rolls[0], rolls[1])

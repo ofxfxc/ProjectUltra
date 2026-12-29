@@ -197,3 +197,43 @@ test('条件和回调抛错只记入诊断，剧本可继续，事件可以取�
     ['condition', 'run'],
   )
 })
+
+test('只修改脚本记忆也会刷新动态碰撞，存档载入后仍追踪新的更改', () => {
+  const rooms = [{ ...room, solids: [{ x: 250, y: 90, w: 30, h: 20, when: gate }] }]
+  const g = new Game({ ...project, rooms }),
+    w = g.world
+  const space = g.memory.space('signals')
+  assert.equal(w.room.solids.length, 0)
+  space.set('key', 'violet')
+  w.step(0, none, none)
+  assert.equal(w.room.solids.length, 1)
+  const saved = g.save()
+  space.delete('key')
+  w.step(0.01, none, none)
+  assert.equal(w.room.solids.length, 0)
+  assert.ok(g.restore(saved))
+  assert.equal(w.room.solids.length, 1)
+  space.set('key', 'gold')
+  w.step(0.01, none, none)
+  assert.equal(w.room.solids.length, 0)
+})
+test('损坏进度按阶段报告故障，拒绝时保持原来的房间、战斗、脚本记忆与资源', () => {
+  const g = new Game(project),
+    saved = g.save(),
+    scene = g.world.scene
+  for (const [site, data] of Object.entries({
+    header: { project: 'other' },
+    roster: { hp: [] },
+    stats: { items: saved.items.map(() => -5) },
+    world: { world: { ...saved.world, room: '?' } },
+    campaign: { campaign: null },
+    memory: { memory: { u: { bad: NaN } } },
+    seed: { seed: -1 },
+  })) {
+    assert.equal(g.restore({ ...saved, ...data }), false)
+    assert.equal(g.diagnostics.issues.at(-1).site, site)
+    assert.deepEqual(g.save(), saved)
+    assert.equal(g.world.scene, scene)
+    assert.equal(scene.disposed, false)
+  }
+})

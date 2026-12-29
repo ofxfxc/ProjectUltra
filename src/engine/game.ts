@@ -251,17 +251,34 @@ export class Game extends Campaign {
     }
   }
 
+  private restoring = false
+
   /** @brief 验证存档并载入。失败时保留原状态，不接受其他项目的数据。 */
   restore(data: unknown): boolean {
-    if (this.closing || this.events.current !== undefined || this.events.clock.advancing) return false
+    if (
+      this.restoring ||
+      this.closing ||
+      this.events.current !== undefined ||
+      this.events.clock.advancing
+    )
+      return this.invalid('state', '请在两次模拟步之间加载进度')
+    let site = 'migration'
+    this.restoring = true
     try {
       const save = upgrade(data, this.project.id, this.initialAccount(), this.project.migrations)
-      if (!save) return false
+      if (!save) return this.invalid('header', '存档的项目、版本或修订号不兼容')
+      site = 'rebuild'
       return this.commit(save)
-    } catch {
-      // 迁移、重建地图和创建战斗均在提交前完成。损坏存档不能破坏当前场景。
-      return false
+    } catch (error) {
+      return this.invalid(site, error)
+    } finally {
+      this.restoring = false
     }
+  }
+
+  private invalid(site: string, error: unknown) {
+    this.diagnostics.fault('restore', site, error, this.project.id, this.events.current)
+    return false
   }
 
   private commit(s: GameSave) {
@@ -273,28 +290,37 @@ export class Game extends Campaign {
       !Array.isArray(s.items) ||
       s.items.length !== this.bag.length
     )
-      return false
+      return this.invalid('roster', '队伍或道具栏长度不匹配')
     const valid = (v: number) => Number.isSafeInteger(v) && v >= 0
     if (
       !this.party.every((h, i) => valid(s.hp[i]) && s.hp[i] <= h.maxHp!) ||
       !s.hp.some((v) => v > 0) ||
       !this.bag.every((_, i) => valid(s.items[i]))
     )
-      return false
+      return this.invalid('stats', 'HP 或物品数量超出范围')
     const seed = s.seed === undefined ? (this.project.seed ?? 1) : s.seed
-    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) return false
+    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
+      return this.invalid('seed', '无效的随机种子')
     const memory = new Memory()
-    if (s.memory !== undefined) memory.load(s.memory)
+    try {
+      if (s.memory !== undefined) memory.load(s.memory)
+    } catch (error) {
+      return this.invalid('memory', error)
+    }
     const account = s.campaign
-    if (!this.validAccount(account)) return false
+    if (!this.validAccount(account)) return this.invalid('campaign', '钱包、装备或商店状态无效')
     // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
-    const check = this.world.prepareRestore(s.world, memory)
-    if (
-      !check ||
-      (check.encounter && !Object.hasOwn(this.project.encounters, check.encounter)) ||
-      (check.shop && !Object.hasOwn(this.project.shops ?? {}, check.shop))
-    )
-      return false
+    let check: ReturnType<World['prepareRestore']>
+    try {
+      check = this.world.prepareRestore(s.world, memory)
+    } catch (error) {
+      return this.invalid('world', error)
+    }
+    if (!check) return this.invalid('world', '房间、位置、跟随轨迹、地图对象或剧情游标无效')
+    if (check.encounter && !Object.hasOwn(this.project.encounters, check.encounter))
+      return this.invalid('encounter', '找不到存档所需的遭遇 ' + check.encounter)
+    if (check.shop && !Object.hasOwn(this.project.shops ?? {}, check.shop))
+      return this.invalid('shop', '找不到存档所需的商店 ' + check.shop)
     const party = this.loadedParty(account, s.hp)
     const pending = check.encounter
       ? this.startBattle(
