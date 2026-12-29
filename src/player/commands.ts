@@ -1,5 +1,5 @@
 import { tell } from './speech.ts'
-import { cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
+import { paginate, typeset, cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
 import { beat } from './effects/motion.ts'
 
@@ -128,7 +128,7 @@ function interference(c: Ink, b: Encounter, button: MenuButton) {
   stamp(c, cursorHeart, x - 9, y - 8, 2, b.flash ? 'white' : '#ff172f')
 }
 
-const orange = '#ff9333'
+const orange = '#ff962c'
 const white = '#fff9f0'
 const actionKinds = ['attack', 'act', 'magic', 'item', 'spare', 'defend']
 
@@ -139,46 +139,46 @@ export function actionSymbol(c: Ink, kind: string, x: number, y: number, color: 
 }
 
 function button(c: Ink, b: Encounter, slot: MenuButton) {
-  const { opt, index, x, w, h } = slot
+  const { opt, index, x, w, h, y } = slot
+  const focus = b.cursor === index
   c.save()
   if (opt.disabled) c.globalAlpha = 0.48
-  const focus = b.cursor === index
-  const action = b.stage === 'command'
-  const color = focus ? '#180b19' : orange
-  const y = slot.y
-  // 台阶转角与深色底边让当前指令从操作栏浮起。
-  const box = (pad: number, fill: string) => {
-    c.fillStyle = fill
-    c.fillRect(x + pad, y + 4 + pad, w - 2 * pad, h - 8 - 2 * pad)
-    c.fillRect(x + 4 + pad, y + pad, w - 8 - 2 * pad, h - 2 * pad)
-  }
-  box(0, focus ? '#fff7b1' : '#f78224')
-  box(3, focus ? '#ffbb37' : '#10080e')
-  c.fillStyle = focus ? '#ff912b' : '#572410'
-  c.fillRect(x + 7, y + h - 7, w - 14, 4)
-  if (focus) {
-    c.fillStyle = '#ffdb55'
-    c.fillRect(x + 7, y + 3, w - 14, 4)
-    const blink = 2 + Math.round(Math.cos(b.elapsed * 6) * 2)
-    for (const side of [-1, 1]) {
-      const corner = side === -1 ? x - 1 : x + w + 1
-      c.fillStyle = '#fff'
-      c.fillRect(corner + (side === -1 ? 0 : -8), y - 1, 8, 3)
-      c.fillRect(corner + (side === -1 ? 0 : -3), y - 1, 3, 8)
+  if (slot.list) {
+    const foe = opt.side === 'enemy' ? b.combat.enemies[opt.id] : undefined
+    const tint =
+      foe?.mercy === 100
+        ? '#ffeb36'
+        : foe?.tired
+          ? '#65bdff'
+          : opt.cost && opt.cost > b.combat.availableTP
+            ? '#b694b8'
+            : white
+    const icon = opt.helpers?.length ? (opt.helpers.length > 1 ? '++ ' : '+ ') : ''
+    text(c, icon + opt.text, x + 34, y + 15, 24, tint, 'left', w - (slot.w > 300 && foe ? 235 : 42))
+    if (foe && slot.w > 300) {
+      text(c, 'HP', x + w - 160, y + 15, 14, '#fff', 'right')
+      c.fillStyle = '#8a2244'
+      c.fillRect(x + w - 153, y + 10, 64, 10)
+      c.fillStyle = '#74ef62'
+      c.fillRect(x + w - 153, y + 10, Math.ceil((64 * foe.hp) / foe.maxHp), 10)
+      stamp(c, icons[4], x + w - 74, y + 9, 1, '#ffed29')
+      text(c, foe.mercy + '%', x + w - 8, y + 15, 18, '#ffed29', 'right', 48)
     }
-    glint(c, x + w - 6, y + 5, 4 + blink, '#fff7a1')
+  } else {
+    const edge = focus ? '#ffed3e' : orange
+    const cx = x + Math.floor(w / 2)
+    c.fillStyle = edge
+    c.fillRect(x + 2, y, w - 4, h)
+    c.fillRect(x, y + 2, w, h - 4)
+    c.fillStyle = focus ? '#fff11c' : '#000'
+    c.fillRect(x + 2, y + 2, w - 4, h - 4)
+    stamp(c, icons[opt.id], cx - 12, y + 5, 2, focus ? '#050307' : edge)
+    if (opt.disabled) {
+      c.globalAlpha = 1
+      c.fillStyle = '#fa3652'
+      for (let j = 0; j < 14; j++) c.fillRect(cx - 14 + j * 2, y + 28 - j * 2, 5, 4)
+    }
   }
-  if (action) stamp(c, icons[opt.id], x + 16, y + 11, 2, color)
-  text(
-    c,
-    opt.text,
-    x + w / 2 + (action ? 16 : 0),
-    y + 22,
-    action ? 24 : 20,
-    color,
-    'center',
-    w - (action ? 53 : 20),
-  )
   c.restore()
 }
 
@@ -206,30 +206,70 @@ function timing(c: Ink, b: Encounter) {
   c.fillRect(x - 2, 366, 4, 42)
 }
 
+const hints = new WeakMap<Ink, { key: string; pages: string[][] }>()
+
+/** @brief 提示中的消耗和协作信息支持自动折行。只在文案或字体变化时重新测量。 */
+function measureHint(c: Ink, hint: string) {
+  const key = (typeof document === 'undefined' ? '' : document.fonts?.status) + ':' + hint
+  const existing = hints.get(c)
+  if (existing?.key === key) return existing.pages
+  c.save()
+  c.font = '18px UltraPixel,monospace'
+  const pages = paginate(typeset(hint), {
+    width: 250,
+    rows: 3,
+    lineHeight: 20,
+    measure: (g) => Math.round(c.measureText(g).width),
+  }).map((letters) => {
+    const lines = ['', '', '']
+    for (const letter of letters) lines[letter.y / 20] += letter.value
+    return lines
+  })
+  c.restore()
+  hints.set(c, { key, pages })
+  return pages
+}
+
 function footer(c: Ink, b: Encounter) {
-  const opt = b.options[b.cursor]
-  const command = b.stage === 'command'
-  const back = !command || b.combat.plans.length > 0
-  const prefix = command
-    ? b.i18n.resolve(b.combat.party[b.combat.actor].name)
-    : b.stage === 'target'
-      ? b.i18n.t('ui.target')
-      : b.i18n.t('ui.action')
-  const flavor =
-    command && !back && b.cursor === 0 ? b.i18n.resolve(b.menu.hint ?? b.spec.flavor ?? '') : undefined
-  const message = b.message || flavor || prefix + ' · ' + (opt?.hint ?? '')
-  const color = b.message ? '#ff786a' : white
-  glint(c, 33, 408, 6 + 2 * Math.sin(b.elapsed * 5), b.message ? '#ff5a64' : '#ffc450')
-  text(c, message, 53, 408, 17, color, 'left', 548)
-  if (back) text(c, b.i18n.t('ui.back'), 737, 408, 15, '#cfbbf6', 'right')
-  text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 408, 15, '#fff1c8', 'right')
+  const options = b.options
+  const opt = options[b.cursor]
+  const back = b.stage !== 'command' || b.combat.plans.length > 0
+  const fault = b.message
+  if (b.stage === 'command') {
+    const flavor = b.i18n.resolve(b.menu.hint ?? b.spec.flavor ?? '')
+    const line = fault || flavor || opt?.hint || ''
+    text(c, '*', 21, 355, 24, white, 'left')
+    text(c, line, 47, 355, 24, fault ? '#ff786a' : white, 'left', 692)
+    text(c, opt?.text ?? '', 47, 398, 24, orange, 'left', 105)
+    text(c, flavor ? (opt?.hint ?? '') : '', 163, 398, 18, white, 'left', 410)
+    text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
+  } else {
+    c.fillStyle = '#574068'
+    c.fillRect(475, 338, 2, 80)
+    const hint = fault || opt?.hint || ''
+    const pages = measureHint(c, hint)
+    const lines = pages[Math.floor(b.elapsed / 2.4) % pages.length]
+    for (let i = 0; i < 3; i++)
+      text(c, lines[i], 492, 345 + i * 20, 18, fault ? '#ff786a' : white, 'left', 252)
+    if (options.length > 6)
+      text(
+        c,
+        '◀   ' + (b.page + 1) + ' / ' + Math.ceil(options.length / 6) + '   ▶',
+        570,
+        409,
+        17,
+        orange,
+      )
+    else text(c, b.i18n.t('ui.ok'), 492, 409, 16, orange, 'left')
+  }
+  if (back)
+    text(c, b.i18n.t('ui.back'), 737, b.stage === 'command' ? 398 : 409, 16, '#ddd3f1', 'right', 84)
 }
 
 /** @brief 根据当前阶段绘制指令、判定条或结算提示。 */
 export function commands(c: Ink, b: Encounter, story: boolean, lines: number) {
   const { stage } = b
-  c.fillStyle = '#030207'
-  c.fillRect(0, 326, 768, 106)
+  frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
   if (stage === 'speech') return tell(c, b)
   if (stage === 'timing') return timing(c, b)
   if (stage === 'won' || stage === 'lost') {
@@ -265,5 +305,5 @@ export function commands(c: Ink, b: Encounter, story: boolean, lines: number) {
   for (const slot of buttons) button(c, b, slot)
   footer(c, b)
   const selected = buttons.find((slot) => slot.index === b.cursor)
-  if (selected && b.menu.hazards?.length) interference(c, b, selected)
+  if (selected && (selected.list || b.menu.hazards?.length)) interference(c, b, selected)
 }

@@ -43,6 +43,7 @@ export type MenuScript = (ctx: MenuContext) => MenuFrame
 export interface MenuButton extends Point {
   index: number
   opt: Option
+  list?: boolean
   w: number
   h: number
 }
@@ -58,32 +59,54 @@ export function rearrange(raw: Option[], frame: MenuFrame) {
   })
 }
 
-/** @brief 计算当前页的按钮与点击区域，最多六个，页码与光标同步。 */
-export function layout(options: readonly Option[], cursor: number, frame: MenuFrame = {}): MenuButton[] {
-  const count = Math.min(6, options.length)
-  if (!count) return []
+/** @brief 当前选令者的位置。子菜单以两列三行显示，每页最多六项。 */
+export type MenuPlacement = { actor: number; members: number; list: boolean }
+
+/** @brief 由逻辑层给出可见区域，指令跟随当前队员，子菜单按列排列。 */
+export function layout(
+  options: readonly Option[],
+  cursor: number,
+  frame: MenuFrame = {},
+  position: MenuPlacement = { actor: 0, members: 1, list: false },
+): MenuButton[] {
   const start = Math.floor(cursor / 6) * 6
-  const w = Math.min(210, Math.floor(740 / count) - 8)
+  const { actor, members, list } = position
+  const mid = (actor + 0.5) * (768 / members)
+  const pitch = Math.min(46, Math.floor((768 / members - 8) / 6))
   return options.slice(start, start + 6).map((opt, i, arr) => {
     const index = start + i
     const offset = frame.offsets?.[index] ?? { x: 0, y: 0 }
     if (!Number.isFinite(offset.x) || !Number.isFinite(offset.y)) throw new RangeError('无效的指令偏移')
-    const x = 384 - ((w + 8) * arr.length) / 2 + 4 + i * (w + 8) + offset.x
-    const y = 339 + (cursor === index ? -3 : 0) + offset.y
+    const w = list ? (arr.length > 3 ? 224 : 452) : pitch - 2
+    const h = list ? 30 : 34
+    const x = list ? 15 + Math.floor(i / 3) * 228 : mid + pitch * (i - arr.length / 2) + 1
+    const y = list ? 334 + (i % 3) * 30 : 288 - (cursor === index ? 2 : 0)
     return {
       index,
       opt,
-      x: Math.max(0, Math.min(768 - w, Math.round(x))),
-      y: Math.max(0, Math.min(384, Math.round(y))),
+      x: Math.max(0, Math.min(768 - w, Math.round(x + offset.x))),
+      y: Math.max(0, Math.min(432 - h, Math.round(y + offset.y))),
       w,
-      h: 48,
+      h,
+      list,
     }
   })
 }
 
-/** @brief 光标有效判定为底边红心中心半径 4 像素。 */
+/** @brief 光标有效判定为红心中心半径 4 像素，菜单移动时与按钮共同平移。 */
 export function cursorPoint(button: MenuButton): Point {
-  return { x: button.x + Math.floor(button.w / 2), y: button.y + button.h - 5 }
+  return button.list
+    ? { x: button.x + 15, y: button.y + 15 }
+    : { x: button.x + Math.floor(button.w / 2), y: button.y + button.h - 4 }
+}
+
+/** @brief 同列上下移动，左右切换到相邻列。末列不满时仍能选到最后一项。 */
+export function navigate(cursor: number, count: number, dir: number, horizontal: boolean) {
+  if (!count || dir === 0) return cursor
+  if (!horizontal || count <= 3) return (cursor + dir + count) % count
+  const columns = Math.ceil(count / 3)
+  const column = (Math.floor(cursor / 3) + dir + columns) % columns
+  return Math.min(count - 1, column * 3 + (cursor % 3))
 }
 
 function crosses(old: Point, now: Point, r: number) {
@@ -100,6 +123,7 @@ export class MenuTrack {
   private immune = 0
   private seen = new Map<string, Point>()
   private lastCursor = -1
+  private lastActor = -1
   private lastStage?: Stage
   private readonly script?: MenuScript
   constructor(script?: MenuScript) {
@@ -139,7 +163,9 @@ export class MenuTrack {
       return 0
     }
     const marker = cursorPoint(button)
-    const switched = this.lastCursor !== button.index || stage !== this.lastStage
+    const switched =
+      this.lastCursor !== button.index || stage !== this.lastStage || b.actor !== this.lastActor
+    this.lastActor = b.actor
     this.lastCursor = button.index
     this.lastStage = stage
     const current = new Map<string, Point>()

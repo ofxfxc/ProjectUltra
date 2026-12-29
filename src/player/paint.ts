@@ -79,79 +79,16 @@ export function outlined(c: Ink, message: string, x: number, y: number, size: nu
   text(c, message, x, y, size, color)
 }
 
-/** @brief 双层滚动菱形网格、透视地面与晶体微粒。 */
+/** @brief 深色双层方格。两层独立平移，保持整像素线条与弹体之间的对比度。 */
 export function grid(c: Ink, time: number, height = 270) {
-  c.save()
-  const horizon = Math.round(height * 0.61)
-  const g = c.createLinearGradient(0, 0, 0, height)
-  g.addColorStop(0, '#030109')
-  g.addColorStop(0.43, '#100722')
-  g.addColorStop(0.61, '#32104e')
-  g.addColorStop(0.62, '#1c0a31')
-  g.addColorStop(1, '#06030f')
-  c.fillStyle = g
+  c.fillStyle = '#000'
   c.fillRect(0, 0, 768, height)
-  c.beginPath()
-  c.rect(0, 0, 768, height)
-  c.clip()
-  c.globalAlpha = 0.22
-  glow(c, 180, horizon, 184, '#2f4fd9')
-  glow(c, 570, horizon, 209, '#bd168f')
-  c.globalAlpha = 1
-  for (const dir of [-1, 1]) {
-    for (let band = 0; band < 2; band++) {
-      const pitch = band ? 90 : 45
-      const offset = Math.round((time * (band ? 7 : -4)) % pitch)
-      c.strokeStyle = band ? '#5d328388' : '#2f204b88'
-      c.lineWidth = band ? 1.6 : 1
-      c.beginPath()
-      for (let x = -3 * horizon + offset; x < 768 + 3 * horizon; x += pitch) {
-        c.moveTo(x, 0)
-        c.lineTo(x + dir * horizon * 1.5, horizon)
-      }
-      c.stroke()
-    }
+  const pitch = 58
+  for (const layer of [0, 1]) {
+    const shift = Math.round(time * (layer ? -16 : 9))
+    const start = (n: number) => ((n % pitch) + pitch) % pitch
+    c.fillStyle = layer ? '#260f39' : '#15091f'
+    for (let x = start(shift); x < 768; x += pitch) c.fillRect(x, 0, 2, height)
+    for (let y = start(shift + (layer ? 18 : 0)); y < height; y += pitch) c.fillRect(0, y, 768, 2)
   }
-  c.strokeStyle = '#68378a99'
-  c.lineWidth = 1.35
-  c.beginPath()
-  for (let i = -20; i <= 20; i++) {
-    c.moveTo(384 + i * 22, horizon)
-    c.lineTo(384 + i * 116, height)
-  }
-  c.stroke()
-  c.fillStyle = '#5b317c'
-  for (let i = 0; i < 9; i++) {
-    const f = ((i + time * 0.46) % 9) / 9
-    c.fillRect(0, Math.round(horizon + (height - horizon) * f * f), 768, 1)
-  }
-  const mist = c.createLinearGradient(0, horizon - 18, 0, horizon + 9)
-  mist.addColorStop(0, '#a130cd00')
-  mist.addColorStop(0.65, '#b537e94a')
-  mist.addColorStop(1, '#a130cd00')
-  c.fillStyle = mist
-  c.fillRect(0, horizon - 18, 768, 27)
-  c.fillStyle = '#a154d5'
-  c.fillRect(0, horizon, 768, 2)
-  for (let i = 0; i < 86; i++) {
-    const x = ((i * 477 + 39) % 768) + Math.round(5 * Math.sin(time + i))
-    const y = Math.floor(((i * i * 13 + i * 71 + 9 - time * (4 + (i % 5))) % height) + height) % height
-    const color = i % 4 ? '#c598ff' : '#79eafa'
-    c.globalAlpha = 0.52 + 0.28 * Math.sin(time * 2 + i)
-    if (i % 11 === 0) {
-      const r = 3 + (i % 4)
-      c.fillStyle = '#9d5ffe'
-      c.beginPath()
-      c.moveTo(x + r, y - 2 * r)
-      c.lineTo(x + r, y + r)
-      c.lineTo(x - r, y + 2 * r)
-      c.closePath()
-      c.fill()
-    } else if (i % 7 === 0) glint(c, x, y, Math.round(3 + 2 * Math.sin(i + time * 3)), color)
-    else {
-      c.fillStyle = color
-      c.fillRect(x, y, 2, 2)
-    }
-  }
-  c.restore()
 }

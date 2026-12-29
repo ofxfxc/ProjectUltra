@@ -33,6 +33,10 @@ export interface Option {
   hint: string
   disabled?: boolean
   helpers?: readonly number[]
+  /** @brief 渲染消耗预览，不在此扣费。 */
+  cost?: number
+  /** @brief 显式标识目标阵营，允许队友和敌人重名。 */
+  side?: 'enemy' | 'party'
 }
 
 /** @brief 一次战斗对宿主发出的音效或反馈事件。 */

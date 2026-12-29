@@ -31,7 +31,7 @@ test('指令重排和移动后，点击对应原命令。禁止锁掉唯一的�
   step(b, 0, 'right')
   assert.equal(b.cursor, 5)
   const r = b.buttons[0]
-  assert.equal(r.y, 349)
+  assert.equal(r.y, 298)
   const pick = b.pick(r.x + 10, r.y + 10)
   assert.equal(pick, 0)
   b.choose(pick)
@@ -50,7 +50,7 @@ test('菜单危险物在预警期、瞬移和冷却期间不会误扣血，跨�
       ...spec,
       menu: ({ time }) => ({
         hazards: [
-          { id: 'a', x: time < 0.2 ? 0 : 160, y: 379, radius: 8, damage: 4, warning: time < 0.1 },
+          { id: 'a', x: time < 0.2 ? 0 : 330, y: 316, radius: 8, damage: 4, warning: time < 0.1 },
         ],
       }),
     },
@@ -63,7 +63,7 @@ test('菜单危险物在预警期、瞬移和冷却期间不会误扣血，跨�
   assert.equal(b.combat.party[0].hp, 6)
   assert.equal(b.injured, 0)
   const c = new Encounter(
-    { ...spec, menu: () => ({ hazards: [{ id: 'one', x: 130, y: 379, radius: 7, damage: 5 }] }) },
+    { ...spec, menu: () => ({ hazards: [{ id: 'one', x: 292, y: 316, radius: 7, damage: 5 }] }) },
     [hero],
   )
   step(c, 0.1, 'right')
@@ -94,4 +94,44 @@ test('翻页保留显示下标，越界偏移被限定在视口内，非法参�
   )
   assert.ok(slots.every((s) => s.x + s.w <= 768 && s.y === 0))
   assert.throws(() => layout(options, 0, { offsets: [{ x: NaN, y: 34 }] }), RangeError)
+})
+
+test('指令跟随当前队员，目标重名时仍区分阵营，末页可键鼠导航', () => {
+  const skills = Array.from({ length: 8 }, (_, i) => ({
+    name: 'skill' + i,
+    cost: 2 + i,
+    effect: i ? { damage: 2 } : { heal: 3 },
+  }))
+  const b = new Encounter({ ...spec, tp: 22 }, [{ ...hero, name: 'B', skills }, hero, hero])
+  assert.ok(b.buttons.every((s) => s.x < 256 && s.x + s.w <= 256))
+  b.choose(2)
+  assert.equal(b.options[0].cost, 2)
+  assert.equal(b.buttons.length, 6)
+  step(b, 0, 'down', 'right')
+  assert.equal(b.cursor, 3)
+  step(b, 0, 'down')
+  step(b, 0, 'down')
+  step(b, 0, 'right')
+  assert.equal(b.cursor, 7)
+  assert.equal(b.page, 1)
+  assert.deepEqual(
+    b.buttons.map((x) => x.index),
+    [6, 7],
+  )
+  const last = b.buttons[1]
+  assert.equal(b.pick(last.x + 21, last.y + 15), 7)
+  assert.equal(b.turnPage(1), true)
+  assert.equal(b.cursor, 1)
+  b.choose(0)
+  assert.equal(b.options[0].side, 'party')
+  assert.equal(b.options[0].cost, 2)
+  step(b, 0, 'back')
+  b.choose(1)
+  assert.equal(b.options[0].side, 'enemy')
+  const target = b.buttons[0]
+  assert.equal(b.pick(cursorPoint(target).x, cursorPoint(target).y), 0)
+  b.choose(0)
+  assert.equal(b.combat.actor, 1)
+  assert.ok(b.buttons.every((s) => s.x >= 256 && s.x + s.w <= 512))
+  assert.equal(b.turnPage(1), false)
 })

@@ -1,11 +1,12 @@
 import { beat, cues } from './encounter/playback.ts'
 export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
 import { I18n } from './i18n.ts'
-import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
+import { MenuTrack, rearrange, layout, navigate } from './encounter/menu.ts'
 export {
   layout,
   cursorPoint,
   type MenuButton,
+  type MenuPlacement,
   type MenuFrame,
   type MenuScript,
   type MenuContext,
@@ -124,7 +125,27 @@ export class Encounter {
 
   /** @brief 当前页可见按钮及其逻辑坐标。 */
   get buttons() {
-    return layout(this.options, this.cursor, this.menu)
+    return layout(this.options, this.cursor, this.menu, {
+      actor: this.combat.actor,
+      members: this.combat.party.length,
+      list: this.stage !== 'command',
+    })
+  }
+
+  /** @brief 子菜单页码，编号从零开始。 */
+  get page() {
+    return Math.floor(this.cursor / 6)
+  }
+
+  /** @brief 子菜单切页，保留行列位置，末页不够时选末项。 */
+  turnPage(dir: -1 | 1) {
+    const n = this.options.length
+    const pages = Math.ceil(n / 6)
+    if (pages < 2) return false
+    this.cursor = Math.min(n - 1, ((this.page + dir + pages) % pages) * 6 + (this.cursor % 6))
+    this.warning = ''
+    this.notify('move')
+    return true
   }
 
   /** @brief 返回点击命中的显示索引。 */
@@ -294,7 +315,12 @@ export class Encounter {
         Number(pressed.has('left') || pressed.has('up'))
       if (dir) {
         const count = this.options.length
-        this.cursor = (this.cursor + (this.menu.reverse ? -dir : dir) + count) % count
+        this.cursor = navigate(
+          this.cursor,
+          count,
+          this.menu.reverse ? -dir : dir,
+          this.stage !== 'command' && (pressed.has('left') || pressed.has('right')),
+        )
         this.warning = ''
         this.notify('move')
       }

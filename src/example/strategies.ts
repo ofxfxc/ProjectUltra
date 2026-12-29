@@ -70,7 +70,7 @@ export function wing(side: -1 | 1): WaveFactory {
   })
 }
 /** @brief 终乐章中选令栏本身就是谱面。每个音符在下一小节生成新 ID。 */
-export const score: MenuScript = ({ time, combat }) => {
+export const score: MenuScript = ({ time, combat, stage }) => {
   const phase = combat.enemies[0].stage
   const period = phase === 2 ? 4 : 5.4
   const hazards = Array.from({ length: phase === 2 ? 2 : 1 }, (_, i) => {
@@ -80,7 +80,10 @@ export const score: MenuScript = ({ time, combat }) => {
     return {
       id: i + '-' + Math.floor(t / period),
       x: 400 + (reverse ? -1 : 1) * 830 * (progress - 0.5),
-      y: 380 + Math.round(Math.sin(12 * progress) * 4),
+      y:
+        stage === 'command'
+          ? 317 + Math.round(Math.sin(12 * progress) * 4)
+          : 349 + (Math.floor(t / period) % 3) * 30,
       radius: 10,
       damage: phase === 2 ? 3 : 2,
       warning: time < 0.7 || progress < 0.05,

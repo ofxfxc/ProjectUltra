@@ -174,9 +174,10 @@ export class Player {
           return
         }
         if (b && b.options.length) {
+          if (p.y >= 394 && p.x >= 488 && p.x < 652 && b.turnPage(p.x < 570 ? -1 : 1)) return
           const slot = b.pick(p.x, p.y)
           if (slot !== undefined) b.choose(slot)
-          else if (p.y >= 389 || p.x < 80) this.input.tap('back')
+          else if (p.y >= 389 && p.x >= 652) this.input.tap('back')
           return
         }
         c.setPointerCapture(e.pointerId)

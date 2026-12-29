@@ -30,6 +30,8 @@ export function options(
     )
       return b.party.map((h, id) => ({
         id,
+        side: 'party' as const,
+        cost: action === 'magic' ? b.party[b.actor].skills[detail]?.cost : undefined,
         text: tr.resolve(h.name),
         hint: 'HP ' + h.hp + '/' + h.maxHp,
       }))
@@ -38,6 +40,8 @@ export function options(
         ? [
             {
               id,
+              side: 'enemy' as const,
+              cost: action === 'magic' ? b.party[b.actor].skills[detail]?.cost : undefined,
               text: tr.resolve(e.name),
               hint:
                 tr.t('hint.enemy', { hp: e.hp, max: e.maxHp, mercy: e.mercy }) +
@@ -66,6 +70,7 @@ export function options(
             text: tr.resolve(a.name),
             hint,
             helpers,
+            cost: a.cost,
             disabled: !b.canPlan({ kind: 'act', target: target, index: id }),
           },
         ]
@@ -73,6 +78,7 @@ export function options(
     if (action === 'magic')
       return b.party[b.actor].skills.map((s, id) => ({
         id,
+        cost: s.cost,
         text: tr.resolve(s.name),
         hint:
           s.cost +
