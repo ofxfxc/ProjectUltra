@@ -19,6 +19,7 @@ export {
   type MenuHazard,
 } from './encounter/menu.ts'
 import { Opposition } from './encounter/opposition.ts'
+export { practiceArena, practiceCount, practiceName } from './encounter/practice.ts'
 export { composeWaves, createArena } from './encounter/strategy.ts'
 export type { SpeechFrame } from './encounter/speech.ts'
 import type { Point } from './arena.ts'

@@ -1,4 +1,12 @@
-import { createArena, type Arena, type Point, type Encounter, type WaveRun } from '../engine/index.ts'
+import {
+  practiceArena,
+  practiceCount,
+  practiceName,
+  type Arena,
+  type Point,
+  type Encounter,
+  type WaveRun,
+} from '../engine/index.ts'
 import { drawInputs } from './arena/inputs.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { soulHint } from './arena/abilities.ts'
@@ -11,7 +19,8 @@ export class Practice {
   arena: Arena
   run?: WaveRun
   hits = 0
-  private example: Encounter
+  private readonly example: () => Encounter
+  private battle: Encounter
   private backTime?: number
 
   /** @brief 暂停或切模式时取消短按计时。 */
@@ -20,15 +29,16 @@ export class Practice {
   }
 
   /** @brief 复用遭遇定义，首波立即开始。 */
-  constructor(example: Encounter) {
+  constructor(example: () => Encounter) {
     this.example = example
+    this.battle = example()
     this.arena = this.create()
   }
 
   private create() {
     this.hits = 0
-    const { spec, combat } = this.example
-    return createArena(spec.waves[this.index](this.index, combat), combat)
+    const { spec, combat } = this.battle
+    return practiceArena(spec, combat, this.index)
   }
 
   /** @brief 切换为显式录制或回放，使用该次试跑独立的战斗状态与时钟。 */
@@ -42,10 +52,11 @@ export class Practice {
 
   /** @brief 选择波次，支持前后循环。 */
   cycle(dir: number) {
-    const n = this.example.spec.waves.length
+    const n = practiceCount(this.battle.spec)
     if (!Number.isSafeInteger(dir)) throw RangeError('无效的练习波次')
     this.backTime = undefined
     this.run = undefined
+    this.battle = this.example()
     this.index = (this.index + n + (dir % n)) % n
     this.arena = this.create()
     sfx('ok')
@@ -97,7 +108,7 @@ export class Practice {
 
   /** @brief 渲染训练 HUD 和结束提示。 */
   draw(c: Ink, t: number, options?: ArenaView) {
-    const tr = this.example.i18n
+    const tr = this.battle.i18n
     grid(c, this.run ? this.run.frames / 60 : t, 432)
     if (this.run) drawInputs(c, this.run, tr)
     c.save()
@@ -111,7 +122,7 @@ export class Practice {
         ' ' +
         (this.index + 1) +
         ' / ' +
-        this.example.spec.waves.length +
+        practiceCount(this.battle.spec) +
         (this.run ? '' : '     ▶'),
       384,
       51,
@@ -125,7 +136,7 @@ export class Practice {
       337,
       18,
     )
-    const name = this.example.spec.waveNames?.[this.index]
+    const name = practiceName(this.battle.spec, this.index)
     if (name) text(c, tr.resolve(name), 384, 21, 16, '#ead9ff', 'center', this.run ? 345 : 510)
     const hint = tr.t(soulHint(this.arena))
     text(

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { WaveRun } from '../src/engine/index.ts'
+import { WaveRun, practiceCount } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 
 test('逐一录制全部练习，变更语言后从 JSON 重放。逐帧接触、计时和最终摘要一致', () => {
@@ -8,7 +8,7 @@ test('逐一录制全部练习，变更语言后从 JSON 重放。逐帧接触�
     hits = 0,
     grazes = 0
   for (const [id, spec] of Object.entries(project.encounters))
-    for (let i = 0; i < spec.waves.length; i++) {
+    for (let i = 0; i < practiceCount(spec); i++) {
       const record = new WaveRun(project, id, i)
       const events = []
       while (!record.done) {

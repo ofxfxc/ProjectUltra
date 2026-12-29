@@ -3,7 +3,8 @@ import { checkCatalogs } from './catalogs.ts'
 import { inspectRooms } from './rooms.ts'
 import {
   Game,
-  createArena,
+  practiceCount,
+  practiceArena,
   engineMessages,
   type Project,
   type Catalog,
@@ -103,7 +104,7 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
     const path = 'encounters.' + id
     check(path, () => {
       if (!id.trim()) issues.push('encounters 中存在空 ID')
-      report.waves += spec.waves.length
+      report.waves += practiceCount(spec)
       if (spec.waveNames && spec.waveNames.length !== spec.waves.length)
         issues.push(path + '.waveNames 波次名称数量不匹配')
       if (options.player && spec.enemies.length > 3)
@@ -122,16 +123,18 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
       if (!game) return
       const battle = game.encounter(id)
       const none = new Set<string>()
-      spec.waves.forEach((wave, i) =>
-        check(path + '.waves[' + i + ']', () => {
+      for (let i = 0; i < practiceCount(spec); i++) {
+        const position =
+          i < spec.waves.length ? '.waves[' + i + ']' : '.scenarios[' + (i - spec.waves.length) + ']'
+        check(path + position, () => {
           const combat = i === 0 ? battle.combat : game.encounter(id).combat
-          const arena = createArena(wave(i, combat), combat)
+          const arena = practiceArena(battle.spec, combat, i)
           const limit = Math.min(seconds, arena.duration)
           for (let n = 0; n / 60 < limit && arena.remaining; n++)
             arena.update(Math.min(1 / 60, limit - n / 60), none)
           if (seconds > 0) report.simulated++
-        }),
-      )
+        })
+      }
     })
   }
   report.valid = issues.length === 0

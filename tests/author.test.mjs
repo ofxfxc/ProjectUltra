@@ -98,3 +98,25 @@ test('全项目试跑采用新的战斗实例，脚本不会给作者的目录�
   assert.equal(JSON.stringify(project), before)
   assert.deepEqual(checkCatalogs({ game: { fr: { ok: 'Oui' } } }, { a: '@ok' }, []), [])
 })
+
+test('练习情境单独报告错误。未配置情境不改变正式战斗轮换', () => {
+  const bad = {
+    ...project.encounters.twins,
+    scenarios: [
+      { name: '空列表', turns: [] },
+      { name: '', turns: [{}] },
+      { name: '下标越界', turns: [{ commands: [{ kind: 'attack', target: 8 }] }] },
+      { name: '不足TP', turns: [{ commands: [{ kind: 'magic', target: 0, index: 1 }] }] },
+      { name: '只发言' },
+    ],
+    strategy: () => ({ lines: [{ text: '歇一下' }] }),
+  }
+  const report = validateProject({ ...project, encounters: { ...project.encounters, twins: bad } })
+  for (let index = 0; index < bad.scenarios.length; index++) {
+    assert.ok(
+      report.issues.some((s) => s.includes('encounters.twins.scenarios[' + index + ']')),
+      report.issues.join('\n'),
+    )
+  }
+  assert.equal(bad.waves.length, 2)
+})

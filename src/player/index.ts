@@ -4,6 +4,7 @@ export { populateLanguages } from './languages.ts'
 export { playerMessages } from './locales/index.ts'
 import {
   Game,
+  practiceCount,
   I18n,
   Input,
   type Project,
@@ -119,7 +120,7 @@ export class Player {
     this.i18n = new I18n(project.locale, playerMessages, project.locales)
     this.game = new Game(project, sfx, this.i18n)
     this.test = this.game.encounter(encounterId)
-    this.practice = new Practice(this.game.encounter(encounterId))
+    this.practice = new Practice(() => new Game(project, sfx, this.i18n).encounter(encounterId))
     this.bind()
   }
 
@@ -132,7 +133,7 @@ export class Player {
   selectEncounter(id: string) {
     const sandbox = new Game(this.project, sfx, this.i18n)
     const b = sandbox.encounter(id)
-    const practice = new Practice(sandbox.encounter(id))
+    const practice = new Practice(() => sandbox.encounter(id))
     this.test = b
     this.practice = practice
     this.trialId = id
@@ -186,7 +187,7 @@ export class Player {
     if (
       !Number.isSafeInteger(index) ||
       index < 0 ||
-      index >= this.project.encounters[this.trialId].waves.length
+      index >= practiceCount(this.project.encounters[this.trialId])
     )
       throw new RangeError('无效的训练波次')
     this.practice.cycle(index - this.waveIndex)

@@ -44,7 +44,7 @@ test('仅重复方向键。松开、重新按下或退出菜单会清空计时',
   assert.deepEqual(sample(0.22, held), none)
 })
 test('练习长按 X 慢移，短按切换，暂停取消尚未松开的短按', () => {
-  const p = new Practice(new Game(project).encounter('maestro'))
+  const p = new Practice(() => new Game(project).encounter('maestro'))
   const x = keys('back')
   p.step(0.19, x, x)
   p.step(0.15, x, none)
@@ -61,4 +61,22 @@ test('练习长按 X 慢移，短按切换，暂停取消尚未松开的短按',
   assert.equal(p.index, 0)
   p.step(0.01, none, keys('previous'))
   assert.equal(p.index, project.encounters.maestro.waves.length - 1)
+})
+
+test('连续重开联合练习时从新战斗准备，不把上一轮选令、生命与回合写回剧情', () => {
+  const world = new Game(project)
+  const before = world.save()
+  const practice = new Practice(() => world.encounter('warden'))
+  const sent = []
+  for (let i = 0; i < 3; i++) {
+    practice.cycle(i === 0 ? -1 : 0)
+    assert.equal(practice.index, 4)
+    const arena = practice.arena
+    while (arena.remaining) practice.step(1 / 60, none, none)
+    sent.push(arena.emitted)
+  }
+  assert.deepEqual(sent, [115, 115, 115])
+  assert.deepEqual(world.save(), before)
+  practice.cycle(1)
+  assert.equal(practice.index, 0)
 })

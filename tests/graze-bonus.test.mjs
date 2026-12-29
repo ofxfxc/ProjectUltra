@@ -57,7 +57,7 @@ test('练习与多人协同按全队累加一次。倍率封顶与队员顺序�
       { source: 0, wave: 0 },
       { source: 1, wave: 0 },
     ])
-    const p = new Practice(b)
+    const p = new Practice(() => b)
     for (const arena of [a, p.arena]) {
       assert.equal(arena.graze.radius, 29)
       assert.deepEqual(arena.graze.scale, { reach: 1.7, tp: 3, time: 0 })

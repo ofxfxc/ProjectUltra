@@ -1,6 +1,6 @@
 /** @file 训练波次的确定性录制与回放，逻辑与浏览器文件 API 独立。 */
 import { Game, type Project } from './game.ts'
-import { createArena } from './encounter.ts'
+import { practiceArena } from './encounter.ts'
 import type { Arena, Point } from './arena.ts'
 import {
   checkWave,
@@ -37,7 +37,7 @@ export class WaveRun {
     this.encounter = encounter
     this.wave = wave
     const { spec, combat } = new Game(project).encounter(encounter)
-    this.arena = createArena(spec.waves[wave](wave, combat), combat)
+    this.arena = practiceArena(spec, combat, wave)
   }
 
   /**

@@ -1,11 +1,30 @@
 import type { RetryAid } from './retry.ts'
 import type { MenuScript } from './menu.ts'
 import type { ArenaOptions, Contact } from '../arena.ts'
-import type { BattleRules, Combat, Enemy, EnemyState, BattleStatus } from '../combat.ts'
+import type { BattleRules, Combat, Command, Enemy, EnemyState, BattleStatus } from '../combat.ts'
 import type { Text } from '../i18n.ts'
 
 /** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
 export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
+
+/** @brief 一个练习情境中的选令阶段。按真实出手顺序填写，未指定的空闲队员自动防御。 */
+export interface PracticeTurn {
+  commands?: readonly Command[]
+  /** @brief 攻击时机。省略时按满分，数组按队员原始下标索引。 */
+  quality?: number | readonly number[]
+}
+
+/**
+ * @brief 用敌人实际选招逻辑生成合击或阶段变体。仅作为练习目录的附加项，不改变正式轮换。
+ * @details 从新战斗开始按顺序结算指令，跳过前面回合的弹幕，只模拟最后一回合的攻击。
+ */
+export interface PracticeScenario {
+  name: string
+  /** @brief 默认首回合全员防御。 */
+  turns?: readonly PracticeTurn[]
+  /** @brief 可选的上波报告，用于复现依赖接触统计的策略分支。 */
+  previous?: WaveReport
+}
 
 /** @brief 一次遭遇的数据。波次默认循环，也可以由工厂按敌人的状态选择。 */
 export interface EncounterSpec {
@@ -13,6 +32,8 @@ export interface EncounterSpec {
   waves: WaveFactory[]
   /** @brief 可选的波次名，顺序与 waves 对应，可使用翻译键。 */
   waveNames?: readonly string[]
+  /** @brief 附加的实战情境，排列在所有单独波次之后。 */
+  scenarios?: readonly PracticeScenario[]
   /** @brief 不配置时沿用单波循环。有策略时为每个在场敌人单独生成一次意图。 */
   strategy?: EnemyStrategy
   /** @brief 选令期可按时间扰动按钮或发射菜单弹幕。 */

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { WaveRun } from '../src/engine/index.ts'
+import { WaveRun, practiceCount, practiceName } from '../src/engine/index.ts'
 import { reviewWave } from '../src/author/index.ts'
 import { project } from '../src/example/project.ts'
 import demos from '../src/example/demos.json' with { type: 'json' }
@@ -12,7 +12,7 @@ import { verifyDemos, installDemos } from '../tools/demos.mjs'
 test('示例的每个独立练习波次都有按键输入的完整无伤解，并实际触发关键机制', () => {
   const stats = {}
   for (const clip of demos) {
-    const label = project.encounters[clip.encounter].waveNames[clip.wave]
+    const label = practiceName(project.encounters[clip.encounter], clip.wave)
     const { verified, complete, actual, contacts } = reviewWave({ ...project, locale: 'en' }, clip)
     assert.ok(verified && complete, label)
     assert.ok(
@@ -28,7 +28,7 @@ test('示例的每个独立练习波次都有按键输入的完整无伤解，�
     stats[label] = contacts
   }
   // 覆盖示例项目登记的全部遭遇，不把波次数量固定在引擎中。
-  const waves = Object.values(project.encounters).reduce((n, s) => n + s.waves.length, 0)
+  const waves = Object.values(project.encounters).reduce((n, s) => n + practiceCount(s), 0)
   assert.equal(new Set(demos.map((t) => JSON.stringify([t.encounter, t.wave]))).size, waves)
   assert.equal(demos.length, waves)
   assert.equal(stats['@wave.targets'].break, 7)

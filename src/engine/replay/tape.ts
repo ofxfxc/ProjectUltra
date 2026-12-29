@@ -1,5 +1,6 @@
 /** @file 无脚本的练习输入格式。所有帧均以 60 Hz 计数。 */
 import type { Point } from '../arena.ts'
+import { practiceCount } from '../encounter/practice.ts'
 import type { Project } from '../game.ts'
 
 /** @brief 结果摘要。用于检测脚本或规则变更造成的可观察差异。 */
@@ -80,7 +81,7 @@ export function checkWave(project: Project, id: string, wave: number) {
     !Object.hasOwn(project.encounters, id) ||
     !Number.isSafeInteger(wave) ||
     wave < 0 ||
-    wave >= project.encounters[id].waves.length
+    wave >= practiceCount(project.encounters[id])
   )
     throw new RangeError('找不到对应的遭遇与波次')
 }

@@ -1,4 +1,5 @@
 /** @file 只由工作台和调试版加载。发行游戏剔除检查器脚本、样式和面板。 */
+import { practiceName, practiceCount } from '../engine/index.ts'
 import { type Player, type Mode, drawFieldGeometry, drawMenuGeometry, unlock } from '../player/index.ts'
 import demos from '../example/demos.json' with { type: 'json' }
 import { mapCamera } from '../example/map.ts'
@@ -59,8 +60,8 @@ export function inspector(p: Player, change: (mode: Mode) => void, toast: (line:
     const b = p.project.encounters[enemy.value]
     const selected = wave.value
     wave.replaceChildren(
-      ...b.waves.map((_, i) => {
-        const name = b.waveNames?.[i]
+      ...Array.from({ length: practiceCount(b) }, (_, i) => {
+        const name = practiceName(b, i)
         return new Option(i + 1 + ' · ' + (name ? tr.resolve(name) : tr.t('practice.wave')), String(i))
       }),
     )
