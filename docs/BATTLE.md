@@ -1,0 +1,133 @@
+# 从敌人到一场完整的战斗
+
+在工作台选「节拍长」，用 F3 把速度调低。先选一次全员防御，再观察发言、战斗框展开、灵魂操作和下一轮的菜单。换成「票钳仔」双敌战，可以看到每个敌人独立作出的选择。相关代码在 [strategies.ts](../src/example/strategies.ts) 和 [inspection.ts](../src/example/railway/inspection.ts)。
+
+## 先做一个敌人
+
+把下面的 `beacon` 注册到 `project.encounters`，再给地图选项加上 `encounter: 'beacon'`。本例故意只用一个阶段门槛，方便在两回合内看到首领改变出招。队员可以用「回信」累积饶恕，也可以把攻击打在光带中心。下列示例使用中文常量，发布多语言作品时请替换为[词典键](I18N.md)。
+
+```ts
+import {
+  continuousGraze, sequence, spread, type EncounterSpec, type WaveFactory,
+} from 'project-ultra'
+
+const flash: WaveFactory = (round) => ({
+  box: { left: 238, right: 530, top: 42, bottom: 224 },
+  radius: 4, duration: 5.8, seed: 86 + round,
+  grazeRules: continuousGraze,
+  pattern: sequence(
+    {
+      at: 0.3, interval: 1.1, repeat: 4,
+      fire(a, i) {
+        spread(a, {
+          x: i % 2 ? 245 : 523, y: 132, aim: { x: a.x, y: a.y },
+          count: 7, speed: 99, arc: Math.PI / 2, gaps: [3],
+          shot: { radius: 5, damage: 7, turn: i % 2 ? 0.08 : -0.08 },
+        })
+      },
+    },
+    { at: 2, fire: a => a.reshape({ left: 265, right: 503, rotation: 0.18 }, 0.8) },
+    { at: 3.6, fire: a => a.reshape({ left: 238, right: 530, rotation: 0 }, 0.7) },
+  ),
+})
+
+export const beacon: EncounterSpec = {
+  enemies: [{
+    name: '灯塔守信人', hp: 220, defense: 2,
+    gates: [{ hp: 110, mercy: 50 }],
+    acts: [
+      { name: '回信', mercy: 50 },
+      { name: '道晚安', mercy: 20, perform: () => ({ fatigue: 55 }) },
+    ],
+    react: ({ quality, plan }) =>
+      plan.command.kind === 'attack' && quality < 0.45
+        ? { dodge: true, message: '信封从剑下溜走了。' } : undefined,
+  }],
+  waves: [flash],
+  waveNames: ['回光'],
+  rules: { transition: { enter: 0.5, exit: 0.28 }, attackTP: true },
+  strategy: ({ enemy, previous }) => ({
+    wave: 0,
+    target: enemy.stage === 0 ? 'rotate' : 'strongest',
+    lines: [{ text: previous?.counts.graze ? '你读懂闪光了！' : '别站在光束上。', voice: 4 }],
+    respond: (_, contacts) => ({ fatigue: Math.min(25, contacts.graze * 2) }),
+  }),
+  menu: ({ time, stage, combat }) => {
+    if (!combat.enemies[0].stage || stage !== 'command') return {}
+    const cycle = time / 5
+    return {
+      order: ['act', 'spare'],
+      hint: '注意横穿菜单的光点。',
+      hazards: [{
+        id: 'light-' + Math.floor(cycle),
+        x: 780 * (cycle % 1), y: 317,
+        warning: cycle % 1 < 0.12, radius: 9, damage: 2,
+      }],
+    }
+  },
+}
+```
+
+## 分清三层时钟
+
+| 层 | 所有者 | 扩展点 |
+| --- | --- | --- |
+| 回合结算 | [Combat](../src/engine/combat.ts) | `plan`、`undo`、`resolve` 管指令和资源。状态、阶段、伤害及行动结果都在这一层 |
+| 交互流程 | [Encounter](../src/engine/encounter.ts) | `command`、`target`、`detail`、`timing`、`log`、`speech`、`wave`、`won`、`lost`。只给当前阶段传输入 |
+| 实时弹幕 | [Arena](../src/engine/arena.ts) | 120 Hz 固定步，时间用秒，距离用逻辑像素，角度用弧度。`Arena.update` 接收模拟时间、按住的键和可选指针坐标 |
+
+默认播放器每秒推进 60 个逻辑帧。自定义宿主每帧调用一次 `Game.step` 即可让剧情中的战斗前进。只测试战斗时可以创建独立的 `game.encounter(id)` 再驱动它。不要同时手动推进它内部的 `Arena`，否则一帧会算两次。框的展开和收回隔离了有效判定时间。
+
+## 指令与状态
+
+- **合作行动**　`by` 限定发起人，`helpers: ['miru']` 预留指定队友，`helpers: 'all'` 需要全队存活且空闲。`perform` 读当前角色、目标和上下文，返回饶恕、疲劳、状态或消息。副作用应交给结果结算，避免撤销时意外改写存档。
+- **资源预留**　默认防御提供 16 TP，后选的队员可以使用同一轮的防御和道具收益。`immediateTP: false` 可关闭预支。`availableTP`、`availableItem`、`preview` 和 `canPlan` 供自定义界面使用。取消会恢复之前的预留。`timing.spacing` 控制多人攻击条的间距，零间距允许同时判定。
+- **受击与离场**　`react` 能闪避或改变威力。`playback` 按实际出手顺序提供受击、格挡、数值和退场姿态。`freeze` 需要致命一击。安抚技能 `pacify` 需要目标疲倦。敌人可以按血量或疲劳进入疲倦。
+- **阶段**　每个 `gate` 限制当前生命下限与饶恕上限。达到任一门槛并满足 `rounds` 后，在这一波结束时最多前进一段。门槛解除前不会进入疲倦。`enemy.stage` 和 `stageTurns` 从 0 开始。
+- **状态**　同一 `id` 的状态会刷新。`turns` 按敌方回合计数，`shield` 抵消伤害，`regen` 正数回复、负数持续扣血，`harmful` 允许净化。`downTurns` 大于零时倒地成员可在若干轮后重新起身。
+
+## 怪物如何一起行动
+
+不配置策略时，遭遇按 `waves` 循环。配置 `strategy` 后，每个仍在场的敌人在玩家结算后各运行一次。可使用上次的 `previous`、当前状态和回合选择攻击、目标和发言。只返回 `lines` 可单独说话，返回 `undefined` 可以休息。
+
+同一回合的波次共享战斗框与灵魂。第一层提供基础控制和场地，持续时间取最长的一层。请统一初始边界、旋转、模式、盾方向数和冲刺控制，避免两名敌人同时接管同一属性。退场的敌人下轮不会出手。子弹与分裂弹继承来源，`respond(report, contacts)` 的第一项是整波报告，第二项仅统计这个来源。`inflict` 只在实际伤害穿透护盾时附加状态。
+
+敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，防御始终可用，菜单伤害至少留下 1 HP。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
+
+## 七种灵魂和特殊弹体
+
+| 模式 | 控制 | 源码示例 |
+| --- | --- | --- |
+| `free` | 自由移动，`a.reshape` 平移、伸缩或旋转框。弹体逻辑使用旋转前的局部坐标 | [休止与间奏](../src/example/studies.ts) |
+| `gravity` | `pull` 指定四向重力，`redirect` 改向。`platforms`、`jumpWindow`、`shortHop` 控制落脚、起跳宽容时间与松键收跳 | [升降台](../src/example/railway/platforms.ts) |
+| `guard` | `guardSides` 选 4 或 8 个方向，`blocks` 设格挡次数或禁止格挡 | [对位](../src/example/studies.ts) |
+| `shot` | 可以蓄力，`durability` 指定耐久。普通弹削 1，蓄力弹削 4 | [打孔](../src/example/railway/inspection.ts) |
+| `dash` | 按下或松键冲刺，`break`、`parry`、`bounce` 分别击碎、反击或踏跳，`altitude` 可限制有效高度 | [佯攻](../src/example/railway/syncopation.ts) · [连续踏跳](../src/example/railway/springs.ts) |
+| `rail` | `lanes` 指定横轨数量，`rails` 可以定义分叉节点与边 | [五线谱和岔路](../src/example/studies.ts) |
+| `light` | `exposure` 指定净化所需照射时间，配合拾取事件构成资源循环 | [暗战](../src/example/angler/waves.ts) |
+
+`a.setMode` 可以在同一波里切换形态。`sequence` 按时间调度，`repeat` 包含第一次。`ring`、`spread`、`beam`、`drop` 可生成圆环、扇形、预警光束与拾取物。`warning` 期间弹体仍在运动，`lifetime` 从生成时开始计时。`rule: 'moving'` 只伤害移动者，`'still'` 只伤害静止者。`tick` 在运动前执行，`onEvent` 可处理接触并发射下一步才开始移动的子弹。
+
+## 擦弹与暗战
+
+`radius` 控制受击核心，`grazeRadius` 默认在它外面再扩 10 像素。使用 `continuousGraze` 后，第一次近擦默认得到 2 TP、缩短 1/30 秒，持续贴边每秒继续累计同样的量。小数保存在波次内，只有整点进入战斗 TP。前者点亮轮廓并触发音效，持续贴边维持较暗的轮廓。无敌时不刷分，最后 1/3 秒受到保护。单发可设 `graze: false` 禁用，或用 `graze` 与 `bonus` 改写点数和时间。
+
+全队装备、角色与本波的 `grazeBonus` 按 `reach`、`tp`、`time` 分开相加，再将各自最终倍率限制到 0–3 倍。加大近擦范围不扩大受击核心。`rules.darkness` 会关闭默认近擦收益，默认防御只给 2 TP。可以让玩家通过照亮、净化、拾取和格挡获得资源。
+
+## 录制与验证
+
+```ts
+import { WaveRun, type Project } from 'project-ultra'
+
+export function verifyWave(project: Project, encounter: string, wave: number) {
+  const run = new WaveRun(project, encounter, wave)
+  while (!run.done) run.step(new Set(['left']))
+  const replay = WaveRun.replay(project, run.tape())
+  while (!replay.done) replay.step()
+  return replay.verified
+}
+```
+
+练习录制使用 60 Hz 的按键和指针输入，最长 5 分钟。文件保存项目 ID、遭遇、波次和结束摘要。`verified` 对比摘要，不能证明所有中间帧完全相同。[回归测试](../tests/replay.test.mjs) 还会逐一比较接触事件。在脚本中使用 `a.random()` 和固定 `seed`，避免系统时间与 `Math.random()` 改变回放。
+
+[战斗测试](../tests/combat.test.mjs) · [菜单测试](../tests/menu.test.mjs) · [敌方策略](../tests/strategy.test.mjs) · [擦弹加成](../tests/graze-bonus.test.mjs) · [性能实测](PERFORMANCE.md) · [API](API.md)

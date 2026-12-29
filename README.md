@@ -81,6 +81,7 @@ npm run dev
 | `npm run smoke` | 对本地构建的三个单页执行真实浏览器测试，页面载入后断网 |
 | `npm run test:starter` | 在临时目录安装实际引擎包，编译独立项目并断网通关 |
 | `npm run docs` | 从公开声明与 Doxygen 风格的注释生成 [API 手册](docs/API.md) |
+| `npm run check:guides` | 编译创作指南中的 TypeScript 示例并检查仓库内链接，需要先构建库 |
 | `npm run verify` | 执行格式、构建、文档、测试、浏览器与独立模板验收 |
 | `npm run bench:game` / `npm run bench:browser` / `npm run bench` | 分别测整页、弹幕加画布和独立模拟。见[实测条件](docs/PERFORMANCE.md) |
 | `npm run release:pack` | 在干净的 Git 提交上执行检查并打包，输出到 `artifacts/v版本号/` |
