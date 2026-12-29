@@ -1,3 +1,6 @@
+import type { Encounter } from '../encounter.ts'
+import { Pipeline } from '../events/pipeline.ts'
+import { synchronous } from '../events/diagnostics.ts'
 import type { Point } from '../arena.ts'
 import type { Combat, Command } from '../combat.ts'
 import type { Text } from '../i18n.ts'
@@ -14,6 +17,22 @@ export interface MenuHazard extends Point {
   warning?: boolean
 }
 
+/** @brief x、y 是按钮左上角的绝对坐标。marker 是相对该角的光标锚点。 */
+export interface ButtonBox {
+  x?: number
+  y?: number
+  w?: number
+  h?: number
+  marker?: Point
+}
+/** @brief 默认移动后的候选索引和方向。返回值超出范围时沿用候选。 */
+export interface MenuMove {
+  cursor: number
+  count: number
+  next: number
+  dir: number
+  horizontal: boolean
+}
 /** @brief 对当前选令页的修改。每次采样都从原始按钮位置计算，无累计漂移。 */
 export interface MenuFrame {
   /** @brief 只需列出排在最前面的指令，其余按默认顺序补齐。 */
@@ -22,6 +41,8 @@ export interface MenuFrame {
   locked?: readonly Command['kind'][]
   /** @brief 按显示索引平移指令或目标。 */
   offsets?: readonly Point[]
+  boxes?: readonly (ButtonBox | undefined)[]
+  navigate?: (move: MenuMove) => number
   reverse?: boolean
   hazards?: readonly MenuHazard[]
   hint?: Text
@@ -29,6 +50,9 @@ export interface MenuFrame {
 
 /** @brief 每轮选令期用同一时钟。可用上轮统计对玩家做出反应。 */
 export interface MenuContext {
+  battle: Encounter
+  path: readonly string[]
+  actor: number
   time: number
   round: number
   combat: Combat
@@ -42,6 +66,7 @@ export type MenuScript = (ctx: MenuContext) => MenuFrame
 /** @brief 同一份按钮矩形同时用于按键指示、鼠标命中和菜单弹幕判定。 */
 export interface MenuButton extends Point {
   index: number
+  marker?: Point
   opt: Option
   list?: boolean
   w: number
@@ -77,15 +102,17 @@ export function layout(
     const index = start + i
     const offset = frame.offsets?.[index] ?? { x: 0, y: 0 }
     if (!Number.isFinite(offset.x) || !Number.isFinite(offset.y)) throw new RangeError('无效的指令偏移')
-    const w = list ? (arr.length > 3 ? 224 : 452) : pitch - 2
-    const h = list ? 30 : 34
+    const box = frame.boxes?.[index]
+    const w = box?.w ?? (list ? (arr.length > 3 ? 224 : 452) : pitch - 2)
+    const h = box?.h ?? (list ? 30 : 34)
     const x = list ? 15 + Math.floor(i / 3) * 228 : mid + pitch * (i - arr.length / 2) + 1
     const y = list ? 334 + (i % 3) * 30 : 288 - (cursor === index ? 2 : 0)
     return {
       index,
       opt,
-      x: Math.max(0, Math.min(768 - w, Math.round(x + offset.x))),
-      y: Math.max(0, Math.min(432 - h, Math.round(y + offset.y))),
+      x: Math.max(0, Math.min(768 - w, Math.round((box?.x ?? x) + offset.x))),
+      y: Math.max(0, Math.min(432 - h, Math.round((box?.y ?? y) + offset.y))),
+      ...(box?.marker && { marker: box.marker }),
       w,
       h,
       list,
@@ -95,8 +122,9 @@ export function layout(
 
 /** @brief 光标有效判定为红心中心半径 4 像素，菜单移动时与按钮共同平移。 */
 export function cursorPoint(button: MenuButton): Point {
+  if (button.marker) return { x: button.x + button.marker.x, y: button.y + button.marker.y }
   return button.list
-    ? { x: button.x + 15, y: button.y + 15 }
+    ? { x: button.x + 15, y: button.y + Math.floor(button.h / 2) }
     : { x: button.x + Math.floor(button.w / 2), y: button.y + button.h - 4 }
 }
 
@@ -116,6 +144,41 @@ function crosses(old: Point, now: Point, r: number) {
   return (old.x + t * dx) ** 2 + (old.y + t * dy) ** 2 <= r * r
 }
 
+function validate(frame: MenuFrame) {
+  if (!frame || typeof frame !== 'object') throw new TypeError('无效菜单帧')
+  for (const key of [...(frame.order ?? []), ...(frame.locked ?? [])])
+    if (!actions.includes(key)) throw new RangeError('无效的指令 ' + key)
+  for (const offset of frame.offsets ?? [])
+    if (offset && ![offset.x, offset.y].every(Number.isFinite)) throw new RangeError('无效的指令偏移')
+  for (const box of frame.boxes ?? []) {
+    if (!box) continue
+    const { x = 0, y = 0, w = 32, h = 32, marker } = box
+    if (
+      ![x, y].every(Number.isFinite) ||
+      ![w, h].every(Number.isSafeInteger) ||
+      w < 10 ||
+      w > 768 ||
+      h < 10 ||
+      h > 432 ||
+      (marker && ![marker.x, marker.y].every(Number.isFinite))
+    )
+      throw new RangeError('无效的指令区域')
+  }
+  const ids = new Set<string>()
+  for (const { id, x, y, radius, damage } of frame.hazards ?? []) {
+    if (
+      !id ||
+      ids.has(id) ||
+      ![x, y, radius].every(Number.isFinite) ||
+      radius < 0 ||
+      !Number.isSafeInteger(damage) ||
+      damage < 1
+    )
+      throw new RangeError('菜单危险物配置错误 ' + id)
+    ids.add(id)
+  }
+}
+
 /** @brief 每场独立的菜单时钟。离开子菜单不会重置攻击，瞬移光标不扫过中间的危险物。 */
 export class MenuTrack {
   time = 0
@@ -125,24 +188,52 @@ export class MenuTrack {
   private lastCursor = -1
   private lastActor = -1
   private lastStage?: Stage
-  private readonly script?: MenuScript
-  constructor(script?: MenuScript) {
-    this.script = script
+  private lastKey?: string
+  readonly layers: Pipeline<MenuFrame, MenuContext>
+  private readonly battle: Encounter
+  constructor(battle: Encounter) {
+    this.battle = battle
+    this.layers = new Pipeline(battle.scope, 'menu', validate)
+    const script = battle.spec.menu
+    if (script) this.layers.patch((_, ctx) => script(ctx))
   }
 
   sample(stage: Stage, b: Combat, previous?: WaveReport): MenuFrame {
     if (
-      !this.script ||
+      !this.layers.size ||
       (stage !== 'command' && stage !== 'target' && stage !== 'detail' && stage !== 'branch')
     )
       return {}
-    return this.script({
-      stage,
-      time: b.round === this.round ? this.time : 0,
-      round: b.round,
-      combat: b,
-      previous,
-    })
+    return this.layers.sample(
+      {},
+      {
+        battle: this.battle,
+        path: this.battle.menuPath,
+        actor: b.actor,
+        stage,
+        time: b.round === this.round ? this.time : 0,
+        round: b.round,
+        combat: b,
+        previous,
+      },
+    )
+  }
+
+  move(cursor: number, count: number, dir: number, horizontal: boolean) {
+    const menu = this.battle.menu
+    if (menu.reverse) dir = -dir
+    const next = navigate(cursor, count, dir, horizontal)
+    if (menu.navigate)
+      try {
+        const result = menu.navigate({ cursor, count, dir, horizontal, next })
+        synchronous(result)
+        if (!Number.isInteger(result) || result < 0 || result >= count)
+          throw new RangeError('指令索引超出范围')
+        return result
+      } catch (error) {
+        this.battle.events.diagnostics.fault('menu', 'navigate', error, this.battle.id)
+      }
+    return next
   }
 
   step(
@@ -152,7 +243,6 @@ export class MenuTrack {
     getFrame: () => MenuFrame,
     selected: () => MenuButton | undefined,
   ) {
-    if (!this.script) return 0
     if (this.round !== b.round) {
       this.round = b.round
       this.immune = this.time = 0
@@ -160,38 +250,49 @@ export class MenuTrack {
     }
     this.time += dt
     this.immune = Math.max(0, this.immune - dt)
-    const hazards = getFrame().hazards ?? []
+    const hazards = this.layers.size ? getFrame().hazards : undefined
+    if (!hazards?.length) {
+      this.seen.clear()
+      return 0
+    }
     const button = selected()
-    if (!button || !hazards.length) {
+    if (!button) {
       this.seen.clear()
       return 0
     }
     const marker = cursorPoint(button)
     const switched =
-      this.lastCursor !== button.index || stage !== this.lastStage || b.actor !== this.lastActor
+      this.lastCursor !== button.index ||
+      this.lastKey !== button.opt.key ||
+      stage !== this.lastStage ||
+      b.actor !== this.lastActor
     this.lastActor = b.actor
     this.lastCursor = button.index
+    this.lastKey = button.opt.key
     this.lastStage = stage
     const current = new Map<string, Point>()
     let loss = 0
     for (const hazard of hazards) {
       const { id, x, y, radius, damage } = hazard
-      if (
-        !id ||
-        current.has(id) ||
-        ![x, y, radius].every(Number.isFinite) ||
-        radius < 0 ||
-        !Number.isSafeInteger(damage) ||
-        damage < 1
-      )
-        throw new RangeError('菜单危险物配置错误 ' + id)
       if (hazard.warning) continue
       const point = { x: x - marker.x, y: y - marker.y }
       current.set(id, point)
       const old = switched ? point : (this.seen.get(id) ?? point)
       if (this.immune || !crosses(old, point, radius + 4)) continue
-      this.immune = 0.65
-      loss = b.pressure(b.actor, damage)
+      const request = { battle: this.battle, button, hazard, actor: b.actor, damage, immunity: 0.65 }
+      if (this.battle.events.emit('menu:contact', request, id).cancelled) continue
+      if (
+        this.battle.finished ||
+        this.battle.stage !== stage ||
+        this.battle.scope.disposed ||
+        request.actor !== b.actor
+      )
+        break
+      if (!Number.isFinite(request.immunity) || request.immunity < 0) continue
+      this.immune = request.immunity
+      const hp = b.pressure(b.actor, request.damage)
+      loss += hp
+      this.battle.events.emit('menu:hurt', { ...request, damage: hp }, id)
     }
     this.seen = current
     return loss

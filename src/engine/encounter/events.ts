@@ -9,6 +9,7 @@ import type { Point } from '../arena.ts'
 import type { Text } from '../i18n.ts'
 import type { Stage } from './options.ts'
 import type { Option } from './model.ts'
+import type { MenuButton, MenuHazard } from './menu.ts'
 import type { CommandContext } from './tree.ts'
 
 /** @brief 在任何阶段直接结束遭遇。不发放胜利奖励，按显式选项决定资源与脚本记忆是否带回。 */
@@ -33,6 +34,15 @@ export interface MenuSelection extends CommandContext {
   stage: Stage
   index: number
   option: Option
+}
+/** @brief 菜单危险物接触光标。可取消，或单独调整伤害与保护秒数。 */
+export interface MenuContact {
+  battle: Encounter
+  button: MenuButton
+  actor: number
+  hazard: MenuHazard
+  damage: number
+  immunity: number
 }
 /** @brief 可拦截的行动。未通过资源、协作或目标检查的计划不会进入提交事件。 */
 export interface PlanRequest {
@@ -68,6 +78,8 @@ export interface BattleEvents {
   'battle:stage': { battle: Encounter; from: Stage; stage: Stage }
   'battle:beforeExit': { battle: Encounter; exit: Departure }
   'battle:exit': { battle: Encounter; exit: Departure }
+  'menu:contact': MenuContact
+  'menu:hurt': MenuContact
   'menu:before': MenuSelection
   'menu:open': MenuSelection
   'menu:after': MenuSelection

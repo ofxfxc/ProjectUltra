@@ -12,11 +12,13 @@ export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/ti
 import { beat, cues } from './encounter/playback.ts'
 export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
 import { I18n } from './i18n.ts'
-import { MenuTrack, rearrange, layout, navigate } from './encounter/menu.ts'
+import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
 export {
   layout,
   cursorPoint,
   type MenuButton,
+  type ButtonBox,
+  type MenuMove,
   type MenuPlacement,
   type MenuFrame,
   type MenuScript,
@@ -186,7 +188,7 @@ export class Encounter {
     this.notify = notify
     this.lifecycle = new Lifecycle(this)
     this.opposition = new Opposition(this, this.lifecycle, notify)
-    this.disturbance = new MenuTrack(spec.menu)
+    this.disturbance = new MenuTrack(this)
     if (this.combat.phase === 'lost') this.stage = 'lost'
     if (!context.deferStart) this.start()
   }
@@ -234,6 +236,11 @@ export class Encounter {
     return this.disturbance.sample(this.stage, this.combat, this.lastWave)
   }
 
+  /** @brief 可随场景、插件或敌人一同撤销的菜单变换。先计算模板，再按层叠加。 */
+  get menuEffects() {
+    return this.disturbance.layers
+  }
+
   /** @brief 当前页可见按钮及其逻辑坐标。 */
   get buttons() {
     return layout(this.options, this.cursor, this.menu, {
@@ -261,7 +268,8 @@ export class Encounter {
 
   /** @brief 返回点击命中的显示索引。 */
   pick(x: number, y: number) {
-    return this.buttons.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)?.index
+    return this.buttons.reverse().find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)
+      ?.index
   }
 
   private enter(stage: Stage, cursor = 0, path: readonly string[] = []) {
@@ -401,12 +409,26 @@ export class Encounter {
   /** @brief 按显示顺序选择，键盘、指针、脚本共用一条事件路径。 */
   choose(index: number) {
     if (this.scope.disposed) return
-    const row = this.tree?.[index]
-    const opt = row?.option ?? this.options[index]
+    let row = this.tree?.[index]
+    let opt = row?.option ?? this.options[index]
     if (!opt) return
     const event = this.selection(index, opt)
     const before = this.events.emit('menu:before', event, event.key)
-    if (before.cancelled || this.stage !== event.stage || event.actor !== this.combat.actor) return
+    const current = () => {
+      if (
+        this.scope.disposed ||
+        this.stage !== event.stage ||
+        this.path !== event.path ||
+        event.actor !== this.combat.actor
+      )
+        return false
+      row = this.tree?.[index]
+      const latest = row?.option ?? this.options[index]
+      if (!latest || this.selection(index, latest).key !== event.key) return false
+      opt = latest
+      return true
+    }
+    if (before.cancelled || !current()) return
     if (opt.disabled) {
       this.warning =
         this.stage === 'command' || this.stage === 'branch' ? '@error.locked' : '@error.team'
@@ -416,9 +438,16 @@ export class Encounter {
     this.notify('ok')
     this.cursor = index
     if (row) {
-      const { node } = row
+      let { node } = row
       if (node.children || (node.command && node.command !== 'defend')) {
-        if (this.events.emit('menu:open', event, node.key).cancelled || this.finished) return
+        if (
+          this.events.emit('menu:open', event, node.key).cancelled ||
+          !current() ||
+          opt.disabled ||
+          !row
+        )
+          return
+        node = row.node
       }
       if (node.run) {
         try {
@@ -551,6 +580,7 @@ export class Encounter {
         () => this.menu,
         () => this.buttons.find((btn) => btn.index === this.cursor),
       )
+      if (this.finished || this.scope.disposed) return
       if (damage) {
         this.flash = 0.25
         this.injured = this.combat.actor
@@ -567,10 +597,10 @@ export class Encounter {
       if (dir) {
         const count = this.options.length
         this.focus(
-          navigate(
+          this.disturbance.move(
             this.cursor,
             count,
-            this.menu.reverse ? -dir : dir,
+            dir,
             this.stage !== 'command' && (pressed.has('left') || pressed.has('right')),
           ),
         )

@@ -1,5 +1,6 @@
 /** @file 按当前战况求值的指令树。查询只读，执行与打开页面时才发送事件。 */
 import type { Encounter } from '../encounter.ts'
+import { Pipeline } from '../events/pipeline.ts'
 import type { Text } from '../i18n.ts'
 import type { Cancel, Lifetime } from '../events/lifetime.ts'
 import type { Option } from './model.ts'
@@ -34,10 +35,6 @@ export type CommandTransform = (
   entries: readonly CommandNode[],
   ctx: CommandContext,
 ) => readonly CommandEntry[]
-interface Layer {
-  apply: CommandTransform
-  owner?: string
-}
 export interface Row {
   node: CommandNode
   option: Option
@@ -48,19 +45,16 @@ const normalize = (entry: CommandEntry): CommandNode =>
 /** @brief 每场战斗独占的指令层集合。对某个选项的修改只在该层作用域内有效。 */
 export class CommandTree {
   private readonly battle: Encounter
-  private readonly layers = new Set<Layer>()
+  private readonly layers: Pipeline<readonly CommandNode[], CommandContext>
   private reading = false
   constructor(battle: Encounter) {
     this.battle = battle
+    this.layers = new Pipeline(battle.scope, 'commands')
   }
 
   /** @brief 在已有指令之后应用一道变换。注销后即时恢复原菜单。 */
-  patch(apply: CommandTransform, owner: Lifetime = this.battle.scope): Cancel {
-    const row = { apply, owner: owner.owner }
-    this.layers.add(row)
-    return owner.own(() => {
-      this.layers.delete(row)
-    })
+  patch(apply: CommandTransform, owner: Lifetime = this.battle.scope, priority = 0): Cancel {
+    return this.layers.patch((entries, ctx) => apply(entries, ctx).map(normalize), owner, priority)
   }
   private fail(site: string, error: unknown, owner?: string) {
     const { id, events } = this.battle
@@ -68,14 +62,8 @@ export class CommandTree {
   }
 
   private items(source: CommandSource, ctx: CommandContext) {
-    let entries = (typeof source === 'function' ? source(ctx) : source).map(normalize)
-    for (const layer of this.layers) {
-      try {
-        entries = layer.apply(entries, ctx).map(normalize)
-      } catch (error) {
-        this.fail('patch', error, layer.owner)
-      }
-    }
+    const initial = (typeof source === 'function' ? source(ctx) : source).map(normalize)
+    const entries = this.layers.sample(initial, ctx)
     const seen = new Set<string>()
     return entries.filter((item) => {
       if (!item?.key || seen.has(item.key) || (item.command && !actions.includes(item.command))) {

@@ -126,9 +126,12 @@ function interference(c: Ink, b: Encounter, button: MenuButton) {
     }
   }
   const { x, y } = cursorPoint(button)
-  for (const dx of [-2, 0, 2])
-    for (const dy of [-2, 0, 2]) stamp(c, cursorHeart, x - 9 + dx, y - 8 + dy, 2, '#11020d')
-  stamp(c, cursorHeart, x - 9, y - 8, 2, b.flash ? 'white' : '#ff172f')
+  const scale = button.h < 22 || button.w < 24 ? 1 : 2
+  const left = x - Math.floor((9 * scale) / 2),
+    top = y - 4 * scale
+  for (const dx of [-scale, 0, scale])
+    for (const dy of [-scale, 0, scale]) stamp(c, cursorHeart, left + dx, top + dy, scale, '#11020d')
+  stamp(c, cursorHeart, left, top, scale, b.flash ? 'white' : '#ff172f')
 }
 
 const orange = '#ff962c'
@@ -146,7 +149,12 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
   const focus = b.cursor === index
   c.save()
   if (opt.disabled) c.globalAlpha = 0.48
+  c.beginPath()
+  c.rect(x, y, w, h)
+  c.clip()
   if (slot.list) {
+    const cy = y + Math.floor(h / 2)
+    const details = slot.w > 300 && slot.h >= 20
     const foe = opt.side === 'enemy' ? b.combat.enemies[opt.id] : undefined
     const tint =
       foe?.mercy === 100
@@ -157,15 +165,24 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
             ? '#b694b8'
             : white
     const icon = opt.helpers?.length ? (opt.helpers.length > 1 ? '++ ' : '+ ') : ''
-    text(c, icon + opt.text, x + 34, y + 15, 24, tint, 'left', w - (slot.w > 300 && foe ? 235 : 42))
-    if (foe && slot.w > 300) {
-      text(c, 'HP', x + w - 160, y + 15, 14, '#fff', 'right')
+    text(
+      c,
+      icon + opt.text,
+      x + 34,
+      cy,
+      Math.min(h - 4, 24),
+      tint,
+      'left',
+      w - (details && foe ? 235 : 42),
+    )
+    if (foe && details) {
+      text(c, 'HP', x + w - 160, cy, 14, '#fff', 'right')
       c.fillStyle = '#8a2244'
-      c.fillRect(x + w - 153, y + 10, 64, 10)
+      c.fillRect(x + w - 153, cy - 5, 64, 10)
       c.fillStyle = '#74ef62'
-      c.fillRect(x + w - 153, y + 10, Math.ceil((64 * foe.hp) / foe.maxHp), 10)
-      stamp(c, icons[4], x + w - 74, y + 9, 1, '#ffed29')
-      text(c, foe.mercy + '%', x + w - 8, y + 15, 18, '#ffed29', 'right', 48)
+      c.fillRect(x + w - 153, cy - 5, Math.ceil((64 * foe.hp) / foe.maxHp), 10)
+      stamp(c, icons[4], x + w - 74, cy - 6, 1, '#ffed29')
+      text(c, foe.mercy + '%', x + w - 8, cy, 18, '#ffed29', 'right', 48)
     }
   } else {
     const edge = focus ? '#ffed3e' : orange
@@ -199,7 +216,7 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
         typeof symbol === 'string' ? symbol : opt.text,
         cx,
         y + Math.round(h / 2),
-        18,
+        Math.min(18, h - 6),
         ink,
         'center',
         w - 6,
@@ -207,7 +224,9 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
     if (opt.disabled) {
       c.globalAlpha = 1
       c.fillStyle = '#fa3652'
-      for (let j = 0; j < 14; j++) c.fillRect(cx - 14 + j * 2, y + 28 - j * 2, 5, 4)
+      const length = Math.min(w - 6, h - 6)
+      for (let j = 0; j < length; j += 2)
+        c.fillRect(cx - Math.floor(length / 2) + j, y + Math.floor((h + length) / 2) - j - 2, 4, 3)
     }
   }
   c.restore()
@@ -330,5 +349,6 @@ export function commands(
   for (const slot of buttons) button(c, b, slot)
   footer(c, b)
   const selected = buttons.find((slot) => slot.index === b.cursor)
-  if (selected && (selected.list || b.menu.hazards?.length)) interference(c, b, selected)
+  if (selected && (selected.list || selected.marker || b.menu.hazards?.length))
+    interference(c, b, selected)
 }
