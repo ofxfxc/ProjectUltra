@@ -19,6 +19,8 @@
   "ui.timing": "{hero}  ·  Press Z in the bright strip",
   "ui.target": "Target",
   "ui.action": "Action",
+  "ui.branch": "Submenu",
+  "ui.departed": "You left the battle.",
   "ui.won": "VICTORY",
   "ui.lost": "Your party fell.",
   "ui.map": "Z  Back to the map",

@@ -19,6 +19,8 @@
   "ui.timing": "{hero}  ·  光标到达亮区时按 Z",
   "ui.target": "选择目标",
   "ui.action": "选择指令",
+  "ui.branch": "子菜单",
+  "ui.departed": "已离开战斗。",
   "ui.won": "战斗胜利",
   "ui.lost": "队伍倒下了",
   "ui.map": "Z  返回地图",

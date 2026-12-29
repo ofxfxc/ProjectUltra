@@ -43,7 +43,14 @@ export function frame(
 }
 
 /** @brief 以 # 为实心像素的图案。 */
-export function stamp(c: Ink, shape: string[], x: number, y: number, scale: number, color: string) {
+export function stamp(
+  c: Ink,
+  shape: readonly string[],
+  x: number,
+  y: number,
+  scale: number,
+  color: string,
+) {
   c.fillStyle = color
   shape.forEach((row, j) => {
     for (let i = 0; i < row.length; i++)

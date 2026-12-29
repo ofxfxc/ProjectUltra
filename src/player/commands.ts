@@ -175,7 +175,35 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
     c.fillRect(x, y + 2, w, h - 4)
     c.fillStyle = focus ? '#fff11c' : '#000'
     c.fillRect(x + 2, y + 2, w - 4, h - 4)
-    stamp(c, icons[opt.id], cx - 12, y + 5, 2, focus ? '#050307' : edge)
+    const ink = focus ? '#050307' : edge
+    const symbol = opt.icon
+    const glyph =
+      typeof symbol === 'string' ? icons[actionKinds.indexOf(symbol)] : (symbol ?? icons[opt.id])
+    if (glyph?.length) {
+      const cols = glyph.reduce((n, s) => Math.max(n, s.length), 1)
+      const scale = Math.max(
+        1,
+        Math.min(2, Math.floor((w - 6) / cols), Math.floor((h - 6) / glyph.length)),
+      )
+      stamp(
+        c,
+        glyph,
+        cx - Math.floor((cols * scale) / 2),
+        y + Math.floor((h - glyph.length * scale) / 2),
+        scale,
+        ink,
+      )
+    } else
+      text(
+        c,
+        typeof symbol === 'string' ? symbol : opt.text,
+        cx,
+        y + Math.round(h / 2),
+        18,
+        ink,
+        'center',
+        w - 6,
+      )
     if (opt.disabled) {
       c.globalAlpha = 1
       c.fillStyle = '#fa3652'
@@ -220,7 +248,9 @@ function footer(c: Ink, b: Encounter) {
     text(c, '*', 21, 355, 24, white, 'left')
     text(c, line, 47, 355, 24, fault ? '#ff786a' : white, 'left', 692)
     text(c, opt?.text ?? '', 47, 398, 24, orange, 'left', 105)
-    text(c, flavor ? (opt?.hint ?? '') : '', 163, 398, 18, white, 'left', 410)
+    text(c, flavor ? (opt?.hint ?? '') : '', 163, 398, 18, white, 'left', options.length > 6 ? 312 : 410)
+    if (options.length > 6)
+      text(c, '◀ ' + (b.page + 1) + '/' + Math.ceil(options.length / 6) + ' ▶', 536, 398, 16, orange)
     text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
   } else {
     c.fillStyle = '#574068'
@@ -257,6 +287,11 @@ export function commands(
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
   if (stage === 'speech') return tell(c, b)
   if (stage === 'timing') return timing(c, b, colors)
+  if (stage === 'escaped') {
+    text(c, b.i18n.resolve(b.departure?.title ?? '@ui.departed'), 384, 357, 24, '#9ae4ff', 'center', 696)
+    text(c, story ? b.i18n.t('ui.map') : b.i18n.t('ui.restart'), 384, 402, 17)
+    return
+  }
   if (stage === 'won' || stage === 'lost') {
     const won = stage === 'won'
     const accent = won ? '#ffda58' : '#ff7889'

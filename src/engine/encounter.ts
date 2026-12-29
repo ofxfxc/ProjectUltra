@@ -1,3 +1,6 @@
+import { CommandTree, type Row } from './encounter/tree.ts'
+import type { BattleInput, Departure, MenuSelection } from './encounter/events.ts'
+import { synchronous } from './events/diagnostics.ts'
 import { EventBus, EventScope, Memory, type GameBus, type GameScope } from './events/index.ts'
 import { WaveClock } from './encounter/transition.ts'
 export type { WaveTransition, WaveFrame } from './encounter/transition.ts'
@@ -30,7 +33,7 @@ import type { EncounterSpec, Option, FeedbackSink } from './encounter/model.ts'
 export type * from './encounter/model.ts'
 export type { Stage } from './encounter/options.ts'
 
-type Page = { stage: Stage; cursor: number }
+type Page = { stage: Stage; cursor: number; path: readonly string[] }
 
 /** @brief 将一场战斗绑定到游戏实例。默认新建独立的事件、作用域和记忆。 */
 export interface EncounterContext {
@@ -117,6 +120,22 @@ export class Encounter {
   /** @brief 按角色下标索引的攻击判定成绩。 */
   lastQuality: readonly number[] = []
   private history: Page[] = []
+  readonly commands: CommandTree
+  private path: readonly string[] = []
+  private leaving = false
+  private exitData?: Departure
+  /** @brief 当前作者菜单的路径，内置目标和明细页沿用所属分支。 */
+  get menuPath() {
+    return this.path
+  }
+  /** @brief 非胜败结束的原因及带回规则。 */
+  get departure(): Readonly<Departure> | undefined {
+    return this.exitData
+  }
+  /** @brief 已经进入结算界面。 */
+  get finished() {
+    return this.stage === 'won' || this.stage === 'lost' || this.stage === 'escaped'
+  }
   private action: (typeof actions)[number] = 'attack'
   private detail = 0
   private target = 0
@@ -149,6 +168,7 @@ export class Encounter {
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
     if (spec.rules?.timing) attackPattern(spec.rules.timing)
     this.spec = spec
+    this.commands = new CommandTree(this)
     this.i18n = i18n
     this.attempt = retry.losses + 1
     this.assisted = !!retry.assisted
@@ -185,10 +205,17 @@ export class Encounter {
     return this.timing?.meter ?? 0
   }
 
-  /** @brief 当前阶段的选项。 */
+  private get tree(): Row[] | undefined {
+    if (this.stage !== 'command' && this.stage !== 'branch') return
+    const defaults = options(this.combat, 'command', this.action, this.detail, this.target)
+    return this.commands.sample(rearrange(defaults, this.menu), this.path)
+  }
+  /** @brief 当前阶段的选项。自定义菜单节点有稳定的 key，原生选项保留数字 id。 */
   get options(): Option[] {
-    const raw = options(this.combat, this.stage, this.action, this.detail, this.target)
-    return this.stage === 'command' ? rearrange(raw, this.menu) : raw
+    return (
+      this.tree?.map((row) => row.option) ??
+      options(this.combat, this.stage, this.action, this.detail, this.target)
+    )
   }
 
   /** @brief 当前菜单脚本的采样值。 */
@@ -215,7 +242,7 @@ export class Encounter {
     const n = this.options.length
     const pages = Math.ceil(n / 6)
     if (pages < 2) return false
-    this.cursor = Math.min(n - 1, ((this.page + dir + pages) % pages) * 6 + (this.cursor % 6))
+    this.focus(Math.min(n - 1, ((this.page + dir + pages) % pages) * 6 + (this.cursor % 6)))
     this.warning = ''
     this.notify('move')
     return true
@@ -226,37 +253,76 @@ export class Encounter {
     return this.buttons.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)?.index
   }
 
-  private enter(stage: Stage, cursor = 0) {
+  private enter(stage: Stage, cursor = 0, path: readonly string[] = []) {
+    if (this.exitData && stage !== 'escaped') return
+    const from = this.stage
     this.stage = stage
     this.elapsed = 0
+    this.path = path
     this.cursor = cursor
     this.warning = ''
+    if (from !== stage || stage === 'command')
+      this.events.emit('battle:stage', { battle: this, from, stage }, stage)
   }
 
-  private next(stage: Stage) {
-    const previous = { stage: this.stage, cursor: this.cursor }
-    this.enter(stage)
+  private next(stage: Stage, path = this.path) {
+    const previous = { stage: this.stage, cursor: this.cursor, path: this.path }
+    this.enter(stage, 0, path)
+    if (this.finished) return
     if (!this.options.length) {
-      this.enter(previous.stage, previous.cursor)
+      this.enter(previous.stage, previous.cursor, previous.path)
       this.warning = '@error.options'
     } else this.history.push(previous)
   }
 
-  private submit(command: Command) {
-    if (!this.combat.plan(command)) {
+  /** @brief 以作者自定原因离场，不提交胜利分支。默认保留战斗中实际消耗的 HP、道具与记忆。 */
+  leave(exit: Departure = { id: 'flee' }): boolean {
+    if (this.finished || this.leaving || this.scope.disposed || !exit.id) return false
+    this.leaving = true
+    try {
+      const request = this.events.emit(
+        'battle:beforeExit',
+        { battle: this, exit: { ...exit } },
+        exit.id,
+      )
+      if (request.cancelled || !request.data.exit?.id) return false
+      this.exitData = request.data.exit
+      this.enter('escaped')
+      this.events.emit('battle:exit', { battle: this, exit: this.exitData }, this.exitData.id)
+      return true
+    } finally {
+      this.leaving = false
+    }
+  }
+
+  /** @brief 通过与原生按钮相同的预算、目标和队员占用检查提交行动。 */
+  submit(command: Command): boolean {
+    if (this.scope.disposed || !['command', 'branch', 'detail', 'target'].includes(this.stage))
+      return false
+    const actor = this.combat.actor
+    const req = this.events.emit(
+      'plan:before',
+      { battle: this, actor, command: { ...command } },
+      command.kind,
+    )
+    if (req.cancelled || this.finished || this.combat.actor !== actor) return false
+    if (!this.combat.plan(req.data.command)) {
       this.warning = '@error.plan'
       this.notify('error')
-      return
+      return false
     }
     this.history = []
+    this.events.emit('plan:after', req.data, req.data.command.kind)
+    if (this.finished) return true
     if (this.combat.actor >= 0) {
       this.enter('command')
-      return
+      return true
     }
     const actors = this.combat.plans.filter((p) => p.command.kind === 'attack').map((p) => p.actor)
     this.timing = actors.length ? new AttackTrack(actors, this.spec.rules?.timing) : undefined
     if (this.timing) this.enter('timing')
     else this.resolve()
+    return true
   }
 
   private resolve() {
@@ -292,37 +358,100 @@ export class Encounter {
     } else this.enter('command')
   }
 
-  /** @brief 按当前菜单的显示顺序确认选项，支持鼠标和脚本。 */
+  private selection(index: number, option: Option): MenuSelection {
+    const key = option.key ?? (option.side ?? this.action) + ':' + option.id
+    return {
+      battle: this,
+      key,
+      actor: this.combat.actor,
+      path: this.path,
+      index,
+      stage: this.stage,
+      option,
+    }
+  }
+
+  /** @brief 移动到有效的显示编号，不执行指令。 */
+  focus(index: number): boolean {
+    const option = this.options[index]
+    if (!option) return false
+    if (index !== this.cursor) {
+      this.cursor = index
+      const event = this.selection(index, option)
+      this.events.emit('menu:focus', event, event.key)
+    }
+    return true
+  }
+
+  /** @brief 按显示顺序选择，键盘、指针、脚本共用一条事件路径。 */
   choose(index: number) {
-    const opt = this.options[index]
+    if (this.scope.disposed) return
+    const row = this.tree?.[index]
+    const opt = row?.option ?? this.options[index]
     if (!opt) return
+    const event = this.selection(index, opt)
+    const before = this.events.emit('menu:before', event, event.key)
+    if (before.cancelled || this.stage !== event.stage || event.actor !== this.combat.actor) return
     if (opt.disabled) {
-      this.warning = this.stage === 'command' ? '@error.locked' : '@error.team'
+      this.warning =
+        this.stage === 'command' || this.stage === 'branch' ? '@error.locked' : '@error.team'
       this.notify('error')
       return
     }
     this.notify('ok')
     this.cursor = index
-    if (this.stage === 'command') {
-      this.action = actions[opt.id]
-      if (this.action === 'defend') this.submit({ kind: 'defend', target: 0 })
-      else this.next(this.action === 'magic' || this.action === 'item' ? 'detail' : 'target')
+    if (row) {
+      const { node } = row
+      if (node.children || (node.command && node.command !== 'defend')) {
+        if (this.events.emit('menu:open', event, node.key).cancelled || this.finished) return
+      }
+      if (node.run) {
+        try {
+          synchronous(node.run(event))
+        } catch (error) {
+          this.events.diagnostics.fault('command', node.key, error, this.id, before.id)
+          this.warning = '@error.plan'
+          this.notify('error')
+          return
+        }
+      }
+      if (this.stage === event.stage && event.actor === this.combat.actor) {
+        if (node.children) this.next('branch', [...this.path, node.key])
+        else if (node.command) {
+          this.action = node.command
+          if (this.action === 'defend') this.submit({ kind: 'defend', target: 0 })
+          else this.next(this.action === 'magic' || this.action === 'item' ? 'detail' : 'target')
+        }
+      }
     } else if (this.stage === 'detail') {
       this.detail = opt.id
       if (this.action === 'act') this.submit({ kind: 'act', target: this.target, index: this.detail })
       else this.next('target')
-    } else {
+    } else if (this.stage === 'target') {
       this.target = opt.id
       if (this.action === 'act') this.next('detail')
       else if (this.action === 'item' || this.action === 'magic') {
         this.submit({ kind: this.action, target: this.target, index: this.detail })
       } else this.submit({ kind: this.action, target: this.target })
     }
+    this.events.emit('menu:after', event, event.key)
   }
 
-  private back() {
+  /** @brief 逐级后退，到达根菜单后尝试撤回上一位队员的计划。 */
+  back() {
+    if (!['branch', 'command', 'detail', 'target'].includes(this.stage) || this.scope.disposed) return
+    const path = this.path
+    if (
+      this.events.emit(
+        'menu:back',
+        { battle: this, path, stage: this.stage, actor: this.combat.actor },
+        path.at(-1) ?? this.stage,
+      ).cancelled ||
+      this.finished
+    )
+      return
     const previous = this.history.pop()
-    if (previous) this.enter(previous.stage, previous.cursor)
+    if (previous) this.enter(previous.stage, previous.cursor, previous.path)
     else if (this.combat.undo()) this.enter('command')
     this.notify('back')
   }
@@ -369,6 +498,15 @@ export class Encounter {
     if (this.scope.disposed) return
     this.events.clock.advance(dt)
     if (this.scope.disposed) return
+    const input: BattleInput = { battle: this, dt, held, pressed, pointer }
+    if (this.events.wants('battle:input') && this.events.emit('battle:input', input, this.id).cancelled)
+      return
+    if (!Number.isFinite(input.dt) || input.dt < 0 || this.scope.disposed) return
+    this.advance(input)
+    if (this.events.wants('battle:step')) this.events.emit('battle:step', input, this.id)
+  }
+
+  private advance({ dt, held, pressed, pointer }: BattleInput) {
     this.elapsed += dt
     this.flash = Math.max(0, this.flash - dt)
     if (this.stage === 'wave') this.dodge(dt, held, pointer)
@@ -382,7 +520,15 @@ export class Encounter {
       const rows = this.combat.results
       cues(rows, this.elapsed - dt, this.elapsed, this.notify)
       if (pressed.has('ok') || this.elapsed >= Math.max(2.4, rows.length * beat + 0.5)) this.afterLog()
-    } else if (this.stage !== 'won' && this.stage !== 'lost') {
+    } else if (!this.finished) {
+      if (this.stage === 'branch' || this.spec.commands || this.cursor) {
+        const options = this.options
+        if (!options.length) {
+          this.back()
+          return
+        }
+        if (this.cursor >= options.length) this.focus(options.length - 1)
+      }
       const damage = this.disturbance.step(
         dt,
         this.combat,
@@ -405,11 +551,13 @@ export class Encounter {
         Number(pressed.has('left') || pressed.has('up'))
       if (dir) {
         const count = this.options.length
-        this.cursor = navigate(
-          this.cursor,
-          count,
-          this.menu.reverse ? -dir : dir,
-          this.stage !== 'command' && (pressed.has('left') || pressed.has('right')),
+        this.focus(
+          navigate(
+            this.cursor,
+            count,
+            this.menu.reverse ? -dir : dir,
+            this.stage !== 'command' && (pressed.has('left') || pressed.has('right')),
+          ),
         )
         this.warning = ''
         this.notify('move')

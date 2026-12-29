@@ -1,3 +1,4 @@
+import type { CommandSource } from './tree.ts'
 import type { RetryAid } from './retry.ts'
 import type { MenuScript } from './menu.ts'
 import type { ArenaOptions, Contact } from '../arena.ts'
@@ -38,6 +39,8 @@ export interface EncounterSpec {
   strategy?: EnemyStrategy
   /** @brief 选令期可按时间扰动按钮或发射菜单弹幕。 */
   menu?: MenuScript
+  /** @brief 自定义顶层与任意深度子菜单。省略时使用六项内置命令。 */
+  commands?: CommandSource
   /** @brief 剧情战败选项，默认不提供援助。 */
   retryAid?: RetryAid
   /** @brief 按失败次数选取台词，超出范围时使用最后一句。 */
@@ -57,6 +60,8 @@ export interface EncounterSpec {
 /** @brief 指令菜单项。id 表示原始数组索引，过滤掉退场目标后仍然有效。 */
 export interface Option {
   id: number
+  key?: string
+  icon?: string | readonly string[]
   text: string
   hint: string
   disabled?: boolean

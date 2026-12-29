@@ -6,12 +6,14 @@ export type Stage =
   | 'command'
   | 'target'
   | 'detail'
+  | 'branch'
   | 'timing'
   | 'log'
   | 'speech'
   | 'wave'
   | 'won'
   | 'lost'
+  | 'escaped'
 
 /** @brief 纯函数构建菜单，所用 ID 保持原列表索引。 */
 export function options(

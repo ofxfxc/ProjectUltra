@@ -209,13 +209,16 @@ export class Game extends Campaign {
       return
     }
     const { stage, combat } = this.battle
-    if ((stage === 'won' || stage === 'lost') && pressed.has('ok')) {
+    if ((stage === 'won' || stage === 'lost' || stage === 'escaped') && pressed.has('ok')) {
       const battle = this.battle
       this.events.emit('battle:result', { battle, result: stage }, battle.id)
-      if (stage === 'won') {
-        this.memory.replace(battle.memory)
-        this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
-        this.bag.forEach((item, i) => (item.count = combat.items[i].count))
+      const exit = battle.departure
+      if (stage === 'won' || stage === 'escaped') {
+        if (exit?.keepMemory !== false) this.memory.replace(battle.memory)
+        if (exit?.keepHP !== false && combat.party.some((p) => p.hp > 0))
+          this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
+        if (exit?.keepItems !== false)
+          this.bag.forEach((item, i) => (item.count = combat.items[i].count))
       }
       battle.dispose()
       this.battle = undefined

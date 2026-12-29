@@ -18,6 +18,8 @@ const names: Record<InspectorState, string> = {
   command: '@ui.action',
   target: '@ui.target',
   detail: '@state.detail',
+  branch: '@ui.branch',
+  escaped: '@ui.departed',
   timing: '@state.timing',
   log: '@state.log',
   speech: '@state.speech',

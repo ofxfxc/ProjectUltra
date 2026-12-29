@@ -72,7 +72,11 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     const color = skin.colors[i] ?? '#f2fbff'
     const active =
       i === s.actor &&
-      (b.stage === 'command' || b.stage === 'detail' || b.stage === 'target' || b.stage === 'timing')
+      (b.stage === 'command' ||
+        b.stage === 'branch' ||
+        b.stage === 'detail' ||
+        b.stage === 'target' ||
+        b.stage === 'timing')
     const hit = b.injuredParty.includes(i) && b.flash > 0
     const attacking =
       performing &&
@@ -104,8 +108,10 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
         Math.sin((Math.PI * (b.elapsed % beat)) / beat)
       : 0
     const enter = Math.max(0, 1 - (time - s.opening) * 4 - i * 0.12)
+    const exit = b.stage === 'escaped' ? Math.min(1, Math.max(0, (b.elapsed - 0.055 * i) * 2.1)) : 0
     const x = Math.round(
-      (i === 1 ? 178 : 126) +
+      (i === 1 ? 178 : 126) -
+        exit * exit * 250 +
         step +
         lunge -
         (hit ? 8 + Math.sin(time * 96) * 4 : 0) -
@@ -119,7 +125,13 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
       skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose)
       c.restore()
     }
-    skin.drawParty(c, i, x, y - Math.round(jump), time, pose)
+    if (exit > 0) {
+      c.save()
+      c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
+      c.scale(-1, 1)
+      skin.drawParty(c, i, 0, 0, time, pose)
+      c.restore()
+    } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose)
     if (hero.defending) {
       const ox = x + 34
       c.fillStyle = color

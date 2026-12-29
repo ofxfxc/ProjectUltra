@@ -409,6 +409,7 @@ export class Player {
     const navigating =
       stage === 'command' ||
       stage === 'detail' ||
+      stage === 'branch' ||
       stage === 'target' ||
       (this.mode === 'world' &&
         !stage &&
@@ -437,13 +438,12 @@ export class Player {
       else if (this.mode === 'practice') {
         const p = this.pointer
         this.practice.step(dt, active, pressed, p ? { x: p.x, y: p.y - 58 } : undefined)
-      } else if ((this.test.stage === 'won' || this.test.stage === 'lost') && pressed.has('ok'))
-        this.reset()
+      } else if (this.test.finished && pressed.has('ok')) this.reset()
       else this.test.step(dt, active, pressed, this.pointer)
     }
     const b = this.battle
     const score = b
-      ? b.stage === 'won' || b.stage === 'lost'
+      ? b.finished
         ? 'quiet'
         : b.spec.boss
           ? 'boss'

@@ -32,7 +32,7 @@ export interface MenuContext {
   time: number
   round: number
   combat: Combat
-  stage: 'command' | 'target' | 'detail'
+  stage: 'command' | 'target' | 'detail' | 'branch'
   previous?: WaveReport
 }
 
@@ -131,7 +131,11 @@ export class MenuTrack {
   }
 
   sample(stage: Stage, b: Combat, previous?: WaveReport): MenuFrame {
-    if (!this.script || (stage !== 'command' && stage !== 'target' && stage !== 'detail')) return {}
+    if (
+      !this.script ||
+      (stage !== 'command' && stage !== 'target' && stage !== 'detail' && stage !== 'branch')
+    )
+      return {}
     return this.script({
       stage,
       time: b.round === this.round ? this.time : 0,

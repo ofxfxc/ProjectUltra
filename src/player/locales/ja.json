@@ -19,6 +19,8 @@
   "ui.timing": "{hero}  ·  光る帯に合わせて Z",
   "ui.target": "対象",
   "ui.action": "コマンド",
+  "ui.branch": "サブメニュー",
+  "ui.departed": "戦闘から離れた。",
   "ui.won": "勝利",
   "ui.lost": "全員倒れた",
   "ui.map": "Z  マップに戻る",

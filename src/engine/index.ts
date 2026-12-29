@@ -68,3 +68,19 @@ export {
   type Sensor,
   type Observation,
 } from './world/sensors.ts'
+export {
+  CommandTree,
+  type NativeAction,
+  type CommandContext,
+  type CommandNode,
+  type CommandEntry,
+  type CommandSource,
+  type CommandTransform,
+} from './encounter/tree.ts'
+export type {
+  BattleEvents,
+  BattleInput,
+  MenuSelection,
+  PlanRequest,
+  Departure,
+} from './encounter/events.ts'
