@@ -4,6 +4,7 @@ import { sky, twinkle } from './art/sky.ts'
 import { tower, light } from './art/tower.ts'
 import { island } from './art/island.ts'
 import { keeper, beacon } from './sprites.ts'
+import { drawWalker } from './walkers.ts'
 import { drawParty } from './party.ts'
 import { drawWarden } from './warden.ts'
 import { market } from './art/market.ts'
@@ -18,7 +19,6 @@ const white = '#fffaf3'
 const black = '#080611'
 let pier: HTMLCanvasElement | undefined
 let cape: HTMLCanvasElement | undefined
-let stamp: Canvas | undefined
 
 /** @brief 只绘制港口风景，供标题画面和过场使用。 */
 export function drawCover(c: Canvas, time: number) {
@@ -140,13 +140,6 @@ function label(c: Canvas, text: string, x: number, y: number, size = 18, color =
 }
 
 function characters(c: Canvas, game: Game, time: number) {
-  // 先按原始尺寸绘制队员，再对完整图案进行最近邻采样，避免缩放时像素之间出现细缝。
-  if (!stamp) {
-    const buffer = document.createElement('canvas')
-    buffer.width = buffer.height = 128
-    stamp = buffer.getContext('2d')!
-  }
-  const sprite = stamp
   const world = game.world
   const cast: { y: number; draw: () => void }[] = []
   for (const npc of world.npcs) {
@@ -163,17 +156,7 @@ function characters(c: Canvas, game: Game, time: number) {
     cast.push({
       y: actor.y,
       draw() {
-        c.save()
-        c.translate(Math.round(actor.x), Math.round(actor.y))
-        c.fillStyle = '#11143288'
-        c.fillRect(-16, -3, 32, 6)
-        c.fillRect(-12, -5, 24, 10)
-        if (actor.dir === 'left') c.scale(-1, 1)
-        const pose = game.party[i].hp === 0 ? 'ko' : actor.walk >= 0 ? 'walk' : 'idle'
-        sprite.clearRect(0, 0, 128, 128)
-        drawParty(sprite, i, 64, 92, actor.walk >= 0 ? actor.walk : time, pose)
-        c.drawImage(sprite.canvas, -46, -66, 92, 92)
-        c.restore()
+        drawWalker(c, i, actor, time, game.party[i].hp === 0)
       },
     })
   }

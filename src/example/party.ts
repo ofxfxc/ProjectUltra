@@ -20,7 +20,7 @@ const steel = {
   c: '#fd7f72',
 }
 
-const colors: Palette[] = [
+export const colors: Palette[] = [
   { ...steel, a: '#233b8c', b: '#1765d3', m: '#21b9ff', w: '#82fbff', z: '#12526f' },
   {
     ...steel,

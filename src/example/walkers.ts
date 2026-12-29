@@ -1,0 +1,197 @@
+import { Animator, type Actor } from '../engine/index.ts'
+import { colors } from './party.ts'
+import { head, type Stamp } from './art/heads.ts'
+
+type Canvas = CanvasRenderingContext2D
+const poses = new WeakMap<Readonly<Actor>, { last: number; player: Animator<number> }>()
+const cache = new Map<string, HTMLCanvasElement>()
+const steps = (duration: number) => [1, 0, -1, 0].map((value) => ({ value, duration }))
+
+/** @brief 停步时合脚，奔跑时更快换脚。逐个角色保存相位，不能因同屏而同步踏步。 */
+function gait(actor: Readonly<Actor>) {
+  if (actor.walk < 0) {
+    poses.delete(actor)
+    return 0
+  }
+  let track = poses.get(actor)
+  const id = actor.running ? 'run' : 'walk'
+  if (!track || actor.walk < track.last) {
+    track = {
+      last: 0,
+      player: new Animator(
+        {
+          walk: { frames: steps(0.13), repeat: 'loop' },
+          run: { frames: steps(0.082), repeat: 'loop' },
+        },
+        id,
+      ),
+    }
+    poses.set(actor, track)
+  }
+  track.player.play(id)
+  track.player.update(actor.walk - track.last)
+  track.last = actor.walk
+  return track.player.value
+}
+
+const coats = [
+  [
+    '.#wmmmmmmw#.',
+    '#mbbbGGbbbm#',
+    '#babPGGPbab#',
+    '#baaPWWPaab#',
+    '#b#aSPPSa#b#',
+    '#b#aaDDaa#b#',
+    '.##GGHHGG##.',
+    '..#bb##bb#..',
+  ],
+  [
+    '.#mwwmmwwm#.',
+    '#bmmYmmYmmB#',
+    '#baaGbbGaab#',
+    '#baPaaaaPab#',
+    '#b#PBBBBP#b#',
+    '#b#GPPPPG#b#',
+    '.##aHHHHa##.',
+    '..#aa##aa#..',
+  ],
+  [
+    '...#mwwm#...',
+    '..#mmGGmm#..',
+    '.#wbGYYGbm#.',
+    '.#bbmGGmbb#.',
+    '.#bbmmmmba#.',
+    '#mbbabbabbm#',
+    '#mmmbbbbmwm#',
+    '.##########.',
+  ],
+]
+const backs = [
+  [
+    '.#wwmwwmmb#.',
+    '#bbbmmmmmbb#',
+    '#babbaaaabb#',
+    '#babbmmmabb#',
+    '#b#abbbaab##',
+    '#b#aaDaaa#b#',
+    '.##aabbaaa#.',
+    '..#ba##ab#..',
+  ],
+  [
+    '.#mwwmmmmw#.',
+    '#bbmmmmmmmb#',
+    '#babYYYYbab#',
+    '#baabYYbaab#',
+    '#b#aYbaYa#b#',
+    '#b#bbbbbb#b#',
+    '.##aHHHHa##.',
+    '..#aa##aa#..',
+  ],
+  [
+    '...#mmmm#...',
+    '..#mwwwwm#..',
+    '.#bbmmmmmb#.',
+    '.#bbbbbbbb#.',
+    '.#babbbbba#.',
+    '#bbbaaaabbb#',
+    '#mmmbbbbmwm#',
+    '.##########.',
+  ],
+]
+
+function walker(
+  i: number,
+  side: boolean,
+  back: boolean,
+  step: number,
+  blink: boolean,
+  running: boolean,
+  down: boolean,
+) {
+  const key = [i, side, back, step, blink, running, down].join(':')
+  const existing = cache.get(key)
+  if (existing) return existing
+  const tile = document.createElement('canvas')
+  tile.width = 40
+  tile.height = 40
+  const c = tile.getContext('2d')!
+  const palette = colors[i]
+  const draw: Stamp = (x, y, rows) => {
+    rows.forEach((row, j) => {
+      for (let k = 0; k < row.length; k++) {
+        const color = palette[row[k]]
+        if (!color) continue
+        c.fillStyle = color
+        c.fillRect(x + k, y + j, 1, 1)
+      }
+    })
+  }
+  c.translate(20, 37)
+  const swing = running ? 3 : 2
+  const lift = running ? 3 : 1
+  for (const dir of [-1, 1]) {
+    const offset = dir * step
+    const fx = side ? dir + offset * swing : dir * 3
+    draw(fx - 2, -6 - (offset > 0 ? lift : 0), ['.###.', '#BSB#', '#BDa#', '#DaD#', '#bmb#', '#####'])
+  }
+  c.translate(side && running ? 1 : 0, (step ? (running ? -2 : -1) : 0) + (down ? 3 : 0))
+  draw(-3, -16, ['#aaaD#', '#abba#', '#bnnm#', '#mwwm#', '#mbbm#'])
+  draw(-6, -12, (back ? backs : coats)[i])
+  for (const dir of [-1, 1]) {
+    if (side && dir === 1) continue
+    const off = dir * step
+    if (side && off !== 0) {
+      if (off < 0) draw(-6, -11, ['...###.', '..#mbb#', '.#bba#.', '#ppb#..', '#ff#...', '.##....'])
+      else draw(-3, -11, ['.###...', '#mmb#..', '#bbba##', '.#bppf#', '..#fff#', '...###.'])
+    } else {
+      const x = side ? -3 : dir * 6 - 1
+      draw(x - 1, -11 - (off > 0 ? lift : 0), ['.##.', '#mb#', '#bb#', '#ba#', '#pp#', '#ff#', '.##.'])
+    }
+  }
+  if (i === 0) {
+    const flutter = step === 1 ? 1 : 0
+    if (side)
+      draw(
+        -14,
+        -14 + flutter,
+        running
+          ? ['mmwwmmmmmmb', '.#bbmbbmmba', '...###aabb#', '......####.']
+          : ['...###.....', '..#wmm#####', '.#mbbmmmbba', '#mba##abba#', '###...####.'],
+      )
+    if (back) draw(-3, -11, ['bmmb', 'bwmmb', 'bbmmmb', '.#bbbm', '#mmmb#', 'bmb##', '##'])
+    draw(-5, -13, ['.mmmmmmmm.', 'bmwwmmmmbb', '.bbbbbbba.'])
+  }
+  if (i === 2 && !back) draw(-5, -12, ['.mmmGGmmm.', 'bwwGYYGwwb'])
+  c.translate(0, -17)
+  head(draw, i, side, back, blink || down, false)
+  if (down) {
+    c.fillStyle = '#160e3159'
+    c.globalCompositeOperation = 'source-atop'
+    c.fillRect(-20, -20, 40, 40)
+  }
+  cache.set(key, tile)
+  return tile
+}
+
+/** @brief 以脚底为锚点的四向行走图。左右共用镜像，正背面分别绘制。 */
+export function drawWalker(c: Canvas, i: number, actor: Readonly<Actor>, time: number, down = false) {
+  const side = actor.dir === 'left' || actor.dir === 'right'
+  const frame = walker(
+    i,
+    side,
+    actor.dir === 'up',
+    gait(actor),
+    (time + i * 0.9) % 3.3 < 0.12,
+    !!actor.running,
+    down,
+  )
+  c.save()
+  c.translate(Math.round(actor.x), Math.round(actor.y))
+  c.fillStyle = '#0a102b80'
+  c.fillRect(-15, -3, 30, 6)
+  c.fillRect(-10, -5, 20, 10)
+  c.imageSmoothingEnabled = false
+  if (actor.dir === 'left') c.scale(-1, 1)
+  c.drawImage(frame, -40, -74, 80, 80)
+  c.restore()
+}
