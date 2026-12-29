@@ -50,6 +50,7 @@ export function nearest(room: Room, hero: Point, npcs: readonly NPC[]) {
   let target: NPC | undefined
   let best = Infinity
   for (const npc of npcs) {
+    if (npc.patrol?.chase || !npc.lines.length) continue
     const d = distance(hero, npc)
     if (d > 68 || d >= best || room.solids?.some((r) => blocked(hero, npc, r))) continue
     target = npc

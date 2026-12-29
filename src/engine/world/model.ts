@@ -75,11 +75,40 @@ export interface Presentation {
 /** @brief requires 需要已有标记，unless 跳过已有标记的台词。 */
 export interface Line extends Event, Presentation {
   text: string
+  /** @brief 自动执行无选项的事件或直接进入遭遇，text 可置空。 */
+  auto?: boolean
   speaker?: string
   requires?: string
   unless?: string
   when?: Condition
   choices?: readonly Choice[]
+}
+
+/** @brief 发现、追击、搜索与脱离参数。时间为秒，速度为像素/秒。 */
+export interface Pursuit {
+  /** @brief 警戒半径，墙体会遮挡视线。 */
+  radius: number
+  /** @brief 视野的总角度，以朝向为中心，默认 360。 */
+  fov?: number
+  /** @brief 发现目标后的感叹号停顿，默认 0.36 秒。 */
+  alert?: number
+  /** @brief 奔跑时的目标速度，默认 160。 */
+  speed?: number
+  /** @brief 从巡逻速度起步的加速度，省略时立即全速。 */
+  acceleration?: number
+  /** @brief 失去视线后去最后看见的位置寻找多久。 */
+  memory?: number
+  /** @brief 退回地图后不再次发起追逐的时间。 */
+  grace?: number
+}
+
+/** @brief NPC 移动路线。首尾自动连接到出生点。仅配置 chase 时原地守望。 */
+export interface Patrol {
+  facing?: Direction
+  waypoints?: readonly Point[]
+  speed?: number
+  pause?: number
+  chase?: Pursuit
 }
 
 /** @brief 交互对象。touch 为进入时自动触发的半径，passable 表示可穿过。 */
@@ -90,6 +119,7 @@ export interface NPC extends Point {
   requires?: string
   hiddenBy?: string
   when?: Condition
+  patrol?: Patrol
   touch?: number
   passable?: boolean
 }

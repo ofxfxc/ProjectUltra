@@ -78,6 +78,7 @@ export class Party {
       if (this.followers.length) this.route.record(hero)
       touched = npcs.find(
         (n) =>
+          !n.patrol &&
           n.touch !== undefined &&
           distance(hero, n) <= n.touch &&
           distance({ x, y }, n) > n.touch &&

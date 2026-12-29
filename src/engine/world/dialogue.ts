@@ -22,9 +22,10 @@ export class Conversation {
   private readonly progress: Progress
 
   /** @brief 跳过不满足条件的开场台词。 */
-  constructor(npc: NPC, progress: Progress) {
+  constructor(npc: NPC, progress: Progress, restoring = false) {
     this.npc = npc
     this.progress = progress
+    if (restoring) return
     this.stack.push({ lines: npc.lines, index: 0, selected: 0 })
     this.seek()
   }
@@ -77,7 +78,15 @@ export class Conversation {
       }
       this.frame.selected = 0
       const { unless } = this.line
-      if (this.progress.allows(this.line) && (!unless || !this.progress.flags.has(unless))) return
+      if (this.progress.allows(this.line) && (!unless || !this.progress.flags.has(unless))) {
+        if (!this.line.auto) return
+        if (this.line.choices?.length) throw new RangeError('自动事件不能包含选项')
+        if (this.request.encounter || this.request.shop) {
+          this.waiting = true
+          return
+        }
+        this.progress.apply(this.line)
+      }
       this.frame.index++
     }
   }
@@ -133,8 +142,7 @@ export class Conversation {
     const { npc, path, waiting } = cursor
     const target = npcs.find((item) => item.id === npc)
     if (!target || !Array.isArray(path) || !path.length || typeof waiting !== 'boolean') return
-    const script = new Conversation(target, progress)
-    script.stack.length = 0
+    const script = new Conversation(target, progress, true)
     let lines = target.lines
     for (const pair of path) {
       if (!Array.isArray(pair) || pair.length !== 2) return
@@ -145,6 +153,7 @@ export class Conversation {
       script.stack.push({ lines, index, selected })
       lines = choices?.[selected]?.lines ?? []
     }
+    if (script.line.auto && !waiting) return
     if (waiting && !script.request.encounter && !script.request.shop) return
     script.waiting = waiting
     return script

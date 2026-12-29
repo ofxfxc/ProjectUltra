@@ -37,6 +37,7 @@ export interface Option {
 
 /** @brief 一次战斗对宿主发出的音效或反馈事件。 */
 export type Feedback =
+  | 'notice'
   | 'move'
   | 'ok'
   | 'pulse'

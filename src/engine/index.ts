@@ -8,11 +8,20 @@ export * from './game.ts'
 export * from './input.ts'
 export * from './i18n.ts'
 export { engineMessages } from './locales/index.ts'
-export { World, type WorldSave } from './world.ts'
+export {
+  World,
+  type WorldSave,
+  type AgentSave,
+  type SignalSink,
+  type FieldSignal,
+  type Behaviour,
+} from './world.ts'
 export type {
   Actor,
   Footprint,
   FollowRules,
+  Pursuit,
+  Patrol,
   Direction,
   Rect,
   NPC,

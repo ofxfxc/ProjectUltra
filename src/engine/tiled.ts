@@ -1,4 +1,5 @@
 /** @file 有限正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+import type { Patrol, Direction } from './world/model.ts'
 import type { Room, Point, Rect, Exit, NPC, Line } from './world.ts'
 
 /** @brief Tiled 基本属性，使用编辑器中的原始属性名。 */
@@ -8,6 +9,8 @@ export type TileProperties = Readonly<Record<string, string | number | boolean>>
 export interface TiledOptions {
   id: string
   script?: (name: string, properties: TileProperties) => readonly Line[]
+  /** @brief 用对象名和属性覆盖 NPC 的行走、警觉或冲刺参数。 */
+  patrol?: (id: string, properties: TileProperties) => Patrol | undefined
   /** @brief 外部 TSJ 数据表，按 Tiled 中的 source 路径查找。 */
   tilesets?: Readonly<Record<string, unknown>>
 }
@@ -130,7 +133,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
   function addObject(o: Json, offsetX: number, offsetY: number) {
     const kind = (string(o.type) ?? string(o.class) ?? '').toLowerCase()
     if (!['spawn', 'solid', 'bounds', 'npc', 'exit'].includes(kind)) return
-    if (o.rotation || o.ellipse || o.polygon || o.polyline || o.capsule)
+    if (o.rotation || o.ellipse || o.polygon || (o.polyline && kind !== 'npc') || o.capsule)
       throw Error('请使用不旋转的点或矩形 ' + kind)
     const x = number(o.x, 'x') + offsetX
     const y = number(o.y, 'y') + offsetY
@@ -154,6 +157,38 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
       if (npcs.some((n) => n.id === id)) throw Error('重复的 NPC ID ' + id)
       const text = string(p.text)
       const lines = options.script?.(string(p.script) ?? id, p) ?? (text ? [{ text }] : [])
+      const extra = options.patrol?.(id, p)
+      const route = o.polyline
+        ? entries(o.polyline)
+            .map((point) => ({
+              x: x + number(point.x, 'polyline.x'),
+              y: y + number(point.y, 'polyline.y'),
+            }))
+            .filter((pt) => pt.x !== x || pt.y !== y)
+        : undefined
+      const key = (k: string) => (p[k] === undefined ? undefined : number(p[k], k))
+      const patrol: Patrol | undefined =
+        extra || route || p.radius !== undefined
+          ? {
+              facing: string(p.facing) as Direction | undefined,
+              speed: key('speed'),
+              pause: key('pause'),
+              waypoints: route,
+              chase:
+                p.radius === undefined
+                  ? undefined
+                  : {
+                      radius: number(p.radius, 'radius'),
+                      speed: key('chaseSpeed'),
+                      fov: key('fov'),
+                      alert: key('alert'),
+                      grace: key('grace'),
+                      acceleration: key('acceleration'),
+                      memory: key('memory'),
+                    },
+              ...extra,
+            }
+          : undefined
       npcs.push({
         id,
         x,
@@ -163,7 +198,8 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         requires,
         when,
         hiddenBy: string(p.hiddenBy),
-        passable: p.passable === true,
+        passable: p.passable === undefined ? !!patrol?.chase : p.passable === true,
+        patrol,
         touch: p.touch === undefined ? undefined : number(p.touch, 'touch'),
       })
       return

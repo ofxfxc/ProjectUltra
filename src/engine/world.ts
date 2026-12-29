@@ -1,5 +1,7 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
 import type { Reward } from './campaign.ts'
+import { Patrols, type AgentSave, type SignalSink } from './world/pursuit.ts'
+export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
 import { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
@@ -31,6 +33,7 @@ export interface WorldSave {
   flags: string[]
   variables?: Record<string, number>
   conversation?: Cursor
+  agents?: AgentSave[]
 }
 
 function validPoint(room: Room, point: Point) {
@@ -46,6 +49,8 @@ export class World {
   private progress: Progress
   private readonly grant: (reward: Reward) => void
   private script?: Conversation
+  private patrols: Patrols
+  private readonly signal: SignalSink
 
   /**
    * @brief 从首个房间开始，预先校验标识、出口指向和出生位置。
@@ -58,9 +63,11 @@ export class World {
     followerCount = 0,
     grant: (reward: Reward) => void = () => {},
     i18n = new I18n(),
+    signal: SignalSink = () => {},
   ) {
     this.i18n = i18n
     this.grant = grant
+    this.signal = signal
     this.progress = new Progress(grant)
     if (!rooms.length) throw Error('至少需要一个房间')
     if (!Number.isSafeInteger(followerCount) || followerCount < 0)
@@ -80,6 +87,7 @@ export class World {
       }
     }
     this.current = rooms[0]
+    this.patrols = new Patrols(this.current)
     this.party = new Party(followerCount, this.current, this.npcs)
   }
 
@@ -101,9 +109,15 @@ export class World {
   /** @brief 当前可见的交互对象，也参与移动碰撞。 */
   get npcs(): readonly NPC[] {
     return (
-      this.room.npcs?.filter((n) => this.progress.allows(n) && (!n.hiddenBy || !this.has(n.hiddenBy))) ??
-      []
+      this.room.npcs
+        ?.filter((n) => this.progress.allows(n) && (!n.hiddenBy || !this.has(n.hiddenBy)))
+        .map((n) => this.patrols.resolve(n)) ?? []
     )
+  }
+
+  /** @brief 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。 */
+  agent(id: string) {
+    return this.patrols.read(id)
   }
 
   /** @brief 最近的可交互对象，交互距离为 68 像素。 */
@@ -168,22 +182,32 @@ export class World {
         return
       }
     }
-    const exit = this.party.move(dt, held, this.room, this.npcs, this.progress)
-    if (!exit) return
-    if ('lines' in exit) {
-      this.party.stop()
-      this.script = new Conversation(exit, this.progress)
+    if (!Number.isFinite(dt) || dt < 0) return
+    const steps = this.patrols.active ? Math.max(1, Math.ceil(dt * 120)) : 1
+    const delta = dt / steps
+    const npcs = this.npcs
+    for (let i = 0; i < steps; i++) {
+      const exit =
+        this.party.move(delta, held, this.room, npcs, this.progress) ??
+        this.patrols.step(delta, this.hero, npcs, this.signal)
+      if (!exit) continue
+      if ('lines' in exit) {
+        this.party.stop()
+        this.script = new Conversation(exit, this.progress)
+        return
+      }
+      this.current = this.rooms.get(exit.to)!
+      this.patrols = new Patrols(this.room)
+      this.party = new Party(
+        this.followers.length,
+        this.room,
+        this.npcs,
+        exit.spawn ?? this.room.spawn,
+        exit.facing ?? this.hero.dir,
+      )
+      this.script = undefined
       return
     }
-    this.current = this.rooms.get(exit.to)!
-    this.party = new Party(
-      this.followers.length,
-      this.room,
-      this.npcs,
-      exit.spawn ?? this.room.spawn,
-      exit.facing ?? this.hero.dir,
-    )
-    this.script = undefined
   }
 
   /**
@@ -192,7 +216,9 @@ export class World {
    * @param won 胜利后写入对应标记并继续对话，失败则直接回到探索。
    */
   resume(won: boolean, spared = false): void {
+    if (!this.encounter) return
     this.script?.resume(won, spared)
+    this.patrols.reset()
   }
 
   /** @brief 生成独立存档快照。遭遇中保存时保留请求 ID，具体战斗状态由外部负责。 */
@@ -207,6 +233,7 @@ export class World {
       flags: [...this.progress.flags],
       variables: Object.fromEntries(this.progress.variables),
       ...(conversation ? { conversation } : {}),
+      ...(this.patrols.active ? { agents: this.patrols.save() } : {}),
     }
   }
 
@@ -251,6 +278,9 @@ export class World {
       ...(dir ? { dir } : {}),
       ...(running !== undefined ? { running } : {}),
     }))
+    const patrols = new Patrols(room)
+    if (data.agents !== undefined && !patrols.restore(data.agents)) return false
+    this.patrols = patrols
     this.party = new Party(this.followers.length, room, [], hero, hero.dir, points)
     this.current = room
     this.progress = restored

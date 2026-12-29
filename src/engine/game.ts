@@ -42,6 +42,9 @@ export class Game extends Campaign {
       project.heroes.length - 1,
       (reward) => this.grant(reward),
       i18n,
+      (cue) => {
+        if (cue === 'notice') notify('notice')
+      },
     )
     for (const room of project.rooms) {
       for (const npc of room.npcs ?? []) this.validateScript(npc.lines)
@@ -61,6 +64,7 @@ export class Game extends Campaign {
     }
     for (const line of lines) {
       check(line)
+      if (line.auto && line.choices?.length) throw new RangeError('自动事件不能包含选项')
       for (const choice of line.choices ?? []) {
         check(choice)
         if (choice.lines) this.validateScript(choice.lines)
