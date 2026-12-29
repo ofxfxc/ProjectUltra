@@ -1,4 +1,8 @@
 /** @file 战斗各阶段的拦截点与通知。 */
+import type { GameScope } from '../events/game-events.ts'
+import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../combat.ts'
+import type { Intent, AttackIntent, TeamTurn, WaveReport } from './model.ts'
+import type { Arena, Contact } from '../arena.ts'
 import type { Encounter } from '../encounter.ts'
 import type { Command } from '../combat.ts'
 import type { Point } from '../arena.ts'
@@ -37,8 +41,28 @@ export interface PlanRequest {
   command: Command
 }
 
+/** @brief 一个在场敌人的活动作用域。结束回调在该实例离场时运行。 */
+export interface EnemyLife {
+  battle: Encounter
+  agent: EnemyAgent
+  scope: GameScope
+}
+
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
+  'enemy:enter': EnemyLife
+  'enemy:leave': EnemyLife & { reason: Resolution }
+  'enemy:phase': EnemyLife & { previous: number; phase: number }
+  'enemy:intent': EnemyLife & { intent?: Intent }
+  'team:intents': { battle: Encounter; team: TeamTurn; intents: readonly AttackIntent[] }
+  'action:result': { battle: Encounter; result: ActionResult; index: number }
+  'action:change': { battle: Encounter; change: BattleChange; result?: ActionResult }
+  'wave:start': { battle: Encounter; arena: Arena; scope: GameScope }
+  'wave:end': { battle: Encounter; arena?: Arena; report: WaveReport }
+  'wave:contact': { battle: Encounter; contact: Contact; agent?: EnemyAgent }
+  'battle:damage': { battle: Encounter; index: number; damage: number; source?: number }
+  'battle:hurt': { battle: Encounter; index: number; damage: number; source?: number }
+  'battle:round': { battle: Encounter; round: number }
   'battle:input': BattleInput
   'battle:step': BattleInput
   'battle:stage': { battle: Encounter; from: Stage; stage: Stage }

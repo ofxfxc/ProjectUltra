@@ -1,3 +1,5 @@
+import type { Lifecycle } from './lifecycle.ts'
+import { synchronous } from '../events/diagnostics.ts'
 import { Arena, combineGraze, type ArenaOptions, type Contact } from '../arena.ts'
 import type { Combat } from '../combat.ts'
 import type { Intent, AttackIntent, EncounterSpec, WaveReport } from './model.ts'
@@ -14,20 +16,64 @@ function targetOf(rule: Intent['target'], b: Combat, offset: number) {
   )
 }
 
-/** @brief 对在场敌人独立选招。旧的轮换配置按整体波次处理，不按敌人数重复发射。 */
-export function decide(spec: EncounterSpec, b: Combat, previous?: WaveReport): AttackIntent[] {
-  const live = b.enemies.flatMap((e, i) => (e.hp && !e.spared ? [i] : []))
-  if (!spec.strategy) return [{ source: live[0], wave: b.round % spec.waves.length }]
-  const { strategy } = spec
-  return live.flatMap((index) => {
-    const intent = strategy({ combat: b, index, enemy: b.enemies[index], round: b.round, previous })
-    if (!intent) return []
+/** @brief 每个在场实例独立选招，然后给整队一次协调机会。恢复旧的单一攻击可设 wavePolicy: shared。 */
+export function decide(
+  spec: EncounterSpec,
+  b: Combat,
+  previous?: WaveReport,
+  runtime?: Lifecycle,
+): AttackIntent[] {
+  const live = b.agents.filter((a) => a.active)
+  const intents: AttackIntent[] = []
+  const automatic = new Map<number, number>()
+  for (const agent of live) {
+    const { index, state: enemy } = agent
+    const ctx = { combat: b, enemy, index, agent, live, round: b.round, previous }
+    let intent: Intent | undefined
+    try {
+      if (enemy.brain) intent = enemy.brain(ctx)
+      else if (enemy.moves) intent = agent.choose(ctx)
+      else if (spec.strategy) intent = spec.strategy(ctx)
+      else if (spec.wavePolicy !== 'shared' || agent === live[0]) {
+        const wave = (b.round + (spec.wavePolicy === 'shared' ? 0 : index)) % spec.waves.length
+        const duplicate = automatic.get(wave) ?? 0
+        automatic.set(wave, duplicate + 1)
+        intent = duplicate ? { wave, delay: duplicate * 0.25 } : { wave }
+      }
+      synchronous(intent)
+      if (runtime) intent = runtime.intent(agent, intent)
+      if (intent)
+        intents.push({ ...intent, source: index, target: targetOf(intent.target, b, index + b.round) })
+    } catch (error) {
+      if (!runtime) throw error
+      runtime.fault('strategy', agent.id, error)
+    }
+  }
+  const team = { combat: b, round: b.round, live, previous, intents }
+  let arranged: readonly AttackIntent[] = intents
+  if (spec.coordinate) {
+    try {
+      arranged = spec.coordinate(team)
+      synchronous(arranged)
+      if (!Array.isArray(arranged)) throw new TypeError('编队规则必须返回数组')
+    } catch (error) {
+      if (!runtime) throw error
+      runtime.fault('coordinate', 'team', error)
+      arranged = intents
+    }
+  }
+  if (runtime) arranged = runtime.team(team, arranged)
+  if (!Array.isArray(arranged)) throw new TypeError('无效的攻击列表')
+  return arranged.filter((intent: AttackIntent) => {
+    if (!b.agents[intent.source]?.active) return false
     if (
-      typeof intent.wave === 'number' &&
-      (!Number.isSafeInteger(intent.wave) || !spec.waves[intent.wave])
+      (intent.wave !== undefined &&
+        typeof intent.wave !== 'function' &&
+        (!Number.isSafeInteger(intent.wave) || !spec.waves[intent.wave])) ||
+      (intent.delay !== undefined && (!Number.isFinite(intent.delay) || intent.delay < 0))
     )
-      throw new RangeError('不存在的攻击波次 ' + intent.wave)
-    return [{ ...intent, source: index, target: targetOf(intent.target, b, index + b.round) }]
+      throw new RangeError('不存在的攻击波次或延迟无效 ' + intent.wave)
+    return true
   })
 }
 
@@ -44,7 +90,7 @@ export function createArena(options: ArenaOptions, b: Combat) {
   })
 }
 
-type Layer = { options: ArenaOptions; intent: AttackIntent }
+type Layer = { options: ArenaOptions; intent: AttackIntent; start: number }
 
 /** @brief 多个来源共享一个碰撞场。第一层提供心形和边框，所有层必须兼容，持续时间取最大值。 */
 export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly AttackIntent[]) {
@@ -52,7 +98,7 @@ export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly A
   for (const intent of intents) {
     if (intent.wave === undefined) continue
     const make = typeof intent.wave === 'number' ? spec.waves[intent.wave] : intent.wave
-    const options = make(b.round, b)
+    const options = make(b.round, b, b.agents[intent.source])
     if (!Number.isFinite(options.duration) || options.duration <= 0) throw new RangeError('无效波次时长')
     if (layers.length) {
       const base = layers[0].options
@@ -65,17 +111,19 @@ export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly A
       )
         throw new RangeError('协同波次的初始边界和心形模式必须一致')
     }
-    layers.push({ options, intent })
+    layers.push({ options, intent, start: Math.round((intent.delay ?? 0) * 120) / 120 })
   }
   if (!layers.length) return
   return createArena(
     {
       ...layers[0].options,
-      duration: Math.max(...layers.map((l) => l.options.duration)),
+      duration: Math.max(...layers.map((l) => l.start + l.options.duration)),
       pattern(a, dt) {
-        for (const { options, intent } of layers) {
-          const fire = options.pattern
-          if (fire && a.time < options.duration) a.within(intent, () => fire(a, dt))
+        for (const { options, intent, start } of layers) {
+          if (b.agents[intent.source] && !b.agents[intent.source].active) continue
+          const fire = options.pattern,
+            t = a.globalTime - start
+          if (fire && t >= 0 && t < options.duration) a.within(intent, () => fire(a, dt), t)
         }
       },
     },

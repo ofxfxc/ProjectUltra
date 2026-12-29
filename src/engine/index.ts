@@ -84,3 +84,4 @@ export type {
   PlanRequest,
   Departure,
 } from './encounter/events.ts'
+export type { EnemyLife } from './encounter/events.ts'

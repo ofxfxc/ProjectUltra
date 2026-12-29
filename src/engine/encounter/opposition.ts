@@ -1,3 +1,6 @@
+import type { Encounter } from '../encounter.ts'
+import type { Lifecycle } from './lifecycle.ts'
+import type { GameScope } from '../events/game-events.ts'
 import type { Arena, Contact, Point } from '../arena.ts'
 import type { Combat } from '../combat.ts'
 import type { AttackIntent, EncounterSpec, FeedbackSink, WaveReport } from './model.ts'
@@ -15,28 +18,64 @@ export class Opposition {
   previous?: WaveReport
   private report: Report
   private hits = 0
+  private readonly battle: Encounter
+  private readonly life: Lifecycle
+  waveScope?: GameScope
 
-  constructor(spec: EncounterSpec, b: Combat, notify: FeedbackSink) {
-    this.spec = spec
+  constructor(battle: Encounter, life: Lifecycle, notify: FeedbackSink) {
+    this.life = life
+    this.battle = battle
+    const b = battle.combat
+    this.spec = battle.spec
     this.combat = b
     this.notify = notify
     this.report = new Report(b)
   }
 
   decide() {
-    this.intents = decide(this.spec, this.combat, this.previous)
+    try {
+      this.intents = decide(this.spec, this.combat, this.previous, this.life)
+    } catch (error) {
+      this.life.fault('strategy', 'team', error)
+      this.intents = []
+    }
     this.speech = new SpeechTrack(this.combat, this.intents)
     this.report = new Report(this.combat)
     return this.speech.active
   }
 
   start() {
-    this.arena = composeWaves(this.spec, this.combat, this.intents)
+    try {
+      this.arena = composeWaves(this.spec, this.combat, this.intents)
+    } catch (error) {
+      this.life.fault('wave-setup', 'team', error)
+      for (const intent of this.intents) {
+        if (intent.wave === undefined) continue
+        try {
+          this.arena = composeWaves(this.spec, this.combat, [intent])
+          this.intents = [intent]
+          break
+        } catch (failure) {
+          this.life.fault('wave-setup', String(intent.source), failure)
+        }
+      }
+    }
     return !!this.arena
   }
 
   private resolve(event: Contact, injured: Set<number>) {
     const b = this.combat
+    const battle = this.battle
+    const agent = event.source === undefined ? undefined : b.agents[event.source]
+    if (battle.events.wants('wave:contact')) {
+      const request = battle.events.emit(
+        'wave:contact',
+        { battle, contact: { ...event }, agent },
+        agent?.id,
+      )
+      if (request.cancelled) return
+      event = request.data.contact
+    }
     const { source, kind, target, amount } = event
     this.report.record(event)
     if (kind === 'graze') return this.notify('graze')
@@ -65,11 +104,18 @@ export class Opposition {
     const inflict = this.intents.find((intent) => intent.source === source)?.inflict
     let hurt = false
     for (const i of victims) {
-      const n = b.hit(i, amount, source)
+      const request = battle.events.emit(
+        'battle:damage',
+        { battle, index: i, damage: amount, source },
+        i,
+      )
+      if (request.cancelled) continue
+      const n = b.hit(i, request.data.damage, source)
       if (!n) continue
       hurt = true
       injured.add(i)
       this.report.damage[i] += n
+      battle.events.emit('battle:hurt', { battle, index: i, damage: n, source }, i)
       if (inflict) b.affect('party', i, inflict)
     }
     this.notify(hurt ? 'hit' : 'defend')
@@ -96,12 +142,24 @@ export class Opposition {
   finish() {
     const report = this.report.snapshot(this.arena)
     this.previous = report
+    this.battle.events.emit(
+      'wave:end',
+      { battle: this.battle, arena: this.arena, report },
+      this.battle.id,
+    )
+    this.waveScope?.dispose()
+    this.waveScope = undefined
     if (this.combat.phase === 'wave') {
       for (const intent of this.intents) {
-        const response = intent.respond?.(report, report.bySource[intent.source])
-        if (response) this.combat.respond(intent.source, response)
+        try {
+          const response = intent.respond?.(report, report.bySource[intent.source])
+          if (response) this.combat.respond(intent.source, response)
+        } catch (error) {
+          this.life.fault('wave-response', String(intent.source), error)
+        }
       }
       this.combat.endWave()
+      this.life.aftermath()
     }
     this.arena = undefined
     this.intents = []

@@ -41,6 +41,7 @@ export class Arena {
   private pending = 0
   private finished = false
   private elapsed = 0
+  private patternTime?: number
 
   /** @brief 创建一轮弹幕，可直接发射或在首个物理步由脚本发射。 */
   constructor(options: ArenaOptions) {
@@ -106,6 +107,10 @@ export class Arena {
   }
   /** @brief 已实际经过的秒数，不含擦弹缩短的时间。 */
   get time() {
+    return this.patternTime ?? this.elapsed
+  }
+  /** @brief 多敌人错开发射时，返回未扣除该层延迟的物理场总时间。 */
+  get globalTime() {
     return this.elapsed
   }
   /** @brief 剩余时间比例。擦弹会提前结束波次，不会跳过中间的物理步骤。 */
@@ -143,8 +148,14 @@ export class Arena {
   }
 
   /** @brief 在本次同步发射内指定来源与默认目标，支持嵌套并在异常时还原。 */
-  within(emitter: Emitter, run: () => void) {
-    this.field.within(emitter, run)
+  within(emitter: Emitter, run: () => void, localTime = this.patternTime) {
+    const previous = this.patternTime
+    this.patternTime = localTime
+    try {
+      this.field.within(emitter, run)
+    } finally {
+      this.patternTime = previous
+    }
   }
 
   /** @brief 当前物理步结束后立即退出波次。可由剧情或全部目标被破坏等事件触发。 */

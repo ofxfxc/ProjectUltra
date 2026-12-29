@@ -1,3 +1,4 @@
+import { Lifecycle } from './encounter/lifecycle.ts'
 import { CommandTree, type Row } from './encounter/tree.ts'
 import type { BattleInput, Departure, MenuSelection } from './encounter/events.ts'
 import { synchronous } from './events/diagnostics.ts'
@@ -142,6 +143,15 @@ export class Encounter {
   /** @brief 当前攻击时序。保留到下一次结算，方便回看各队员成绩。 */
   timing?: AttackTrack
   private readonly opposition: Opposition
+  private readonly lifecycle: Lifecycle
+  /** @brief 所有实例的作用域，离场者保留可查询身份，临时行为自动结束。 */
+  get enemies() {
+    return this.lifecycle.members
+  }
+  /** @brief 波次本地的临时资源，结束时撤销。 */
+  get waveScope() {
+    return this.opposition.waveScope
+  }
   private readonly disturbance: MenuTrack
   injuredParty: readonly number[] = []
   private notify: FeedbackSink
@@ -174,7 +184,8 @@ export class Encounter {
     this.assisted = !!retry.assisted
     this.combat = prepareBattle(spec, heroes, items, i18n, retry)
     this.notify = notify
-    this.opposition = new Opposition(spec, this.combat, notify)
+    this.lifecycle = new Lifecycle(this)
+    this.opposition = new Opposition(this, this.lifecycle, notify)
     this.disturbance = new MenuTrack(spec.menu)
     if (this.combat.phase === 'lost') this.stage = 'lost'
     if (!context.deferStart) this.start()
@@ -184,7 +195,7 @@ export class Encounter {
   start() {
     if (this.started || this.scope.disposed) return
     this.started = true
-    this.events.emit('battle:start', { battle: this }, this.id)
+    this.lifecycle.start()
   }
 
   /** @brief 释放此战斗注册的临时监听与计时器。 */
@@ -280,11 +291,7 @@ export class Encounter {
     if (this.finished || this.leaving || this.scope.disposed || !exit.id) return false
     this.leaving = true
     try {
-      const request = this.events.emit(
-        'battle:beforeExit',
-        { battle: this, exit: { ...exit } },
-        exit.id,
-      )
+      const request = this.events.emit('battle:beforeExit', { battle: this, exit: { ...exit } }, exit.id)
       if (request.cancelled || !request.data.exit?.id) return false
       this.exitData = request.data.exit
       this.enter('escaped')
@@ -329,6 +336,7 @@ export class Encounter {
     this.lastPlans = [...this.combat.plans]
     this.lastQuality = [...(this.timing?.scores ?? [])]
     this.combat.resolve(this.lastQuality)
+    this.lifecycle.results()
     this.enter('log')
     if (this.combat.results[0]?.plan.command.kind === 'magic') this.notify('magic')
   }
@@ -339,13 +347,17 @@ export class Encounter {
       this.notify('win')
       return
     }
-    if (this.opposition.decide()) this.enter('speech')
+    const speak = this.opposition.decide()
+    if (this.finished) return
+    if (speak) this.enter('speech')
     else this.beginWave()
   }
 
   private beginWave() {
     if (this.opposition.start()) {
+      const scope = (this.opposition.waveScope = this.scope.fork())
       this.enter('wave')
+      this.events.emit('wave:start', { battle: this, scope, arena: this.arena! }, this.id)
       if (this.waveClock.start()) this.notify('spinIn')
     } else this.endTurn()
   }
@@ -355,7 +367,10 @@ export class Encounter {
     if (state === 'won' || state === 'lost') {
       this.enter(state)
       this.notify(state === 'won' ? 'win' : 'lose')
-    } else this.enter('command')
+    } else if (!this.finished) {
+      this.enter('command')
+      this.events.emit('battle:round', { battle: this, round: this.round }, this.id)
+    }
   }
 
   private selection(index: number, option: Option): MenuSelection {

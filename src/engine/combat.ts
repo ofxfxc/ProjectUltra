@@ -17,6 +17,8 @@ import type {
   BattleChange,
   BattleStatus,
 } from './combat/model.ts'
+import { EnemyAgent } from './combat/agent.ts'
+export { EnemyAgent, type EnemyMove } from './combat/agent.ts'
 import { Roster } from './combat/roster.ts'
 import { integer, present, validateAct } from './combat/rules.ts'
 import {
@@ -43,6 +45,8 @@ export class Combat {
   private readonly orders: Orders
   private state: CombatPhase = 'plan'
   readonly i18n: I18n
+  /** @brief 原始索引不变的敌方实例。 */
+  readonly agents: readonly EnemyAgent[]
   /** @brief 运行时解析的上轮消息，切换语言无需重新结算。 */
   lastReport: readonly Text[] = []
   /** @brief 每条指令的实际结果，供演出和脚本读取。 */
@@ -69,6 +73,13 @@ export class Combat {
     this.i18n = i18n
     this.roster = new Roster(party, enemies, items, tp, rules)
     this.orders = new Orders(this.roster)
+    const used = new Set<string>()
+    this.agents = this.enemies.map((enemy, index) => {
+      let id = enemy.id || 'enemy-' + index
+      while (used.has(id)) id += '-' + index
+      used.add(id)
+      return new EnemyAgent(this, index, id)
+    })
     if (this.roster.heroes.every((hero) => !hero.hp)) this.state = 'lost'
   }
 

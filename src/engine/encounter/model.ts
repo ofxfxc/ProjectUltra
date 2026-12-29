@@ -1,3 +1,6 @@
+import type { EnemyAgent } from '../combat/agent.ts'
+import type { Encounter } from '../encounter.ts'
+import type { Cancel } from '../events/lifetime.ts'
 import type { CommandSource } from './tree.ts'
 import type { RetryAid } from './retry.ts'
 import type { MenuScript } from './menu.ts'
@@ -6,7 +9,7 @@ import type { BattleRules, Combat, Command, Enemy, EnemyState, BattleStatus } fr
 import type { Text } from '../i18n.ts'
 
 /** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
-export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
+export type WaveFactory = (round: number, combat: Combat, agent?: EnemyAgent) => ArenaOptions
 
 /** @brief 一个练习情境中的选令阶段。按真实出手顺序填写，未指定的空闲队员自动防御。 */
 export interface PracticeTurn {
@@ -35,7 +38,13 @@ export interface EncounterSpec {
   waveNames?: readonly string[]
   /** @brief 附加的实战情境，排列在所有单独波次之后。 */
   scenarios?: readonly PracticeScenario[]
-  /** @brief 不配置时沿用单波循环。有策略时为每个在场敌人单独生成一次意图。 */
+  /** @brief 选择每个实例的默认波次。shared 兼容原有整队共用单个攻击的关卡。 */
+  wavePolicy?: 'individual' | 'shared'
+  /** @brief 对选出的意图进行组队、互相支援或整体改写。 */
+  coordinate?: (team: TeamTurn) => readonly AttackIntent[]
+  /** @brief 开场注册本关规则，返回清理函数。 */
+  setup?: (battle: Encounter) => void | Cancel
+  /** @brief 逐个处理未配置 brain 或 moves 的在场敌人。 */
   strategy?: EnemyStrategy
   /** @brief 选令期可按时间扰动按钮或发射菜单弹幕。 */
   menu?: MenuScript
@@ -127,10 +136,21 @@ export interface WaveReport {
 /** @brief 在所有玩家指令完成后调用，每个在场的敌人只调用一次。 */
 export interface EnemyTurn {
   combat: Combat
+  agent: EnemyAgent
+  live: readonly EnemyAgent[]
   index: number
   enemy: Readonly<EnemyState>
   round: number
   previous?: WaveReport
+}
+
+/** @brief 整队协作阶段。可查看已经各自选出的攻击及所有在场实例。 */
+export interface TeamTurn {
+  combat: Combat
+  round: number
+  live: readonly EnemyAgent[]
+  previous?: WaveReport
+  intents: readonly AttackIntent[]
 }
 
 /** @brief 依据命中、弹反等波次统计所作的反应，可改变后续阶段。 */
@@ -144,6 +164,8 @@ export interface Response {
 /** @brief 一个敌人的回合。仅提供 lines 即可演出不发射的发言。 */
 export interface Intent {
   wave?: number | WaveFactory
+  /** @brief 从敌方回合开始到本层发射起点的秒数，按 120 Hz 物理帧对齐。 */
+  delay?: number
   lines?: readonly Speech[]
   target?: number | 'all' | 'weakest' | 'strongest' | 'rotate'
   /** @brief 子弹穿透护盾并造成伤害时附加的状态。 */

@@ -1,3 +1,7 @@
+import type { EnemyMove } from './agent.ts'
+import type { EnemyStrategy } from '../encounter/model.ts'
+import type { EnemyLife } from '../encounter/events.ts'
+import type { Cancel } from '../events/lifetime.ts'
 import type { AttackPattern } from '../encounter/timing.ts'
 import type { Text } from '../i18n.ts'
 
@@ -110,6 +114,13 @@ export interface Act {
 /** @brief 敌人配置。每名敌人拥有独立的交互列表及饶恕增量。 */
 export interface Enemy {
   id?: string
+  tags?: readonly string[]
+  seed?: number
+  /** @brief 实例装配入口。临时效果应绑定 life.scope，离场时自动撤销。 */
+  setup?: (life: EnemyLife) => void | Cancel
+  /** @brief 逐实例自定义策略，优先于 moves 和遭遇策略。 */
+  brain?: EnemyStrategy
+  moves?: readonly EnemyMove[]
   /** @brief 引用 Project.recruits 的物种 ID。省略则不参与招募。 */
   recruit?: string
   name: string
