@@ -109,6 +109,8 @@ export class Practice {
       337,
       18,
     )
+    const name = this.example.spec.waveNames?.[this.index]
+    if (name) text(c, tr.resolve(name), 384, 21, 16, '#ead9ff', 'center', 510)
     const hint = tr.t(soulHint(this.arena))
     text(
       c,

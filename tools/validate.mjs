@@ -31,6 +31,8 @@ if (!ids.length) problems.push('示例播放器需要至少一个遭遇')
 for (const id of ids) {
   try {
     const battle = game.encounter(id)
+    if (battle.spec.waveNames && battle.spec.waveNames.length !== battle.spec.waves.length)
+      problems.push(id + ' 波次命名数量与波次不一致')
     for (const [i, wave] of battle.spec.waves.entries()) {
       try {
         new Arena(wave(i, battle.combat))

@@ -11,6 +11,8 @@ export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
 export interface EncounterSpec {
   enemies: Enemy[]
   waves: WaveFactory[]
+  /** @brief 可选的波次名，顺序与 waves 对应，可使用翻译键。 */
+  waveNames?: readonly string[]
   /** @brief 不配置时沿用单波循环。有策略时为每个在场敌人单独生成一次意图。 */
   strategy?: EnemyStrategy
   /** @brief 选令期可按时间扰动按钮或发射菜单弹幕。 */

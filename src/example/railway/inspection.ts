@@ -135,6 +135,7 @@ export function inspection(pair = false): EncounterSpec {
     flavor: '@snip.flavor',
     enemies: pair ? [inspector('a'), inspector('b')] : [inspector('solo')],
     waves: [stubs, stamp, punches],
+    waveNames: ['@wave.stubs', '@wave.stamp', '@wave.punch'],
     tp: 30,
     strategy: ({ enemy, index, round, combat, previous }) => {
       const alone = combat.enemies.filter((e) => e.hp && !e.spared).length === 1

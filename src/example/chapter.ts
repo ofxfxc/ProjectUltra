@@ -132,4 +132,5 @@ export const warden: EncounterSpec = {
     },
   ],
   waves: [pendulum, chimes, hurdles, fan],
+  waveNames: ['@wave.pendulum', '@wave.chimes', '@wave.hurdles', '@wave.fan'],
 }
