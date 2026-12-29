@@ -1,3 +1,4 @@
+import { testWorkshop } from './workshop.mjs'
 import { Game } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 import { openChrome } from '../tools/chrome.mjs'
@@ -8,11 +9,14 @@ import assert from 'node:assert/strict'
 
 const html = await readFile(new URL('../index.html', import.meta.url))
 const chapter = await readFile(new URL('../adventure.html', import.meta.url))
+const debug = await readFile(new URL('../debug.html', import.meta.url))
+assert.ok(debug.includes('sourceMappingURL=data:application/json') && debug.includes('id="inspector"'))
+assert.ok(!chapter.includes('id="inspector"') && !chapter.includes('sourceMappingURL='))
 const server = createServer((req, res) => {
-  if (req.url !== '/' && req.url !== '/play') return res.writeHead(404).end()
+  if (!['/', '/play', '/debug'].includes(req.url)) return res.writeHead(404).end()
   res
     .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-    .end(req.url === '/play' ? chapter : html)
+    .end(req.url === '/play' ? chapter : req.url === '/debug' ? debug : html)
 })
 let browser
 try {
@@ -256,6 +260,8 @@ try {
   await controller.waitForSelector('[data-state^="world/bag"]')
   assert.deepEqual(errors, [])
   console.log('PASS 标准手柄映射、长按暂停、设置焦点隔离、背包')
+  await controller.close()
+  await testWorkshop(browser, url + 'debug')
 } finally {
   await browser?.close()
   server.close()

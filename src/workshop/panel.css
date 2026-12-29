@@ -1,0 +1,185 @@
+#inspect {
+  flex-shrink: 0;
+  color: #d5c4fb;
+  font: 600 13px monospace;
+  border: 1px solid #534568;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+#inspector {
+  --stroke: #39304f;
+  width: min(95vw, 620px);
+  max-height: min(94dvh, 880px);
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: #100e19;
+  color: #e1dcf1;
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+  font-size: 14px;
+  user-select: text;
+  scrollbar-width: thin;
+}
+#inspector h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 17px;
+}
+#inspector :is(.row, label) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+#inspector .row label {
+  flex: 1;
+}
+#inspector button#tools-jump {
+  flex: 0 0 auto;
+}
+#inspector :is(#tools-rate) {
+  min-width: 4.5em;
+}
+#inspector .row label:has(#tools-rate) {
+  flex: none;
+}
+#inspector :is(button, input[type='text'], select) {
+  font: inherit;
+  border-radius: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--stroke);
+  background: #1b1728;
+  color: #f5f4ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#inspector :is(input, select) {
+  user-select: text;
+  flex: 1;
+}
+#inspector input[type='checkbox'] {
+  flex: 0 0 17px;
+  accent-color: #a588f0;
+  height: 17px;
+  margin: 0;
+}
+#inspector label:has(input[type='checkbox']) {
+  justify-content: flex-start;
+}
+#inspector button {
+  flex: 1;
+}
+#inspector button#tools-close {
+  flex: none;
+}
+#inspector button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#inspector button:hover:enabled {
+  background: #43346a;
+  border-color: #816bb6;
+}
+#inspector button:active:enabled {
+  background: #604887;
+}
+#inspector :is(details, fieldset) {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--stroke);
+}
+#inspector details {
+  padding: 6px;
+  border: 0;
+}
+#inspector :is(legend, summary) {
+  color: #d5aaff;
+}
+#inspector summary {
+  cursor: pointer;
+}
+#inspector pre {
+  margin: 4px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #92f9dc;
+}
+#inspector small {
+  display: block;
+  color: #bab1d4;
+  line-height: 1.5;
+}
+#tools-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  background: #090712;
+  padding: 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+}
+#tools-stats dt {
+  color: #bbb3d0;
+}
+#tools-stats dd {
+  font: 13px/1.5 monospace;
+  margin: 0;
+  color: #91ece5;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1050px) and (min-height: 580px) {
+  body:has(#inspector:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 370px);
+    padding-right: 16px;
+  }
+  body:has(#inspector:not([hidden])) main {
+    width: min(97%, 1180px, calc((100dvh - 146px) * 16 / 9));
+  }
+  body:has(#inspector:not([hidden])) .brand span,
+  body:has(#inspector:not([hidden])) #version {
+    display: none;
+  }
+  body:has(#inspector:not([hidden])) nav button {
+    padding: 6px 8px;
+  }
+  body:has(#inspector:not([hidden])) .keys {
+    gap: 8px;
+  }
+  #inspector {
+    width: 100%;
+  }
+}
+@media (max-width: 1049px), (max-height: 579px) {
+  body:has(#inspector:not([hidden])) {
+    padding: 0 0 16px;
+    gap: 10px;
+  }
+  #inspector {
+    max-height: none;
+  }
+}
+@media (max-width: 700px) {
+  #inspect {
+    font-size: 12px;
+    padding: 4px;
+  }
+  #saves:not([hidden]) ~ #inspect {
+    display: none;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body:has(#inspector:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+}

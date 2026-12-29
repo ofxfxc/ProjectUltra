@@ -8,6 +8,8 @@ import { drawCover, drawMap, portrait } from './example/map.ts'
 
 import { drawMaestro } from './example/maestro.ts'
 import { drawWarden } from './example/warden.ts'
+import { inspector } from './workshop/inspector.ts'
+declare const __WORKSHOP__: boolean
 import { settings } from './settings.ts'
 
 const adventure = document.documentElement.dataset.edition === 'game'
@@ -54,6 +56,8 @@ const { save, load } = settings(game, toast, () => {
   start()
   change('world')
 })
+
+const inspect = __WORKSHOP__ ? inspector(game, change, toast) : undefined
 
 let timer = 0
 
@@ -127,6 +131,7 @@ function start() {
   game.start(update)
 }
 function update(p: Player) {
+  inspect?.()
   const stage =
     p.battle?.stage ??
     (p.mode === 'practice'

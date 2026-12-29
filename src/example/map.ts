@@ -266,8 +266,7 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
 export function drawMap(c: Canvas, game: Game, time: number): void {
   c.save()
   c.imageSmoothingEnabled = false
-  const map = [vault, station, coach].find((item) => item.room.id === game.world.room.id)
-  const cam = map ? cameraFor(map, game.world.hero) : { x: 0, y: 0 }
+  const cam = mapCamera(game)
   c.save()
   c.translate(-cam.x, -cam.y)
   backdrop(c, game.world, time, cam.x)
@@ -275,4 +274,10 @@ export function drawMap(c: Canvas, game: Game, time: number): void {
   c.restore()
   if (!game.world.dialogue && !game.shop) signs(c, game.world, time, cam.x)
   c.restore()
+}
+
+/** @brief 底图、人物和调试图层使用同一个相机原点。 */
+export function mapCamera(game: Game) {
+  const map = [vault, station, coach].find((item) => item.room.id === game.world.room.id)
+  return map ? cameraFor(map, game.world.hero) : { x: 0, y: 0 }
 }

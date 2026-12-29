@@ -1,0 +1,65 @@
+<section id="inspector" hidden aria-labelledby="tools-heading">
+  <div class="row">
+    <h2 id="tools-heading" data-i18n="tools.title"></h2>
+    <button id="tools-close" data-i18n="site.close"></button>
+  </div>
+  <div class="row">
+    <button id="tools-pause"></button>
+    <button id="tools-step" data-i18n="tools.step"></button>
+    <label>
+      <span data-i18n="tools.speed"></span>
+      <select id="tools-rate">
+        <option>0.25</option>
+        <option>0.5</option>
+        <option selected>1</option>
+        <option>2</option>
+        <option>4</option>
+      </select>
+    </label>
+  </div>
+  <label>
+    <input type="checkbox" checked id="tools-hit" />
+    <span data-i18n="tools.hit"></span>
+  </label>
+  <dl id="tools-stats"></dl>
+  <fieldset>
+    <legend data-i18n="site.battle"></legend>
+    <label>
+      <span data-i18n="tools.enemy"></span>
+      <select id="tools-encounter"></select>
+    </label>
+    <label>
+      <span data-i18n="tools.wave"></span>
+      <select id="tools-wave"></select>
+    </label>
+    <div class="row">
+      <button id="tools-fight" data-i18n="tools.fight"></button>
+      <button id="tools-play" data-i18n="tools.play"></button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend data-i18n="tools.plot"></legend>
+    <div class="row">
+      <label>
+        <span data-i18n="tools.room"></span>
+        <select id="tools-room"></select>
+      </label>
+      <button id="tools-jump" data-i18n="tools.jump"></button>
+    </div>
+    <details>
+      <summary data-i18n="tools.flags"></summary>
+      <label>
+        <span data-i18n="tools.flag"></span>
+        <input id="tools-flag" type="text" spellcheck="false" list="known-flags" maxlength="96" />
+      </label>
+      <datalist id="known-flags"></datalist>
+      <div class="row">
+        <button id="tools-set" data-i18n="tools.set"></button>
+        <button id="tools-clear" data-i18n="tools.clear"></button>
+      </div>
+      <pre id="tools-state"></pre>
+    </details>
+    <button id="tools-restore" data-i18n="tools.restore" disabled></button>
+    <small data-i18n="tools.note"></small>
+  </fieldset>
+</section>

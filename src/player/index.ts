@@ -34,20 +34,46 @@ export class Player {
   readonly input = new Input(unlock)
   readonly canvas: HTMLCanvasElement
   readonly skin: Theme
-  readonly story: StoryUI
+  private narrative: StoryUI
+  private original?: { game: Game; story: StoryUI; time: number }
+  /** @brief 当前剧情的对话、物品栏和演出控制器。 */
+  get story() {
+    return this.narrative
+  }
   readonly i18n: I18n
   readonly project: Project
   private trialId: string
   game: Game
   mode: Mode = 'world'
   paused = false
+  /** @brief 暂停时是否盖住画面。逐帧检查时可设为 false。 */
+  pauseOverlay = true
+  private rate = 1
+  private ticks = 0
+  /** @brief 已执行的逻辑帧总数，不包括暂停帧。 */
+  get frames() {
+    return this.ticks
+  }
+  /** @brief 调整每秒运行的逻辑帧数，不改变单帧碰撞步长。 */
+  get speed() {
+    return this.rate
+  }
+  set speed(value: number) {
+    if (!Number.isFinite(value) || value < 0.125 || value > 4)
+      throw new RangeError('播放速度须在 1/8 到 4 倍之间')
+    this.rate = value
+    this.lag = 0
+  }
   sound = true
   private ink: Ink
   private test: Encounter
   private practice: Practice
   private pointer?: Point
   private pointerId?: number
-  private clock = 0
+  private clocks: Record<Mode, number> = { world: 0, battle: 0, practice: 0 }
+  private get clock() {
+    return this.clocks[this.mode]
+  }
   private last = 0
   private lag = 0
   private request = 0
@@ -74,7 +100,7 @@ export class Player {
     canvas.height = 432
     this.ink = canvas.getContext('2d')!
     this.ink.imageSmoothingEnabled = false
-    this.story = new StoryUI(this.ink, skin)
+    this.narrative = new StoryUI(this.ink, skin)
     this.i18n = new I18n(project.locale, playerMessages, project.locales)
     this.game = new Game(project, sfx, this.i18n)
     this.test = this.game.encounter(encounterId)
@@ -116,6 +142,67 @@ export class Player {
   /** @brief 训练波次索引，首波为零。 */
   get waveIndex() {
     return this.practice.index
+  }
+
+  /** @brief 当前正在显示的战场。练习模式结束后保留最后一帧。 */
+  get arena() {
+    return this.mode === 'practice' ? this.practice.arena : this.battle?.arena
+  }
+
+  /** @brief 精确打开独立练习中的指定波次。编号从 0 开始，不推进剧情。 */
+  selectWave(index: number) {
+    if (
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      index >= this.project.encounters[this.trialId].waves.length
+    )
+      throw new RangeError('无效的训练波次')
+    this.practice.cycle(index - this.waveIndex)
+    this.switchMode('practice')
+  }
+
+  /** @brief 暂停并推进一帧，可选按键仅参与这一帧。 */
+  stepFrame(keys: readonly string[] = []) {
+    if (!this.paused) this.pause(true)
+    for (const key of keys) if (!['pause', 'mute'].includes(key)) this.input.tap(key)
+    this.step(1 / 60, true)
+    if (!this.paused) this.pause(true)
+    this.draw()
+  }
+
+  /** @brief 正在地图试跑时，宿主应禁用覆盖正式存档的操作。 */
+  get testing() {
+    return !!this.original
+  }
+
+  /**
+   * @brief 按当前剧情资源创建临时副本，进入指定房间的出生点。重复跳转沿用试跑进度。
+   * @details 正式剧情的战斗、对话光标和动画都留在原对象，不从存档重建。
+   */
+  playtest(id: string) {
+    const room = this.project.rooms.find((r) => r.id === id)
+    if (!room) return false
+    const data = this.game.save()
+    const g = new Game(this.project, sfx, this.i18n)
+    data.world = { ...g.world.save(), flags: data.world.flags, variables: data.world.variables }
+    if (!g.restore(data) || !g.world.travel(id)) return false
+    this.original ??= { game: this.game, story: this.story, time: this.clocks.world }
+    this.narrative = new StoryUI(this.ink, this.skin)
+    this.game = g
+    this.clocks.world = 0
+    this.switchMode('world')
+    return true
+  }
+
+  /** @brief 丢弃试跑副本并继续原剧情。没有试跑时不影响当前模式。 */
+  endPlaytest() {
+    if (!this.original) return false
+    this.game = this.original.game
+    this.narrative = this.original.story
+    this.clocks.world = this.original.time
+    this.original = undefined
+    this.switchMode('world')
+    return true
   }
 
   /** @brief 切换模式，后台的场景暂停推进。 */
@@ -163,7 +250,7 @@ export class Player {
       (e) => {
         unlock()
         if (this.paused) {
-          this.pause(false)
+          if (this.pauseOverlay) this.pause(false)
           return
         }
         if (e.button === 2) {
@@ -234,7 +321,7 @@ export class Player {
     )
   }
 
-  private step(dt: number) {
+  private step(dt: number, once = false) {
     const stage = this.battle?.stage
     const navigating =
       stage === 'command' ||
@@ -246,9 +333,11 @@ export class Player {
     this.input.poll(dt, navigating && !this.paused)
     const { held, pressed } = this.input
     if (pressed.has('mute')) this.sound = toggleAudio()
-    if (pressed.has('pause') || (this.paused && pressed.has('ok'))) this.pause(!this.paused)
-    if (!this.paused) {
-      this.clock += dt
+    if (!once && (pressed.has('pause') || (this.paused && this.pauseOverlay && pressed.has('ok'))))
+      this.pause(!this.paused)
+    if (!this.paused || once) {
+      this.ticks++
+      this.clocks[this.mode] += dt
       // 两帧之间的方向轻点也要传给向左、向右、向上翻转的重力。
       const active =
         pressed.size &&
@@ -292,7 +381,7 @@ export class Player {
     else this.skin.drawMap(c, this.game, this.clock)
     if (this.mode === 'world') this.story.draw(this.game)
     c.restore()
-    if (this.paused) {
+    if (this.paused && this.pauseOverlay) {
       c.fillStyle = '#060313dc'
       c.fillRect(0, 0, 768, 432)
       text(c, this.i18n.t('pause.title'), 384, 192, 30, '#ffc44a')
@@ -304,11 +393,11 @@ export class Player {
   start(afterDraw?: (p: Player) => void) {
     if (this.request) return
     const loop = (now: number) => {
-      this.lag += Math.min(0.1, (now - (this.last || now)) * 0.001)
+      this.lag += Math.min(0.1, (now - (this.last || now)) * 0.001) * (this.paused ? 1 : this.rate)
       this.last = now
       while (this.lag >= 1 / 60) {
-        this.step(1 / 60)
         this.lag -= 1 / 60
+        this.step(1 / 60)
       }
       this.draw()
       afterDraw?.(this)
@@ -325,4 +414,5 @@ export class Player {
     music('off')
   }
 }
+export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
 export { drawTiles } from './tiles.ts'

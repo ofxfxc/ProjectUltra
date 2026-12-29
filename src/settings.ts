@@ -77,6 +77,11 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   }
   field('import').onclick = () => field('file').click()
   field('file').onchange = async () => {
+    if (game.testing) {
+      field('file').value = ''
+      status.textContent = tr.t('tools.locked')
+      return
+    }
     const file = field('file').files?.[0]
     if (!file) return
     try {
@@ -92,6 +97,7 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     }
   }
   function save() {
+    if (game.testing) return toast(tr.t('tools.locked'))
     unlock()
     try {
       localStorage.setItem(key(), JSON.stringify(game.game.save()))
@@ -103,6 +109,7 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     }
   }
   function load() {
+    if (game.testing) return toast(tr.t('tools.locked'))
     unlock()
     try {
       const value = localStorage.getItem(key())

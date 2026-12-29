@@ -2,8 +2,10 @@ import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 
-/** @brief 内联入口脚本、授权、字体和样式，生成两个独立单页。 */
-async function bundle(minify, adventure = false) {
+/** @brief 内联入口脚本、授权、字体和样式。游戏剔除开发工具，调试版额外嵌入源码映射。 */
+async function bundle(minify, edition = 'workshop') {
+  const adventure = edition === 'game',
+    debug = edition === 'debug'
   const { outputFiles } = await build({
     entryPoints: ['src/main.ts'],
     bundle: true,
@@ -12,7 +14,9 @@ async function bundle(minify, adventure = false) {
     loader: { '.png': 'dataurl' },
     target: 'es2020',
     charset: 'utf8',
-    minify,
+    minify: minify && !debug,
+    define: { __WORKSHOP__: String(!adventure) },
+    sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
   })
   const notices = [
@@ -40,22 +44,39 @@ async function bundle(minify, adventure = false) {
     )
     .replace('ULTRA_FONT_DATA', () => font)
     .replace('<!-- LICENSE -->', () => '<!--\n' + license + '-->')
-  const page = adventure ? template.replace('data-edition="workshop"', 'data-edition="game"') : template
+  const panel = adventure ? '' : await readFile('src/workshop/panel.html', 'utf8')
+  const style = adventure ? '' : await readFile('src/workshop/panel.css', 'utf8')
+  const page = template
+    .replace('data-edition="workshop"', 'data-edition="' + edition + '"')
+    .replace('/* WORKSHOP_CSS */', () => style)
+    .replace('<!-- PANEL -->', () => panel)
+    .replace('<!-- INSPECT -->', () =>
+      adventure
+        ? ''
+        : '<button id="inspect" aria-controls="inspector" aria-expanded="false" title="F3">F3</button>',
+    )
   return page.replace(
     '<!-- SCRIPT -->',
     () => '<script>' + outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script>',
   )
 }
 
+const pages = {
+  '/': 'workshop',
+  '/index.html': 'workshop',
+  '/adventure.html': 'game',
+  '/debug.html': 'debug',
+}
 if (process.argv.includes('--serve')) {
   const port = Number(process.env.PORT ?? 5173)
   createServer(async (req, res) => {
-    if (!['/', '/index.html', '/adventure.html'].includes(req.url.split('?')[0])) {
+    const url = req.url.split('?')[0]
+    if (!Object.hasOwn(pages, url)) {
       res.writeHead(404).end()
       return
     }
     try {
-      const html = await bundle(false, req.url.split('?')[0] === '/adventure.html')
+      const html = await bundle(false, pages[url])
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
       res.end(html)
     } catch (error) {
@@ -63,15 +84,10 @@ if (process.argv.includes('--serve')) {
     }
   }).listen(port, '0.0.0.0', () => console.log('ProjectUltra listening on port ' + port))
 } else {
-  const html = await bundle(true)
-  await writeFile('index.html', html)
-  const chapter = await bundle(true, true)
-  await writeFile('adventure.html', chapter)
-  console.log(
-    'Built index.html (' +
-      Buffer.byteLength(html) +
-      ' bytes), adventure.html (' +
-      Buffer.byteLength(chapter) +
-      ' bytes)',
-  )
+  for (const [path, edition] of Object.entries(pages)) {
+    if (path === '/') continue
+    const html = await bundle(true, edition)
+    await writeFile(path.slice(1), html)
+    console.log('Built ' + path.slice(1) + ' (' + Buffer.byteLength(html) + ' bytes)')
+  }
 }
