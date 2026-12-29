@@ -1,0 +1,150 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { I18n } from '../src/engine/index.ts'
+import { SpeechTrack } from '../src/engine/encounter/speech.ts'
+import {
+  foeAnchor,
+  layoutBubble,
+  prepareSpeech,
+  balloon,
+  invalidateBubble,
+} from '../src/player/index.ts'
+
+const none = new Set(),
+  skip = new Set(['ok']),
+  silent = () => {}
+const dialogue = (text, source = 0, hold = 1) =>
+  new SpeechTrack({ i18n: new I18n('en'), enemies: [{ name: 'G' }, { name: 'M' }, { name: 'K' }] }, [
+    { source, lines: [{ text, hold, bubble: 'loud' }] },
+  ])
+function canvas() {
+  const marks = []
+  return {
+    marks,
+    save() {},
+    restore() {},
+    fillText(...args) {
+      marks.push(args)
+    },
+    fillRect() {},
+    measureText() {
+      return { width: parseInt(this.font) }
+    },
+  }
+}
+test('安全区覆盖全部阵形。长台词的每一页都在说话者和队伍之间', () => {
+  for (let n = 1; n <= 3; n++)
+    for (let party = 1; party <= 3; party++)
+      for (let i = 0; i < n; i++) {
+        const frame = dialogue('不会盖住伙伴的长句子。'.repeat(18), i).frame
+        const at = foeAnchor(n, i)
+        const { body, tip, pages, ends, padding, size, lineHeight } = layoutBubble(
+          canvas(),
+          frame,
+          at,
+          party,
+          n,
+        )
+        assert.ok(body.x >= (party === 1 ? 188 : 236))
+        assert.ok(tip.x < at.x - 36 && tip.y >= body.y && tip.y <= body.y + body.h)
+        assert.ok(body.x + body.w < tip.x)
+        assert.ok(body.y >= 10 && body.y + body.h <= 250)
+        assert.ok(ends.length > 1)
+        assert.equal(ends.at(-1), frame.glyphs.length)
+        for (const page of pages)
+          for (const g of page) {
+            assert.ok(g.y + lineHeight <= body.h)
+            assert.ok(g.x + size + 2 * padding <= body.w)
+          }
+      }
+})
+test('快进只显示当前页，下一次确认才翻页。改变字号与重排不会重置发言者', () => {
+  const track = dialogue('甲乙丙丁戊己')
+  const press = () => track.advance(0, skip, none, silent)
+  for (const ends of [[0, 6], [1, 1, 6], [7], [3.5, 6], []])
+    assert.throws(() => track.setPages(ends), RangeError)
+  track.setPages([2, 4, 6])
+  press()
+  assert.equal(track.frame.text, '甲乙')
+  assert.ok(track.frame.done)
+  press()
+  assert.equal(track.frame.page, 1)
+  assert.ok(!track.frame.done)
+  track.setPages([2, 5, 6])
+  press()
+  assert.equal(track.frame.text, '甲乙丙丁戊')
+  assert.equal(track.frame.page, 1)
+  track.advance(1.1, none, none, silent)
+  assert.equal(track.frame.page, 2)
+  press()
+  assert.equal(track.frame.text, '甲乙丙丁戊己')
+  press()
+  assert.equal(track.active, false)
+})
+test('主题按组件名路由，按战况覆盖。作者可换画外壳并复用文字，字体重测不重置剧情', () => {
+  const track = dialogue('甲\n乙\n丙\n丁\n戊', 1)
+  const battle = {
+    stage: 'speech',
+    combat: { party: [1, 2, 3], enemies: [1, 2] },
+    get speech() {
+      return track.frame
+    },
+    setSpeechPages: (v) => track.setPages(v),
+  }
+  const c = canvas()
+  let view
+  const theme = {
+    base: { size: 12 },
+    variants: {
+      loud: {
+        width: 120,
+        height: 80,
+        font: 'Custom',
+        size: 20,
+        align: 'center',
+        rows: 2,
+        draw(ctx, v) {
+          view = v
+          assert.equal(ctx, c)
+          v.drawText()
+        },
+      },
+    },
+    resolve: (b, l) => ({ color: b === battle && l.source === 1 ? 'orange' : 'red', tail: 0 }),
+  }
+  prepareSpeech(c, battle, theme)
+  assert.equal(track.frame.pages, 3)
+  track.advance(0, skip, none, silent)
+  invalidateBubble(c)
+  balloon(c, battle, [foeAnchor(2, 0), foeAnchor(2, 1)], theme)
+  assert.deepEqual(
+    c.marks.map((x) => x[0]),
+    ['甲', '乙'],
+  )
+  assert.equal(view.body.w, 120)
+  assert.equal(view.body.h, 80)
+  assert.equal(view.tip.x, view.body.x + 120)
+  assert.equal(view.size, 20)
+  assert.equal(view.anchor.y, 195)
+  assert.equal(c.fillStyle, 'orange')
+  assert.match(c.font, /20px Custom/)
+  assert.equal(view.line.page, 0)
+  assert.equal(view.line.bubble, 'loud')
+})
+test('只有换行、空字符串和极端容器有稳定页界', () => {
+  for (const text of ['', '\n'.repeat(12), '\n\n\n\n  甲\n\n\n\n  乙 ']) {
+    const track = dialogue(text)
+    const plan = layoutBubble(canvas(), track.frame, { x: 0, y: 0 }, 3, 3, {
+      width: 0,
+      height: -1,
+      area: { w: 20, h: 0 },
+      size: 200,
+      padding: 100,
+      tail: 900,
+    })
+    track.setPages(plan.ends)
+    assert.ok(plan.size > 0 && plan.body.h <= plan.area.h)
+    for (let i = 0; i < 20 && track.active; i++) track.advance(0, skip, none, silent)
+    assert.equal(track.active, false)
+  }
+})

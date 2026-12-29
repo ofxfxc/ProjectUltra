@@ -97,6 +97,8 @@ export type Feedback =
 /** @brief 敌方发言。speaker 默认使用发言敌人的名字。 */
 export interface Speech {
   text: Text
+  /** @brief 主题中的气泡组件标识。核心只传递键，排版由宿主决定。 */
+  bubble?: string
   speaker?: string
   voice?: number
   speed?: number

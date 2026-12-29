@@ -8,7 +8,11 @@ export interface SpeechFrame {
   speaker: string
   text: string
   full: string
+  /** @brief 当前页已显示完毕。page 从零开始，pages 为页数。 */
   done: boolean
+  page: number
+  pages: number
+  bubble?: string
   glyphs: readonly Glyph[]
   shown: number
   clock: number
@@ -25,6 +29,9 @@ export class SpeechTrack {
   private clock = 0
   private shown = 0
   private generation = -1
+  private ends: readonly number[] = []
+  private page = 0
+  private finishedAt?: number
   constructor(b: Combat, intents: readonly AttackIntent[]) {
     this.battle = b
     this.lines = intents.flatMap((i) => (i.lines ?? []).map((line) => ({ ...line, source: i.source })))
@@ -39,7 +46,33 @@ export class SpeechTrack {
     this.glyphs = typeset(tr.resolve(line.text), line.speed, line.voice)
     this.shown = this.clock = this.mouth = 0
     this.generation = tr.version
+    this.page = 0
+    this.ends = [this.glyphs.length]
+    this.finishedAt = undefined
   }
+  /** @brief 输入每一页末尾的源字素下标（不含）。无界面宿主默认整句一页。 */
+  setPages(ends: readonly number[]) {
+    this.load()
+    if (
+      !this.active ||
+      ends === this.ends ||
+      (ends.length === this.ends.length && ends.every((n, i) => n === this.ends[i]))
+    )
+      return
+    if (
+      ends.at(-1) !== this.glyphs.length ||
+      ends.some(
+        (n, i) => !Number.isSafeInteger(n) || n < 0 || (i ? n <= ends[i - 1] : !n && ends.length > 1),
+      )
+    )
+      throw new RangeError('气泡页界必须严格递增并覆盖整句')
+    const justTurned = this.page > 0 && this.shown === this.ends[this.page - 1]
+    this.ends = [...ends]
+    this.page = ends.findIndex((n) => n > this.shown || (!justTurned && n === this.shown))
+    if (this.page < 0) this.page = ends.length - 1
+    this.finishedAt = undefined
+  }
+
   get frame(): SpeechFrame | undefined {
     this.load()
     const line = this.lines[0]
@@ -53,7 +86,10 @@ export class SpeechTrack {
         .map((g) => g.value)
         .join(''),
       full: this.glyphs.map((g) => g.value).join(''),
-      done: this.shown === this.glyphs.length,
+      done: this.shown === this.ends[this.page],
+      page: this.page,
+      pages: this.ends.length,
+      bubble: line.bubble,
       glyphs: this.glyphs,
       shown: this.shown,
       clock: this.clock,
@@ -67,22 +103,33 @@ export class SpeechTrack {
     const skip = pressed.has('ok')
     const fast = held.has('back') || pressed.has('back')
     const before = this.shown
-    const end = this.glyphs.at(-1)?.time ?? 0
+    const stop = this.ends[this.page]
+    const end = this.glyphs[stop - 1]?.time ?? 0
     const hold = this.lines[0].hold ?? 1.3
     this.clock += dt
     this.mouth = Math.max(0, this.mouth - dt)
-    if (before === this.glyphs.length && (skip || this.clock >= end + hold)) {
-      this.lines.shift()
-      this.generation = -1
+    if (before === stop) {
+      this.finishedAt ??= this.clock - dt
+      if (skip || this.clock >= this.finishedAt + hold) {
+        this.mouth = 0
+        if (this.page + 1 < this.ends.length) {
+          this.page++
+          this.clock = end
+          this.finishedAt = undefined
+        } else {
+          this.lines.shift()
+          this.generation = -1
+        }
+      }
       return
     }
     if (skip || fast) {
       this.mouth = 0
-      this.shown = this.glyphs.length
+      this.shown = stop
       this.clock = Math.max(this.clock, end)
       return
     }
-    while (this.shown < this.glyphs.length && this.glyphs[this.shown].time <= this.clock) this.shown++
+    while (this.shown < stop && this.glyphs[this.shown].time <= this.clock) this.shown++
     if (this.shown > before) {
       const g = spokenBetween(this.glyphs, before, this.shown)
       if (g) {

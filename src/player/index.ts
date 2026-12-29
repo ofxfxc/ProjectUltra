@@ -1,4 +1,17 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { prepareSpeech, invalidateBubble } from './bubbles.ts'
+export {
+  balloon,
+  prepareSpeech,
+  invalidateBubble,
+  layoutBubble,
+  foeAnchor,
+  type BubbleView,
+  type BubbleTheme,
+  type BubbleStyle,
+  type BubbleLayout,
+  type BubblePainter,
+} from './bubbles.ts'
 import { playerMessages } from './locales/index.ts'
 export { populateLanguages } from './languages.ts'
 export { playerMessages } from './locales/index.ts'
@@ -121,6 +134,7 @@ export class Player {
       document.fonts?.addEventListener(
         'loadingdone',
         () => {
+          invalidateBubble(this.ink)
           this.story.box.invalidate()
           this.original?.story.box.invalidate()
         },
@@ -390,6 +404,8 @@ export class Player {
           pressed.has('down'))
           ? new Set([...held, ...pressed])
           : held
+      const speech = this.battle
+      if (speech?.stage === 'speech') prepareSpeech(this.ink, speech, this.skin.bubbles)
       if (this.mode === 'world') this.story.step(this.game, dt, active, pressed, this.pointer)
       else if (this.mode === 'practice') {
         const p = this.pointer

@@ -1,6 +1,6 @@
 import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
-import { balloon } from './speech.ts'
+import { balloon, foeAnchor, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
 import { gauges, partyCard } from './battle/hud.ts'
 import { commands } from './commands.ts'
@@ -35,6 +35,7 @@ export interface Skin {
   colors: string[]
   /** @brief 自定义绘制弹体或叠加调试判定。训练与剧情共用。 */
   arena?: ArenaView
+  bubbles?: BubbleTheme
   drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose): void
   drawEnemy(
     c: Ink,
@@ -69,7 +70,9 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   return party.map((_hero, i) => {
     const hero = s.pose.heroes[i]
     const color = skin.colors[i] ?? '#f2fbff'
-    const active = i === s.actor
+    const active =
+      i === s.actor &&
+      (b.stage === 'command' || b.stage === 'detail' || b.stage === 'target' || b.stage === 'timing')
     const hit = b.injuredParty.includes(i) && b.flash > 0
     const attacking =
       performing &&
@@ -174,9 +177,8 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   const mini = shift > 0.55
   return foes.map((_e, i) => {
     const entrance = Math.max(0, 1 - (time - s.opening) * 4)
-    const x = Math.round((single ? 560 + 83 * shift : 468 + 111 * shift) + 28 * entrance * entrance)
-    const y = single ? Math.round(102 + 11 * shift) : Math.round(((i + 0.5) * 260) / foes.length)
-    const at = { x, y }
+    const at = foeAnchor(foes.length, i, shift, entrance)
+    const { x, y } = at
     const pose = s.pose.foes[i]
     const { x: dx, y: dy, opacity } = reaction(pose)
     if (!opacity) return at
@@ -234,7 +236,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
   const heroes = members(c, b, s, time, skin)
   const foes = enemies(c, b, s, time, skin)
   impact(c, b, heroes, foes, skin.colors)
-  if (b.stage === 'speech') balloon(c, b, foes)
+  if (b.stage === 'speech') balloon(c, b, foes, skin.bubbles)
   const wave = b.waveFrame
   if (wave && b.arena) {
     if (wave.phase === 'active') drawArena(c, b.arena, skin.arena)

@@ -67,6 +67,10 @@ export class Encounter {
   get speech() {
     return this.opposition.speech?.frame
   }
+  /** @brief 向打字机提交当前台词的页界。只影响翻页和等待，不重跑敌方策略。 */
+  setSpeechPages(ends: readonly number[]) {
+    if (this.stage === 'speech') this.opposition.speech?.setPages(ends)
+  }
   /** @brief 敌方当前意图，包含攻击目标与来源。 */
   get intents() {
     return this.opposition.intents

@@ -1,0 +1,284 @@
+/** @file 敌方气泡布局与绘制。台词携带组件名，主题负责排版与绘制。 */
+import {
+  paginate,
+  glyphOffset,
+  type Glyph,
+  type Letter,
+  type Encounter,
+  type Point,
+  type Rect,
+  type SpeechFrame,
+} from '../engine/index.ts'
+import type { Ink } from './paint.ts'
+import { fontFace, limit, type Typeface } from './typography.ts'
+
+/** @brief 逻辑像素。area 可以明确指定整个气泡的可用区域，默认避开队伍和说话者。 */
+export interface BubbleStyle extends Typeface {
+  area?: Partial<Rect>
+  width?: number
+  height?: number
+  maxWidth?: number
+  padding?: number
+  rows?: number
+  align?: 'left' | 'center' | 'right'
+  offset?: Partial<Point>
+  tail?: number
+  background?: string
+  border?: string
+  color?: string
+  draw?: BubblePainter
+}
+
+/** @brief 多种气泡的注册表。按默认值、台词组件名、动态解析结果依次覆盖。 */
+export interface BubbleTheme {
+  base?: BubbleStyle
+  variants?: Readonly<Record<string, BubbleStyle>>
+  resolve?: (battle: Encounter, line: SpeechFrame) => BubbleStyle | undefined
+}
+
+/** @brief 排版后再绘制，同一行文字全部显现前不改变换行或气泡尺寸。 */
+export interface BubbleLayout {
+  area: Rect
+  body: Rect
+  tip: Point
+  anchor: Point
+  size: number
+  lineHeight: number
+  padding: number
+  ends: readonly number[]
+  pages: readonly (readonly Letter[])[]
+}
+
+/** @brief 给组件的绘图参数。可复用外框、打印文字或两者，也可以完全替换。 */
+export interface BubbleView extends BubbleLayout {
+  battle: Encounter
+  line: SpeechFrame
+  style: BubbleStyle
+  page: number
+  letters: readonly Letter[]
+  drawBody: () => void
+  drawText: () => void
+  drawDefault: () => void
+}
+
+/** @brief 自定义组件通过参数访问画布与实时说话者。 */
+export type BubblePainter = (c: Ink, view: BubbleView) => void
+
+/** @brief 敌人立绘与台词指向使用同一个锚点。 */
+export function foeAnchor(count: number, index: number, shift = 0, entrance = 0): Point {
+  const single = count === 1
+  return {
+    x: Math.round((single ? 560 + 83 * shift : 468 + 111 * shift) + 28 * entrance * entrance),
+    y: single ? Math.round(102 + 11 * shift) : Math.round(((index + 0.5) * 260) / count),
+  }
+}
+
+interface Typesetting {
+  glyphs: readonly Glyph[]
+  key: string
+  pages: Letter[][]
+  ends: number[]
+  width: number
+  height: number
+}
+const cache = new WeakMap<Ink, Typesetting>()
+
+/** @brief 字体或 Canvas 的文字度量变化时失效。只清除此画布。 */
+export function invalidateBubble(c: Ink) {
+  cache.delete(c)
+}
+
+function compose(
+  c: Ink,
+  glyphs: readonly Glyph[],
+  width: number,
+  rows: number,
+  leading: number,
+  font: string,
+  align: string,
+) {
+  const key = [width, rows, leading, font, align].join('|')
+  const old = cache.get(c)
+  if (old?.glyphs === glyphs && old.key === key) return old
+  c.save()
+  try {
+    c.font = font
+    const measure = (v: string) => Math.round(c.measureText(v).width)
+    const raw = paginate(glyphs, { width, rows, lineHeight: leading, measure })
+    // 连续换行可以生成纯空白页。保留行距，跳过无字可读的停顿页。
+    const pages = raw.filter((p) => p.length)
+    if (!pages.length) pages.push([])
+    const ends = pages.map((_, i) => pages[i + 1]?.[0]?.index ?? glyphs.length)
+    let longest = 0,
+      highest = 0
+    const groups = pages.map((page) => {
+      const widths = new Map<number, number>()
+      for (const g of page) {
+        const w = g.x + measure(g.value)
+        longest = Math.max(longest, w)
+        highest = Math.max(highest, g.y)
+        widths.set(g.y, w)
+      }
+      return widths
+    })
+    if (align !== 'left')
+      pages.forEach((page, i) => {
+        for (const g of page)
+          g.x += Math.round((longest - groups[i].get(g.y)!) / (align === 'center' ? 2 : 1))
+      })
+    const result = { glyphs, key, pages, ends, width: longest, height: highest + leading }
+    cache.set(c, result)
+    return result
+  } finally {
+    c.restore()
+  }
+}
+
+function resolveStyle(theme: BubbleTheme | undefined, b: Encounter, line: SpeechFrame) {
+  return {
+    ...theme?.base,
+    ...(line.bubble && theme?.variants?.[line.bubble]),
+    ...theme?.resolve?.(b, line),
+  }
+}
+
+/** @brief 计算气泡及分页。左栏预留队伍可见范围，右端的尖角靠近实际发言者。 */
+export function layoutBubble(
+  c: Ink,
+  line: SpeechFrame,
+  anchor: Point,
+  party: number,
+  foes: number,
+  style: BubbleStyle = {},
+): BubbleLayout {
+  const a = style.area
+  const x = limit(a?.x, party > 1 ? 236 : 188, 0, 768 - 64),
+    y = limit(a?.y, 12, 0, 432 - 40)
+  const gap = foes === 1 ? 114 : foes === 2 ? 64 : 46
+  const area = {
+    x,
+    y,
+    w: limit(a?.w, anchor.x - gap - x, 64, 768 - x),
+    h: limit(a?.h, 234, 40, 432 - y),
+  }
+  const tail = limit(style.tail, 16, 0, Math.min(64, area.w - 64))
+  const width = limit(style.width ?? style.maxWidth, foes === 1 ? 222 : 190, 64, area.w - tail)
+  const height = limit(style.height, area.h, 40, area.h)
+  const padding = limit(style.padding, 10, 0, Math.floor((Math.min(width, height) - 16) / 2))
+  const size = limit(style.size, 18, 8, Math.min(96, width - 2 * padding, height - 2 * padding))
+  const lineHeight = limit(style.lineHeight, size + 3, size, height - 2 * padding)
+  const rows = limit(style.rows, 4, 1, Math.floor((height - 2 * padding) / lineHeight))
+  const block = compose(
+    c,
+    line.glyphs,
+    width - 2 * padding,
+    rows,
+    lineHeight,
+    fontFace(size, style.font),
+    style.align ?? 'left',
+  )
+  const w = style.width !== undefined ? width : Math.min(width, Math.max(76, block.width + 2 * padding))
+  const h =
+    style.height !== undefined ? height : Math.min(height, Math.max(40, block.height + 2 * padding))
+  const right = x + area.w - tail
+  const body = {
+    x: limit(right - w + (style.offset?.x ?? 0), right - w, x, right - w),
+    y: limit(anchor.y - h / 2 - 9 + (style.offset?.y ?? 0), y, y, y + area.h - h),
+    w,
+    h,
+  }
+  const tip = {
+    x: body.x + w + tail,
+    y: limit(anchor.y + 3, body.y + h / 2, body.y + 12, body.y + h - 9),
+  }
+  return { area, body, tip, anchor, padding, size, lineHeight, pages: block.pages, ends: block.ends }
+}
+
+/** @brief 宿主在逻辑步前将页界交给打字机，不在绘制时推进战斗。 */
+export function prepareSpeech(c: Ink, b: Encounter, theme?: BubbleTheme) {
+  if (b.stage !== 'speech') return
+  const line = b.speech
+  if (!line) return
+  const count = b.combat.enemies.length
+  const anchor = foeAnchor(count, line.source)
+  b.setSpeechPages(
+    layoutBubble(c, line, anchor, b.combat.party.length, count, resolveStyle(theme, b, line)).ends,
+  )
+}
+
+function shell(c: Ink, plan: BubbleLayout, style: BubbleStyle) {
+  const { x, y, w, h } = plan.body
+  const tail = plan.tip.x - x - w
+  for (const n of [3, 0]) {
+    c.fillStyle = n ? (style.border ?? '#020107') : (style.background ?? '#fffefa')
+    c.fillRect(x - n, y + 6 - n, w + n * 2, h - 12 + n * 2)
+    c.fillRect(x + 3 - n, y + 3 - n, w - 6 + n * 2, h - 6 + n * 2)
+    c.fillRect(x + 6 - n, y - n, w - 12 + n * 2, h + n * 2)
+    for (let dx = 0; dx < tail; dx += 3) {
+      const dy = Math.ceil(((tail - dx) * 4) / tail) * 3
+      c.fillRect(x + w + dx - 1, plan.tip.y - dy - n, Math.min(3, tail - dx) + n + 1, dy + 2 * n)
+    }
+  }
+}
+
+function print(
+  c: Ink,
+  plan: BubbleLayout,
+  style: BubbleStyle,
+  line: SpeechFrame,
+  letters: readonly Letter[],
+) {
+  const { x, y, w, h } = plan.body
+  c.textAlign = 'left'
+  c.textBaseline = 'middle'
+  c.font = fontFace(plan.size, style.font)
+  const dy = (h - (letters.at(-1)?.y ?? 0)) / 2
+  let inset = plan.padding
+  if (style.align && style.align !== 'left') {
+    const used = letters.reduce((width, g) => Math.max(width, g.x + c.measureText(g.value).width), 0)
+    const origin = letters.reduce((left, g) => Math.min(left, g.x), used)
+    inset = style.align === 'center' ? (w - used - origin) / 2 : w - used - plan.padding
+  }
+  for (const g of letters) {
+    if (g.index >= line.shown) break
+    const shift = glyphOffset(g, g.index, line.clock)
+    c.fillStyle = g.color === '#fff' ? (style.color ?? '#080610') : g.color
+    c.fillText(g.value, Math.round(x + inset + g.x + shift.x), Math.round(y + dy + g.y + shift.y))
+  }
+  if (line.done && line.page + 1 < line.pages) {
+    c.fillStyle = style.color ?? '#080610'
+    for (let i = 0; i < 3; i++) c.fillRect(x + w - 15 + i * 2, y + h - 8 + i * 2, 10 - i * 4, 2)
+  }
+}
+
+/** @brief 渲染发言者的气泡组件，不存在发言者时忽略。 */
+export function balloon(c: Ink, b: Encounter, positions: readonly Point[], theme?: BubbleTheme) {
+  const line = b.speech
+  if (!line) return
+  const anchor = positions[line.source]
+  if (!anchor) return
+  const style = resolveStyle(theme, b, line)
+  const plan = layoutBubble(c, line, anchor, b.combat?.party.length ?? 1, positions.length, style)
+  const page =
+    line.pages === plan.pages.length
+      ? line.page
+      : Math.max(
+          0,
+          plan.ends.findIndex((n) => n >= line.shown),
+        )
+  const letters = plan.pages[page] ?? []
+  const drawBody = () => shell(c, plan, style)
+  const drawText = () => print(c, plan, style, line, letters)
+  const drawDefault = () => {
+    drawBody()
+    drawText()
+  }
+  c.save()
+  try {
+    if (style.draw)
+      style.draw(c, { ...plan, battle: b, line, style, page, letters, drawBody, drawText, drawDefault })
+    else drawDefault()
+  } finally {
+    c.restore()
+  }
+}
