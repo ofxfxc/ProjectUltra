@@ -279,5 +279,7 @@
   "scenario.urgent": "振り子・加速",
   "scenario.twins": "折れた翼・挟み撃ち",
   "scenario.shift": "半券と日付印・連携",
-  "scenario.swap": "半券と日付印・交代"
+  "scenario.swap": "半券と日付印・交代",
+  "title.name": "借りものの明日",
+  "title.subtitle": "BORROWED TOMORROW"
 }

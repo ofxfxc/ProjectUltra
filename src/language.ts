@@ -1,6 +1,5 @@
 import { populateLanguages, type Player } from './player/index.ts'
 import { siteMessages } from './locales/index.ts'
-import title from './example/title.json' with { type: 'json' }
 
 const labels: Record<string, string> = {
   nav: 'mode',
@@ -30,7 +29,6 @@ export function language(player: Player, refresh: () => void) {
   }
   const available = Object.keys(player.project.locales ?? {})
   populateLanguages(field, tr, locale, available.length ? available : tr.locales)
-  const titles: Record<string, { name: string; subtitle: string }> = title.translations
   function apply() {
     const lang = field.value
     tr.use(lang)
@@ -44,7 +42,7 @@ export function language(player: Player, refresh: () => void) {
     }
     for (const pad of document.querySelectorAll<HTMLElement>('[data-key]'))
       pad.setAttribute('aria-label', tr.t('pad.' + pad.dataset.key))
-    const names = titles[lang] ?? titles[lang.split('-')[0]] ?? title
+    const names = { name: tr.t('title.name'), subtitle: tr.t('title.subtitle') }
     const adventure = document.documentElement.dataset.edition === 'game'
     document.title = adventure ? names.name : tr.t('site.title')
     for (const node of document.querySelectorAll('.chapter-name, #title h1'))

@@ -117,6 +117,31 @@ export class I18n {
     return this
   }
 
+  /** @brief 导出一个语言的全部已登记词条。返回独立副本，不混入回退语言。 */
+  dictionary(locale = this.current): Dictionary | undefined {
+    const tag = normalize(locale)
+    if (!tag) return
+    const entries = this.dictionaries.get(tag)
+    if (!entries) return
+    return Object.fromEntries(
+      Array.from(entries, ([key, value]) => [key, typeof value === 'string' ? value : { ...value }]),
+    )
+  }
+
+  /** @brief 替换一种语言的整份词典。传入 undefined 移除该语言并重新计算回退顺序。 */
+  replace(locale: string, dictionary: Dictionary | undefined) {
+    const tag = normalize(locale)
+    if (!tag) throw RangeError('无效的语言标记')
+    if (dictionary) {
+      this.dictionaries.set(tag, new Map())
+      this.add({ [tag]: dictionary })
+    } else {
+      this.dictionaries.delete(tag)
+      this.refresh()
+    }
+    return this
+  }
+
   /** @brief 切换显示语言，非法标记返回 false 且保持原状。 */
   use(locale: string): boolean {
     const tag = normalize(locale)

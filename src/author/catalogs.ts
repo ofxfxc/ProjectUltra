@@ -2,7 +2,7 @@
 import type { Catalog } from '../engine/i18n.ts'
 const tokenPattern = /\{[\w.-]+(?::[^{}]*)?\}/g
 
-function tags(entry: string) {
+export function tags(entry: string) {
   return (entry.match(tokenPattern) ?? []).sort().join('\n')
 }
 

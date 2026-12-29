@@ -149,3 +149,9 @@ export function assertProject(project: Project, options: CheckOptions = {}) {
 }
 export { importAseprite } from './aseprite.ts'
 export { reviewWave, type WaveReview } from './review.ts'
+export {
+  exportTranslation,
+  readTranslation,
+  TranslationIssue,
+  type TranslationFile,
+} from './translation.ts'

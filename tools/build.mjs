@@ -29,7 +29,9 @@ async function bundle(minify, edition = 'workshop') {
   })
   const license = await notices()
   const font = await readFile(fontPath, 'base64')
-  const { name, subtitle } = JSON.parse(await readFile('src/example/title.json', 'utf8'))
+  const { 'title.name': name, 'title.subtitle': subtitle } = JSON.parse(
+    await readFile('src/example/locales/zh-CN.json', 'utf8'),
+  )
   const { version } = JSON.parse(await readFile('package.json', 'utf8'))
   const labels = {
     ULTRA_PAGE_TITLE: adventure ? name : 'Project ULTRA · 同人 RPG 引擎',
