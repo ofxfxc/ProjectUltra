@@ -10,6 +10,12 @@ export type Box = Readonly<{ left: number; right: number; top: number; bottom: n
 /** @brief 物理步开始时执行。首次调用时 arena.time 为零。 */
 export type Pattern = (arena: Arena, dt: number) => void
 
+/** @brief 发射来源。子弹脚本与分裂弹默认继承原始索引和目标。 */
+export interface Emitter {
+  source?: number
+  target?: number | 'all'
+}
+
 /** @brief 判定规则。moving 只伤害正在移动的灵魂，still 只伤害静止灵魂。 */
 export type HitRule = 'always' | 'moving' | 'still' | 'heal' | 'decoration'
 
@@ -19,48 +25,47 @@ export type HitShape =
   | { type: 'rect'; width: number; height: number }
 
 /** @brief 波次发射参数。运动、碰撞、绘制键与事件互相独立。 */
-export type Shot = Point & {
-  /** @brief 可被射击破坏的耐久。普通子弹消耗 1，蓄力弹消耗 4。 */
-  durability?: number
-  /** @brief 冲刺时可以击碎或弹反的障碍。 */
-  dash?: 'break' | 'parry'
-  /** @brief 举盾所需连续抵挡次数，false 表示不可格挡。 */
-  blocks?: number | false
-  /** @brief 使用光圈持续照射多少秒可以净化。 */
-  exposure?: number
-  dx: number
-  dy: number
-  ax?: number
-  ay?: number
-  radius?: number
-  damage?: number
-  kind?: string
-  shape?: HitShape
-  /** @brief 形状初始朝向。局部 x 轴从向右开始，正值顺时针。 */
-  angle?: number
-  spin?: number
-  /** @brief 飞行转向角速度，与外观自转相互独立。 */
-  turn?: number
-  /** @brief 预警期内可见且移动，不触发碰撞。lifetime 从发射时开始计。 */
-  warning?: number
-  lifetime?: number
-  rule?: HitRule
-  /** @brief 接触后是否保留，例如贯穿激光。 */
-  persistent?: boolean
-  /** @brief 离场后继续运动，适用于从战场外折返的弹体。 */
-  keepOutside?: boolean
-  invincibility?: number
-  /** @brief 不可擦弹设为 false。数值为该弹初次擦过的 TP。 */
-  graze?: number | false
-  /** @brief 初次擦过缩短的秒数。 */
-  bonus?: number
-  /** @brief 接受伤害的队员索引或全体。省略时使用遭遇的选人策略。 */
-  target?: number | 'all'
-  /** @brief 每个物理步的移动前回调。设 b.alive=false 可移除。 */
-  tick?: (bullet: Bullet, arena: Arena, dt: number) => void
-  /** @brief 首擦、命中、破坏等一次性事件。新发射的弹从下个物理步开始更新。 */
-  onEvent?: (event: Contact, bullet: Bullet, arena: Arena) => void
-}
+export type Shot = Point &
+  Emitter & {
+    /** @brief 可被射击破坏的耐久。普通子弹消耗 1，蓄力弹消耗 4。 */
+    durability?: number
+    /** @brief 冲刺时可以击碎或弹反的障碍。 */
+    dash?: 'break' | 'parry'
+    /** @brief 举盾所需连续抵挡次数，false 表示不可格挡。 */
+    blocks?: number | false
+    /** @brief 使用光圈持续照射多少秒可以净化。 */
+    exposure?: number
+    dx: number
+    dy: number
+    ax?: number
+    ay?: number
+    radius?: number
+    damage?: number
+    kind?: string
+    shape?: HitShape
+    /** @brief 形状初始朝向。局部 x 轴从向右开始，正值顺时针。 */
+    angle?: number
+    spin?: number
+    /** @brief 飞行转向角速度，与外观自转相互独立。 */
+    turn?: number
+    /** @brief 预警期内可见且移动，不触发碰撞。lifetime 从发射时开始计。 */
+    warning?: number
+    lifetime?: number
+    rule?: HitRule
+    /** @brief 接触后是否保留，例如贯穿激光。 */
+    persistent?: boolean
+    /** @brief 离场后继续运动，适用于从战场外折返的弹体。 */
+    keepOutside?: boolean
+    invincibility?: number
+    /** @brief 不可擦弹设为 false。数值为该弹初次擦过的 TP。 */
+    graze?: number | false
+    /** @brief 初次擦过缩短的秒数。 */
+    bonus?: number
+    /** @brief 每个物理步的移动前回调。设 b.alive=false 可移除。 */
+    tick?: (bullet: Bullet, arena: Arena, dt: number) => void
+    /** @brief 首擦、命中、破坏等一次性事件。新发射的弹从下个物理步开始更新。 */
+    onEvent?: (event: Contact, bullet: Bullet, arena: Arena) => void
+  }
 
 /** @brief 活动弹体。id 在本轮内单调递增，活动列表压缩不改变它。 */
 export type Bullet = Shot &
@@ -91,13 +96,13 @@ export type Bullet = Shot &
   }
 
 /** @brief 一次碰撞信号，x、y 是弹体所在的局部位置。 */
-export type Contact = Point & {
-  kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify'
-  id: number
-  time: number
-  amount: number
-  target?: number | 'all'
-}
+export type Contact = Point &
+  Emitter & {
+    kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify'
+    id: number
+    time: number
+    amount: number
+  }
 
 /** @brief 初次擦过之外的奖励。持续收益按实际接触时长累积到整点后再交给战斗。 */
 export interface GrazeRules {

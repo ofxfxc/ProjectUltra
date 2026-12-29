@@ -1,3 +1,4 @@
+import { balloon } from './speech.ts'
 import type { Encounter, Game, Point } from '../engine/index.ts'
 import { actionSymbol, commands } from './commands.ts'
 import { drawArena } from './arena/view.ts'
@@ -111,7 +112,7 @@ function partyCard(c: Ink, b: Encounter, s: Motion, skin: Skin, time: number, i:
   const x = i * w
   const right = x + w - 15
   const active = s.actor === i
-  const hit = b.injured === i && b.flash > 0
+  const hit = b.injuredParty.includes(i) && b.flash > 0
   const color = hit ? '#ff5e73' : !hero.hp ? '#a387b2' : (skin.colors[i] ?? '#f2fbff')
   const ink = active ? '#090613' : color
   const y = active ? 263 : 269
@@ -162,7 +163,7 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   return party.map((hero, i) => {
     const color = skin.colors[i] ?? '#f2fbff'
     const active = i === s.actor
-    const hit = b.injured === i && b.flash > 0
+    const hit = b.injuredParty.includes(i) && b.flash > 0
     const attacking = performing?.actor === i && ['attack', 'magic'].includes(performing.command.kind)
     const pose = !hero.hp
       ? 'ko'
@@ -314,6 +315,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
   const heroes = members(c, b, s, time, skin)
   const foes = enemies(c, b, s, time, skin)
   impact(c, b, heroes, foes, skin.colors)
+  if (b.stage === 'speech') balloon(c, b, foes)
   if (b.stage === 'wave' && b.arena) drawArena(c, b.arena)
   transition(c, b, s, time)
   c.restore()

@@ -1,12 +1,12 @@
 import type { Arena } from '../arena.ts'
-import type { Box, Bullet, Contact, Shot } from './model.ts'
+import type { Box, Bullet, Contact, Shot, Emitter } from './model.ts'
 import { defend, defenseAward, returnVolley, shoot } from './defense.ts'
 import { distanceSquared, roundness } from './geometry.ts'
 
 const nonnegative = (n: number) => Number.isFinite(n) && n >= 0
 
 /** @brief 创建独立弹体并校验物理参数。生命周期内改变外形时请重新发射。 */
-export function projectile(shot: Shot, id: number): Bullet {
+export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
   const {
     x,
     y,
@@ -24,7 +24,8 @@ export function projectile(shot: Shot, id: number): Bullet {
     lifetime = Infinity,
     rule = 'always',
     shape,
-    target,
+    source = emitter?.source,
+    target = emitter?.target,
   } = shot
   if (
     ![x, y, dx, dy, ax, ay, angle, spin, turn].every(Number.isFinite) ||
@@ -43,6 +44,7 @@ export function projectile(shot: Shot, id: number): Bullet {
       (!Number.isSafeInteger(shot.blocks) || shot.blocks < 1)) ||
     (shot.exposure !== undefined && (!Number.isFinite(shot.exposure) || shot.exposure <= 0)) ||
     !(lifetime > 0) ||
+    (source !== undefined && (!Number.isSafeInteger(source) || source < 0)) ||
     (target !== undefined && target !== 'all' && (!Number.isSafeInteger(target) || target < 0)) ||
     (shape &&
       (shape.type === 'rect'
@@ -83,6 +85,7 @@ export function projectile(shot: Shot, id: number): Bullet {
     exposure: shot.exposure,
     lit: 0,
     rebound: 0,
+    source,
     target,
     graze: shot.graze,
     bonus: shot.bonus,
@@ -132,6 +135,17 @@ export class Field {
   private damage = 0
   private pending: Bullet[] = []
   private updating = false
+  private emitter?: Emitter
+
+  within(scope: Emitter, run: () => void) {
+    const previous = this.emitter
+    this.emitter = scope
+    try {
+      run()
+    } finally {
+      this.emitter = previous
+    }
+  }
 
   /** @brief 设置活动上限与默认受击保护秒数。 */
   constructor(capacity: number, invincibility: number) {
@@ -145,7 +159,7 @@ export class Field {
   emit(shot: Shot) {
     if (this.bullets.length + this.pending.length >= this.capacity)
       throw RangeError('弹体数超过波次上限 ' + this.capacity)
-    const b = projectile(shot, this.emitted + 1)
+    const b = projectile(shot, this.emitted + 1, this.emitter)
     this.emitted++
     if (this.updating) this.pending.push(b)
     else this.bullets.push(b)
@@ -158,9 +172,18 @@ export class Field {
   }
 
   private report(a: Arena, b: Bullet, kind: Contact['kind'], amount: number) {
-    const event = { kind, amount, time: a.time, id: b.id, x: b.x, y: b.y, target: b.target }
+    const event = {
+      kind,
+      amount,
+      time: a.time,
+      id: b.id,
+      x: b.x,
+      y: b.y,
+      target: b.target,
+      source: b.source,
+    }
     this.contacts.push(event)
-    b.onEvent?.(event, b, a)
+    if (b.onEvent) this.within(b, () => b.onEvent!(event, b, a))
   }
 
   private collide(a: Arena, b: Bullet, dt: number, x: number, y: number, angle: number, moved: boolean) {
@@ -237,7 +260,7 @@ export class Field {
         const x = b.x - oldX,
           y = b.y - oldY,
           angle = b.angle
-        b.tick?.(b, a, dt)
+        if (b.tick) this.within(b, () => b.tick!(b, a, dt))
         if (!b.alive) continue
         move(b, dt)
         if (b.durability && b.age > b.warning && shoot(a, b, x + oldX, y + oldY, angle)) {

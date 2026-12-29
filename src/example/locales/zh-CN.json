@@ -105,5 +105,12 @@
   "spell.shieldHint": "全队获得 18 点护盾，持续 2 回合",
   "spell.frostHint": "造成 84 点伤害，致命一击可冻结",
   "maestro.tire": "放慢拍子",
-  "maestro.tireHint": "疲劳 +35，下波攻击减弱"
+  "maestro.tireHint": "疲劳 +35，下波攻击减弱",
+  "maestro.lead": "别急。听见第三拍，再向前。",
+  "maestro.bravo": "漂亮！这次，轮到你领奏了。",
+  "maestro.drift": "慢了半拍。听我敲着。",
+  "maestro.resting": "小声点……我想听最后一声。",
+  "maestro.shift": "小节线可拦不住我。",
+  "maestro.coda": "最后一段。别松手。",
+  "maestro.dodge": "节拍长侧身让过了重音。"
 }

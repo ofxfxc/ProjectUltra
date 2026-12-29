@@ -1,3 +1,4 @@
+import { tell } from './speech.ts'
 import type { Encounter } from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
 import { beat } from './effects/motion.ts'
@@ -208,6 +209,7 @@ export function commands(c: Ink, b: Encounter, story: boolean) {
   const { stage } = b
   c.fillStyle = '#030207'
   c.fillRect(0, 326, 768, 106)
+  if (stage === 'speech') return tell(c, b)
   if (stage === 'timing') return timing(c, b)
   if (stage === 'won' || stage === 'lost') {
     const won = stage === 'won'

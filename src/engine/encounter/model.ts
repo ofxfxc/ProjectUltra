@@ -1,0 +1,117 @@
+import type { ArenaOptions, Contact } from '../arena.ts'
+import type { BattleRules, Combat, Enemy, EnemyState, BattleStatus } from '../combat.ts'
+import type { Text } from '../i18n.ts'
+
+/** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
+export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
+
+/** @brief 一次遭遇的数据。波次默认循环，也可以由工厂按敌人的状态选择。 */
+export interface EncounterSpec {
+  enemies: Enemy[]
+  waves: WaveFactory[]
+  /** @brief 不配置时沿用单波循环。有策略时为每个在场敌人单独生成一次意图。 */
+  strategy?: EnemyStrategy
+  tp?: number
+  rules?: BattleRules
+  /** @brief 选择指令时显示的场景文案。 */
+  flavor?: string
+  /** @brief 开启首领配乐。 */
+  boss?: boolean
+  /** @brief 可选的场景资源标识，供绘图钩子分派。 */
+  art?: string
+  /** @brief 返回受击成员的索引。默认依次轮换存活成员。 */
+  hitTarget?: (battle: Combat, hits: number) => number
+}
+
+/** @brief 指令菜单项。id 表示原始数组索引，过滤掉退场目标后仍然有效。 */
+export interface Option {
+  id: number
+  text: string
+  hint: string
+  disabled?: boolean
+  helpers?: readonly number[]
+}
+
+/** @brief 一次战斗对宿主发出的音效或反馈事件。 */
+export type Feedback =
+  | 'move'
+  | 'ok'
+  | 'pulse'
+  | 'hit'
+  | 'win'
+  | 'back'
+  | 'error'
+  | 'attack'
+  | 'critical'
+  | 'heal'
+  | 'magic'
+  | 'spare'
+  | 'defend'
+  | 'graze'
+  | 'shoot'
+  | 'jump'
+  | 'lose'
+  | 'talk'
+
+/** @brief 敌方发言。speaker 默认使用发言敌人的名字。 */
+export interface Speech {
+  text: Text
+  speaker?: string
+  voice?: number
+  speed?: number
+  /** @brief 打印完成后停留秒数，默认 1.3。 */
+  hold?: number
+}
+
+/** @brief 统计真实命中、擦弹、完美格挡、净化与其他接触次数。 */
+export type ContactCounts = Readonly<Record<Contact['kind'], number>>
+
+/** @brief 本轮概要。bySource 只统计具有来源的接触。 */
+export interface WaveReport {
+  counts: ContactCounts
+  bySource: readonly ContactCounts[]
+  damage: readonly number[]
+  seconds: number
+  tp: number
+  emitted: number
+}
+
+/** @brief 在所有玩家指令完成后调用，每个在场的敌人只调用一次。 */
+export interface EnemyTurn {
+  combat: Combat
+  index: number
+  enemy: Readonly<EnemyState>
+  round: number
+  previous?: WaveReport
+}
+
+/** @brief 依据命中、弹反等波次统计所作的反应，可改变后续阶段。 */
+export interface Response {
+  damage?: number
+  mercy?: number
+  fatigue?: number
+  status?: BattleStatus
+}
+
+/** @brief 一个敌人的回合。仅提供 lines 即可演出不发射的发言。 */
+export interface Intent {
+  wave?: number | WaveFactory
+  lines?: readonly Speech[]
+  target?: number | 'all' | 'weakest' | 'strongest' | 'rotate'
+  /** @brief 子弹穿透护盾并造成伤害时附加的状态。 */
+  inflict?: BattleStatus
+  /** @brief 在所有敌人的波次结束后按原始索引执行。 */
+  respond?: (report: WaveReport, source: ContactCounts) => Response | undefined
+}
+
+/** @brief 返回空值让本轮休息。策略可以读取目标状态、回合与上轮统计。 */
+export type EnemyStrategy = (ctx: EnemyTurn) => Intent | undefined
+
+/** @brief 由策略选好攻击来源与目标后的意图。 */
+export interface AttackIntent extends Omit<Intent, 'target'> {
+  source: number
+  target?: number | 'all'
+}
+
+/** @brief 音效接收器。talk 的第二个参数为发音配置编号。 */
+export type FeedbackSink = (event: Feedback, voice?: number) => void

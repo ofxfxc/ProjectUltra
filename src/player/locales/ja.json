@@ -45,5 +45,6 @@
   "bag.stats": "攻撃 {atk}   防御 {def}",
   "bag.empty": "空っぽ",
   "bag.tabs": "← → 仲間と持ち物　Z 決定　X 戻る",
-  "bag.help": "↑ ↓ 選択　Z 決定　X 戻る"
+  "bag.help": "↑ ↓ 選択　Z 決定　X 戻る",
+  "ui.skip": "Z  早送り"
 }

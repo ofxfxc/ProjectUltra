@@ -45,5 +45,6 @@
   "bag.stats": "AT {atk}   DF {def}",
   "bag.empty": "Empty",
   "bag.tabs": "← → Party / items    Z OK    X Back",
-  "bag.help": "↑ ↓ Select    Z OK    X Back"
+  "bag.help": "↑ ↓ Select    Z OK    X Back",
+  "ui.skip": "Z  Finish line"
 }

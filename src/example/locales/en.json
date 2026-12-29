@@ -105,5 +105,12 @@
   "spell.shieldHint": "Give all allies 18 shield for 2 turns",
   "spell.frostHint": "84 damage. A finishing blow freezes.",
   "maestro.tire": "Slow down",
-  "maestro.tireHint": "Fatigue +35, weaker next wave"
+  "maestro.tireHint": "Fatigue +35, weaker next wave",
+  "maestro.lead": "Wait. Move on the third beat.",
+  "maestro.bravo": "Bravo! You take the lead.",
+  "maestro.drift": "Half a beat late. Listen.",
+  "maestro.resting": "Softer... one last note.",
+  "maestro.shift": "No bar line can stop me.",
+  "maestro.coda": "One more phrase. Hold on.",
+  "maestro.dodge": "The Maestro slipped past the downbeat."
 }

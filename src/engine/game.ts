@@ -2,7 +2,7 @@ import { I18n, type Catalog } from './i18n.ts'
 import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
 import type { Room, Point, Event, Line } from './world.ts'
-import { Encounter, type EncounterSpec, type Feedback } from './encounter.ts'
+import { Encounter, type EncounterSpec, type FeedbackSink } from './encounter.ts'
 import type { Hero, Item, BattleRules } from './combat.ts'
 
 /** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
@@ -25,12 +25,12 @@ export class Game extends Campaign {
   readonly project: Project
   readonly i18n: I18n
   battle?: Encounter
-  private notify: (event: Feedback) => void
+  private notify: FeedbackSink
 
   /** @brief 由纯内容配置创建游戏；多个实例间不共享进度。 */
   constructor(
     project: Project,
-    notify: (event: Feedback) => void = () => {},
+    notify: FeedbackSink = () => {},
     i18n = new I18n(project.locale, project.locales),
   ) {
     super(project)

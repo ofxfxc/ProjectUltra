@@ -2,6 +2,7 @@ import { exampleMessages } from './locales/index.ts'
 import type { Project } from '../engine/index.ts'
 import { fan, hurdles, rain } from './waves.ts'
 
+import { conduct, wing } from './strategies.ts'
 import { studies } from './studies.ts'
 import { warden, vault } from './chapter.ts'
 
@@ -93,6 +94,10 @@ export const project: Project = {
         {
           name: '@maestro.name',
           hp: 485,
+          react: ({ quality, plan, target }) =>
+            target.stage === 1 && plan.command.kind === 'attack' && quality < 0.5
+              ? { dodge: true, message: '@maestro.dodge' }
+              : undefined,
           defense: 3,
           tiredAt: false,
           gates: [
@@ -132,6 +137,7 @@ export const project: Project = {
         },
       ],
       waves: studies,
+      strategy: conduct,
     },
     moth: {
       flavor: '@moth.flavor',
@@ -161,7 +167,8 @@ export const project: Project = {
         hp: 64,
         acts: [{ name: '@twin.guide', mercy: 100 }],
       })),
-      waves: [fan, hurdles],
+      waves: [wing(1), wing(-1)],
+      strategy: ({ index }) => ({ wave: index, target: 'rotate' }),
       tp: 24,
     },
   },

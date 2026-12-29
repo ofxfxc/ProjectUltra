@@ -1,0 +1,102 @@
+import { type Combat, allyEffect } from '../combat.ts'
+import type { Option } from './model.ts'
+export const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
+export type Stage =
+  | 'command'
+  | 'target'
+  | 'detail'
+  | 'timing'
+  | 'log'
+  | 'speech'
+  | 'wave'
+  | 'won'
+  | 'lost'
+
+/** @brief 纯函数构建菜单，所用 ID 保持原列表索引。 */
+export function options(
+  b: Combat,
+  stage: Stage,
+  action: (typeof actions)[number],
+  detail: number,
+  target: number,
+): Option[] {
+  const tr = b.i18n
+  if (stage === 'command')
+    return actions.map((key, id) => ({ id, text: tr.t('cmd.' + key), hint: tr.t('hint.' + key) }))
+  if (stage === 'target') {
+    if (
+      action === 'item' ||
+      (action === 'magic' && allyEffect(b.party[b.actor].skills[detail]?.effect ?? {}))
+    )
+      return b.party.map((h, id) => ({
+        id,
+        text: tr.resolve(h.name),
+        hint: 'HP ' + h.hp + '/' + h.maxHp,
+      }))
+    return b.enemies.flatMap((e, id) =>
+      e.hp && !e.spared
+        ? [
+            {
+              id,
+              text: tr.resolve(e.name),
+              hint:
+                tr.t('hint.enemy', { hp: e.hp, max: e.maxHp, mercy: e.mercy }) +
+                (e.tired ? ' · ' + tr.t('hint.tired') : ''),
+            },
+          ]
+        : [],
+    )
+  }
+  if (stage === 'detail') {
+    if (action === 'act')
+      return b.enemies[target].acts.flatMap((a, id) => {
+        if (!b.offers(a)) return []
+        const helpers = b.assistants(a)
+        const names = helpers.map((i) => tr.resolve(b.party[i].name)).join(' + ')
+        const hint = [
+          a.cost ? a.cost + ' TP' : '',
+          names ? tr.t('hint.team', { names }) : '',
+          a.hint ? tr.resolve(a.hint) : tr.t('hint.mercy', { amount: a.mercy }),
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        return [
+          {
+            id,
+            text: tr.resolve(a.name),
+            hint,
+            helpers,
+            disabled: !b.canPlan({ kind: 'act', target: target, index: id }),
+          },
+        ]
+      })
+    if (action === 'magic')
+      return b.party[b.actor].skills.map((s, id) => ({
+        id,
+        text: tr.resolve(s.name),
+        hint:
+          s.cost +
+          ' TP · ' +
+          (s.hint
+            ? tr.resolve(s.hint)
+            : [
+                s.effect.all ? tr.t('hint.all') : '',
+                s.effect.heal ? tr.t('hint.heal', { amount: s.effect.heal }) : '',
+                s.effect.damage ? tr.t('hint.damage', { amount: s.effect.damage }) : '',
+                s.effect.mercy ? tr.t('hint.mercy', { amount: s.effect.mercy }) : '',
+                s.effect.fatigue ? tr.t('hint.fatigue', { amount: s.effect.fatigue }) : '',
+                s.effect.freeze ? tr.t('hint.freeze') : '',
+                s.effect.pacify ? tr.t('hint.pacify') : '',
+                s.effect.status ? tr.resolve(s.effect.status.name) : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')),
+      }))
+    return b.items.map((s, id) => ({
+      id,
+      text: tr.resolve(s.name),
+      hint: tr.t('hint.stock', { count: b.availableItem(id), heal: s.heal }),
+    }))
+  }
+  return []
+}

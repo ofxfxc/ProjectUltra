@@ -105,5 +105,12 @@
   "spell.shieldHint": "全員に２ターン、18の盾を付与",
   "spell.frostHint": "84ダメージ。とどめで氷結",
   "maestro.tire": "テンポを落とす",
-  "maestro.tireHint": "疲労 +35、次の攻撃を弱める"
+  "maestro.tireHint": "疲労 +35、次の攻撃を弱める",
+  "maestro.lead": "焦らずに。三拍目で前へ。",
+  "maestro.bravo": "お見事！次は君がリードして。",
+  "maestro.drift": "半拍遅いよ。聴いて。",
+  "maestro.resting": "静かに…最後の音を聴きたい。",
+  "maestro.shift": "小節線では止められないよ。",
+  "maestro.coda": "最後の一節。離さないで。",
+  "maestro.dodge": "指揮者は強拍をかわした。"
 }

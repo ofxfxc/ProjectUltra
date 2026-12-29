@@ -1,5 +1,5 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
-import type { ArenaOptions, Box, Pattern, Point, Shot, SoulMode } from './arena/model.ts'
+import type { Emitter, ArenaOptions, Box, Pattern, Point, Shot, SoulMode } from './arena/model.ts'
 import { Soul } from './arena/soul.ts'
 import { Board, type BoardPose } from './arena/board.ts'
 import { Field } from './arena/projectile.ts'
@@ -119,6 +119,11 @@ export class Arena {
   /** @brief 按给定初始状态创建弹体，默认半径 5、伤害 1。 */
   emit(shot: Shot) {
     return this.field.emit(shot)
+  }
+
+  /** @brief 在本次同步发射内指定来源与默认目标，支持嵌套并在异常时还原。 */
+  within(emitter: Emitter, run: () => void) {
+    this.field.within(emitter, run)
   }
 
   /** @brief 当前物理步结束后立即退出波次。可由剧情或全部目标被破坏等事件触发。 */

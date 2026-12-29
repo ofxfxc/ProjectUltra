@@ -45,5 +45,6 @@
   "bag.stats": "攻 {atk}   防 {def}",
   "bag.empty": "空",
   "bag.tabs": "← → 切换队员与背包    Z 确认    X 返回",
-  "bag.help": "↑ ↓ 选择    Z 确认    X 返回"
+  "bag.help": "↑ ↓ 选择    Z 确认    X 返回",
+  "ui.skip": "Z  快进"
 }

@@ -11,14 +11,23 @@ import type {
   HeroState,
   EnemyState,
   Act,
+  ActEffect,
   BattleRules,
   ActionResult,
   BattleChange,
   BattleStatus,
 } from './combat/model.ts'
 import { Roster } from './combat/roster.ts'
-import { integer, present } from './combat/rules.ts'
-import { modifier, addStatus, absorb, hurtHero, healHero, finishTurn } from './combat/status.ts'
+import { integer, present, validateAct } from './combat/rules.ts'
+import {
+  modifier,
+  addStatus,
+  absorb,
+  hurtHero,
+  healHero,
+  finishTurn,
+  checkTired,
+} from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { execute } from './combat/execute.ts'
@@ -188,6 +197,21 @@ export class Combat {
     const unit = side === 'party' ? this.roster.heroes[target] : this.roster.foes[target]
     if (!unit?.hp || ('spared' in unit && unit.spared)) return false
     addStatus(unit, status)
+    return true
+  }
+
+  /** @brief 弹反或解谜成功时将伤害、疲劳或饶恕反馈给发射者，同样受阶段锁约束。 */
+  respond(index: number, effect: Pick<ActEffect, 'damage' | 'mercy' | 'fatigue' | 'status'>) {
+    const e = this.roster.foes[index]
+    if (this.state !== 'wave' || !integer(index) || !e || !present(e)) return false
+    validateAct(effect, e.name)
+    const gate = e.gates?.[e.stage]
+    e.hp = Math.max(gate?.hp ?? 0, e.hp - absorb(e, effect.damage ?? 0))
+    if (!e.hp) e.outcome = 'defeated'
+    e.mercy = Math.min(gate?.mercy ?? 100, e.mercy + (effect.mercy ?? 0))
+    e.fatigue = Math.min(e.fatigueLimit ?? 100, e.fatigue + (effect.fatigue ?? 0))
+    if (effect.status) addStatus(e, effect.status)
+    checkTired(e, index, [])
     return true
   }
 
