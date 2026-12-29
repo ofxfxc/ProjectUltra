@@ -19,8 +19,8 @@ export function drawRetry(c: Ink, b: Encounter) {
   const tr = b.i18n
   text(c, tr.t('ui.attempt', { n: b.attempt }), 384, 84, 18, '#eee1ff')
   const hint = b.aid ? tr.resolve(b.aid.hint) : tr.t('ui.inventory')
-  c.fillStyle='#000b'
-  c.fillRect(30,158,708,38)
+  c.fillStyle = '#000b'
+  c.fillRect(30, 158, 708, 38)
   text(c, hint, 384, 177, 20, b.aid ? '#78f9dd' : '#e4d4ff', 'center', 675)
   for (const { x, w, action } of choices(b)) {
     const color = action === 'ok' ? '#ffda5b' : action === 'menu' ? '#76fbc4' : '#fff'

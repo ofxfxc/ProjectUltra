@@ -19,9 +19,11 @@
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/browser.mjs",
     "test:starter": "npm run lib && node tools/test-starter.mjs",
-    "lib": "tsc -p tsconfig.lib.json && node tools/types.mjs",
+    "lib": "node tools/clean-lib.mjs && tsc -p tsconfig.lib.json && node tools/types.mjs",
     "prepack": "npm run lib",
-    "format": "prettier --write src tools tests starter"
+    "format": "prettier --write src tools tests starter",
+    "format:check": "prettier --check src tools tests starter",
+    "verify": "npm run format:check && npm run build && npm run docs && npm test && npm run smoke && node tools/test-starter.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
@@ -31,8 +33,17 @@
   },
   "description": "Modular TypeScript engine for turn-based bullet-hell RPGs",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ofxfxc/ProjectUltra.git"
+  },
+  "homepage": "https://github.com/ofxfxc/ProjectUltra#readme",
+  "bugs": "https://github.com/ofxfxc/ProjectUltra/issues",
   "files": [
-    "dist"
+    "dist/engine",
+    "dist/player",
+    "dist/author",
+    "dist/kit"
   ],
   "exports": {
     ".": {
