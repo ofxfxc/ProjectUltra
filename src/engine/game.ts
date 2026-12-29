@@ -1,3 +1,5 @@
+import { upgrade, type GameSave, type Migration } from './checkpoint.ts'
+export type { GameSave, Migration } from './checkpoint.ts'
 import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
 import { I18n, type Catalog } from './i18n.ts'
 import { Campaign, type CampaignOptions } from './campaign.ts'
@@ -9,6 +11,8 @@ import type { Hero, Item, BattleRules } from './combat.ts'
 /** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
 export interface Project extends CampaignOptions {
   id: string
+  /** @brief 发布后只能向末尾追加迁移函数，已有步骤的序号保持稳定。 */
+  migrations?: readonly Migration[]
   /** @brief 默认与备选语言，默认 zh-CN。 */
   locale?: string
   /** @brief 作者词典。角色名、对白、物品等字符串均可写作 @键名。 */
@@ -103,14 +107,18 @@ export class Game extends Campaign {
 
   /** @brief 根据遭遇 ID 实例化独立的战斗，可用于训练或剧情触发。 */
   encounter(id: string, retry?: Retry) {
+    return this.startBattle(id, this.party, this.bag, retry)
+  }
+
+  private startBattle(id: string, party: Hero[], bag: Item[], retry?: Retry) {
     const spec = this.project.encounters[id]
     if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
     return new Encounter(
       this.project.battleRules
         ? { ...spec, rules: { ...this.project.battleRules, ...spec.rules } }
         : spec,
-      this.party,
-      this.bag,
+      party,
+      bag,
       this.notify,
       this.i18n,
       retry,
@@ -158,9 +166,10 @@ export class Game extends Campaign {
   }
 
   /** @brief 返回可 JSON 序列化的存档。战斗中保存的是战前检查点。 */
-  save() {
+  save(): GameSave {
     return {
       version: 1,
+      revision: this.project.migrations?.length ?? 0,
       project: this.project.id,
       world: this.world.save(),
       campaign: this.saveAccount(),
@@ -171,8 +180,17 @@ export class Game extends Campaign {
 
   /** @brief 验证存档并载入。失败时保留原状态，不接受其他项目的数据。 */
   restore(data: unknown): boolean {
-    if (!data || typeof data !== 'object') return false
-    const s = data as ReturnType<Game['save']>
+    try {
+      const save = upgrade(data, this.project.id, this.initialAccount(), this.project.migrations)
+      if (!save) return false
+      return this.commit(save)
+    } catch {
+      // 迁移、重建地图和创建战斗均在提交前完成。损坏存档不能破坏当前场景。
+      return false
+    }
+  }
+
+  private commit(s: GameSave) {
     if (
       s.version !== 1 ||
       s.project !== this.project.id ||
@@ -189,7 +207,7 @@ export class Game extends Campaign {
       !this.bag.every((_, i) => valid(s.items[i]))
     )
       return false
-    const account = s.campaign === undefined ? this.initialAccount() : s.campaign
+    const account = s.campaign
     if (!this.validAccount(account)) return false
     // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
     const check = new World(this.project.rooms, this.party.length - 1)
@@ -199,11 +217,18 @@ export class Game extends Campaign {
       (check.shop && !Object.hasOwn(this.project.shops ?? {}, check.shop))
     )
       return false
-    this.world.restore(s.world)
-    this.loadAccount(account)
-    this.party.forEach((h, i) => (h.hp = s.hp[i]))
+    const party = this.loadedParty(account, s.hp)
+    const pending = check.encounter
+      ? this.startBattle(
+          check.encounter,
+          party,
+          this.bag.map((item, i) => ({ ...item, count: s.items[i] })),
+        )
+      : undefined
+    if (!this.world.restore(s.world)) return false
+    this.loadAccount(account, party)
     this.bag.forEach((item, i) => (item.count = s.items[i]))
-    this.battle = this.world.encounter ? this.encounter(this.world.encounter) : undefined
+    this.battle = pending
     return true
   }
 }

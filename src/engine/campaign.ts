@@ -137,20 +137,30 @@ export abstract class Campaign {
     if (!this.catalog.every((_, i) => valid(account.gear[i]))) return false
     return this.party.every((_, i) => {
       const set = account.equipped[i]
-      if (!set || typeof set !== 'object' || Array.isArray(set)) return false
+      if (!set || typeof set !== 'object' || Object.getPrototypeOf(set) !== Object.prototype)
+        return false
       return Object.entries(set).every(
         ([slot, id]) => index(id, this.catalog) && this.fits(i, id, slot as Slot),
       )
     })
   }
 
-  protected loadAccount(account: CampaignSave) {
+  /** @brief 组装存档中的队伍，供战前检查点预检和恢复使用。 */
+  protected loadedParty(account: CampaignSave, hp: readonly number[]): Hero[] {
+    return this.party.map((h, i) => ({
+      ...h,
+      ...outfitted(this.options.heroes[i], this.catalog, account.equipped[i]),
+      hp: hp[i],
+    }))
+  }
+
+  protected loadAccount(account: CampaignSave, party: readonly Hero[]) {
     this.account = {
       gold: account.gold,
       gear: [...account.gear],
       equipped: account.equipped.map((s) => ({ ...s })),
     }
-    this.party.forEach((_, i) => this.refresh(i))
+    this.party.forEach((h, i) => Object.assign(h, party[i]))
   }
 
   /** @brief 某件装备是否适合角色和槽位，适合商店和换装界面的条件显示。 */
