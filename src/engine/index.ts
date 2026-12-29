@@ -39,6 +39,7 @@ export type {
   Presentation,
   Event,
 } from './world/model.ts'
+export { sightArea, canSee, type Observer } from './world/sight.ts'
 export * from './pattern.ts'
 export * from './typewriter.ts'
 export * from './text-layout.ts'

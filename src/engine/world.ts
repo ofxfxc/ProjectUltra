@@ -119,6 +119,11 @@ export class World {
     return this.party.followers
   }
 
+  /** @brief 当前保留的队伍移动轨迹，第一项是最近的足迹。 */
+  get trail(): readonly Readonly<Footprint>[] {
+    return this.party.trail
+  }
+
   /** @brief 当前可见的交互对象，也参与移动碰撞。 */
   get npcs(): readonly NPC[] {
     return (

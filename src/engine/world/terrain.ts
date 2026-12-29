@@ -25,8 +25,8 @@ export function walkable(room: Room, p: Point) {
   )
 }
 
-// 将视线按矩形的横纵投影裁剪，两个区间相交时有障碍物挡在中间。
-export function blocked(a: Point, b: Point, r: Rect) {
+/** @brief 线段首次与矩形相交的位置，按全长的比例表示，未相交返回 undefined。 */
+export function intersection(a: Point, b: Point, r: Rect): number | undefined {
   let start = 0
   let end = 1
   for (const axis of ['x', 'y'] as const) {
@@ -34,7 +34,7 @@ export function blocked(a: Point, b: Point, r: Rect) {
     const hi = lo + (axis === 'x' ? r.w : r.h)
     const delta = b[axis] - a[axis]
     if (delta === 0) {
-      if (a[axis] < lo || a[axis] > hi) return false
+      if (a[axis] < lo || a[axis] > hi) return
     } else {
       const t1 = (lo - a[axis]) / delta
       const t2 = (hi - a[axis]) / delta
@@ -42,7 +42,11 @@ export function blocked(a: Point, b: Point, r: Rect) {
       end = Math.min(end, Math.max(t1, t2))
     }
   }
-  return start <= end
+  return start <= end ? start : undefined
+}
+
+export function blocked(a: Point, b: Point, r: Rect) {
+  return intersection(a, b, r) !== undefined
 }
 
 /** @brief 选择 68 像素内距离最近且视线未被实体阻挡的交互对象。 */

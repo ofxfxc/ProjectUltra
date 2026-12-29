@@ -201,3 +201,25 @@ test('Tiled NPC 折线使用对象坐标、图层偏移与追击属性，自动�
   assert.equal(w.restore(invalid), false)
   assert.equal(gold, 13)
 })
+
+test('调试扇形与实际视线共用墙体，警觉后扩大搜索半径并转向身后', async () => {
+  const { sightArea, canSee } = await import('../src/engine/index.ts')
+  const a = { x: 70, y: 41, dir: 'right', state: 'patrol' }
+  const chase = { radius: 110, fov: 90 }
+  const r = { ...hall, solids: [{ x: 114, y: 10, w: 2, h: 62 }] }
+  const area = sightArea(a, chase, r)
+  assert.equal(canSee(a, chase, { x: 119, y: 41 }, r), false)
+  assert.equal(canSee(a, chase, { x: 112, y: 41 }, r), true)
+  assert.equal(canSee(a, chase, { x: 60, y: 41 }, r), false)
+  assert.equal(canSee(a, chase, { x: 137, y: 102 }, r), true)
+  assert.ok(area.some((p) => p.x > 130))
+  assert.ok(area.every((p) => p.y < 10 || p.y > 72 || p.x <= 114 + 1e-7))
+  assert.ok(area.some((p) => Math.abs(p.x - 114) < 1e-7 && Math.abs(p.y - 41) < 1e-7))
+  const t = { ...a, state: 'alert' }
+  assert.ok(canSee(t, chase, { x: -78, y: 41 }, r))
+  assert.ok(!canSee(t, chase, { x: -79, y: 41 }, r))
+  assert.ok(!canSee(t, chase, { x: 120, y: 41 }, r))
+  const world = new World([hall], 2)
+  advance(world, 0.15, 'right')
+  assert.deepEqual(world.save().trail, [...world.trail])
+})

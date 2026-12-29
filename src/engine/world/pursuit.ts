@@ -1,4 +1,5 @@
-import type { Actor, Direction, NPC, Patrol, Point, Room } from './model.ts'
+import { sight, canSee } from './sight.ts'
+import type { Actor, NPC, Patrol, Point, Room } from './model.ts'
 import { blocked, distance, facing, walkable } from './terrain.ts'
 import { Navigation } from './navigation.ts'
 
@@ -20,12 +21,6 @@ export interface AgentSave extends Actor {
   touching: boolean
 }
 
-const sight: Record<Direction, Point> = {
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
-  down: { x: 0, y: 1 },
-  up: { x: 0, y: -1 },
-}
 function position(p: Point) {
   return { x: p.x, y: p.y }
 }
@@ -218,16 +213,8 @@ class Agent {
     const { a, spec, npc } = this
     const { chase } = spec
     const d = distance(a, hero)
-    const lost = a.state === 'chase' || a.state === 'search' || a.state === 'alert'
-    const front = sight[a.dir]
-    const cone =
-      lost ||
-      !chase?.fov ||
-      front.x * (hero.x - a.x) + front.y * (hero.y - a.y) >=
-        Math.cos((chase.fov * Math.PI) / 360) * d - 1e-8
     const clear = () => !room.solids?.some((r) => blocked(hero, a, r))
-    const canSee = !!chase && d <= chase.radius * (lost ? 1.35 : 1) && cone && clear()
-    this.advance(dt, hero, nav, canSee, signal)
+    this.advance(dt, hero, nav, !!chase && canSee(a, chase, hero, room), signal)
     const radius = npc.touch ?? (chase ? 22 : 0)
     const touch = radius > 0 && Math.min(d, distance(a, hero)) <= radius && clear()
     const hit = touch && !a.touching && !a.grace
