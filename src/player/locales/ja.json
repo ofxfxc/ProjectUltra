@@ -73,5 +73,7 @@
   "bag.blocked": "装備不可",
   "bag.compare": "こうげき {a} → {b}   ぼうぎょ {d} → {e}",
   "bag.wear": "装備",
-  "bag.page": "◀   {page} / {total}   ▶"
+  "bag.page": "◀   {page} / {total}   ▶",
+  "practice.replay": "リプレイ",
+  "practice.record": "録画"
 }

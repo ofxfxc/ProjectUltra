@@ -73,5 +73,7 @@
   "bag.blocked": "无法佩戴",
   "bag.compare": "攻击 {a} → {b}     防御 {d} → {e}",
   "bag.wear": "装备",
-  "bag.page": "◀   {page} / {total}   ▶"
+  "bag.page": "◀   {page} / {total}   ▶",
+  "practice.replay": "回放",
+  "practice.record": "录制"
 }

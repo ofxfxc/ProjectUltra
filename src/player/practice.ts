@@ -1,4 +1,5 @@
 import { createArena, type Arena, type Point, type Encounter, type WaveRun } from '../engine/index.ts'
+import { drawInputs } from './arena/inputs.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { soulHint } from './arena/abilities.ts'
 import { grid, text, type Ink } from './paint.ts'
@@ -97,7 +98,8 @@ export class Practice {
   /** @brief 渲染训练 HUD 和结束提示。 */
   draw(c: Ink, t: number, options?: ArenaView) {
     const tr = this.example.i18n
-    grid(c, t, 432)
+    grid(c, this.run ? this.run.frames / 60 : t, 432)
+    if (this.run) drawInputs(c, this.run, tr)
     c.save()
     c.translate(0, 58)
     drawArena(c, this.arena, options)
@@ -124,7 +126,7 @@ export class Practice {
       18,
     )
     const name = this.example.spec.waveNames?.[this.index]
-    if (name) text(c, tr.resolve(name), 384, 21, 16, '#ead9ff', 'center', 510)
+    if (name) text(c, tr.resolve(name), 384, 21, 16, '#ead9ff', 'center', this.run ? 345 : 510)
     const hint = tr.t(soulHint(this.arena))
     text(
       c,

@@ -164,12 +164,16 @@ export class Player {
     return this.practice.run
   }
 
-  /** @brief 运行独立的波次录制或回放，不改写剧情进度与存档。 */
-  runWave(run: WaveRun) {
+  /**
+   * @brief 运行独立的波次录制或回放，不改写剧情进度与存档。同一遭遇可在不重置战斗的情况下反复定位。
+   * @param paused 进入时是否停在给定的帧。在练习中拖动进度条时不会播放切换声。
+   */
+  runWave(run: WaveRun, paused = false) {
     if (run.project !== this.project) throw new RangeError('录制与游戏项目不一致')
-    this.selectEncounter(run.encounter)
+    if (this.encounterId !== run.encounter) this.selectEncounter(run.encounter)
     this.practice.attach(run)
-    this.switchMode('practice')
+    this.mode = 'practice'
+    this.pause(paused)
   }
 
   /** @brief 当前正在显示的战场。练习模式结束后保留最后一帧。 */

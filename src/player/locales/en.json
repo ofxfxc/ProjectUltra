@@ -73,5 +73,7 @@
   "bag.blocked": "Can't equip",
   "bag.compare": "ATK {a} → {b}     DEF {d} → {e}",
   "bag.wear": "Equip",
-  "bag.page": "◀   {page} / {total}   ▶"
+  "bag.page": "◀   {page} / {total}   ▶",
+  "practice.replay": "REPLAY",
+  "practice.record": "REC"
 }
