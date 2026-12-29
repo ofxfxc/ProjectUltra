@@ -1,0 +1,22 @@
+name: 译文与排版 · Translation · 翻訳と表示
+description: 错字、换行、缺字或译文建议 · Wording, line breaks or missing glyphs · 誤字、改行、文字化け
+body:
+  - type: input
+    id: where
+    attributes:
+      label: 语言、版本和位置 · Language, version and location · 言語、バージョン、場所
+      placeholder: ja · v0.4.0 · pier.greet
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: 当前显示 · Current text · 現在の表示
+      description: 可粘贴原句或截图。Paste the line or a screenshot. 文やスクリーンショットを貼ってください。
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议改法 · Suggested change · 修正案
+      description: 请保留变量和演出标签。Preserve variables and dialogue tags. 変数と演出タグを残してください。

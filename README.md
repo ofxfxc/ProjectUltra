@@ -1,6 +1,6 @@
 # ProjectUltra
 
-[English](docs/QUICKSTART.en.md) · [日本語](docs/QUICKSTART.ja.md) · [下载发行版](https://github.com/ofxfxc/ProjectUltra/releases) · [操作与路线](docs/PLAY.md) · [创作手册](docs/AUTHORING.md) · [API](docs/API.md)
+[English](docs/QUICKSTART.en.md) · [日本語](docs/QUICKSTART.ja.md) · [下载发行版](https://github.com/ofxfxc/ProjectUltra/releases) · [参与开发](CONTRIBUTING.md) · [操作与路线](docs/PLAY.md) · [创作手册](docs/AUTHORING.md) · [API](docs/API.md)
 
 用 TypeScript 制作《三角符文》风格的同人 RPG。一个项目可以同时包含可探索的地图、角色对白、分支过场、小队回合战和实时弹幕。编译后只要分发一份 HTML，玩家就能离线游玩。
 

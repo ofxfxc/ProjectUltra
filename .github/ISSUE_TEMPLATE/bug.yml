@@ -1,0 +1,32 @@
+name: 错误报告 · Bug report · 不具合
+description: 游戏、引擎或创作工具的问题 · Game, engine or tools · ゲーム、エンジン、ツールの不具合
+body:
+  - type: input
+    id: build
+    attributes:
+      label: 版本与入口 · Build and entry point · バージョンと起動方法
+      placeholder: v0.4.0 · workshop · Chrome 156 · Linux · keyboard
+      description: 版本或提交号、浏览器和设备、输入方式 · Version or commit, browser, device and input · バージョン、ブラウザ、端末、入力方法
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 · Steps to reproduce · 再現手順
+      description: 写下房间、遭遇或波次名，以及按键顺序。Include the room, encounter or wave and inputs. 場所と操作の順番を書いてください。
+      placeholder: "F3 → 票钳仔甲 / 票钳仔乙 → 5 → 无伤示范 → 171 → N"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 预期与实际结果 · Expected and actual results · 期待した動作と実際の動作
+      description: 如果只在某种语言出现，请注明语言。Include the language if relevant. 言語によって異なる場合は使用言語も記載してください。
+    validations:
+      required: true
+  - type: textarea
+    id: replay
+    attributes:
+      label: 回放或截图 · Replay or screenshot · リプレイや画面
+      description: |
+        可将 F3 导出的短录像打包成 ZIP。不要上传密钥或含有私人信息的存档。
+        A zipped F3 input clip helps with collision bugs. Remove private data before sharing.
+        判定の問題には F3 で記録した短いリプレイの ZIP が役立ちます。個人情報は除いてください。
