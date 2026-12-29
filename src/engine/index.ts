@@ -13,6 +13,7 @@ export * from './i18n.ts'
 export { engineMessages } from './locales/index.ts'
 export {
   World,
+  type WorldContext,
   type WorldSave,
   type AgentSave,
   type SignalSink,
@@ -50,3 +51,11 @@ export * from './replay.ts'
 
 export * from './events/index.ts'
 export { PluginHost, PluginContext, pluginAPI, type Plugin } from './plugins.ts'
+export type {
+  WorldEvents,
+  WorldInput,
+  Travel,
+  StoryAction,
+  StoryFacts,
+  DialogueDecision,
+} from './world/events.ts'

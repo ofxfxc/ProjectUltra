@@ -38,6 +38,7 @@ export class StoryUI {
     const id = game.world.dialogue?.scene
     if (!id || this.played) return
     this.played = true
+    if (game.events.emit('scene:start', { world: game.world, id }, id).cancelled) return
     this.scene = this.skin.scene?.(id, game)
     this.scene?.update(0)
   }
@@ -93,9 +94,14 @@ export class StoryUI {
     this.actorTime += dt
     this.prepare(game)
     if (this.scene) {
-      if (pressed.has('back') || pressed.has('ok')) this.scene.skip()
+      const skipped = pressed.has('back') || pressed.has('ok')
+      if (skipped) this.scene.skip()
       else this.scene.update(dt)
-      if (this.scene.done) this.scene = undefined
+      if (this.scene.done) {
+        const id = w.dialogue?.scene
+        this.scene = undefined
+        if (id) game.events.emit('scene:end', { world: w, id, skipped }, id)
+      }
       return
     }
     const tap = this.pointer
@@ -104,15 +110,11 @@ export class StoryUI {
       this.prepare(game)
       return
     }
+    const serial = w.lineRevision
     const line = w.dialogue
     if (line) {
       this.box.layout(this.c, line, this.skin.portrait, this.skin.dialogue)
       if (this.box.advance(dt, pressed, held)) return
-      if (pressed.has('ok')) {
-        this.played = false
-        this.box.reset()
-        sfx('ok')
-      }
     }
     const room = w.room.id,
       battle = game.battle
@@ -126,6 +128,11 @@ export class StoryUI {
     }
     const action = battle?.stage === 'lost' && pressed.has('back') ? new Set(['ok']) : pressed
     game.step(dt, held, action, pointer)
+    if (line && w.lineRevision !== serial) {
+      this.played = false
+      this.box.reset()
+      if (pressed.has('ok')) sfx('ok')
+    }
     if (!battle && game.battle) {
       this.fade = 0.35
       sfx('encounter')

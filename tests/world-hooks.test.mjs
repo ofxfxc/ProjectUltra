@@ -1,0 +1,199 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game, World } from '../src/engine/index.ts'
+import { project } from '../src/example/project.ts'
+const none = new Set(),
+  press = (g, k = 'ok') => g.step(0.1, none, new Set([k]))
+const npc = (lines) => ({ id: 'bell', x: 145, y: 110, name: 'Bell', lines })
+const room = { id: 'dock', spawn: { x: 100, y: 100 } }
+const far = { id: 'far', spawn: { x: 30, y: 100 } }
+const gate = { test: ({ read }) => read('signals', 'key') === 'violet' }
+
+test('交互前取消，光标移动，确认时改选。自定义信号与直接回调按真实分支生效', () => {
+  const log = []
+  const w = new World([
+    {
+      ...room,
+      npcs: [
+        npc([
+          {
+            text: 'pick',
+            choices: [
+              { text: 'left', set: 'left' },
+              {
+                text: 'right',
+                emit: 'user:ring',
+                data: { note: 2 },
+                run: ({ world }) => world.record({ set: 'right' }),
+                lines: [{ text: 'side' }],
+              },
+            ],
+          },
+          { text: 'done' },
+        ]),
+      ],
+    },
+  ])
+  w.events.on('npc:before', (e) => e.cancel(), { once: true })
+  w.events.on('dialogue:line', (e) => log.push(e.data.line.text))
+  w.events.on('dialogue:focus', (e) => log.push('focus' + e.data.index))
+  w.events.on('dialogue:before', (e) => e.cancel(), { once: true, priority: 20 })
+  w.events.on('dialogue:before', (e) => {
+    e.data.index = 1
+  })
+  w.events.on('user:ring', (e) => log.push('ring' + e.data.note))
+  w.events.on('dialogue:commit', (e) => log.push(e.data.choice?.text ?? e.data.line.text))
+  w.events.on('dialogue:end', (e) => log.push('end ' + e.target))
+  press(w)
+  assert.equal(w.dialogue, undefined)
+  press(w)
+  press(w, 'down')
+  press(w, 'up')
+  const revision = w.lineRevision
+  press(w)
+  assert.equal(w.lineRevision, revision)
+  assert.equal(w.dialogue.text, 'pick')
+  press(w)
+  assert.ok(w.has('right') && !w.has('left'))
+  press(w)
+  press(w)
+  assert.deepEqual(log, [
+    'pick',
+    'focus1',
+    'focus0',
+    'ring2',
+    'right',
+    'side',
+    'side',
+    'done',
+    'done',
+    'end bell',
+  ])
+})
+test('条件读取存档内的插件记忆。读档不重发自动事件，旧资料不通过新条件时不破坏当前局', () => {
+  const trace = []
+  const p = {
+    ...project,
+    rooms: [
+      {
+        ...room,
+        npcs: [
+          npc([
+            { text: '', auto: true, add: { count: 1 }, emit: 'user:once' },
+            { text: 'open', when: gate },
+          ]),
+        ],
+      },
+      far,
+    ],
+    plugins: [
+      {
+        id: 'signals',
+        api: 1,
+        setup(api) {
+          api.on('user:once', () => trace.push('once'))
+          api.on('room:enter', (e) => trace.push(e.data.reason))
+        },
+      },
+    ],
+  }
+  const game = new Game(p)
+  game.memory.space('signals').set('key', 'violet')
+  assert.ok(game.world.interact('bell'))
+  assert.equal(game.world.dialogue.text, 'open')
+  const save = game.save()
+  game.memory.space('signals').set('key', 'blue')
+  assert.ok(game.restore(save))
+  assert.equal(game.world.value('count'), 1)
+  assert.deepEqual(trace, ['start', 'once', 'restore'])
+  const broken = { ...save, memory: { signals: { key: 'none' } } }
+  assert.equal(game.restore(broken), false)
+  assert.deepEqual(game.save(), save)
+  assert.deepEqual(trace, ['start', 'once', 'restore'])
+})
+test('房间切换时可改目的地或否决，局部效果在离场时结束。输入拦截与墙体刷新共用条件', () => {
+  const w = new World([
+    { ...room, solids: [{ x: 260, y: 20, w: 20, h: 230, when: { flag: 'lock' } }] },
+    far,
+  ])
+  const log = []
+  const scope = w.scene
+  scope.own(() => log.push('cleanup'))
+  scope.after(1, () => log.push('late'))
+  w.events.on(
+    'world:input',
+    (e) => {
+      e.data.held = new Set(['right'])
+    },
+    { once: true },
+  )
+  w.step(0.1, none, none)
+  assert.ok(w.hero.x > 100)
+  w.events.on(
+    'script:before',
+    (e) => {
+      e.data.event.set = 'lock'
+    },
+    { once: true },
+  )
+  w.record({ set: 'door' })
+  assert.equal(w.room.solids.length, 1)
+  assert.ok(!w.has('door'))
+  w.events.on('room:before', (e) => e.cancel(), { once: true })
+  assert.equal(w.travel('far'), false)
+  w.events.on('room:before', (e) => {
+    e.data.to = 'far'
+    e.data.spawn = { x: 128, y: 98 }
+  })
+  w.events.on('room:leave', (e) => log.push('leave ' + e.data.from))
+  w.events.on('room:enter', (e) => log.push('enter ' + e.data.room.id))
+  assert.ok(w.travel('missing'))
+  w.step(2, none, none)
+  assert.equal(w.hero.x, 128)
+  assert.deepEqual(log, ['leave dock', 'cleanup', 'enter far'])
+  assert.ok(scope.disposed && !w.scene.disposed)
+})
+test('条件和回调抛错只记入诊断，剧本可继续，事件可以取消奖励', () => {
+  const granted = [],
+    w = new World(
+      [
+        {
+          ...room,
+          npcs: [
+            npc([
+              {
+                text: 'never',
+                when: {
+                  test() {
+                    throw Error('no facts')
+                  },
+                },
+              },
+              { text: 'visible', reward: { gold: 10 } },
+              {
+                text: 'bad',
+                auto: true,
+                run() {
+                  throw Error('broken callback')
+                },
+              },
+              { text: 'last' },
+            ]),
+          ],
+        },
+      ],
+      0,
+      (r) => granted.push(r),
+    )
+  w.events.on('script:before', (e) => {
+    if (e.data.event.reward) e.cancel()
+  })
+  press(w)
+  press(w)
+  assert.equal(w.dialogue.text, 'last')
+  assert.deepEqual(granted, [])
+  assert.deepEqual(
+    w.events.diagnostics.issues.map((i) => i.site),
+    ['condition', 'run'],
+  )
+})

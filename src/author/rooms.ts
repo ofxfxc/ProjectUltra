@@ -7,8 +7,9 @@ function rectangle(r: Rect) {
 function condition(c: Condition, ancestors = new Set<Condition>()): boolean {
   if (!c || typeof c !== 'object' || ancestors.has(c)) return false
   const stack = new Set(ancestors).add(c)
-  const keys = ['flag', 'all', 'any', 'not', 'variable'].filter((k) => Object.hasOwn(c, k))
+  const keys = ['flag', 'all', 'any', 'not', 'variable', 'test'].filter((k) => Object.hasOwn(c, k))
   if (keys.length !== 1) return false
+  if ('test' in c) return typeof c.test === 'function'
   if ('flag' in c) return typeof c.flag === 'string' && !!c.flag
   if ('not' in c) return condition(c.not, stack)
   if ('variable' in c)

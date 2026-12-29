@@ -1,4 +1,5 @@
 /** @file 已知系统事件的类型契约。项目可通过 Topic 声明自己的强类型通道。 */
+import type { WorldEvents } from '../world/events.ts'
 import type { Game } from '../game.ts'
 import type { Encounter } from '../encounter.ts'
 import type { Change } from './memory.ts'
@@ -11,7 +12,7 @@ export type GameBus = EventBus<GameEvents>
 export type GameScope = EventScope<GameEvents>
 
 /** @brief 公开的同步事件。before 类信号在默认效果之前派发，允许取消或修改参数。 */
-export interface GameEvents {
+export interface GameEvents extends WorldEvents {
   'game:start': { game: Game }
   'game:restore': { game: Game }
   'game:dispose': { game: Game }

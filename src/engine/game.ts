@@ -69,6 +69,7 @@ export class Game extends Campaign {
       (cue) => {
         if (cue === 'notice') notify('notice')
       },
+      { events: this.events, memory: this.memory, deferStart: true },
     )
     for (const room of project.rooms) {
       for (const npc of room.npcs ?? []) this.validateScript(npc.lines)
@@ -83,6 +84,7 @@ export class Game extends Campaign {
     this.notify = notify
     if (project.plugins) this.plugins.install(...project.plugins)
     this.events.emit('game:start', { game: this }, project.id)
+    this.world.activate()
   }
 
   /** @brief 撤销游戏、战斗与插件的所有临时资源。 */
@@ -91,6 +93,7 @@ export class Game extends Campaign {
     this.closing = true
     this.battle?.dispose()
     this.events.emit('game:dispose', { game: this }, this.project.id)
+    this.world.scene.dispose()
     this.plugins.dispose()
     this.scope.dispose()
   }
@@ -195,7 +198,6 @@ export class Game extends Campaign {
     if (this.closing) return
     if (!this.battle) {
       if (!Number.isFinite(dt) || dt < 0) return
-      this.events.clock.advance(dt)
       this.world.step(dt, held, pressed)
       if (this.world.encounter) {
         this.checkpointSeed = this.events.dice.state
@@ -281,9 +283,9 @@ export class Game extends Campaign {
     const account = s.campaign
     if (!this.validAccount(account)) return false
     // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
-    const check = new World(this.project.rooms, this.party.length - 1)
+    const check = this.world.prepareRestore(s.world, memory)
     if (
-      !check.restore(s.world) ||
+      !check ||
       (check.encounter && !Object.hasOwn(this.project.encounters, check.encounter)) ||
       (check.shop && !Object.hasOwn(this.project.shops ?? {}, check.shop))
     )
@@ -299,8 +301,8 @@ export class Game extends Campaign {
           memory,
         )
       : undefined
-    if (!this.world.restore(s.world)) return false
     this.battle?.dispose()
+    check.commit()
     this.events.restart(seed)
     this.memory.replace(memory)
     this.checkpointSeed = pending ? seed : undefined
@@ -308,6 +310,7 @@ export class Game extends Campaign {
     this.bag.forEach((item, i) => (item.count = s.items[i]))
     this.battle = pending
     this.events.emit('game:restore', { game: this }, this.project.id)
+    this.world.activate('restore')
     pending?.start()
     return true
   }

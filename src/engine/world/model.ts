@@ -1,4 +1,6 @@
 /** @file 与绘图、按键来源和存档介质无关的探索数据。 */
+import type { StoryAction, StoryFacts } from './events.ts'
+import type { SaveValue } from '../events/memory.ts'
 import type { Reward } from '../campaign.ts'
 
 /** @brief 脚底中心，使用画布逻辑像素。 */
@@ -42,6 +44,7 @@ export interface FollowRules {
 export type Condition =
   | { variable: string; min?: number; max?: number }
   | { flag: string }
+  | { test: (facts: StoryFacts) => boolean }
   | { all: readonly Condition[] }
   | { any: readonly Condition[] }
   | { not: Condition }
@@ -62,6 +65,11 @@ export interface Verdict {
 
 /** @brief 台词和选项共用的事件，遭遇获胜或关闭商店后才提交。 */
 export interface Event {
+  /** @brief 提交时触发的开放事件，data 只携带可序列化的参数。 */
+  emit?: `user:${string}`
+  data?: SaveValue
+  /** @brief TypeScript 剧本可直接编写同步动作。 */
+  run?: (action: StoryAction) => void
   set?: string
   clear?: string
   encounter?: string

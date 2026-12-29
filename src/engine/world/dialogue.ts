@@ -25,8 +25,22 @@ export class Conversation {
   constructor(npc: NPC, progress: Progress, restoring = false) {
     this.npc = npc
     this.progress = progress
-    if (restoring) return
-    this.stack.push({ lines: npc.lines, index: 0, selected: 0 })
+    if (!restoring) this.begin()
+  }
+  get id() {
+    return this.npc.id
+  }
+  get active() {
+    return !!this.frame
+  }
+  get current() {
+    return this.frame ? this.line : undefined
+  }
+  get selected() {
+    return this.frame ? this.choice : undefined
+  }
+  begin() {
+    this.stack.push({ lines: this.npc.lines, index: 0, selected: 0 })
     this.seek()
   }
 
@@ -120,17 +134,22 @@ export class Conversation {
   }
 
   /** @brief 切换选项或确认。相反方向同时按下时选项保持不变。 */
-  step(pressed: ReadonlySet<string>) {
+  step(pressed: ReadonlySet<string>, approve?: () => boolean) {
     if (!this.frame || this.waiting) return
     const indices = this.available
     const count = indices.length
+    if (this.line.choices?.length && !count) {
+      this.frame.index++
+      this.seek()
+      return
+    }
     if (count) {
       const next = pressed.has('down') || pressed.has('right')
       const prev = pressed.has('up') || pressed.has('left')
       const pos = Math.max(0, indices.indexOf(this.frame.selected))
       this.frame.selected = indices[(pos + Number(next) - Number(prev) + count) % count]
     }
-    if (!pressed.has('ok')) return
+    if (!pressed.has('ok') || approve?.() === false) return
     if (this.request.encounter || this.request.shop) this.waiting = true
     else this.advance()
   }

@@ -1,9 +1,11 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
+import { EventBus, EventScope, Memory, type GameBus, type GameScope } from './events/index.ts'
+import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
 import type { AgentSave, SignalSink } from './world/pursuit.ts'
 export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
-import { Progress } from './world/progress.ts'
+import type { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
@@ -51,6 +53,13 @@ function validPoint(room: Room, point: Point) {
   return !!point && Number.isFinite(point.x) && Number.isFinite(point.y) && walkable(room, point)
 }
 
+/** @brief 宿主可共享事件总线、脚本记忆，并推迟首次入场到所有插件装载之后。 */
+export interface WorldContext {
+  events?: GameBus
+  memory?: Memory
+  deferStart?: boolean
+}
+
 /** @brief 在房间中移动队伍、推进对话、请求遭遇。关卡数据由调用者提供。 */
 export class World {
   readonly i18n: I18n
@@ -58,8 +67,23 @@ export class World {
   private field: Field
   private party: Party
   private progress: Progress
-  private readonly grant: (reward: Reward) => void
-  private script?: Conversation
+  readonly events: GameBus
+  readonly memory: Memory
+  private location: GameScope
+  private readonly narration: Narration
+  private moving = false
+  private ready = false
+  /** @brief 房间切换和读档时自动结束的本地作用域。 */
+  get scene() {
+    return this.location
+  }
+  /** @brief 对话游标每次切换时增加，可区分文案相同的连续台词。 */
+  get lineRevision() {
+    return this.narration.serial
+  }
+  private get script() {
+    return this.narration.script
+  }
   private get patrols() {
     return this.field.patrols
   }
@@ -77,11 +101,17 @@ export class World {
     grant: (reward: Reward) => void = () => {},
     i18n = new I18n(),
     signal: SignalSink = () => {},
+    context: WorldContext = {},
   ) {
     this.i18n = i18n
-    this.grant = grant
-    this.signal = signal
-    this.progress = new Progress(grant)
+    this.events = context.events ?? new EventBus()
+    this.memory = context.memory ?? new Memory()
+    this.narration = new Narration(this, grant)
+    this.signal = (cue, npc) => {
+      this.events.emit('npc:signal', { world: this, signal: cue, npc }, npc.id)
+      signal(cue, npc)
+    }
+    this.progress = this.narration.progress()
     if (!rooms.length) throw Error('至少需要一个房间')
     if (!Number.isSafeInteger(followerCount) || followerCount < 0)
       throw RangeError('队员人数必须为非负整数')
@@ -102,6 +132,15 @@ export class World {
     this.field = new Field(rooms[0], this.progress)
     this.field.refresh()
     this.party = new Party(followerCount, this.room, this.npcs)
+    this.location = new EventScope(this.events, 'room/' + this.room.id)
+    if (!context.deferStart) this.activate()
+  }
+
+  /** @brief 发出一次入场事件。恢复存档时不会重放对话效果。 */
+  activate(reason: 'start' | 'travel' | 'restore' = 'start', from?: string) {
+    if (this.ready) return
+    this.ready = true
+    this.events.emit('room:enter', { world: this, room: this.room, reason, from }, this.room.id)
   }
 
   /** @brief 当前房间与实际生效的阻挡区域。 */
@@ -157,7 +196,7 @@ export class World {
 
   /** @brief 直接移动分支光标。可供触摸和无障碍菜单使用，不执行确认。 */
   selectChoice(index: number): boolean {
-    return this.script?.select(index) ?? false
+    return this.narration.focus(index)
   }
 
   /** @brief 外部战斗模块应处理的遭遇 ID，结束后调用 resume。 */
@@ -172,7 +211,7 @@ export class World {
 
   /** @brief 关闭当前商店并继续对话。 */
   closeShop(): boolean {
-    const closed = this.script?.closeShop() ?? false
+    const closed = this.narration.closeShop()
     this.field.refresh(this.party)
     return closed
   }
@@ -206,21 +245,31 @@ export class World {
    * @param pressed 新按下的动作，ok 交互或确认，方向选择分支。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
-    this.advance(dt, held, pressed)
+    if (!Number.isFinite(dt) || dt < 0 || this.location.disposed) return
+    this.events.clock.advance(dt)
+    const input = { world: this, dt, held, pressed }
+    if (
+      this.events.wants('world:input') &&
+      this.events.emit('world:input', input, this.room.id).cancelled
+    )
+      return
+    if (!Number.isFinite(input.dt) || input.dt < 0) return
+    this.advance(input.dt, input.held, input.pressed)
     this.field.refresh(this.party)
+    if (this.events.wants('world:step')) this.events.emit('world:step', input, this.room.id)
   }
 
   private advance(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>) {
     if (this.encounter || this.shop) return
     if (this.dialogue) {
-      this.script?.step(pressed)
+      this.narration.step(pressed)
       return
     }
     if (pressed.has('ok')) {
       const npc = this.nearby
       if (npc) {
         this.party.stop()
-        this.script = new Conversation(npc, this.progress)
+        this.narration.interact(npc, 'key', this.progress)
         return
       }
     }
@@ -235,12 +284,22 @@ export class World {
       if (!exit) continue
       if ('lines' in exit) {
         this.party.stop()
-        this.script = new Conversation(exit, this.progress)
+        this.narration.interact(exit, 'contact', this.progress)
         return
       }
       this.travel(exit.to, exit.spawn, exit.facing ?? this.hero.dir)
       return
     }
+  }
+
+  /** @brief 由脚本主动与可见对象交互。距离和按键限制只作用于手动交互。 */
+  interact(id: string) {
+    const npc = this.npcs.find((n) => n.id === id)
+    if (!npc || this.moving || this.script?.active) return false
+    this.party.stop()
+    const ok = this.narration.interact(npc, 'script', this.progress)
+    this.field.refresh(this.party)
+    return ok
   }
 
   /**
@@ -250,18 +309,35 @@ export class World {
    * @param facing 入场朝向，默认使用目标房间的配置。
    */
   travel(id: string, spawn?: Point, facing?: Direction) {
-    if (this.encounter || this.shop || this.dialogue) return false
-    const room = this.rooms.get(id)
-    if (!room) return false
-    const at = spawn ?? room.spawn
-    const dir = facing ?? room.facing ?? 'down'
-    const field = new Field(room, this.progress)
-    field.refresh()
-    if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir)) return false
-    this.field = field
-    this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
-    this.script = undefined
-    return true
+    if (this.moving || this.script?.active || this.location.disposed) return false
+    const from = this.room.id
+    this.moving = true
+    try {
+      const request = this.events.emit(
+        'room:before',
+        { world: this, from, to: id, spawn: spawn ? { ...spawn } : undefined, facing },
+        from,
+      )
+      if (request.cancelled) return false
+      const room = this.rooms.get(request.data.to)
+      if (!room) return false
+      const at = request.data.spawn ?? room.spawn
+      const dir = request.data.facing ?? room.facing ?? 'down'
+      const field = new Field(room, this.progress)
+      field.refresh()
+      if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir)) return false
+      this.events.emit('room:leave', request.data, from)
+      this.location.dispose()
+      this.field = field
+      this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
+      this.narration.script = undefined
+      this.location = new EventScope(this.events, 'room/' + room.id)
+      this.ready = false
+      this.activate('travel', from)
+      return true
+    } finally {
+      this.moving = false
+    }
   }
 
   /**
@@ -271,7 +347,7 @@ export class World {
    */
   resume(won: boolean, spared = false, outcomes: Omit<Verdict, 'spared'> = {}): void {
     if (!this.encounter) return
-    this.script?.resume(won, { ...outcomes, spared })
+    this.narration.resume(won, { ...outcomes, spared })
     this.patrols.reset()
     this.field.refresh(this.party)
   }
@@ -298,6 +374,19 @@ export class World {
    * @return 恢复成功返回 true。无效数据返回 false，保留原进度。
    */
   restore(value: unknown): boolean {
+    try {
+      const plan = this.prepareRestore(value)
+      if (!plan) return false
+      plan.commit()
+      this.activate('restore')
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** @internal 在对话、队伍和移动代理全部校验成功前，不改变当前对象。 */
+  prepareRestore(value: unknown, staged?: Memory) {
     if (!value || typeof value !== 'object') return false
     const data = value as Partial<WorldSave>
     if (data.version !== 1 || typeof data.room !== 'string') return false
@@ -318,7 +407,7 @@ export class World {
       !Object.values(variables).every(Number.isSafeInteger)
     )
       return false
-    const restored = new Progress(this.grant, flags, variables)
+    const restored = this.narration.progress(flags, variables, () => staged ?? this.memory)
     const script = conversation && Conversation.restore(room.npcs ?? [], restored, conversation)
     if (conversation !== undefined && !script) return false
     if (
@@ -337,11 +426,22 @@ export class World {
     }))
     const field = new Field(source, restored)
     if (data.agents !== undefined && !field.patrols.restore(data.agents)) return false
-    this.party = new Party(this.followers.length, room, [], hero, hero.dir, points)
-    field.refresh(this.party)
-    this.field = field
-    this.progress = restored
-    this.script = script
-    return true
+    const party = new Party(this.followers.length, room, [], hero, hero.dir, points)
+    field.refresh(party)
+    return {
+      encounter: script?.encounter,
+      shop: script?.shop,
+      commit: () => {
+        this.location.dispose()
+        staged = undefined
+        this.field = field
+        this.party = party
+        this.progress = restored
+        this.narration.script = script
+        this.narration.serial++
+        this.location = new EventScope(this.events, 'room/' + this.room.id)
+        this.ready = false
+      },
+    }
   }
 }
