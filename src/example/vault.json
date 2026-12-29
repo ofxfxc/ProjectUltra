@@ -22,8 +22,22 @@
       "x": 0,
       "y": 0,
       "objects": [
-        { "id": 1, "type": "spawn", "name": "arrival", "point": true, "x": 90, "y": 320 },
-        { "id": 2, "type": "bounds", "x": 30, "y": 251, "width": 1088, "height": 135 },
+        {
+          "id": 1,
+          "type": "spawn",
+          "name": "arrival",
+          "point": true,
+          "x": 90,
+          "y": 320
+        },
+        {
+          "id": 2,
+          "type": "bounds",
+          "x": 30,
+          "y": 251,
+          "width": 1088,
+          "height": 135
+        },
         {
           "id": 3,
           "type": "exit",
@@ -33,8 +47,16 @@
           "width": 12,
           "height": 134,
           "properties": [
-            { "name": "spawnX", "type": "int", "value": 654 },
-            { "name": "spawnY", "type": "int", "value": 330 }
+            {
+              "name": "spawnX",
+              "type": "int",
+              "value": 654
+            },
+            {
+              "name": "spawnY",
+              "type": "int",
+              "value": 330
+            }
           ]
         },
         {
@@ -45,14 +67,44 @@
           "x": 264,
           "y": 320,
           "properties": [
-            { "name": "label", "type": "string", "value": "@npc.echo" },
-            { "name": "hiddenBy", "type": "string", "value": "heard" },
-            { "name": "touch", "type": "int", "value": 72 },
-            { "name": "passable", "type": "bool", "value": true }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@npc.echo"
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "heard"
+            },
+            {
+              "name": "touch",
+              "type": "int",
+              "value": 72
+            },
+            {
+              "name": "passable",
+              "type": "bool",
+              "value": true
+            }
           ]
         },
-        { "id": 5, "type": "solid", "x": 426, "y": 250, "width": 64, "height": 69 },
-        { "id": 6, "type": "solid", "x": 621, "y": 326, "width": 72, "height": 68 },
+        {
+          "id": 5,
+          "type": "solid",
+          "x": 426,
+          "y": 250,
+          "width": 64,
+          "height": 69
+        },
+        {
+          "id": 6,
+          "type": "solid",
+          "x": 621,
+          "y": 326,
+          "width": 72,
+          "height": 68
+        },
         {
           "id": 7,
           "type": "npc",
@@ -60,7 +112,13 @@
           "point": true,
           "x": 561,
           "y": 284,
-          "properties": [{ "name": "label", "type": "string", "value": "@npc.clock" }]
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@npc.clock"
+            }
+          ]
         },
         {
           "id": 8,
@@ -70,9 +128,21 @@
           "x": 958,
           "y": 302,
           "properties": [
-            { "name": "label", "type": "string", "value": "@warden.name" },
-            { "name": "hiddenBy", "type": "string", "value": "finale" },
-            { "name": "touch", "type": "int", "value": 64 }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@warden.name"
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "finale"
+            },
+            {
+              "name": "touch",
+              "type": "int",
+              "value": 64
+            }
           ]
         },
         {
@@ -83,8 +153,32 @@
           "x": 1000,
           "y": 300,
           "properties": [
-            { "name": "label", "type": "string", "value": "@npc.last" },
-            { "name": "requires", "type": "string", "value": "finale" }
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@npc.last"
+            },
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "finale"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "station",
+          "type": "exit",
+          "x": 1102,
+          "y": 251,
+          "width": 16,
+          "height": 135,
+          "properties": [
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "credits"
+            }
           ]
         }
       ]

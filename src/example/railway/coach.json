@@ -1,0 +1,237 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 42,
+  "height": 18,
+  "tilewidth": 24,
+  "tileheight": 24,
+  "nextlayerid": 2,
+  "nextobjectid": 11,
+  "tilesets": [],
+  "layers": [
+    {
+      "id": 1,
+      "name": "events",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "board",
+          "type": "spawn",
+          "x": 124,
+          "y": 334,
+          "point": true
+        },
+        {
+          "id": 2,
+          "name": "carriage",
+          "type": "bounds",
+          "x": 36,
+          "y": 250,
+          "width": 936,
+          "height": 132
+        },
+        {
+          "id": 3,
+          "name": "station",
+          "type": "exit",
+          "x": 36,
+          "y": 250,
+          "width": 14,
+          "height": 132,
+          "properties": [
+            {
+              "name": "spawnX",
+              "type": "int",
+              "value": 1622
+            },
+            {
+              "name": "spawnY",
+              "type": "int",
+              "value": 330
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "pier",
+          "type": "exit",
+          "x": 958,
+          "y": 250,
+          "width": 14,
+          "height": 132,
+          "properties": [
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "depart"
+            },
+            {
+              "name": "spawnX",
+              "type": "int",
+              "value": 184
+            },
+            {
+              "name": "spawnY",
+              "type": "int",
+              "value": 338
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "snipfriend",
+          "type": "npc",
+          "x": 278,
+          "y": 284,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@snip.solo"
+            },
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "joined.sniplet"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "prismfriend",
+          "type": "npc",
+          "x": 385,
+          "y": 306,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@recruit.prismite"
+            },
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "joined.prismite"
+            },
+            {
+              "name": "passable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "seat",
+          "type": "npc",
+          "x": 456,
+          "y": 356,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@coach.seat"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "conductor",
+          "type": "npc",
+          "x": 738,
+          "y": 320,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@maestro.name"
+            },
+            {
+              "name": "touch",
+              "type": "int",
+              "value": 98
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "overture"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "last",
+          "type": "npc",
+          "x": 866,
+          "y": 310,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@coach.last"
+            },
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "overture"
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "depart"
+            },
+            {
+              "name": "touch",
+              "type": "int",
+              "value": 65
+            },
+            {
+              "name": "passable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "curtain",
+          "type": "npc",
+          "x": 886,
+          "y": 310,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@coach.last"
+            },
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "depart"
+            },
+            {
+              "name": "passable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

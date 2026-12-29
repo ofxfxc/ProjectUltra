@@ -137,5 +137,11 @@ test('从码头到钟塔的检查点能分别达成晨潮和长夜，读档不�
     assert.ok(scene.world.has('credits'))
     assert.equal(scene.world.value('bells'), 1)
     assert.equal(scene.gold, initialGold + 100)
+    move(scene, 'right', 2)
+    assert.equal(scene.world.room.id, 'station')
+    move(scene, 'right', 1)
+    assert.equal(scene.world.dialogue.scene, 'arrive')
+    press(scene)
+    assert.equal(scene.world.dialogue.text, scene.i18n.t(spare ? 'station.sun' : 'station.dark'))
   }
 })

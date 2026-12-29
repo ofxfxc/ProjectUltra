@@ -1,3 +1,4 @@
+import { station, coach } from './railway/chapter.ts'
 import { inspection } from './railway/inspection.ts'
 import { exampleMessages } from './locales/index.ts'
 import type { Project } from '../engine/index.ts'
@@ -189,7 +190,19 @@ export const project: Project = {
       facing: 'right',
       bounds,
       spawn: { x: 302, y: 328 },
-      exits: [{ x: 704, y: 278, w: 16, h: 102, to: 'cape' }],
+      exits: [
+        { x: 704, y: 278, w: 16, h: 102, to: 'cape' },
+        {
+          x: 48,
+          y: 278,
+          w: 16,
+          h: 102,
+          to: 'coach',
+          requires: 'depart',
+          spawn: { x: 890, y: 344 },
+          facing: 'left',
+        },
+      ],
       npcs: [
         {
           id: 'guide',
@@ -285,5 +298,7 @@ export const project: Project = {
       ],
     },
     { ...vault.room, follow, facing: 'right' },
+    { ...station.room, follow, facing: 'right' },
+    { ...coach.room, follow, facing: 'right' },
   ],
 }

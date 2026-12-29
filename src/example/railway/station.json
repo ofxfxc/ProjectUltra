@@ -1,0 +1,371 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 72,
+  "height": 18,
+  "tilewidth": 24,
+  "tileheight": 24,
+  "nextlayerid": 2,
+  "nextobjectid": 15,
+  "tilesets": [],
+  "layers": [
+    {
+      "id": 1,
+      "name": "events",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "arrival",
+          "type": "spawn",
+          "x": 128,
+          "y": 332,
+          "point": true
+        },
+        {
+          "id": 2,
+          "name": "platform",
+          "type": "bounds",
+          "x": 36,
+          "y": 232,
+          "width": 1656,
+          "height": 148
+        },
+        {
+          "id": 3,
+          "name": "vault",
+          "type": "exit",
+          "x": 36,
+          "y": 232,
+          "width": 16,
+          "height": 148,
+          "properties": [
+            {
+              "name": "spawnX",
+              "type": "int",
+              "value": 1048
+            },
+            {
+              "name": "spawnY",
+              "type": "int",
+              "value": 342
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "coach",
+          "type": "exit",
+          "x": 1676,
+          "y": 232,
+          "width": 16,
+          "height": 148,
+          "properties": [
+            {
+              "name": "requires",
+              "type": "string",
+              "value": "boarding"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "arrival",
+          "type": "trigger",
+          "x": 200,
+          "y": 230,
+          "width": 30,
+          "height": 151,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@station.pa"
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "arrived"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "luggageA",
+          "type": "solid",
+          "x": 376,
+          "y": 304,
+          "width": 116,
+          "height": 40
+        },
+        {
+          "id": 7,
+          "name": "luggageB",
+          "type": "solid",
+          "x": 932,
+          "y": 232,
+          "width": 76,
+          "height": 68
+        },
+        {
+          "id": 8,
+          "name": "barrier",
+          "type": "solid",
+          "x": 1452,
+          "y": 230,
+          "width": 16,
+          "height": 152,
+          "properties": [
+            {
+              "name": "unless",
+              "type": "string",
+              "value": "boarding"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "west",
+          "type": "npc",
+          "x": 542,
+          "y": 280,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -152,
+              "y": -6
+            },
+            {
+              "x": 78,
+              "y": -20
+            },
+            {
+              "x": 72,
+              "y": 54
+            }
+          ],
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@snip.solo"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            },
+            {
+              "name": "speed",
+              "type": "int",
+              "value": 48
+            },
+            {
+              "name": "pause",
+              "type": "float",
+              "value": 0.32
+            },
+            {
+              "name": "radius",
+              "type": "int",
+              "value": 142
+            },
+            {
+              "name": "alert",
+              "type": "float",
+              "value": 0.51
+            },
+            {
+              "name": "fov",
+              "type": "int",
+              "value": 132
+            },
+            {
+              "name": "chaseSpeed",
+              "type": "int",
+              "value": 159
+            },
+            {
+              "name": "acceleration",
+              "type": "int",
+              "value": 275
+            },
+            {
+              "name": "memory",
+              "type": "float",
+              "value": 0.82
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "westWon"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "signalA",
+          "type": "npc",
+          "x": 752,
+          "y": 344,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@station.signalA"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "signalB",
+          "type": "npc",
+          "x": 1088,
+          "y": 290,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@station.signalB"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "east",
+          "type": "npc",
+          "x": 1320,
+          "y": 344,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -138,
+              "y": 2
+            },
+            {
+              "x": -90,
+              "y": -84
+            },
+            {
+              "x": 36,
+              "y": -74
+            }
+          ],
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@snip.a"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            },
+            {
+              "name": "speed",
+              "type": "int",
+              "value": 68
+            },
+            {
+              "name": "pause",
+              "type": "float",
+              "value": 0.58
+            },
+            {
+              "name": "radius",
+              "type": "int",
+              "value": 162
+            },
+            {
+              "name": "alert",
+              "type": "float",
+              "value": 0.42
+            },
+            {
+              "name": "fov",
+              "type": "int",
+              "value": 160
+            },
+            {
+              "name": "chaseSpeed",
+              "type": "int",
+              "value": 174
+            },
+            {
+              "name": "acceleration",
+              "type": "int",
+              "value": 290
+            },
+            {
+              "name": "memory",
+              "type": "float",
+              "value": 1.1
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "eastWon"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "gate",
+          "type": "npc",
+          "x": 1432,
+          "y": 306,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@station.gate"
+            },
+            {
+              "name": "hiddenBy",
+              "type": "string",
+              "value": "boarding"
+            },
+            {
+              "name": "passable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "rest",
+          "type": "npc",
+          "x": 1562,
+          "y": 292,
+          "point": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "@station.rest"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,12 @@ import { drawParty } from './party.ts'
 import { drawWarden } from './warden.ts'
 import { market } from './art/market.ts'
 import { hall } from './art/vault.ts'
+import { station, coach } from './railway/chapter.ts'
+import { platform } from './railway/platform.ts'
+import { carriage } from './railway/carriage.ts'
+import { props, railwayActor } from './railway/props.ts'
+import { drawMaestro } from './maestro.ts'
+import { drawSniplet } from './railway/sniplet.ts'
 import { vault } from './chapter.ts'
 import { cameraFor } from '../engine/index.ts'
 
@@ -25,7 +31,11 @@ export function drawCover(c: Canvas, time: number) {
   backdrop(c, undefined, time)
 }
 
-function backdrop(c: Canvas, world: World | undefined, time: number) {
+function backdrop(c: Canvas, world: World | undefined, time: number, offset = 0) {
+  if (world?.room.id === 'station')
+    return platform(c, offset, time, world.has('boarding'), world.has('frost'))
+  if (world?.room.id === 'coach')
+    return carriage(c, offset, time, world.has('frost') || world.has('broken'))
   pier ??= layer((p) => {
     sky(p)
     tower(p, 274, 132)
@@ -70,6 +80,8 @@ function vendor(c: Canvas, x: number, y: number, t: number) {
 function objects(c: Canvas, npc: NPC, world: World, time: number) {
   const { id, x, y } = npc
   const p = new Pixel(c)
+  if (id === 'prismfriend') return butterflies(c, npc, time)
+  if (world.room.id === 'station' || world.room.id === 'coach') return railwayActor(c, npc, world, time)
   if (id === 'guide') return keeper(c, x, y, time)
   if (id === 'shop') return vendor(c, x, y, time)
   if (id === 'chest') {
@@ -114,6 +126,11 @@ export function portrait(c: Canvas, id: string, t: number, speaking: boolean) {
   } else if (id === 'vendor') {
     c.scale(1.9, 1.9)
     vendor(c, 0, 32, t)
+  } else if (id === 'sniplet') {
+    c.scale(2.6, 2.6)
+    drawSniplet(c, t, { speak: speaking })
+  } else if (id === 'maestro') {
+    drawMaestro(c, 0, 33, t, 0, false, speaking)
   } else if (id === 'warden') {
     c.scale(1.2, 1.2)
     drawWarden(c, 0, 48, t, 0)
@@ -142,12 +159,18 @@ function label(c: Canvas, text: string, x: number, y: number, size = 18, color =
 function characters(c: Canvas, game: Game, time: number) {
   const world = game.world
   const cast: { y: number; draw: () => void }[] = []
+  props(c, world, cast)
   for (const npc of world.npcs) {
     if (npc.zone) continue
     cast.push({
       y: npc.y,
       draw() {
+        const behind =
+          npc.y > world.hero.y && npc.y - world.hero.y < 66 && Math.abs(world.hero.x - npc.x) < 30
+        c.save()
+        if (behind) c.globalAlpha = 0.45
         objects(c, npc, world, time)
+        c.restore()
       },
     })
   }
@@ -189,12 +212,16 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
   panel(c, 20, 20, 130, 42)
   new Pixel(c).star(41, 41, 7, coral)
   label(c, world.i18n.t('map.' + world.room.id), 94, 40)
+  const npc = world.nearby
+  const size =
+    npc?.id === 'guardian' ? 155 : npc?.id === 'conductor' ? 150 : npc?.id === 'rest' ? 116 : 100
+  const hint = npc ? Math.min(npc.y - size, world.hero.y - 92) : 0
   for (const exit of world.room.exits ?? []) {
     if (!world.allows(exit)) continue
     if (exit.x < offset || exit.x > offset + 768) continue
-    const dir = exit.x > 384 ? 1 : -1
+    const dir = exit.x - offset > 384 ? 1 : -1
     const x = dir === 1 ? 686 : 82
-    const y = exit.y - 30
+    const y = npc && Math.abs(npc.x - offset - x) < 81 && Math.abs(hint - 166) < 52 ? 104 : 166
     panel(c, x - 59, y - 18, 118, 36)
     label(c, world.i18n.t('map.' + exit.to), x - 12 * dir, y - 1, 16)
     c.fillStyle = coral
@@ -207,14 +234,24 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
       )
     }
   }
-  if (world.has('credits')) {
+  if (world.has('credits') && world.room.id === 'vault' && !world.has('depart')) {
     panel(c, 235, 20, 298, 42)
     label(c, world.i18n.t(world.has('sunrise') ? 'map.sun' : 'map.dark'), 384, 41, 22, '#ffd466')
   }
-  const npc = world.nearby
+  if (world.has('depart')) {
+    const ending = world.has('silentEnd')
+      ? 'ice'
+      : world.has('choirEnd')
+        ? 'choir'
+        : world.has('duet')
+          ? 'ride'
+          : 'stop'
+    panel(c, 235, 20, 298, 42)
+    label(c, world.i18n.t('map.' + ending), 384, 41, 22, '#ffd466')
+  }
   if (!npc) return
   c.translate(-offset, 0)
-  const y = npc.y - (npc.id === 'guardian' ? 155 : 84) + Math.round(Math.sin(time * 4) * 3)
+  const y = hint + Math.round(Math.sin(time * 4) * 3)
   panel(c, npc.x - 15, y - 15, 30, 30)
   label(c, 'Z', npc.x, y - 1, 19)
   c.fillStyle = coral
@@ -230,10 +267,11 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
 export function drawMap(c: Canvas, game: Game, time: number): void {
   c.save()
   c.imageSmoothingEnabled = false
-  const cam = game.world.room.id === 'vault' ? cameraFor(vault, game.world.hero) : { x: 0, y: 0 }
+  const map = [vault, station, coach].find((item) => item.room.id === game.world.room.id)
+  const cam = map ? cameraFor(map, game.world.hero) : { x: 0, y: 0 }
   c.save()
   c.translate(-cam.x, -cam.y)
-  backdrop(c, game.world, time)
+  backdrop(c, game.world, time, cam.x)
   characters(c, game, time)
   c.restore()
   if (!game.world.dialogue && !game.shop) signs(c, game.world, time, cam.x)

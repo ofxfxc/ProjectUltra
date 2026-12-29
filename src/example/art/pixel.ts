@@ -51,10 +51,10 @@ export class Pixel {
 }
 
 /** @brief 预绘静态层，运行时只合成缓存与动画。 */
-export function layer(draw: (p: Pixel) => void) {
+export function layer(draw: (p: Pixel) => void, width = 768, height = 432) {
   const canvas = document.createElement('canvas')
-  canvas.width = 768
-  canvas.height = 432
+  canvas.width = width
+  canvas.height = height
   const c = canvas.getContext('2d')!
   c.scale(2, 2)
   draw(new Pixel(c))
