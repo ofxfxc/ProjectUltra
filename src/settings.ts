@@ -10,6 +10,7 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   const slot = field('slot')
   const key = () => 'ultra:' + game.project.id + (slot.value === '0' ? '' : ':' + slot.value)
   let wasPaused = false
+  let suspended = false
 
   function mix() {
     const values = ['music', 'effects', 'voice'].map((id) => Number(field(id).value) / 100)
@@ -38,15 +39,28 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   field('music').oninput = mix
   field('effects').oninput = mix
   field('options').onclick = () => {
+    if (suspended) return
+    suspended = true
     wasPaused = game.paused
     game.pause(true)
     game.input.suspend(true)
     modal.showModal()
   }
-  modal.onclose = () => {
+  // 浏览器延后派发 close。提交和取消时立即恢复，避免同一帧的首个游戏按键被吞掉。
+  function release() {
+    if (!suspended || modal.open) return
+    suspended = false
     game.input.suspend(false)
     game.pause(wasPaused)
   }
+  function closeSettings(e?: Event) {
+    e?.preventDefault()
+    modal.close()
+    release()
+  }
+  modal.onclose = release
+  modal.oncancel = closeSettings
+  modal.querySelector('form')!.onsubmit = closeSettings
   modal.onkeydown = (e) => e.stopPropagation()
   function showSlot() {
     const data = { slot: Number(slot.value) + 1 }
@@ -87,7 +101,7 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     try {
       if (file.size > 2_000_000 || !game.restore(JSON.parse(await file.text()))) throw new Error()
       wasPaused = false
-      modal.close()
+      closeSettings()
       onImport()
       toast(tr.t('site.imported'))
     } catch {

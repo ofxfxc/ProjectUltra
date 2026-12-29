@@ -73,8 +73,16 @@ try {
   await page.selectOption('#trial', 'warden')
   await page.click('#options')
   await page.locator('#music').fill('31')
-  await page.click('#close')
-  await press('p')
+  // 同一事件循环内紧跟关闭命令的键也必须有效。随后浏览器异步派发 close 时不能再清空输入。
+  assert.ok(
+    await page.evaluate(() => {
+      document.querySelector('#close').click()
+      const event = new KeyboardEvent('keydown', { code: 'KeyP', bubbles: true, cancelable: true })
+      window.dispatchEvent(event)
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', bubbles: true }))
+      return !document.querySelector('#settings').open && event.defaultPrevented
+    }),
+  )
   await state('battle/command/true')
   await press('p', 'm')
   await state('battle/command/false/false')
