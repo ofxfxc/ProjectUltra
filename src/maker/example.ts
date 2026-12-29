@@ -43,7 +43,7 @@ export function demonstration(project: Project, index: number) {
         keys.add('ok')
         break
       case 'shot':
-        if (run.frames % 12 === 1) keys.add('ok')
+        if (run.frames < 43 || (run.frames > 50 && run.frames % 12 === 1)) keys.add('ok')
         if (a.y > 125) keys.add('up')
         break
       case 'free':

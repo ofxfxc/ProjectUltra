@@ -21,8 +21,10 @@ test('每个起始图样有真实无伤操作，三语编译且回放可复现',
     const tape = demonstration(p, 0)
     const replay = WaveRun.replay(p, tape)
     const events = []
+    let charged = false
     while (!replay.done) {
       replay.step()
+      charged ||= replay.arena.soul.powers.rounds.some((r) => r.power === 4)
       events.push(...replay.arena.contacts.map((c) => c.kind))
     }
     assert.equal(replay.verified, true)
@@ -32,6 +34,7 @@ test('每个起始图样有真实无伤操作，三语编译且回放可复现',
       mode
     ]
     if (expected) assert.ok(events.includes(expected), mode)
+    if (mode === 'shot') assert.ok(charged)
     if (mode === 'gravity') assert.ok(replay.result.jumps >= 3)
     assert.equal(replay.arena.mode, mode)
     s.speed++
