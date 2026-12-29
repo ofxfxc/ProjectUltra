@@ -1,3 +1,4 @@
+import { nextInputStep } from './input-step.mjs'
 import { testWorkshop } from './workshop.mjs'
 import { Game } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
@@ -40,9 +41,7 @@ try {
   async function press(...keys) {
     for (const k of keys) {
       await page.keyboard.press(k)
-      await page.evaluate(
-        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))),
-      )
+      await page.evaluate(nextInputStep)
     }
   }
   const mode = async (m) => page.click('[data-mode="' + m + '"]')
@@ -73,6 +72,7 @@ try {
   await page.selectOption('#trial', 'warden')
   await page.click('#options')
   await page.locator('#music').fill('31')
+  await state('battle/command/true/true')
   // 同一事件循环内紧跟关闭命令的键也必须有效。随后浏览器异步派发 close 时不能再清空输入。
   assert.ok(
     await page.evaluate(() => {
@@ -83,8 +83,12 @@ try {
       return !document.querySelector('#settings').open && event.defaultPrevented
     }),
   )
-  await state('battle/command/true')
-  await press('p', 'm')
+  // 设置界面的上一帧本来就显示暂停。先让新按键被消费，防止两次 P 合并成一次。
+  await page.evaluate(nextInputStep)
+  assert.match(await page.getAttribute('#screen', 'data-state'), /^battle\/command\/true\/true\//)
+  await press('p')
+  await state('battle/command/false/true')
+  await press('m')
   await state('battle/command/false/false')
   // 三人防御 → 计时弹幕 → 进入下一轮。
   for (let i = 0; i < 3; i++) await press('ArrowLeft', 'z')
@@ -233,9 +237,7 @@ try {
   const tapCanvas = async (x, y) => {
     const area = await touch.locator('#screen canvas').boundingBox()
     await touch.touchscreen.tap(area.x + (x * area.width) / 768, area.y + (y * area.height) / 432)
-    await touch.evaluate(
-      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))),
-    )
+    await touch.evaluate(nextInputStep)
   }
   await tapCanvas(370, 265)
   assert.match(await touch.getAttribute('#screen', 'data-state'), /^world\/dialogue/)
@@ -268,14 +270,10 @@ try {
     await controller.evaluate(
       ([n, held]) => {
         window.pad.buttons[n].pressed = held
-        return new Promise((resolve) =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))),
-          ),
-        )
       },
       [index, pressed],
     )
+    await controller.evaluate(nextInputStep)
   }
   await controller.goto(url + 'play')
   await controller.waitForSelector('#begin')

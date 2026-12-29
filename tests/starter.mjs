@@ -1,6 +1,7 @@
 /** @file 独立 HTML 的真实浏览器验收。除首次载入外，拒绝所有网络请求。 */
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { nextInputStep } from './input-step.mjs'
 import { openChrome } from '../tools/chrome.mjs'
 
 /** @brief 通过完整的创建工程、安装、打包和游玩流程后才发行模板。 */
@@ -52,9 +53,7 @@ export async function playStarter(file, capture, resources = false) {
     const key = async (...keys) => {
       for (const code of keys) {
         await page.keyboard.press(code)
-        await page.evaluate(
-          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))),
-        )
+        await page.evaluate(nextInputStep)
       }
     }
     const shot = async (id) => {
