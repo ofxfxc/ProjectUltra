@@ -174,7 +174,14 @@ function walker(
 }
 
 /** @brief 以脚底为锚点的四向行走图。左右共用镜像，正背面分别绘制。 */
-export function drawWalker(c: Canvas, i: number, actor: Readonly<Actor>, time: number, down = false) {
+export function drawWalker(
+  c: Canvas,
+  i: number,
+  actor: Readonly<Actor>,
+  time: number,
+  down = false,
+  lift = 0,
+) {
   const side = actor.dir === 'left' || actor.dir === 'right'
   const frame = walker(
     i,
@@ -192,6 +199,6 @@ export function drawWalker(c: Canvas, i: number, actor: Readonly<Actor>, time: n
   c.fillRect(-10, -5, 20, 10)
   c.imageSmoothingEnabled = false
   if (actor.dir === 'left') c.scale(-1, 1)
-  c.drawImage(frame, -40, -74, 80, 80)
+  c.drawImage(frame, -40, -74 - Math.round(lift), 80, 80)
   c.restore()
 }

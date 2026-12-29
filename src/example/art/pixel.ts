@@ -7,7 +7,10 @@ export function random(seed: number) {
 
 /** @brief 在 384 × 216 的网格中绘制背景，每格对应两个逻辑像素。 */
 export class Pixel {
-  constructor(readonly c: CanvasRenderingContext2D) {}
+  readonly c: CanvasRenderingContext2D
+  constructor(c: CanvasRenderingContext2D) {
+    this.c = c
+  }
 
   /** @brief 绘制像素矩形，位置与宽高均就近取整。 */
   rect(x: number, y: number, w: number, h: number, color: string | CanvasGradient) {

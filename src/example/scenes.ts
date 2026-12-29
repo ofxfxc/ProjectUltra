@@ -1,5 +1,6 @@
 /** @file 码头篇过场脚本。分轨控制背景、角色、音效、字幕与转场。 */
 import { Cutscene, type Track, type Game, type I18n } from '../engine/index.ts'
+import { railScene } from './railway/scenes.ts'
 import { sfx } from '../player/index.ts'
 import { text, type Ink } from '../player/paint.ts'
 import { Pixel } from './art/pixel.ts'
@@ -142,4 +143,5 @@ function ending(sun: boolean, tr: I18n) {
 export function scene(id: string, g: Game) {
   if (id === 'strike') return strike(g.i18n)
   if (id === 'sunrise' || id === 'midnight') return ending(id === 'sunrise', g.i18n)
+  return railScene(id, g)
 }
