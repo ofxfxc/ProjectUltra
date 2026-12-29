@@ -21,9 +21,11 @@
     "test:starter": "npm run lib && node tools/test-starter.mjs",
     "lib": "node tools/clean-lib.mjs && tsc -p tsconfig.lib.json && node tools/types.mjs",
     "prepack": "npm run lib",
+    "release:pack": "npm run verify:core && node tools/release.mjs",
     "format": "prettier --write src tools tests starter",
     "format:check": "prettier --check src tools tests starter",
-    "verify": "npm run format:check && npm run build && npm run docs && npm test && npm run smoke && node tools/test-starter.mjs"
+    "verify:core": "npm run format:check && npm run build && npm run docs && npm test && npm run smoke",
+    "verify": "npm run verify:core && node tools/test-starter.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

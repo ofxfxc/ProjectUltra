@@ -1,3 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.wav binary
 # 生成的单页内联了整份字库，评审时请查看 src 和 tools。
 /index.html linguist-generated=true -diff
 /adventure.html linguist-generated=true -diff

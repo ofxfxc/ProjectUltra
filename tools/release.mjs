@@ -1,0 +1,79 @@
+/** @file 组装已验证的 HTML、TypeScript 包、独立模板和对应 Git 提交的源码。 */
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { basename, join, resolve } from 'node:path'
+import { packTo } from './npm.mjs'
+import { checkStarter } from './check-starter.mjs'
+
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+const tag = 'v' + version
+if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw Error('只可使用 v主版本.次版本.修订号')
+if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== tag)
+  throw Error('包版本与 Git 标签不一致。预期 ' + tag)
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+if (git('status', '--porcelain', '--untracked-files=all'))
+  throw Error('发行前请先提交源码与生成文件，确保源码包对应当前工作区。')
+const commit = git('rev-parse', 'HEAD')
+const name = 'ProjectUltra-' + tag
+const target = resolve('artifacts')
+await mkdir(target, { recursive: true })
+const stage = await mkdtemp(join(target, '.prepare-'))
+try {
+  for (const [file, suffix] of [
+    ['adventure', ''],
+    ['index', '-workshop'],
+    ['debug', '-debug'],
+  ]) {
+    await copyFile(file + '.html', join(stage, name + suffix + '.html'))
+  }
+  const tgz = await packTo(stage)
+  const starter = join(stage, name + '-starter.zip')
+  await checkStarter(tgz, async (cwd) => {
+    execFileSync(
+      'zip',
+      [
+        '-X',
+        '-q',
+        '-r',
+        starter,
+        'README.md',
+        '.gitignore',
+        'build.mjs',
+        'index.html',
+        'package.json',
+        'package-lock.json',
+        'src',
+        'tsconfig.json',
+        'vendor',
+      ],
+      { cwd },
+    )
+  })
+  git(
+    'archive',
+    '--format=zip',
+    '--prefix=' + name + '/',
+    '--output=' + join(stage, name + '-source.zip'),
+    commit,
+  )
+  const files = (await readdir(stage)).sort()
+  const sums = []
+  for (const file of files) {
+    const buf = await readFile(join(stage, file))
+    const digest = createHash('sha256').update(buf).digest('hex')
+    sums.push(digest + '  ' + file)
+  }
+  await writeFile(join(stage, 'SHA256SUMS'), sums.join('\n') + '\n')
+  const notes = await readFile('docs/releases/' + version + '.md', 'utf8')
+  await writeFile(join(stage, 'ReleaseNotes.md'), notes.trim() + '\n\nGit commit `' + commit + '`\n')
+  const out = join(target, tag)
+  await mkdir(out, { recursive: true })
+  const all = [...files, 'SHA256SUMS', 'ReleaseNotes.md']
+  for (const file of await readdir(out))
+    if (!all.includes(file)) throw Error('请先移走旧文件 ' + join(out, file))
+  for (const file of all) await copyFile(join(stage, file), join(out, file))
+  console.log('已验证并打包 ' + basename(tgz) + '，发行文件位于 ' + out)
+} finally {
+  await rm(stage, { force: true, recursive: true })
+}
