@@ -159,7 +159,7 @@ function button(c: Ink, b: Encounter, slot: ReturnType<typeof slots>[number]) {
 }
 
 function timing(c: Ink, b: Encounter) {
-  text(c, b.combat.party[b.attacker].name + '  ·  光标到达亮区时按 Z', 384, 348, 18)
+  text(c, b.i18n.t('ui.timing', { hero: b.combat.party[b.attacker].name }), 384, 348, 18)
   frame(c, 126, 370, 516, 34, white, '#240f2d')
   for (let i = 0; i < 32; i++) {
     c.fillStyle = i % 4 ? '#52223d' : '#a54b52'
@@ -187,17 +187,17 @@ function footer(c: Ink, b: Encounter) {
   const command = b.stage === 'command'
   const back = !command || b.combat.plans.length > 0
   const prefix = command
-    ? b.combat.party[b.combat.actor].name
+    ? b.i18n.resolve(b.combat.party[b.combat.actor].name)
     : b.stage === 'target'
-      ? '选择目标'
-      : '选择指令'
-  const flavor = command && !back && b.cursor === 0 ? b.spec.flavor : undefined
+      ? b.i18n.t('ui.target')
+      : b.i18n.t('ui.action')
+  const flavor = command && !back && b.cursor === 0 ? b.i18n.resolve(b.spec.flavor ?? '') : undefined
   const message = b.message || flavor || prefix + ' · ' + (opt?.hint ?? '')
   const color = b.message ? '#ff786a' : white
   glint(c, 33, 408, 6 + 2 * Math.sin(b.elapsed * 5), b.message ? '#ff5a64' : '#ffc450')
   text(c, message, 53, 408, 17, color, 'left', 548)
-  if (back) text(c, 'X 返回', 737, 408, 15, '#cfbbf6', 'right')
-  text(c, 'Z 确认', back ? 657 : 737, 408, 15, '#fff1c8', 'right')
+  if (back) text(c, b.i18n.t('ui.back'), 737, 408, 15, '#cfbbf6', 'right')
+  text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 408, 15, '#fff1c8', 'right')
 }
 
 /** @brief 根据当前阶段绘制指令、判定条或结算提示。 */
@@ -216,8 +216,8 @@ export function commands(c: Ink, b: Encounter, story: boolean) {
       c.fillRect(x, 360, -side * r, 2)
       glint(c, x, 361, 5 + Math.sin(b.elapsed * 7), accent)
     }
-    text(c, won ? '战斗胜利' : '队伍倒下了', 384, 361, 24, accent)
-    text(c, story ? 'Z  返回地图' : 'Z  重新挑战', 384, 402, 17)
+    text(c, won ? b.i18n.t('ui.won') : b.i18n.t('ui.lost'), 384, 361, 24, accent)
+    text(c, story ? b.i18n.t('ui.map') : b.i18n.t('ui.restart'), 384, 402, 17)
     return
   }
   if (stage === 'log') {
@@ -226,19 +226,12 @@ export function commands(c: Ink, b: Encounter, story: boolean) {
       glint(c, 31, 349 + i * 30, active ? 7 : 3, active ? '#ffb43a' : '#9974e8')
       text(c, msg, 52, 349 + i * 30, 17, active ? '#ffdb6b' : white, 'left', 585)
     })
-    text(c, 'Z 继续 ›', 737, 404, 15, orange, 'right')
+    text(c, b.i18n.t('ui.next'), 737, 404, 15, orange, 'right')
     return
   }
   if (stage === 'wave') {
-    text(
-      c,
-      b.arena?.mode === 'gravity' ? '↑ / Z  跳跃，躲避蓝色弹幕' : '方向键移动，擦过弹幕积累 TP',
-      384,
-      362,
-      20,
-      white,
-    )
-    text(c, 'X  精细移动', 384, 400, 16, '#cbb3eb')
+    text(c, b.i18n.t('soul.' + b.arena!.mode), 384, 362, 20, white)
+    text(c, b.i18n.t('ui.slow'), 384, 400, 16, '#cbb3eb')
     return
   }
   for (const slot of slots(b)) button(c, b, slot)

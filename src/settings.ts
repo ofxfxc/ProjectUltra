@@ -1,7 +1,9 @@
+import { language } from './language.ts'
 import { setMix, sfx, type Player, unlock } from './player/index.ts'
 
 /** @brief 绑定示例站点的混音与三个存档槽。仅操作用户选择的本地 JSON。 */
 export function settings(game: Player, toast: (msg: string) => void, onImport: () => void) {
+  const tr = game.i18n
   const field = (id: string) => document.getElementById(id) as HTMLInputElement
   const modal = document.getElementById('settings') as HTMLDialogElement
   const status = field('result')
@@ -25,17 +27,20 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   }
   modal.onkeydown = (e) => e.stopPropagation()
   function showSlot() {
+    const data = { slot: Number(slot.value) + 1 }
     field('continue').hidden = true
     try {
       const saved = localStorage.getItem(key())
       field('continue').hidden = !saved
-      field('continue').textContent = '继续旅程 · ' + (Number(slot.value) + 1)
-      status.textContent = saved ? '已保存　' + JSON.parse(saved).world.room : '该槽暂无存档'
+      field('continue').textContent = tr.t('site.resume', data)
+      status.textContent = saved
+        ? tr.t('site.saved', { room: '@map.' + JSON.parse(saved).world.room })
+        : tr.t('site.empty')
     } catch {
-      status.textContent = '存储不可用，可以导出 JSON。'
+      status.textContent = tr.t('site.storage')
     }
-    field('save').textContent = '存档 ' + (Number(slot.value) + 1)
-    field('load').textContent = '读档 ' + (Number(slot.value) + 1)
+    field('save').textContent = tr.t('site.save', data)
+    field('load').textContent = tr.t('site.load', data)
   }
   slot.onchange = showSlot
   field('export').onclick = () => {
@@ -46,7 +51,7 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     a.download = 'ultra-slot-' + (Number(slot.value) + 1) + '.json'
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 2000)
-    status.textContent = '已导出剧情进度。'
+    status.textContent = tr.t('site.exported')
   }
   field('import').onclick = () => field('file').click()
   field('file').onchange = async () => {
@@ -57,9 +62,9 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
       wasPaused = false
       modal.close()
       onImport()
-      toast('进度已导入，可继续游玩或手动存档。')
+      toast(tr.t('site.imported'))
     } catch {
-      status.textContent = '无效的存档或不兼容的版本。'
+      status.textContent = tr.t('site.invalid')
     } finally {
       field('file').value = ''
     }
@@ -69,10 +74,10 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     try {
       localStorage.setItem(key(), JSON.stringify(game.game.save()))
       sfx('save')
-      toast(game.battle ? '已保存战前进度' : '已存档')
+      toast(game.battle ? tr.t('site.checkpoint') : tr.t('site.done'))
       showSlot()
     } catch {
-      toast('浏览器禁止写入，可在设置中导出进度。')
+      toast(tr.t('site.denied'))
     }
   }
   function load() {
@@ -80,14 +85,14 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     try {
       const value = localStorage.getItem(key())
       if (value && game.restore(JSON.parse(value))) {
-        toast('已读取存档')
+        toast(tr.t('site.loaded'))
         onImport()
-      } else toast('没有可用的存档')
+      } else toast(tr.t('site.missing'))
     } catch {
-      toast('无法读取存档')
+      toast(tr.t('site.failed'))
     }
   }
-  showSlot()
+  language(game, showSlot)
   field('save').onclick = save
   field('load').onclick = load
   field('continue').onclick = load

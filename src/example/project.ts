@@ -1,3 +1,4 @@
+import { exampleMessages } from './locales/index.ts'
 import type { Project } from '../engine/index.ts'
 import { fan, hurdles, rain } from './waves.ts'
 
@@ -9,15 +10,16 @@ const bounds = { x: 48, y: 278, w: 672, h: 102 }
 /** @brief 可编辑同人模板。角色、背包、房间、对话和波次都在引擎之外定义。 */
 export const project: Project = {
   id: 'ultra-demo-1',
+  locales: exampleMessages,
   gold: 56,
   gear: [
-    { name: '月牙剑', slot: 'weapon', attack: 14 },
-    { name: '潮汐披肩', slot: 'armor', defense: 4 },
-    { name: '流星拳套', slot: 'weapon', attack: 21 },
+    { name: '@gear.crescent', slot: 'weapon', attack: 14 },
+    { name: '@gear.cape', slot: 'armor', defense: 4 },
+    { name: '@gear.gloves', slot: 'weapon', attack: 21 },
   ],
   shops: {
     port: {
-      name: '夜航杂货铺',
+      name: '@shop.port',
       stock: [
         { item: 0, price: 18 },
         { item: 1, price: 10 },
@@ -29,21 +31,31 @@ export const project: Project = {
     },
   },
   heroes: [
-    { name: '洛伊', hp: 90, attack: 38, skills: [{ name: '星刃', cost: 18, effect: { damage: 52 } }] },
-    { name: '绯', hp: 110, attack: 46, skills: [{ name: '重拳', cost: 32, effect: { damage: 78 } }] },
     {
-      name: '米露',
+      name: '@hero.loy',
+      hp: 90,
+      attack: 38,
+      skills: [{ name: '@spell.blade', cost: 18, effect: { damage: 52 } }],
+    },
+    {
+      name: '@hero.fei',
+      hp: 110,
+      attack: 46,
+      skills: [{ name: '@spell.fist', cost: 32, effect: { damage: 78 } }],
+    },
+    {
+      name: '@hero.miru',
       hp: 72,
       attack: 23,
       skills: [
-        { name: '治愈', cost: 16, effect: { heal: 45 } },
-        { name: '安抚', cost: 24, effect: { mercy: 60 } },
+        { name: '@spell.heal', cost: 16, effect: { heal: 45 } },
+        { name: '@spell.soothe', cost: 24, effect: { mercy: 60 } },
       ],
     },
   ],
   items: [
-    { name: '苹果派', count: 3, heal: 50 },
-    { name: '热可可', count: 2, heal: 26 },
+    { name: '@item.pie', count: 3, heal: 50 },
+    { name: '@item.cocoa', count: 2, heal: 26 },
   ],
   encounters: {
     warden,
@@ -51,33 +63,33 @@ export const project: Project = {
       art: 'maestro',
       boss: true,
       tp: 28,
-      flavor: '节拍长轻敲指挥棒。不要抢拍。',
+      flavor: '@maestro.flavor',
       enemies: [
         {
-          name: '节拍长',
+          name: '@maestro.name',
           hp: 485,
           acts: [
-            { name: '合拍', mercy: 12, hint: '跟上节奏，饶恕 +12%' },
-            { name: '静听', mercy: 8, hint: '安静听完一小节。' },
+            { name: '@maestro.act', mercy: 12, hint: '@maestro.sync' },
+            { name: '@maestro.wait', mercy: 8, hint: '@maestro.rest' },
           ],
         },
       ],
       waves: studies,
     },
     moth: {
-      flavor: '棱镜蝶在空中轻轻振翅。',
+      flavor: '@moth.flavor',
       enemies: [
         {
-          name: '棱镜蝶',
+          name: '@moth.name',
           hp: 172,
           acts: [
-            { name: '模仿振翅', mercy: 50 },
+            { name: '@moth.copy', mercy: 50 },
             {
-              name: '观察',
+              name: '@moth.watch',
               mercy: 20,
-              hint: '查看敌人的弱点，饶恕 +20%',
+              hint: '@moth.hint',
               perform: (_actor, target) => ({
-                message: target.mercy >= 80 ? '它愿意离开了。' : '它喜欢被模仿。试试两次「模仿振翅」。',
+                message: target.mercy >= 80 ? '@moth.done' : '@moth.advice',
               }),
             },
           ],
@@ -87,7 +99,11 @@ export const project: Project = {
       tp: 0,
     },
     twins: {
-      enemies: [1, 2].map((n) => ({ name: '幼蝶 ' + n, hp: 64, acts: [{ name: '引路', mercy: 100 }] })),
+      enemies: [1, 2].map((n) => ({
+        name: '@twin.' + n,
+        hp: 64,
+        acts: [{ name: '@twin.guide', mercy: 100 }],
+      })),
       waves: [fan, hurdles],
       tp: 24,
     },
@@ -101,31 +117,31 @@ export const project: Project = {
       npcs: [
         {
           id: 'guide',
-          name: '向导',
+          name: '@npc.guide',
           x: 356,
           y: 300,
           lines: [
             {
-              text: '钟塔偷走了明天。去右边的夜市找线索吧。\n出发前，要和棱镜蝶切磋吗？',
+              text: '@pier.greet',
               portrait: 'guide',
               voice: 4,
               unless: 'clear',
               choices: [
-                { text: '开始战斗', encounter: 'moth', set: 'clear', reward: { gold: 25 } },
-                { text: '稍后再说' },
+                { text: '@pier.fight', encounter: 'moth', set: 'clear', reward: { gold: 25 } },
+                { text: '@pier.later' },
               ],
             },
-            { text: '获得 25 G。向右走，穿过海岬夜市就到钟塔了。', requires: 'clear' },
+            { text: '@pier.clear', requires: 'clear' },
           ],
         },
         {
           id: 'lamp',
-          name: '信标',
+          name: '@npc.beacon',
           x: 110,
           y: 314,
           lines: [
-            { text: '你点亮了信标。', unless: 'lit', set: 'lit' },
-            { text: '海岬上还有另一盏信标。', requires: 'lit' },
+            { text: '@pier.lit', unless: 'lit', set: 'lit' },
+            { text: '@pier.beacon', requires: 'lit' },
           ],
         },
       ],
@@ -141,31 +157,31 @@ export const project: Project = {
       npcs: [
         {
           id: 'shop',
-          name: '夜市摊主',
+          name: '@npc.vendor',
           x: 232,
           y: 300,
           lines: [
             {
-              text: '时针一停，生意就来了。{wait:0.2}瞧瞧今天的新货？',
+              text: '@cape.greet',
               voice: 1,
               portrait: 'vendor',
               choices: [
-                { text: '进店', shop: 'port' },
-                { text: '打听钟塔', lines: [{ text: '去东边的门。守夜人在等人回应它的钟声。' }] },
-                { text: '再见' },
+                { text: '@cape.shop', shop: 'port' },
+                { text: '@cape.ask', lines: [{ text: '@cape.answer' }] },
+                { text: '@cape.bye' },
               ],
             },
           ],
         },
         {
           id: 'chest',
-          name: '旧箱子',
+          name: '@npc.chest',
           x: 608,
           y: 300,
           hiddenBy: 'open',
           lines: [
             {
-              text: '箱底有一把月牙剑和 12 G！按 C 进入背包，用方向键切换队员与装备。',
+              text: '@cape.find',
               reward: { gear: 0, gold: 12 },
               set: 'open',
             },
@@ -173,19 +189,19 @@ export const project: Project = {
         },
         {
           id: 'pair',
-          name: '信标',
+          name: '@npc.beacon',
           x: 450,
           y: 316,
           lines: [
             {
-              text: '两只幼蝶在信标前盘旋。',
+              text: '@cape.twins',
               unless: 'pairDone',
               choices: [
-                { text: '靠近', encounter: 'twins', set: 'pairDone', reward: { gold: 30 } },
-                { text: '离开' },
+                { text: '@cape.near', encounter: 'twins', set: 'pairDone', reward: { gold: 30 } },
+                { text: '@cape.go' },
               ],
             },
-            { text: '信标恢复了平静。', requires: 'pairDone' },
+            { text: '@cape.calm', requires: 'pairDone' },
           ],
         },
       ],

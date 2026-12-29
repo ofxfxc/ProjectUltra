@@ -45,7 +45,7 @@
           "x": 264,
           "y": 320,
           "properties": [
-            { "name": "label", "type": "string", "value": "回声" },
+            { "name": "label", "type": "string", "value": "@npc.echo" },
             { "name": "hiddenBy", "type": "string", "value": "heard" },
             { "name": "touch", "type": "int", "value": 72 },
             { "name": "passable", "type": "bool", "value": true }
@@ -60,7 +60,7 @@
           "point": true,
           "x": 561,
           "y": 284,
-          "properties": [{ "name": "label", "type": "string", "value": "停摆的钟" }]
+          "properties": [{ "name": "label", "type": "string", "value": "@npc.clock" }]
         },
         {
           "id": 8,
@@ -70,7 +70,7 @@
           "x": 958,
           "y": 302,
           "properties": [
-            { "name": "label", "type": "string", "value": "守夜人" },
+            { "name": "label", "type": "string", "value": "@warden.name" },
             { "name": "hiddenBy", "type": "string", "value": "finale" },
             { "name": "touch", "type": "int", "value": 64 }
           ]
@@ -83,7 +83,7 @@
           "x": 1000,
           "y": 300,
           "properties": [
-            { "name": "label", "type": "string", "value": "最后一刻" },
+            { "name": "label", "type": "string", "value": "@npc.last" },
             { "name": "requires", "type": "string", "value": "finale" }
           ]
         }

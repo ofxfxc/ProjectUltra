@@ -1,10 +1,9 @@
-import { typeset, type Glyph, type Dialogue } from '../engine/index.ts'
+import { typeset, paginate, type Letter, type Dialogue } from '../engine/index.ts'
 import { text, frame, stamp, type Ink } from './paint.ts'
 import { sfx } from './audio.ts'
 
 /** @brief 头像绘制函数。原点在 88×88 区域中心。 */
 export type Portrait = (c: Ink, key: string, time: number, speaking: boolean) => void
-type Letter = Glyph & { x: number; y: number }
 const arrow = ['#...', '###.', '####', '###.', '#...']
 
 /** @brief 管理分页、逐字声线和快进。只在最后一页播放完毕后向剧情层发送确认。 */
@@ -27,31 +26,20 @@ export class DialogueBox {
 
   /** @brief 逐字换行，独立测量不同语言的字素宽度。 */
   layout(c: Ink, d: Dialogue, portrait?: Portrait) {
-    const key = d.speaker + '\n' + d.text
+    const key = [d.speaker, d.voice, d.speed, d.portrait, d.text].join('\n')
     if (key === this.key) return
     this.reset()
     this.key = key
     this.hasFace = !!(portrait && d.portrait)
     const width = this.hasFace ? 501 : 608
-    this.pages = [[]]
     c.save()
     c.font = '24px UltraPixel, monospace'
-    let x = 0,
-      y = 0
-    for (const g of typeset(d.text, d.speed, d.voice)) {
-      const w = Math.round(c.measureText(g.value).width)
-      if (x + w > width || g.value === '\n') {
-        x = 0
-        y += 32
-      }
-      if (y >= 96) {
-        this.pages.push([])
-        y = 0
-      }
-      if (g.value === '\n') continue
-      this.pages[this.pages.length - 1].push({ ...g, x, y })
-      x += w
-    }
+    this.pages = paginate(typeset(d.text, d.speed, d.voice), {
+      width,
+      rows: 3,
+      lineHeight: 30,
+      measure: (v) => Math.round(c.measureText(v).width),
+    })
     c.restore()
   }
 

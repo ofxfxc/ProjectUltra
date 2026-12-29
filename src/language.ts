@@ -1,0 +1,67 @@
+import type { Player } from './player/index.ts'
+import { siteMessages } from './locales/index.ts'
+import title from './example/title.json' with { type: 'json' }
+
+const labels: Record<string, string> = {
+  nav: 'mode',
+  '#options': 'options',
+  '#audio': 'audio',
+  '#pause': 'pause',
+  '#reset': 'reset',
+  '#full': 'full',
+  canvas: 'canvas',
+  '#trial': 'encounter',
+  '#settings': 'settings',
+}
+
+/** @brief 仅修改文本和辅助标签，不替换节点或事件处理器。 */
+export function language(player: Player, refresh: () => void) {
+  const tr = player.i18n
+  tr.add(siteMessages)
+  const field = document.querySelector<HTMLSelectElement>('#language')!
+  const preference = 'ultra:' + player.project.id + ':language'
+  const request = new URLSearchParams(location.search).get('lang')
+  let locale = request
+  try {
+    locale ??= localStorage.getItem(preference)
+  } catch {
+    /* 文件模式可禁用持久化。 */
+  }
+  const preferred = (locale || player.project.locale || 'zh-CN').toLowerCase().split(/[-_]/)[0]
+  field.value = preferred === 'en' || preferred === 'ja' ? preferred : 'zh-CN'
+  function apply() {
+    const lang = field.value
+    tr.use(lang)
+    document.documentElement.lang = lang
+    for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]'))
+      node.textContent = tr.t(node.dataset.i18n!)
+    for (const [query, key] of Object.entries(labels)) {
+      const node = document.querySelector<HTMLElement>(query)!
+      node.setAttribute('aria-label', tr.t('site.' + key))
+      if (node.hasAttribute('title')) node.title = tr.t('site.' + key)
+    }
+    for (const pad of document.querySelectorAll<HTMLElement>('[data-key]'))
+      pad.setAttribute('aria-label', tr.t('pad.' + pad.dataset.key))
+    const names = lang === 'en' || lang === 'ja' ? (title.translations?.[lang] ?? title) : title
+    const adventure = document.documentElement.dataset.edition === 'game'
+    document.title = adventure ? names.name : tr.t('site.title')
+    for (const node of document.querySelectorAll('.chapter-name, #title h1'))
+      node.textContent = names.name
+    document.querySelector('#title span')!.textContent = names.subtitle
+    for (const item of document.querySelectorAll<HTMLOptionElement>('#trial option'))
+      item.text = player.project.encounters[item.value].enemies
+        .map((enemy) => tr.resolve(enemy.name))
+        .join(' / ')
+    document.getElementById('toast')!.hidden = true
+    refresh()
+  }
+  field.onchange = () => {
+    apply()
+    try {
+      localStorage.setItem(preference, field.value)
+    } catch {
+      /* 保留会话内语言。 */
+    }
+  }
+  apply()
+}

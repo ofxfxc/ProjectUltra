@@ -1,9 +1,20 @@
 /** @file 发布前检查示例工程。独立单测和只使用部分遭遇的宿主无需调用本工具。 */
-import { Game, Arena } from '../src/engine/index.ts'
+import { checkCatalogs } from './locales.mjs'
+import { playerMessages } from '../src/player/locales/index.ts'
+import { siteMessages } from '../src/locales/index.ts'
+import { Game, Arena, engineMessages } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 
 const game = new Game(project)
-const problems = []
+const packs = {
+  engine: engineMessages,
+  player: playerMessages,
+  example: project.locales,
+  site: siteMessages,
+}
+const problems = checkCatalogs(packs, project)
+const count = Object.values(packs).reduce((sum, pack) => sum + Object.keys(pack['zh-CN']).length, 0)
+console.log('已校验 ' + count + ' 个词条，覆盖简体中文、英语和日语。')
 let waveCount = 0
 
 /** @brief 在保留分支位置的同时递归检查每个可能触发的遭遇。 */

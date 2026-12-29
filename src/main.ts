@@ -64,7 +64,7 @@ async function fullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen()
     else await screen.requestFullscreen()
   } catch {
-    toast('当前浏览器不支持全屏')
+    toast(game.i18n.t('site.unsupported'))
   }
 }
 
@@ -79,7 +79,7 @@ get('audio').onclick = () => game.input.tap('mute')
 get('pause').onclick = () => game.pause(!game.paused)
 get('reset').onclick = () => {
   game.reset()
-  toast('已重置当前模式')
+  toast(game.i18n.t('site.restarted'))
 }
 get('full').onclick = fullscreen
 window.addEventListener('keydown', (e) => {

@@ -137,7 +137,7 @@ function partyCard(c: Ink, b: Encounter, s: Motion, skin: Skin, time: number, i:
   const plan = b.combat.plans.find((p) => p.actor === i)
   if (plan) actionSymbol(c, plan.command.kind, x + 66, y + 14, ink)
   const tx = x + (plan ? 84 : 66)
-  text(c, hero.name, tx, y + 21, 20, ink, 'left', right - 111 - tx)
+  text(c, b.i18n.resolve(hero.name), tx, y + 21, 20, ink, 'left', right - 111 - tx)
   text(c, 'HP', right - 81, y + 23, 14, ink, 'right')
   text(c, hero.hp + '/' + hero.maxHp, right, y + 22, 18, active ? '#080917' : '#fff', 'right', 76)
   c.fillStyle = active ? '#f8fbff' : '#53243c'
@@ -216,7 +216,16 @@ function enemyLabel(
   const e = b.combat.enemies[i]
   const ready = e.mercy >= 100
   const w = mini ? 31 : 56
-  text(c, e.name, x, y, mini ? 15 : 18, ready ? '#ffe456' : '#fff', 'center', mini ? 102 : 168)
+  text(
+    c,
+    b.i18n.resolve(e.name),
+    x,
+    y,
+    mini ? 15 : 18,
+    ready ? '#ffe456' : '#fff',
+    'center',
+    mini ? 102 : 168,
+  )
   const base = y + 12
   const hpX = x - w - 12
   const mercyX = x + 6
@@ -271,7 +280,7 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     skin.drawEnemy(c, i, 0, 0, time + i, e.mercy, b)
     c.restore()
     const option = b.stage === 'target' ? b.options[b.cursor] : undefined
-    if (option?.id === i && option.text === e.name) {
+    if (option?.id === i && option.text === b.i18n.resolve(e.name)) {
       const shift = 7 + Math.round(3 * Math.cos(time * 7))
       const w = Math.round(128 * scale) + shift,
         h = Math.round(82 * scale)

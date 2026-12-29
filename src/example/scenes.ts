@@ -1,5 +1,5 @@
 /** @file 码头篇过场脚本。分轨控制背景、角色、音效、字幕与转场。 */
-import { Cutscene, type Track } from '../engine/index.ts'
+import { Cutscene, type Track, type Game, type I18n } from '../engine/index.ts'
 import { sfx } from '../player/index.ts'
 import { text, type Ink } from '../player/paint.ts'
 import { Pixel } from './art/pixel.ts'
@@ -22,7 +22,7 @@ function letterbox(c: Ink, height: number) {
 }
 
 /** @brief 倒计时。刻度从外向内收拢，逆行指针指向正上方。 */
-function strike() {
+function strike(tr: I18n) {
   const duration = 2.3
   return new Cutscene<Ink>(
     {
@@ -59,7 +59,7 @@ function strike() {
       enter: () => sfx('magic'),
       draw(c, f, t) {
         tint(c, '#ffe59e', 0.3 - t * 1.8)
-        text(c, '守 夜 人', 384, 368, 32, '#fff4ac')
+        text(c, tr.t('scene.strike'), 384, 368, 32, '#fff4ac')
         text(c, 'K E E P E R   O F   T H E   L A S T   H O U R', 384, 401, 12, '#bfafff')
         tint(c, '#04020d', f * 7 - 6)
       },
@@ -67,7 +67,7 @@ function strike() {
   )
 }
 
-function ending(sun: boolean) {
+function ending(sun: boolean, tr: I18n) {
   const duration = 5.4
   const actors: Track<Ink>[] = [2, 1, 0].map((i) => ({
     at: 0,
@@ -127,11 +127,11 @@ function ending(sun: boolean) {
         c.save()
         c.globalAlpha = Math.min(1, t * 2, 4 * (1 - f))
         tint(c, '#07011c', 0.46 * c.globalAlpha)
-        const title = sun ? '晨　潮' : '长　夜'
+        const title = sun ? tr.t('scene.sun') : tr.t('scene.dark')
         c.shadowColor = '#120f38'
         c.shadowOffsetY = 3
         text(c, title, 384, 152, 60, sun ? '#fff1ad' : '#c6d3ff')
-        text(c, sun ? '第 一 班 船　·　06:00' : '停 下 的 钟　·　00:00', 384, 210, 20, '#fff')
+        text(c, sun ? tr.t('scene.ferry') : tr.t('scene.clock'), 384, 210, 20, '#fff')
         c.restore()
       },
     },
@@ -139,7 +139,7 @@ function ending(sun: boolean) {
 }
 
 /** @brief 每次进入含 scene 字段的台词创建一条独立时间线。 */
-export function scene(id: string) {
-  if (id === 'strike') return strike()
-  if (id === 'sunrise' || id === 'midnight') return ending(id === 'sunrise')
+export function scene(id: string, g: Game) {
+  if (id === 'strike') return strike(g.i18n)
+  if (id === 'sunrise' || id === 'midnight') return ending(id === 'sunrise', g.i18n)
 }

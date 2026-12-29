@@ -5,6 +5,8 @@ export * from './campaign.ts'
 export * from './encounter.ts'
 export * from './game.ts'
 export * from './input.ts'
+export * from './i18n.ts'
+export { engineMessages } from './locales/index.ts'
 export { World, type WorldSave } from './world.ts'
 export type {
   Actor,
@@ -22,5 +24,6 @@ export type {
 } from './world/model.ts'
 export * from './pattern.ts'
 export * from './typewriter.ts'
+export * from './text-layout.ts'
 export * from './tiled.ts'
 export * from './cutscene.ts'

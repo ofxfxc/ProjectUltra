@@ -1,3 +1,4 @@
+import { I18n } from './i18n.ts'
 import { Arena, type ArenaOptions, type Point } from './arena.ts'
 import { Combat, type Command, type Enemy, type Hero, type Item, type Plan } from './combat.ts'
 
@@ -47,15 +48,6 @@ export type Feedback =
   | 'lose'
 
 const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
-const titles = ['攻击', '行动', '魔法', '道具', '饶恕', '防御']
-const hints = [
-  '在标线重合时确认，造成伤害。',
-  '选择互动，提高敌人的饶恕值。',
-  '消耗 TP 施放技能。',
-  '使用背包中的消耗品。',
-  '让饶恕值达到 100% 的敌人离场。',
-  '本回合减伤，并获得 16 TP。',
-]
 type Stage = 'command' | 'target' | 'detail' | 'timing' | 'log' | 'wave' | 'won' | 'lost'
 type Page = { stage: Stage; cursor: number }
 
@@ -70,8 +62,19 @@ export class Encounter {
   cursor = 0
   round = 0
   arena?: Arena
-  message = ''
-  log: string[] = []
+  readonly i18n: I18n
+  private warning = ''
+  /** @brief 当前选令提示。 */
+  get message() {
+    return this.i18n.resolve(this.warning)
+  }
+  set message(value: string) {
+    this.warning = value
+  }
+  /** @brief 使用当前语言渲染最后一轮战报。 */
+  get log() {
+    return this.combat.lastReport.map((line) => this.i18n.resolve(line))
+  }
   elapsed = 0
   flash = 0
   injured = -1
@@ -94,10 +97,12 @@ export class Encounter {
     heroes: Hero[],
     items: Item[] = [],
     notify: (event: Feedback) => void = () => {},
+    i18n = new I18n(),
   ) {
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
     this.spec = spec
-    this.combat = new Combat(heroes, spec.enemies, items, spec.tp)
+    this.i18n = i18n
+    this.combat = new Combat(heroes, spec.enemies, items, spec.tp, i18n)
     this.notify = notify
     if (this.combat.phase === 'lost') this.stage = 'lost'
   }
@@ -123,13 +128,25 @@ export class Encounter {
   /** @brief 当前可选项，界面可按任意样式排列。 */
   get options(): Option[] {
     const b = this.combat
-    if (this.stage === 'command') return titles.map((text, id) => ({ id, text, hint: hints[id] }))
+    const tr = this.i18n
+    if (this.stage === 'command')
+      return actions.map((key, id) => ({ id, text: tr.t('cmd.' + key), hint: tr.t('hint.' + key) }))
     if (this.stage === 'target') {
       if (this.healing)
-        return b.party.map((h, id) => ({ id, text: h.name, hint: 'HP ' + h.hp + '/' + h.maxHp }))
+        return b.party.map((h, id) => ({
+          id,
+          text: tr.resolve(h.name),
+          hint: 'HP ' + h.hp + '/' + h.maxHp,
+        }))
       return b.enemies.flatMap((e, id) =>
         e.hp && !e.spared
-          ? [{ id, text: e.name, hint: 'HP ' + e.hp + '/' + e.maxHp + '   饶恕 ' + e.mercy + '%' }]
+          ? [
+              {
+                id,
+                text: tr.resolve(e.name),
+                hint: tr.t('hint.enemy', { hp: e.hp, max: e.maxHp, mercy: e.mercy }),
+              },
+            ]
           : [],
       )
     }
@@ -137,26 +154,26 @@ export class Encounter {
       if (this.action === 'act')
         return b.enemies[this.target].acts.map((a, id) => ({
           id,
-          text: a.name,
-          hint: a.hint ?? '饶恕 +' + a.mercy + '%',
+          text: tr.resolve(a.name),
+          hint: a.hint ? tr.resolve(a.hint) : tr.t('hint.mercy', { amount: a.mercy }),
         }))
       if (this.action === 'magic')
         return b.party[b.actor].skills.map((s, id) => ({
           id,
-          text: s.name,
+          text: tr.resolve(s.name),
           hint:
             s.cost +
             ' TP  ·  ' +
             (s.effect.heal
-              ? '回复 ' + s.effect.heal
+              ? tr.t('hint.heal', { amount: s.effect.heal })
               : s.effect.damage
-                ? '伤害 ' + s.effect.damage
-                : '饶恕 +' + s.effect.mercy + '%'),
+                ? tr.t('hint.damage', { amount: s.effect.damage })
+                : tr.t('hint.mercy', { amount: s.effect.mercy ?? 0 })),
         }))
       return b.items.map((s, id) => ({
         id,
-        text: s.name,
-        hint: '剩余 ' + b.availableItem(id) + '  ·  回复 ' + s.heal,
+        text: tr.resolve(s.name),
+        hint: tr.t('hint.stock', { count: b.availableItem(id), heal: s.heal }),
       }))
     }
     return []
@@ -166,7 +183,7 @@ export class Encounter {
     this.stage = stage
     this.elapsed = 0
     this.cursor = cursor
-    this.message = ''
+    this.warning = ''
   }
 
   private next(stage: Stage) {
@@ -174,13 +191,13 @@ export class Encounter {
     this.enter(stage)
     if (!this.options.length) {
       this.enter(previous.stage, previous.cursor)
-      this.message = '没有可选项'
+      this.warning = '@error.options'
     } else this.history.push(previous)
   }
 
   private submit(command: Command) {
     if (!this.combat.plan(command)) {
-      this.message = '无法使用，请检查 TP、道具数量或目标'
+      this.warning = '@error.plan'
       this.notify('error')
       return
     }
@@ -198,7 +215,7 @@ export class Encounter {
   private resolve() {
     this.lastPlans = [...this.combat.plans]
     this.lastQuality = [...this.quality]
-    this.log = this.combat.resolve(this.quality)
+    this.combat.resolve(this.quality)
     this.enter('log')
     const used = this.lastPlans.slice(0, this.log.length).map((p) => p.command.kind)
     if (used.includes('spare') && this.combat.enemies.some((e) => e.spared)) this.notify('spare')
@@ -341,7 +358,7 @@ export class Encounter {
       if (dir) {
         const count = this.options.length
         this.cursor = (this.cursor + dir + count) % count
-        this.message = ''
+        this.warning = ''
         this.notify('move')
       }
       if (pressed.has('ok')) this.choose(this.cursor)

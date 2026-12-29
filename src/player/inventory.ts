@@ -1,4 +1,4 @@
-import type { Game, Point } from '../engine/index.ts'
+import type { Game, Point, Text } from '../engine/index.ts'
 import type { Skin } from './battle.ts'
 import { sfx, type Cue } from './audio.ts'
 import { frame, text, stamp, type Ink } from './paint.ts'
@@ -12,7 +12,7 @@ export class Inventory {
   private selected = 0
   private hero = 0
   private item = 0
-  private notice = ''
+  private notice: Text = ''
   private parent = 0
 
   /** @brief 当前面板标识。 */
@@ -34,27 +34,28 @@ export class Inventory {
     sfx('menu')
   }
 
-  private result(ok: boolean, msg: string, cue: Cue) {
-    this.notice = ok ? msg : '无法完成，检查金币、库存或生命值。'
+  private result(ok: boolean, msg: Text, cue: Cue) {
+    this.notice = ok ? msg : '@bag.error'
     sfx(ok ? cue : 'error')
   }
 
   private entries(g: Game): Entry[] {
+    const tr = g.i18n
     const gear = g.project.gear ?? []
     const shop = g.shop
     const hero = g.party[this.hero]
     if (this.page === 'shop' && shop) {
       const rows: Entry[] = [
-        { label: '购买', meta: '补给与装备', accept: () => this.enter('buy') },
-        { label: '出售', meta: '回收闲置物品', accept: () => this.enter('sell') },
+        { label: tr.t('bag.buy'), meta: tr.t('bag.stock'), accept: () => this.enter('buy') },
+        { label: tr.t('bag.sell'), meta: tr.t('bag.recycle'), accept: () => this.enter('sell') },
       ]
       if (shop.heal !== undefined)
         rows.push({
-          label: '全队休息',
+          label: tr.t('bag.rest'),
           meta: shop.heal + ' G',
-          accept: () => this.result(g.heal(), '大家都恢复了精神。', 'heal'),
+          accept: () => this.result(g.heal(), '@bag.well', 'heal'),
         })
-      rows.push({ label: '离开', meta: '', accept: () => this.back(g) })
+      rows.push({ label: tr.t('bag.exit'), meta: '', accept: () => this.back(g) })
       return rows
     }
     if ((this.page === 'buy' || this.page === 'sell') && shop) {
@@ -63,35 +64,45 @@ export class Inventory {
         const thing = 'item' in p ? g.bag[p.item] : gear[p.gear]
         const count = 'item' in p ? g.bag[p.item].count : g.gear[p.gear]
         return {
-          label: thing.name + ' ×' + count,
+          label: tr.resolve(thing.name) + ' ×' + count,
           meta: (buy ? p.price : Math.floor(p.price / 2)) + ' G',
           accept: () =>
-            this.result(buy ? g.buy(i) : g.sell(i), thing.name + (buy ? ' 已购入' : ' 已卖出'), 'buy'),
+            this.result(
+              buy ? g.buy(i) : g.sell(i),
+              { key: buy ? 'bag.bought' : 'bag.sold', values: { item: thing.name } },
+              'buy',
+            ),
         }
       })
     }
     if (this.page === 'target')
       return g.party.map((h, i) => ({
-        label: h.name,
+        label: tr.resolve(h.name),
         meta: h.hp + ' / ' + h.maxHp,
         accept: () => {
           const ok = g.use(this.item, i)
           if (ok) this.enter('bag', this.item)
-          this.result(ok, h.name + ' 使用了' + g.bag[this.item].name, 'heal')
+          this.result(
+            ok,
+            { key: 'bag.used', values: { hero: h.name, item: g.bag[this.item].name } },
+            'heal',
+          )
         },
       }))
     if (this.page === 'gear') {
       const rows: Entry[] = gear.map((piece, i) => {
         const worn = g.equipped[this.hero][piece.slot] === i
         const bonus =
-          piece.slot === 'armor' ? '防 +' + (piece.defense ?? 0) : '攻 +' + (piece.attack ?? 0)
+          piece.slot === 'armor'
+            ? tr.t('bag.defense', { n: piece.defense ?? 0 })
+            : tr.t('bag.attack', { n: piece.attack ?? 0 })
         return {
-          label: (worn ? '◆ ' : '') + piece.name,
-          meta: worn ? '卸下' : bonus + ' ×' + g.gear[i],
+          label: (worn ? '◆ ' : '') + tr.resolve(piece.name),
+          meta: worn ? tr.t('bag.remove') : bonus + ' ×' + g.gear[i],
           accept: () =>
             this.result(
               worn ? g.unequip(this.hero, piece.slot) : g.equip(this.hero, i),
-              hero.name + (worn ? ' 卸下了' : ' 装备了') + piece.name,
+              { key: worn ? 'bag.off' : 'bag.on', values: { hero: hero.name, item: piece.name } },
               'equip',
             ),
         }
@@ -99,7 +110,7 @@ export class Inventory {
       return rows
     }
     return g.bag.map((p, i) => ({
-      label: p.name + ' ×' + p.count,
+      label: tr.resolve(p.name) + ' ×' + p.count,
       meta: 'HP +' + p.heal,
       accept: () => {
         if (!p.count) {
@@ -183,18 +194,9 @@ export class Inventory {
     const shop = g.shop
     const gold = '#ffe166'
     const hero = g.party[this.hero]
+    const tr = g.i18n
     const title =
-      this.page === 'shop'
-        ? shop?.name
-        : this.page === 'gear'
-          ? hero.name + ' · 装备'
-          : this.page === 'buy'
-            ? '购买'
-            : this.page === 'sell'
-              ? '出售'
-              : this.page === 'target'
-                ? '使用对象'
-                : '道具'
+      this.page === 'shop' ? tr.resolve(shop?.name ?? '') : tr.t('bag.' + this.page, { hero: hero.name })
     c.fillStyle = '#040010c9'
     c.fillRect(0, 0, 768, 432)
     frame(c, 54, 36, 660, 360, 'white', '#07050f', 4)
@@ -206,13 +208,21 @@ export class Inventory {
       const color = skin.colors[i] ?? '#eee'
       frame(c, 76, y, 242, 72, this.page === 'gear' && i === this.hero ? color : '#39314f', '#0d0b17')
       skin.drawParty(c, i, 117, y + 67, t, h.hp ? 'idle' : 'ko')
-      text(c, h.name, 158, y + 23, 21, color, 'left')
+      text(c, tr.resolve(h.name), 158, y + 23, 21, color, 'left')
       text(c, h.hp + '/' + h.maxHp, 306, y + 23, 18, 'white', 'right')
-      text(c, '攻 ' + h.attack + '   防 ' + (h.defense ?? 0), 158, y + 50, 18, '#c2b9d9', 'left')
+      text(
+        c,
+        tr.t('bag.stats', { atk: h.attack, def: h.defense ?? 0 }),
+        158,
+        y + 50,
+        18,
+        '#c2b9d9',
+        'left',
+      )
     })
     const start = 5 * Math.floor(this.selected / 5)
     const rows = this.entries(g)
-    if (!rows.length) text(c, '空', 514, 156, 22)
+    if (!rows.length) text(c, tr.t('bag.empty'), 514, 156, 22)
     rows.slice(start, start + 5).forEach((r, i) => {
       const y = 131 + i * 42
       const active = this.selected === start + i
@@ -220,13 +230,6 @@ export class Inventory {
       text(c, r.label, 362, y, 21, active ? gold : '#fff', 'left', 174)
       text(c, r.meta, 681, y, 18, '#c8d4eb', 'right', 142)
     })
-    text(
-      c,
-      this.notice || (tabs ? '← → 切换队员与背包    Z 确认    X 返回' : '↑ ↓ 选择    Z 确认    X 返回'),
-      384,
-      367,
-      19,
-      '#c9c2eb',
-    )
+    text(c, tr.resolve(this.notice) || tr.t(tabs ? 'bag.tabs' : 'bag.help'), 384, 367, 19, '#c9c2eb')
   }
 }

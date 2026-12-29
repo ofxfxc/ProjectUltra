@@ -1,5 +1,7 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
-import { Game, Input, type Project, type Point, type Encounter } from '../engine/index.ts'
+import { playerMessages } from './locales/index.ts'
+export { playerMessages } from './locales/index.ts'
+import { Game, I18n, Input, type Project, type Point, type Encounter } from '../engine/index.ts'
 import { sfx, unlock, toggleAudio, music, pauseAudio } from './audio.ts'
 import { StoryUI, type Theme } from './story.ts'
 export { type Theme } from './story.ts'
@@ -31,6 +33,7 @@ export class Player {
   readonly canvas: HTMLCanvasElement
   readonly skin: Theme
   readonly story: StoryUI
+  readonly i18n: I18n
   readonly project: Project
   private trialId: string
   game: Game
@@ -69,7 +72,8 @@ export class Player {
     this.ink = canvas.getContext('2d')!
     this.ink.imageSmoothingEnabled = false
     this.story = new StoryUI(this.ink, skin)
-    this.game = new Game(project, sfx)
+    this.i18n = new I18n(project.locale, playerMessages, project.locales)
+    this.game = new Game(project, sfx, this.i18n)
     this.test = this.game.encounter(encounterId)
     this.practice = new Practice(this.game.encounter(encounterId))
     this.bind()
@@ -82,7 +86,7 @@ export class Player {
 
   /** @brief 以新遭遇替换独立战斗和练习，保留剧情存档。 */
   selectEncounter(id: string) {
-    const sandbox = new Game(this.project, sfx)
+    const sandbox = new Game(this.project, sfx, this.i18n)
     const b = sandbox.encounter(id)
     const practice = new Practice(sandbox.encounter(id))
     this.test = b
@@ -122,10 +126,11 @@ export class Player {
   reset() {
     this.pause(false)
     if (this.mode === 'world') {
-      this.game = new Game(this.project, sfx)
+      this.game = new Game(this.project, sfx, this.i18n)
       this.story.reset()
     }
-    if (this.mode === 'battle') this.test = new Game(this.project, sfx).encounter(this.encounterId)
+    if (this.mode === 'battle')
+      this.test = new Game(this.project, sfx, this.i18n).encounter(this.encounterId)
     if (this.mode === 'practice') this.practice.cycle(0)
   }
 
@@ -259,8 +264,8 @@ export class Player {
     if (this.paused) {
       c.fillStyle = '#060313dc'
       c.fillRect(0, 0, 768, 432)
-      text(c, '已暂停', 384, 192, 30, '#ffc44a')
-      text(c, '点击画面或按 P 继续', 384, 243, 17)
+      text(c, this.i18n.t('pause.title'), 384, 192, 30, '#ffc44a')
+      text(c, this.i18n.t('pause.help'), 384, 243, 17)
     }
   }
 

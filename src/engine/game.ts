@@ -1,3 +1,4 @@
+import { I18n, type Catalog } from './i18n.ts'
 import { Campaign, type CampaignOptions } from './campaign.ts'
 import { World } from './world.ts'
 import type { Room, Point, Event, Line } from './world.ts'
@@ -7,6 +8,10 @@ import type { Hero, Item } from './combat.ts'
 /** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
 export interface Project extends CampaignOptions {
   id: string
+  /** @brief 默认与备选语言，默认 zh-CN。 */
+  locale?: string
+  /** @brief 作者词典。角色名、对白、物品等字符串均可写作 @键名。 */
+  locales?: Catalog
   rooms: Room[]
   heroes: Hero[]
   items: Item[]
@@ -17,15 +22,26 @@ export interface Project extends CampaignOptions {
 export class Game extends Campaign {
   readonly world: World
   readonly project: Project
+  readonly i18n: I18n
   battle?: Encounter
   private notify: (event: Feedback) => void
 
   /** @brief 由纯内容配置创建游戏；多个实例间不共享进度。 */
-  constructor(project: Project, notify: (event: Feedback) => void = () => {}) {
+  constructor(
+    project: Project,
+    notify: (event: Feedback) => void = () => {},
+    i18n = new I18n(project.locale, project.locales),
+  ) {
     super(project)
     if (!project.heroes.length) throw new RangeError('至少需要一名队员')
     this.project = project
-    this.world = new World(project.rooms, project.heroes.length - 1, (reward) => this.grant(reward))
+    this.i18n = i18n
+    this.world = new World(
+      project.rooms,
+      project.heroes.length - 1,
+      (reward) => this.grant(reward),
+      i18n,
+    )
     for (const room of project.rooms) {
       for (const npc of room.npcs ?? []) this.validateScript(npc.lines)
     }
@@ -70,7 +86,7 @@ export class Game extends Campaign {
   encounter(id: string) {
     const spec = this.project.encounters[id]
     if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
-    return new Encounter(spec, this.party, this.bag, this.notify)
+    return new Encounter(spec, this.party, this.bag, this.notify, this.i18n)
   }
 
   /**

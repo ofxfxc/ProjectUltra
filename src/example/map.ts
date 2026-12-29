@@ -12,7 +12,7 @@ import { vault } from './chapter.ts'
 import { cameraFor } from '../engine/index.ts'
 
 type Canvas = CanvasRenderingContext2D
-const names: Record<string, string> = { pier: '星灯码头', cape: '海岬夜市', vault: '倒行钟塔' }
+
 const coral = '#ff8279'
 const white = '#fffaf3'
 const black = '#080611'
@@ -229,7 +229,7 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
   c.textAlign = 'center'
   panel(c, 20, 20, 130, 42)
   new Pixel(c).star(41, 41, 7, coral)
-  label(c, names[world.room.id] ?? world.room.id, 94, 40)
+  label(c, world.i18n.t('map.' + world.room.id), 94, 40)
   for (const exit of world.room.exits ?? []) {
     if (exit.requires && !world.has(exit.requires)) continue
     if (exit.x < offset || exit.x > offset + 768) continue
@@ -237,7 +237,7 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
     const x = dir === 1 ? 686 : 82
     const y = exit.y - 30
     panel(c, x - 59, y - 18, 118, 36)
-    label(c, names[exit.to] ?? exit.to, x - 12 * dir, y - 1, 16)
+    label(c, world.i18n.t('map.' + exit.to), x - 12 * dir, y - 1, 16)
     c.fillStyle = coral
     for (let j = -3; j <= 3; j++) {
       c.fillRect(
@@ -250,7 +250,7 @@ function signs(c: Canvas, world: World, time: number, offset: number) {
   }
   if (world.has('credits')) {
     panel(c, 235, 20, 298, 42)
-    label(c, world.has('sunrise') ? '晨潮 · 第一章完' : '长夜 · 第一章完', 384, 41, 22, '#ffd466')
+    label(c, world.i18n.t(world.has('sunrise') ? 'map.sun' : 'map.dark'), 384, 41, 22, '#ffd466')
   }
   const npc = world.nearby
   if (!npc) return

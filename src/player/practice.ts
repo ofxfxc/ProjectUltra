@@ -61,6 +61,7 @@ export class Practice {
 
   /** @brief 渲染训练 HUD 和结束提示。 */
   draw(c: Ink, t: number) {
+    const tr = this.example.i18n
     grid(c, t, 432)
     c.save()
     c.translate(0, 58)
@@ -68,22 +69,29 @@ export class Practice {
     c.restore()
     text(
       c,
-      '‹     波次 ' + (this.index + 1) + ' / ' + this.example.spec.waves.length + '     ›',
+      '◀     ' +
+        tr.t('practice.wave') +
+        ' ' +
+        (this.index + 1) +
+        ' / ' +
+        this.example.spec.waves.length +
+        '     ▶',
       384,
       51,
       22,
       '#ffd366',
     )
-    text(c, '受击 ' + this.hits + '     擦弹 +' + this.arena.tp + ' TP', 384, 337, 18)
-    const hint = {
-      free: '方向键移动',
-      gravity: 'Z  逆重力跳跃',
-      shot: 'Z 发射 · 按住后松开蓄力射击',
-      dash: '↑ ↓ 移动 · Z 冲刺破蓝墙 / 弹反粉弹',
-      guard: '方向键 朝来弹举盾',
-      rail: '沿轨道移动 · ↑ ↓ 换轨',
-      light: '按住 Z 发光净化',
-    }[this.arena.mode]
-    text(c, (this.arena.remaining ? hint : 'Z  重试') + '      X  下一波', 384, 388, 17, '#c5bcdd')
+    text(c, tr.t('practice.result', { hits: this.hits, tp: this.arena.tp }), 384, 337, 18)
+    const hint = tr.t('soul.' + this.arena.mode)
+    text(
+      c,
+      (this.arena.remaining ? hint : tr.t('practice.retry')) + '      ' + tr.t('practice.next'),
+      384,
+      388,
+      17,
+      '#c5bcdd',
+      'center',
+      724,
+    )
   }
 }

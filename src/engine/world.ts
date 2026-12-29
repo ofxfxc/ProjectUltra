@@ -1,6 +1,7 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
 import type { Reward } from './campaign.ts'
 import { Progress } from './world/progress.ts'
+import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
 import type { Actor, Direction, NPC, Point, Room } from './world/model.ts'
@@ -38,6 +39,7 @@ function validPoint(room: Room, point: Point) {
 
 /** @brief 在房间中移动队伍、推进对话、请求遭遇。关卡数据由调用者提供。 */
 export class World {
+  readonly i18n: I18n
   private readonly rooms = new Map<string, Room>()
   private current: Room
   private party: Party
@@ -51,7 +53,13 @@ export class World {
    * @param grant 处理物品奖励的宿主回调，使用 Game 时自动接入钱包与背包。
    * @param followerCount 跟随主角的队员人数，默认零人。
    */
-  constructor(rooms: readonly Room[], followerCount = 0, grant: (reward: Reward) => void = () => {}) {
+  constructor(
+    rooms: readonly Room[],
+    followerCount = 0,
+    grant: (reward: Reward) => void = () => {},
+    i18n = new I18n(),
+  ) {
+    this.i18n = i18n
     this.grant = grant
     this.progress = new Progress(grant)
     if (!rooms.length) throw Error('至少需要一个房间')
@@ -105,7 +113,14 @@ export class World {
 
   /** @brief 正在显示的台词和选项，未显示时返回 undefined。 */
   get dialogue() {
-    return this.script?.dialogue
+    const line = this.script?.dialogue
+    if (!line) return
+    return {
+      ...line,
+      speaker: this.i18n.resolve(line.speaker),
+      text: this.i18n.resolve(line.text),
+      choices: line.choices.map((choice) => ({ ...choice, text: this.i18n.resolve(choice.text) })),
+    }
   }
 
   /** @brief 外部战斗模块应处理的遭遇 ID，结束后调用 resume。 */

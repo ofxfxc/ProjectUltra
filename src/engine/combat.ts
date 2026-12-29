@@ -1,5 +1,7 @@
 /** @file 不依赖图形、时钟或输入设备的多角色回合战斗核心。 */
 
+import { I18n, type Text } from './i18n.ts'
+
 /** @brief 单体魔法效果。治疗指向队友，伤害和饶恕值可同时作用于同一名敌人。 */
 export type Effect = { damage?: number; heal?: number; mercy?: number }
 
@@ -24,7 +26,7 @@ export interface Act {
   perform?: (
     actor: Readonly<HeroState>,
     target: Readonly<EnemyState>,
-  ) => { mercy?: number; damage?: number; message?: string }
+  ) => { mercy?: number; damage?: number; message?: Text }
 }
 
 /** @brief 敌人配置。每名敌人拥有独立的交互列表及饶恕增量。 */
@@ -97,6 +99,9 @@ export class Combat {
   private readonly queue: Plan[] = []
   private state: CombatPhase = 'plan'
   private points: number
+  readonly i18n: I18n
+  /** @brief 运行时解析的上轮消息，切换语言无需重新结算。 */
+  lastReport: readonly Text[] = []
 
   /**
    * @brief 复制配置并建立独立战斗实例。
@@ -106,7 +111,14 @@ export class Combat {
    * @param tp 初始 TP，取值为 0 至 100 的整数。
    * @throws RangeError 任一阵营为空、数值越界或魔法混用了双方目标。
    */
-  constructor(party: readonly Hero[], enemies: readonly Enemy[], items: readonly Item[] = [], tp = 0) {
+  constructor(
+    party: readonly Hero[],
+    enemies: readonly Enemy[],
+    items: readonly Item[] = [],
+    tp = 0,
+    i18n = new I18n(),
+  ) {
+    this.i18n = i18n
     requireStat(party.length > 0 && enemies.length > 0, '双方都必须有成员')
     requireStat(integer(tp, 0, 100), 'TP')
     this.points = tp
@@ -245,41 +257,44 @@ export class Combat {
     const hero = this.heroes[target]
     const gain = Math.min(amount, hero.maxHp - hero.hp)
     hero.hp += gain
-    return hero.name + ' 恢复 ' + gain + ' HP'
+    return { key: 'log.recover', values: { hero: hero.name, hp: gain } }
   }
 
-  private execute({ actor, command }: Plan, timing: number): string {
+  private execute({ actor, command }: Plan, timing: number): Text {
     const hero = this.heroes[actor]
     const target = command.target
     if (command.kind === 'defend') {
       hero.defending = true
-      return hero.name + ' 防御，TP +16'
+      return { key: 'log.defend', values: { hero: hero.name } }
     }
     const skill = command.kind === 'magic' ? hero.skills[command.index] : undefined
     if (command.kind === 'item' || skill?.effect.heal) {
-      if (!this.canHeal(target)) return this.heroes[target].name + ' 已满血'
+      if (!this.canHeal(target)) return { key: 'log.full', values: { hero: this.heroes[target].name } }
       if (command.kind === 'item') {
         const item = this.bag[command.index]
         item.count--
-        return item.name + ' · ' + this.heal(target, item.heal)
+        return { key: 'log.heal', values: { name: item.name, result: this.heal(target, item.heal) } }
       }
       if (skill?.effect.heal) {
         this.points -= skill.cost
-        return skill.name + ' · ' + this.heal(target, skill.effect.heal)
+        return {
+          key: 'log.heal',
+          values: { name: skill.name, result: this.heal(target, skill.effect.heal) },
+        }
       }
     }
 
     const enemy = this.foes[target]
-    if (!present(enemy)) return enemy.name + ' 已离场'
+    if (!present(enemy)) return { key: 'log.gone', values: { enemy: enemy.name } }
     if (command.kind === 'spare') {
-      if (enemy.mercy < 100) return enemy.name + ' 暂时不愿离开'
+      if (enemy.mercy < 100) return { key: 'log.refuse', values: { enemy: enemy.name } }
       enemy.spared = true
-      return hero.name + ' 饶恕了 ' + enemy.name
+      return { key: 'log.spare', values: { enemy: enemy.name, hero: hero.name } }
     }
-    let name = hero.name + ' 攻击'
+    let name: Text = { key: 'log.attack', values: { hero: hero.name } }
     let damage = 0
     let mercy = 0
-    let message: string | undefined
+    let message: Text | undefined
     if (command.kind === 'act') {
       const act = enemy.acts[command.index]
       name = act.name
@@ -301,10 +316,15 @@ export class Combat {
     enemy.hp -= dealt
     enemy.mercy = Math.min(100, enemy.mercy + mercy)
     if (message) return message
-    let text = name + ' · ' + enemy.name
-    if (damage || !mercy) text += ' -' + dealt + ' HP'
-    if (mercy) text += ' 饶恕 ' + enemy.mercy + '%'
-    return text
+    return {
+      key: 'log.outcome',
+      values: {
+        name,
+        enemy: enemy.name,
+        damage: damage || !mercy ? ' -' + dealt + ' HP' : '',
+        mercy: mercy ? { key: 'log.mercy', values: { amount: enemy.mercy } } : '',
+      },
+    }
   }
 
   /**
@@ -314,7 +334,7 @@ export class Combat {
    */
   resolve(quality: number | readonly number[] = 1): string[] {
     if (this.state !== 'plan' || this.actor !== -1) return []
-    const log: string[] = []
+    const log: Text[] = []
     for (const plan of this.queue) {
       const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
       log.push(this.execute(plan, timing))
@@ -324,7 +344,8 @@ export class Combat {
     const defenders = this.heroes.filter((hero) => hero.defending).length
     this.points = Math.min(100, this.points + defenders * 16)
     this.state = this.foes.some(present) ? 'wave' : 'won'
-    return log
+    this.lastReport = log
+    return log.map((line) => this.i18n.resolve(line))
   }
 
   /**
