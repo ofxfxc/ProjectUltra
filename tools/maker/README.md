@@ -1,0 +1,37 @@
+# ProjectUltra · 一幕剧场
+
+解压后打开 `index.html`。方向键移动，Z 交谈和确认，X 快进和返回，C 看背包。先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。也可以选择攻击，观察不同结局。
+
+## 在浏览器继续写
+
+在同版本的创作页点「打开」，选这里的 `src/draft.json`，也能选刚导出的 `index.html`。下载的游戏和工程只保留发布所选的译文。单语模式下，其他语言重置成示例。请单独下载完整草稿保留未发布的译文。
+
+## 用 TypeScript 继续开发
+
+安装 Node.js 24。在解压后的目录运行下面两条命令。初次安装开发依赖需要联网，引擎包和字体已放在 `vendor/`。
+
+```sh
+npm install
+npm run dev
+```
+
+在浏览器打开 [本地游戏](http://127.0.0.1:5174/)。修改后刷新即可。运行 `npm run build` 会检查类型和内容，再用源码生成新的 `index.html`。重新编译的网页不再保留创作页的数据节点，请用 `src/draft.json` 重新导入。
+
+- `src/draft.json` 存放本次导出的剧本和八拍弹幕。每列 8 个字符，从上到下分别表示一条发射道。举盾模式从正上方起顺时针分布。用 `o` 放普通弹，`b` 放只伤移动者的蓝弹，`a` 放只伤静止者的橙弹，`+` 放回复，`*` 放 TP，`.` 留空。
+- `src/project.ts` 是引擎读取的入口。`src/game.ts` 负责把剧本组织为房间、角色、遭遇和选令干扰。`src/wave.ts` 负责弹幕。`src/messages.ts` 提供界面文案，剧本文字以 JSON 中的 `lines` 为准。
+- `src/main.ts` 负责游戏主机、地图与存档。`src/page.html` 是游戏壳。单页存档按项目 ID 隔离。另开作品请在创作页新建。
+- 手工修改的 TypeScript 不会写回创作页。再次从页面导出时请解压到新目录，按需合并 `src/draft.json`，保留手写代码。
+
+## English
+
+Extract the ZIP and open `index.html`. Move with the arrows. Z confirms, X skips or cancels and C opens the bag. For a peaceful ending, use the first ACT and defend on turn one. Use the second ACT and spare on turn two. Import `src/draft.json` in the same version of the editor. A single-language export resets unselected translations to the sample. Keep a separate draft to save all your writing.
+
+For TypeScript, install Node.js 24 and run `npm install` followed by `npm run dev`. Visit [the local game](http://127.0.0.1:5174/). Edit `src/game.ts` and `src/wave.ts`, then run `npm run build`. Only the JSON is editable in the browser. Keep your manual code changes separate.
+
+## 日本語
+
+ZIP を展開して `index.html` を開きます。矢印で移動、Z で決定、X で早送りやキャンセル、C で持ち物を確認します。最初のターンで行動の一つ目と防御、次のターンで行動の二つ目と「にがす」を選ぶと平和に終わります。同じバージョンのエディターで `src/draft.json` を開けます。単一言語での書き出しでは、他の言語は見本に戻ります。全訳を残すには下書きも保存してください。
+
+TypeScript を使う場合は Node.js 24 を用意し、`npm install` と `npm run dev` を順に実行します。[ローカル版](http://127.0.0.1:5174/)で動作確認をして、`src/game.ts` や `src/wave.ts` を編集し、`npm run build` で配布用のファイルを作ります。手書きのコードは下書きに含まれません。
+
+[ProjectUltra](https://github.com/ofxfxc/ProjectUltra) · [API](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/API.md)

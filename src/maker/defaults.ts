@@ -9,7 +9,7 @@ const taunts = {
 }
 
 /** @brief 文章作为纯文本编辑。需要的语音、表情和文字效果由游戏工厂生成。 */
-function starterLines(tag: Locale): Lines {
+export function starterLines(tag: Locale): Lines {
   const src = { ...messages[tag], taunt: taunts[tag] }
   const lines = {} as Lines
   for (const key of fields) lines[key] = src[key].replace(/\{[^{}]+\}/g, '')
