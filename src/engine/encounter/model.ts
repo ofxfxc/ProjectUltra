@@ -52,6 +52,8 @@ export type Feedback =
   | 'move'
   | 'ok'
   | 'pulse'
+  | 'spinIn'
+  | 'spinOut'
   | 'hit'
   | 'win'
   | 'back'

@@ -15,7 +15,7 @@ export interface ArenaView {
   drawBullet?: (c: Ink, b: Bullet, a: Arena) => boolean
 }
 
-const heart = [
+export const heart = [
   '.###.###.',
   '#########',
   '#########',
@@ -189,6 +189,14 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   c.restore()
 }
 
+/** @brief 由模式和重力方向确定的朝向，过场和实际判定阶段共用。 */
+export function soulAngle(a: Arena) {
+  if (a.mode === 'dash' || a.mode === 'shot') return -Math.PI / 2
+  if (a.mode === 'gravity')
+    return { down: 0, right: -Math.PI / 2, left: Math.PI / 2, up: Math.PI }[a.soul.pull]
+  return 0
+}
+
 /** @brief 绘制带可衰减双层擦弹轮廓的灵魂。 */
 function drawSoul(c: Ink, a: Arena, debug: boolean) {
   const x = Math.round(a.x),
@@ -198,10 +206,7 @@ function drawSoul(c: Ink, a: Arena, debug: boolean) {
   c.save()
   const elevation = Math.min(a.soul.powers.bounce.height, Math.max(0, y - a.box.top - 9))
   c.translate(x, y - Math.round(elevation))
-  if (a.mode === 'dash' || a.mode === 'shot') c.rotate(-Math.PI / 2)
-  if (a.mode === 'gravity') {
-    c.rotate({ down: 0, right: -Math.PI / 2, left: Math.PI / 2, up: Math.PI }[a.soul.pull])
-  }
+  c.rotate(soulAngle(a))
   if (flash > 0) {
     c.save()
     const scale = Math.max(0.8, Math.min(1.85, a.graze.scale.reach))

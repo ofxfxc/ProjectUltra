@@ -1,3 +1,5 @@
+import { WaveClock } from './encounter/transition.ts'
+export type { WaveTransition, WaveFrame } from './encounter/transition.ts'
 import { prepareBattle, type Retry } from './encounter/retry.ts'
 export type { Retry, RetryAid } from './encounter/retry.ts'
 import { AttackTrack, attackPattern } from './encounter/timing.ts'
@@ -54,6 +56,12 @@ export class Encounter {
   get arena() {
     return this.opposition.arena
   }
+  /** @brief 弹幕进出场的进度。活动阶段时钟只由物理更新推进。 */
+  get waveFrame() {
+    return this.stage === 'wave' && this.arena
+      ? this.waveClock.frame(this.elapsed, this.arena)
+      : undefined
+  }
   /** @brief 当前正在发言的敌人和已显示的台词。 */
   get speech() {
     return this.opposition.speech?.frame
@@ -96,6 +104,7 @@ export class Encounter {
   private readonly disturbance: MenuTrack
   injuredParty: readonly number[] = []
   private notify: FeedbackSink
+  private readonly waveClock: WaveClock
 
   /** @brief 配置战斗和可选的反馈接收器。 */
   constructor(
@@ -106,6 +115,7 @@ export class Encounter {
     i18n = new I18n(),
     retry: Retry = { losses: 0 },
   ) {
+    this.waveClock = new WaveClock(spec.rules?.transition)
     if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
     if (spec.rules?.timing) attackPattern(spec.rules.timing)
     this.spec = spec
@@ -222,8 +232,10 @@ export class Encounter {
   }
 
   private beginWave() {
-    if (this.opposition.start()) this.enter('wave')
-    else this.endTurn()
+    if (this.opposition.start()) {
+      this.enter('wave')
+      if (this.waveClock.start()) this.notify('spinIn')
+    } else this.endTurn()
   }
 
   private endTurn() {
@@ -280,13 +292,23 @@ export class Encounter {
   }
 
   private dodge(dt: number, held: ReadonlySet<string>, pointer?: Point) {
-    const injured = this.opposition.step(dt, held, pointer)
-    if (injured.length) {
-      this.injured = injured[0]
-      this.injuredParty = injured
-      this.flash = 0.25
-    }
-    if (this.combat.phase === 'lost' || !this.arena?.remaining) this.endTurn()
+    const done = this.waveClock.step(
+      this.elapsed,
+      dt,
+      this.arena!,
+      (active) => {
+        const injured = this.opposition.step(active, held, pointer)
+        if (injured.length) {
+          this.injured = injured[0]
+          this.injuredParty = injured
+          this.flash = 0.25
+        }
+      },
+      () => {
+        if (this.combat.phase !== 'lost') this.notify('spinOut')
+      },
+    )
+    if (this.combat.phase === 'lost' || done) this.endTurn()
   }
 
   /**

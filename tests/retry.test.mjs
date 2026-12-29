@@ -33,6 +33,7 @@ function start(retryAid = assistance) {
       moth: {
         ...project.encounters.moth,
         retryAid,
+        rules: { transition: {} },
         waves: [
           () => ({
             box: { left: 0, top: 0, right: 100, bottom: 100 },

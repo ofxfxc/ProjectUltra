@@ -13,6 +13,8 @@ export interface BattleRules {
   immediateTP?: boolean
   /** @brief 同步推进队员的攻击条。省略时每个人独立开始计时。 */
   timing?: AttackPattern
+  /** @brief 战斗框展开、收回的秒数。过场内没有弹幕判定。 */
+  transition?: import('../encounter/transition.ts').WaveTransition
   /** @brief 倒下后多少个敌方回合起身，零表示只能使用治疗。 */
   downTurns?: number
 }

@@ -27,7 +27,12 @@ export const project: Project = {
     sniplet: { name: '@snip.solo', need: 2, note: '@snip.note' },
     prismite: { need: 2, name: '@recruit.prismite', note: '@recruit.wings' },
   },
-  battleRules: { downTurns: 4, attackTP: true, timing: { spacing: [0.37, 0.45] } },
+  battleRules: {
+    transition: { enter: 0.5, exit: 0.28 },
+    downTurns: 4,
+    attackTP: true,
+    timing: { spacing: [0.37, 0.45] },
+  },
   gear: [
     { name: '@gear.crescent', slot: 'weapon', attack: 14 },
     {

@@ -1,3 +1,4 @@
+import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
 import { balloon } from './speech.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
@@ -169,16 +170,18 @@ function enemyLabel(
 function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
   const foes = b.combat.enemies
   const single = foes.length === 1
-  const wave = b.stage === 'wave'
+  const shift = ease(b.waveFrame?.open ?? 0)
+  const mini = shift > 0.55
   return foes.map((_e, i) => {
     const entrance = Math.max(0, 1 - (time - s.opening) * 4)
-    const x = (single ? (wave ? 643 : 560) : wave ? 579 : 468) + Math.round(28 * entrance * entrance)
-    const y = single ? (wave ? 113 : 102) : Math.round(((i + 0.5) * 260) / foes.length)
+    const x = Math.round((single ? 560 + 83 * shift : 468 + 111 * shift) + 28 * entrance * entrance)
+    const y = single ? Math.round(102 + 11 * shift) : Math.round(((i + 0.5) * 260) / foes.length)
     const at = { x, y }
     const pose = s.pose.foes[i]
     const { x: dx, y: dy, opacity } = reaction(pose)
     if (!opacity) return at
-    const scale = single ? (wave ? 0.75 : 1) : wave ? 0.31 : foes.length < 3 ? 0.54 : 0.37
+    const rest = single ? 1 : foes.length < 3 ? 0.54 : 0.37
+    const scale = rest + ((single ? 0.75 : 0.31) - rest) * shift
     c.save()
     c.globalAlpha = opacity
     c.translate(x + dx, y + dy)
@@ -205,9 +208,9 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
         s,
         time,
         i,
-        single ? x : wave ? 685 : 647,
-        single ? (wave ? 232 : 211) : y - 9,
-        !single && wave,
+        single ? x : Math.round(647 + 38 * shift),
+        single ? Math.round(211 + 21 * shift) : y - 9,
+        !single && mini,
       )
     numberPop(c, s.foes[i], time, x + Math.round(85 * scale), Math.max(48, y - 36))
     return at
@@ -232,7 +235,22 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
   const foes = enemies(c, b, s, time, skin)
   impact(c, b, heroes, foes, skin.colors)
   if (b.stage === 'speech') balloon(c, b, foes)
-  if (b.stage === 'wave' && b.arena) drawArena(c, b.arena, skin.arena)
+  const wave = b.waveFrame
+  if (wave && b.arena) {
+    if (wave.phase === 'active') drawArena(c, b.arena, skin.arena)
+    else
+      entrance(
+        c,
+        b.arena,
+        wave,
+        heroes[
+          Math.max(
+            0,
+            b.combat.party.findIndex((h) => h.hp > 0),
+          )
+        ],
+      )
+  }
   transition(c, b, s, time)
   c.restore()
   b.combat.party.forEach((_, i) => partyCard(c, b, s, skin, time, i))

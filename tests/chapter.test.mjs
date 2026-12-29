@@ -104,7 +104,7 @@ function resolveRound(game, spare, turn) {
   press(game)
   if (battle.stage === 'won') return
   assert.equal(battle.stage, 'wave')
-  const frames = Math.ceil(battle.arena.duration * 60) + 1
+  const frames = Math.ceil(battle.waveFrame.span * 60) + 1
   for (let i = 0; i < frames && battle.stage === 'wave'; i++) game.step(1 / 60, none, none)
   assert.equal(battle.stage, 'command')
 }

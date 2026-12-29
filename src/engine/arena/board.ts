@@ -68,7 +68,16 @@ export class Board {
 
   /** @brief 将屏幕指针转为本地战场坐标。 */
   local(point: Point) {
-    const { left, right, top, bottom, rotation } = this.pose
+    return this.transform(point, this.pose.rotation)
+  }
+
+  /** @brief 将局部弹心或灵魂位置映射到旋转后的画面，适合叠加演出或文字。 */
+  screen(point: Point) {
+    return this.transform(point, -this.pose.rotation)
+  }
+
+  private transform(point: Point, rotation: number) {
+    const { left, right, top, bottom } = this.pose
     if (!rotation) return point
     const cx = (left + right) / 2,
       cy = (top + bottom) / 2

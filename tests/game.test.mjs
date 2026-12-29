@@ -31,7 +31,7 @@ function finishWave(game) {
   assert.equal(battle.stage, 'log')
   press(game)
   assert.equal(battle.stage, 'wave')
-  const limit = Math.ceil(battle.arena.duration * 60) + 1
+  const limit = Math.ceil(battle.waveFrame.span * 60) + 1
   for (let i = 0; i < limit && battle.stage === 'wave'; i++) game.step(1 / 60, none, none)
   assert.equal(battle.stage, 'command')
   assert.equal(battle.arena, undefined)
@@ -190,6 +190,8 @@ test('失败返回探索，丢弃本轮消耗，不触发胜利分支，允许�
   assert.equal(battle.combat.items[0].count, 2)
   press(game)
   assert.equal(battle.stage, 'wave')
+  game.step(project.battleRules.transition.enter, none, none)
+  assert.equal(battle.arena.time, 0)
   game.step(1 / 60, none, none)
   assert.equal(battle.stage, 'lost')
   assert.equal(press(game), 'lost')
