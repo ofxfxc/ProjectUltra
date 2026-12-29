@@ -141,6 +141,11 @@ export class Field {
   private updating = false
   private emitter?: Emitter
 
+  /** @brief 共享发射谱借此区分敌方来源。 */
+  get source() {
+    return this.emitter?.source
+  }
+
   within(scope: Emitter, run: () => void) {
     const previous = this.emitter
     this.emitter = scope

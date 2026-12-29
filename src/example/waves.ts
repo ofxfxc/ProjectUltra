@@ -1,4 +1,4 @@
-import { continuousGraze, ring, sequence, type WaveFactory } from '../engine/index.ts'
+import { continuousGraze, ring, sequence, spread, type WaveFactory } from '../engine/index.ts'
 
 const box = { left: 246, top: 44, right: 522, bottom: 234 }
 
@@ -31,11 +31,7 @@ export const fan: WaveFactory = () => {
       if (a.time < n * 0.68 || a.time > 5.3) return
       const x = n % 2 ? box.right : box.left,
         y = box.top + 24 + ((n * 39) % 140)
-      const aim = Math.atan2(a.y - y, a.x - x)
-      for (let i = -3; i <= 3; i++) {
-        const theta = aim + i * 0.24
-        a.emit({ x, y, dx: 129 * Math.cos(theta), dy: 129 * Math.sin(theta), damage: 10, kind: 'gold' })
-      }
+      spread(a, { x, y, aim: a, count: 7, speed: 129, arc: 1.44, shot: { damage: 10, kind: 'gold' } })
       n++
     },
   }

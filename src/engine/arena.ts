@@ -121,6 +121,11 @@ export class Arena {
     return this.field.emit(shot)
   }
 
+  /** @brief 当前发射作用域的敌人索引，脚本独立运行时可以为空。 */
+  get source() {
+    return this.field.source
+  }
+
   /** @brief 在本次同步发射内指定来源与默认目标，支持嵌套并在异常时还原。 */
   within(emitter: Emitter, run: () => void) {
     this.field.within(emitter, run)

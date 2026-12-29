@@ -1,5 +1,5 @@
 /** @file 节拍长的练习曲。波次均可在训练页独立使用。 */
-import { continuousGraze, sequence, type RailMap, type WaveFactory } from '../engine/index.ts'
+import { beam, continuousGraze, sequence, type RailMap, type WaveFactory } from '../engine/index.ts'
 
 import { syncopation } from './railway/syncopation.ts'
 
@@ -232,18 +232,13 @@ export const reversal: WaveFactory = () => ({
         const along = i % 2 === 0
         const x = along ? 384 : [0, 514, 0, 254][i]
         const y = along ? (i === 0 ? 52 : 212) : 132
-        a.emit({
-          x,
-          y,
-          dx: 0,
-          dy: 0,
-          radius: 6,
-          shape: { type: 'capsule', length: along ? 280 : 180 },
-          angle: along ? 0 : Math.PI / 2,
+        beam(a, {
+          from: { x: along ? box.left : x, y: along ? y : box.top },
+          to: { x: along ? box.right : x, y: along ? y : box.bottom },
+          width: 12,
           warning: 0.53,
-          lifetime: 0.72,
-          persistent: true,
-          damage: 9,
+          active: 0.19,
+          shot: { damage: 9 },
         })
       },
     },
