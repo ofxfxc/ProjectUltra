@@ -14,7 +14,11 @@ const executablePath =
   ['/usr/bin/chromium', '/usr/bin/google-chrome', chromium.executablePath()].find(existsSync)
 
 test('无音频设备时保留静音模式，全部场景和音效均可安全触发', () => {
-  assert.equal(cues.length, 26)
+  const required =
+    'move ok back menu error pulse attack foeHit evade freeze critical hit heal magic spare defend graze shoot jump encounter win lose step save buy equip door chest talk'.split(
+      ' ',
+    )
+  for (const name of required) assert.ok(cues.includes(name), '缺少音效 ' + name)
   api.unlock()
   for (const cue of cues) api.sfx(cue)
   for (const scene of Object.keys(tempo)) api.music(scene)

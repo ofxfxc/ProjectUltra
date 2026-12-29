@@ -21,7 +21,7 @@
   "log.recover": "{hero} recovered {hp} HP.",
   "log.heal": "{name} · {result}",
   "log.full": "{hero} is at full HP.",
-  "log.defend": "{hero} defended. TP +16",
+  "log.defend": "{hero} defended. TP +{amount}",
   "log.gone": "{enemy} has left.",
   "log.refuse": "{enemy} refuses to leave.",
   "log.spare": "{hero} spared {enemy}.",

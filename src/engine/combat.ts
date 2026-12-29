@@ -182,7 +182,17 @@ export class Combat {
         results.push(execute(draft, plan, timing))
         if (!draft.foes.some(present)) break
       }
-      draft.points = Math.min(100, draft.points + results.reduce((sum, row) => sum + row.gain, 0))
+      for (const row of results) {
+        row.gain = Math.min(row.gain, 100 - draft.points)
+        draft.points += row.gain
+        if (row.plan.command.kind === 'defend') {
+          row.message = {
+            key: 'log.defend',
+            values: { hero: draft.heroes[row.plan.actor].name, amount: row.gain },
+          }
+          row.changes[0].amount = row.gain
+        }
+      }
       return results
     })
     this.orders.queue.length = 0

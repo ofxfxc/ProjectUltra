@@ -46,5 +46,12 @@
   "bag.empty": "空",
   "bag.tabs": "← → 切换队员与背包    Z 确认    X 返回",
   "bag.help": "↑ ↓ 选择    Z 确认    X 返回",
-  "ui.skip": "Z  快进"
+  "ui.skip": "Z  快进",
+  "ui.miss": "未命中",
+  "ui.evade": "闪避",
+  "ui.defeat": "败北",
+  "ui.block": "格挡",
+  "ui.down": "倒地",
+  "ui.turn": "回合",
+  "ui.aim": "目标"
 }

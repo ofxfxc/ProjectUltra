@@ -95,23 +95,23 @@ function makeWing() {
   return image
 }
 
-function moth(c: Ctx, time: number, charged: boolean) {
+function moth(c: Ctx, time: number, charged: boolean, hurt: boolean, tired: boolean) {
   c.save()
   c.translate(0, 5 + Math.round(3 * Math.sin(time * 2.3)))
   c.imageSmoothingEnabled = false
   wing ??= makeWing()
-  const span = 62 + Math.round(3 * Math.sin(time * 5.2))
+  const span = hurt ? 37 : tired ? 51 : 62 + Math.round(3 * Math.sin(time * 5.2))
   for (const side of [-1, 1]) {
     c.save()
     c.scale(side, 1)
-    c.drawImage(wing, 0, -48, span, wing.height)
+    c.drawImage(wing, 0, hurt ? -36 : tired ? -42 : -48, span, wing.height)
     line(c, 2, -13, 10, -24, gold)
     line(c, 10, -24, 15, -26, gold)
     diamond(c, 16, -26, 3, '#cb8252')
     diamond(c, 16, -27, 2, gold)
     for (let i = 0; i < 3; i++) {
       const x = 16 - 2 * i
-      const y = 9 + 5 * i
+      const y = (hurt ? 2 : 9) + 5 * i
       line(c, 3, 4, x, y, navy)
       line(c, 3, 5, x, y + 1, gold)
       line(c, x, y + 1, x - 2, y + 6, gold)
@@ -133,7 +133,11 @@ function moth(c: Ctx, time: number, charged: boolean) {
   c.fillStyle = '#29334d'
   c.fillRect(-8, -15, 17, 7)
   for (const side of [-1, 1]) {
-    diamond(c, 4 * side, -12, 3, charged ? cyan : gold)
+    if (hurt) {
+      line(c, side * 6, -14, side * 3, -12, 'white')
+      line(c, side * 6, -10, side * 3, -12, 'white')
+    } else if (tired) line(c, side * 2, -11, side * 6, -11, cyan)
+    else diamond(c, 4 * side, -12, 3, charged ? cyan : gold)
     line(c, side, -18, side * 8, -21, gold)
     line(c, side, -17, side * 8, -20, '#e59644')
   }
@@ -142,7 +146,16 @@ function moth(c: Ctx, time: number, charged: boolean) {
 }
 
 /** @brief 示例敌人绘制钩子，坐标为中心。 */
-export function drawEnemy(c: Ctx, _i: number, x: number, y: number, time: number, mercy: number) {
+export function drawEnemy(
+  c: Ctx,
+  _i: number,
+  x: number,
+  y: number,
+  time: number,
+  mercy: number,
+  hurt = false,
+  tired = false,
+) {
   c.save()
   c.translate(x, y)
   c.scale(2, 2)
@@ -153,6 +166,6 @@ export function drawEnemy(c: Ctx, _i: number, x: number, y: number, time: number
     const angle = time * 0.14 + (Math.PI * i) / 4
     diamond(c, Math.round(49 * Math.cos(angle)), Math.round(49 * Math.sin(angle)), 3, gold)
   }
-  moth(c, time, mercy >= 50)
+  moth(c, time, mercy >= 50, hurt, tired)
   c.restore()
 }

@@ -20,7 +20,7 @@ import { drawBattle } from './battle.ts'
 import { Practice } from './practice.ts'
 import { text, type Ink } from './paint.ts'
 export { Frames, type FramesOptions, type FrameSource } from './frames.ts'
-export { drawBattle, type Skin } from './battle.ts'
+export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'
 
 /** @brief story 和独立测试的状态互不覆盖。 */

@@ -21,7 +21,7 @@
   "log.recover": "{hero} 恢复 {hp} HP",
   "log.heal": "{name} · {result}",
   "log.full": "{hero} 已满血",
-  "log.defend": "{hero} 防御，TP +16",
+  "log.defend": "{hero} 防御，TP +{amount}",
   "log.gone": "{enemy} 已离场",
   "log.refuse": "{enemy} 暂时不愿离开",
   "log.spare": "{hero} 饶恕了 {enemy}",

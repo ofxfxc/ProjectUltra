@@ -226,7 +226,7 @@ function footer(c: Ink, b: Encounter) {
 }
 
 /** @brief 根据当前阶段绘制指令、判定条或结算提示。 */
-export function commands(c: Ink, b: Encounter, story: boolean) {
+export function commands(c: Ink, b: Encounter, story: boolean, lines: number) {
   const { stage } = b
   c.fillStyle = '#030207'
   c.fillRect(0, 326, 768, 106)
@@ -247,8 +247,9 @@ export function commands(c: Ink, b: Encounter, story: boolean) {
     return
   }
   if (stage === 'log') {
-    b.log.slice(0, 3).forEach((msg, i) => {
-      const active = Math.floor(b.elapsed / beat) === i
+    const start = Math.max(0, lines - 3)
+    b.log.slice(start, lines).forEach((msg, i) => {
+      const active = Math.floor(b.elapsed / beat) === start + i
       glint(c, 31, 349 + i * 30, active ? 7 : 3, active ? '#ffb43a' : '#9974e8')
       text(c, msg, 52, 349 + i * 30, 17, active ? '#ffdb6b' : white, 'left', 585)
     })

@@ -13,10 +13,12 @@ const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
 const game = new Player(document.querySelector('canvas')!, project, {
-  drawEnemy(c, i, x, y, t, mercy, b) {
-    if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy)
-    else if (b.spec.art === 'maestro') drawMaestro(c, x, y, t, mercy)
-    else drawEnemy(c, i, x, y, t, mercy)
+  drawEnemy(c, i, x, y, t, mercy, b, pose) {
+    const hurt = pose.state === 'hurt' || pose.state === 'frozen' || pose.state === 'defeated'
+    if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy, hurt)
+    else if (b.spec.art === 'maestro')
+      drawMaestro(c, x, y, t, mercy, hurt, pose.state === 'speak', pose.tired)
+    else drawEnemy(c, i, x, y, t, mercy, hurt, pose.tired)
   },
   portrait,
   scene,

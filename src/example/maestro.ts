@@ -29,7 +29,7 @@ function hat(p: Pixel, y: number) {
   p.rect(-1, y + 17, 15, 1, violet)
 }
 
-function face(p: Pixel, t: number, hurt: boolean, mercy: number) {
+function face(p: Pixel, t: number, hurt: boolean, mercy: number, speaking: boolean, tired: boolean) {
   const y = -11 + Math.round(Math.sin(4 * t))
   p.oval(0, y, 12, 11, black)
   p.oval(0, y, 11, 10, white)
@@ -40,6 +40,8 @@ function face(p: Pixel, t: number, hurt: boolean, mercy: number) {
     if (hurt) {
       p.line(6 * s, y - 3, 3 * s, y, eye)
       p.line(6 * s, y + 2, 3 * s, y, eye)
+    } else if (tired) {
+      p.line(3 * s, y + 1, 7 * s, y + 1, ice)
     } else if (t % 3.4 < 0.11 || mercy === 100) {
       p.line(s * 3, y + 1, s * 5, y - 1, eye)
       p.line(s * 5, y - 1, s * 7, y + 1, eye)
@@ -50,13 +52,13 @@ function face(p: Pixel, t: number, hurt: boolean, mercy: number) {
     }
     p.rect(s * 7 - 1, y + 3, 3, 1, pink)
   }
-  if (hurt) p.oval(0, y + 5, 2, 3, pink)
+  if (hurt || (speaking && Math.sin(t * 18) > 0)) p.oval(0, y + 5, hurt ? 2 : 3, hurt ? 3 : 2, pink)
   else {
     p.line(-4, y + 4, 3, y + 4, gold)
     p.line(-3, y + 5, 1, y + 6, brass)
     p.line(1, y + 6, 4, y + 3, gold)
   }
-  hat(p, y - 23)
+  hat(p, y - 23 - (hurt ? 4 : 0))
 }
 
 function arm(p: Pixel, side: number, t: number, hurt: boolean) {
@@ -95,6 +97,8 @@ export function drawMaestro(
   t: number,
   mercy: number,
   hurt = false,
+  speaking = false,
+  tired = false,
 ) {
   c.save()
   const beat = Math.floor(t * 12) / 12
@@ -118,7 +122,7 @@ export function drawMaestro(
     if (i % 3) p.rect(i * 4 + 1, y, 2, 4, black)
   }
   for (const s of [-1, 1]) arm(p, s, beat, hurt)
-  face(p, beat, hurt, mercy)
+  face(p, beat, hurt, mercy, speaking, tired)
   for (const s of [-1, 1]) {
     for (let j = 1; j <= 8; j++) {
       const d = Math.floor(j * 0.62)

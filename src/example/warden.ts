@@ -137,7 +137,14 @@ function dial(p: Pixel, t: number, lit: boolean) {
 }
 
 /** @brief 原创首领。分层绘制浮动铠甲、摆锤、时钟与收拢的光翼。 */
-export function drawWarden(c: CanvasRenderingContext2D, x: number, y: number, t: number, mercy: number) {
+export function drawWarden(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  t: number,
+  mercy: number,
+  hurt = false,
+) {
   c.save()
   c.translate(Math.round(x), Math.round(y))
   c.scale(2, 2)
@@ -155,6 +162,11 @@ export function drawWarden(c: CanvasRenderingContext2D, x: number, y: number, t:
     for (const sign of [-1, 1]) {
       c.save()
       c.scale(sign, 1)
+      if (hurt) {
+        if (draw === wing) c.translate(-7, 8)
+        if (draw === helm) c.translate(0, 4)
+        if (draw === mantle) c.translate(2, -2)
+      }
       draw(p, t)
       c.restore()
     }
@@ -163,5 +175,11 @@ export function drawWarden(c: CanvasRenderingContext2D, x: number, y: number, t:
   p.star(0, -41, 4, gold)
   p.glow(0, -41, 9, '#ff7753', 0.45)
   dial(p, t, mercy >= 60)
+  if (hurt) {
+    p.line(-8, 1, 1, 8, '#fffcda')
+    p.line(1, 8, -4, 12, '#fff')
+    p.line(-4, 12, 4, 20, '#fff')
+    for (const side of [-1, 1]) p.line(side * 2, -13, side * 6, -14, pink)
+  }
   c.restore()
 }

@@ -21,7 +21,7 @@
   "log.recover": "{hero}のHPが{hp}回復した。",
   "log.heal": "{name} · {result}",
   "log.full": "{hero}のHPは満タンだ。",
-  "log.defend": "{hero}は身を守った。TP +16",
+  "log.defend": "{hero}は身を守った。TP +{amount}",
   "log.gone": "{enemy}はもういない。",
   "log.refuse": "{enemy}はまだ帰る気がない。",
   "log.spare": "{hero}は{enemy}をにがした。",

@@ -2,8 +2,8 @@ import { allyEffect } from '../../engine/combat.ts'
 import type { Encounter, Plan, Point } from '../../engine/index.ts'
 import { glint, glow, outlined, type Ink } from '../paint.ts'
 
-/** @brief 将同一轮指令分成独立的动作节拍，时间单位为秒。 */
-export const beat = 0.36
+import { beat, playback } from '../../engine/encounter.ts'
+export { beat }
 
 /** @brief 记录一次血量变化，延迟层从 from 缓动到 value。 */
 export interface Meter {
@@ -14,6 +14,7 @@ export interface Meter {
 
 /** @brief 每场遭遇独立持有的表现层快照，不写入逻辑状态或存档。 */
 export interface Motion {
+  pose: ReturnType<typeof playback>
   heroes: Meter[]
   foes: Meter[]
   mercy: Meter[]
@@ -38,14 +39,16 @@ function track(m: Meter, value: number, time: number) {
 /** @brief 获取当前遭遇的画面状态，同一模拟帧重复绘制不会重复触发变化。 */
 export function motion(b: Encounter, time: number) {
   const { combat } = b
+  const pose = playback(b)
   const actor = b.stage === 'timing' ? b.attacker : combat.actor
   let s = states.get(b)
   if (!s) {
     s = {
-      heroes: combat.party.map((h) => meter(h.hp)),
-      foes: combat.enemies.map((e) => meter(e.hp)),
-      mercy: combat.enemies.map((e) => meter(e.mercy)),
-      tp: meter(combat.availableTP),
+      pose,
+      heroes: pose.heroes.map((h) => meter(h.hp)),
+      foes: pose.foes.map((e) => meter(e.hp)),
+      mercy: pose.foes.map((e) => meter(e.mercy)),
+      tp: meter(pose.tp),
       actor,
       selected: time - 0.25,
       round: b.round,
@@ -62,10 +65,11 @@ export function motion(b: Encounter, time: number) {
     s.round = b.round
     s.turn = time
   }
-  track(s.tp, combat.availableTP, time)
-  s.heroes.forEach((m, i) => track(m, combat.party[i].hp, time))
-  s.foes.forEach((m, i) => track(m, combat.enemies[i].hp, time))
-  s.mercy.forEach((m, i) => track(m, combat.enemies[i].mercy, time))
+  s.pose = pose
+  track(s.tp, pose.tp, time)
+  s.heroes.forEach((m, i) => track(m, pose.heroes[i].hp, time))
+  s.foes.forEach((m, i) => track(m, pose.foes[i].hp, time))
+  s.mercy.forEach((m, i) => track(m, pose.foes[i].mercy, time))
   return s
 }
 
@@ -97,7 +101,7 @@ export function numberPop(c: Ink, m: Meter, time: number, x: number, y: number) 
 export function action(b: Encounter): Plan | undefined {
   if (b.stage !== 'log') return
   const index = Math.floor(b.elapsed / beat)
-  if (index < b.log.length) return b.lastPlans[index]
+  return b.combat.results[index]?.plan
 }
 
 function strike(c: Ink, x: number, y: number, t: number, color: string, reverse: boolean) {
@@ -136,8 +140,10 @@ export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], col
   const color =
     kind === 'act' || kind === 'spare' ? '#ffd955' : heal ? '#83ffac' : (colors[actor] ?? '#fff3fa')
   const { x, y } = to
+  const result = b.combat.results[Math.floor(b.elapsed / beat)]
+  if (result?.changes.some((change) => change.kind === 'dodge')) return
   if (kind === 'attack' && !b.lastQuality[actor]) {
-    outlined(c, 'MISS', x, y - t * 24, 24, '#d7c8ff')
+    outlined(c, b.i18n.t('ui.miss'), x, y - t * 24, 24, '#d7c8ff')
     return
   }
   c.save()
@@ -187,11 +193,11 @@ export function transition(c: Ink, b: Encounter, state: Motion, time: number) {
     }
     glint(c, 440, 117, 10, '#ffcc52')
     glint(c, 669, 117, 10, '#ffcc52')
-    outlined(c, 'VICTORY', 554, 117, 38, '#ffdc57')
+    outlined(c, b.i18n.t('ui.won'), 554, 117, 38, '#ffdc57')
   } else if (b.stage === 'lost') {
     c.fillStyle = '#16081c99'
     c.fillRect(0, 0, 768, 265)
-    outlined(c, 'DEFEAT', 384, 123, 38, '#ff596c')
+    outlined(c, b.i18n.t('ui.defeat'), 384, 123, 38, '#ff596c')
   } else if (time - state.turn < 0.36) {
     const t = (time - state.turn) / 0.36
     c.save()

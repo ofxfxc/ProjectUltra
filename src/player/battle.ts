@@ -1,5 +1,6 @@
+import { reaction, overprint } from './effects/reaction.ts'
 import { balloon } from './speech.ts'
-import type { Encounter, Game, Point } from '../engine/index.ts'
+import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
 import { actionSymbol, commands } from './commands.ts'
 import { drawArena } from './arena/view.ts'
 import { frame, grid, stamp, text, glow, glint, type Ink } from './paint.ts'
@@ -14,17 +15,23 @@ import {
   type Motion,
 } from './effects/motion.ts'
 
+/** @brief 由实际指令派生的队友姿势。 */
+export type PartyPose =
+  | 'idle'
+  | 'guard'
+  | 'hit'
+  | 'attack'
+  | 'ko'
+  | 'walk'
+  | 'cast'
+  | 'act'
+  | 'item'
+  | 'victory'
+
 /** @brief 可替换的美术接口。默认战斗布局用于 1 至 3 名队员和 1 至 3 个敌人。 */
 export interface Skin {
   colors: string[]
-  drawParty(
-    c: Ink,
-    i: number,
-    x: number,
-    y: number,
-    time: number,
-    pose: 'idle' | 'guard' | 'hit' | 'attack' | 'ko' | 'walk',
-  ): void
+  drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose): void
   drawEnemy(
     c: Ink,
     i: number,
@@ -33,6 +40,7 @@ export interface Skin {
     time: number,
     mercy: number,
     encounter: Encounter,
+    pose: EnemyPose,
   ): void
   drawMap(c: Ink, game: Game, time: number): void
   background?(c: Ink, time: number): void
@@ -43,19 +51,28 @@ const star = ['..#..', '#####', '.###.', '.#.#.']
 const arrow = ['##....', '####..', '######', '####..', '##....']
 
 function gauges(c: Ink, b: Encounter, s: Motion, time: number) {
-  const tp = b.combat.availableTP
+  const tp = s.pose.tp
   const color = tp === 100 ? '#ffdf4b' : '#ff8b2c'
   c.fillStyle = '#120b22'
   c.fillRect(10, 11, 79, 23)
   c.fillStyle = '#9264ed'
   c.fillRect(10, 11, 3, 23)
-  text(c, 'TURN ' + String(b.round + 1).padStart(2, '0'), 20, 23, 16, '#dcc0ff', 'left', 65)
+  text(
+    c,
+    b.i18n.t('ui.turn') + ' ' + String(b.round + 1).padStart(2, '0'),
+    20,
+    23,
+    16,
+    '#dcc0ff',
+    'left',
+    65,
+  )
   const pulse = Math.max(0, 1 - (time - s.tp.start) * 3)
   text(c, 'TP', 36, 59, 24, color)
   text(c, tp + '%', 36, 80, 17, pulse ? '#ffd541' : '#fff')
   frame(c, 22, 96, 28, 150, '#af91ce', '#05030a', 2)
   const v = Math.round(shown(s.tp, time) * 1.4)
-  const base = Math.round(b.combat.tp * 1.4)
+  const base = Math.round((b.stage === 'log' ? tp : b.combat.tp) * 1.4)
   c.fillStyle = '#30203f'
   c.fillRect(27, 101, 18, 140)
   c.fillStyle = '#8542b0'
@@ -107,7 +124,7 @@ function pad(c: Ink, x: number, y: number, color: string, active: boolean, time:
 
 function partyCard(c: Ink, b: Encounter, s: Motion, skin: Skin, time: number, i: number) {
   const party = b.combat.party
-  const hero = party[i]
+  const hero = { ...party[i], ...s.pose.heroes[i] }
   const w = Math.floor(768 / party.length)
   const x = i * w
   const right = x + w - 15
@@ -148,6 +165,36 @@ function partyCard(c: Ink, b: Encounter, s: Motion, skin: Skin, time: number, i:
   c.fillRect(x + 66, 304, length(shown(s.heroes[i], time)), 10)
   c.fillStyle = ink
   c.fillRect(x + 66, 304, length(hero.hp), 10)
+  const marked = b.intents.some(
+    (intent) => intent.wave !== undefined && (intent.target === 'all' || intent.target === i),
+  )
+  const status = hero.statuses.length
+    ? hero.statuses[Math.floor(time / 1.5) % hero.statuses.length]
+    : undefined
+  const label = !hero.hp
+    ? b.i18n.t('ui.down') + (hero.down ? ' ' + hero.down : '')
+    : status
+      ? b.i18n.resolve(status.name) + ' ' + (status.shield ?? status.turns)
+      : ''
+  if (marked || label) {
+    const rightmost = right + 6
+    const width = label && marked ? 138 : 72
+    const edge = rightmost - width
+    c.fillStyle = '#06040e'
+    c.fillRect(edge, y - 12, width, 16)
+    if (marked) text(c, b.i18n.t('ui.aim'), edge + 4, y - 4, 14, '#ff6b66', 'left', 60)
+    if (label)
+      text(
+        c,
+        label,
+        rightmost - 4,
+        y - 4,
+        14,
+        status?.harmful || !hero.hp ? '#ff8577' : '#96fffe',
+        'right',
+        62,
+      )
+  }
   if (active) {
     const cx = x + Math.floor(w / 2)
     for (let j = 0; j < 4; j++) {
@@ -160,23 +207,40 @@ function partyCard(c: Ink, b: Encounter, s: Motion, skin: Skin, time: number, i:
 function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
   const party = b.combat.party
   const performing = action(b)
-  return party.map((hero, i) => {
+  return party.map((_hero, i) => {
+    const hero = s.pose.heroes[i]
     const color = skin.colors[i] ?? '#f2fbff'
     const active = i === s.actor
     const hit = b.injuredParty.includes(i) && b.flash > 0
-    const attacking = performing?.actor === i && ['attack', 'magic'].includes(performing.command.kind)
-    const pose = !hero.hp
+    const attacking =
+      performing &&
+      (performing.actor === i || performing.helpers.includes(i)) &&
+      ['attack', 'act', 'magic', 'spare', 'item'].includes(performing.command.kind)
+    const pose: PartyPose = !hero.hp
       ? 'ko'
       : hit
         ? 'hit'
         : hero.defending
           ? 'guard'
-          : attacking || (active && b.stage === 'timing')
-            ? 'attack'
-            : 'idle'
+          : b.stage === 'won'
+            ? 'victory'
+            : attacking
+              ? performing.command.kind === 'magic'
+                ? 'cast'
+                : performing.command.kind === 'attack'
+                  ? 'attack'
+                  : performing.command.kind === 'item'
+                    ? 'item'
+                    : 'act'
+              : active && b.stage === 'timing'
+                ? 'attack'
+                : 'idle'
     const jump = b.stage === 'won' && hero.hp ? Math.max(0, Math.sin(b.elapsed * 7 - i * 0.9)) * 12 : 0
     const step = active ? 15 * Math.min(1, (time - s.selected) * 8) : 0
-    const lunge = attacking ? 55 * Math.sin((Math.PI * (b.elapsed % beat)) / beat) : 0
+    const lunge = attacking
+      ? (performing.command.kind === 'attack' ? 55 : 22) *
+        Math.sin((Math.PI * (b.elapsed % beat)) / beat)
+      : 0
     const enter = Math.max(0, 1 - (time - s.opening) * 4 - i * 0.12)
     const x = Math.round(
       (i === 1 ? 178 : 126) +
@@ -215,15 +279,16 @@ function enemyLabel(
   mini: boolean,
 ) {
   const e = b.combat.enemies[i]
-  const ready = e.mercy >= 100
+  const pose = s.pose.foes[i]
+  const ready = pose.mercy >= 100
   const w = mini ? 31 : 56
   text(
     c,
-    (e.tired ? 'Zz ' : '') + b.i18n.resolve(e.name),
+    (pose.tired ? 'Zz ' : '') + b.i18n.resolve(e.name),
     x,
     y,
     mini ? 15 : 18,
-    ready ? '#ffe456' : e.tired ? '#62baff' : '#fff',
+    ready ? '#ffe456' : pose.tired ? '#62baff' : '#fff',
     'center',
     mini ? 102 : 168,
   )
@@ -240,7 +305,7 @@ function enemyLabel(
   frame(c, mercyX, base, w, 10, '#040208', '#5d492b')
   c.fillStyle = '#ffd751'
   c.fillRect(mercyX + 2, base + 2, Math.round(((w - 4) * shown(s.mercy[i], time)) / 100), 6)
-  text(c, e.mercy + '%', mercyX + w + 3, base + 5, mini ? 12 : 14, '#ffe17d', 'left', mini ? 27 : 38)
+  text(c, pose.mercy + '%', mercyX + w + 3, base + 5, mini ? 12 : 14, '#ffe17d', 'left', mini ? 27 : 38)
 }
 
 function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
@@ -252,33 +317,18 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     const x = (single ? (wave ? 643 : 560) : wave ? 579 : 468) + Math.round(28 * entrance * entrance)
     const y = single ? 113 : Math.round(((i + 0.5) * 260) / foes.length)
     const at = { x, y }
-    let opacity = 1
-    if (!e.hp || e.spared) {
-      if (b.stage !== 'log') return at
-      const plans = b.lastPlans.slice(0, b.log.length)
-      const last = plans
-        .map(({ actor, command }) => {
-          if (command.target !== i) return false
-          if (e.spared) return command.kind === 'spare'
-          if (command.kind === 'magic')
-            return !!b.combat.party[actor].skills[command.index].effect.damage
-          return command.kind === 'act' || command.kind === 'attack'
-        })
-        .lastIndexOf(true)
-      if (last < 0) return at
-      opacity = 1 - Math.min(1, Math.max(0, (b.elapsed - last * beat) * 2.6))
-      if (!opacity) return at
-    }
+    const pose = s.pose.foes[i]
+    const { x: dx, y: dy, opacity } = reaction(pose)
+    if (!opacity) return at
     const scale = single ? (wave ? 0.75 : 1) : wave ? 0.31 : foes.length < 3 ? 0.54 : 0.37
-    const hit = Math.max(0, 1 - (time - s.foes[i].start) * 3)
-    const dx = Math.round(Math.sin(time * 92) * hit * 7)
     c.save()
-    c.globalAlpha = opacity * 0.26
-    glow(c, x, y, 144 * scale, e.mercy === 100 ? '#f39723' : '#7737f5')
+    c.globalAlpha = opacity * 0.18
+    glow(c, x, y, 144 * scale, pose.mercy === 100 ? '#f39723' : '#7737f5')
     c.globalAlpha = opacity
-    c.translate(x + dx, y - Math.round((1 - opacity) * 32))
+    c.translate(x + dx, y + dy)
     c.scale(scale, scale)
-    skin.drawEnemy(c, i, 0, 0, time + i, e.mercy, b)
+    skin.drawEnemy(c, i, 0, 0, time + i, pose.mercy, b, pose)
+    overprint(c, pose, b.i18n, time)
     c.restore()
     const option = b.stage === 'target' ? b.options[b.cursor] : undefined
     if (option?.id === i && option.text === b.i18n.resolve(e.name)) {
@@ -292,7 +342,7 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
           c.fillRect(x + a * w, y + v * h, -a * 3, -v * 13)
         }
     }
-    if (opacity === 1)
+    if (!['defeated', 'spared', 'pacified', 'frozen'].includes(pose.state))
       enemyLabel(c, b, s, time, i, single ? x : wave ? 685 : 647, single ? 232 : y - 9, !single && wave)
     numberPop(c, s.foes[i], time, x + Math.round(85 * scale), Math.max(48, y - 36))
     return at
@@ -320,6 +370,6 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
   transition(c, b, s, time)
   c.restore()
   b.combat.party.forEach((_, i) => partyCard(c, b, s, skin, time, i))
-  commands(c, b, story)
+  commands(c, b, story, s.pose.lines)
   c.restore()
 }

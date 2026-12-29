@@ -46,5 +46,12 @@
   "bag.empty": "Empty",
   "bag.tabs": "← → Party / items    Z OK    X Back",
   "bag.help": "↑ ↓ Select    Z OK    X Back",
-  "ui.skip": "Z  Finish line"
+  "ui.skip": "Z  Finish line",
+  "ui.miss": "MISS",
+  "ui.evade": "DODGE",
+  "ui.defeat": "DEFEAT",
+  "ui.block": "BLOCK",
+  "ui.down": "DOWN",
+  "ui.turn": "TURN",
+  "ui.aim": "TARGET"
 }

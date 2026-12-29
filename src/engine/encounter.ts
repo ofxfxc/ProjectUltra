@@ -1,3 +1,5 @@
+import { beat, cues } from './encounter/playback.ts'
+export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
 import { I18n } from './i18n.ts'
 import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
 export {
@@ -168,12 +170,7 @@ export class Encounter {
     this.lastQuality = [...this.quality]
     this.combat.resolve(this.quality)
     this.enter('log')
-    const used = this.lastPlans.slice(0, this.log.length).map((p) => p.command.kind)
-    if (used.includes('spare') && this.combat.enemies.some((e) => e.spared)) this.notify('spare')
-    else if (used.includes('magic')) this.notify('magic')
-    else if (used.includes('item')) this.notify('heal')
-    else if (used.includes('defend')) this.notify('defend')
-    else if (!used.includes('attack')) this.notify('pulse')
+    if (this.combat.results[0]?.plan.command.kind === 'magic') this.notify('magic')
   }
 
   private afterLog() {
@@ -271,7 +268,9 @@ export class Encounter {
     } else if (this.stage === 'timing') {
       if (pressed.has('ok') || this.meter >= 1) this.judge(pressed.has('ok'))
     } else if (this.stage === 'log') {
-      if (pressed.has('ok') || this.elapsed >= 2.4) this.afterLog()
+      const rows = this.combat.results
+      cues(rows, this.elapsed - dt, this.elapsed, this.notify)
+      if (pressed.has('ok') || this.elapsed >= Math.max(2.4, rows.length * beat + 0.5)) this.afterLog()
     } else if (this.stage !== 'won' && this.stage !== 'lost') {
       const damage = this.disturbance.step(
         dt,

@@ -46,5 +46,12 @@
   "bag.empty": "空っぽ",
   "bag.tabs": "← → 仲間と持ち物　Z 決定　X 戻る",
   "bag.help": "↑ ↓ 選択　Z 決定　X 戻る",
-  "ui.skip": "Z  早送り"
+  "ui.skip": "Z  早送り",
+  "ui.miss": "ミス",
+  "ui.evade": "回避",
+  "ui.defeat": "敗北",
+  "ui.block": "防御",
+  "ui.down": "ダウン",
+  "ui.turn": "ターン",
+  "ui.aim": "標的"
 }
