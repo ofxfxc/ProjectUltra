@@ -13,6 +13,7 @@ export interface Recruit {
   forgiving?: boolean
 }
 
+/** @brief 项目的物种图鉴，以敌人的招募 ID 索引。 */
 export type Recruits = Readonly<Record<string, Recruit>>
 /** @brief 已知物种的结算统计；数值为本周目的累计结果。 */
 export interface RecruitEntry extends Recruit, Record<Resolution, number> {

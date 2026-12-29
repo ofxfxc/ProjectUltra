@@ -60,10 +60,12 @@ function render(node) {
     const head = node.getText().slice(0, node.members.pos - node.getStart())
     signature = [head, ...members.map((item) => print(item).replace(/^/gm, '  ')), '}'].join('\n')
   }
+  const large = signature.split('\n').length > 80
+  const code = '```ts\n' + signature.replace(/^export declare /, 'export ') + '\n```'
   const parts = [
     `### \`${name ?? 'default'}\``,
     describe(node),
-    '```ts\n' + signature.replace(/^export declare /, 'export ') + '\n```',
+    large ? '<details>\n<summary>展开完整声明</summary>\n\n' + code + '\n\n</details>' : code,
   ]
   for (const member of members ?? []) {
     const text = describe(member)
@@ -90,15 +92,59 @@ const config = ts.getParsedCommandLineOfConfigFile(
   },
 )
 const program = ts.createProgram(config.fileNames, config.options)
+// 只收录 package.json 暴露的四个入口，追踪多级 re-export 至原始声明。
+const checker = program.getTypeChecker()
+const publicNames = new Map()
+const groups = {
+  engine: ['project-ultra', '核心规则'],
+  player: ['project-ultra/player', 'Canvas 播放器'],
+  author: ['project-ultra/author', '创作校验'],
+  kit: ['project-ultra/kit', '可选绘制工具'],
+}
+const relativePath = (file) => relative('.', file.fileName).split(sep).join('/')
+for (const [folder, [specifier]] of Object.entries(groups)) {
+  const entry = program.getSourceFile('src/' + folder + '/index.ts')
+  const mod = entry && checker.getSymbolAtLocation(entry)
+  if (!mod) throw Error('找不到入口 ' + specifier)
+  for (const item of checker.getExportsOfModule(mod)) {
+    const symbol = item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item
+    for (const decl of symbol.getDeclarations() ?? []) {
+      const path = relativePath(decl.getSourceFile())
+      const byName = publicNames.get(path) ?? new Map()
+      byName.set(symbol.name, folder)
+      publicNames.set(path, byName)
+    }
+  }
+}
+const nameOf = (node) => node.name?.getText() ?? node.declarationList?.declarations[0].name.getText()
 const modules = new Map()
+const missing = []
+const documented = new Set()
 const result = program.emit(undefined, (file, text, _bom, _error, sources) => {
   const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+  const path = relativePath(sources[0])
+  const names = publicNames.get(path)
+  if (!names) return
   const entries = tree.statements.filter(
-    (node) => ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export,
+    (node) => names.has(nameOf(node)) && ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export,
   )
   if (!entries.length) return
-  const path = relative('.', sources[0].fileName).split(sep).join('/')
-  const parts = entries.map(render)
+  const parts = entries.map((node) => {
+    const name = nameOf(node)
+    const folder = names.get(name)
+    const key = folder + '-' + name
+    if (!describe(node)) missing.push(path + ' ➜ ' + name)
+    const first = !documented.has(key)
+    documented.add(key)
+    const intro = first ? '<a id="' + key + '"></a>\n\n' : ''
+    return (
+      intro +
+      render(node).replace(
+        '### `' + name + '`',
+        '### `' + name + '`\n\n来自 `' + groups[folder][0] + '`',
+      )
+    )
+  })
   // 编译器可能在公开签名中保留未导出的简写，如 Ctx。
   const aliases = tree.statements.filter(
     (node) => ts.isTypeAliasDeclaration(node) && !entries.includes(node),
@@ -113,7 +159,22 @@ const result = program.emit(undefined, (file, text, _bom, _error, sources) => {
 const errors = [...config.errors, ...result.diagnostics]
 if (errors.length) throw Error(ts.formatDiagnostics(errors, ts.createCompilerHost(config.options)))
 if (!modules.size) throw Error('未找到公开接口，请检查 tsconfig.json 和源码导出。')
-const output = ['# ProjectUltra API', '由源码注释自动生成。修改源码后运行 `npm run docs` 更新。']
+for (const [file, names] of publicNames)
+  for (const [name, folder] of names) {
+    if (!documented.has(folder + '-' + name)) throw Error(file + ' 公开声明未记录 ' + name)
+  }
+if (missing.length) throw Error('缺少 Doxygen @brief 的公开符号\n' + missing.join('\n'))
+const output = [
+  '# ProjectUltra API',
+  '从四个公开入口的 TypeScript 声明和 Doxygen 注释生成。修改源码后运行 `npm run docs` 更新。',
+]
+for (const [folder, [specifier, label]] of Object.entries(groups)) {
+  const links = [...documented]
+    .filter((k) => k.startsWith(folder + '-'))
+    .sort()
+    .map((k) => '[`' + k.slice(folder.length + 1) + '`](#' + k + ')')
+  output.push('## ' + label + '　`' + specifier + '`', links.join(' · '))
+}
 for (const path of [...modules.keys()].sort()) output.push(`## [${path}](../${path})`, modules.get(path))
 const markdown = output.join('\n\n') + '\n'
 if (process.argv.includes('--stdout')) {
@@ -121,4 +182,5 @@ if (process.argv.includes('--stdout')) {
 } else {
   mkdirSync('docs', { recursive: true })
   writeFileSync('docs/API.md', markdown)
+  console.log('已生成 ' + documented.size + ' 个公开符号的 API 手册。')
 }

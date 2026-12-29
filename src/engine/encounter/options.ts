@@ -1,6 +1,7 @@
 import { type Combat, allyEffect } from '../combat.ts'
 import type { Option } from './model.ts'
 export const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
+/** @brief 遭遇的当前阶段，供界面选择合适的指令、弹幕或结算面板。 */
 export type Stage =
   | 'command'
   | 'target'

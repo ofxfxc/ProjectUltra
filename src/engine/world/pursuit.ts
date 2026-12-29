@@ -7,6 +7,7 @@ import { Navigation } from './navigation.ts'
 export type Behaviour = 'patrol' | 'alert' | 'chase' | 'search' | 'return'
 /** @brief 发给表现层的瞬时通知，重载存档不会重放。 */
 export type FieldSignal = 'notice' | 'escape' | 'contact'
+/** @brief 接收警戒、脱离及接触通知，第二个参数是对应的地图 NPC 定义。 */
 export type SignalSink = (signal: FieldSignal, npc: NPC) => void
 
 /** @brief 可序列化的移动对象快照。路径缓存根据地形重建。 */
