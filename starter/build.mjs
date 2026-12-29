@@ -13,8 +13,8 @@ const options = {
   loader: {
     '.png': 'dataurl',
     '.webp': 'dataurl',
-    '.wav': 'dataurl',
-    '.ogg': 'dataurl',
+    '.wav': 'binary',
+    '.ogg': 'binary',
     '.tmj': 'json',
     '.tsj': 'json',
   },

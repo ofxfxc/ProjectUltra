@@ -1,7 +1,7 @@
 import type { Game, Point, Cutscene } from '../engine/index.ts'
 import { DialogueBox, type Portrait } from './dialogue.ts'
 import { Inventory } from './inventory.ts'
-import { sfx } from './audio.ts'
+import { sfx, type MusicScene, type Score } from './audio.ts'
 import type { Ink } from './paint.ts'
 import type { Skin } from './battle.ts'
 
@@ -9,6 +9,8 @@ import type { Skin } from './battle.ts'
 export type Theme = Skin & {
   portrait?: Portrait
   scene?: (id: string, game: Game) => Cutscene<Ink> | undefined
+  /** @brief 为房间、过场或战斗阶段选择音乐。返回 undefined 时沿用默认配乐，每步只读取已经加载的资源。 */
+  score?: (game: Game, fallback: MusicScene, battle?: Game['battle']) => Score | undefined
   worldMusic?: (game: Game) => 'world' | 'quiet'
 }
 

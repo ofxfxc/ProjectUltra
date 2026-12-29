@@ -1,4 +1,4 @@
-/** @file 图片、声音和 Tiled 文件在构建时内联，图片和声音返回 data URL。 */
+/** @file 图片、声音和 Tiled 文件在构建时内联，图片返回数据 URL，声音返回字节数组。 */
 declare module '*.png' {
   const url: string
   export default url
@@ -8,12 +8,12 @@ declare module '*.webp' {
   export default url
 }
 declare module '*.wav' {
-  const url: string
-  export default url
+  const data: Uint8Array
+  export default data
 }
 declare module '*.ogg' {
-  const url: string
-  export default url
+  const data: Uint8Array
+  export default data
 }
 declare module '*.tmj' {
   const data: unknown

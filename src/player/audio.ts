@@ -2,6 +2,14 @@
 import { cooldown, effect, voiceBank, type Cue } from './sound/effects.ts'
 import { playStep, tempo, type MusicScene } from './sound/music.ts'
 import { mixer } from './sound/synth.ts'
+import { LoopCursor, recordings, validateTrack, type Score } from './sound/recordings.ts'
+export {
+  decodeAudio,
+  setEffect,
+  type AudioEffect,
+  type AudioTrack,
+  type Score,
+} from './sound/recordings.ts'
 export type { Cue, MusicScene }
 export { voiceBank }
 
@@ -9,7 +17,8 @@ let context: AudioContext | undefined
 let buses: ReturnType<typeof mixer> | undefined
 let enabled = true
 let paused = false
-let scene: MusicScene = 'off'
+let scene: Score = 'off'
+const loop = new LoopCursor()
 let musicLevel = 0.62
 let effectLevel = 0.86
 let voiceLevel = 0.8
@@ -29,7 +38,7 @@ function stopClock() {
 
 /** 只预约很短的未来时间。页面解冻时跳过积压的音符，避免集中补播。 */
 function schedule() {
-  if (!ready() || !context || !buses || scene === 'off') return
+  if (!ready() || !context || !buses || typeof scene !== 'string' || scene === 'off') return
   const now = context.currentTime
   const seconds = 15 / tempo[scene]
   if (next < now) {
@@ -45,12 +54,15 @@ function schedule() {
 
 function sync() {
   if (!ready()) {
+    if (typeof scene !== 'string' && context) loop.pause(scene, context.currentTime)
     stopClock()
     buses?.score.stop()
     buses?.effects.stop()
     buses?.dialogue.stop()
     voiceBank.reset()
     last.clear()
+  } else if (typeof scene !== 'string') {
+    if (context && buses) loop.start(buses.score, scene, context.currentTime)
   } else if (scene !== 'off' && timer === undefined && context) {
     next = context.currentTime + 0.017
     schedule()
@@ -105,18 +117,32 @@ export function sfx(cue: Cue, voice = 0): void {
   if (effectLevel === 0) return
   if (t - (last.get(cue) ?? -Infinity) < (cooldown[cue] ?? 0.022)) return
   last.set(cue, t)
-  effect(buses.effects, t, cue)
+  const clip = recordings.get(cue)
+  if (clip) buses.effects.sample(t, clip.buffer, clip.gain ?? 0.5, clip.rate)
+  else effect(buses.effects, t, cue)
 }
 
 /**
  * @brief 选择场景配乐，重复选择同一场景不会重新起奏。
- * @param value 战斗、地图、首领、安静场景或 off。可在首次手势前预选。
+ * @param value 战斗、地图、首领、安静场景、off 或已解码的循环音轨。可在首次手势前预选。
  */
-export function music(value: MusicScene): void {
+export function music(value: Score): void {
   if (scene === value) return
+  if (typeof value !== 'string') {
+    if (
+      typeof scene !== 'string' &&
+      scene.buffer === value.buffer &&
+      scene.gain === value.gain &&
+      scene.loopStart === value.loopStart &&
+      scene.loopEnd === value.loopEnd
+    )
+      return
+    validateTrack(value)
+  }
+  loop.reset()
   stopClock()
   buses?.score.stop(0.12)
-  scene = value
+  scene = typeof value === 'string' ? value : { ...value }
   step = 0
   sync()
 }
@@ -160,5 +186,7 @@ export function disposeAudio(): void {
   voiceBank.reset()
   last.clear()
   scene = 'off'
+  loop.reset()
+  recordings.clear()
   paused = false
 }

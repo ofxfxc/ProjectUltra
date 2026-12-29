@@ -1,16 +1,16 @@
 # 声音与配乐
 
-声音模块通过浏览器的 Web Audio API 实时合成。四首场景配乐与 26 个事件音都随游戏脚本打包，离线打开单页即可使用。没有音频下载，也没有使用参考项目的录音、旋律或素材文件。
+声音模块通过浏览器的 Web Audio API 实时合成。四首场景配乐、34 个事件音与 8 种角色声线都随游戏脚本打包，离线打开单页即可使用。没有音频下载，也没有使用参考项目的录音、旋律或素材文件。
 
 ## 接入
 
 在界面层初始化声音。游戏逻辑只需发出事件名，测试或服务端可以不启动音频设备。
 
 ```ts
-import { unlock, music, sfx, setMix, pauseAudio, toggleAudio, disposeAudio } from './src/player/audio.ts'
+import { unlock, music, sfx, setMix, pauseAudio, toggleAudio, disposeAudio } from 'project-ultra/player'
 
 music('world')
-setMix(0.62, 0.86)
+setMix(0.62, 0.86, 0.8)
 window.addEventListener('pointerdown', unlock)
 window.addEventListener('keydown', unlock)
 
@@ -25,8 +25,8 @@ sfx('talk', 2)
 - `unlock()` 在用户手势中申请浏览器音频权限。授权前可预选场景，瞬时音效则直接略过。无法取得音频设备时，游戏仍可继续。
 - `music(scene)` 切换场景。连续选择同一场景保持原进度。旧曲在 120 毫秒内淡出，新曲从第一小节进入。选择 `off` 仅关闭配乐。
 - `sfx(cue, voice?)` 触发一次操作音。对话声线按编号循环选取，每个音节有细微音高变化。
-- `setMix(music, sound)` 分别调整配乐与音效，范围为 0 到 1。默认值依次为 0.62 和 0.86。
-- `pauseAudio(true)` 停止当前声音和调度。恢复时调用 `pauseAudio(false)`，从下一次待调度的十六分音符继续。
+- `setMix(music, sound, dialogue)` 分别调整配乐、音效与对白，范围为 0 到 1。默认值依次为 0.62、0.86 和 0.8。省略第三项时对白跟随音效。
+- `pauseAudio(true)` 停止当前声音和调度。恢复时调用 `pauseAudio(false)`，合成配乐从下一次待调度的十六分音符继续，录音从暂停点继续。
 - `toggleAudio()` 切换总开关并返回当前是否启用声音。建议在用户手势内开启。
 - `disposeAudio()` 在宿主销毁最后一个播放器时释放共享资源。自行绑定的事件监听也应由宿主解除。
 
@@ -50,12 +50,56 @@ sfx('talk', 2)
 | 界面 | `menu` 打开菜单，`move` 移动光标，`ok` 确认，`back` 返回，`error` 不可执行                |
 | 战斗 | `encounter` 遭遇，`attack` 出招，`critical` 暴击，`hit` 受伤，`defend` 防御，`spare` 饶恕 |
 | 技能 | `pulse` 蓄力，`magic` 施法，`heal` 回复                                                   |
-| 弹幕 | `graze` 擦弹，`shoot` 发射，`jump` 跳跃                                                   |
+| 弹幕 | `graze` 擦弹，`shoot` 发射，`jump` 跳跃，`spinIn` 和 `spinOut` 战斗框进出                 |
 | 结算 | `win` 胜利，`lose` 战败                                                                   |
 | 地图 | `step` 脚步，`door` 门扉，`talk` 文字音节，`save` 存档                                    |
 | 道具 | `buy` 购买，`equip` 装备，`chest` 打开宝箱                                                |
+| 敌人 | `foeHit` 受击，`evade` 躲闪，`freeze` 冻结，`notice` 警觉                                 |
+| 剧情 | `bellLow` 低钟声，`bellHigh` 高钟声，`railway` 列车                                       |
 
-对话声线 0 到 4 分别使用中音复合波、低音三角波、高音正弦波、低音方波、偏高复合波。逐字播放时，可跳过标点、空格和立即显示的整句。声音模块还会对同类高频事件限流。
+## 角色对话
+
+声线 0–7 对应领队、拳手、术士、守夜人、向导、检票员、广播员与指挥。每种声线由基频、收音时的音高变化、两组共振峰、气声、时长、最小间隔和量化精度决定。音节在首次使用时合成并缓存。标点与空格不会发声，快速跳过整句也不会把多次起音挤在一起。
+
+```ts
+import { voices, voiceBank } from 'project-ultra/player'
+
+voiceBank.set(8, {
+  ...voices[1],
+  pitch: 182,
+  formants: [580, 1320],
+  length: 0.065,
+  interval: 0.052,
+})
+```
+
+现在可以给地图台词或敌方发言设置 `voice: 8`，或在文中使用 `{voice:8}`。`{voice:off}` 让某一段安静，`{reset}` 恢复台词的默认声线。`voiceBank.remove(8)` 删除覆盖。详见[对白与过场](SCENES.md)。
+
+## 接入自己的录音
+
+把获得使用许可的 WAV 或 Ogg 放进模板 `src`。下面的异步函数解码自有音乐、脚步和两枚短音节。将返回的函数传给 `createTheme({ score })`。请根据录音长度修改 `loopStart`、`loopEnd`，它们以秒为单位，前奏仅播放一次。
+
+```ts
+import { decodeAudio, setEffect, voiceBank, type Theme } from 'project-ultra/player'
+import harbor from './harbor.ogg'
+import foot from './step.wav'
+import vowelA from './a.wav'
+import vowelI from './i.wav'
+
+export async function soundtrack(): Promise<NonNullable<Theme['score']>> {
+  const [room, step, a, i] = await Promise.all(
+    [harbor, foot, vowelA, vowelI].map((source) => decodeAudio(source)),
+  )
+  const track = { buffer: room, loopStart: 2, loopEnd: 18, gain: 0.4 }
+  setEffect('step', { buffer: step, gain: 0.35, rate: 1.05 })
+  voiceBank.set(8, { samples: [a, i], rates: [1, 0.98, 1.04], interval: 0.06 })
+  return (game, fallback) => (fallback === 'world' && game.world.room.id === 'pier' ? track : undefined)
+}
+```
+
+`decodeAudio` 支持二进制数组、本地文件的 `ArrayBuffer` 和内联的 Base64 音频。浏览器需支持相应编码。模板里的 WAV 和 Ogg 会直接编译成 `Uint8Array`。不要逐帧解码。解码失败时可以保留原有合成音，调用 `setEffect('step')` 即可恢复默认脚步。
+
+`score(game, fallback, battle)` 在每个逻辑步读取。可以依据房间、剧情标记或 `battle?.combat.enemies[0].stage` 选曲。返回 `undefined` 沿用默认场景。频繁请求相同录音不会重新起奏。配乐、音效和声线注册表由页面上的播放器共享。`disposeAudio()` 会释放设备、清空动作音覆盖，声线覆盖由 `voiceBank.remove` 单独删除。
 
 ## 调整音色
 
@@ -74,6 +118,6 @@ const layers = [
 
 ## 验证
 
-运行 `node --test tests/audio.test.mjs`。若 Chromium 不在系统常见位置，可通过 `CHROME_PATH` 指定浏览器可执行文件。浏览器不可用时会明确跳过离线渲染测试。
+运行 `node --test tests/audio.test.mjs tests/recordings.test.mjs`。若 Chromium 不在系统常见位置，可通过 `CHROME_PATH` 指定浏览器可执行文件。浏览器不可用时会明确跳过离线渲染测试。
 
 测试遍历四首乐曲全部 256 步，并通过浏览器的 `OfflineAudioContext` 渲染全部事件音、四首曲目的循环交界和多音叠加片段，检查均方根、峰值和停止后的静音。实时上下文测试还验证用户手势、重复选曲、暂停、静音及资源释放。

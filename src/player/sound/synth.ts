@@ -92,6 +92,23 @@ export class Bus {
     src.start(time)
   }
 
+  /** @brief 含前奏的循环音轨，支持在暂停点恢复。循环边界交给原生 Web Audio 采样时钟。 */
+  loop(time: number, buffer: AudioBuffer, gain: number, offset: number, start: number, end: number) {
+    this.ensureCapacity()
+    const src = this.context.createBufferSource()
+    src.buffer = buffer
+    src.loop = true
+    src.loopStart = start
+    src.loopEnd = end
+    const env = this.context.createGain()
+    env.gain.setValueAtTime(0, time)
+    env.gain.linearRampToValueAtTime(gain, time + 0.025)
+    src.connect(env).connect(this.output)
+    this.voices.set(src, env)
+    src.onended = () => this.release(src)
+    src.start(time, offset)
+  }
+
   /** @brief 预约一个滑音或噪声。使用短淡入和指数衰减，避免音符边缘的突变。 */
   play(time: number, tone: Tone) {
     const [wave, hz, end, length, peak, delay = 0, pan = 0, attack = 0.004] = tone

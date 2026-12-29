@@ -16,6 +16,11 @@ export {
   disposeAudio,
   type Cue,
   type MusicScene,
+  type Score,
+  type AudioTrack,
+  type AudioEffect,
+  decodeAudio,
+  setEffect,
 } from './audio.ts'
 import { retryAction } from './battle/retry.ts'
 import { drawBattle } from './battle.ts'
@@ -369,7 +374,7 @@ export class Player {
         : this.game.shop
           ? 'quiet'
           : (this.skin.worldMusic?.(this.game) ?? 'world')
-    music(score)
+    music(this.skin.score?.(this.game, score, b) ?? score)
     this.input.endStep()
   }
 
