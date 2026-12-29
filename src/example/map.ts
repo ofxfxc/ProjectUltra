@@ -20,13 +20,13 @@ import { props, railwayActor } from './railway/props.ts'
 import { drawMaestro } from './maestro.ts'
 import { drawSniplet } from './railway/sniplet.ts'
 import { vault } from './chapter.ts'
+import { signs } from './signs.ts'
 import { cameraFor } from '../engine/index.ts'
 
 type Canvas = CanvasRenderingContext2D
 
 const coral = '#ff8279'
 const white = '#fffaf3'
-const black = '#080611'
 let cape: HTMLCanvasElement | undefined
 
 /** @brief 只绘制港口风景，供标题画面和过场使用。 */
@@ -139,22 +139,6 @@ export function portrait(c: Canvas, id: string, t: number, speaking: boolean, ex
   }
 }
 
-function panel(c: Canvas, x: number, y: number, w: number, h: number, edge = white) {
-  c.fillStyle = black
-  c.fillRect(x - 2, y - 2, w + 4, h + 4)
-  c.fillStyle = edge
-  c.fillRect(x, y, w, h)
-  c.fillStyle = black
-  c.fillRect(x + 3, y + 3, w - 6, h - 6)
-}
-
-function label(c: Canvas, text: string, x: number, y: number, size = 18, color = white) {
-  c.font = size + 'px UltraPixel,"Noto Sans CJK SC",sans-serif'
-  c.fillStyle = color
-  c.textBaseline = 'middle'
-  c.fillText(text, x, y)
-}
-
 function butterflies(c: Canvas, npc: NPC, time: number) {
   c.save()
   c.translate(npc.x, npc.y - 50)
@@ -172,57 +156,6 @@ function butterflies(c: Canvas, npc: NPC, time: number) {
     p.rect(x, y - 2, 1, 1, white)
   }
   c.restore()
-}
-
-function signs(c: Canvas, world: World, time: number, offset: number) {
-  c.textAlign = 'center'
-  panel(c, 20, 20, 130, 42)
-  new Pixel(c).star(41, 41, 7, coral)
-  label(c, world.i18n.t('map.' + world.room.id), 94, 40)
-  const npc = world.nearby
-  const size =
-    npc?.id === 'guardian' ? 155 : npc?.id === 'conductor' ? 150 : npc?.id === 'rest' ? 116 : 100
-  const hint = npc ? Math.min(npc.y - size, world.hero.y - 92) : 0
-  for (const exit of world.room.exits ?? []) {
-    if (!world.allows(exit)) continue
-    if (exit.x < offset || exit.x > offset + 768) continue
-    const dir = exit.x - offset > 384 ? 1 : -1
-    const x = dir === 1 ? 686 : 82
-    const y = npc && Math.abs(npc.x - offset - x) < 81 && Math.abs(hint - 166) < 52 ? 104 : 166
-    panel(c, x - 59, y - 18, 118, 36)
-    label(c, world.i18n.t('map.' + exit.to), x - 12 * dir, y - 1, 16)
-    c.fillStyle = coral
-    for (let j = -3; j <= 3; j++) {
-      c.fillRect(
-        x + dir * (45 - Math.abs(j) * 2 + Math.round(2 * Math.sin(time * 4))) - 2,
-        y + 2 * j - 1,
-        5,
-        2,
-      )
-    }
-  }
-  if (world.has('credits') && world.room.id === 'vault' && !world.has('depart')) {
-    panel(c, 235, 20, 298, 42)
-    label(c, world.i18n.t(world.has('sunrise') ? 'map.sun' : 'map.dark'), 384, 41, 22, '#ffd466')
-  }
-  if (world.has('depart')) {
-    const ending = world.has('silentEnd')
-      ? 'ice'
-      : world.has('choirEnd')
-        ? 'choir'
-        : world.has('duet')
-          ? 'ride'
-          : 'stop'
-    panel(c, 235, 20, 298, 42)
-    label(c, world.i18n.t('map.' + ending), 384, 41, 22, '#ffd466')
-  }
-  if (!npc) return
-  c.translate(-offset, 0)
-  const y = hint + Math.round(Math.sin(time * 4) * 3)
-  panel(c, npc.x - 15, y - 15, 30, 30)
-  label(c, 'Z', npc.x, y - 1, 19)
-  c.fillStyle = coral
-  for (let j = 0; j < 3; j++) c.fillRect(npc.x - 6 + j * 2, y + 18 + j * 2, 12 - j * 4, 2)
 }
 
 /**
