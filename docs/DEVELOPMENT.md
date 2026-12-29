@@ -50,7 +50,7 @@ npm run verify
 git diff --check
 ```
 
-`npm run verify` 包括格式检查、严格类型检查、词典与内容预检、库和单页构建、API 文档生成、手册检查、规则与连续通关测试、浏览器断网测试，以及新建独立项目的演练。`npm run verify:core` 省去最后的模板演练。`npm run check:guides` 单独检查本地 Markdown 链接，并按构建出的库声明编译指南中的 TS 片段。单独运行它之前先执行 `npm run lib`。
+`npm run verify` 包括格式检查、严格类型检查、词典与内容预检、库和单页构建、API 文档生成、手册检查、规则与连续通关测试、浏览器断网测试，以及新建独立项目的演练。随后还会[导出素材](RESOURCES.md)，把图集和声音装入这个独立项目，再次编译并通关。`npm run verify:core` 省去模板和素材演练。`npm run check:guides` 单独检查本地 Markdown 链接，并按构建出的库声明编译指南中的 TS 片段。单独运行它之前先执行 `npm run lib`。
 
 浏览器测试使用 Playwright Core，支持手动指定 `CHROME_PATH`。找不到浏览器时可以用 `node node_modules/playwright-core/cli.js install chromium`。首次安装开发依赖需要联网。单页运行时无需联网。性能测试单独运行，详见[测量方法](PERFORMANCE.md)。
 
@@ -69,6 +69,6 @@ git diff --check
 2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html` 和 `docs/API.md` 已提交。工作区应当干净，包括未跟踪文件。
 3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.5.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
 4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.5.0 -m "ProjectUltra v0.5.0"` 标记已验证的提交，再运行 `git push origin v0.5.0`。标签和包版本不一致时打包会停止。
-5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对三个 HTML、源码 ZIP、模板 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
+5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对三个 HTML、源码 ZIP、模板 ZIP、素材 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)

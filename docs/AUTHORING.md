@@ -22,7 +22,7 @@ npm run dev
 
 ## 在已有网站里嵌入
 
-把发布包 `project-ultra-0.3.0.tgz` 放在自己项目里，运行 `npm install ./project-ultra-0.3.0.tgz`。需要支持 ESM 与 JSON 模块的构建工具。页面放一个 `<canvas>`，构建入口调用下列 `mount`。返回的清理函数用于路由切换或页面组件卸载。
+把发布包 `project-ultra-0.4.0.tgz` 放在自己项目里，运行 `npm install ./project-ultra-0.4.0.tgz`。需要支持 ESM 与 JSON 模块的构建工具。页面放一个 `<canvas>`，构建入口调用下列 `mount`。返回的清理函数用于路由切换或页面组件卸载。
 
 ```ts
 import { type Project } from 'project-ultra'
@@ -76,4 +76,4 @@ export function checkStory(project: Project, scenes: ReadonlySet<string>) {
 - [地图、跟随和追逐](WORLD.md) · [Tiled 文件](TILED.md) · [剧情与经济](CAMPAIGN.md)
 - [战斗、菜单、擦弹与回放](BATTLE.md) · [性能实测](PERFORMANCE.md)
 - [打字机与多轨动画](SCENES.md) · [PNG 和 Aseprite](SPRITES.md) · [配乐与声线](SOUND.md) · [翻译](I18N.md)
-- [F3 工作台与发行](DEVELOPMENT.md) · [全部 API](API.md) · [返回首页](../README.md)
+- [原创素材与接入示例](RESOURCES.md) · [F3 工作台与发行](DEVELOPMENT.md) · [全部 API](API.md) · [返回首页](../README.md)

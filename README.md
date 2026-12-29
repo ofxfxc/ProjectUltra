@@ -16,13 +16,20 @@
 
 | 目标 | 入口 |
 | --- | --- |
-| 直接玩 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.3.0.html`。按 Z 开始 |
-| 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可选波次、画判定、改速度、单步、录制与回放 |
-| 做自己的游戏 | 下载发行版的 `ProjectUltra-v0.3.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
-| 接入其他项目 | 安装发行版的 `project-ultra-0.3.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
-| 调试源码 | 在发行版下载 `ProjectUltra-v0.3.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
+| 直接玩 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.4.0.html`。按 Z 开始 |
+| 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可查看判定、放慢速度、逐帧回放、接手示范或试读新译文 |
+| 做自己的游戏 | 下载发行版的 `ProjectUltra-v0.4.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
+| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.4.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
+| 接入其他项目 | 安装发行版的 `project-ultra-0.4.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
+| 调试源码 | 在发行版下载 `ProjectUltra-v0.4.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
 
 GitHub 文件页展示的是源码。请先下载原文件再用现代浏览器打开。若本地文件的存储受到限制，可启动下面的开发服务器。单页无需 CDN、外部音频或后端服务。第一次键盘或指针操作会启用声音。
+
+### 跟着示范练一次擦弹
+
+工作台按 F3，选「票钳仔甲 / 票钳仔乙」的第 5 波，点「无伤示范」。把滑块拖到第 171 帧，画面右上角会亮起右和上。此时刚从落印旁边穿过，累计擦弹 4 次，获得 8 TP。点「从这里接手」再按 P，就能沿用前面的操作自己躲后半段。详细帧号见[游玩指南](docs/PLAY.md)。
+
+![双敌合击第 171 帧，左侧高亮操作与判定圈，右侧显示命中、时间和回放工具](docs/images/practice.png)
 
 ## 用一条命令生成独立项目
 
@@ -66,7 +73,7 @@ npm run dev
 | --- | --- | --- |
 | [`project-ultra`](src/engine/index.ts) | `Game` 编排剧情，`World` 管地图、跟随与追逐，`Combat` 结算行动，`Encounter` 编排敌方阶段，`Arena` 独立运行弹幕。导入时无需 DOM | [剧情与存档](docs/CAMPAIGN.md) · [战斗与弹幕](docs/BATTLE.md) |
 | [`project-ultra/player`](src/player/index.ts) | 浏览器输入、Canvas 绘制、触屏、音频、动作与逐字对白。自定义主题负责角色和地图的具体画面 | [对白与演出](docs/SCENES.md) · [音频](docs/SOUND.md) |
-| [`project-ultra/author`](src/author/index.ts) | 检查项目引用、词典、遭遇、房间与波次。导入 Aseprite 图集 | [创作手册](docs/AUTHORING.md) · [动画](docs/SPRITES.md) |
+| [`project-ultra/author`](src/author/index.ts) | 检查引用、词典、遭遇、房间与波次。导入 Aseprite 图集、交换译文、核验回放 | [创作手册](docs/AUTHORING.md) · [动画](docs/SPRITES.md) |
 | [`project-ultra/kit`](src/kit/index.ts) | 可替换的像素角色、头像、码头场景、脚底遮挡排序和主题 | [换掉默认绘图](starter/src/main.ts) |
 
 [示例内容](src/example/project.ts) 与 [F3 工作台](src/workshop/inspector.ts) 位于库外。默认播放器使用 768 × 432 逻辑画布，最多三名队员与三名敌人。逻辑按 60 Hz 推进，弹幕按 120 Hz 计算。大地图用相机和可见格裁剪。复杂波次可组合警告、旋转矩形、激光、折返、定向盾、轨道、平台和动态战斗框。
@@ -76,13 +83,16 @@ npm run dev
 | 命令 | 结果 |
 | --- | --- |
 | `npm run build` | 类型检查、三语与剧情校验、生成 `dist/` 声明和三个单页 |
-| `npm run validate` | 检查引用并逐波试跑。完整示例含 5 个房间、7 组遭遇、30 个练习波次 |
+| `npm run resources -- "../My Assets"` | 在新目录导出图集、声音、录像、词典与三语预览页 |
+| `npm run validate` | 检查 5 张地图、7 组遭遇、30 个独立波次和 4 个实战情境，重演全部 34 份无伤示范 |
+| `npm run demo -- wave.json` | 在本地重新播放导出的输入，核验通过后[登记无伤示范](docs/DEVELOPMENT.md) |
+| `npm run locale -- export en fr.json` | 导出完整的 542 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
 | `npm test` | 规则、剧情分支、输入、动画、栅格、音频、回放和存档测试 |
 | `npm run smoke` | 对本地构建的三个单页执行真实浏览器测试，页面载入后断网 |
 | `npm run test:starter` | 在临时目录安装实际引擎包，编译独立项目并断网通关 |
 | `npm run docs` | 从公开声明与 Doxygen 风格的注释生成 [API 手册](docs/API.md) |
 | `npm run check:guides` | 编译创作指南中的 TypeScript 示例并检查仓库内链接，需要先构建库 |
-| `npm run verify` | 执行格式、构建、文档、测试、浏览器与独立模板验收 |
+| `npm run verify` | 执行格式、构建、文档、测试、浏览器、独立模板和素材接入验收 |
 | `npm run bench:game` / `npm run bench:browser` / `npm run bench` | 分别测整页、弹幕加画布和独立模拟。见[实测条件](docs/PERFORMANCE.md) |
 | `npm run release:pack` | 在干净的 Git 提交上执行检查并打包，输出到 `artifacts/v版本号/` |
 

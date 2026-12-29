@@ -13,6 +13,8 @@ Download `adventure.html` for the story or `index.html` for the workshop. Open t
 - Move with the arrow keys or WASD. Z confirms a choice, advances dialogue or times a strike. Hold X to run on the map or move slowly in battle. Tap X to cancel. C opens the bag, equipment and recruits. P pauses, M toggles sound and F toggles fullscreen. Touch controls and standard gamepads also work.
 - In story mode, press 1 to save or 2 to load. Settings offer three slots and JSON export/import. Export before changing browsers or sites. A battle save restarts the encounter from its checkpoint.
 - In the workshop, select an encounter below the canvas. Use the practice tab and `[` / `]` to cycle through waves. Press F3 to inspect collisions, slow down time, step a frame with N or record a wave. Export the replay as JSON to share a difficult dodge with another creator using the same build.
+- Choose **No-hit demo** to watch any of the 34 practice entries. Drag the slider to pause. N advances one frame. Choose **Take over here** and press P to play from that instant. Your recording keeps all earlier inputs.
+- Under **Try a translation**, export JSON, edit `locale` and the translations in `messages`, then choose **Preview JSON**. Keep the keys, variables and dialogue tags intact. **End preview** restores the previous dictionary. To ship a new language in all three pages, use `npm run locale -- check fr.json`, `npm run locale -- import fr.json` and `npm run build` in the engine repository.
 - The Maestro can move or seal menu buttons. Look at the current icons before confirming. During waves you may need to jump against gravity, face a shield, charge a shot, dash, ride rails or illuminate targets. The heart's core takes damage. A near miss inside the outer ring can give TP.
 
 <details>
@@ -24,6 +26,8 @@ Download `adventure.html` for the story or `index.html` for the workshop. Open t
 4. At the Maestro, aim for Ensemble on turn one. Follow with Duet and DEFEND. Try Duet and SPARE next. Skipping the seats changes the ending. The full [route tests](../tests/journey.test.mjs) cover all four endings in each language.
 
 </details>
+
+The optional `-resources.zip` includes 22 animated sprite sheets, 86 WAV files, input replays and translation templates. Extract it and open its `index.html` to preview the assets offline. See the [example adapter](../tools/resources/starter/moth.ts) and [setup instructions](../tools/resources/README.md).
 
 ## Start a game
 
