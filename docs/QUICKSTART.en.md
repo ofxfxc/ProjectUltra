@@ -6,6 +6,18 @@ Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party command
 
 ![The Maestro's battle menu in English](images/english.png)
 
+## Make a short adventure in your browser
+
+Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.5.0/ProjectUltra-v0.5.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+
+1. In **Story**, write an opening line and press **Hear dialogue** to try the eight voices. Open **After the battle** to write different lines for sparing and defeating the enemy.
+2. In **Map**, choose **Patrol and chase on sight**. Drag the enemy or the turnaround point onto the ground. Choose **Test paths** to see your ally's trail and the enemy's field of view. Stay still at the default starting point to trigger a battle. When it ends, return to the guide.
+3. In **Battle**, change the command names. For a peaceful ending, use the first ACT and have your ally defend. Next turn, spend 16 TP on the second ACT and have your ally spare.
+4. In **Waves**, duplicate the first pattern, choose **Shield** and press **Use preset**. Try **No-hit demo**, seek to frame 133 and press **Take over**. Columns fire in order. In Shield mode the rows represent incoming directions. Edit a cell and use **Test wave** to play your version. Each encounter cycles through up to four waves.
+5. Choose **Save draft** to keep every language in a JSON file. **Export** creates a playable HTML or a ZIP containing the game, TypeScript, fonts and a local copy of the engine. Only the selected language ships unless you include all three. Each language has its own text. No translation happens automatically.
+
+Reopen the JSON or an HTML exported directly by Pocket Stage. Rebuilding the ZIP with `npm install` and `npm run build` replaces its HTML. Keep `src/draft.json` to return to the editor and keep manual code changes in a separate directory. A new project has its own save ID. Browser storage only holds the last draft and can be cleared, so download a copy before switching devices.
+
 ## Play or inspect the demo
 
 Download `adventure.html` for the story or `index.html` for the workshop. Open the downloaded file and choose English in settings. If your browser restricts local storage, use the development server below. The first key press or tap enables sound.
@@ -45,7 +57,7 @@ Open [your game in English](http://127.0.0.1:5174/?lang=en). Edit [messages.ts](
 
 ## Work on the full example
 
-Run `npm ci` and `npm run dev` at the repository root. Open the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en).
+Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.
 
 | Task | A working example |
 | --- | --- |

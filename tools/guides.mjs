@@ -7,6 +7,7 @@ const docs = [
   'README.md',
   'CONTRIBUTING.md',
   'tools/resources/README.md',
+  'tools/maker/README.md',
   'starter/README.md',
   ...readdirSync('docs', { recursive: true })
     .filter((name) => name.endsWith('.md'))
