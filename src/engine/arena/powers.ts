@@ -1,0 +1,123 @@
+import type { Box, Point, SoulMode } from './model.ts'
+import { clamp } from './geometry.ts'
+
+/** @brief 射击模式发出的友方弹。记录上一步的位置以进行连续碰撞。 */
+export interface Round extends Point {
+  previousX: number
+  power: number
+  radius: number
+  spent: boolean
+}
+
+/** @brief 管理主动技能的充能、按键时机和冷却。切换形态时丢弃旧形态的积蓄。 */
+export class Powers {
+  readonly rounds: Round[] = []
+  readonly sides: 4 | 8
+  /** @brief 盾牌指向的弧度。 */
+  guard = 0
+  /** @brief 本次换向后经过的秒数。 */
+  heldFor = Infinity
+  /** @brief 冲刺、射击和发光的次数。 */
+  activations = 0
+  cooldown = 0
+  charge = 0
+  light = 0
+  private timer = 0
+  private held = false
+  private pressed = false
+  private released = false
+  private aimed = false
+
+  /** @brief 盾牌可选四向或八向。 */
+  constructor(sides: 4 | 8 = 4) {
+    if (sides !== 4 && sides !== 8) throw RangeError('格挡方向数无效')
+    this.sides = sides
+  }
+
+  /** @brief 当前是否处于突进的有效时间窗内。 */
+  get dashing() {
+    return this.timer > 0
+  }
+
+  /** @brief 清空瞬态，避免上一形态的子弹或输入误触发下一形态。 */
+  reset() {
+    this.timer = this.cooldown = this.charge = this.light = 0
+    this.guard = 0
+    this.heldFor = Infinity
+    this.rounds.length = 0
+    this.aimed = this.pressed = this.released = false
+  }
+
+  /** @brief 宿主采样，即使更新耗时小于物理步也保留短按。 */
+  sample(confirm: boolean) {
+    if (confirm && !this.held) this.pressed = true
+    if (!confirm && this.held) this.released = true
+    this.held = confirm
+  }
+
+  private fire(actor: Point, power: number) {
+    this.rounds.push({
+      x: actor.x + 9,
+      y: actor.y,
+      previousX: actor.x + 9,
+      power,
+      radius: power > 1 ? 9 : 3,
+      spent: false,
+    })
+    this.activations++
+  }
+
+  private aim(dx: number, dy: number, dt: number) {
+    const sector = (Math.PI * 2) / this.sides
+    const angle = Math.round(Math.atan2(dy, dx) / sector) * sector
+    this.heldFor += dt
+    if (dx || dy) {
+      if (!this.aimed || Math.cos(this.guard - angle) < 0.99999) this.heldFor = 0
+      this.guard = angle
+    }
+    this.aimed = !!(dx || dy)
+  }
+
+  /** @brief 推进射击、照明、格挡与冲刺。橙色形态的横向基准随框宽动态调整。 */
+  step(mode: SoulMode, actor: Point, box: Box, dt: number, dx: number, dy: number) {
+    this.cooldown = Math.max(0, this.cooldown - dt)
+    if (mode === 'shot') {
+      if (this.pressed && this.cooldown <= 1e-9) {
+        this.fire(actor, 1)
+        this.cooldown = 0.12
+      }
+      if (this.held) this.charge = Math.min(1, this.charge + dt / 0.65)
+      if (this.released) {
+        if (this.charge >= 0.9999) this.fire(actor, 4)
+        this.charge = 0
+      }
+      let n = 0
+      for (const round of this.rounds) {
+        if (round.spent || round.x - round.radius > box.right) continue
+        round.previousX = round.x
+        round.x += dt * (round.power > 1 ? 430 : 340)
+        this.rounds[n++] = round
+      }
+      this.rounds.length = n
+    } else if (mode === 'guard') {
+      this.aim(dx, dy, dt)
+      actor.x = (box.left + box.right) / 2
+      actor.y = (box.top + box.bottom) / 2
+    } else if (mode === 'dash') {
+      this.timer = Math.max(0, this.timer - dt)
+      if ((this.pressed || this.held) && this.cooldown <= 1e-9) {
+        this.timer = 0.185
+        this.cooldown = 0.48
+        this.activations++
+      }
+      const width = box.right - box.left
+      const anchor = box.left + width * 0.22
+      if (this.dashing) actor.x = Math.min(anchor + width * 0.31, actor.x + dt * width * 2.6)
+      else actor.x += clamp(anchor - actor.x, -dt * width * 1.6, dt * width * 1.6)
+    } else if (mode === 'light') {
+      if (this.pressed) this.activations++
+      this.light = clamp(this.light + dt * (this.held ? 250 : -360), 0, 56)
+    }
+    this.pressed = this.released = false
+  }
+}

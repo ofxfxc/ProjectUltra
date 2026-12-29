@@ -5,6 +5,7 @@ import { drawParty } from './example/party.ts'
 import { scene } from './example/scenes.ts'
 import { drawCover, drawMap, portrait } from './example/map.ts'
 
+import { drawMaestro } from './example/maestro.ts'
 import { drawWarden } from './example/warden.ts'
 import { settings } from './settings.ts'
 
@@ -14,6 +15,7 @@ const screen = get('screen')
 const game = new Player(document.querySelector('canvas')!, project, {
   drawEnemy(c, i, x, y, t, mercy, b) {
     if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy)
+    else if (b.spec.art === 'maestro') drawMaestro(c, x, y, t, mercy)
     else drawEnemy(c, i, x, y, t, mercy)
   },
   portrait,

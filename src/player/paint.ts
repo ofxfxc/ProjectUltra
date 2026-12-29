@@ -62,7 +62,7 @@ export function glint(c: Ink, x: number, y: number, radius: number, color: strin
 export function glow(c: Ink, x: number, y: number, radius: number, color: string) {
   const g = c.createRadialGradient(x, y, 0, x, y, radius)
   g.addColorStop(0, color)
-  g.addColorStop(1, /^#[0-9a-f]{6}$/i.test(color) ? color + '00' : 'transparent')
+  g.addColorStop(1, /^#[0-9a-f]{6,8}$/i.test(color) ? color.slice(0, 7) + '00' : 'transparent')
   c.fillStyle = g
   c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
 }

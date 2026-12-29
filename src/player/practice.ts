@@ -40,12 +40,18 @@ export class Practice {
       return
     }
     const { emitted, jumps } = this.arena
+    const activations = this.arena.soul.powers.activations
     this.arena.update(dt, held, pointer)
     if (this.arena.emitted !== emitted) sfx('shoot')
     if (this.arena.jumps !== jumps) sfx('jump')
+    if (this.arena.soul.powers.activations !== activations)
+      sfx(this.arena.mode === 'dash' ? 'attack' : this.arena.mode === 'shot' ? 'shoot' : 'pulse')
     for (const event of this.arena.contacts) {
       if (event.kind === 'graze') sfx('graze')
       if (event.kind === 'heal') sfx('heal')
+      if (event.kind === 'perfect' || event.kind === 'parry') sfx('critical')
+      if (event.kind === 'guard') sfx('defend')
+      if (event.kind === 'break' || event.kind === 'purify') sfx('pulse')
       if (event.kind === 'hit') {
         this.hits++
         sfx('hit')
@@ -69,7 +75,15 @@ export class Practice {
       '#ffd366',
     )
     text(c, '受击 ' + this.hits + '     擦弹 +' + this.arena.tp + ' TP', 384, 337, 18)
-    const hint = this.arena.mode === 'gravity' ? '↑ / Z  跳跃' : '方向键移动'
+    const hint = {
+      free: '方向键移动',
+      gravity: 'Z  逆重力跳跃',
+      shot: 'Z 发射 · 按住后松开蓄力射击',
+      dash: '↑ ↓ 移动 · Z 冲刺破蓝墙 / 弹反粉弹',
+      guard: '方向键 朝来弹举盾',
+      rail: '沿轨道移动 · ↑ ↓ 换轨',
+      light: '按住 Z 发光净化',
+    }[this.arena.mode]
     text(c, (this.arena.remaining ? hint : 'Z  重试') + '      X  下一波', 384, 388, 17, '#c5bcdd')
   }
 }

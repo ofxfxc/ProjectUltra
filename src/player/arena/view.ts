@@ -1,4 +1,5 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
+import { drawPowers, drawUnderlay, soulColors } from './abilities.ts'
 import type { Arena, Bullet } from '../../engine/index.ts'
 import { frame, stamp, type Ink } from '../paint.ts'
 
@@ -35,6 +36,10 @@ const outline = [
 ]
 
 function colorOf(b: Bullet) {
+  if (b.dash === 'parry') return '#ff68db'
+  if (b.dash === 'break' || b.durability) return '#369aff'
+  if (b.exposure) return '#ae72ff'
+  if (b.blocks && b.blocks > 1) return '#ffb632'
   if (b.rule === 'moving') return '#45e3ff'
   if (b.rule === 'still') return '#ff9434'
   if (b.rule === 'heal') return '#49ff73'
@@ -79,7 +84,7 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   c.save()
   c.translate(x, y)
   if (b.angle) c.rotate(b.angle)
-  c.strokeStyle = debug ? '#f641d5' : warn ? '#ff3e4d' : color
+  c.strokeStyle = debug ? '#f641d5' : warn && b.kind !== 'pulse' ? '#ff3e4d' : color
   c.fillStyle = color
   if (warn) {
     c.globalAlpha = 0.6 + 0.4 * Math.cos(b.age * Math.PI * 12)
@@ -90,7 +95,16 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   if (shape?.type === 'rect') {
     const w = shape.width,
       h = shape.height
-    if (warn || debug) c.strokeRect(-w * 0.5, -h * 0.5, w, h)
+    if (b.kind === 'pulse' && !debug) {
+      c.globalAlpha = warn ? 0.15 + 0.4 * (b.age / b.warning) : 0.74
+      c.lineWidth = 3
+      for (let i = -h; i < w + h; i += 22) {
+        c.beginPath()
+        c.moveTo(i - w * 0.5, -h * 0.5)
+        c.lineTo(i - w * 0.5 + h, h * 0.5)
+        c.stroke()
+      }
+    } else if (warn || debug) c.strokeRect(-w * 0.5, -h * 0.5, w, h)
     else {
       c.fillRect(-w * 0.5, -h * 0.5, w, h)
       if (w > 9 && h > 9) {
@@ -127,10 +141,14 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
 function drawSoul(c: Ink, a: Arena, debug: boolean) {
   const x = Math.round(a.x),
     y = Math.round(a.y)
-  const color = a.mode === 'gravity' ? '#4262ff' : '#ff1932'
+  const color = soulColors[a.mode]
   const flash = a.graze.intensity(a.time)
   c.save()
   c.translate(x, y)
+  if (a.mode === 'dash' || a.mode === 'shot') c.rotate(-Math.PI / 2)
+  if (a.mode === 'gravity') {
+    c.rotate({ down: 0, right: -Math.PI / 2, left: Math.PI / 2, up: Math.PI }[a.soul.pull])
+  }
   if (flash > 0) {
     c.globalAlpha = flash * 0.74
     stamp(c, outline, -19, -18, 3, color)
@@ -173,12 +191,23 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
   c.beginPath()
   c.rect(left, top, w, h)
   c.clip()
+  drawUnderlay(c, a)
   for (const b of a.bullets) {
     const r = b.extent
     if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) continue
     if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
+    if (b.exposure && b.lit) {
+      c.fillStyle = '#fff'
+      c.fillRect(
+        Math.round(b.x - b.extent),
+        Math.round(b.y - b.extent - 5),
+        Math.ceil((2 * b.extent * b.lit) / b.exposure),
+        3,
+      )
+    }
     if (options.hitboxes) paint(c, b, true)
   }
+  drawPowers(c, a)
   drawSoul(c, a, !!options.hitboxes)
   c.restore()
 }

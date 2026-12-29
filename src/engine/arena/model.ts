@@ -20,6 +20,14 @@ export type HitShape =
 
 /** @brief 波次发射参数。运动、碰撞、绘制键与事件互相独立。 */
 export type Shot = Point & {
+  /** @brief 可被射击破坏的耐久。普通子弹消耗 1，蓄力弹消耗 4。 */
+  durability?: number
+  /** @brief 冲刺时可以击碎或弹反的障碍。 */
+  dash?: 'break' | 'parry'
+  /** @brief 举盾所需连续抵挡次数，false 表示不可格挡。 */
+  blocks?: number | false
+  /** @brief 使用光圈持续照射多少秒可以净化。 */
+  exposure?: number
   dx: number
   dy: number
   ax?: number
@@ -78,6 +86,8 @@ export type Bullet = Shot &
     alive: boolean
     /** @brief 包围圆半径，仅用于快速剔除。 */
     extent: number
+    lit: number
+    rebound: number
   }
 
 /** @brief 一次碰撞信号，x、y 是弹体所在的局部位置。 */
@@ -109,13 +119,31 @@ export const continuousGraze: Readonly<GrazeRules> = Object.freeze({
   whileImmune: false,
 })
 
+/** @brief 自由移动、重力、射击、盾牌、轨道、冲刺和净化。 */
+export type SoulMode = 'free' | 'gravity' | 'shot' | 'guard' | 'rail' | 'dash' | 'light'
+
+/** @brief 重力指向。 */
+export type Pull = 'up' | 'down' | 'left' | 'right'
+
+/** @brief 紫色轨道路网。点位为战斗框内归一化坐标，边为双向节点下标对。 */
+export interface RailMap {
+  nodes: readonly Point[]
+  edges: readonly (readonly [number, number])[]
+  start?: number
+}
+
 /** @brief 单轮配置。速度以像素每秒计，重力以像素每二次方秒计。 */
 export interface ArenaOptions {
   box: Box
   duration: number
   rotation?: number
   pattern?: Pattern
-  mode?: 'free' | 'gravity'
+  mode?: SoulMode
+  /** @brief 未配置路网时使用若干条可自由切换的横向轨道。 */
+  rails?: RailMap
+  lanes?: number
+  pull?: Pull
+  guardSides?: 4 | 8
   start?: Point
   speed?: number
   radius?: number

@@ -1,5 +1,5 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
-import type { ArenaOptions, Box, Pattern, Point, Shot } from './arena/model.ts'
+import type { ArenaOptions, Box, Pattern, Point, Shot, SoulMode } from './arena/model.ts'
 import { Soul } from './arena/soul.ts'
 import { Board, type BoardPose } from './arena/board.ts'
 import { Field } from './arena/projectile.ts'
@@ -8,6 +8,8 @@ import { Graze } from './arena/graze.ts'
 export * from './arena/model.ts'
 export { Board, type BoardPose } from './arena/board.ts'
 export { Soul } from './arena/soul.ts'
+export { Powers, type Round } from './arena/powers.ts'
+export { Rails } from './arena/rail.ts'
 export { Graze } from './arena/graze.ts'
 
 const hz = 120
@@ -102,6 +104,11 @@ export class Arena {
   /** @brief 获取本轮独立的伪随机数，范围为 [0, 1)。 */
   random() {
     return (this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0) / 4294967296
+  }
+
+  /** @brief 波次中途改变灵魂能力。切换到重力后可用 soul.redirect 重新指定落脚边。 */
+  setMode(mode: SoulMode) {
+    this.soul.change(mode, this.box)
   }
 
   /** @brief 改变框的绝对位置、形状或旋转角。 */

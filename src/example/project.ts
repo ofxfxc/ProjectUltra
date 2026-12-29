@@ -1,6 +1,7 @@
 import type { Project } from '../engine/index.ts'
 import { fan, hurdles, rain } from './waves.ts'
 
+import { studies } from './studies.ts'
 import { warden, vault } from './chapter.ts'
 
 const bounds = { x: 48, y: 278, w: 672, h: 102 }
@@ -46,6 +47,23 @@ export const project: Project = {
   ],
   encounters: {
     warden,
+    maestro: {
+      art: 'maestro',
+      boss: true,
+      tp: 28,
+      flavor: '节拍长轻敲指挥棒。不要抢拍。',
+      enemies: [
+        {
+          name: '节拍长',
+          hp: 485,
+          acts: [
+            { name: '合拍', mercy: 12, hint: '跟上节奏，饶恕 +12%' },
+            { name: '静听', mercy: 8, hint: '安静听完一小节。' },
+          ],
+        },
+      ],
+      waves: studies,
+    },
     moth: {
       flavor: '棱镜蝶在空中轻轻振翅。',
       enemies: [

@@ -260,11 +260,14 @@ export class Encounter {
   private dodge(dt: number, held: ReadonlySet<string>, pointer?: Point) {
     const a = this.arena!
     const previousShots = a.emitted
+    const activations = a.soul.powers.activations
     const jump = a.jumps
     const { tp } = a.update(dt, held, pointer)
     const b = this.combat
     if (a.jumps !== jump) this.notify('jump')
     if (a.emitted !== previousShots) this.notify('shoot')
+    if (activations !== a.soul.powers.activations)
+      this.notify(a.mode === 'dash' ? 'attack' : a.mode === 'shot' ? 'shoot' : 'pulse')
     if (tp) b.graze(tp)
     for (const { kind, amount, target } of a.contacts) {
       if (b.phase === 'lost') break
@@ -284,7 +287,13 @@ export class Encounter {
         this.notify('heal')
         continue
       }
-      if (kind !== 'hit' || !amount) continue
+      if (kind !== 'hit') {
+        this.notify(
+          kind === 'perfect' || kind === 'parry' ? 'critical' : kind === 'guard' ? 'defend' : 'pulse',
+        )
+        continue
+      }
+      if (!amount) continue
       const living = b.party.flatMap((h, i) => (h.hp > 0 ? [i] : []))
       const choice = target ?? this.spec.hitTarget?.(b, this.hits)
       this.hits++

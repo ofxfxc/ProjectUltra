@@ -1,5 +1,6 @@
 import type { Arena } from '../arena.ts'
 import type { Box, Bullet, Contact, Shot } from './model.ts'
+import { defend, defenseAward, returnVolley, shoot } from './defense.ts'
 import { distanceSquared, roundness } from './geometry.ts'
 
 const nonnegative = (n: number) => Number.isFinite(n) && n >= 0
@@ -36,6 +37,11 @@ export function projectile(shot: Shot, id: number): Bullet {
       shot.graze === false ? 0 : (shot.graze ?? 0),
     ].every(nonnegative) ||
     !Number.isSafeInteger(damage) ||
+    (shot.durability !== undefined && (!Number.isSafeInteger(shot.durability) || shot.durability < 1)) ||
+    (shot.blocks !== undefined &&
+      shot.blocks !== false &&
+      (!Number.isSafeInteger(shot.blocks) || shot.blocks < 1)) ||
+    (shot.exposure !== undefined && (!Number.isFinite(shot.exposure) || shot.exposure <= 0)) ||
     !(lifetime > 0) ||
     (target !== undefined && target !== 'all' && (!Number.isSafeInteger(target) || target < 0)) ||
     (shape &&
@@ -71,6 +77,12 @@ export function projectile(shot: Shot, id: number): Bullet {
     rule,
     shape,
     extent,
+    blocks: shot.blocks,
+    durability: shot.durability,
+    dash: shot.dash,
+    exposure: shot.exposure,
+    lit: 0,
+    rebound: 0,
     target,
     graze: shot.graze,
     bonus: shot.bonus,
@@ -99,7 +111,7 @@ function move(b: Bullet, dt: number) {
 }
 
 function outside(b: Bullet, box: Box) {
-  if (b.keepOutside || b.turn || b.tick) return false
+  if (b.rebound || b.keepOutside || b.turn || b.tick) return false
   const r = b.extent
   return (
     (b.x + r < box.left && b.dx <= 0 && b.ax <= 0) ||
@@ -152,10 +164,21 @@ export class Field {
   }
 
   private collide(a: Arena, b: Bullet, dt: number, x: number, y: number, angle: number, moved: boolean) {
-    if (b.rule === 'decoration' || (b.age <= b.warning + 1e-10 && b.warning > 0)) return
+    if (b.rebound || b.rule === 'decoration' || (b.age <= b.warning + 1e-10 && b.warning > 0)) return
     const ex = b.x - a.x,
       ey = b.y - a.y
-    const reach = a.radius + b.extent + a.graze.radius
+    const reach =
+      b.extent +
+      Math.max(
+        a.radius + a.graze.radius,
+        a.mode === 'guard'
+          ? 26
+          : a.mode === 'light'
+            ? a.soul.powers.light
+            : a.mode === 'dash'
+              ? a.radius + 6
+              : 0,
+      )
     if (
       (x > reach && ex > reach) ||
       (x < -reach && ex < -reach) ||
@@ -164,6 +187,15 @@ export class Field {
     )
       return
     const d = distanceSquared(b, x, y, ex, ey, angle)
+    if (b.rule !== 'heal') {
+      const defense = defend(a, b, dt, d, x, y)
+      if (defense) {
+        const award = defenseAward(defense)
+        a.graze.award(award)
+        this.report(a, b, defense, award)
+        return
+      }
+    }
     const contact = a.radius + roundness(b)
     if (d <= contact * contact) {
       if (b.rule === 'heal') {
@@ -179,6 +211,8 @@ export class Field {
         this.report(a, b, 'hit', b.damage)
       }
     } else if (
+      a.mode !== 'guard' &&
+      !(a.mode === 'dash' && a.soul.powers.dashing) &&
       b.rule !== 'heal' &&
       b.graze !== false &&
       d <= (contact + a.graze.radius) ** 2 &&
@@ -199,13 +233,19 @@ export class Field {
       for (let i = 0; i < this.bullets.length; i++) {
         const b = this.bullets[i]
         if (!b.alive) continue
+        if (b.rebound) returnVolley(a, b, dt)
         const x = b.x - oldX,
           y = b.y - oldY,
           angle = b.angle
         b.tick?.(b, a, dt)
         if (!b.alive) continue
         move(b, dt)
-        this.collide(a, b, dt, x, y, angle, moved)
+        if (b.durability && b.age > b.warning && shoot(a, b, x + oldX, y + oldY, angle)) {
+          b.alive = false
+          const award = defenseAward('break')
+          a.graze.award(award)
+          this.report(a, b, 'break', award)
+        } else this.collide(a, b, dt, x, y, angle, moved)
         if (b.alive && b.age + 1e-10 < b.lifetime && !outside(b, a.box)) this.bullets[n++] = b
       }
       this.bullets.length = n
