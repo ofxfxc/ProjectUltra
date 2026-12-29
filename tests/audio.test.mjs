@@ -1,19 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { existsSync } from 'node:fs'
+import { executablePath, openChrome } from '../tools/chrome.mjs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
-import { chromium } from 'playwright-core'
 import * as api from '../src/player/audio.ts'
 import { tempo, playStep } from '../src/player/sound/music.ts'
 import { voicePCM, voices as profiles, VoiceBank } from '../src/player/sound/voice.ts'
 import { patches, effect } from '../src/player/sound/effects.ts'
 
 const cues = [...Object.keys(patches), 'talk']
-const executablePath =
-  process.env.CHROME_PATH ||
-  ['/usr/bin/chromium', '/usr/bin/google-chrome', chromium.executablePath()].find(existsSync)
-
 test('无音频设备时保留静音模式，全部场景和音效均可安全触发', () => {
   const required =
     'move ok back menu error pulse attack foeHit evade freeze critical hit heal magic spare defend graze shoot jump encounter win lose step save buy equip door chest talk'.split(
@@ -84,7 +79,7 @@ test(
       globalName: 'audio',
       write: false,
     })
-    const browser = await chromium.launch({ executablePath, headless: true })
+    const browser = await openChrome()
     try {
       const page = await browser.newPage()
       const errors = []

@@ -1,7 +1,7 @@
 import { Game } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
-import { chromium } from 'playwright-core'
-import { readFile, access } from 'node:fs/promises'
+import { openChrome } from '../tools/chrome.mjs'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
@@ -16,24 +16,10 @@ const server = createServer((req, res) => {
 })
 let browser
 try {
-  let executablePath = process.env.CHROME_PATH
-  if (!executablePath) {
-    for (const file of ['/usr/bin/chromium', '/usr/bin/google-chrome', chromium.executablePath()]) {
-      if (
-        await access(file).then(
-          () => true,
-          () => false,
-        )
-      ) {
-        executablePath = file
-        break
-      }
-    }
-  }
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/'
-  browser = await chromium.launch({ executablePath, headless: true })
+  browser = await openChrome()
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   page.setDefaultTimeout(24000)
   const errors = [],
