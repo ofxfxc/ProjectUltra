@@ -8,5 +8,5 @@
     "declaration": true,
     "noEmitOnError": true
   },
-  "include": ["src/engine/**/*.ts", "src/player/**/*.ts", "src/author/**/*.ts"]
+  "include": ["src/engine/**/*.ts", "src/player/**/*.ts", "src/author/**/*.ts", "src/kit/**/*.ts"]
 }

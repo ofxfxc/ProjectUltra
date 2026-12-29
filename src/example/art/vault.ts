@@ -1,4 +1,4 @@
-import { Pixel, random } from './pixel.ts'
+import { Pixel, random } from '../../kit/art/pixel.ts'
 import { vault } from '../chapter.ts'
 import type { World } from '../../engine/index.ts'
 

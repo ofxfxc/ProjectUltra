@@ -1,5 +1,5 @@
 /** @file 月台和车窗共用的雨夜城市。远景渲染一次，卷轴与车厢按独立速度采样。 */
-import { Pixel, random, layer } from '../art/pixel.ts'
+import { Pixel, random, layer } from '../../kit/art/pixel.ts'
 
 export const ink = '#0b0920',
   indigo = '#242147',

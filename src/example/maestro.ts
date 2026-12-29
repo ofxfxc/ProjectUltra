@@ -1,6 +1,6 @@
 /** @file 节拍长。分层像素木偶，手臂、指挥棒、眼睛和琴键衣摆分别采样动作。 */
 import { SpriteCache } from '../player/cache.ts'
-import { Pixel } from './art/pixel.ts'
+import { Pixel } from '../kit/art/pixel.ts'
 
 const puppet = new SpriteCache(282, 246, 4)
 const black = '#080719',

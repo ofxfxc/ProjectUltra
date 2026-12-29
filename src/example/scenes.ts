@@ -4,10 +4,10 @@ import { undertow } from './angler/scene.ts'
 import { railScene } from './railway/scenes.ts'
 import { sfx } from '../player/index.ts'
 import { text, type Ink } from '../player/paint.ts'
-import { Pixel } from './art/pixel.ts'
+import { Pixel } from '../kit/art/pixel.ts'
 import { drawCover } from './map.ts'
 import { drawWarden } from './warden.ts'
-import { drawParty } from './party.ts'
+import { drawParty } from '../kit/party.ts'
 
 function tint(c: Ink, color: string, alpha: number) {
   c.save()

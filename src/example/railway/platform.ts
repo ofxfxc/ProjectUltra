@@ -1,4 +1,4 @@
-import { Pixel, random, layer } from '../art/pixel.ts'
+import { Pixel, random, layer } from '../../kit/art/pixel.ts'
 import { city, ink, indigo, purple, lilac, warm, white, aqua, rose } from './city.ts'
 
 type Canvas = CanvasRenderingContext2D

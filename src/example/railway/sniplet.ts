@@ -1,6 +1,6 @@
 /** @file 车票、打孔钳和活动的纸制检票员。 */
 import type { Bullet } from '../../engine/index.ts'
-import { Pixel } from '../art/pixel.ts'
+import { Pixel } from '../../kit/art/pixel.ts'
 type Canvas = CanvasRenderingContext2D
 const ink = '#100b22',
   paper = '#fff8df',

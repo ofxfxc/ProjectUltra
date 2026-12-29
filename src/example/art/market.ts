@@ -1,5 +1,5 @@
 /** @file 港湾夜市。所有细节在静态背景缓存中一次绘制。 */
-import { Pixel, random } from './pixel.ts'
+import { Pixel, random } from '../../kit/art/pixel.ts'
 
 const ink = '#100d2b',
   dusk = '#271743',

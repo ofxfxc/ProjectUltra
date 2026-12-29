@@ -1,11 +1,14 @@
 import type { Game, NPC, World } from '../engine/index.ts'
-import { layer, Pixel } from './art/pixel.ts'
-import { sky, twinkle } from './art/sky.ts'
-import { tower, light } from './art/tower.ts'
-import { island } from './art/island.ts'
-import { keeper, beacon } from './sprites.ts'
-import { drawWalker } from './walkers.ts'
-import { drawPortrait } from './walkers.ts'
+import {
+  layer,
+  Pixel,
+  twinkle,
+  keeper,
+  beacon,
+  drawCast,
+  drawPortrait,
+  drawHarbor,
+} from '../kit/index.ts'
 import { drawWarden } from './warden.ts'
 import { market } from './art/market.ts'
 import { drawAngler } from './angler/art.ts'
@@ -24,7 +27,6 @@ type Canvas = CanvasRenderingContext2D
 const coral = '#ff8279'
 const white = '#fffaf3'
 const black = '#080611'
-let pier: HTMLCanvasElement | undefined
 let cape: HTMLCanvasElement | undefined
 
 /** @brief 只绘制港口风景，供标题画面和过场使用。 */
@@ -37,22 +39,16 @@ function backdrop(c: Canvas, world: World | undefined, time: number, offset = 0)
     return platform(c, offset, time, world.has('boarding'), world.has('frost'))
   if (world?.room.id === 'coach')
     return carriage(c, offset, time, world.has('frost') || world.has('broken'))
-  pier ??= layer((p) => {
-    sky(p)
-    tower(p, 274, 132)
-    island(p)
-  })
   if (world?.room.id === 'vault') {
     hall(c, world, time)
     return
   }
-  const night = world?.room.id === 'cape'
-  if (night) cape ??= layer(market)
+  if (world?.room.id !== 'cape') return drawHarbor(c, time, world?.has('lit') ? 1 : 0.72)
+  cape ??= layer(market)
   c.save()
-  c.drawImage(night ? cape! : pier, 0, 0)
+  c.drawImage(cape, 0, 0)
   c.scale(2, 2)
   const p = new Pixel(c)
-  if (!night) light(p, 274, 132, time, world?.has('lit') ? 1 : 0.72)
   twinkle(p, time)
   c.restore()
 }
@@ -159,38 +155,6 @@ function label(c: Canvas, text: string, x: number, y: number, size = 18, color =
   c.fillText(text, x, y)
 }
 
-function characters(c: Canvas, game: Game, time: number) {
-  const world = game.world
-  const cast: { y: number; draw: () => void }[] = []
-  props(c, world, cast)
-  for (const npc of world.npcs) {
-    if (npc.zone) continue
-    cast.push({
-      y: npc.y,
-      draw() {
-        const behind =
-          npc.y > world.hero.y && npc.y - world.hero.y < 66 && Math.abs(world.hero.x - npc.x) < 30
-        c.save()
-        if (behind) c.globalAlpha = 0.45
-        objects(c, npc, world, time)
-        c.restore()
-      },
-    })
-  }
-  const actors = [world.hero, ...world.followers]
-  for (let i = actors.length - 1; i >= 0; i--) {
-    const actor = actors[i]
-    cast.push({
-      y: actor.y,
-      draw() {
-        drawWalker(c, i, actor, time, game.party[i].hp === 0)
-      },
-    })
-  }
-  cast.sort((a, b) => a.y - b.y)
-  for (const entry of cast) entry.draw()
-}
-
 function butterflies(c: Canvas, npc: NPC, time: number) {
   c.save()
   c.translate(npc.x, npc.y - 50)
@@ -274,7 +238,7 @@ export function drawMap(c: Canvas, game: Game, time: number): void {
   c.save()
   c.translate(-cam.x, -cam.y)
   backdrop(c, game.world, time, cam.x)
-  characters(c, game, time)
+  drawCast(c, game, time, { props, objects })
   c.restore()
   if (!game.world.dialogue && !game.shop) signs(c, game.world, time, cam.x)
   c.restore()

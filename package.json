@@ -37,6 +37,10 @@
       "types": "./dist/engine/index.d.ts",
       "import": "./dist/engine/index.js"
     },
+    "./kit": {
+      "types": "./dist/kit/index.d.ts",
+      "import": "./dist/kit/index.js"
+    },
     "./author": {
       "types": "./dist/author/index.d.ts",
       "import": "./dist/author/index.js"

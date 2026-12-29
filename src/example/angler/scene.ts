@@ -2,7 +2,7 @@
 import { Cutscene, type I18n } from '../../engine/index.ts'
 import { sfx } from '../../player/audio.ts'
 import { text, type Ink } from '../../player/paint.ts'
-import { Pixel } from '../art/pixel.ts'
+import { Pixel } from '../../kit/art/pixel.ts'
 import { drawAngler } from './art.ts'
 
 /** @brief 泡沫与悬灯先出现，角色游近后再揭示场景标题。 */

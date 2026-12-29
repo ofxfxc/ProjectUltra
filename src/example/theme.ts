@@ -1,7 +1,7 @@
 /** @file 示例游戏的美术分派。引擎和默认播放器无需知道任何角色 ID。 */
 import type { Skin, Theme } from '../player/index.ts'
-import { drawParty } from './party.ts'
-import { drawEnemy } from './moth.ts'
+import { drawParty } from '../kit/party.ts'
+import { drawEnemy } from '../kit/moth.ts'
 import { drawMap, portrait } from './map.ts'
 import { scene } from './scenes.ts'
 import { drawMaestro } from './maestro.ts'

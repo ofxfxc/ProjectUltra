@@ -1,4 +1,4 @@
-import { Pixel, layer, random } from '../art/pixel.ts'
+import { Pixel, layer, random } from '../../kit/art/pixel.ts'
 import { city, ink, indigo, purple, warm, white, rose } from './city.ts'
 
 const width = 504

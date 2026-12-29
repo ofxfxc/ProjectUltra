@@ -1,5 +1,5 @@
 import { SpriteCache } from '../player/cache.ts'
-import { Pixel } from './art/pixel.ts'
+import { Pixel } from '../kit/art/pixel.ts'
 
 const armor = new SpriteCache(60, 100, 16)
 const feathers = new SpriteCache(46, 68, 108)

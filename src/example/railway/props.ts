@@ -1,6 +1,6 @@
 /** @file 在场景里按脚底的 y 坐标排列人物、机关和前景。 */
 import type { NPC, World, AgentSave } from '../../engine/index.ts'
-import { Pixel } from '../art/pixel.ts'
+import { Pixel } from '../../kit/art/pixel.ts'
 import { drawMaestro } from '../maestro.ts'
 import { drawSniplet } from './sniplet.ts'
 import { ink, indigo, purple, lilac, white, warm, aqua, rose } from './city.ts'

@@ -2,7 +2,7 @@
 import type { Bullet, EnemyPose } from '../../engine/index.ts'
 import type { Ink } from '../../player/paint.ts'
 import { SpriteCache } from '../../player/cache.ts'
-import { Pixel } from '../art/pixel.ts'
+import { Pixel } from '../../kit/art/pixel.ts'
 
 const ink = '#080519',
   sea = '#141135',

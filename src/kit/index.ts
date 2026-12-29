@@ -1,0 +1,80 @@
+/** @file 可选的原创像素画素材与绘制工具。导入时不创建画布，不依赖示例剧本。 */
+import type { Game } from '../engine/index.ts'
+import type { Theme } from '../player/index.ts'
+import { text, frame, type Ink } from '../player/paint.ts'
+import { sky, twinkle } from './art/sky.ts'
+import { tower, light } from './art/tower.ts'
+import { island } from './art/island.ts'
+import { Pixel, layer } from './art/pixel.ts'
+import { drawCast } from './cast.ts'
+import { drawParty } from './party.ts'
+import { drawPortrait } from './walkers.ts'
+import { drawEnemy } from './moth.ts'
+import { keeper } from './sprites.ts'
+
+export { type Ink, stamp, glint, frame, text, grid, outlined, glow } from '../player/paint.ts'
+export { drawCast, type Prop, type Cast } from './cast.ts'
+export { drawParty } from './party.ts'
+export { drawEnemy } from './moth.ts'
+export { drawWalker, drawPortrait } from './walkers.ts'
+export { keeper, beacon } from './sprites.ts'
+export { Pixel, layer, random } from './art/pixel.ts'
+export { sky, twinkle } from './art/sky.ts'
+export { island } from './art/island.ts'
+export { tower, light } from './art/tower.ts'
+
+let night: HTMLCanvasElement | undefined
+
+/** @brief 768 × 432 星夜码头背景，适合脚底 y 在 278 至 380 之间的场景。 */
+export function drawHarbor(c: Ink, t: number, brightness = 1) {
+  night ??= layer((p) => {
+    sky(p)
+    tower(p, 274, 132)
+    island(p)
+  })
+  c.drawImage(night, 0, 0)
+  c.save()
+  c.scale(2, 2)
+  const p = new Pixel(c)
+  light(p, 274, 132, t, brightness)
+  twinkle(p, t)
+  c.restore()
+}
+
+/** @brief 在可交互对象上方显示本地化姓名。 */
+export function drawPrompt(c: Ink, g: Game) {
+  const n = g.world.nearby
+  if (!n || g.world.dialogue || g.shop) return
+  const x = Math.min(676, Math.max(92, n.x)),
+    y = Math.max(23, Math.min(n.y - 103, g.world.hero.y - 95))
+  frame(c, x - 84, y - 18, 168, 36, '#fff', '#000', 3)
+  text(c, 'Z  ' + g.i18n.resolve(n.name), x, y, 19, '#ffdb63', 'center', 154)
+}
+
+/** @brief 可局部替换的三人小队主题，角色槽位 0–2，NPC 头像键 guide。 */
+export function createTheme(overrides: Partial<Theme> = {}): Theme {
+  return {
+    colors: ['#42eaff', '#ff56b1', '#63f4a6'],
+    drawParty,
+    drawEnemy(c, i, x, y, t, mercy, _b, pose) {
+      drawEnemy(c, i, x, y, t, mercy, ['hurt', 'frozen', 'defeated'].includes(pose.state), pose.tired)
+    },
+    drawMap(c, g, t) {
+      drawHarbor(c, t)
+      drawCast(c, g, t)
+      drawPrompt(c, g)
+    },
+    portrait(c, key, t, speaking, mood) {
+      c.save()
+      c.beginPath()
+      c.rect(-46, -46, 92, 92)
+      c.clip()
+      if (key === 'guide') {
+        c.scale(1.9, 1.9)
+        keeper(c, 0, speaking ? 30 + Math.round(Math.sin(t * 22) * 2) : 30, t)
+      } else drawPortrait(c, Math.max(0, Math.min(2, Number.parseInt(key, 10) || 0)), t, speaking, mood)
+      c.restore()
+    },
+    ...overrides,
+  }
+}

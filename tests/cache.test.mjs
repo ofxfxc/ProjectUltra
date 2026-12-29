@@ -80,10 +80,10 @@ test(
       stdin: {
         contents: `
  import {SpriteCache} from './src/player/cache.ts'
- import {drawParty} from './src/example/party.ts'
+ import {drawParty} from './src/kit/party.ts'
  import {drawMaestro} from './src/example/maestro.ts'
  import {drawWarden} from './src/example/warden.ts'
- import {drawEnemy} from './src/example/moth.ts'
+ import {drawEnemy} from './src/kit/moth.ts'
  window.art={drawParty,drawWarden,drawMaestro,drawEnemy,SpriteCache}`,
         resolveDir: process.cwd(),
       },
