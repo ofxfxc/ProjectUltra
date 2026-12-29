@@ -47,3 +47,5 @@ export * from './tiled.ts'
 export * from './cutscene.ts'
 export * from './sprite.ts'
 export * from './replay.ts'
+
+export * from './events/index.ts'
