@@ -27,7 +27,7 @@ export class Soul {
     this.speed = options.speed ?? 159
     this.gravity = new Gravity(options)
     this.rails = new Rails(options.rails, options.lanes)
-    this.powers = new Powers(options.guardSides, options.dashControl)
+    this.powers = new Powers(options.guardSides, options.dashControl, options.bounce)
     const { left, right, top, bottom } = options.box
     this.x = (left + right) * 0.5
     this.y = (top + bottom) * 0.5

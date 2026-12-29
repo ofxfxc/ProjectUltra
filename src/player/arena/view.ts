@@ -72,6 +72,19 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   const color = colorOf(b),
     warn = b.age < b.warning
   const r = Math.max(1, Math.round(b.radius))
+  if (b.dash === 'bounce' && !debug && !warn && !b.shape) {
+    c.fillStyle = '#2055c1'
+    c.fillRect(x - r, y - 6, 2 * r, 12)
+    c.fillStyle = color
+    c.fillRect(x - r + 3, y - 9, 2 * r - 6, 18)
+    c.fillStyle = '#081139'
+    c.fillRect(x - r + 5, y - 7, 2 * r - 10, 15)
+    c.fillStyle = '#b9ffff'
+    c.fillRect(x - r + 4, y + 9, 2 * r - 8, 3)
+    for (let j = 0; j < 6; j++) c.fillRect(x - j - 1, y - 5 + j, j * 2 + 3, 2)
+    c.fillRect(x - 2, y, 4, 5)
+    return
+  }
   if (b.rule === 'tp' && !b.shape && !warn && !debug) {
     c.fillStyle = color
     for (let i = 1 - r; i < r; i++) {
@@ -135,6 +148,10 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
       if (w > 9 && h > 9) {
         c.fillStyle = '#1c1933'
         c.fillRect(3 - w * 0.5, 3 - h * 0.5, w - 6, h - 6)
+        if (b.altitude?.[0] === 0) {
+          c.fillStyle = '#ff594c'
+          for (let i = 6 - h * 0.5; i < h * 0.5 - 6; i += 11) c.fillRect(4 - w * 0.5, i, w - 8, 5)
+        }
       }
     }
   } else if (shape) {
@@ -179,7 +196,8 @@ function drawSoul(c: Ink, a: Arena, debug: boolean) {
   const color = soulColors[a.mode]
   const flash = a.graze.intensity(a.time)
   c.save()
-  c.translate(x, y)
+  const elevation = Math.min(a.soul.powers.bounce.height, Math.max(0, y - a.box.top - 9))
+  c.translate(x, y - Math.round(elevation))
   if (a.mode === 'dash' || a.mode === 'shot') c.rotate(-Math.PI / 2)
   if (a.mode === 'gravity') {
     c.rotate({ down: 0, right: -Math.PI / 2, left: Math.PI / 2, up: Math.PI }[a.soul.pull])
@@ -194,6 +212,7 @@ function drawSoul(c: Ink, a: Arena, debug: boolean) {
   stamp(c, heart, -9, -8, 2, color)
   if (debug) {
     c.globalAlpha = 1
+    if (elevation) c.translate(-Math.round(elevation), 0)
     for (const r of [a.radius + a.graze.radius, a.radius]) {
       c.strokeStyle = r === a.radius ? '#fff' : '#58ffac'
       c.lineWidth = 1

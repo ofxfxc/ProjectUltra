@@ -40,7 +40,15 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
     ].every(nonnegative) ||
     !Number.isSafeInteger(damage) ||
     !['always', 'moving', 'still', 'heal', 'tp', 'decoration'].includes(rule) ||
-    (shot.dash !== undefined && shot.dash !== 'break' && shot.dash !== 'parry') ||
+    (shot.dash !== undefined &&
+      shot.dash !== 'break' &&
+      shot.dash !== 'parry' &&
+      shot.dash !== 'bounce') ||
+    (shot.altitude !== undefined &&
+      (!Array.isArray(shot.altitude) ||
+        shot.altitude.length !== 2 ||
+        !shot.altitude.every(nonnegative) ||
+        shot.altitude[0] > shot.altitude[1])) ||
     (shot.durability !== undefined && (!Number.isSafeInteger(shot.durability) || shot.durability < 1)) ||
     (shot.blocks !== undefined &&
       shot.blocks !== false &&
@@ -85,6 +93,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
     blocks: shot.blocks,
     durability: shot.durability,
     dash: shot.dash,
+    altitude: shot.altitude,
     reward: shot.reward,
     exposure: shot.exposure,
     lit: 0,
@@ -202,6 +211,10 @@ export class Field {
 
   private collide(a: Arena, b: Bullet, dt: number, x: number, y: number, angle: number, moved: boolean) {
     if (b.rebound || b.rule === 'decoration' || (b.age <= b.warning + 1e-10 && b.warning > 0)) return
+    if (b.altitude) {
+      const z = a.soul.powers.bounce.height
+      if (z < b.altitude[0] || z > b.altitude[1]) return
+    }
     const ex = b.x - a.x,
       ey = b.y - a.y
     const reach =
@@ -242,6 +255,7 @@ export class Field {
         return
       }
     }
+    if (b.dash === 'bounce') return
     const contact = a.radius + roundness(b)
     if (d <= contact * contact) {
       if (b.rule === 'heal') {

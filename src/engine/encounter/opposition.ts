@@ -51,6 +51,7 @@ export class Opposition {
       else b.recover(i, amount)
       return this.notify('heal')
     }
+    if (kind === 'bounce') return this.notify('jump')
     if (kind !== 'hit')
       return this.notify(
         kind === 'perfect' || kind === 'parry' ? 'critical' : kind === 'guard' ? 'defend' : 'pulse',

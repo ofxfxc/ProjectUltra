@@ -164,6 +164,7 @@ export const project: Project = {
         '@wave.bridge',
         '@wave.sync',
         '@wave.lift',
+        '@wave.spring',
       ],
       strategy: conduct,
       menu: score,

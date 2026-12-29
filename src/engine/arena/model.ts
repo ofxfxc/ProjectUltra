@@ -1,4 +1,5 @@
 /** @file 弹幕的公开数据契约。距离以逻辑像素计，角度用弧度，时长用秒。 */
+import type { BounceRules } from './bounce.ts'
 import type { Arena } from '../arena.ts'
 
 /** @brief 灵魂中心、弹心或指针的坐标。 */
@@ -30,7 +31,9 @@ export type Shot = Point &
     /** @brief 可被射击破坏的耐久。普通子弹消耗 1，蓄力弹消耗 4。 */
     durability?: number
     /** @brief 冲刺时可以击碎或弹反的障碍。 */
-    dash?: 'break' | 'parry'
+    dash?: 'break' | 'parry' | 'bounce'
+    /** @brief 仅在离地高度属于闭区间时触发。未配置则在所有高度生效。 */
+    altitude?: readonly [min: number, max: number]
     /** @brief 举盾所需连续抵挡次数，false 表示不可格挡。 */
     blocks?: number | false
     /** @brief 使用光圈持续照射多少秒可以净化。 */
@@ -100,7 +103,17 @@ export type Bullet = Shot &
 /** @brief 一次碰撞信号，x、y 是弹体所在的局部位置。 */
 export type Contact = Point &
   Emitter & {
-    kind: 'graze' | 'hit' | 'heal' | 'break' | 'guard' | 'perfect' | 'parry' | 'purify' | 'pickup'
+    kind:
+      | 'graze'
+      | 'hit'
+      | 'heal'
+      | 'break'
+      | 'guard'
+      | 'perfect'
+      | 'parry'
+      | 'bounce'
+      | 'purify'
+      | 'pickup'
     id: number
     /** @brief 接触发生时的灵魂位置，与弹心一起用于定位特效。 */
     soulX: number
@@ -168,6 +181,8 @@ export interface ArenaOptions {
   guardSides?: 4 | 8
   /** @brief repeat 按住重复冲刺，release 松开时按蓄力持续时间决定冲刺距离。 */
   dashControl?: 'repeat' | 'release'
+  /** @brief 冲刺触发踏板后，使用独立的垂直高度绕开低障碍。 */
+  bounce?: BounceRules
   start?: Point
   speed?: number
   radius?: number

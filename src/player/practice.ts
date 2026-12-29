@@ -68,6 +68,7 @@ export class Practice {
     if (this.arena.soul.powers.activations !== activations)
       sfx(this.arena.mode === 'dash' ? 'attack' : this.arena.mode === 'shot' ? 'shoot' : 'pulse')
     for (const event of this.arena.contacts) {
+      if (event.kind === 'bounce') sfx('jump')
       if (event.kind === 'graze') sfx('graze')
       if (event.kind === 'heal') sfx('heal')
       if (event.kind === 'perfect' || event.kind === 'parry') sfx('critical')

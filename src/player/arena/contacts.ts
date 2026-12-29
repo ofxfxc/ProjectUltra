@@ -9,6 +9,7 @@ const palette: Readonly<Record<Contact['kind'], string>> = {
   guard: '#5cffa2',
   perfect: '#fff446',
   parry: '#ff72bc',
+  bounce: '#65eaff',
   pickup: '#ffdd28',
   heal: '#57ff7b',
 }
@@ -42,7 +43,10 @@ export function sparks(c: Ink, a: Arena) {
         c.fillRect(px - 1, py - 1, j % 2 ? 3 : 2, j % 2 ? 2 : 3)
       }
     }
-    if ((e.kind === 'pickup' || e.kind === 'perfect' || e.kind === 'parry') && captions++ === 0) {
+    if (
+      (e.kind === 'bounce' || e.kind === 'pickup' || e.kind === 'perfect' || e.kind === 'parry') &&
+      captions++ === 0
+    ) {
       text(c, '+' + e.amount + ' TP', x, y - 19 - 24 * t, 14, tint)
     }
   }

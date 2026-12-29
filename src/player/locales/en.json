@@ -64,5 +64,6 @@
   "ui.inventory": "Your HP and items will return to their pre-battle state.",
   "retry.ok": "Z Retry",
   "retry.menu": "C Retry with aid",
-  "retry.back": "X Return to map"
+  "retry.back": "X Return to map",
+  "soul.bounce": "Z Dash onto blue pads · ↑ ↓ Aim the landing shadow"
 }

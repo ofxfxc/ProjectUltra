@@ -3,6 +3,7 @@ import type { Ink } from '../paint.ts'
 
 /** @brief 绘制器与高密度像素缓存共享调色板，只接受完整十六进制 RGB。 */
 export function colorOf(b: Bullet) {
+  if (b.dash === 'bounce') return '#51c8ff'
   if (b.dash === 'parry') return '#ff68db'
   if (b.dash === 'break' || b.durability) return '#369aff'
   if (b.exposure) return '#ae72ff'
@@ -149,6 +150,8 @@ export function rasterize(
     if (
       b.warning > b.age ||
       b.dash === 'parry' ||
+      b.dash === 'bounce' ||
+      b.altitude ||
       b.rule === 'tp' ||
       b.exposure ||
       b.kind === 'pulse' ||

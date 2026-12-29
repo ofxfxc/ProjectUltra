@@ -64,5 +64,6 @@
   "ui.inventory": "道具和体力将恢复到战前状态。",
   "retry.ok": "Z 再战",
   "retry.menu": "C 接受援助",
-  "retry.back": "X 回到地图"
+  "retry.back": "X 回到地图",
+  "soul.bounce": "Z 冲上蓝踏板，↑ ↓ 控制影子落在下一块"
 }

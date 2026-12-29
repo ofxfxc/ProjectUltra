@@ -12,7 +12,7 @@ export const conduct: EnemyStrategy = ({ round, enemy, previous }) => {
   const cycle = [
     [0, 1, 2],
     [4, 5, 3, 10],
-    [8, 9, 6, 7],
+    [8, 9, 11, 6, 7],
   ][stage]
   const wave = cycle[stageTurns % cycle.length]
   const responded =
@@ -34,7 +34,7 @@ export const conduct: EnemyStrategy = ({ round, enemy, previous }) => {
     inflict:
       wave === 6 ? { id: 'burn', name: '@status.drain', turns: 2, regen: -3, harmful: true } : undefined,
     respond: (_, counts) => ({
-      fatigue: counts.perfect * 3 + counts.parry * 6 + counts.purify * 2,
+      fatigue: counts.perfect * 3 + counts.parry * 6 + counts.purify * 2 + counts.bounce * 2,
       mercy: Math.min(8, counts.break * 2 + counts.perfect),
     }),
   }

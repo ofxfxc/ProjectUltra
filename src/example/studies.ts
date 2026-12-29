@@ -1,6 +1,7 @@
 /** @file 节拍长的练习曲。波次均可在训练页独立使用。 */
 import { beam, continuousGraze, sequence, type RailMap, type WaveFactory } from '../engine/index.ts'
 
+import { springs } from './railway/springs.ts'
 import { lift } from './railway/platforms.ts'
 import { syncopation } from './railway/syncopation.ts'
 
@@ -328,4 +329,5 @@ export const studies: WaveFactory[] = [
   bridge,
   syncopation,
   lift,
+  springs,
 ]

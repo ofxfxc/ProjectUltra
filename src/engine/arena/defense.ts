@@ -6,7 +6,7 @@ import { distanceSquared, roundness } from './geometry.ts'
 
 /** @brief 发射的友方弹和移动靶使用相对路径扫掠。耐久降为零才破坏。 */
 export function shoot(a: Arena, b: Bullet, oldX: number, oldY: number, angle: number) {
-  if (!b.durability || a.mode !== 'shot') return false
+  if (!b.durability || a.mode !== 'shot' || (b.altitude && b.altitude[0] > 0)) return false
   for (const r of a.soul.powers.rounds) {
     if (r.spent) continue
     const d = distanceSquared(b, oldX - r.previousX, oldY - r.y, b.x - r.x, b.y - r.y, angle)
@@ -67,7 +67,8 @@ export function defend(
   const power = a.soul.powers,
     r = roundness(b)
   if (a.mode === 'guard' && b.blocks !== false && d <= (26 + r) ** 2) return block(a, b, x, y)
-  if (a.mode === 'dash' && power.dashing && b.dash && d <= (a.radius + 6 + r) ** 2) {
+  if (a.mode === 'dash' && b.dash && d <= (a.radius + 6 + r) ** 2) {
+    if (b.dash === 'bounce' ? !power.launch(b.x) : !power.dashing) return
     b.alive = false
     return b.dash
   }
@@ -82,6 +83,7 @@ export function defend(
 
 /** @brief 主动防御收益，不和近擦叠加。 */
 export function defenseAward(kind: Contact['kind'], powers?: Powers) {
+  if (kind === 'bounce' && powers) return 1 + Math.min(4, powers.bounce.combo)
   if (kind === 'parry' && powers?.dashControl === 'release') return 1 + Math.round(powers.momentum * 3)
   return kind === 'perfect' || kind === 'parry' ? 2 : kind === 'guard' ? 0.5 : 1
 }

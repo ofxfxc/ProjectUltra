@@ -1,3 +1,4 @@
+import { Bounce, type BounceRules } from './bounce.ts'
 import type { Box, Point, SoulMode } from './model.ts'
 import { clamp } from './geometry.ts'
 
@@ -11,6 +12,9 @@ export interface Round extends Point {
 
 /** @brief 管理主动技能的充能、按键时机和冷却。切换形态时丢弃旧形态的积蓄。 */
 export class Powers {
+  /** @brief 踏板连跳的高度、惯性和落地窗口。 */
+  readonly bounce: Bounce
+  readonly hasPads: boolean
   readonly rounds: Round[] = []
   readonly sides: 4 | 8
   /** @brief 盾牌指向的弧度。 */
@@ -32,9 +36,12 @@ export class Powers {
   private released = false
   private aimed = false
   private winding = false
+  private coasting = false
 
   /** @brief 盾牌可选四向或八向。 */
-  constructor(sides: 4 | 8 = 4, control: 'repeat' | 'release' = 'repeat') {
+  constructor(sides: 4 | 8 = 4, control: 'repeat' | 'release' = 'repeat', spring?: BounceRules) {
+    this.hasPads = !!spring
+    this.bounce = new Bounce(spring)
     if (control !== 'repeat' && control !== 'release') throw RangeError('无效的冲刺控制方式')
     this.dashControl = control
     if (sides !== 4 && sides !== 8) throw RangeError('格挡方向数无效')
@@ -63,6 +70,8 @@ export class Powers {
     this.guard = 0
     this.heldFor = Infinity
     this.rounds.length = 0
+    this.bounce.reset()
+    this.coasting = false
     this.aimed = this.pressed = this.released = false
   }
 
@@ -96,13 +105,24 @@ export class Powers {
     this.aimed = !!(dx || dy)
   }
 
+  /** @brief 冲刺或连跳落地时触发踏板，清空本次冲刺的冷却和蓄力。 */
+  launch(center?: number) {
+    if (!(this.dashing || this.bounce.landing) || !this.bounce.launch(center)) return false
+    this.winding = false
+    this.coasting = true
+    this.timer = this.cooldown = this.charge = 0
+    return true
+  }
+
   private dash(actor: Point, box: Box, dt: number) {
+    if (this.bounce.step(actor, box, dt)) return
     this.timer = Math.max(0, this.timer - dt)
     const release = this.dashControl === 'release'
     if (release && this.pressed) this.winding = true
     if (this.winding && this.held) this.charge = Math.min(1, this.charge + dt / 0.52)
     const launch = release ? this.released && this.winding : this.pressed || this.held
     if (launch && this.cooldown <= 1e-9) {
+      this.coasting = false
       const amount = Math.max(0, (this.charge - 0.18) / 0.82)
       this.timer = this.dashSpan = release ? 0.147 + 0.196 * amount : 0.185
       this.range = release ? 0.245 + 0.245 * amount : 0.31
@@ -120,7 +140,10 @@ export class Powers {
       actor.x = Math.min(anchor + width * this.range, actor.x + dt * width * this.burstSpeed)
     else {
       const rest = anchor - this.charge * width * 0.105
-      actor.x += clamp(rest - actor.x, -dt * width * 1.6, dt * width * 1.6)
+      // 连跳落地后缓慢恢复基准，防止自动回位追上已经跃过的低障碍。
+      const step = dt * width * (this.coasting ? 0.42 : 1.6)
+      actor.x += clamp(rest - actor.x, -step, step)
+      if (actor.x === rest) this.coasting = false
     }
   }
 

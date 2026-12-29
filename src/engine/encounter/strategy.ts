@@ -68,7 +68,18 @@ export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly A
 }
 
 function counts(): Record<Contact['kind'], number> {
-  return { pickup: 0, graze: 0, hit: 0, heal: 0, break: 0, guard: 0, perfect: 0, parry: 0, purify: 0 }
+  return {
+    bounce: 0,
+    pickup: 0,
+    graze: 0,
+    hit: 0,
+    heal: 0,
+    break: 0,
+    guard: 0,
+    perfect: 0,
+    parry: 0,
+    purify: 0,
+  }
 }
 
 /** @brief 按发射者统计结果，帧间只累计增量，不保存弹体引用。 */

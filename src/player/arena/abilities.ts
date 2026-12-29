@@ -136,7 +136,18 @@ export function drawPowers(c: Ink, a: Arena) {
       if (p.charge >= 0.99) glint(c, x + 14, y, 5 + 2 * Math.cos(a.time * 23), color)
     }
   } else if (a.mode === 'dash') {
-    if (p.dashing) {
+    if (p.bounce.active) {
+      const z = p.bounce.height
+      c.fillStyle = '#df6132'
+      for (let v = -2; v <= 2; v++) {
+        const w = 10 - Math.abs(v) * 2
+        c.fillRect(x - w, y + v, 2 * w, 1)
+      }
+      c.fillStyle = '#ffce76'
+      c.fillRect(x - 4, y - 1, 8, 2)
+      for (let v = 6; v < z - 8; v += 6) c.fillRect(x - 1, y - v, 2, 2)
+      for (let k = 0; k < Math.min(9, p.bounce.combo); k++) c.fillRect(x - 13 + k * 3, y + 7, 2, 3)
+    } else if (p.dashing) {
       c.fillStyle = '#ff942c'
       for (let i = -3; i <= 3; i++) {
         const w = 55 - Math.abs(i) * 11
@@ -154,6 +165,7 @@ export function drawPowers(c: Ink, a: Arena) {
 
 /** @brief 训练与实战使用同一条、与操作方式相符的提示。 */
 export function soulHint(a: Arena) {
+  if (a.mode === 'dash' && a.soul.powers.hasPads) return 'soul.bounce'
   if (a.mode === 'gravity' && a.soul.gravity.surfaces.length) return 'soul.platform'
   return a.mode === 'dash' && a.soul.powers.dashControl === 'release' ? 'soul.charge' : 'soul.' + a.mode
 }
