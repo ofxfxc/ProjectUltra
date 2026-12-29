@@ -1,3 +1,4 @@
+import type { DialogueTheme } from './dialogue-layout.ts'
 import type { Game, Point, Cutscene } from '../engine/index.ts'
 import { DialogueBox, type Portrait } from './dialogue.ts'
 import { Inventory } from './inventory.ts'
@@ -8,6 +9,7 @@ import type { Skin } from './battle.ts'
 /** @brief 主界面传入可选的头像绘制器与场景音乐选择规则。 */
 export type Theme = Skin & {
   portrait?: Portrait
+  dialogue?: DialogueTheme
   scene?: (id: string, game: Game) => Cutscene<Ink> | undefined
   /** @brief 为房间、过场或战斗阶段选择音乐。返回 undefined 时沿用默认配乐，每步只读取已经加载的资源。 */
   score?: (game: Game, fallback: MusicScene, battle?: Game['battle']) => Score | undefined
@@ -65,12 +67,12 @@ export class StoryUI {
     }
     const d = game.world.dialogue
     if (d) {
-      this.box.layout(this.c, d, this.skin.portrait)
-      const target = this.box.pick(p.x, p.y, d)
+      this.box.layout(this.c, d, this.skin.portrait, this.skin.dialogue)
+      const target = this.box.pickTarget(p.x, p.y)
       // 点到选项外的空白只吞掉这次触摸。快进台词和键盘确认仍由输入层处理。
       if (target === undefined) return this.box.complete && d.choices.length > 0
-      game.world.selectChoice(target)
-      if (p.x < 82 || p.x >= 684) {
+      game.world.selectChoice(target.index)
+      if (target.action !== 'choice') {
         sfx('move')
         return true
       }
@@ -104,7 +106,7 @@ export class StoryUI {
     }
     const line = w.dialogue
     if (line) {
-      this.box.layout(this.c, line, this.skin.portrait)
+      this.box.layout(this.c, line, this.skin.portrait, this.skin.dialogue)
       if (this.box.advance(dt, pressed, held)) return
       if (pressed.has('ok')) {
         this.played = false
@@ -158,7 +160,7 @@ export class StoryUI {
     if (!g.battle) {
       const line = g.world.dialogue
       if (line) {
-        this.box.layout(c, line, this.skin.portrait)
+        this.box.layout(c, line, this.skin.portrait, this.skin.dialogue)
         this.box.draw(c, line, this.actorTime, this.skin.portrait)
       }
       if (this.inventory.active) this.inventory.draw(c, g, this.skin, this.actorTime)

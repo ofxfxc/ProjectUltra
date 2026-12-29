@@ -117,6 +117,15 @@ export class Player {
     this.ink = canvas.getContext('2d')!
     this.ink.imageSmoothingEnabled = false
     this.narrative = new StoryUI(this.ink, skin)
+    if (typeof document !== 'undefined')
+      document.fonts?.addEventListener(
+        'loadingdone',
+        () => {
+          this.story.box.invalidate()
+          this.original?.story.box.invalidate()
+        },
+        { signal: this.listeners.signal },
+      )
     this.i18n = new I18n(project.locale, playerMessages, project.locales)
     this.game = new Game(project, sfx, this.i18n)
     this.test = this.game.encounter(encounterId)
@@ -455,3 +464,14 @@ export { drawTiles } from './tiles.ts'
 export { drawSprite, loadSprite, type SpriteOptions } from './sheet.ts'
 export { heartShield, type SoulPainter } from './arena/heart.ts'
 export type { ContactPainter } from './arena/contacts.ts'
+export { fallbackFonts, fitLabel, label, type Typeface } from './typography.ts'
+
+export { DialogueBox, type Portrait } from './dialogue.ts'
+export {
+  layoutDialogue,
+  type DialogueLayout,
+  type DialogueStyle,
+  type DialogueTheme,
+  type DialoguePanel,
+  type ChoiceArea,
+} from './dialogue-layout.ts'

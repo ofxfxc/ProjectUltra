@@ -6,6 +6,13 @@ import {
   type Letter,
   type Dialogue,
 } from '../engine/index.ts'
+import { fontFace, label } from './typography.ts'
+import {
+  layoutDialogue,
+  type DialogueLayout,
+  type DialogueStyle,
+  type DialogueTheme,
+} from './dialogue-layout.ts'
 import { text, frame, stamp, type Ink } from './paint.ts'
 import { sfx } from './audio.ts'
 
@@ -26,12 +33,16 @@ export class DialogueBox {
   private clock = 0
   private shown = 0
   private key = ''
-  private hasFace = false
+  private style: DialogueStyle = {}
+  private plan?: DialogueLayout
+  private metrics = ''
   private mouth = 0
 
   /** @brief 离开对话或读档时清空播放进度。 */
   reset() {
     this.key = ''
+    this.plan = undefined
+    this.metrics = ''
     this.page = 0
     this.shown = 0
     this.clock = 0
@@ -39,23 +50,45 @@ export class DialogueBox {
     this.pages = []
   }
 
-  /** @brief 逐字换行，独立测量不同语言的字素宽度。 */
-  layout(c: Ink, d: Dialogue, portrait?: Portrait) {
+  /** @brief 清除字宽缓存。异步字体加载后由宿主调用。 */
+  invalidate() {
+    this.metrics = ''
+  }
+
+  /** @brief 逐字换行。选项翻页不重置正文，字体变化时保留已经读到的位置。 */
+  layout(c: Ink, d: Dialogue, portrait?: Portrait, theme?: DialogueTheme) {
     const key = [d.speaker, d.voice, d.speed, d.portrait, d.text].join('\n')
-    if (key === this.key) return
-    this.reset()
+    if (key !== this.key) this.reset()
+    const style = (typeof theme === 'function' ? theme(d) : theme) ?? {}
+    this.style = style
+    const plan = (this.plan = layoutDialogue(d, !!(portrait && d.portrait), style))
+    const metrics = [style.font, plan.size, plan.lineHeight, plan.rows, plan.body.w].join('|')
+    if (this.metrics === metrics) return
+    const seen = this.letters[this.shown - 1]?.index ?? (this.letters[0]?.index ?? 0) - 1
+    const finished = this.complete
     this.key = key
-    this.hasFace = !!(portrait && d.portrait)
-    const width = this.hasFace ? 501 : 608
+    this.metrics = metrics
     c.save()
-    c.font = '24px UltraPixel, monospace'
+    c.font = fontFace(plan.size, style.font)
     this.pages = paginate(typeset(d.text, d.speed, d.voice), {
-      width,
-      rows: 3,
-      lineHeight: 30,
+      width: plan.body.w,
+      rows: plan.rows,
+      lineHeight: plan.lineHeight,
       measure: (v) => Math.round(c.measureText(v).width),
     })
     c.restore()
+    this.page = finished
+      ? this.pages.length - 1
+      : Math.max(
+          0,
+          this.pages.reduce((last, p, i) => ((p[0]?.index ?? Infinity) <= seen ? i : last), 0),
+        )
+    this.shown = finished ? this.letters.length : this.letters.filter((g) => g.index <= seen).length
+  }
+
+  /** @brief 当前布局，适用于无障碍层或独立指针输入。 */
+  get geometry() {
+    return this.plan
   }
 
   private get letters() {
@@ -99,55 +132,101 @@ export class DialogueBox {
     )
   }
 
-  /** @brief 点击命中对话选项时返回可见下标，翻页按钮指向目标页的首项。 */
-  pick(x: number, y: number, d: Dialogue) {
-    if (!this.complete || y < 148 || y > 195) return
-    const start = Math.floor(d.selected / 3) * 3
-    const n = Math.min(3, d.choices.length - start)
-    if (d.choices.length > 3) {
-      if (x >= 45 && x < 82 && start > 0) return start - 3
-      if (x >= 684 && x < 724 && start + 3 < d.choices.length) return start + 3
-    }
-    if (n && x >= 82 && x < 684) return start + Math.floor(((x - 82) * n) / 602)
+  /** @brief 返回命中的控件。隐藏的选项、头像和留白都不可点击。 */
+  pickTarget(x: number, y: number) {
+    if (!this.complete) return
+    return this.plan?.buttons.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)
   }
 
-  /** @brief 绘制姓名、头像、彩色文字与分支。 */
+  /** @brief 兼容只需要目标下标的宿主。 */
+  pick(x: number, y: number, _d: Dialogue) {
+    return this.pickTarget(x, y)?.index
+  }
+
+  /** @brief 绘制姓名、头像、彩色文字与分支。主题可以包裹或完全替换绘制。 */
   draw(c: Ink, d: Dialogue, t: number, portrait?: Portrait) {
-    frame(c, 40, 21, 688, 178, '#fff', '#040308', 4)
-    const speaking = this.shown < this.letters.length
-    if (this.hasFace && portrait) {
+    const layout = this.plan
+    if (!layout) return
+    const drawDefault = () => this.paint(c, d, t, layout, portrait)
+    const custom = this.style.draw
+    if (!custom) return drawDefault()
+    c.save()
+    try {
+      custom(c, {
+        line: d,
+        time: t,
+        layout,
+        letters: this.letters,
+        shown: this.shown,
+        page: this.page,
+        pages: this.pages.length,
+        complete: this.complete,
+        drawDefault,
+      })
+    } finally {
+      c.restore()
+    }
+  }
+
+  private paint(c: Ink, d: Dialogue, t: number, plan: DialogueLayout, portrait?: Portrait) {
+    const { bounds: r, face, left, right, body, size } = plan
+    const style = this.style
+    frame(c, r.x, r.y, r.w, r.h, style.border ?? '#fff', style.background ?? '#040308', 4)
+    if (face && portrait) {
       c.save()
-      c.translate(111, 108)
+      c.translate(face.x + face.w / 2, face.y + face.h / 2)
+      if (face.w !== 88) c.scale(face.w / 88, face.h / 88)
       portrait(c, d.portrait!, t, this.mouth > 0, this.letters[Math.max(0, this.shown - 1)]?.face)
       c.restore()
     }
-    const left = this.hasFace ? 177 : 72
-    text(c, d.speaker, left, 46, 20, '#ffd76e', 'left', 700 - left)
-    text(c, '*', left, 79, 24, 'white', 'left')
+    label(
+      c,
+      d.speaker,
+      left,
+      plan.nameY,
+      right - left,
+      plan.nameSize,
+      style.speakerColor ?? '#ffd76e',
+      style.font,
+    )
+    label(c, '*', left, body.y + 1, size, size, '#fff', style.font)
     c.textAlign = 'left'
     c.textBaseline = 'middle'
-    c.font = '24px UltraPixel, monospace'
+    c.font = fontFace(size, style.font)
     for (let i = 0; i < this.shown; i++) {
       const g = this.letters[i]
       c.fillStyle = g.color
       const shift = glyphOffset(g, g.index, t)
-      c.fillText(g.value, left + 25 + g.x + shift.x, 78 + g.y + shift.y)
+      c.fillText(g.value, body.x + g.x + shift.x, body.y + g.y + shift.y)
     }
-    if (speaking) return
-    if (!d.choices.length || this.page + 1 < this.pages.length) {
-      text(c, '▼', 686, 173 + Math.sin(t * 6) * 2, 14, '#ffea51')
+    if (this.shown < this.letters.length) return
+    const selected = style.selectedColor ?? '#ffea51'
+    if (!d.choices.length || !this.complete) {
+      text(c, '▼', right - 14, r.y + r.h - 26 + Math.sin(t * 6) * 2, 14, selected)
       return
     }
-    const start = Math.floor(d.selected / 3) * 3
-    const choices = d.choices.slice(start, start + 3)
-    if (start > 0) text(c, '◀', 64, 169, 18, '#fff')
-    if (start + 3 < d.choices.length) text(c, '▶', 701, 169, 18, '#fff')
-    const step = 602 / choices.length
-    choices.forEach((o, i) => {
-      const x = 86 + i * step
-      const active = i + start === d.selected
-      if (active) stamp(c, cursor, Math.round(x - 2 + Math.sin(t * 5) * 2), 161, 3, '#ff263e')
-      text(c, o.text, x + 24, 169, 24, active ? '#ffea51' : '#fff', 'left', step - 31)
-    })
+    for (const item of plan.buttons) {
+      const { x, y, w, h, index, action } = item
+      const mid = y + Math.floor(h / 2)
+      if (action !== 'choice') {
+        text(c, action === 'previous' ? '◀' : '▶', x + w / 2, mid, 16)
+        continue
+      }
+      const active = index === d.selected
+      const scale = plan.choiceSize >= 18 ? 2 : 1
+      const inset = 12 + scale * 7
+      if (active)
+        stamp(c, cursor, Math.round(x + 3 + Math.sin(t * 5) * 1.5), mid - 3 * scale, scale, '#ff263e')
+      label(
+        c,
+        d.choices[index].text,
+        x + inset,
+        mid,
+        w - inset - 6,
+        plan.choiceSize,
+        active ? selected : '#fff',
+        style.font,
+      )
+    }
   }
 }

@@ -244,7 +244,9 @@ try {
   }
   await tapCanvas(370, 265)
   assert.match(await touch.getAttribute('#screen', 'data-state'), /^world\/dialogue/)
-  await tapCanvas(162, 170)
+  await tapCanvas(125, 170)
+  assert.match(await touch.getAttribute('#screen', 'data-state'), /^world\/dialogue/)
+  await tapCanvas(247, 170)
   await touch.waitForSelector('[data-state^="world/command"]')
   await touch.tap('[data-key=ok]')
   await touch.waitForSelector('[data-state^="world/target"]')

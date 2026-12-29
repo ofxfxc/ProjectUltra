@@ -1,3 +1,5 @@
+import { fontFace, label } from './typography.ts'
+
 /** @brief 默认画布的 2D 上下文。 */
 export type Ink = CanvasRenderingContext2D
 
@@ -12,8 +14,12 @@ export function text(
   align: CanvasTextAlign = 'center',
   maxWidth = 768,
 ) {
+  if (maxWidth < 768) {
+    label(c, str, x, y, maxWidth, size, color, undefined, align)
+    return
+  }
   c.fillStyle = color
-  c.font = size + 'px "UltraPixel","Courier New","Noto Sans CJK SC","Microsoft YaHei",monospace'
+  c.font = fontFace(size)
   c.textAlign = align
   c.textBaseline = 'middle'
   c.fillText(str, Math.round(x), Math.round(y), maxWidth)
