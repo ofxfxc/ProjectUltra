@@ -62,7 +62,7 @@ function strike(tr: I18n) {
       draw(c, f, t) {
         tint(c, '#ffe59e', 0.3 - t * 1.8)
         text(c, tr.t('scene.strike'), 384, 368, 32, '#fff4ac')
-        text(c, 'K E E P E R   O F   T H E   L A S T   H O U R', 384, 401, 12, '#bfafff')
+        text(c, tr.t('scene.lastHour'), 384, 401, 12, '#bfafff')
         tint(c, '#04020d', f * 7 - 6)
       },
     },

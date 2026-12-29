@@ -1,0 +1,40 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { references } from '../tools/messages.mjs'
+
+test('用语法树捕获延迟回调、条件键和消息，跳过注释、转义及拼接的动态前缀', () => {
+  const file = 'src/scene.ts'
+  const hits = references(
+    file,
+    [
+      "// tr.t('unused')",
+      "const callback = () => tr.t(done ? 'ok' : 'no')",
+      "const message = {key: 'heading', values: {name:'@guide'}}",
+      "const partial = tr.t('cmd.' + id), map='@map.'+name",
+      "tr.resolve('@@literal')",
+    ].join('\n'),
+  )
+  assert.deepEqual(
+    hits.map(({ key, line }) => [key, line]),
+    [
+      ['ok', 2],
+      ['no', 2],
+      ['heading', 3],
+      ['guide', 3],
+    ],
+  )
+  assert.ok(hits.every((item) => item.path === file))
+})
+test('检查宿主页面标题和触屏按钮的辅助标签', () => {
+  const hits = references(
+    'page.html',
+    '<h2 data-i18n="door.title"></h2>\n<button data-key="back">X</button>',
+  )
+  assert.deepEqual(
+    hits.map(({ key, line }) => [key, line]),
+    [
+      ['door.title', 1],
+      ['pad.back', 2],
+    ],
+  )
+})
