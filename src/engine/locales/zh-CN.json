@@ -27,5 +27,7 @@
   "log.spare": "{hero} 饶恕了 {enemy}",
   "log.attack": "{hero} 攻击",
   "log.outcome": "{name} · {enemy}{damage}{mercy}",
-  "log.mercy": " 饶恕 {amount}%"
+  "log.mercy": " 饶恕 {amount}%",
+  "error.team": "需要空闲队友和足够的 TP",
+  "hint.team": "与{names}合力"
 }

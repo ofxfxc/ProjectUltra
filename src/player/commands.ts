@@ -119,6 +119,8 @@ export function actionSymbol(c: Ink, kind: string, x: number, y: number, color: 
 
 function button(c: Ink, b: Encounter, slot: ReturnType<typeof slots>[number]) {
   const { opt, index, x, w, h } = slot
+  c.save()
+  if (opt.disabled) c.globalAlpha = 0.48
   const focus = b.cursor === index
   const action = b.stage === 'command'
   const color = focus ? '#180b19' : orange
@@ -156,6 +158,7 @@ function button(c: Ink, b: Encounter, slot: ReturnType<typeof slots>[number]) {
     'center',
     w - (action ? 53 : 20),
   )
+  c.restore()
 }
 
 function timing(c: Ink, b: Encounter) {

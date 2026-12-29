@@ -32,18 +32,21 @@ export const project: Project = {
   },
   heroes: [
     {
+      id: 'loy',
       name: '@hero.loy',
       hp: 90,
       attack: 38,
       skills: [{ name: '@spell.blade', cost: 18, effect: { damage: 52 } }],
     },
     {
+      id: 'fei',
       name: '@hero.fei',
       hp: 110,
       attack: 46,
       skills: [{ name: '@spell.fist', cost: 32, effect: { damage: 78 } }],
     },
     {
+      id: 'miru',
       name: '@hero.miru',
       hp: 72,
       attack: 23,
@@ -71,6 +74,22 @@ export const project: Project = {
           acts: [
             { name: '@maestro.act', mercy: 12, hint: '@maestro.sync' },
             { name: '@maestro.wait', mercy: 8, hint: '@maestro.rest' },
+            {
+              name: '@maestro.duet',
+              mercy: 36,
+              by: 'loy',
+              helpers: ['miru'],
+              cost: 8,
+              hint: '@maestro.duetHint',
+            },
+            {
+              name: '@maestro.chorus',
+              mercy: 55,
+              by: 'loy',
+              helpers: 'all',
+              cost: 20,
+              hint: '@maestro.chorusHint',
+            },
           ],
         },
       ],

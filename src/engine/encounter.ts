@@ -25,6 +25,8 @@ export interface Option {
   id: number
   text: string
   hint: string
+  disabled?: boolean
+  helpers?: readonly number[]
 }
 
 /** @brief 一次战斗对宿主发出的音效或反馈事件。 */
@@ -152,11 +154,27 @@ export class Encounter {
     }
     if (this.stage === 'detail') {
       if (this.action === 'act')
-        return b.enemies[this.target].acts.map((a, id) => ({
-          id,
-          text: tr.resolve(a.name),
-          hint: a.hint ? tr.resolve(a.hint) : tr.t('hint.mercy', { amount: a.mercy }),
-        }))
+        return b.enemies[this.target].acts.flatMap((a, id) => {
+          if (!b.offers(a)) return []
+          const helpers = b.assistants(a)
+          const names = helpers.map((i) => tr.resolve(b.party[i].name)).join(' + ')
+          const hint = [
+            a.cost ? a.cost + ' TP' : '',
+            names ? tr.t('hint.team', { names }) : '',
+            a.hint ? tr.resolve(a.hint) : tr.t('hint.mercy', { amount: a.mercy }),
+          ]
+            .filter(Boolean)
+            .join(' · ')
+          return [
+            {
+              id,
+              text: tr.resolve(a.name),
+              hint,
+              helpers,
+              disabled: !b.canPlan({ kind: 'act', target: this.target, index: id }),
+            },
+          ]
+        })
       if (this.action === 'magic')
         return b.party[b.actor].skills.map((s, id) => ({
           id,
@@ -240,6 +258,11 @@ export class Encounter {
   choose(index: number) {
     const opt = this.options[index]
     if (!opt) return
+    if (opt.disabled) {
+      this.warning = '@error.team'
+      this.notify('error')
+      return
+    }
     this.notify('ok')
     this.cursor = index
     if (this.stage === 'command') {

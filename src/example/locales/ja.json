@@ -91,5 +91,9 @@
   "scene.sun": "朝　潮",
   "scene.dark": "長 い 夜",
   "scene.ferry": "始発の船　·　06:00",
-  "scene.clock": "止まった時計　·　00:00"
+  "scene.clock": "止まった時計　·　00:00",
+  "maestro.duet": "二重奏",
+  "maestro.duetHint": "主旋律を歌う。みのがし +36%",
+  "maestro.chorus": "合奏",
+  "maestro.chorusHint": "全員で演奏。みのがし +55%"
 }

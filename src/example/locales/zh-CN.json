@@ -91,5 +91,9 @@
   "scene.sun": "晨　潮",
   "scene.dark": "长　夜",
   "scene.ferry": "第 一 班 船　·　06:00",
-  "scene.clock": "停 下 的 钟　·　00:00"
+  "scene.clock": "停 下 的 钟　·　00:00",
+  "maestro.duet": "二重奏",
+  "maestro.duetHint": "合唱主旋律，饶恕 +36%",
+  "maestro.chorus": "齐奏",
+  "maestro.chorusHint": "用全队的回合合奏，饶恕 +55%"
 }

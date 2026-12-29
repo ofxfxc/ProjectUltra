@@ -27,5 +27,7 @@
   "log.spare": "{hero} spared {enemy}.",
   "log.attack": "{hero} struck",
   "log.outcome": "{name} · {enemy}{damage}{mercy}",
-  "log.mercy": " MERCY {amount}%"
+  "log.mercy": " MERCY {amount}%",
+  "error.team": "Requires free allies and enough TP.",
+  "hint.team": "With {names}"
 }

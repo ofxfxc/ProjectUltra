@@ -27,5 +27,7 @@
   "log.spare": "{hero}は{enemy}をにがした。",
   "log.attack": "{hero}の攻撃",
   "log.outcome": "{name} · {enemy}{damage}{mercy}",
-  "log.mercy": " にがす {amount}%"
+  "log.mercy": " にがす {amount}%",
+  "error.team": "仲間の行動と TP が必要。",
+  "hint.team": "{names}と協力"
 }

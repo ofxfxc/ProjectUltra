@@ -134,7 +134,7 @@ function partyCard(c: Ink, b: Encounter, s: Motion, skin: Skin, time: number, i:
   c.globalAlpha = hero.hp ? 1 : 0.48
   skin.drawParty(c, i, x + 30, y + 72, time, hit ? 'hit' : 'idle')
   c.restore()
-  const plan = b.combat.plans.find((p) => p.actor === i)
+  const plan = b.combat.plans.find((p) => p.actor === i || p.helpers.includes(i))
   if (plan) actionSymbol(c, plan.command.kind, x + 66, y + 14, ink)
   const tx = x + (plan ? 84 : 66)
   text(c, b.i18n.resolve(hero.name), tx, y + 21, 20, ink, 'left', right - 111 - tx)

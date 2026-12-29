@@ -91,5 +91,9 @@
   "scene.sun": "Morning Tide",
   "scene.dark": "Long Night",
   "scene.ferry": "First ferry　·　06:00",
-  "scene.clock": "Still hands　·　00:00"
+  "scene.clock": "Still hands　·　00:00",
+  "maestro.duet": "Duet",
+  "maestro.duetHint": "Sing the theme. MERCY +36%",
+  "maestro.chorus": "Ensemble",
+  "maestro.chorusHint": "Play together. MERCY +55%"
 }
