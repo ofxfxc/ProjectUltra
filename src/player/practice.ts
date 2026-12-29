@@ -62,9 +62,9 @@ export class Practice {
     sfx('ok')
   }
 
-  /** @brief 训练结束后，确认重试，返回切换波次。 */
+  /** @brief 普通训练可确认重试和换波。绑定录制时只允许宿主显式切换，避免丢失输入。 */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
-    if (pressed.has('next') || pressed.has('previous')) {
+    if (!this.run && (pressed.has('next') || pressed.has('previous'))) {
       this.cycle(pressed.has('previous') ? -1 : 1)
       return
     }
@@ -81,7 +81,7 @@ export class Practice {
       }
     }
     if (this.run?.done || !this.arena.remaining) {
-      if (pressed.has('ok')) this.cycle(0)
+      if (!this.run && pressed.has('ok')) this.cycle(0)
       return
     }
     const { emitted, jumps } = this.arena
@@ -141,7 +141,7 @@ export class Practice {
     const hint = tr.t(soulHint(this.arena))
     text(
       c,
-      (this.arena.remaining && !this.run?.done ? hint : tr.t('practice.retry')) +
+      (this.arena.remaining && !this.run?.done ? hint : this.run ? '' : tr.t('practice.retry')) +
         (this.run ? '' : '      ' + tr.t('practice.next')),
       384,
       388,
