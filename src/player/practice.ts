@@ -1,4 +1,5 @@
 import {
+  routeActivity,
   advanceTime,
   practiceArena,
   practiceCount,
@@ -77,6 +78,17 @@ export class Practice {
 
   /** @brief 普通训练可确认重试和换波。绑定录制时只允许宿主显式切换，避免丢失输入。 */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    if (
+      !this.run &&
+      routeActivity(
+        this.battle.events,
+        dt,
+        held,
+        pressed,
+        pointer && { x: pointer.x, y: pointer.y + 58 },
+      )
+    )
+      return
     if (!this.run && (pressed.has('next') || pressed.has('previous'))) {
       this.cycle(pressed.has('previous') ? -1 : 1)
       return

@@ -1,5 +1,12 @@
 import { PluginHost, type Plugin } from './plugins.ts'
-import { advanceTime, EventBus, EventScope, Memory, type GameEvents } from './events/index.ts'
+import {
+  advanceTime,
+  routeActivity,
+  EventBus,
+  EventScope,
+  Memory,
+  type GameEvents,
+} from './events/index.ts'
 import { upgrade, type GameSave, type Migration } from './checkpoint.ts'
 export type { GameSave, Migration } from './checkpoint.ts'
 import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
@@ -222,6 +229,7 @@ export class Game extends Campaign {
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
     if (this.closing || !Number.isFinite(dt) || dt < 0) return
+    if (routeActivity(this.events, dt, held, pressed, pointer)) return
     if (!this.battle) {
       this.world.step(dt, held, pressed)
       if (this.world.encounter) {

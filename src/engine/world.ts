@@ -1,5 +1,7 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
 import {
+  routeActivity,
+  topActivity,
   advanceTime,
   EventBus,
   EventScope,
@@ -317,7 +319,9 @@ export class World {
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
     if (!Number.isFinite(dt) || dt < 0 || this.location.disposed) return
+    if (routeActivity(this.events, dt, held, pressed)) return
     advanceTime(this.events, dt, 'world')
+    if (topActivity(this.events)) return
     const input = { world: this, dt, held, pressed }
     if (
       this.events.wants('world:input') &&

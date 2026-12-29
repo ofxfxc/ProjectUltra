@@ -1,4 +1,5 @@
 /** @file 已知系统事件的类型契约。项目可通过 Topic 声明自己的强类型通道。 */
+import type { ActivityEvents } from './activity.ts'
 import type { ParticleEvents } from '../particles.ts'
 import type { ArenaEvents } from '../arena/events.ts'
 import type { BattleEvents } from '../encounter/events.ts'
@@ -24,6 +25,7 @@ export type SimulationPhase =
   | 'inventory'
   | 'scene'
   | 'result'
+  | 'activity'
   | `user:${string}`
 
 /** @brief 一次模拟步只由当前独占输入的子系统推进。不会在静态重绘中调用。 */
@@ -34,7 +36,12 @@ export function advanceTime(events: GameBus, dt: number, phase: SimulationPhase)
 }
 
 /** @brief 公开的同步事件。before 类信号在默认效果之前派发，允许取消或修改参数。 */
-export interface GameEvents extends WorldEvents, BattleEvents, ArenaEvents, ParticleEvents {
+export interface GameEvents
+  extends WorldEvents,
+    BattleEvents,
+    ArenaEvents,
+    ParticleEvents,
+    ActivityEvents {
   'simulation:step': { dt: number; phase: SimulationPhase; time: number }
   'game:start': { game: Game }
   'game:restore': { game: Game }

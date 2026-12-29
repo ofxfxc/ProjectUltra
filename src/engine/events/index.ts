@@ -30,3 +30,13 @@ export {
   type GameBus,
 } from './game-events.ts'
 export { Pipeline, type Transform } from './pipeline.ts'
+export {
+  Activity,
+  topActivity,
+  routeActivity,
+  type ActivityOptions,
+  type ActivityInput,
+  type ActivityEvents,
+  type ActivityEnd,
+  type EndReason,
+} from './activity.ts'

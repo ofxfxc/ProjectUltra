@@ -1,6 +1,6 @@
 import { layers } from './layers.ts'
 import type { DialogueTheme } from './dialogue-layout.ts'
-import { advanceTime, type Game, type Point, type Cutscene } from '../engine/index.ts'
+import { advanceTime, routeActivity, type Game, type Point, type Cutscene } from '../engine/index.ts'
 import { DialogueBox, type Portrait } from './dialogue.ts'
 import { Inventory } from './inventory.ts'
 import { sfx, type MusicScene, type Score } from './audio.ts'
@@ -96,6 +96,7 @@ export class StoryUI {
     pressed: ReadonlySet<string>,
     pointer?: Point,
   ) {
+    if (routeActivity(game.events, dt, held, pressed, pointer)) return
     const w = game.world
     this.fade = Math.max(0, this.fade - dt)
     this.actorTime += dt

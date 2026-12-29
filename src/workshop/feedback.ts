@@ -4,6 +4,8 @@ import type { Player } from '../player/index.ts'
 import { downloadJSON } from './files.ts'
 
 const denseTypes = [
+  'activity:input',
+  'world:motion',
   'world:input',
   'world:step',
   'simulation:step',

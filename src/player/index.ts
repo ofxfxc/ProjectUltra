@@ -1,4 +1,6 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { drawActivity } from './activity.ts'
+export { present, drawActivity, type ActivityView } from './activity.ts'
 import { Extensions } from './extensions.ts'
 export { Extensions } from './extensions.ts'
 import { layers } from './layers.ts'
@@ -20,6 +22,7 @@ export { populateLanguages } from './languages.ts'
 export { playerMessages } from './locales/index.ts'
 import {
   type Game,
+  topActivity,
   practiceCount,
   I18n,
   Input,
@@ -102,8 +105,13 @@ export class Player {
   private test: Encounter
   private practice: Practice
   private pointer?: Point
+  private pendingPoint?: Point
   private pointerId?: number
   private clocks: Record<Mode, number> = { world: 0, battle: 0, practice: 0 }
+  /** @brief 当前显示实例的临时活动。回放使用单独的确定性输入。 */
+  get activity() {
+    return topActivity(this.battle?.events ?? this.arena?.events ?? this.game.events)
+  }
   private get clock() {
     return this.clocks[this.mode]
   }
@@ -321,6 +329,7 @@ export class Player {
     this.input.clear()
     this.pointer = undefined
     this.pointerId = undefined
+    this.pendingPoint = undefined
     this.practice.cancelInput()
     this.paused = value
     pauseAudio(value)
@@ -351,6 +360,14 @@ export class Player {
         }
         const p = pos(e)
         const b = this.battle
+        if (this.activity) {
+          if (this.pointerId !== undefined) return
+          c.setPointerCapture(e.pointerId)
+          this.pointerId = e.pointerId
+          this.pointer = this.pendingPoint = p
+          this.input.set('canvas', 'ok')
+          return
+        }
         if (this.mode === 'world' && !b && this.story.touch(this.game, p)) return
         if (this.mode === 'practice' && p.y < 85 && !this.practice.run) {
           this.practice.cycle(p.x < 384 ? -1 : 1)
@@ -382,11 +399,11 @@ export class Player {
       'pointermove',
       (e) => {
         if (this.pointerId === e.pointerId && c.hasPointerCapture(e.pointerId)) this.pointer = pos(e)
-        else if (e.pointerType === 'mouse' && this.battle && !this.paused) {
+        else if (e.pointerType === 'mouse' && this.battle && !this.paused && !this.activity) {
           const p = pos(e)
           const slot = this.battle.pick(p.x, p.y)
           if (slot !== undefined) {
-            this.battle.cursor = slot
+            this.battle.focus(slot)
             this.battle.message = ''
           }
           c.style.cursor = slot !== undefined ? 'pointer' : 'default'
@@ -441,14 +458,16 @@ export class Player {
           pressed.has('down'))
           ? new Set([...held, ...pressed])
           : held
+      const pointer = this.pointer ?? this.pendingPoint
+      this.pendingPoint = undefined
       const speech = this.battle
       if (speech?.stage === 'speech') prepareSpeech(this.ink, speech, this.skin.bubbles)
-      if (this.mode === 'world') this.story.step(this.game, dt, active, pressed, this.pointer)
+      if (this.mode === 'world') this.story.step(this.game, dt, active, pressed, pointer)
       else if (this.mode === 'practice') {
-        const p = this.pointer
+        const p = pointer
         this.practice.step(dt, active, pressed, p ? { x: p.x, y: p.y - 58 } : undefined)
-      } else if (this.test.finished && pressed.has('ok')) this.reset()
-      else this.test.step(dt, active, pressed, this.pointer)
+      } else if (!this.activity && this.test.finished && pressed.has('ok')) this.reset()
+      else this.test.step(dt, active, pressed, pointer)
     }
     const b = this.battle
     const score = b
@@ -484,6 +503,7 @@ export class Player {
     }
     if (b && this.mode === 'world') this.story.draw(this.game)
     c.restore()
+    drawActivity(c, this.battle?.events ?? this.arena?.events ?? this.game.events)
     if (this.paused && this.pauseOverlay) {
       c.fillStyle = '#060313dc'
       c.fillRect(0, 0, 768, 432)

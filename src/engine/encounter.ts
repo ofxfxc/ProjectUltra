@@ -3,6 +3,8 @@ import { CommandTree, type Row } from './encounter/tree.ts'
 import type { BattleInput, Departure, MenuSelection } from './encounter/events.ts'
 import { synchronous } from './events/diagnostics.ts'
 import {
+  routeActivity,
+  topActivity,
   advanceTime,
   EventBus,
   EventScope,
@@ -556,7 +558,9 @@ export class Encounter {
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的战斗步长')
     if (this.scope.disposed) return
+    if (routeActivity(this.events, dt, held, pressed, pointer)) return
     advanceTime(this.events, dt, 'battle')
+    if (topActivity(this.events)) return
     if (this.scope.disposed) return
     const input: BattleInput = { battle: this, dt, held, pressed, pointer }
     if (this.events.wants('battle:input') && this.events.emit('battle:input', input, this.id).cancelled)
