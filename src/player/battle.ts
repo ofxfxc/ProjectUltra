@@ -1,3 +1,4 @@
+import { actionPose, type ActionPose } from './effects/windup.ts'
 import { layers } from './layers.ts'
 import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
@@ -7,16 +8,7 @@ import { gauges, partyCard } from './battle/hud.ts'
 import { commands } from './commands.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { frame, grid, stamp, text, type Ink } from './paint.ts'
-import {
-  action,
-  beat,
-  impact,
-  motion,
-  numberPop,
-  shown,
-  transition,
-  type Motion,
-} from './effects/motion.ts'
+import { impact, motion, numberPop, shown, transition, type Motion } from './effects/motion.ts'
 
 /** @brief 由实际指令派生的队友姿势。 */
 export type PartyPose =
@@ -37,7 +29,15 @@ export interface Skin {
   /** @brief 自定义绘制弹体或叠加调试判定。训练与剧情共用。 */
   arena?: ArenaView
   bubbles?: BubbleTheme
-  drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose): void
+  drawParty(
+    c: Ink,
+    i: number,
+    x: number,
+    y: number,
+    time: number,
+    pose: PartyPose,
+    action?: ActionPose,
+  ): void
   drawEnemy(
     c: Ink,
     i: number,
@@ -67,7 +67,8 @@ function pad(c: Ink, x: number, y: number, color: string, active: boolean, time:
 
 function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
   const party = b.combat.party
-  const performing = action(b)
+  const act = actionPose(b)
+  const performing = act?.result.plan
   return party.map((_hero, i) => {
     const hero = s.pose.heroes[i]
     const color = skin.colors[i] ?? '#f2fbff'
@@ -104,10 +105,8 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
                 : 'idle'
     const jump = b.stage === 'won' && hero.hp ? Math.max(0, Math.sin(b.elapsed * 7 - i * 0.9)) * 12 : 0
     const step = active ? 15 * Math.min(1, (time - s.selected) * 8) : 0
-    const lunge = attacking
-      ? (performing.command.kind === 'attack' ? 55 : 22) *
-        Math.sin((Math.PI * (b.elapsed % beat)) / beat)
-      : 0
+    const sample = attacking ? act : undefined
+    const lunge = attacking ? (performing.command.kind === 'attack' ? 57 : 23) * (sample?.reach ?? 0) : 0
     const enter = Math.max(0, 1 - (time - s.opening) * 4 - i * 0.12)
     const exit = b.stage === 'escaped' ? Math.min(1, Math.max(0, (b.elapsed - 0.055 * i) * 2.1)) : 0
     const x = Math.round(
@@ -120,11 +119,14 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     )
     const y = Math.round(156 + (i - (party.length - 1) / 2) * 76)
     pad(c, x, y, color, active, time)
-    layers.party.draw(b.events, { c, battle: b, time, index: i, x, y, pose }, () => {
-      if (attacking) {
+    layers.party.draw(b.events, { c, battle: b, time, index: i, x, y, pose, action: sample }, () => {
+      if (attacking && lunge > 9 && sample && sample.progress < 1.2) {
         c.save()
         c.globalAlpha = 0.28
-        skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose)
+        skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose, {
+          ...sample,
+          frame: Math.max(0, sample.frame - 1),
+        })
         c.restore()
       }
       if (exit > 0) {
@@ -133,7 +135,7 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
         c.scale(-1, 1)
         skin.drawParty(c, i, 0, 0, time, pose)
         c.restore()
-      } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose)
+      } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose, sample)
       if (hero.defending) {
         const ox = x + 34
         c.fillStyle = color

@@ -12,7 +12,14 @@ export function reaction(pose: EnemyPose) {
   const blink = hurt && age < 0.18 && Math.floor(age * 30) % 2 === 0
   const leave = state === 'spared' || state === 'pacified' || state === 'defeated' || state === 'frozen'
   const out = leave ? Math.max(0, Math.min(1, (age - (state === 'frozen' ? 0.55 : 0.2)) / 0.42)) : 0
+  const cast = pose.cast
+  const windup = cast?.phase === 'prepare' ? cast.progress ** 2 : 0
+  const thrust = cast?.phase === 'release' ? Math.sin(Math.PI * (0.15 + 0.85 * cast.progress)) : 0
+  const recover = cast?.phase === 'recover' ? Math.sin(Math.PI * cast.progress) : 0
   const x =
+    windup * 5 -
+    thrust * 10 +
+    recover * 3 +
     (hurt ? push(age) : state === 'dodge' ? dodge(age) : 0) +
     (state === 'defeated' ? out * out * 155 : 0)
   const y =
@@ -23,7 +30,11 @@ export function reaction(pose: EnemyPose) {
         : state === 'dodge'
           ? -dodge(age) / 3
           : 0
-  return { x: Math.round(x), y: Math.round(y), opacity: (1 - out) * (blink ? 0.55 : 1) }
+  return {
+    x: Math.round(x),
+    y: Math.round(y + windup * 3 - thrust * 4),
+    opacity: (1 - out) * (blink ? 0.55 : 1),
+  }
 }
 
 function frost(c: Ink, t: number) {
@@ -45,6 +56,26 @@ function frost(c: Ink, t: number) {
 /** @brief 根据真实结果显示格挡、冻结、安眠、闪避或和平退场。 */
 export function overprint(c: Ink, pose: EnemyPose, tr: I18n, time: number) {
   const { state, age } = pose
+  const cast = pose.cast
+  if (cast?.phase === 'prepare' || cast?.phase === 'release') {
+    const p = cast.progress
+    const release = cast.phase === 'release'
+    const r = release ? 13 + 24 * p : 40 - 26 * p
+    c.save()
+    c.globalAlpha *= release ? 1 - p * 0.75 : p
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + (release ? p * 0.22 : p - 0.99)
+      glint(
+        c,
+        -65 + Math.cos(a) * r,
+        -3 + Math.sin(a) * r,
+        release ? 5 : 3,
+        release ? '#fffdea' : '#ffcf67',
+      )
+    }
+    if (release) glint(c, -65, -3, Math.round(17 * (1 - p)), '#fffbea')
+    c.restore()
+  }
   if (state === 'frozen') frost(c, age)
   if (state === 'dodge' || state === 'block')
     outlined(c, tr.t(state === 'block' ? 'ui.block' : 'ui.evade'), -35, -48 - age * 40, 23, '#fff3ad')

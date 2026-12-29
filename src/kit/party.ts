@@ -1,5 +1,5 @@
 /** @file 三位队员的分层像素图。画布只用于绘制，不参与动作状态判断。 */
-import type { PartyPose as Pose } from '../player/index.ts'
+import type { ActionPose, PartyPose as Pose } from '../player/index.ts'
 import { SpriteCache } from '../player/cache.ts'
 
 const poses = new SpriteCache(128, 104, 96)
@@ -183,7 +183,47 @@ function scarf(draw: Stamp, offsets: number[]) {
   }
 }
 
-function sword(draw: Stamp, pose: Pose) {
+function sword(draw: Stamp, pose: Pose, action?: ActionPose) {
+  if (pose === 'attack' && action) {
+    // 沿剑刃逐列落像素。腕部、剑尖和护手共用同一转轴，挥剑期间保持剑长。
+    const [x, y, angle] = [
+      [6, -13, -1.0],
+      [5, -16, -1.55],
+      [8, -15, -0.66],
+      [11, -12, 0.18],
+      [9, -9, 0.54],
+      [7, -10, -0.12],
+    ][action.frame]
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle)
+    const dot = (d: number, w: number, color: string) => {
+      draw(Math.round(x + d * cos - w * sin), Math.round(y + d * sin + w * cos), [color])
+    }
+    for (let j = -3; j <= 15; j += 0.5) {
+      const strip =
+        j < 2
+          ? '#H#'
+          : j < 3
+            ? '#YGYYGY#'
+            : j < 4
+              ? '#GmG#'
+              : j < 12
+                ? '#Wwmba#'
+                : j < 14
+                  ? '#Wwm#'
+                  : '#W#'
+      for (let k = 0; k < strip.length; k++) dot(j, k - Math.floor(strip.length / 2), strip[k])
+    }
+    for (let j = 0; j < 6; j++)
+      draw(3 + Math.round(((x - 4) * j) / 6), -14 + Math.round(((y + 12) * j) / 6), [
+        '###',
+        '#mb',
+        'Pab',
+        '###',
+      ])
+    draw(x - 2, y - 2, ['.###.', '#bwm#', '#abm#', '.###.'])
+    return
+  }
   const x = pose === 'attack' ? 8 : 6
   const y = pose === 'guard' ? -14 : -10
   const dx = pose === 'attack' ? 1 : pose === 'guard' ? 0.09 : 0.53
@@ -210,8 +250,9 @@ function sword(draw: Stamp, pose: Pose) {
   draw(x - 2, y - 1, ['.###.', '#bwm#', '#abm#', '.###.'])
 }
 
-function staff(draw: Stamp, pose: Pose, bob: number) {
-  const dx = pose === 'attack' ? 5 : pose === 'guard' ? 0 : 1
+function staff(draw: Stamp, pose: Pose, bob: number, action?: ActionPose) {
+  const dx =
+    pose === 'attack' ? (action ? [1, -3, 3, 8, 6, 2][action.frame] : 5) : pose === 'guard' ? 0 : 1
   for (let i = 0; i < 17; i++) {
     draw(9 + Math.round((dx * (i - 7)) / 10), -5 - i, ['#YH#'])
   }
@@ -237,6 +278,7 @@ function staff(draw: Stamp, pose: Pose, bob: number) {
  * @param y 脚底中心纵坐标。
  * @param time 动画时钟，单位为秒。
  * @param pose 待机、防御、受击、进攻、倒下或行走。
+ * @param action 当前行动的离散武器帧。缺省值用于静态预览。
  */
 export function drawParty(
   c: CanvasRenderingContext2D,
@@ -245,6 +287,7 @@ export function drawParty(
   y: number,
   time: number,
   pose: Pose,
+  action?: ActionPose,
 ): void {
   const palette = colors[i]
   if (!palette) return
@@ -254,7 +297,9 @@ export function drawParty(
   const offsets = i === 0 ? folds(time * 6) : []
   const frame =
     pose === 'cast' ? Math.floor(time * 10) % 3 : pose === 'act' ? Math.floor(Math.sin(time * 14)) : 0
-  const key = [i, pose, step, bob, frame, ...offsets].join(',')
+  const swing = action?.frame ?? -1
+  const shift = swing < 0 ? 0 : [0, -2, 0, 3, 2, 0][swing]
+  const key = [i, pose, step, bob, frame, swing, ...offsets].join(',')
   poses.draw(c, key, Math.round(x) - 64, Math.round(y) - 84, (c) => {
     const draw: Stamp = (x, y, rows) => {
       rows.forEach((row, j) => {
@@ -272,33 +317,42 @@ export function drawParty(
     const guard = pose === 'guard'
     const attack = pose === 'attack'
     const gesture = pose === 'cast' || pose === 'act' || pose === 'item' || pose === 'victory'
-    const lift = gesture ? (pose === 'victory' ? 7 : pose === 'cast' ? 5 : 2) : 0
+    const lift = gesture
+      ? (pose === 'victory' ? 7 : pose === 'cast' ? 5 : 2) +
+        (swing < 0 ? 0 : [0, 1, 2, 0, -1, -2][swing])
+      : 0
     if (pose === 'ko') {
       c.translate(-16, i === 2 ? -13 : -10)
       c.rotate(Math.PI / 2)
       c.globalAlpha *= 0.7
     }
-    draw(-8 - step, -7 - (step < 0 ? 2 : 0), boots)
-    draw(1 + step, -7 - (step > 0 ? 2 : 0), boots)
-    c.translate(attack ? 2 : pose === 'hit' ? -2 : 0, guard ? 3 : walk ? -Math.abs(step % 2) : -bob)
+    draw(-8 - step - Math.max(0, shift), -7 - (step < 0 ? 2 : 0), boots)
+    draw(1 + step + Math.max(0, shift), -7 - (step > 0 ? 2 : 0), boots)
+    c.translate(
+      attack ? (action ? shift : 2) : pose === 'hit' ? -2 : 0,
+      guard ? 3 : walk ? -Math.abs(step % 2) : -bob,
+    )
     if (i === 0) {
       scarf(draw, offsets)
       draw(-8, -17, armor)
       draw(-10, -31, knight)
       draw(-5, -17, ['.##mmmbbbbbb#', '#bwmmmmmbba#', '.##bbbbba#'])
-      if (pose !== 'ko' && !gesture) sword(draw, pose)
+      if (pose !== 'ko' && !gesture) sword(draw, pose, action)
     } else if (i === 1) {
       draw(-9, -17, jacket)
       draw(-14, -32, fighter)
-      if (attack) draw(4, -14, ['.#########', 'nnppfffffn', 'nnppppppnn', 'n#########'])
-      if (!gesture)
-        draw(attack ? 10 : guard ? 4 : pose === 'ko' ? 0 : 4, attack ? -16 : guard ? -21 : -15, fist)
+      if (attack) {
+        const reach = swing < 0 ? 10 : [5, 2, 7, 15, 12, 6][swing]
+        const lift = swing < 0 ? 0 : [2, -2, -2, -1, 1, 2][swing]
+        for (let j = 4; j < reach + 3; j++) draw(j, -14 + lift, ['##', 'pp', 'ff', 'nn', '##'])
+        draw(reach, -16 + lift, fist)
+      } else if (!gesture) draw(guard ? 4 : pose === 'ko' ? 0 : 4, guard ? -21 : -15, fist)
       draw(guard ? -5 : -11, guard ? -19 : -12, fist)
     } else {
       draw(-8, -16, cloak)
       draw(-10, -24, witch)
       draw(-14, -32, hat)
-      if (pose !== 'ko' && !gesture) staff(draw, pose, bob)
+      if (pose !== 'ko' && !gesture) staff(draw, pose, bob, action)
     }
     if (gesture) {
       for (let j = 0; j < 7; j++)

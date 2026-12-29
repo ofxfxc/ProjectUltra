@@ -539,3 +539,4 @@ export {
   type BoardView,
   type WorldView,
 } from './layers.ts'
+export { actionPose, type ActionPose } from './effects/windup.ts'

@@ -15,6 +15,7 @@ import type {
   Cancel,
 } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
+import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
 import type { BubbleView } from './bubbles.ts'
 import type { Ink } from './paint.ts'
@@ -112,7 +113,9 @@ export const layers = {
   battle: new PaintLayer<BattleView>('battle'),
   background: new PaintLayer<BattleView>('background'),
   gauge: new PaintLayer<BattleView>('gauge'),
-  party: new PaintLayer<BattleView & Point & { index: number; pose: PartyPose }>('party'),
+  party: new PaintLayer<BattleView & Point & { index: number; pose: PartyPose; action?: ActionPose }>(
+    'party',
+  ),
   enemy: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('enemy'),
   label: new PaintLayer<BattleView & { index: number; pose: EnemyPose }>('label'),
   impact: new PaintLayer<BattleView & { heroes: readonly Point[]; foes: readonly Point[] }>('impact'),

@@ -141,3 +141,41 @@ test('不同延时的攻击者独立蓄力、出手和收势，同一次发射�
     [1, 0],
   ])
 })
+
+test('武器姿势经过蓄力、命中和收势，目标闪光与伤害数字都不抢在命中之前', async () => {
+  const { actionPose } = await import('../src/player/index.ts')
+  const { impact } = await import('../src/player/effects/motion.ts')
+  const b = new Encounter(spec, [A])
+  b.choose(0)
+  b.choose(0)
+  press(b, 0.975)
+  let marks = 0
+  const c = new Proxy(
+    {
+      fillRect() {
+        marks++
+      },
+      createRadialGradient() {
+        return { addColorStop() {} }
+      },
+    },
+    { get: (o, k) => o[k] ?? (() => {}) },
+  )
+  const draw = () => impact(c, b, [{ x: 120, y: 100 }], [{ x: 450, y: 120 }], ['#fff'])
+  assert.equal(actionPose(b).frame, 0)
+  const step = (dt) => b.step(dt, new Set(), new Set())
+  step(0.07)
+  assert.ok(actionPose(b).reach < 0)
+  draw()
+  assert.equal(marks, 0)
+  step(0.08)
+  assert.equal(actionPose(b).frame, 3)
+  assert.equal(actionPose(b).reach, 1)
+  draw()
+  assert.ok(marks > 0)
+  step(0.26)
+  assert.equal(actionPose(b).frame, 5)
+  assert.ok(actionPose(b).reach < 0.25)
+  step(0.11)
+  assert.equal(actionPose(b), undefined)
+})

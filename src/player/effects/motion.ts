@@ -1,5 +1,6 @@
 import { allyEffect } from '../../engine/combat.ts'
-import type { Encounter, Plan, Point } from '../../engine/index.ts'
+import { actionPose } from './windup.ts'
+import type { Encounter, Point } from '../../engine/index.ts'
 import { glint, glow, outlined, type Ink } from '../paint.ts'
 
 import { beat, playback } from '../../engine/encounter.ts'
@@ -97,13 +98,6 @@ export function numberPop(c: Ink, m: Meter, time: number, x: number, y: number) 
   c.restore()
 }
 
-/** @brief 返回当前正在表演的行动。结算提前结束时忽略未执行的指令。 */
-export function action(b: Encounter): Plan | undefined {
-  if (b.stage !== 'log') return
-  const index = Math.floor(b.elapsed / beat)
-  return b.combat.results[index]?.plan
-}
-
 function strike(c: Ink, x: number, y: number, t: number, color: string, reverse: boolean) {
   c.save()
   c.translate(Math.round(x), Math.round(y))
@@ -127,55 +121,64 @@ function strike(c: Ink, x: number, y: number, t: number, color: string, reverse:
 
 /** @brief 绘制当前行动的斩击、魔法、治疗与饶恕粒子。 */
 export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], colors: string[]) {
-  const current = action(b)
-  if (!current) return
-  const { actor, command } = current
-  const t = (b.elapsed % beat) / beat
+  const sample = actionPose(b)
+  if (!sample) return
+  const { result, age, progress } = sample
+  const { actor, command } = result.plan
   const from = heroes[actor]
+  if (!from) return
   const kind = command.kind
   const skill = kind === 'magic' ? b.combat.party[actor].skills[command.index] : undefined
-  const heal = kind === 'item' || (skill && allyEffect(skill.effect))
-  const to = kind === 'defend' ? from : heal ? heroes[command.target] : foes[command.target]
-  if (!from || !to) return
+  const heal = kind === 'item' || !!(skill && allyEffect(skill.effect))
+  const points = kind === 'defend' || heal ? heroes : foes
+  const side = points === heroes ? 'party' : 'enemy'
+  const targets = new Set(result.changes.filter((c) => c.side === side).map((c) => c.target))
+  if (!targets.size) targets.add(kind === 'defend' ? actor : command.target)
   const color =
     kind === 'act' || kind === 'spare' ? '#ffd955' : heal ? '#83ffac' : (colors[actor] ?? '#fff3fa')
-  const { x, y } = to
-  const result = b.combat.results[Math.floor(b.elapsed / beat)]
-  if (result?.changes.some((change) => change.kind === 'dodge')) return
-  if (kind === 'attack' && !b.lastQuality[actor]) {
-    outlined(c, b.i18n.t('ui.miss'), x, y - t * 24, 24, '#d7c8ff')
-    return
-  }
-  c.save()
-  if (kind === 'magic' || kind === 'act') {
-    for (let i = 7; i >= 0; i--) {
-      const u = Math.min(1, Math.max(0, t * 2 - i * 0.06))
-      const px = from.x + (x - from.x) * u,
-        py = from.y + (y - from.y) * u - Math.sin(u * Math.PI) * 44
-      glint(c, px, py, 8 - i, color)
+  for (const target of targets) {
+    const to = points[target]
+    if (!to || result.changes.some((c) => c.kind === 'dodge' && c.side === side && c.target === target))
+      continue
+    const { x, y } = to
+    const t = Math.max(0, progress - 1)
+    if (kind === 'attack' && !b.lastQuality[actor]) {
+      if (age >= 0) outlined(c, b.i18n.t('ui.miss'), x, y - t * 24, 24, '#d7c8ff')
+      continue
     }
-  }
-  c.globalAlpha = Math.sin(Math.PI * t) * 0.7
-  glow(c, x, y, 76, color)
-  c.globalAlpha = 1
-  if (kind === 'attack') strike(c, x, y, t, color, actor % 2 === 1)
-  else if (kind === 'magic' && !heal) {
-    strike(c, x, y, t, color, false)
-    strike(c, x, y, t, color, true)
-  }
-  for (let i = 0; i < 13; i++) {
-    const a = i * 2.399 + (kind === 'magic' ? t * 2 : 0)
-    const r = (10 + Math.sqrt(t) * ((i % 3) * 14 + 23)) * (heal || kind === 'defend' ? 0.57 : 1)
-    const px = x + Math.cos(a) * r,
-      py = y + Math.sin(a) * r - (heal ? 24 * t : 0)
-    c.globalAlpha = 1 - t * t
-    if (i % 3 === 0 || kind === 'spare') glint(c, px, py, 4 + (i % 3), color)
-    else {
-      c.fillStyle = color
-      c.fillRect(Math.round(px), Math.round(py), i % 2 ? 3 : 6, 3)
+    if ((kind === 'magic' || kind === 'act' || kind === 'item') && progress < 1.3) {
+      for (let i = 7; i >= 0; i--) {
+        const u = progress - i * 0.045
+        if (u < 0 || u > 1) continue
+        const px = from.x + (x - from.x) * u,
+          py = from.y + (y - from.y) * u - Math.sin(u * Math.PI) * 44
+        glint(c, px, py, 8 - i, color)
+      }
     }
+    if (age < 0) continue
+    c.save()
+    c.globalAlpha = Math.sin(Math.PI * t) * 0.7
+    glow(c, x, y, 76, color)
+    c.globalAlpha = 1
+    if (kind === 'attack') strike(c, x, y, t, color, actor % 2 === 1)
+    else if (kind === 'magic' && !heal) {
+      strike(c, x, y, t, color, false)
+      strike(c, x, y, t, color, true)
+    }
+    for (let i = 0; i < 13; i++) {
+      const a = i * 2.399 + (kind === 'magic' ? t * 2 : 0)
+      const r = (10 + Math.sqrt(t) * ((i % 3) * 14 + 23)) * (heal || kind === 'defend' ? 0.57 : 1)
+      const px = x + Math.cos(a) * r,
+        py = y + Math.sin(a) * r - (heal ? 24 * t : 0)
+      c.globalAlpha = 1 - t * t
+      if (i % 3 === 0 || kind === 'spare') glint(c, px, py, 4 + (i % 3), color)
+      else {
+        c.fillStyle = color
+        c.fillRect(Math.round(px), Math.round(py), i % 2 ? 3 : 6, 3)
+      }
+    }
+    c.restore()
   }
-  c.restore()
 }
 
 /** @brief 结算后为胜利、落败和换回合绘制过场。 */
