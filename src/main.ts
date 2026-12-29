@@ -1,13 +1,7 @@
 import { Player, type Mode, unlock } from './player/index.ts'
 import { project } from './example/project.ts'
-import { drawSniplet, railwayBullet } from './example/railway/sniplet.ts'
-import { drawEnemy } from './example/moth.ts'
-import { drawParty } from './example/party.ts'
-import { scene } from './example/scenes.ts'
-import { drawCover, drawMap, portrait } from './example/map.ts'
-
-import { drawMaestro } from './example/maestro.ts'
-import { drawWarden } from './example/warden.ts'
+import { theme } from './example/theme.ts'
+import { drawCover } from './example/map.ts'
 import { inspector } from './workshop/inspector.ts'
 declare const __WORKSHOP__: boolean
 import { settings } from './settings.ts'
@@ -15,32 +9,7 @@ import { settings } from './settings.ts'
 const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
-const game = new Player(document.querySelector('canvas')!, project, {
-  arena: { drawBullet: railwayBullet, customKinds: ['ticket', 'seal', 'confetti'] },
-  drawEnemy(c, i, x, y, t, mercy, b, pose) {
-    const hurt = pose.state === 'hurt' || pose.state === 'frozen' || pose.state === 'defeated'
-    if (b.spec.art === 'warden') drawWarden(c, x, y, t, mercy, hurt)
-    else if (b.spec.art === 'maestro') drawMaestro(c, x, y, t, mercy, hurt, !!pose.talking, pose.tired)
-    else if (b.spec.art === 'snip') {
-      c.save()
-      c.translate(x, y)
-      c.scale(3, 3)
-      drawSniplet(
-        c,
-        t,
-        { hurt, tired: pose.tired, friendly: pose.mercy >= 100, speak: !!pose.talking },
-        i === 1,
-      )
-      c.restore()
-    } else drawEnemy(c, i, x, y, t, mercy, hurt, pose.tired)
-  },
-  portrait,
-  scene,
-  worldMusic: (g) => (g.world.room.id === 'vault' ? 'quiet' : 'world'),
-  drawParty,
-  drawMap,
-  colors: ['#42eaff', '#ff56b1', '#63f4a6'],
-})
+const game = new Player(document.querySelector('canvas')!, project, theme)
 const modes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
 const trial = get('trial') as HTMLSelectElement
 for (const [id, b] of Object.entries(project.encounters)) {

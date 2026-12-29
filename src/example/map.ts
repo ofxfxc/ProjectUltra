@@ -8,6 +8,7 @@ import { drawWalker } from './walkers.ts'
 import { drawPortrait } from './walkers.ts'
 import { drawWarden } from './warden.ts'
 import { market } from './art/market.ts'
+import { drawAngler } from './angler/art.ts'
 import { hall } from './art/vault.ts'
 import { station, coach } from './railway/chapter.ts'
 import { platform } from './railway/platform.ts'
@@ -129,6 +130,9 @@ export function portrait(c: Canvas, id: string, t: number, speaking: boolean, ex
   } else if (id === 'sniplet') {
     c.scale(2.6, 2.6)
     drawSniplet(c, t, { speak: speaking })
+  } else if (id === 'angler') {
+    c.scale(0.91, 0.91)
+    drawAngler(c, 23, -3, t, { talking: speaking }, 1)
   } else if (id === 'maestro') {
     drawMaestro(c, 0, 33, t, 0, false, speaking)
   } else if (id === 'warden') {

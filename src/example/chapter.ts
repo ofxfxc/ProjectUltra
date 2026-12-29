@@ -1,4 +1,5 @@
 import { importTiled, type EncounterSpec, type Line } from '../engine/index.ts'
+import { invitation } from './angler/encounter.ts'
 import data from './vault.json' with { type: 'json' }
 import { chimes, pendulum, hurdles, fan } from './waves.ts'
 
@@ -27,7 +28,7 @@ const lines: Record<string, Line[]> = {
         { text: '@vault.stay' },
       ],
     },
-    { text: '@vault.listen', requires: 'rest' },
+    invitation,
   ],
   guardian: [
     {

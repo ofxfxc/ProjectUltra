@@ -1,3 +1,4 @@
+import { angler } from './angler/encounter.ts'
 import { station, coach } from './railway/chapter.ts'
 import { inspection } from './railway/inspection.ts'
 import { exampleMessages } from './locales/index.ts'
@@ -235,6 +236,7 @@ export const project: Project = {
       strategy: ({ index }) => ({ wave: index, target: 'rotate' }),
       tp: 24,
     },
+    angler,
   },
   rooms: [
     {
