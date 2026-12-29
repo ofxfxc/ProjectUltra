@@ -67,10 +67,14 @@ export function setEffect(cue: Exclude<Cue, 'talk'>, clip?: AudioEffect) {
     recordings.delete(cue)
     return
   }
+  validateEffect(clip)
+  recordings.set(cue, { ...clip })
+}
+
+export function validateEffect(clip: AudioEffect) {
   check(clip)
   const rate = clip.rate ?? 1
   if (!Number.isFinite(rate) || rate < 0.125 || rate > 4) throw RangeError('无效的播放倍率')
-  recordings.set(cue, { ...clip })
 }
 
 export function validateTrack(track: AudioTrack) {

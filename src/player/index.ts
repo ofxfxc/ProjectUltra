@@ -36,6 +36,8 @@ import { StoryUI, type Theme } from './story.ts'
 export { type Theme } from './story.ts'
 export {
   sfx,
+  playEffect,
+  type Tone,
   unlock,
   music,
   setMix,

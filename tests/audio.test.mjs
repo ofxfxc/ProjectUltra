@@ -25,6 +25,22 @@ test('无音频设备时保留静音模式，全部场景和音效均可安全�
   api.disposeAudio()
 })
 
+test('自定义合成片段和录音整组校验，未解锁不会提前创建音频设备', () => {
+  const drop = ['sine', 760, 112, 0.24, 0.15]
+  assert.equal(api.playEffect([drop]), false)
+  assert.equal(api.playEffect({ buffer: { duration: 0.18 } }), false)
+  assert.throws(() => api.playEffect({ buffer: { duration: 0.18 }, rate: -1 }), RangeError)
+  for (const invalid of [
+    ['bad', 1, 1, 1, 1],
+    ['noise', 0, 1, 1, 1],
+    [...drop, -2],
+    [...drop, 0, 2],
+    [...drop, 0, 0, NaN],
+  ]) {
+    assert.throws(() => api.playEffect([drop, invalid]), RangeError)
+  }
+})
+
 test('四首完整乐曲循环及八种对话声线的音色参数有效', () => {
   let tones = []
   const bus = {

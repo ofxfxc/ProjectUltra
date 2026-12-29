@@ -1,8 +1,15 @@
 /** @file 共享的 Web Audio 播放器。用户手势触发前不会创建音频设备。 */
 import { cooldown, effect, voiceBank, type Cue } from './sound/effects.ts'
 import { playStep, tempo, type MusicScene } from './sound/music.ts'
-import { mixer } from './sound/synth.ts'
-import { LoopCursor, recordings, validateTrack, type Score } from './sound/recordings.ts'
+import { mixer, type Tone } from './sound/synth.ts'
+import {
+  LoopCursor,
+  recordings,
+  validateEffect,
+  validateTrack,
+  type AudioEffect,
+  type Score,
+} from './sound/recordings.ts'
 export {
   decodeAudio,
   setEffect,
@@ -10,7 +17,38 @@ export {
   type AudioTrack,
   type Score,
 } from './sound/recordings.ts'
-export type { Cue, MusicScene }
+export type { Cue, MusicScene, Tone }
+
+/**
+ * @brief 在音效总线上即时播放自己的合成音色层或录音，不占用内置事件名。
+ * @details 整组校验通过后才安排第一个声部。设备未解锁、静音或暂停时返回 false。
+ */
+export function playEffect(source: readonly Tone[] | AudioEffect): boolean {
+  if ('buffer' in source) validateEffect(source)
+  else {
+    if (!Array.isArray(source) || !source.length) throw new RangeError('需要至少一层音色')
+    for (const [wave, from, to, length, gain, delay = 0, pan = 0, attack = 0.004] of source) {
+      if (
+        !['noise', 'custom', 'chip', 'sine', 'square', 'sawtooth', 'triangle'].includes(wave) ||
+        ![from, to, length, gain, delay, pan, attack].every(Number.isFinite) ||
+        from <= 0 ||
+        to <= 0 ||
+        length <= 0 ||
+        gain < 0 ||
+        gain > 1 ||
+        delay < 0 ||
+        Math.abs(pan) > 1 ||
+        attack < 0
+      )
+        throw new RangeError('音色的波形、频率、时长、音量、声像或延迟无效')
+    }
+  }
+  if (!ready() || !context || !buses || !effectLevel) return false
+  const t = context.currentTime
+  if ('buffer' in source) buses.effects.sample(t, source.buffer, source.gain ?? 0.5, source.rate)
+  else for (const tone of source) buses.effects.play(t, tone)
+  return true
+}
 export { voiceBank }
 
 let context: AudioContext | undefined

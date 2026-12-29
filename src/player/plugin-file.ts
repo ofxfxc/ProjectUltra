@@ -5,7 +5,7 @@ import { present } from './activity.ts'
 import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
 import { actionPose } from './effects/windup.ts'
-import { sfx } from './audio.ts'
+import { sfx, playEffect, voiceBank, decodeAudio } from './audio.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
 import { SpriteCache } from './cache.ts'
@@ -21,6 +21,9 @@ export function pluginKit() {
     drawParticles,
     actionPose,
     sfx,
+    playEffect,
+    voiceBank,
+    decodeAudio,
     drawSprite,
     fitLabel,
     label,
