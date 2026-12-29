@@ -42,5 +42,6 @@
   "hint.fatigue": "疲労 +{amount}",
   "hint.tired": "疲労",
   "hint.all": "全体",
-  "hint.freeze": "氷結"
+  "hint.freeze": "氷結",
+  "error.locked": "そのコマンドは封じられている。"
 }

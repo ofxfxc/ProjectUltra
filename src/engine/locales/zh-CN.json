@@ -42,5 +42,6 @@
   "hint.fatigue": "疲劳 +{amount}",
   "hint.tired": "疲惫",
   "hint.all": "全体",
-  "hint.freeze": "冰冻"
+  "hint.freeze": "冰冻",
+  "error.locked": "指令被封锁了。"
 }

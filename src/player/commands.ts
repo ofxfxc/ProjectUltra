@@ -1,5 +1,5 @@
 import { tell } from './speech.ts'
-import type { Encounter } from '../engine/index.ts'
+import { cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
 import { beat } from './effects/motion.ts'
 
@@ -91,21 +91,41 @@ const icons = [
   ],
 ]
 
-/** @brief 菜单显示位置与点击热区共享布局。 */
-export function slots(b: Encounter) {
-  const options = b.options
-  const count = Math.min(6, options.length)
-  if (!count) return []
-  const start = Math.floor(b.cursor / 6) * 6
-  const w = Math.min(210, Math.floor(740 / count) - 8)
-  return options.slice(start, start + 6).map((opt, i, arr) => ({
-    opt,
-    index: start + i,
-    x: Math.round(384 - ((w + 8) * arr.length) / 2 + 4 + i * (w + 8)),
-    y: 339,
-    w,
-    h: 48,
-  }))
+const cursorHeart = [
+  '.##...##.',
+  '####.####',
+  '#########',
+  '#########',
+  '.#######.',
+  '..#####..',
+  '...###...',
+  '....#....',
+]
+
+/** @brief 命中点与键鼠光标使用同一坐标。预警音符为空心，激活时实心。 */
+function interference(c: Ink, b: Encounter, button: MenuButton) {
+  for (const h of b.menu.hazards ?? []) {
+    const x = Math.round(h.x),
+      y = Math.round(h.y),
+      r = Math.round(h.radius)
+    const color = h.warning ? '#fff3ac' : '#ff55c4'
+    c.fillStyle = color
+    c.fillRect(x + r - 3, y - 30, 3, 30)
+    c.fillRect(x + r - 3, y - 30, 8, 4)
+    for (let i = -r; i <= r; i++) {
+      const half = Math.round(Math.sqrt(r * r - i * i))
+      c.fillRect(x - half, y + i, half * 2 + 1, 1)
+      if (h.warning && half > 2) {
+        c.fillStyle = '#080617'
+        c.fillRect(x - half + 2, y + i, half * 2 - 3, 1)
+        c.fillStyle = color
+      }
+    }
+  }
+  const { x, y } = cursorPoint(button)
+  for (const dx of [-2, 0, 2])
+    for (const dy of [-2, 0, 2]) stamp(c, cursorHeart, x - 9 + dx, y - 8 + dy, 2, '#11020d')
+  stamp(c, cursorHeart, x - 9, y - 8, 2, b.flash ? 'white' : '#ff172f')
 }
 
 const orange = '#ff9333'
@@ -118,14 +138,14 @@ export function actionSymbol(c: Ink, kind: string, x: number, y: number, color: 
   if (icon) stamp(c, icon, x, y, 1, color)
 }
 
-function button(c: Ink, b: Encounter, slot: ReturnType<typeof slots>[number]) {
+function button(c: Ink, b: Encounter, slot: MenuButton) {
   const { opt, index, x, w, h } = slot
   c.save()
   if (opt.disabled) c.globalAlpha = 0.48
   const focus = b.cursor === index
   const action = b.stage === 'command'
   const color = focus ? '#180b19' : orange
-  const y = slot.y + (focus ? -3 : 0)
+  const y = slot.y
   // 台阶转角与深色底边让当前指令从操作栏浮起。
   const box = (pad: number, fill: string) => {
     c.fillStyle = fill
@@ -195,7 +215,8 @@ function footer(c: Ink, b: Encounter) {
     : b.stage === 'target'
       ? b.i18n.t('ui.target')
       : b.i18n.t('ui.action')
-  const flavor = command && !back && b.cursor === 0 ? b.i18n.resolve(b.spec.flavor ?? '') : undefined
+  const flavor =
+    command && !back && b.cursor === 0 ? b.i18n.resolve(b.menu.hint ?? b.spec.flavor ?? '') : undefined
   const message = b.message || flavor || prefix + ' · ' + (opt?.hint ?? '')
   const color = b.message ? '#ff786a' : white
   glint(c, 33, 408, 6 + 2 * Math.sin(b.elapsed * 5), b.message ? '#ff5a64' : '#ffc450')
@@ -239,6 +260,9 @@ export function commands(c: Ink, b: Encounter, story: boolean) {
     text(c, b.i18n.t('ui.slow'), 384, 400, 16, '#cbb3eb')
     return
   }
-  for (const slot of slots(b)) button(c, b, slot)
+  const buttons = b.buttons
+  for (const slot of buttons) button(c, b, slot)
   footer(c, b)
+  const selected = buttons.find((slot) => slot.index === b.cursor)
+  if (selected && b.menu.hazards?.length) interference(c, b, selected)
 }

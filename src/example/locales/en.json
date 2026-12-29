@@ -112,5 +112,8 @@
   "maestro.resting": "Softer... one last note.",
   "maestro.shift": "No bar line can stop me.",
   "maestro.coda": "One more phrase. Hold on.",
-  "maestro.dodge": "The Maestro slipped past the downbeat."
+  "maestro.dodge": "The Maestro slipped past the downbeat.",
+  "maestro.menu": "Move your cursor away from pink notes!",
+  "maestro.flip": "The commands have traded places.",
+  "maestro.lock": "One command is locked. Dodge both notes!"
 }

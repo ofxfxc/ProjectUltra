@@ -1,3 +1,4 @@
+import type { MenuScript } from './menu.ts'
 import type { ArenaOptions, Contact } from '../arena.ts'
 import type { BattleRules, Combat, Enemy, EnemyState, BattleStatus } from '../combat.ts'
 import type { Text } from '../i18n.ts'
@@ -11,6 +12,8 @@ export interface EncounterSpec {
   waves: WaveFactory[]
   /** @brief 不配置时沿用单波循环。有策略时为每个在场敌人单独生成一次意图。 */
   strategy?: EnemyStrategy
+  /** @brief 选令期可按时间扰动按钮或发射菜单弹幕。 */
+  menu?: MenuScript
   tp?: number
   rules?: BattleRules
   /** @brief 选择指令时显示的场景文案。 */

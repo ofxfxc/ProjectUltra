@@ -1,4 +1,14 @@
 import { I18n } from './i18n.ts'
+import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
+export {
+  layout,
+  cursorPoint,
+  type MenuButton,
+  type MenuFrame,
+  type MenuScript,
+  type MenuContext,
+  type MenuHazard,
+} from './encounter/menu.ts'
 import { Opposition } from './encounter/opposition.ts'
 export { composeWaves } from './encounter/strategy.ts'
 export type { SpeechFrame } from './encounter/speech.ts'
@@ -67,6 +77,7 @@ export class Encounter {
   private attacks: number[] = []
   private quality: number[] = []
   private readonly opposition: Opposition
+  private readonly disturbance: MenuTrack
   injuredParty: readonly number[] = []
   private notify: FeedbackSink
 
@@ -84,6 +95,7 @@ export class Encounter {
     this.combat = new Combat(heroes, spec.enemies, items, spec.tp, i18n, spec.rules)
     this.notify = notify
     this.opposition = new Opposition(spec, this.combat, notify)
+    this.disturbance = new MenuTrack(spec.menu)
     if (this.combat.phase === 'lost') this.stage = 'lost'
   }
 
@@ -99,7 +111,23 @@ export class Encounter {
 
   /** @brief 当前阶段的选项。 */
   get options(): Option[] {
-    return options(this.combat, this.stage, this.action, this.detail, this.target)
+    const raw = options(this.combat, this.stage, this.action, this.detail, this.target)
+    return this.stage === 'command' ? rearrange(raw, this.menu) : raw
+  }
+
+  /** @brief 当前菜单脚本的采样值。 */
+  get menu() {
+    return this.disturbance.sample(this.stage, this.combat, this.lastWave)
+  }
+
+  /** @brief 当前页可见按钮及其逻辑坐标。 */
+  get buttons() {
+    return layout(this.options, this.cursor, this.menu)
+  }
+
+  /** @brief 返回点击命中的显示索引。 */
+  pick(x: number, y: number) {
+    return this.buttons.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)?.index
   }
 
   private enter(stage: Stage, cursor = 0) {
@@ -176,14 +204,14 @@ export class Encounter {
     const opt = this.options[index]
     if (!opt) return
     if (opt.disabled) {
-      this.warning = '@error.team'
+      this.warning = this.stage === 'command' ? '@error.locked' : '@error.team'
       this.notify('error')
       return
     }
     this.notify('ok')
     this.cursor = index
     if (this.stage === 'command') {
-      this.action = actions[index]
+      this.action = actions[opt.id]
       if (this.action === 'defend') this.submit({ kind: 'defend', target: 0 })
       else this.next(this.action === 'magic' || this.action === 'item' ? 'detail' : 'target')
     } else if (this.stage === 'detail') {
@@ -245,6 +273,19 @@ export class Encounter {
     } else if (this.stage === 'log') {
       if (pressed.has('ok') || this.elapsed >= 2.4) this.afterLog()
     } else if (this.stage !== 'won' && this.stage !== 'lost') {
+      const damage = this.disturbance.step(
+        dt,
+        this.combat,
+        this.stage,
+        () => this.menu,
+        () => this.buttons.find((btn) => btn.index === this.cursor),
+      )
+      if (damage) {
+        this.flash = 0.25
+        this.injured = this.combat.actor
+        this.injuredParty = [this.injured]
+        this.notify('hit')
+      }
       if (pressed.has('back')) {
         this.back()
         return
@@ -254,7 +295,7 @@ export class Encounter {
         Number(pressed.has('left') || pressed.has('up'))
       if (dir) {
         const count = this.options.length
-        this.cursor = (this.cursor + dir + count) % count
+        this.cursor = (this.cursor + (this.menu.reverse ? -dir : dir) + count) % count
         this.warning = ''
         this.notify('move')
       }

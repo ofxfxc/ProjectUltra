@@ -2,7 +2,7 @@ import { exampleMessages } from './locales/index.ts'
 import type { Project } from '../engine/index.ts'
 import { fan, hurdles, rain } from './waves.ts'
 
-import { conduct, wing } from './strategies.ts'
+import { conduct, score, wing } from './strategies.ts'
 import { studies } from './studies.ts'
 import { warden, vault } from './chapter.ts'
 
@@ -138,6 +138,7 @@ export const project: Project = {
       ],
       waves: studies,
       strategy: conduct,
+      menu: score,
     },
     moth: {
       flavor: '@moth.flavor',

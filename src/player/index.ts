@@ -17,7 +17,6 @@ export {
   type MusicScene,
 } from './audio.ts'
 import { drawBattle } from './battle.ts'
-import { slots } from './commands.ts'
 import { Practice } from './practice.ts'
 import { text, type Ink } from './paint.ts'
 export { Frames, type FramesOptions, type FrameSource } from './frames.ts'
@@ -173,10 +172,8 @@ export class Player {
           return
         }
         if (b && b.options.length) {
-          const slot = slots(b).find(
-            (r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h,
-          )
-          if (slot) b.choose(slot.index)
+          const slot = b.pick(p.x, p.y)
+          if (slot !== undefined) b.choose(slot)
           else if (p.y >= 389 || p.x < 80) this.input.tap('back')
           return
         }
@@ -192,14 +189,12 @@ export class Player {
         if (c.hasPointerCapture(e.pointerId)) this.pointer = pos(e)
         else if (e.pointerType === 'mouse' && this.battle && !this.paused) {
           const p = pos(e)
-          const slot = slots(this.battle).find(
-            (r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h,
-          )
-          if (slot) {
-            this.battle.cursor = slot.index
+          const slot = this.battle.pick(p.x, p.y)
+          if (slot !== undefined) {
+            this.battle.cursor = slot
             this.battle.message = ''
           }
-          c.style.cursor = slot ? 'pointer' : 'default'
+          c.style.cursor = slot !== undefined ? 'pointer' : 'default'
         }
       },
       { signal },

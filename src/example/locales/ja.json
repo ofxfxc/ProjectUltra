@@ -112,5 +112,8 @@
   "maestro.resting": "静かに…最後の音を聴きたい。",
   "maestro.shift": "小節線では止められないよ。",
   "maestro.coda": "最後の一節。離さないで。",
-  "maestro.dodge": "指揮者は強拍をかわした。"
+  "maestro.dodge": "指揮者は強拍をかわした。",
+  "maestro.menu": "ピンクの音符からカーソルを逃がせ！",
+  "maestro.flip": "コマンドが入れ替わった！",
+  "maestro.lock": "１つ封印された！２つの音符をよけろ！"
 }

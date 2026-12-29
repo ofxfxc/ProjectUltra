@@ -42,5 +42,6 @@
   "hint.fatigue": "Fatigue +{amount}",
   "hint.tired": "TIRED",
   "hint.all": "All",
-  "hint.freeze": "Freeze"
+  "hint.freeze": "Freeze",
+  "error.locked": "That command is locked."
 }

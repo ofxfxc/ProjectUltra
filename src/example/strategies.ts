@@ -1,4 +1,10 @@
-import { continuousGraze, sequence, type EnemyStrategy, type WaveFactory } from '../engine/index.ts'
+import {
+  continuousGraze,
+  sequence,
+  type EnemyStrategy,
+  type MenuScript,
+  type WaveFactory,
+} from '../engine/index.ts'
 
 /** @brief 阶段控制候选攻击。同一阶段会轮换波次，并对上次的防守方式作出回应。 */
 export const conduct: EnemyStrategy = ({ round, enemy, previous }) => {
@@ -62,4 +68,29 @@ export function wing(side: -1 | 1): WaveFactory {
       },
     }),
   })
+}
+/** @brief 终乐章中选令栏本身就是谱面。每个音符在下一小节生成新 ID。 */
+export const score: MenuScript = ({ time, combat }) => {
+  const phase = combat.enemies[0].stage
+  const period = phase === 2 ? 4 : 5.4
+  const hazards = Array.from({ length: phase === 2 ? 2 : 1 }, (_, i) => {
+    const t = Math.max(0, time - 0.7) + (period * i) / 2
+    const progress = (t % period) / period
+    const reverse = i === 1
+    return {
+      id: i + '-' + Math.floor(t / period),
+      x: 400 + (reverse ? -1 : 1) * 830 * (progress - 0.5),
+      y: 380 + Math.round(Math.sin(12 * progress) * 4),
+      radius: 10,
+      damage: phase === 2 ? 3 : 2,
+      warning: time < 0.7 || progress < 0.05,
+    }
+  })
+  return {
+    hazards,
+    hint: ['@maestro.menu', '@maestro.flip', '@maestro.lock'][phase],
+    order: phase === 1 ? ['spare', 'magic', 'attack', 'item', 'act', 'defend'] : undefined,
+    locked: phase === 2 ? [Math.floor(time / 3) % 2 ? 'magic' : 'attack'] : undefined,
+    offsets: Array.from({ length: 6 }, (_, i) => ({ x: 0, y: Math.round(Math.sin(time * 3 + i) * 5) })),
+  }
 }
