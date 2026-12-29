@@ -1,0 +1,41 @@
+{
+  "name": "project-ultra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "node tools/build.mjs --serve",
+    "check": "tsc --noEmit",
+    "build": "npm run check && npm run lib && node tools/build.mjs",
+    "docs": "node tools/docs.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node tests/browser.mjs",
+    "lib": "tsc -p tsconfig.lib.json && node tools/types.mjs",
+    "prepack": "npm run lib",
+    "format": "prettier --write src tools tests"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright-core": "1.58.2",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "description": "Modular TypeScript engine for turn-based bullet-hell RPGs",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/engine/index.d.ts",
+      "import": "./dist/engine/index.js"
+    },
+    "./player": {
+      "types": "./dist/player/index.d.ts",
+      "import": "./dist/player/index.js"
+    }
+  }
+}

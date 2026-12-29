@@ -1,0 +1,112 @@
+import { World } from './world.ts'
+import type { Room, Point } from './world.ts'
+import { Encounter, type EncounterSpec, type Feedback } from './encounter.ts'
+import type { Hero, Item } from './combat.ts'
+
+/** @brief 游戏内容入口。id 应随不兼容的存档格式一起升级。 */
+export interface Project {
+  id: string
+  rooms: Room[]
+  heroes: Hero[]
+  items: Item[]
+  encounters: Record<string, EncounterSpec>
+}
+
+/** @brief 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。 */
+export class Game {
+  readonly world: World
+  readonly project: Project
+  party: Hero[]
+  bag: Item[]
+  battle?: Encounter
+  private notify: (event: Feedback) => void
+
+  /** @brief 由纯内容配置创建游戏；多个实例间不共享进度。 */
+  constructor(project: Project, notify: (event: Feedback) => void = () => {}) {
+    if (!project.heroes.length) throw new RangeError('至少需要一名队员')
+    this.project = project
+    this.world = new World(project.rooms, project.heroes.length - 1)
+    this.party = project.heroes.map((h) => ({
+      ...h,
+      maxHp: h.maxHp ?? h.hp,
+      skills: h.skills.map((skill) => ({ ...skill, effect: { ...skill.effect } })),
+    }))
+    this.bag = project.items.map((i) => ({ ...i }))
+    this.notify = notify
+  }
+
+  /** @brief 根据遭遇 ID 实例化独立的战斗，可用于训练或剧情触发。 */
+  encounter(id: string) {
+    const spec = this.project.encounters[id]
+    if (!Object.hasOwn(this.project.encounters, id) || !spec) throw new RangeError('未知遭遇 ' + id)
+    return new Encounter(spec, this.party, this.bag, this.notify)
+  }
+
+  /**
+   * @brief 更新当前场景。胜利带回 HP 和物品数量，失败退回战前状态。
+   * @return 回到地图时报告战斗结果。
+   */
+  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    if (!this.battle) {
+      this.world.step(dt, held, pressed)
+      if (this.world.encounter) this.battle = this.encounter(this.world.encounter)
+      return
+    }
+    const { stage, combat } = this.battle
+    if ((stage === 'won' || stage === 'lost') && pressed.has('ok')) {
+      if (stage === 'won') {
+        this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
+        this.bag.forEach((item, i) => (item.count = combat.items[i].count))
+      }
+      this.world.resume(stage === 'won')
+      this.battle = undefined
+      return stage
+    }
+    this.battle.step(dt, held, pressed, pointer)
+  }
+
+  /** @brief 返回可 JSON 序列化的存档。战斗中保存的是战前检查点。 */
+  save() {
+    return {
+      version: 1,
+      project: this.project.id,
+      world: this.world.save(),
+      hp: this.party.map((h) => h.hp),
+      items: this.bag.map((i) => i.count),
+    }
+  }
+
+  /** @brief 验证存档并载入。失败时保留原状态，不接受其他项目的数据。 */
+  restore(data: unknown): boolean {
+    if (!data || typeof data !== 'object') return false
+    const s = data as ReturnType<Game['save']>
+    if (
+      s.version !== 1 ||
+      s.project !== this.project.id ||
+      !Array.isArray(s.hp) ||
+      s.hp.length !== this.party.length ||
+      !Array.isArray(s.items) ||
+      s.items.length !== this.bag.length
+    )
+      return false
+    const valid = (v: number) => Number.isSafeInteger(v) && v >= 0
+    if (
+      !this.party.every((h, i) => valid(s.hp[i]) && s.hp[i] <= h.maxHp!) ||
+      !s.hp.some((v) => v > 0) ||
+      !this.bag.every((_, i) => valid(s.items[i]))
+    )
+      return false
+    // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
+    const check = new World(this.project.rooms, this.party.length - 1)
+    if (
+      !check.restore(s.world) ||
+      (check.encounter && !Object.hasOwn(this.project.encounters, check.encounter))
+    )
+      return false
+    this.world.restore(s.world)
+    this.party.forEach((h, i) => (h.hp = s.hp[i]))
+    this.bag.forEach((item, i) => (item.count = s.items[i]))
+    this.battle = this.world.encounter ? this.encounter(this.world.encounter) : undefined
+    return true
+  }
+}

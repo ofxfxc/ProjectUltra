@@ -1,0 +1,278 @@
+import { Arena, type ArenaOptions, type Point } from './arena.ts'
+import { Combat, type Command, type Enemy, type Hero, type Item } from './combat.ts'
+
+/** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
+export type WaveFactory = (round: number, combat: Combat) => ArenaOptions
+
+/** @brief 一次遭遇的数据。波次默认循环，也可以由工厂按敌人的状态选择。 */
+export interface EncounterSpec {
+  enemies: Enemy[]
+  waves: WaveFactory[]
+  tp?: number
+  /** @brief 返回受击成员的索引。默认依次轮换存活成员。 */
+  hitTarget?: (battle: Combat, hits: number) => number
+}
+
+/** @brief 指令菜单项。id 表示原始数组索引，过滤掉退场目标后仍然有效。 */
+export interface Option {
+  id: number
+  text: string
+  hint: string
+}
+
+/** @brief 一次战斗对宿主发出的音效或反馈事件。 */
+export type Feedback = 'move' | 'ok' | 'pulse' | 'hit' | 'win'
+
+const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
+const titles = ['攻击', '行动', '魔法', '道具', '饶恕', '防御']
+const hints = [
+  '在标线重合时确认，造成伤害。',
+  '选择互动，提高敌人的饶恕值。',
+  '消耗 TP 施放技能。',
+  '使用背包中的消耗品。',
+  '让饶恕值达到 100% 的敌人离场。',
+  '本回合减伤，并获得 16 TP。',
+]
+type Stage = 'command' | 'target' | 'detail' | 'timing' | 'log' | 'wave' | 'won' | 'lost'
+type Page = { stage: Stage; cursor: number }
+
+/**
+ * @brief 串联多人指令、攻击判定、行动日志和弹幕的无界面控制器。
+ * @details 每个实例只拥有一场遭遇的状态。可自定义界面或直接使用底层 Combat。
+ */
+export class Encounter {
+  readonly combat: Combat
+  readonly spec: EncounterSpec
+  stage: Stage = 'command'
+  cursor = 0
+  round = 0
+  arena?: Arena
+  message = ''
+  log: string[] = []
+  elapsed = 0
+  flash = 0
+  injured = -1
+  private history: Page[] = []
+  private action: (typeof actions)[number] = 'attack'
+  private detail = 0
+  private target = 0
+  private attacks: number[] = []
+  private quality: number[] = []
+  private hits = 0
+  private notify: (event: Feedback) => void
+
+  /** @brief 配置战斗和可选的反馈接收器。 */
+  constructor(
+    spec: EncounterSpec,
+    heroes: Hero[],
+    items: Item[] = [],
+    notify: (event: Feedback) => void = () => {},
+  ) {
+    if (!spec.waves.length) throw new Error('遭遇至少需要一个波次')
+    this.spec = spec
+    this.combat = new Combat(heroes, spec.enemies, items, spec.tp)
+    this.notify = notify
+    if (this.combat.phase === 'lost') this.stage = 'lost'
+  }
+
+  /** @brief 当前等待攻击判定的队员索引。 */
+  get attacker() {
+    return this.attacks[0]
+  }
+
+  /** @brief 0 到 1 的判定条位置，目标为 0.75。 */
+  get meter() {
+    return Math.min(1, this.elapsed / 1.3)
+  }
+
+  private get healing() {
+    return (
+      this.action === 'item' ||
+      (this.action === 'magic' &&
+        !!this.combat.party[this.combat.actor].skills[this.detail]?.effect.heal)
+    )
+  }
+
+  /** @brief 当前可选项，界面可按任意样式排列。 */
+  get options(): Option[] {
+    const b = this.combat
+    if (this.stage === 'command') return titles.map((text, id) => ({ id, text, hint: hints[id] }))
+    if (this.stage === 'target') {
+      if (this.healing)
+        return b.party.map((h, id) => ({ id, text: h.name, hint: 'HP ' + h.hp + '/' + h.maxHp }))
+      return b.enemies.flatMap((e, id) =>
+        e.hp && !e.spared
+          ? [{ id, text: e.name, hint: 'HP ' + e.hp + '/' + e.maxHp + '   饶恕 ' + e.mercy + '%' }]
+          : [],
+      )
+    }
+    if (this.stage === 'detail') {
+      if (this.action === 'act')
+        return b.enemies[this.target].acts.map((a, id) => ({
+          id,
+          text: a.name,
+          hint: a.hint ?? '饶恕 +' + a.mercy + '%',
+        }))
+      if (this.action === 'magic')
+        return b.party[b.actor].skills.map((s, id) => ({
+          id,
+          text: s.name,
+          hint:
+            s.cost +
+            ' TP  ·  ' +
+            (s.effect.heal
+              ? '回复 ' + s.effect.heal
+              : s.effect.damage
+                ? '伤害 ' + s.effect.damage
+                : '饶恕 +' + s.effect.mercy + '%'),
+        }))
+      return b.items.map((s, id) => ({
+        id,
+        text: s.name,
+        hint: '剩余 ' + b.availableItem(id) + '  ·  回复 ' + s.heal,
+      }))
+    }
+    return []
+  }
+
+  private enter(stage: Stage, cursor = 0) {
+    this.stage = stage
+    this.elapsed = 0
+    this.cursor = cursor
+    this.message = ''
+  }
+
+  private next(stage: Stage) {
+    const previous = { stage: this.stage, cursor: this.cursor }
+    this.enter(stage)
+    if (!this.options.length) {
+      this.enter(previous.stage, previous.cursor)
+      this.message = '没有可选项'
+    } else this.history.push(previous)
+  }
+
+  private submit(command: Command) {
+    if (!this.combat.plan(command)) {
+      this.message = '无法使用，请检查 TP、道具数量或目标'
+      return
+    }
+    this.history = []
+    if (this.combat.actor >= 0) {
+      this.enter('command')
+      return
+    }
+    this.attacks = this.combat.plans.filter((p) => p.command.kind === 'attack').map((p) => p.actor)
+    this.quality = []
+    if (this.attacks.length) this.enter('timing')
+    else this.resolve()
+  }
+
+  private resolve() {
+    this.log = this.combat.resolve(this.quality)
+    this.enter('log')
+    this.notify(this.combat.phase === 'won' ? 'win' : 'pulse')
+  }
+
+  private afterLog() {
+    if (this.combat.phase === 'won') {
+      this.enter('won')
+      return
+    }
+    const create = this.spec.waves[this.round % this.spec.waves.length]
+    this.arena = new Arena(create(this.round, this.combat))
+    this.enter('wave')
+  }
+
+  /** @brief 按当前菜单的显示顺序确认选项，支持鼠标和脚本。 */
+  choose(index: number) {
+    const opt = this.options[index]
+    if (!opt) return
+    this.notify('ok')
+    this.cursor = index
+    if (this.stage === 'command') {
+      this.action = actions[index]
+      if (this.action === 'defend') this.submit({ kind: 'defend', target: 0 })
+      else this.next(this.action === 'magic' || this.action === 'item' ? 'detail' : 'target')
+    } else if (this.stage === 'detail') {
+      this.detail = opt.id
+      if (this.action === 'act') this.submit({ kind: 'act', target: this.target, index: this.detail })
+      else this.next('target')
+    } else {
+      this.target = opt.id
+      if (this.action === 'act') this.next('detail')
+      else if (this.action === 'item' || this.action === 'magic') {
+        this.submit({ kind: this.action, target: this.target, index: this.detail })
+      } else this.submit({ kind: this.action, target: this.target })
+    }
+  }
+
+  private back() {
+    const previous = this.history.pop()
+    if (previous) this.enter(previous.stage, previous.cursor)
+    else if (this.combat.undo()) this.enter('command')
+    this.notify('move')
+  }
+
+  private judge(confirmed: boolean) {
+    const actor = this.attacks.shift()!
+    this.quality[actor] = confirmed ? Math.max(0.15, 1 - Math.abs(this.meter - 0.75) * 1.7) : 0
+    this.elapsed = 0
+    if (this.attacks.length === 0) this.resolve()
+    else this.notify('pulse')
+  }
+
+  private dodge(dt: number, held: ReadonlySet<string>, pointer?: Point) {
+    const a = this.arena!
+    const { tp, damage } = a.update(dt, held, pointer)
+    const b = this.combat
+    if (tp) b.graze(tp)
+    if (damage) {
+      const living = b.party.flatMap((h, i) => (h.hp > 0 ? [i] : []))
+      this.injured = this.spec.hitTarget?.(b, this.hits) ?? living[this.hits % living.length]
+      this.hits++
+      b.hit(this.injured, damage)
+      this.flash = 0.25
+      this.notify('hit')
+    }
+    if (b.phase === 'lost') this.enter('lost')
+    else if (a.remaining <= 0) {
+      this.round++
+      b.endWave()
+      this.arena = undefined
+      this.enter('command')
+    }
+  }
+
+  /**
+   * @brief 推进一次战斗。菜单支持方向键、确认、返回。
+   * @param dt 秒数，建议固定步长 1/60。
+   * @param held 按住的动作。
+   * @param pressed 刚按下的动作。
+   * @param pointer 可选的闪避目标，使用弹幕场坐标。
+   */
+  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    this.elapsed += dt
+    this.flash = Math.max(0, this.flash - dt)
+    if (this.stage === 'wave') this.dodge(dt, held, pointer)
+    else if (this.stage === 'timing') {
+      if (pressed.has('ok') || this.meter >= 1) this.judge(pressed.has('ok'))
+    } else if (this.stage === 'log') {
+      if (pressed.has('ok') || this.elapsed >= 2.4) this.afterLog()
+    } else if (this.stage !== 'won' && this.stage !== 'lost') {
+      if (pressed.has('back')) {
+        this.back()
+        return
+      }
+      const dir =
+        Number(pressed.has('right') || pressed.has('down')) -
+        Number(pressed.has('left') || pressed.has('up'))
+      if (dir) {
+        const count = this.options.length
+        this.cursor = (this.cursor + dir + count) % count
+        this.message = ''
+        this.notify('move')
+      }
+      if (pressed.has('ok')) this.choose(this.cursor)
+    }
+  }
+}

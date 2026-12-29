@@ -1,0 +1,67 @@
+import { Arena, type Point, type Encounter } from '../engine/index.ts'
+import { grid, text, drawArena, type Ink } from './paint.ts'
+import { sfx } from './audio.ts'
+
+/** @brief 单独运行遭遇的每一种弹幕。不消耗剧情背包和队伍生命。 */
+export class Practice {
+  index = 0
+  arena: Arena
+  hits = 0
+  private example: Encounter
+
+  /** @brief 复用遭遇定义，首波立即开始。 */
+  constructor(example: Encounter) {
+    this.example = example
+    this.arena = this.create()
+  }
+
+  private create() {
+    this.hits = 0
+    return new Arena(this.example.spec.waves[this.index](this.index, this.example.combat))
+  }
+
+  /** @brief 选择波次，支持前后循环。 */
+  cycle(dir: number) {
+    const n = this.example.spec.waves.length
+    this.index = (this.index + n + dir) % n
+    this.arena = this.create()
+    sfx('ok')
+  }
+
+  /** @brief 训练结束后，确认重试，返回切换波次。 */
+  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    if (pressed.has('back')) {
+      this.cycle(1)
+      return
+    }
+    if (!this.arena.remaining) {
+      if (pressed.has('ok')) this.cycle(0)
+      return
+    }
+    const { damage } = this.arena.update(dt, held, pointer)
+    if (damage) {
+      this.hits++
+      sfx('hit')
+    }
+  }
+
+  /** @brief 渲染训练 HUD 和结束提示。 */
+  draw(c: Ink, t: number) {
+    grid(c, t, 432)
+    c.save()
+    c.translate(0, 58)
+    drawArena(c, this.arena)
+    c.restore()
+    text(
+      c,
+      '‹     波次 ' + (this.index + 1) + ' / ' + this.example.spec.waves.length + '     ›',
+      384,
+      51,
+      22,
+      '#ffd366',
+    )
+    text(c, '受击 ' + this.hits + '     擦弹 +' + this.arena.tp + ' TP', 384, 337, 18)
+    const hint = this.arena.mode === 'gravity' ? '↑ / Z  跳跃' : '方向键移动'
+    text(c, (this.arena.remaining ? hint : 'Z  重试') + '      X  下一波', 384, 388, 17, '#c5bcdd')
+  }
+}
