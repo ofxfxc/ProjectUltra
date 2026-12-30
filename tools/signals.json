@@ -861,6 +861,18 @@
     "en": "One attacker's timing score is final. Damage will be resolved later.",
     "ja": "各攻撃者の評価が確定。ダメージ計算は後に行う。"
   },
+  "trigger:after": {
+    "target": "edge.id",
+    "cancel": false,
+    "en": "The callback for this edge finished normally. Use group and id to identify the source.",
+    "ja": "この動作が完了しました。group と id で発生元を特定できます。"
+  },
+  "trigger:before": {
+    "target": "edge.id",
+    "cancel": true,
+    "en": "Veto the action for one rising edge, periodic pulse or falling edge. Timers still advance.",
+    "ja": "条件の成立、周期、解除の各時点で動作を中止できます。計時は続きます。"
+  },
   "wave:contact": {
     "target": "agent.id?",
     "cancel": true,

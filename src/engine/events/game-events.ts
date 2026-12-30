@@ -1,5 +1,6 @@
 /** @file 已知系统事件的类型契约。项目可通过 Topic 声明自己的强类型通道。 */
 import type { AnimationEvents } from '../motion/model.ts'
+import type { TriggerEvents } from '../logic/triggers.ts'
 import type { UtilityEvents } from '../logic/utility.ts'
 import type { StateEvents } from '../logic/model.ts'
 import type { CheckpointEvents } from '../archive.ts'
@@ -47,6 +48,7 @@ export function advanceTime(events: GameBus, dt: number, phase: SimulationPhase)
 export interface GameEvents
   extends AnimationEvents,
     UtilityEvents,
+    TriggerEvents,
     StateEvents,
     CheckpointEvents,
     LootEvents,
