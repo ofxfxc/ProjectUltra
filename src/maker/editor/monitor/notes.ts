@@ -1,0 +1,87 @@
+/** @file 试玩调试记录。只保留模拟帧、短标识和经过检查的动作，不保留游戏和插件对象。 */
+import type { GameScope, Signal, FollowerStatus } from '../../../engine/index.ts'
+import { isChannel } from '../../project/channel-names.ts'
+import type { Channel } from '../../project/signals.ts'
+import type { Activation, OrderResult, FiredRule, ActionReport } from '../../project/logic/order.ts'
+import type { StageRecord } from '../../project/circuit.ts'
+import type { Order } from '../../project/logic/model.ts'
+import { readOrder } from '../../project/logic/read.ts'
+
+export type Note =
+  | { kind: 'map' | 'stage'; channel: Channel; before: boolean; after: boolean; by?: string }
+  | { kind: 'rule'; rule: string; phase: Order['phase']; result: Activation; count: number }
+  | { kind: 'order'; rule: string; index: number; action: Order; result: OrderResult }
+  | { kind: 'companion'; index: number; status: FollowerStatus }
+  | { kind: 'shot'; shot: string; reason: 'start' | 'complete' | 'cancelled' | 'replaced' }
+  | { kind: 'room' }
+  | { kind: 'battle'; battle: string; result: 'start' | 'won' | 'lost' | 'escaped' }
+  | { kind: 'enemy'; battle: string; foe: string; result: 'spared' | 'pacified' | 'frozen' | 'defeated' }
+export type RecordRow = Note & { frame: number; room: string; chain: string[]; id: number }
+export type BreakOn = '' | '*' | Channel
+export const limit = 256
+
+/** @brief 项目插件同样可以向开放通道派发事件。检查记录所需字段，不执行传进来的动作。 */
+export function observeNotes(scope: GameScope, record: (e: Signal<unknown>, note: Note) => void) {
+  scope.on('user:pier.staged', (e) => {
+    const r = e.data as StageRecord | undefined
+    if (!r || !isChannel(r.channel) || typeof r.after !== 'boolean' || typeof r.before !== 'boolean')
+      return
+    record(e, {
+      kind: 'stage',
+      channel: r.channel,
+      before: r.before,
+      after: r.after,
+      by: typeof r.source === 'string' ? r.source.slice(0, 96) : undefined,
+    })
+  })
+  scope.on('user:pier.rule', (e) => {
+    const r = e.data as FiredRule | undefined
+    if (
+      !r ||
+      typeof r.rule !== 'string' ||
+      !r.edge ||
+      !['enter', 'pulse', 'leave'].includes(r.edge.phase) ||
+      !['accepted', 'miss', 'spent', 'denied'].includes(r.result)
+    )
+      return
+    record(e, {
+      kind: 'rule',
+      rule: r.rule.slice(0, 40),
+      phase: r.edge.phase,
+      result: r.result,
+      count: Number.isSafeInteger(r.edge.count) ? r.edge.count : 1,
+    })
+  })
+  scope.on('user:pier.ordered', (e) => {
+    const r = e.data as ActionReport | undefined
+    if (
+      !r ||
+      typeof r.rule !== 'string' ||
+      !Number.isSafeInteger(r.index) ||
+      !['applied', 'blocked', 'cancelled', 'fault'].includes(r.result)
+    )
+      return
+    let action: Order
+    try {
+      action = readOrder(r.action, 'action')
+    } catch {
+      return
+    }
+    record(e, { kind: 'order', rule: r.rule.slice(0, 40), index: r.index, action, result: r.result })
+  })
+  scope.on('room:enter', (e) => record(e, { kind: 'room' }))
+  scope.on('follower:state', (e) =>
+    record(e, { kind: 'companion', index: e.data.index, status: e.data.status }),
+  )
+  scope.on('camera:start', (e) => record(e, { kind: 'shot', shot: e.data.id, reason: 'start' }))
+  scope.on('camera:end', (e) => record(e, { kind: 'shot', shot: e.data.id, reason: e.data.reason }))
+  scope.on('battle:start', (e) =>
+    record(e, { kind: 'battle', battle: e.data.battle.id, result: 'start' }),
+  )
+  scope.on('battle:closed', (e) =>
+    record(e, { kind: 'battle', battle: e.data.battle.id, result: e.data.result }),
+  )
+  scope.on('enemy:leave', (e) =>
+    record(e, { kind: 'enemy', battle: e.data.battle.id, foe: e.data.agent.id, result: e.data.reason }),
+  )
+}
