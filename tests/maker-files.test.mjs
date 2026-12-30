@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { strFromU8, unzipSync } from 'fflate'
 import { textLimits, languages, readDraft } from '../src/maker/project/draft.ts'
 import { maxRules, maxTests, remarkLength, nextRule } from '../src/maker/project/tactics.ts'
+import { blankGround, size, patchKeys, underFoot } from '../src/maker/project/ground.ts'
+import { gardenId } from '../src/kit/index.ts'
 import { maxPieces, messageLength, newPiece } from '../src/maker/project/pieces.ts'
 import { lookFields } from '../src/player/index.ts'
 import { fresh } from '../src/maker/defaults.ts'
@@ -101,6 +103,13 @@ test('所有模块同时写满，三语文本含需转义的尖括号，单页�
   d.pieces = Array.from({ length: maxPieces }, (_, n) =>
     newPiece('prop-' + String(n).padStart(24, 'a'), { x: 123, y: 300 }, 'talk'),
   )
+  const ground = (d.map.ground = blankGround())
+  const dense = Array.from({ length: size }, (_, cell) =>
+    gardenId('light', !underFoot(cell, d.map.spawn) && !underFoot(cell, d.map.post)),
+  )
+  ground.base = dense
+  for (const key of patchKeys) ground.layers[key] = dense.slice()
+  ground.plates = dense.map((_, cell) => ({ cell, edge: 'leave', channel: 'H', write: 'toggle' }))
   const rules = []
   for (let i = 0; i < maxRules; i++) {
     const r = nextRule(rules, 3)
