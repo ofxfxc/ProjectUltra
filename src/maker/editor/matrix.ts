@@ -22,6 +22,24 @@ export class Matrix {
   private readonly rows: HTMLElement[] = []
   private readonly cols: HTMLElement[] = []
   private active = -1
+  private origin?: HTMLButtonElement
+
+  /** @brief 弹体的发射格独立于当前播放拍号。返回供定位按钮显示的拍号和方位。 */
+  trace(index?: number) {
+    this.origin?.removeAttribute('data-origin')
+    this.origin = index === undefined ? undefined : this.cells[index]
+    if (!this.origin || index === undefined) return
+    this.origin.setAttribute('data-origin', '')
+    const row = Math.floor(index / 8)
+    const lane = this.book.score.mode === 'guard' ? compass[row] : String(row + 1)
+    return (index % 8) + 1 + ' / ' + lane
+  }
+
+  /** @brief 聚焦发射格，不直接修改谱面或丢弃暂停中的录像。 */
+  focusTrace() {
+    this.origin?.scrollIntoView({ block: 'center' })
+    this.origin?.focus({ preventScroll: true })
+  }
 
   constructor(s: Session) {
     this.book = s

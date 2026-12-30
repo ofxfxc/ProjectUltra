@@ -46,6 +46,7 @@ const stage = new Stage(
 )
 const recordings = new RunPanel(
   book,
+  panel.matrix,
   () => run('record'),
   (frame) => stage.seek(frame),
 )

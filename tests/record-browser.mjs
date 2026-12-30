@@ -56,6 +56,12 @@ export async function recordWave(page, shot) {
   assert.ok(await page.isDisabled('#run-keep'))
   await hit('run-jump')
   await frame(first)
+  await hit('run-cell')
+  assert.equal(await page.locator('#matrix [data-origin]:focus').count(), 1)
+  const index = missed.cues.find((c) => c.kind === 'hit').cell
+  assert.equal(await page.getAttribute('#matrix [data-origin]', 'data-cell'), String(index))
+  assert.notEqual(await page.getAttribute('#matrix [data-origin]', 'data-ink'), '.')
+  assert.ok(!(await page.locator('#matrix .beat[data-origin]').count()))
   await shot?.('hit')
   await hit('run-lead')
   await frame(first - 30)

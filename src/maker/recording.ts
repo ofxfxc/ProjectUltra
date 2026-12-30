@@ -10,7 +10,13 @@ export function notation(w: Score) {
 }
 
 /** @brief 接触对应的输入帧，1 代表第一次 step 刚刚结束。 */
-export type Cue = Pick<Contact, 'id' | 'kind'> & { frame: number }
+export type Cue = Pick<Contact, 'id' | 'kind'> & { frame: number; cell?: number }
+
+/** @brief 从实发弹读取发射格。净化后生成的拾取物继承来源，与当前拍号和实际发射总数无关。 */
+function locate(trace: string | undefined) {
+  const cell = /^score\/([0-7])\/([0-7])$/.exec(trace ?? '')
+  return cell ? Number(cell[1]) + 8 * Number(cell[2]) : undefined
+}
 
 /** @brief 校验过的真实试跑。短片段和受击片段可用来分段练习，不得标为无伤。 */
 export interface Take {
@@ -34,8 +40,8 @@ export function inspectTake(draft: Draft, index: number, input: unknown) {
   const cues: Cue[] = []
   try {
     const review = reviewWave(makeGame(draft), input, {
-      onContact(frame, { id, kind }) {
-        cues.push({ frame, id, kind })
+      onContact(frame, { id, kind, trace }) {
+        cues.push({ frame, id, kind, cell: locate(trace) })
       },
     })
     if (!review.verified) return 'record.drift' as const

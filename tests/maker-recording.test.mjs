@@ -75,3 +75,25 @@ test('最大时长谱面每帧使用不同指针位置也不超出导入限制',
   assert.ok(Buffer.byteLength(recordingFile(take)) <= recordingLimit)
   r.dispose()
 })
+
+test('谱面坐标从实际弹体读取。分裂和发射前的空格不会打乱净化、拾取或举盾方向', () => {
+  const d = eighthBell(),
+    p = makeGame(d)
+  const cells = (i) => inspectTake(d, i, demonstration(p, i, d.waves[i])).cues
+  assert.deepEqual(
+    cells(0).map((c) => c.cell),
+    [26, 29, 31, 39],
+  )
+  assert.deepEqual(
+    cells(1).map((c) => c.cell),
+    [0, 9, 18, 27, 36, 45, 54, 63],
+  )
+  const light = cells(2)
+  assert.ok(light.some((c) => c.kind === 'purify'))
+  assert.deepEqual(
+    light.filter((c) => c.kind === 'pickup').map((c) => c.cell),
+    [30, 38],
+  )
+  // 光照净化会在两列之间生成额外弹体，因此不能按发射 ID 顺序去数格子。
+  assert.ok(light.at(-1).id > d.waves[2].columns.join('').replaceAll('.', '').length)
+})

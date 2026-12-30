@@ -27,10 +27,11 @@ function path(w: Score, row: number) {
       : box.top + 12 + row * 24
   return { x: box.right, y, dx: -w.speed, dy: 0 }
 }
-function launch(a: Arena, w: Score, row: number, mark: Brush) {
+function launch(a: Arena, w: Score, column: number, row: number, mark: Brush) {
   if (mark === '.') return
   const shot: Shot = {
     ...path(w, row),
+    trace: `score/${column}/${row}`,
     radius: w.mode === 'guard' ? 6 : 8.5,
     damage: w.damage,
     rule: rules[mark],
@@ -74,7 +75,8 @@ export function scoreWave(w: Score): WaveFactory {
           const degrees = col === 7 ? 0 : Math.sin(((col + 1) * Math.PI) / 4) * w.tilt
           a.reshape({ rotation: (degrees * Math.PI) / 180 }, interval)
         }
-        for (const [row, mark] of Array.from(w.columns[col]).entries()) launch(a, w, row, mark as Brush)
+        for (const [row, mark] of Array.from(w.columns[col]).entries())
+          launch(a, w, col, row, mark as Brush)
       },
     }),
   })

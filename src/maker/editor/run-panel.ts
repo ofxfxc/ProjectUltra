@@ -1,6 +1,7 @@
 /** @file 波次录像的保存、读回和定位。只在暂停或结束后校验，游戏逐帧运行时不反复模拟。 */
 import type { WaveRun, WaveTape } from '../../engine/index.ts'
 import { inspectTake, recordingFile, recordingLimit, Takes, type Take } from '../recording.ts'
+import type { Matrix } from './matrix.ts'
 import type { Session } from './state.ts'
 import type { Label } from './labels.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
@@ -15,13 +16,17 @@ export class RunPanel {
   private readonly cue = select('run-cue')
   private readonly picker = input('run-file')
   private readonly book: Session
+  private readonly grid: Matrix
   private active?: Take
   private current?: WaveRun
   private at = -1
   private epoch = 0
 
-  constructor(book: Session, play: () => void, seek: (frame: number) => void) {
+  constructor(book: Session, grid: Matrix, play: () => void, seek: (frame: number) => void) {
     this.book = book
+    this.grid = grid
+    this.cue.onchange = () => this.locate()
+    button('run-cell').onclick = () => grid.focusTrace()
     button('run-replay').onclick = play
     button('run-keep').onclick = () => {
       if (!this.active) return
@@ -84,6 +89,14 @@ export class RunPanel {
     }
   }
 
+  private locate() {
+    const contact = (this.active ?? this.stored)?.cues[this.cue.selectedIndex]
+    const cell = this.grid.trace(contact?.cell)
+    const button = el('run-cell')
+    button.hidden = !cell
+    if (cell) setText(button, this.book.tr('record.origin') + ' ' + cell)
+  }
+
   private draw(take: Take | undefined, live: boolean) {
     const t = this.book.tr,
       status = el('run-result')
@@ -131,10 +144,12 @@ export class RunPanel {
           cues.findIndex((c) => c.kind === 'hit'),
         )
     }
+    this.locate()
   }
 
   reset(live = false, preview?: Take) {
     this.epoch++
+    this.grid.trace()
     this.active = preview
     this.current = undefined
     this.at = -1
@@ -145,6 +160,7 @@ export class RunPanel {
   /** @brief 回放拖动时复用完整的接触列表。接手后第一帧开始独立录制。 */
   update(run: WaveRun, paused: boolean) {
     if (!paused && !run.done) {
+      if (!this.root.hidden) this.grid.trace()
       this.root.hidden = true
       if (!run.replaying) this.active = undefined
       return
