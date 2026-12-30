@@ -49,7 +49,7 @@ function balance(glyphs: readonly Glyph[], sizes: number[], lines: number, area:
       if (!end) continue
       const mark = glyphs[end - 1].value
       // 约一个半字的行宽偏差换取停顿处断句，仍不给长短悬殊的两行让路。
-    const bonus = endMark.test(mark) ? 10 : pauseMark.test(mark) ? 6 : 0
+      const bonus = endMark.test(mark) ? 10 : pauseMark.test(mark) ? 6 : 0
       for (const from of cuts) {
         if (from >= end) break
         const width = total[end] - total[from]
