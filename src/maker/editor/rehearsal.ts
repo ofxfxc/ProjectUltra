@@ -7,9 +7,8 @@ import type { LensPlan } from '../project/lens/model.ts'
 import type { Session } from './state.ts'
 
 /** @brief 只加载，不推进逻辑时钟。可传入尚未应用的镜头清单。 */
-export function rehearsal(s: Session, lens: LensPlan | undefined = s.page.lens) {
+export function rehearsal(s: Session, lens: LensPlan | undefined = s.page.lens, d = s.draft) {
   const id = s.board.room
-  const d = s.draft
   const draft =
     id === homeId
       ? { ...d, lens }

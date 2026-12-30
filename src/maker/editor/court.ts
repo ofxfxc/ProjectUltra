@@ -84,7 +84,11 @@ export function moonCourt(map: Placement, channel?: Channel): Ground {
 
 /** @brief 回到旧码头前先检查范围，绝不自动挪动已有角色和隐藏物。 */
 export function fitsPier(d: District) {
-  return [...targets.map((k) => d.map[k]), ...(d.pieces ?? [])].every(
+  return [
+    ...targets.map((k) => d.map[k]),
+    ...(d.pieces ?? []),
+    ...(d.paths?.flatMap((r) => r.points) ?? []),
+  ].every(
     ({ x, y }) =>
       x >= mapLimits.x[0] && x <= mapLimits.x[1] && y >= mapLimits.y[0] && y <= mapLimits.y[1],
   )
