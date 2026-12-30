@@ -55,3 +55,48 @@ test('独练十一张夜市谱，每张都能无伤重放。鼓阵能挡六次�
     copy.dispose()
   }
 })
+
+test('两位摊主独立出手，原地能被双方击中，两段合奏各有无伤路线', () => {
+  const project = makeGame(whalelight()),
+    duo = project.encounters.dusk
+  const turns = [0, 1].map((index) => ({
+    commands: [0, 1].map((target) => ({ kind: 'act', index, target })),
+  }))
+  duo.scenarios = turns.map((_, i) => ({
+    name: 'Duet ' + (i + 1),
+    reactive: true,
+    turns: turns.slice(0, i + 1),
+  }))
+  const routes = [
+    [[0, 40, 'up']],
+    [
+      [0, 40, 'down'],
+      [89, 178, 'up'],
+      [188, 277, 'down'],
+      [281, 300, 'up'],
+    ],
+  ]
+  for (const [i, seq] of routes.entries()) {
+    const run = () => new WaveRun(project, 'dusk', duo.waves.length + i)
+    const still = run(),
+      hits = new Set()
+    while (!still.done) {
+      still.step()
+      for (const e of still.arena.contacts) if (e.kind === 'hit') hits.add(e.source)
+    }
+    assert.deepEqual(hits, new Set([0, 1]))
+    still.dispose()
+    const active = run()
+    while (!active.done) {
+      const step = seq.find(([start, end]) => start <= active.frames && active.frames < end)
+      active.step(new Set(step ? [step[2]] : []))
+    }
+    assert.equal(active.hits, 0)
+    if (i) assert.ok(active.result.grazes >= 2)
+    const tape = active.tape()
+    active.dispose()
+    const replay = WaveRun.replay(project, tape, tape.frames)
+    assert.equal(replay.verified, true)
+    replay.dispose()
+  }
+})
