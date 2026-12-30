@@ -22,7 +22,7 @@ import { fieldText, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
 import { speechPanels } from './speech-panel.ts'
 import { stageBlocking } from './blocking.ts'
-import { battleCircuit } from './circuit.ts'
+import { battleCircuit, usesMarkers } from './circuit.ts'
 import { remarks } from './reactions.ts'
 
 const effect = { plain: '', shake: '{shake:1}', wave: '{wave:2}', gold: '{color:#ffcd57}' }
@@ -71,7 +71,8 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (pieces.some(pinned)) plugins.push(attachments(draft))
   if (places.some(([, page]) => page.climate)) plugins.push(weatherPlan(draft))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
-  if (draft.tactics || draft.foes?.length || reels) plugins.push(battleCircuit(draft))
+  if (draft.tactics || draft.foes?.length || reels || usesMarkers(draft))
+    plugins.push(battleCircuit(draft))
   if (draft.lineups?.some((g) => g.settlement || g.payouts)) plugins.push(settleBattles(draft))
   if (reels && draft.art) plugins.push(performances(draft.art, options.arrival))
   return {

@@ -452,3 +452,22 @@ test('在真实波次擦弹，标记先传给角色的选招记忆。剧情胜�
     g.dispose()
   }
 })
+
+test('新建单人剧本未编写选招逻辑时，标记也能传信', async () => {
+  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const d = fresh()
+  const p = newPiece('prop-market', { x: 566, y: 334 }, 'talk')
+  p.speech = [{ text: copy(''), auto: true, challenge: true }]
+  d.pieces = [p]
+  const chime = { ...newCue('mark', []), send: { channel: 'K', write: 'on' } }
+  d.waves[0].chart = { duration: 600, grid: false, cues: [chime] }
+  const g = new Game(makeGame(readDraft(d)))
+  assert.ok(g.world.interact('prop-market'))
+  for (let n = 0; n < 6 && !g.battle; n++) tap(g)
+  assert.equal(g.battle?.id, 'dusk')
+  turn(g, defend, defend)
+  assert.equal(g.battle.combat.agents[0].memory.get(wire('K')), true)
+  assert.equal(g.world.has(wire('K')), false)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

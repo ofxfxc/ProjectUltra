@@ -82,10 +82,14 @@ export function rulebooks(draft: Draft) {
   )
 }
 
+/** @brief 单人空剧本也可以让标记发声和暂存信号，无须先编辑选招规则。 */
+export const usesMarkers = (draft: Draft) =>
+  draft.waves.some((w) => w.chart?.cues.some((c) => c.kind === 'mark' && c.enabled))
+
 /** @brief 按编队顺序处理已被采纳的招式。试战、重试与失败不会修改地图。 */
 export function battleCircuit(draft: Draft): Plugin {
   const tables = rulebooks(draft)
-  const markers = draft.waves.some((w) => w.chart?.cues.some((c) => c.kind === 'mark' && c.enabled))
+  const markers = usesMarkers(draft)
   return {
     id: 'pier/circuit',
     api: 1,
