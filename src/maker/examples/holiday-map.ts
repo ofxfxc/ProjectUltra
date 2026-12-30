@@ -105,8 +105,8 @@ function walkway(locale: Locale) {
     prop('manual', 236, 248, 'talk', { reach: 80, label: sign.map, speech: manual() }),
     mill(1, 90, 246),
     prop('wind', 548, 254, 'talk', { reach: 80, label: sign.windsock, show: 'before', speech: shift() }),
-    prop('clock', 650, 253, 'talk', {
-      reach: 70,
+    prop('clock', 639, 256, 'talk', {
+      reach: 56,
       show: 'before',
       label: sign.clock,
       speech: shift(true),
@@ -118,15 +118,15 @@ function walkway(locale: Locale) {
       watch: 'J',
       speech: offDuty(false),
     }),
-    prop('clockoff', 650, 253, 'talk', {
-      reach: 70,
+    prop('clockoff', 639, 256, 'talk', {
+      reach: 56,
       label: sign.clock,
       show: 'on',
       watch: 'K',
       speech: offDuty(true),
     }),
-    prop('east1', 673, 350, 'door', {
-      reach: 65,
+    prop('east1', 689, 366, 'door', {
+      reach: 62,
       label: sign.forth,
       route: { to: 'room-free', facing: 'right', effect: 'curtain', require: 'done' },
       text: t(

@@ -248,9 +248,10 @@ for (const [fin, clock] of [
     if (fin) assert.match(use(g, 'windoff')[0], clock ? /转过身/ : /几点/)
     if (clock) {
       move(g, 649)
-      move(g, 285, 'y')
       assert.match(use(g, 'clockoff')[0], fin ? /一秒/ : /尾巴/)
     }
+    move(g, 686)
+    assert.equal(g.world.nearby?.id, 'prop-east1')
     g.dispose()
   })
 }
