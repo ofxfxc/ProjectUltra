@@ -72,6 +72,27 @@ export function survey(world: World, goal: Point) {
 
 绘制队伍时读取 `world.hero` 和 `world.followers`。移动动画用各自的 `walk`、`running` 与 `dir`。画巡逻员要读 `world.npcs` 的实时坐标。按脚底 y 排序，头顶提示最后画。可将队员、地面物件放在同一次排序里，参考 [kit](../src/kit/index.ts)。
 
+### 让同伴暂时离队
+
+[天台上的踏板](DAY_OFF.md)由同伴独自走过去。`world.followers[0]` 是第一个同伴，在事件中它的目标名为 `$ally1`。下面这段代码在有同伴、地面可通行的房间运行。调用者可以在开门后再执行返回的函数。
+
+```ts
+import type { World } from 'project-ultra'
+
+export function takePlate(world: World) {
+  const companion = world.followers[0]
+  const target = { x: 564, y: 266 }
+  if (!companion || !world.followerPath(companion, target)) return
+  if (!world.orderFollower(0, { mode: 'go', target, speed: 139, facing: 'left' })) return
+  return () => world.orderFollower(0, { mode: 'return', speed: 225 })
+}
+```
+
+- `followerPath` 预查地图和实体 NPC 的阻挡，返回的路径省略起点。`orderFollower` 返回是否接单。要确认抵达，读 `followerStatus(0)` 或监听 `follower:state`。无路时状态为 `blocked`，道路重开后继续。
+- `{ mode: 'stay', facing: 'up' }` 在原地等候。`return` 追向移动中的队形位置，到达才恢复 `trail`。离队时其他成员继续使用足迹。
+- `follower:order` 可以改写或取消指令。`follower:motion` 提供本次位移和用时，供脚步、粒子和动画使用。离队成员独立的位置、命令和到达状态保存在 `WorldSave.escorts` 中。换房会重新集合。
+- `sceneSubjects(world)` 提供同一时刻的可观察对象。确认两个对象都在场再检查距离、朝向和视线。要让镜头跟随已离队的同伴，读取 `world.followers` 中的实时位置。
+
 ### 临时队形与重新列队
 
 用 `world.formation.patch` 覆盖队友的位置、朝向和行走动画。比如在过场里让同伴排成一列。地图传感器、剧情和角色画笔都读 `world.followers`。人数和顺序沿用原队伍，覆盖不回写碰撞或旧的脚印。在回调里从 `team` 取得上一层队形，避免递归读取 `world.followers`。

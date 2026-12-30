@@ -18,7 +18,7 @@
 
 ## 复用作者已经画好的角色
 
-[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.13.0/ProjectUltra-v0.13.0-salute.mjs)适用于画册里有 `greet` 标签或同名别名的 NPC。[《寄给长大的我》](RETURN_POST.md)的地图信使已设置好。点一幕剧场的「导出」，从插件区加入文件。真正打开导出的 HTML 时才会执行这份代码。带插件的游戏用项目 ID 和排序后的插件 ID 清单确定存档地址。
+[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.14.0/ProjectUltra-v0.14.0-salute.mjs)适用于画册里有 `greet` 标签或同名别名的 NPC。[《寄给长大的我》](RETURN_POST.md)的地图信使已设置好。点一幕剧场的「导出」，从插件区加入文件。真正打开导出的 HTML 时才会执行这份代码。带插件的游戏用项目 ID 和排序后的插件 ID 清单确定存档地址。
 
 [读源码](../addons/salute.mjs)可以看到，`engine.watch` 负责感知和视线，`lookupArt` 复用已安装的图集，`bindSpriteTrack` 临时接管这一位 NPC 的动作。作用域跟随本次相遇，离开或被同名新对象替换时结束。下面的脚本可作为另一个插件，控制这条新规则。每次相遇都重新判断当前进度。
 
@@ -63,7 +63,7 @@ export const quietHours: Plugin = {
 
 ## 从 TypeScript 项目开始
 
-下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.13.0/ProjectUltra-v0.13.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.13.0/ProjectUltra-v0.13.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
+下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.14.0/ProjectUltra-v0.14.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.14.0/ProjectUltra-v0.14.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
 
 也可以在仓库运行 `npm ci` 和 `npm run plugin`。打开 `dist/plugins`，先把 `-recall.mjs` 载入工作台，再将 `-plugin-starter.zip` 解压到仓库外。切到第一波普通练习，擦弹后走远一点，三秒内按 Z。青色菱形表示回去的位置，返程仍会受伤。
 
@@ -118,6 +118,41 @@ export async function loadTrusted(player: Player, file: File) {
 ```
 
 `player.extensions.uninstall(id)` 会检查依赖，显式传入第二个参数 `true` 才会连同依赖它的扩展卸载。只运行内核时使用 `game.plugins.install` 与 `uninstall`，检查返回的已安装 ID 以及 `game.diagnostics.issues`。播放器装入一批插件时，一个实例安装失败会撤销这一批在其他实例里的注册，并恢复受管理的记忆、延迟信号和随机序列。外部副作用需用 `api.own` 主动清理。
+
+## 在一幕剧场里只改一次动作
+
+下面的插件让[小墨](DAY_OFF.md)去踩月亮时跑快一点。它只匹配房间 `pier` 的 `walk` 事件。按下方说明转换成 `pace.mjs`，在装有该剧本的创作页试装，先看实际效果，再决定是否随游戏导出。
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+const pace: Plugin = {
+  id: 'rooftop/pace',
+  api: 1,
+  setup(api) {
+    api.on('user:pier.order', ({ target, data }) => {
+      if (target !== 'walk' || typeof data !== 'object' || !data) return
+      if (!('room' in data) || data.room !== 'pier' || !('action' in data)) return
+      const a = data.action
+      if (!a || typeof a !== 'object' || !('type' in a) || a.type !== 'depart') return
+      if ('speed' in a) a.speed = 210
+    })
+  },
+}
+export default pace
+```
+
+单文件 JavaScript 版本请删掉 `import type` 那一行和变量名后的 `: Plugin`。要响应房间内所有实际移动命令，包括直接由程序发出的命令，可用核心事件 `follower:order`。下表是剧本层自己的约定，独立于引擎的[具名事件表](SIGNALS.md)。
+
+| 事件 | 何时读取或干预 |
+| --- | --- |
+| `user:pier.rule` | 看一次规则的 `room, rule, edge, result`。采纳、概率未中、已经用过、一次性记账被拒分别对应 `accepted, miss, spent, denied` |
+| `user:pier.order` | 按 `target` 过滤规则编号，按 `data.index` 区分同一规则中的动作。可以改写 `data.action` 或取消这一项。改写只对本次有效，不能把已入队的动作移到另一相位 |
+| `user:pier.ordered` | `applied` 已执行，`blocked` 被目标拒绝，`cancelled` 被拦截，`fault` 出错。错误的动作参数会记入 `room-action` 诊断 |
+| `user:pier.stage` | 以敌人编号或动画槽位为目标，根据信号来源和招式改写 `channel`、`write`，或取消本次战斗暂存 |
+| `user:pier.staged` | 读取 `battle, source, move, channel, write, before, after`。写入地图要等剧情战斗胜利，地图依然可以借助 `script:before` 拒绝修改 |
+
+需要给自己的编辑器做断点时，在命中事件时调用 `player.pauseAfterFrame()`，再用 `stepFrame()` 单步。引擎会先完成当前逻辑帧，即使渲染落后，也不会多跑下一帧。
 
 ## 设置模块边界
 

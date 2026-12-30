@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 149 个具名事件，其中 49 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 158 个具名事件，其中 54 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -23,7 +23,7 @@ export const inspect: Plugin = {
 }
 ```
 
-[`action`](#signal-action) · [`activity`](#signal-activity) · [`ai`](#signal-ai) · [`animation`](#signal-animation) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`checkpoint`](#signal-checkpoint) · [`dialogue`](#signal-dialogue) · [`drop`](#signal-drop) · [`enemy`](#signal-enemy) · [`game`](#signal-game) · [`lineup`](#signal-lineup) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`pickup`](#signal-pickup) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`state`](#signal-state) · [`team`](#signal-team) · [`tile`](#signal-tile) · [`timing`](#signal-timing) · [`wave`](#signal-wave) · [`world`](#signal-world)
+[`action`](#signal-action) · [`activity`](#signal-activity) · [`ai`](#signal-ai) · [`animation`](#signal-animation) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`checkpoint`](#signal-checkpoint) · [`dialogue`](#signal-dialogue) · [`drop`](#signal-drop) · [`enemy`](#signal-enemy) · [`follower`](#signal-follower) · [`game`](#signal-game) · [`lineup`](#signal-lineup) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`pickup`](#signal-pickup) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`state`](#signal-state) · [`team`](#signal-team) · [`tile`](#signal-tile) · [`timing`](#signal-timing) · [`trigger`](#signal-trigger) · [`wave`](#signal-wave) · [`world`](#signal-world)
 
 <a id="signal-action"></a>
 
@@ -90,17 +90,17 @@ export const inspect: Plugin = {
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
 | <a id="signal-battle-beforeExit"></a>[`battle:beforeExit`](../src/engine/encounter/events.ts#L165) | 准备撤离。可改写 exit 保存策略或拒绝撤离。 | 是 | `exit.id` | `{ battle: Encounter; exit: Departure }` |
-| <a id="signal-battle-closed"></a>[`battle:closed`](../src/engine/events/game-events.ts#L84) | 旧战斗已释放，地图对白或探索已恢复。 | — | `battle.id` | `{ game: Game; battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
+| <a id="signal-battle-closed"></a>[`battle:closed`](../src/engine/events/game-events.ts#L86) | 旧战斗已释放，地图对白或探索已恢复。 | — | `battle.id` | `{ game: Game; battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
 | <a id="signal-battle-damage"></a>[`battle:damage`](../src/engine/encounter/events.ts#L153) | 对一名队员算伤害之前。可改 damage 或免除本次伤害。 | 是 | `index` | `{ battle: Encounter; index: number; damage: number; source?: number }` |
-| <a id="signal-battle-dispose"></a>[`battle:dispose`](../src/engine/events/game-events.ts#L86) | 战斗即将释放。独立练习和重试替换也会触发。 | — | `battle.id` | `{ battle: Encounter }` |
+| <a id="signal-battle-dispose"></a>[`battle:dispose`](../src/engine/events/game-events.ts#L88) | 战斗即将释放。独立练习和重试替换也会触发。 | — | `battle.id` | `{ battle: Encounter }` |
 | <a id="signal-battle-exit"></a>[`battle:exit`](../src/engine/encounter/events.ts#L167) | 撤离已获准。剧情战斗仍需确认结果才返回地图。 | — | `exit.id` | `{ battle: Encounter; exit: Departure }` |
 | <a id="signal-battle-hurt"></a>[`battle:hurt`](../src/engine/encounter/events.ts#L155) | 队员实际扣血，数值已经过防御和吸收。 | — | `index` | `{ battle: Encounter; index: number; damage: number; source?: number }` |
 | <a id="signal-battle-input"></a>[`battle:input`](../src/engine/encounter/events.ts#L159) | 战斗逻辑步之前。可改按键、指针或步长。 | 是 | `battle.id` | `BattleInput` |
-| <a id="signal-battle-result"></a>[`battle:result`](../src/engine/events/game-events.ts#L82) | 剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。 | — | `battle.id` | `{ battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
-| <a id="signal-battle-retry"></a>[`battle:retry`](../src/engine/events/game-events.ts#L80) | 即将以当前检查点重试，可拦截本次重开。 | 是 | `battle.id` | `{ battle: Encounter; attempt: number; assisted: boolean }` |
+| <a id="signal-battle-result"></a>[`battle:result`](../src/engine/events/game-events.ts#L84) | 剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。 | — | `battle.id` | `{ battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
+| <a id="signal-battle-retry"></a>[`battle:retry`](../src/engine/events/game-events.ts#L82) | 即将以当前检查点重试，可拦截本次重开。 | 是 | `battle.id` | `{ battle: Encounter; attempt: number; assisted: boolean }` |
 | <a id="signal-battle-round"></a>[`battle:round`](../src/engine/encounter/events.ts#L157) | 战斗进入新的选令轮次。 | — | `battle.id` | `{ battle: Encounter; round: number }` |
 | <a id="signal-battle-stage"></a>[`battle:stage`](../src/engine/encounter/events.ts#L163) | 战斗界面进入新阶段。轮到下一位队员也会重新进入指令页。 | — | `stage` | `{ battle: Encounter; from: Stage; stage: Stage }` |
-| <a id="signal-battle-start"></a>[`battle:start`](../src/engine/events/game-events.ts#L78) | 战斗配置就绪，各敌人即将入场。 | — | `battle.id` | `{ battle: Encounter }` |
+| <a id="signal-battle-start"></a>[`battle:start`](../src/engine/events/game-events.ts#L80) | 战斗配置就绪，各敌人即将入场。 | — | `battle.id` | `{ battle: Encounter }` |
 | <a id="signal-battle-status"></a>[`battle:status`](../src/engine/encounter/events.ts#L81) | 操作或逻辑步提交后，报告队员和敌人临时效果的新增、更新或移除。目标是效果 ID。 | — | `status.id` | `BattleStatusDelta` |
 | <a id="signal-battle-step"></a>[`battle:step`](../src/engine/encounter/events.ts#L161) | 这一帧的战斗逻辑已处理。 | — | `battle.id` | `BattleInput` |
 | <a id="signal-battle-tp"></a>[`battle:tp`](../src/engine/encounter/events.ts#L101) | 进入战斗或已结算 TP、预留余额、消耗预览、黑暗状态变化。重绘不触发。 | — | `battle.id` | `{ battle: Encounter; previous?: TensionReadout; current: TensionReadout }` |
@@ -126,10 +126,13 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-camera-before"></a>[`camera:before`](../src/engine/view/events.ts#L26) | 转场开始前。可改写目标、时长或缓动，也可取消并保留已有过渡。 | 是 | `camera.id` | `CameraMove` |
-| <a id="signal-camera-end"></a>[`camera:end`](../src/engine/view/events.ts#L32) | 镜头到位、被新请求接替或主动停止。reason 区分三种结果。 | — | `camera.id` | `CameraFrame & { reason: 'complete' \| 'replaced' \| 'cancelled' }` |
-| <a id="signal-camera-start"></a>[`camera:start`](../src/engine/view/events.ts#L28) | 已接收一次新的相机动作。 | — | `camera.id` | `CameraFrame` |
-| <a id="signal-camera-step"></a>[`camera:step`](../src/engine/view/events.ts#L30) | 镜头经过一个实际模拟步。投影和屏幕拾取不会推进进度。 | — | `camera.id` | `CameraFrame` |
+| <a id="signal-camera-aim"></a>[`camera:aim`](../src/engine/view/events.ts#L32) | 跟随器取样前可改写目标的三维坐标，取消则这一次保持焦点。 | 是 | `camera.id` | `{ camera: CameraRig; subject: string; point: Point3 }` |
+| <a id="signal-camera-before"></a>[`camera:before`](../src/engine/view/events.ts#L34) | 转场开始前。可改写目标、时长或缓动，也可取消并保留已有过渡。 | 是 | `camera.id` | `CameraMove` |
+| <a id="signal-camera-bind"></a>[`camera:bind`](../src/engine/view/events.ts#L28) | 当前房间已注册一台可访问的镜头。房间退出或镜头释放时撤销。 | — | `view.id` | `{ world: World; view: WorldCamera }` |
+| <a id="signal-camera-end"></a>[`camera:end`](../src/engine/view/events.ts#L40) | 镜头到位、被新请求接替或主动停止。reason 区分三种结果。 | — | `camera.id` | `CameraFrame & { reason: 'complete' \| 'replaced' \| 'cancelled' }` |
+| <a id="signal-camera-input"></a>[`camera:input`](../src/engine/view/events.ts#L30) | 手动切换视角之前，可改写方向或取消。 | 是 | `view.id` | `CameraInput` |
+| <a id="signal-camera-start"></a>[`camera:start`](../src/engine/view/events.ts#L36) | 已接收一次新的相机动作。 | — | `camera.id` | `CameraFrame` |
+| <a id="signal-camera-step"></a>[`camera:step`](../src/engine/view/events.ts#L38) | 镜头经过一个实际模拟步。投影和屏幕拾取不会推进进度。 | — | `camera.id` | `CameraFrame` |
 
 <a id="signal-campaign"></a>
 
@@ -155,11 +158,11 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-dialogue-before"></a>[`dialogue:before`](../src/engine/world/events.ts#L129) | 提交台词或分支之前。改 index 可选择其他可见选项。 | 是 | `npc` | `DialogueDecision` |
-| <a id="signal-dialogue-commit"></a>[`dialogue:commit`](../src/engine/world/events.ts#L131) | 当前选择已接受。剧情可能正在等待战斗或商店返回。 | — | `npc` | `DialogueDecision` |
-| <a id="signal-dialogue-end"></a>[`dialogue:end`](../src/engine/world/events.ts#L133) | 本次剧本已结束。可以交给下一个对象继续发言。 | — | `npc` | `{ world: World; npc: string }` |
-| <a id="signal-dialogue-focus"></a>[`dialogue:focus`](../src/engine/world/events.ts#L127) | 对话光标换到了另一个可见选项。 | — | `npc` | `{ world: World; npc: string; index: number }` |
-| <a id="signal-dialogue-line"></a>[`dialogue:line`](../src/engine/world/events.ts#L125) | 当前可见台词和分支就绪。 | — | `npc` | `{ world: World; npc: string; line: Dialogue }` |
+| <a id="signal-dialogue-before"></a>[`dialogue:before`](../src/engine/world/events.ts#L139) | 提交台词或分支之前。改 index 可选择其他可见选项。 | 是 | `npc` | `DialogueDecision` |
+| <a id="signal-dialogue-commit"></a>[`dialogue:commit`](../src/engine/world/events.ts#L141) | 当前选择已接受。剧情可能正在等待战斗或商店返回。 | — | `npc` | `DialogueDecision` |
+| <a id="signal-dialogue-end"></a>[`dialogue:end`](../src/engine/world/events.ts#L143) | 本次剧本已结束。可以交给下一个对象继续发言。 | — | `npc` | `{ world: World; npc: string }` |
+| <a id="signal-dialogue-focus"></a>[`dialogue:focus`](../src/engine/world/events.ts#L137) | 对话光标换到了另一个可见选项。 | — | `npc` | `{ world: World; npc: string; index: number }` |
+| <a id="signal-dialogue-line"></a>[`dialogue:line`](../src/engine/world/events.ts#L135) | 当前可见台词和分支就绪。 | — | `npc` | `{ world: World; npc: string; line: Dialogue }` |
 
 <a id="signal-drop"></a>
 
@@ -184,15 +187,25 @@ export const inspect: Plugin = {
 | <a id="signal-enemy-skip"></a>[`enemy:skip`](../src/engine/encounter/events.ts#L122) | 因状态跳过本次出手。状态为快照。此时解除只影响后续机会，不补抽招式。 | — | `agent.id` | `EnemyLife & { status: Readonly<BattleStatus> }` |
 | <a id="signal-enemy-withdraw"></a>[`enemy:withdraw`](../src/engine/encounter/events.ts#L99) | 敌人暂时离开，随即清理本次上场的作用域。不会结算招募或胜负。 | — | `agent.id` | `EnemyLife` |
 
+<a id="signal-follower"></a>
+
+## follower
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-follower-motion"></a>[`follower:motion`](../src/engine/world/events.ts#L109) | 正在独立行走的队员本子步的真实位移，含受阻与抵达。 | — | `$allyN` | `FollowerMove` |
+| <a id="signal-follower-order"></a>[`follower:order`](../src/engine/world/events.ts#L105) | 离队、停步或归队前改写或取消指令。 | 是 | `$allyN` | `FollowerRequest` |
+| <a id="signal-follower-state"></a>[`follower:state`](../src/engine/world/events.ts#L107) | 接受新指令、受阻、重新起步、抵达或归队时通知。 | — | `$allyN` | `FollowerChange` |
+
 <a id="signal-game"></a>
 
 ## game
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-game-dispose"></a>[`game:dispose`](../src/engine/events/game-events.ts#L70) | 活动战斗已释放，即将清理游戏作用域。 | — | `game.project.id` | `{ game: Game }` |
-| <a id="signal-game-restore"></a>[`game:restore`](../src/engine/events/game-events.ts#L68) | 存档数据已切换，房间和待恢复的战斗即将激活。 | — | `game.project.id` | `{ game: Game }` |
-| <a id="signal-game-start"></a>[`game:start`](../src/engine/events/game-events.ts#L64) | 内容和启动插件就绪，即将激活初始房间。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-dispose"></a>[`game:dispose`](../src/engine/events/game-events.ts#L72) | 活动战斗已释放，即将清理游戏作用域。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-restore"></a>[`game:restore`](../src/engine/events/game-events.ts#L70) | 存档数据已切换，房间和待恢复的战斗即将激活。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-start"></a>[`game:start`](../src/engine/events/game-events.ts#L66) | 内容和启动插件就绪，即将激活初始房间。 | — | `game.project.id` | `{ game: Game }` |
 
 <a id="signal-lineup"></a>
 
@@ -210,7 +223,7 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-locale-change"></a>[`locale:change`](../src/engine/events/game-events.ts#L66) | 语言已切换。可刷新缓存的排版和文案。 | — | `locale` | `{ game: Game; locale: string; previous: string }` |
+| <a id="signal-locale-change"></a>[`locale:change`](../src/engine/events/game-events.ts#L68) | 语言已切换。可刷新缓存的排版和文案。 | — | `locale` | `{ game: Game; locale: string; previous: string }` |
 
 <a id="signal-memory"></a>
 
@@ -218,7 +231,7 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-memory-change"></a>[`memory:change`](../src/engine/events/game-events.ts#L76) | 命名空间内的值已改变。battle 存在时来自战斗草稿。 | — | `space` | `Change & { battle?: Encounter }` |
+| <a id="signal-memory-change"></a>[`memory:change`](../src/engine/events/game-events.ts#L78) | 命名空间内的值已改变。battle 存在时来自战斗草稿。 | — | `space` | `Change & { battle?: Encounter }` |
 
 <a id="signal-menu"></a>
 
@@ -244,11 +257,11 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-npc-before"></a>[`npc:before`](../src/engine/world/events.ts#L119) | 按键、接触或脚本发起互动，尚未打开剧本。 | 是 | `npc.id` | `{ world: World; npc: NPC; source: 'key' \| 'contact' \| 'script' }` |
-| <a id="signal-npc-drive"></a>[`npc:drive`](../src/engine/world/events.ts#L75) 直订 | 逐个可见移动角色设定临时目标或暂停本步。 | 是 | `npc.id` | `NpcDrive` |
-| <a id="signal-npc-interact"></a>[`npc:interact`](../src/engine/world/events.ts#L123) | 互动已接受。首句和自动事件即将执行。 | — | `npc.id` | `{ world: World; npc: NPC; source: 'key' \| 'contact' \| 'script' }` |
-| <a id="signal-npc-motion"></a>[`npc:motion`](../src/engine/world/events.ts#L77) 直订 | 移动角色完成子步。可以检查抵达、受阻与接触。 | — | `npc.id` | `NpcMotion` |
-| <a id="signal-npc-signal"></a>[`npc:signal`](../src/engine/world/events.ts#L121) | 巡逻对象发来状态变化或追逐信号。 | — | `npc.id` | `{ world: World; npc: NPC; signal: FieldSignal }` |
+| <a id="signal-npc-before"></a>[`npc:before`](../src/engine/world/events.ts#L129) | 按键、接触或脚本发起互动，尚未打开剧本。 | 是 | `npc.id` | `{ world: World; npc: NPC; source: 'key' \| 'contact' \| 'script' }` |
+| <a id="signal-npc-drive"></a>[`npc:drive`](../src/engine/world/events.ts#L77) 直订 | 逐个可见移动角色设定临时目标或暂停本步。 | 是 | `npc.id` | `NpcDrive` |
+| <a id="signal-npc-interact"></a>[`npc:interact`](../src/engine/world/events.ts#L133) | 互动已接受。首句和自动事件即将执行。 | — | `npc.id` | `{ world: World; npc: NPC; source: 'key' \| 'contact' \| 'script' }` |
+| <a id="signal-npc-motion"></a>[`npc:motion`](../src/engine/world/events.ts#L79) 直订 | 移动角色完成子步。可以检查抵达、受阻与接触。 | — | `npc.id` | `NpcMotion` |
+| <a id="signal-npc-signal"></a>[`npc:signal`](../src/engine/world/events.ts#L131) | 巡逻对象发来状态变化或追逐信号。 | — | `npc.id` | `{ world: World; npc: NPC; signal: FieldSignal }` |
 
 <a id="signal-object"></a>
 
@@ -256,8 +269,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-object-before"></a>[`object:before`](../src/engine/world/events.ts#L93) | 放置、移除或还原对象之前。放置时可修改 instance，保留原目标。 | 是 | `id` | `ObjectRequest` |
-| <a id="signal-object-change"></a>[`object:change`](../src/engine/world/events.ts#L95) | 地图对象变更已生效。before 和 after 给出变更前后的定义。 | — | `id` | `ObjectRequest & { before?: NPC; after?: NPC }` |
+| <a id="signal-object-before"></a>[`object:before`](../src/engine/world/events.ts#L97) | 放置、移除或还原对象之前。放置时可修改 instance，保留原目标。 | 是 | `id` | `ObjectRequest` |
+| <a id="signal-object-change"></a>[`object:change`](../src/engine/world/events.ts#L99) | 地图对象变更已生效。before 和 after 给出变更前后的定义。 | — | `id` | `ObjectRequest & { before?: NPC; after?: NPC }` |
 
 <a id="signal-panel"></a>
 
@@ -308,8 +321,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-platform-contact"></a>[`platform:contact`](../src/engine/world/events.ts#L91) | 立足或离开平台、实体地形和边界。 | — | `surface / controller.id` | `PlatformContact` |
-| <a id="signal-platform-jump"></a>[`platform:jump`](../src/engine/world/events.ts#L89) | 可修改横版起跳力度或取消跳跃。 | 是 | `controller.id` | `PlatformJump` |
+| <a id="signal-platform-contact"></a>[`platform:contact`](../src/engine/world/events.ts#L95) | 立足或离开平台、实体地形和边界。 | — | `surface / controller.id` | `PlatformContact` |
+| <a id="signal-platform-jump"></a>[`platform:jump`](../src/engine/world/events.ts#L93) | 可修改横版起跳力度或取消跳跃。 | 是 | `controller.id` | `PlatformJump` |
 
 <a id="signal-plugin"></a>
 
@@ -317,8 +330,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-plugin-load"></a>[`plugin:load`](../src/engine/events/game-events.ts#L72) | 插件安装完成。 | — | `id` | `{ id: string }` |
-| <a id="signal-plugin-unload"></a>[`plugin:unload`](../src/engine/events/game-events.ts#L74) | 插件即将卸载。此次回调结束后清理插件资源。 | — | `id` | `{ id: string }` |
+| <a id="signal-plugin-load"></a>[`plugin:load`](../src/engine/events/game-events.ts#L74) | 插件安装完成。 | — | `id` | `{ id: string }` |
+| <a id="signal-plugin-unload"></a>[`plugin:unload`](../src/engine/events/game-events.ts#L76) | 插件即将卸载。此次回调结束后清理插件资源。 | — | `id` | `{ id: string }` |
 
 <a id="signal-room"></a>
 
@@ -326,9 +339,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-room-before"></a>[`room:before`](../src/engine/world/events.ts#L113) | 换房前。可改目的地、落脚点和朝向，或保留原场景。 | 是 | `from` | `Travel` |
-| <a id="signal-room-enter"></a>[`room:enter`](../src/engine/world/events.ts#L117) | 初次入场、换房或读档后，当前房间已激活。 | — | `room.id` | `RoomVisit & { reason: 'start' \| 'travel' \| 'restore' }` |
-| <a id="signal-room-leave"></a>[`room:leave`](../src/engine/world/events.ts#L115) | 目的地已通过校验，旧房间的作用域尚未释放。 | — | `from` | `Travel` |
+| <a id="signal-room-before"></a>[`room:before`](../src/engine/world/events.ts#L123) | 换房前。可改目的地、落脚点和朝向，或保留原场景。 | 是 | `from` | `Travel` |
+| <a id="signal-room-enter"></a>[`room:enter`](../src/engine/world/events.ts#L127) | 初次入场、换房或读档后，当前房间已激活。 | — | `room.id` | `RoomVisit & { reason: 'start' \| 'travel' \| 'restore' }` |
+| <a id="signal-room-leave"></a>[`room:leave`](../src/engine/world/events.ts#L125) | 目的地已通过校验，旧房间的作用域尚未释放。 | — | `from` | `Travel` |
 
 <a id="signal-scene"></a>
 
@@ -336,9 +349,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-scene-cue"></a>[`scene:cue`](../src/engine/world/events.ts#L145) | 时间轴走到轨道起点。可取消该提示音。重绘、定位和跳过不会补发。 | 是 | `cue` | `{ world: World; id: string; index: number; cue: string; at: number; sound?: string }` |
-| <a id="signal-scene-end"></a>[`scene:end`](../src/engine/world/events.ts#L147) | 过场结束或跳过。可检查 skipped。 | — | `id` | `{ world: World; id: string; skipped: boolean }` |
-| <a id="signal-scene-start"></a>[`scene:start`](../src/engine/world/events.ts#L143) | 播放器准备启动过场。可拦截本次演出。 | 是 | `id` | `{ world: World; id: string }` |
+| <a id="signal-scene-cue"></a>[`scene:cue`](../src/engine/world/events.ts#L155) | 时间轴走到轨道起点。可取消该提示音。重绘、定位和跳过不会补发。 | 是 | `cue` | `{ world: World; id: string; index: number; cue: string; at: number; sound?: string }` |
+| <a id="signal-scene-end"></a>[`scene:end`](../src/engine/world/events.ts#L157) | 过场结束或跳过。可检查 skipped。 | — | `id` | `{ world: World; id: string; skipped: boolean }` |
+| <a id="signal-scene-start"></a>[`scene:start`](../src/engine/world/events.ts#L153) | 播放器准备启动过场。可拦截本次演出。 | 是 | `id` | `{ world: World; id: string }` |
 
 <a id="signal-script"></a>
 
@@ -346,8 +359,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-script-after"></a>[`script:after`](../src/engine/world/events.ts#L137) | 剧情动作、信号和自定函数已处理。 | — | `npc?` | `StoryAction` |
-| <a id="signal-script-before"></a>[`script:before`](../src/engine/world/events.ts#L135) | 剧情效果落地前，允许替换或撤销单个 event。 | 是 | `npc?` | `StoryAction` |
+| <a id="signal-script-after"></a>[`script:after`](../src/engine/world/events.ts#L147) | 剧情动作、信号和自定函数已处理。 | — | `npc?` | `StoryAction` |
+| <a id="signal-script-before"></a>[`script:before`](../src/engine/world/events.ts#L145) | 剧情效果落地前，允许替换或撤销单个 event。 | 是 | `npc?` | `StoryAction` |
 
 <a id="signal-sense"></a>
 
@@ -355,9 +368,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-sense-enter"></a>[`sense:enter`](../src/engine/world/events.ts#L103) | 持续感知达到指定时长。scope 随本次相遇结束。 | — | `sensor` | `Detection` |
-| <a id="signal-sense-leave"></a>[`sense:leave`](../src/engine/world/events.ts#L107) | 观察者失去目标或目标实例更换。通知后释放本次相遇的作用域。 | — | `sensor` | `Detection` |
-| <a id="signal-sense-stay"></a>[`sense:stay`](../src/engine/world/events.ts#L105) | 目标仍在感知范围内。派发间隔由观察规则指定。 | — | `sensor` | `Detection` |
+| <a id="signal-sense-enter"></a>[`sense:enter`](../src/engine/world/events.ts#L113) | 持续感知达到指定时长。scope 随本次相遇结束。 | — | `sensor` | `Detection` |
+| <a id="signal-sense-leave"></a>[`sense:leave`](../src/engine/world/events.ts#L117) | 观察者失去目标或目标实例更换。通知后释放本次相遇的作用域。 | — | `sensor` | `Detection` |
+| <a id="signal-sense-stay"></a>[`sense:stay`](../src/engine/world/events.ts#L115) | 目标仍在感知范围内。派发间隔由观察规则指定。 | — | `sensor` | `Detection` |
 
 <a id="signal-shop"></a>
 
@@ -365,8 +378,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-shop-close"></a>[`shop:close`](../src/engine/world/events.ts#L141) | 商店已关闭，即将显示后续剧情。 | — | `id` | `{ world: World; id: string }` |
-| <a id="signal-shop-open"></a>[`shop:open`](../src/engine/world/events.ts#L139) | 剧本进入商店，等待购物结束。 | — | `id` | `{ world: World; id: string }` |
+| <a id="signal-shop-close"></a>[`shop:close`](../src/engine/world/events.ts#L151) | 商店已关闭，即将显示后续剧情。 | — | `id` | `{ world: World; id: string }` |
+| <a id="signal-shop-open"></a>[`shop:open`](../src/engine/world/events.ts#L149) | 剧本进入商店，等待购物结束。 | — | `id` | `{ world: World; id: string }` |
 
 <a id="signal-simulation"></a>
 
@@ -374,7 +387,7 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-simulation-step"></a>[`simulation:step`](../src/engine/events/game-events.ts#L62) 直订 | 共享时钟已前进。监听后每个活动模拟步派发一次。 | — | `phase` | `{ dt: number; phase: SimulationPhase; time: number }` |
+| <a id="signal-simulation-step"></a>[`simulation:step`](../src/engine/events/game-events.ts#L64) 直订 | 共享时钟已前进。监听后每个活动模拟步派发一次。 | — | `phase` | `{ dt: number; phase: SimulationPhase; time: number }` |
 
 <a id="signal-state"></a>
 
@@ -400,10 +413,10 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-tile-before"></a>[`tile:before`](../src/engine/world/events.ts#L79) | 整批改格前可重写 edits 或取消。目标为房间。 | 是 | `board.room` | `TileRequest` |
-| <a id="signal-tile-change"></a>[`tile:change`](../src/engine/world/events.ts#L81) | 格子、地形与巡逻路径已同步更新。目标为房间。 | — | `board.room` | `{ world: World; board: TileBoard; changes: readonly TileChange[] }` |
-| <a id="signal-tile-enter"></a>[`tile:enter`](../src/engine/world/events.ts#L83) 直订 | 主角移动进入格子。目标为图层。 | — | `cell.layer` | `TileCrossing` |
-| <a id="signal-tile-leave"></a>[`tile:leave`](../src/engine/world/events.ts#L85) 直订 | 主角移动离开格子。目标为图层。 | — | `cell.layer` | `TileCrossing` |
+| <a id="signal-tile-before"></a>[`tile:before`](../src/engine/world/events.ts#L81) | 整批改格前可重写 edits 或取消。目标为房间。 | 是 | `board.room` | `TileRequest` |
+| <a id="signal-tile-change"></a>[`tile:change`](../src/engine/world/events.ts#L83) | 格子、地形与巡逻路径已同步更新。目标为房间。 | — | `board.room` | `{ world: World; board: TileBoard; changes: readonly TileChange[] }` |
+| <a id="signal-tile-enter"></a>[`tile:enter`](../src/engine/world/events.ts#L85) 直订 | 主角移动进入格子。目标为图层。 | — | `cell.layer` | `TileCrossing` |
+| <a id="signal-tile-leave"></a>[`tile:leave`](../src/engine/world/events.ts#L87) 直订 | 主角移动离开格子。目标为图层。 | — | `cell.layer` | `TileCrossing` |
 
 <a id="signal-timing"></a>
 
@@ -416,6 +429,15 @@ export const inspect: Plugin = {
 | <a id="signal-timing-input"></a>[`timing:input`](../src/engine/encounter/events.ts#L85) | 调整本步判定时间 dt 或确认标志 confirm。取消会暂停本步判定条。 | 是 | `battle.id` | `BattleInput & { confirm: boolean }` |
 | <a id="signal-timing-judge"></a>[`timing:judge`](../src/engine/encounter/events.ts#L89) | 以 0 到 1 覆盖本次判定的 quality。取消使用原始成绩。 | 是 | `hero.id` | `StrikeGrade` |
 | <a id="signal-timing-result"></a>[`timing:result`](../src/engine/encounter/events.ts#L91) | 当前队员的判定已生效，伤害尚未结算。 | — | `hero.id` | `Readonly<StrikeGrade>` |
+
+<a id="signal-trigger"></a>
+
+## trigger
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-trigger-after"></a>[`trigger:after`](../src/engine/logic/triggers.ts#L34) | 本次回调已正常完成。可按触发器 id 监听，group 标记所属规则组。 | — | `edge.id` | `TriggerEdge` |
+| <a id="signal-trigger-before"></a>[`trigger:before`](../src/engine/logic/triggers.ts#L32) | 拦截一次进入、周期或离开。取消时保留计时和边沿，不会在下一帧重新进入。 | 是 | `edge.id` | `TriggerEdge` |
 
 <a id="signal-wave"></a>
 
@@ -433,9 +455,10 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-world-drive"></a>[`world:drive`](../src/engine/world/events.ts#L97) 直订 | 直接订阅后，在地图碰撞前替换本子步的速度和朝向。取消则停留原地，巡逻仍进行。 | 是 | `world.room.id` | `Drive` |
-| <a id="signal-world-input"></a>[`world:input`](../src/engine/world/events.ts#L109) | 地图处理按键前。可替换按键集合和步长或跳过本步。 | 是 | `world.room.id` | `WorldInput` |
-| <a id="signal-world-motion"></a>[`world:motion`](../src/engine/world/events.ts#L99) 直订 | 显式监听后，在每个移动子步采样队伍、实际位移和巡逻者。 | — | `world.room.id` | `Movement` |
-| <a id="signal-world-pressure"></a>[`world:pressure`](../src/engine/world/events.ts#L101) 直订 | 显式订阅后，在主角向障碍施压、持续推压和停止时按轴通知。目标是障碍物 ID。 | — | `obstacle.id` | `Pressure` |
-| <a id="signal-world-step"></a>[`world:step`](../src/engine/world/events.ts#L111) | 地图输入处理和场地刷新完成。 | — | `world.room.id` | `WorldInput` |
-| <a id="signal-world-tap"></a>[`world:tap`](../src/engine/world/events.ts#L87) | 空闲地图上的点击。point 为逻辑屏幕像素。取消后不再补发确认键。 | 是 | `world.room.id` | `{ world: World; point: Point }` |
+| <a id="signal-world-drive"></a>[`world:drive`](../src/engine/world/events.ts#L101) 直订 | 直接订阅后，在地图碰撞前替换本子步的速度和朝向。取消则停留原地，巡逻仍进行。 | 是 | `world.room.id` | `Drive` |
+| <a id="signal-world-input"></a>[`world:input`](../src/engine/world/events.ts#L119) | 地图处理按键前。可替换按键集合和步长或跳过本步。 | 是 | `world.room.id` | `WorldInput` |
+| <a id="signal-world-motion"></a>[`world:motion`](../src/engine/world/events.ts#L103) 直订 | 显式监听后，在每个移动子步采样队伍、实际位移和巡逻者。 | — | `world.room.id` | `Movement` |
+| <a id="signal-world-pick"></a>[`world:pick`](../src/engine/world/events.ts#L91) | 已算出点击的可见物体与地面坐标。可重定向 object 或取消后续响应。 | 是 | `world.room.id` | `WorldPick` |
+| <a id="signal-world-pressure"></a>[`world:pressure`](../src/engine/world/events.ts#L111) 直订 | 显式订阅后，在主角向障碍施压、持续推压和停止时按轴通知。目标是障碍物 ID。 | — | `obstacle.id` | `Pressure` |
+| <a id="signal-world-step"></a>[`world:step`](../src/engine/world/events.ts#L121) | 地图输入处理和场地刷新完成。 | — | `world.room.id` | `WorldInput` |
+| <a id="signal-world-tap"></a>[`world:tap`](../src/engine/world/events.ts#L89) | 空闲地图上的点击。point 为逻辑屏幕像素。取消后不再补发确认键。 | 是 | `world.room.id` | `{ world: World; point: Point }` |

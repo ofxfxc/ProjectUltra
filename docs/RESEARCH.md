@@ -45,6 +45,15 @@
 | `Animeliqite/DELTARUNE-Battle-Engine` · `cd511b6` | `objects/ui/Step_0.gml`、`Draw_0.gml`、`objects/soul/Step_0.gml`                                                                                                                                                                                                                                                                                                           | 与上一项目有相似的绘制结构，不能当作两份独立的规则证据。帧步长和输入回调分开测试。                                           |
 | `KristalTeam/Kristal` · `1331666`                 | [战斗 UI](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/battleui.lua)、[TP](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/tensionbar.lua)、`battle/bullet.lua`、`battle/enemybattler.lua`、`world/follower.lua`、`world/chaserenemy.lua` | 参考按实例分工、标志同时显示、擦弹与命中分流、受击生命周期、跟随历史和巡逻切换。这里由插件作用域、组件画笔和独立时间轴组合。 |
 
+### 镜头为什么能开一座桥
+
+四个参考工程把镜头挂在不同的层级。`Deltarune-Source-Code` 的 `obj_camera_area` 和 `obj_camera_advanced` 由区域与相机对象配合。DanOlson 和 Animeliqite 两个工程的 `objects/camera/Step_0.gml` 分轴更新震幅和间隔，这一段相同。Kristal 的 [CameraTarget](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/world/events/cameratarget.lua) 处理进入和离开，运动交给相机。这里将目标选择、跟拍、取景、投影和触发分开。要换一段跟拍，只动一项配置。要让到位触发条件，只检查当前机位与转场状态。
+
+- [Godot Camera2D](https://docs.godotengine.org/en/stable/classes/class_camera2d.html) 和 [Phaser Cameras](https://docs.phaser.io/phaser/concepts/cameras) 区分跟随余量、相机边界与平滑。这里的半衰期按模拟时间计算。暂停、读档和更换目标都要检查焦点。
+- [正交](https://threejs.org/docs/pages/OrthographicCamera.html)与[透视](https://threejs.org/docs/pages/PerspectiveCamera.html)的关键区别是物体的屏幕大小是否随深度变化。软件投影与拾取共用一套参数。参考游戏的视角变化可以观察，无法据此判定其内部使用的渲染方式。
+- [Tiled 图层](https://doc.mapeditor.org/en/stable/manual/layers/)、[Godot Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html) 和 [TileSprite](https://docs.phaser.io/phaser/concepts/gameobjects/tile-sprite) 展示了独立滚动、重复间距和贴图循环。天台的缆车可以越过画面边缘，电梯的交互位置却必须和门口对齐。能触碰的物件一律留在地图空间。
+- [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events) 提供鼠标、触控和笔的统一输入。用鼠标和触屏各试一遍画面边角、持续拖动和中途取消。参见[相机手册](CAMERA.md)与[第八课](DAY_OFF.md)。
+
 ## 把一种机关改成另一种
 
 以邮戳为例。先读[入场时挂载的规则](../src/example/tide/encounter.ts)，再读[轨道与时序](../src/example/tide/scene-post.ts)，最后读[敌人决定说什么](../src/example/tide/decisions.ts)。如果希望同伴离开后攻击变慢，可以在离场事件记下原因，下次排拍时调整 `spacing`。如果希望地图上的居民也知道，保存离场原因并在房间里放置可被观察的物件。单纯的演出效果留在表现层，存档写稳定 ID 和结果。

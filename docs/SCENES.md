@@ -33,6 +33,12 @@ const line: Line = {
 
 要在演出、战斗或地图中插入一段玩家可操作的内容，使用 `present(owner, options)`。栈顶的活动具有独立时钟，默认暂停下层，设置 `sharedTime` 可以同时推进公共计时器。在 `step` 处理逻辑，`draw` 只画当前进度，`end` 按完成、取消、故障或所有者离开分别收尾。角色离场和插件卸载时，作用域会释放关联活动。参考[接线演出](../src/example/relay/switchboard.ts)。
 
+### 让头像和选项分开
+
+在创作页选中一句对白或回答，打开这句的排版设置。把头像放在右列，把按钮每行数量改成 1，再切到英文和日文检查文本和按钮占用的空间。正文、名字、选择项各有字号，名字和头像设为 0 可以隐藏。宽高和颜色只覆盖改过的字段，清除覆盖后继续沿用主题。剧本里的字段为 `Speech.panel`。
+
+TypeScript 项目可给某一句 `Line` 设置 `layout: 'intercom'`。在 `Skin.dialogue` 的函数中读取 `line.layout`，返回 `{ dock: 'bottom', portraitSide: 'right', size: 20, choicesPerRow: 1 }`。自动停靠会优先避开 `focus` 里的屏幕区域，再比较 `avoid`。明确设置 `bounds.y` 时使用给定的位置。自绘按钮请使用同一个 `DialoguePanel.buttons`，这样触摸和显示能对齐。敌方头顶的发言由[气泡组件](BUBBLES.md)处理。
+
 ## 给角色一条动作轨道
 
 这个场景在码头上让一名队员跑近、跳起、落地转身，并在起跳时发出提示音。`ActorTrack` 的第二段在 0.6 秒开始。`Cutscene` 的音效轨与动作轨共享同一个起点。演出用到的几何和时间都在引擎侧，`drawWalker` 可以换成你的绘图函数。

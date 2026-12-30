@@ -51,6 +51,45 @@ export const stationClock: Plugin = {
 - `scope.own(cleanup)` 绑定外部资源。`fork(other)` 的子作用域随任一父级结束。`.on`、`.after`、`.every` 和 `.rhythm` 都返回单独的取消函数。清理可以重复调用。
 - 一个 `Game` 一条逻辑时钟。暂停、逐帧查看同一画面和重绘不会消耗冷却。普通训练每秒采样 60 帧，每帧包含两个 120 Hz 的物理步。只有独立创建且未传入父作用域的 `Arena` 才会自行推进事件时钟。
 
+## 用一组函数定义出现、保持和结束
+
+要判断「站在光里 0.4 秒，然后每半秒回复，离开后再给 0.1 秒宽限」，先选时钟，再提供本次采样的数据。可以在地图、敌人、菜单或自定义活动的作用域里使用同一套触发器。
+
+```ts
+import { TriggerSet, type GameScope } from 'project-ultra'
+
+interface Sample {
+  inside: boolean
+  awake: boolean
+  heal(points: number): void
+  glow(on: boolean): void
+}
+
+export function light(scope: GameScope) {
+  const rules = new TriggerSet<Sample>(scope, {
+    id: 'station',
+    rules: [{
+      id: 'lamp',
+      rise: 0.4,
+      fall: 0.1,
+      period: 0.5,
+      test: frame => frame.inside && frame.awake,
+      run(edge, frame) {
+        if (edge.phase === 'pulse') frame.heal(2 * edge.count)
+        else frame.glow(edge.phase === 'enter')
+      }
+    }]
+  })
+  return (frame: Sample, dt: number) => rules.step(frame, dt)
+}
+```
+
+创建一次，之后在所选的逻辑时钟中调用返回的函数。这里 `dt`、延迟与周期用秒。房间编辑器使用毫秒。所有 `test` 先执行，再按声明顺序运行 `run`。判定函数应只读，回调必须同步。跨过多个节拍会合并成一次 `pulse`，`index` 是第一个脉冲序号，`count` 是总数。音效可只响一次，数值照总次数算。
+
+在 `trigger:before` 中取消会跳过本次回调，保留已经确认的边沿。`trigger:after` 在回调正常结束后发出。用 `edge.group` 和目标规则编号区分同名条件。`rules.state(id)` 查看计时和进入次数。把 `snapshots: world.snapshots` 交给构造器可随当前房间保存和恢复计时。发光状态等游戏效果要由自己的组件保存，恢复不会重播一次进入。
+
+[一幕剧场](MAKER.md)在这套机制上实现了区域、视线、同伴状态、镜头停稳、背包、按键等条件。带概率或只限一次的规则在进入时判定，再进入动作队列。用[插件](PLUGINS.md)可以只改一条命中的动作。
+
 ## 顺序、乱序、并行和竞速
 
 这个例子等候一条回信，或让铃响六秒。等待结束时并行通知两个系统，再以带种子的随机顺序检查两条线。`race` 会释放未获胜分支注册的监听和计时器。`shuffle` 是随机次序的串行任务。需要每一项同时等待才用 `parallel`。
