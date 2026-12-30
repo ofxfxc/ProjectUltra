@@ -1,4 +1,5 @@
 /** @file 动态角色临时图集。先按行摆放，再一次回读整批，避免为每个角色单独同步画布。 */
+import { StampBook, type InkVersion } from './stamp.ts'
 import type { Rect } from '../../engine/index.ts'
 import type { Ink } from '../../player/paint.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
@@ -21,6 +22,7 @@ export function image(c: Ink, width = c.canvas.width, height = c.canvas.height):
 /** @internal 同一张图集可以重复用于多帧和多批，每批只读取实际使用过的矩形范围。 */
 export class InkSheet {
   private readonly ink: Ink
+  private readonly cache = new StampBook()
   private right = 0
   private top = 0
   private bottom = 0
@@ -29,7 +31,12 @@ export class InkSheet {
   constructor(w: number, h: number) {
     this.ink = paper(w, h)
   }
-  add(box: Rect, paint: (c: Ink) => void, stamp: (atlas: PixelTexture, slot: Rect) => void) {
+  add(
+    box: Rect,
+    paint: (c: Ink) => void,
+    stamp: (atlas: PixelTexture, slot: Rect) => void,
+    version?: InkVersion,
+  ) {
     const { w, h } = box
     const c = this.ink
     if (
@@ -40,6 +47,20 @@ export class InkSheet {
       h > c.canvas.height
     )
       throw new RangeError('物件画幅超出临时图集')
+    const key =
+      version === undefined || (typeof version === 'number' && !Number.isFinite(version))
+        ? undefined
+        : JSON.stringify([version, box.x, box.y, w, h])
+    if (key !== undefined) {
+      const cached = this.cache.get(key)
+      if (cached) {
+        const use = () => stamp(cached, { x: 0, y: 0, w, h })
+        // 半透明贴图的顺序必须和原画笔一致。中间命中时也不拆开回读批次。
+        if (this.pending.length) this.pending.push(use)
+        else use()
+        return
+      }
+    }
     if (this.right + w > c.canvas.width) {
       this.right = 0
       this.top = this.bottom
@@ -57,7 +78,10 @@ export class InkSheet {
       c.beginPath()
       c.translate(slot.x - box.x, slot.y - box.y)
       paint(c)
-      this.pending.push((atlas) => stamp(atlas, slot))
+      this.pending.push((atlas) => {
+        stamp(atlas, slot)
+        if (key !== undefined) this.cache.put(key, atlas, slot)
+      })
     } finally {
       c.restore()
     }

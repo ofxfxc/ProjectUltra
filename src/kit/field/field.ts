@@ -5,6 +5,7 @@ import { PixelStage, type PixelHit } from '../../player/space/stage.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
 import { collectCast, paintCastItem, type Cast, type CastItem } from '../cast.ts'
 import { fieldCards, type FieldAppearance } from './cards.ts'
+import { floorVersion, type StampKey } from './stamp.ts'
 import { Scenery } from './scenery.ts'
 import { image, InkSheet, paper } from './sheet.ts'
 
@@ -14,8 +15,10 @@ export interface FieldPaint {
   build?: (stage: PixelStage, floor: PixelTexture) => void
   /** @brief 缺省时保留背景画笔已绘制的天空。 */
   background?: number
-  /** @brief 地表画笔的内容版本。未提供时，或场内有贴地演员时，照常逐帧绘制。 */
+  /** @brief 地表画笔的内容版本。未提供时或贴地物件缺少内容版本时逐帧绘制。 */
   terrainKey?: string | number
+  /** @brief 可选的纯画笔缓存键。相同键与画幅须产生相同像素，需含身份、样式、位置与帧。返回 undefined 每次重画。 */
+  stampKey?: StampKey
   /** @brief build 的内容版本。与 terrainKey 同时提供才会缓存投影，镜头和背景色变化自动失效。 */
   buildKey?: string | number
   cast?: Cast
@@ -46,7 +49,7 @@ export class ProjectedField {
     const batch = (this.batch ??= new InkSheet(Math.max(w, 768), Math.max(h, 432)))
     const cast = collectCast(base, game, time, paint.cast, camera)
     const { terrain, cards, panels } = fieldCards(camera, cast, paint.appearance)
-    const floor = this.scenery.sample(terrain.length ? undefined : paint.terrainKey, () => {
+    const floor = this.scenery.sample(floorVersion(paint.terrainKey, terrain, paint.stampKey), () => {
       base.clearRect(0, 0, w, h)
       base.save()
       try {
@@ -63,8 +66,11 @@ export class ProjectedField {
     )
     try {
       for (const { item, bounds, id, face } of panels) {
-        batch.add(bounds, item.draw, (atlas, source) =>
-          stage.surface(face, atlas, id, { source, cutoff: 1, opacity: item.alpha }),
+        batch.add(
+          bounds,
+          item.draw,
+          (atlas, source) => stage.surface(face, atlas, id, { source, cutoff: 1, opacity: item.alpha }),
+          paint.stampKey?.(item),
         )
       }
       for (const { point, screen, id, bounds, order, front, item, appearance } of cards) {
@@ -76,20 +82,24 @@ export class ProjectedField {
         const left = screen.x - (flip ? sw - ax : ax) * unit,
           top = screen.y - ay * unit
         if (left + sw * unit <= 0 || left >= w || top + sh * unit <= 0 || top >= h) continue
-        batch.add(bounds, item.draw, (atlas, source) =>
-          stage.sprite(point, atlas, id, {
-            source,
-            scale,
-            flip,
-            anchorX: flip ? 1 - ax / sw : ax / sw,
-            anchorY: ay / sh,
-            cutoff: 1,
-            opacity: item.alpha,
-            depthAt: order,
-            upright: appearance.upright,
-            through: 'field/floor',
-            overlay: front,
-          }),
+        batch.add(
+          bounds,
+          item.draw,
+          (atlas, source) =>
+            stage.sprite(point, atlas, id, {
+              source,
+              scale,
+              flip,
+              anchorX: flip ? 1 - ax / sw : ax / sw,
+              anchorY: ay / sh,
+              cutoff: 1,
+              opacity: item.alpha,
+              depthAt: order,
+              upright: appearance.upright,
+              through: 'field/floor',
+              overlay: front,
+            }),
+          paint.stampKey?.(item),
         )
       }
       batch.flush()
