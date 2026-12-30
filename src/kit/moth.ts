@@ -1,3 +1,4 @@
+import { wingPrint } from './art/wing.ts'
 import { SpriteCache } from '../player/cache.ts'
 const rim = new SpriteCache(100, 100, 1)
 type Ctx = CanvasRenderingContext2D
@@ -31,7 +32,7 @@ function orbit(c: Ctx, r: number, color: string, step = 1, angle = 0) {
 }
 
 // 两翼共享一张程序生成的贴图。缩放整幅图，避免逐列缩放产生半透明缝隙。
-let wing: HTMLCanvasElement | undefined
+const wings: HTMLCanvasElement[] = []
 function makeWing() {
   const image = document.createElement('canvas')
   image.width = 65
@@ -97,18 +98,28 @@ function makeWing() {
   return image
 }
 
-function moth(c: Ctx, time: number, charged: boolean, hurt: boolean, tired: boolean) {
+function moth(c: Ctx, time: number, charged: boolean, hurt: boolean, tired: boolean, form: number) {
   c.save()
   c.translate(0, 5 + Math.round(3 * Math.sin(time * 2.3)))
   c.imageSmoothingEnabled = false
-  wing ??= makeWing()
-  const span = hurt ? 37 : tired ? 51 : 62 + Math.round(3 * Math.sin(time * 5.2))
+  const wing = (wings[form] ??= form ? wingPrint(form) : makeWing())
+  const shine = ['#ffd785', '#ff9abb', '#ffaf58'][form]
+  const glow = ['#71ffea', '#ff6da1', '#ff9440'][form]
+  const span = hurt ? 37 : tired ? 51 : 62 + Math.round(3 * Math.sin(time * (5.2 + form)))
   for (const side of [-1, 1]) {
     c.save()
     c.scale(side, 1)
     c.drawImage(wing, 0, hurt ? -36 : tired ? -42 : -48, span, wing.height)
-    line(c, 2, -13, 10, -24, gold)
-    line(c, 10, -24, 15, -26, gold)
+    if (form === 1) {
+      line(c, 3, -16, 6, -27, '#ffdfeb')
+      diamond(c, 7, -29, 4, glow)
+      diamond(c, 7, -29, 2, '#ffdfeb')
+    } else if (form === 2) {
+      line(c, 6, -15, 19, -21, shine)
+      line(c, 19, -21, 22, -25, shine)
+    }
+    line(c, 2, -13, 10, -24, shine)
+    line(c, 10, -24, 15, -26, shine)
     diamond(c, 16, -26, 3, '#cb8252')
     diamond(c, 16, -27, 2, gold)
     for (let i = 0; i < 3; i++) {
@@ -127,9 +138,9 @@ function moth(c: Ctx, time: number, charged: boolean, hurt: boolean, tired: bool
   }
   diamond(c, 0, 1, 14, navy)
   diamond(c, 0, 2, 11, '#d28040')
-  diamond(c, 0, 1, 10, gold)
+  diamond(c, 0, 1, 10, shine)
   diamond(c, 0, 1, 8, navy)
-  diamond(c, 0, 1, 5, charged ? cyan : '#fa8c4d')
+  diamond(c, 0, 1, 5, charged ? cyan : form ? glow : '#fa8c4d')
   diamond(c, 0, 1, 3, '#fffada')
   diamond(c, 0, -12, 10, navy)
   c.fillStyle = '#29334d'
@@ -139,7 +150,7 @@ function moth(c: Ctx, time: number, charged: boolean, hurt: boolean, tired: bool
       line(c, side * 6, -14, side * 3, -12, 'white')
       line(c, side * 6, -10, side * 3, -12, 'white')
     } else if (tired) line(c, side * 2, -11, side * 6, -11, cyan)
-    else diamond(c, 4 * side, -12, 3, charged ? cyan : gold)
+    else diamond(c, 4 * side, -12, 3, charged ? cyan : shine)
     line(c, side, -18, side * 8, -21, gold)
     line(c, side, -17, side * 8, -20, '#e59644')
   }
@@ -150,7 +161,7 @@ function moth(c: Ctx, time: number, charged: boolean, hurt: boolean, tired: bool
 /** @brief 示例敌人绘制钩子，坐标为中心。 */
 export function drawEnemy(
   c: Ctx,
-  _i: number,
+  i: number,
   x: number,
   y: number,
   time: number,
@@ -159,6 +170,7 @@ export function drawEnemy(
   tired = false,
 ) {
   c.save()
+  const form = Number.isSafeInteger(i) ? Math.abs(i) % 3 : 0
   c.translate(x, y)
   c.scale(2, 2)
   rim.draw(c, 0, -50, -50, (c) => {
@@ -171,6 +183,6 @@ export function drawEnemy(
     const angle = time * 0.14 + (Math.PI * i) / 4
     diamond(c, Math.round(49 * Math.cos(angle)), Math.round(49 * Math.sin(angle)), 3, gold)
   }
-  moth(c, time, mercy >= 50, hurt, tired)
+  moth(c, time, mercy >= 50, hurt, tired, form)
   c.restore()
 }

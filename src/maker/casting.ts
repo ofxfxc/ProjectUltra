@@ -1,6 +1,6 @@
 /** @file 创作器里的编队操作。出手顺序、台词和对手 ID 分开管理。 */
 import { copyBinding, readArtBook } from '../author/index.ts'
-import { starterLines } from './defaults.ts'
+import { companion } from './defaults.ts'
 import { languages, ranges, textLimits, type Draft } from './project/draft.ts'
 import { capacity, firstId, findRole, members, verse, staging, type Guest } from './project/members.ts'
 
@@ -14,12 +14,13 @@ export function enlist(d: Draft, copy?: string) {
   const id = 'enemy-' + n
   const lines = {} as Guest['lines']
   for (const tag of languages) {
-    const row = verse(source?.lines[tag] ?? starterLines(tag))
+    const row = source ? verse(source.lines[tag]) : companion(n, tag)
     const suffix = ' ' + (n + 1)
-    row.moth =
-      Array.from(row.moth)
-        .reduce((s, c) => (s.length + c.length <= textLimits.moth - suffix.length ? s + c : s), '')
-        .trimEnd() + suffix
+    if (source || members(d).some((a) => a.role.lines[tag].moth === row.moth))
+      row.moth =
+        Array.from(row.moth)
+          .reduce((s, c) => (s.length + c.length <= textLimits.moth - suffix.length ? s + c : s), '')
+          .trimEnd() + suffix
     lines[tag] = row
   }
   const role: Guest = {
@@ -29,7 +30,7 @@ export function enlist(d: Draft, copy?: string) {
     mercy: source?.mercy ?? d.mercy,
     enemyVoice: source?.enemyVoice ?? (d.enemyVoice + n * 3) % (ranges.enemyVoice[1] + 1),
     ...(source?.tactics ? { tactics: structuredClone(source.tactics) } : {}),
-    part: staging(Math.min(n, 2)),
+    part: source?.part ? { ...source.part } : staging(Math.min(n, 2)),
   }
   if (copy && d.art) {
     const art = d.art.bindings

@@ -94,3 +94,19 @@ test('拒绝失效的招式目标、重复身份、越界输入和异形顺序�
   f.lines.ja.moth = ''
   assert.deepEqual(issue(d), { locale: 'ja', key: 'moth', reason: 'empty', foe: id })
 })
+
+test('新角色自带独立的三语素材，复制后保留发射参数且可单独调整', () => {
+  const d = fresh()
+  const id = enlist(d)
+  const guest = findRole(d, id)
+  for (const lang of ['zh-CN', 'en', 'ja']) {
+    assert.notEqual(guest.lines[lang].taunt, d.lines[lang].taunt)
+    assert.notEqual(guest.lines[lang].dance, d.lines[lang].dance)
+  }
+  guest.part.delay = 514
+  const clone = findRole(d, enlist(d, id))
+  assert.deepEqual(clone.part, guest.part)
+  clone.part.delay = 39
+  assert.equal(guest.part.delay, 514)
+  assert.equal(issue(readDraft(d)), undefined)
+})

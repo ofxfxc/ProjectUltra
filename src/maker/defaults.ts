@@ -1,6 +1,7 @@
 /** @file 三语起始剧本、八拍图样和预设选项。 */
 import { originalMap } from './project/placement.ts'
 import { messages } from '../../starter/src/messages.ts'
+import type { Verse } from './project/members.ts'
 import { fields, languages, type Draft, type Lines, type Locale, type Score } from './project/draft.ts'
 
 const taunts = {
@@ -15,6 +16,46 @@ export function starterLines(tag: Locale): Lines {
   const lines = {} as Lines
   for (const key of fields) lines[key] = src[key].replace(/\{[^{}]+\}/g, '')
   return lines
+}
+
+/** @brief 默认编队的个人台词，在创建时复制进剧本。 */
+export function companion(role: number, tag: Locale): Verse {
+  if (role % 3 === 1) {
+    if (tag === 'ja')
+      return {
+        moth: 'バラオウギ',
+        dance: '一礼する',
+        sing: 'アンコール',
+        taunt: '幕はまだ下ろさないで。',
+      }
+    if (tag === 'en')
+      return {
+        moth: 'Rose Fan',
+        dance: 'Take a bow',
+        sing: 'Encore',
+        taunt: 'Leave the curtain up a little longer.',
+      }
+    return { moth: '霞扇蝶', dance: '欠身回礼', sing: '喊安可', taunt: '别急着落幕呀。' }
+  }
+  if (role % 3 === 2) {
+    if (tag === 'ja')
+      return {
+        moth: '月の織り子',
+        dance: '糸をほどく',
+        sing: '月を織る',
+        taunt: '夜明けまでに、あと一針。',
+      }
+    if (tag === 'en')
+      return {
+        moth: 'Moon Weaver',
+        dance: 'Untangle',
+        sing: 'Weave moonlight',
+        taunt: 'One more stitch before dawn.',
+      }
+    return { moth: '月梭蝶', dance: '解开线头', sing: '织月光', taunt: '天亮前，还差一针。' }
+  }
+  const { moth, dance, sing, taunt } = starterLines(tag)
+  return { moth, dance, sing, taunt }
 }
 
 /** @brief 每个预设只有八个时间点，可在格子里逐发调整。 */

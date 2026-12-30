@@ -42,7 +42,14 @@ export function subjects(d: Draft) {
   const heroes = ['lan', 'ember']
   members(d).forEach(({ key, role }, i) => {
     const prefix = d.foes?.length ? i + 1 + ' · ' : ''
-    add('enemy', 'enemy', 'battle', prefix + (role.lines[tag].moth || tr('moth')), ['enemy/' + key], i)
+    add(
+      'enemy',
+      'enemy',
+      'battle',
+      prefix + (role.lines[tag].moth || tr('moth')),
+      ['enemy/' + key],
+      Number(key.slice(6)),
+    )
   })
   heroes.forEach((id, i) => {
     for (const slot of ['party', 'card', 'bag', 'trail'] as const) {

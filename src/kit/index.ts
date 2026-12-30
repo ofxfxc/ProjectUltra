@@ -66,8 +66,19 @@ export function createTheme(overrides: Partial<Theme> = {}): Theme {
     colors: ['#42eaff', '#ff56b1', '#63f4a6'],
     extraColors: envoyInks,
     drawParty,
-    drawEnemy(c, i, x, y, t, mercy, _b, pose) {
-      drawEnemy(c, i, x, y, t, mercy, ['hurt', 'frozen', 'defeated'].includes(pose.state), pose.tired)
+    drawEnemy(c, i, x, y, t, mercy, b, pose) {
+      const id = b.combat.agents[i]?.id ?? ''
+      const design = /^enemy-\d+$/.test(id) ? Number(id.slice(6)) : i
+      drawEnemy(
+        c,
+        design,
+        x,
+        y,
+        t,
+        mercy,
+        ['hurt', 'frozen', 'defeated'].includes(pose.state),
+        pose.tired,
+      )
     },
     drawMap(c, g, t) {
       drawHarbor(c, t)
