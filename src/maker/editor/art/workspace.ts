@@ -1,5 +1,11 @@
 /** @file 图集弹窗的独立工作副本。一次应用成为剧本历史中的一步，取消不修改原稿。 */
-import { reviseSprite, type ArtBinding, type ArtSource } from '../../../author/index.ts'
+import {
+  reviseSprite,
+  routeLimits,
+  type ArtRoute,
+  type ArtBinding,
+  type ArtSource,
+} from '../../../author/index.ts'
 import type { Draft } from '../../project/draft.ts'
 import { assign, alias, register, resolveSource, removeSource } from '../../art/library.ts'
 import type { Imported } from '../../art/files.ts'
@@ -15,6 +21,7 @@ export class Workspace {
   readonly history: History
   target: Subject
   action = 'idle'
+  input = ''
   options: Subject[]
   constructor(original: Draft, requested: string) {
     this.original = original
@@ -32,15 +39,25 @@ export class Workspace {
   get current() {
     return resolveSource(this.book, this.target.keys)
   }
+  get route() {
+    return this.current?.binding.routes?.find((r) => r.input === this.input)
+  }
   get model(): Model {
     const match = this.current
+    const action = this.input ? 'event/' + this.input : this.action
+    const tag = this.route?.clip
+    const binding =
+      match && this.input
+        ? { ...match.binding, aliases: tag ? { [action]: tag } : undefined }
+        : match?.binding
     return {
       target: this.target,
-      action: this.action,
-      source: match && { binding: match.binding, asset: match.row.asset },
+      action,
+      source: match && binding && { binding, asset: match.row.asset },
     }
   }
   select(key: string) {
+    if (key !== this.key) this.input = ''
     const before = this.target.part
     this.target = this.options.find((row) => row.keys[0] === key) ?? this.options[0]
     const actions = roles[this.target.part]
@@ -50,6 +67,7 @@ export class Workspace {
   private rebuild() {
     this.options = subjects(this.history.draft)
     this.select(this.key)
+    if (!this.current || this.current.inherited) this.input = ''
   }
   undo(redo = false) {
     this.history.move(redo)
@@ -78,14 +96,35 @@ export class Workspace {
       if (match) fn(match.binding, match.row, d)
     }, group)
   }
+  private setLink(binding: ArtBinding, tag: string) {
+    const input = this.input
+    if (!input) return alias(binding, this.action, tag)
+    const records = binding.routes ?? []
+    const previous = records.find((r) => r.input === input)
+    if (previous && tag) previous.clip = tag
+    else if (tag) {
+      if (records.length >= routeLimits.routes) throw Error('art.routeLimit')
+      binding.routes = [...records, { input, clip: tag }]
+    } else {
+      const remaining = records.filter((r) => r.input !== input)
+      if (remaining.length) binding.routes = remaining
+      else delete binding.routes
+    }
+  }
+  editRoute(fn: (route: ArtRoute) => void) {
+    this.change((b) => {
+      const route = b.routes?.find((r) => r.input === this.input)
+      if (route) fn(route)
+    })
+  }
   link(tag: string) {
-    this.change((binding) => alias(binding, this.action, tag))
+    this.change((binding) => this.setLink(binding, tag))
   }
   write(name: string, edit: Slice) {
     if (!name) throw Error('art.tag')
     this.change((binding, row) => {
       row.asset = cut(row.asset, name, edit)
-      alias(binding, this.action, name)
+      this.setLink(binding, name)
     })
   }
   removeTag(name: string) {

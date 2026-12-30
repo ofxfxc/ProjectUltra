@@ -16,6 +16,7 @@
       <section class="art-monitor">
         <div id="art-screen">
           <canvas id="art-canvas" width="384" height="256" data-hint="art.stage"></canvas>
+          <output id="art-flag" aria-live="off" hidden></output>
           <div id="art-zoom">
             <button id="art-actual" data-t="art.actual"></button>
             <button id="art-sheet" data-t="art.sheet"></button>
@@ -32,9 +33,13 @@
           <output id="art-count" for="art-frame"></output>
           <button id="art-next" data-hint="art.next" class="square">›</button>
         </div>
+        <div class="art-pair" id="art-modes" hidden>
+          <button id="art-auto-mode" data-t="art.automatic"></button>
+          <button id="art-event-mode"></button>
+        </div>
         <div class="art-pair">
           <label>
-            <span data-t="art.action"></span>
+            <span id="art-action-title" data-t="art.action"></span>
             <select id="art-action"></select>
           </label>
           <label>
@@ -70,6 +75,18 @@
         <small id="art-file-help" data-t="art.tip"></small>
         <small id="art-inherit" data-t="art.inherit" hidden></small>
         <div id="art-fields" hidden>
+          <div id="art-routing" hidden>
+            <div class="art-line">
+              <strong data-t="art.onCue"></strong>
+              <button id="art-edit-marker" data-t="art.addCue"></button>
+            </div>
+            <div id="art-output-list"></div>
+            <small id="art-event-tip"></small>
+            <label class="art-check">
+              <input id="art-chain" type="checkbox" />
+              <span data-t="art.chain"></span>
+            </label>
+          </div>
           <details id="art-layout" open>
             <summary data-t="art.layout"></summary>
             <div class="art-numbers">

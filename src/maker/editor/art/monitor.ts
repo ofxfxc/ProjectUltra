@@ -22,6 +22,7 @@ export function track(model: Model) {
 export class Monitor {
   private c = el<HTMLCanvasElement>('art-canvas').getContext('2d')!
   private slider = input('art-frame')
+  private marker = el('art-flag')
   private model?: Model
   private timeline?: ReturnType<typeof track>
   private frame = 0
@@ -115,8 +116,13 @@ export class Monitor {
     this.slider.disabled = clip.ends.length <= 1
     button('art-next').disabled = button('art-prev').disabled = this.slider.disabled
     button('art-sheet').hidden = !source
-    setText(el('art-current'), clip.name ? action + ' → ' + clip.name : action)
-    el('art-current').title = el('art-current').textContent!
+    const event = action.startsWith('event/')
+    const name = event
+      ? (el<HTMLSelectElement>('art-action').selectedOptions[0]?.label ?? action)
+      : action
+    const tag = event && !source?.binding.aliases?.[action] ? tr('art.off') : clip.name
+    setText(el('art-current'), tag ? name + ' → ' + tag : name)
+    el('art-current').title = action + ' → ' + tag
     setText(
       el('art-size'),
       source ? source.asset.width + ' × ' + source.asset.height : tr('art.default'),
@@ -189,6 +195,10 @@ export class Monitor {
     if (this.whole && model.source)
       sheet(this.c, spriteSurface(model.source.asset), model, this.time, this.grid, this.hover)
     else stage(this.c, model, this.time, this.zoom)
+    const cue =
+      this.timeline && model.source?.asset.clips[this.timeline.name]?.frames[this.keyIndex]?.cue
+    this.marker.hidden = !cue || this.whole
+    if (cue) setText(this.marker, '◆ ' + cue)
     this.slider.value = String(this.frame + 1)
     setText(el('art-count'), this.slider.value + ' / ' + this.slider.max)
   }

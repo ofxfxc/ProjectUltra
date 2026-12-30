@@ -157,3 +157,33 @@ test('单帧修改保留原图、同格的其他帧和往返时长。标记和�
   ])
     assert.throws(() => retime(before, 'tag', 0, edit))
 })
+test('切换常规姿势和事件播放不会改动另一种绑定，后继标记与不可达的循环能被检查', async () => {
+  const { collectCues } = await import('../src/maker/editor/art/connections.ts')
+  const { retime } = await import('../src/maker/art/timing.ts')
+  const w = new Workspace(fresh(), 'enemy/enemy-0')
+  w.load({ asset: library().sources[0].asset, name: '蜂', grid: false })
+  w.action = 'hurt'
+  w.link('挨打')
+  w.input = 'targetAttack'
+  w.link('高兴')
+  w.change((_, r) => {
+    const first = retime(r.asset, '高兴', 0, { cue: 'first', next: '挨打' })
+    r.asset = retime(first, '挨打', 0, { cue: 'second', next: '高兴' })
+  })
+  assert.equal(track(w.model).name, '高兴')
+  assert.deepEqual(collectCues(w.model.source.asset, w.route), { cues: new Set(['first']), loop: false })
+  w.editRoute((r) => (r.follow = true))
+  assert.deepEqual(collectCues(w.model.source.asset, w.route), {
+    cues: new Set(['first', 'second']),
+    loop: true,
+  })
+  w.input = ''
+  assert.equal(track(w.model).name, '挨打')
+  w.input = 'targetAttack'
+  w.link('')
+  assert.equal(w.current.binding.routes, undefined)
+  w.undo()
+  assert.equal(w.route.clip, '高兴')
+  w.select('party/lan')
+  assert.equal(w.input, '')
+})

@@ -4,6 +4,7 @@ import { inspectGrid, sequence, type Slice } from '../../art/grid.ts'
 import { input, select, options, setText, button, el } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
 import { roles, motionTitle } from './motion.ts'
+import { connections } from './connections.ts'
 import { keyEditor } from './keys.ts'
 import type { Monitor } from './monitor.ts'
 import type { Workspace } from './workspace.ts'
@@ -59,12 +60,12 @@ function records(w: Workspace, tr: ReturnType<typeof translator>) {
   action().value = w.action
   action().title = w.action
   clip().replaceChildren(
-    new Option(tr('art.auto'), ''),
+    new Option(tr(w.input ? 'art.off' : 'art.auto'), ''),
     ...Object.keys(match?.row.asset.clips ?? {})
-      .filter((name) => name !== w.action)
+      .filter((name) => w.input || name !== w.action)
       .map((name) => new Option(name, name)),
   )
-  clip().value = match?.binding.aliases?.[w.action] ?? ''
+  clip().value = (w.input ? w.route?.clip : match?.binding.aliases?.[w.action]) ?? ''
   clip().disabled = !match || match.inherited
   if (!clip().value) clip().value = ''
 }
@@ -85,7 +86,7 @@ function slices(w: Workspace) {
   if (!match) return
   const { binding, row } = match
   const { asset } = row
-  const name = binding.aliases?.[w.action] ?? w.action
+  const name = w.input ? (w.route?.clip ?? '') : (binding.aliases?.[w.action] ?? w.action)
   const info = inspectGrid(asset, name)
   const fallback = info ?? inspectGrid(asset, 'idle')
   input('art-cols').value = String(fallback?.columns ?? 1)
@@ -108,6 +109,7 @@ function bindingForm(binding: ArtBinding) {
 /** @brief 按对象拆分布局变更。片段写入由按钮触发，不因浏览到其他动作而改写标签。 */
 export function fields(monitor: Monitor, change: Change) {
   const keys = keyEditor(monitor, change)
+  const connect = connections(change)
   let start = ''
   let irregular = new Set<string>()
   const signature = () => JSON.stringify([input('art-tag').value, grid()])
@@ -147,7 +149,8 @@ export function fields(monitor: Monitor, change: Change) {
       replace(order.value.replace(/(?:^|[,，、])[^,，、]*$/, ''))
     }
   }
-  const previewGrid = () => monitor.cells(cut().open && !el('art-fields').hidden ? grid() : undefined)
+  const previewGrid = () =>
+    monitor.cells(cut().open && !cut().hidden && !el('art-fields').hidden ? grid() : undefined)
   cut().ontoggle = previewGrid
   for (const name of ['art-cols', 'art-rows'])
     input(name).oninput = () => {
@@ -157,7 +160,8 @@ export function fields(monitor: Monitor, change: Change) {
   target().onchange = () => change((w) => w.select(target().value))
   action().onchange = () =>
     change((w) => {
-      w.action = action().value
+      if (w.input) w.input = action().value
+      else w.action = action().value
       w.history.split()
     })
   source().onchange = () => change((w) => w.bind(source().value))
@@ -241,6 +245,7 @@ export function fields(monitor: Monitor, change: Change) {
       book = w.book
     const match = w.current
     records(w, tr)
+    connect(w, tr, match?.binding)
     el('art-fields').hidden = !match || match.inherited
     button('art-save').disabled = !book?.sources.length
     button('art-undo').disabled = !w.history.canUndo

@@ -396,3 +396,86 @@
 #art-keys:has(+ #art-cut[data-pending]) {
   opacity: 0.75;
 }
+
+#art-modes {
+  background: #0d0c1b;
+  border-radius: 5px;
+  padding: 4px;
+  border: 1px solid var(--edge);
+  gap: 3px;
+}
+#art-modes button {
+  color: var(--dim);
+  border: 1px solid transparent;
+  background: transparent;
+  min-height: 31px;
+  padding: 4px 6px;
+}
+#art-modes button[aria-pressed='true'] {
+  background: #223033;
+  color: var(--a);
+  border-color: #29625a;
+}
+#art-routing {
+  border: 1px solid #315856;
+  display: grid;
+  gap: 10px;
+  border-radius: 4px;
+  padding: 12px;
+  background: #132326;
+  font-size: 14px;
+}
+#art-routing strong {
+  color: var(--a);
+}
+#art-dialog #art-edit-marker {
+  min-height: 29px;
+  padding-block: 4px;
+  font-size: 13px;
+}
+#art-output-list {
+  display: grid;
+  gap: 7px;
+}
+#art-output-list:empty {
+  display: none;
+}
+#art-output-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  gap: 7px;
+  align-items: center;
+}
+#art-output-list button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px 5px;
+  font-size: 21px;
+}
+#art-routing [data-missing] {
+  color: #ffe29a;
+}
+@media (max-width: 400px) {
+  #art-output-list > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #art-output-list select:first-child {
+    grid-column: 1/-1;
+  }
+}
+#art-flag {
+  position: absolute;
+  left: 9px;
+  bottom: 52px;
+  max-width: calc(100% - 18px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    600 13px/1.6 ui-monospace,
+    monospace;
+  background: #251b26;
+  color: #ffda63;
+  padding: 1px 6px;
+  pointer-events: none;
+}

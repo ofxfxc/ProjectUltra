@@ -107,6 +107,19 @@ export async function artBrowser(page) {
   assert.equal(await get('frame').inputValue(), '10')
   assert.equal(await get('cue').inputValue(), 'doorbell')
   await get('keys').locator('summary').click()
+  await click('event-mode')
+  await choose('action', 'targetAttack')
+  await choose('clip', 'salute')
+  await click('next')
+  assert.equal(await get('flag').innerText(), '◆ doorbell')
+  await choose('output-0', 'sound/bellLow')
+  await choose('output-1', 'switch/F/toggle')
+  await choose('clip', 'idle')
+  assert.ok(await get('event-tip').evaluate((e) => e.hasAttribute('data-missing')))
+  await click('undo')
+  assert.equal(await get('output-0').inputValue(), 'sound/bellLow')
+  await click('auto-mode')
+  assert.equal(await get('clip').inputValue(), 'salute')
   await choose('role', 'walker/lan')
   await choose('source', 'art-1')
   await choose('action', 'walk.right')
@@ -125,6 +138,16 @@ export async function artBrowser(page) {
   assert.equal(salute.frames[1].ease, 'out')
   assert.equal(salute.next, 'ready')
   assert.equal(book.bindings['enemy/enemy-0'].aliases.hurt, 'salute')
+  assert.deepEqual(book.bindings['enemy/enemy-0'].routes, [
+    {
+      input: 'targetAttack',
+      clip: 'salute',
+      outputs: [
+        { cue: 'doorbell', signal: 'sound/bellLow' },
+        { cue: 'doorbell', signal: 'switch/F/toggle' },
+      ],
+    },
+  ])
   assert.equal(book.bindings['enemy/enemy-0'].rate, 135)
   assert.equal(book.bindings['enemy/enemy-0'].flip, true)
   assert.equal(book.bindings['portrait/guide'].dy, -3)

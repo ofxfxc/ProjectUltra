@@ -30,6 +30,7 @@ function report(e: unknown): Label {
     case 'art.mismatch':
     case 'art.files':
     case 'art.tag':
+    case 'art.routeLimit':
     case 'art.duration':
     case 'art.repeat':
     case 'art.clip':
