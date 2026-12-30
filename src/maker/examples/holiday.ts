@@ -2,7 +2,7 @@
 import { fresh } from '../defaults.ts'
 import { readDraft, type Draft, type Locale } from '../project/draft.ts'
 import { holidayArt } from './holiday-art.ts'
-import { holidayLines } from './holiday-lines.ts'
+import { nightShift } from './holiday-battle.ts'
 import { roofs } from './holiday-map.ts'
 
 export function dayOff(locale: Locale = 'zh-CN', id?: string): Draft {
@@ -11,7 +11,7 @@ export function dayOff(locale: Locale = 'zh-CN', id?: string): Draft {
   return readDraft({
     ...d,
     ...roofs(locale),
-    lines: holidayLines,
+    ...nightShift(),
     art: holidayArt(locale),
     multilingual: true,
   })

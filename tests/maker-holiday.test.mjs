@@ -173,3 +173,91 @@ test('小棠和小墨在时间线命中点跨过准备帧，收招第一帧对�
     assert.deepEqual(frame(1 / 60), ['attack.recover', 9])
   }
 })
+
+const act = (index, target = 0) => ({ kind: 'act', index, target })
+const spare = (target) => ({ kind: 'spare', target })
+const strike = (target) => ({ kind: 'attack', target })
+const guard = { kind: 'defend' }
+function round(g, ...actions) {
+  const b = g.battle
+  for (const a of actions) {
+    assert.equal(b.stage, 'command')
+    assert.ok(b.submit(a), 'invalid ' + JSON.stringify(a) + ' by ' + b.combat.actor)
+  }
+  assert.notEqual(b.stage, 'command')
+  for (let i = 0; i < 870 && !b.finished && b.stage !== 'command'; i++) {
+    if (b.stage === 'timing') g.step(b.timing.next.at - b.timing.time, off, ok)
+    else g.step(1 / 60, off, ['log', 'speech'].includes(b.stage) ? ok : off)
+  }
+  assert.ok(b.finished || b.stage === 'command', b.stage)
+}
+function reach(g) {
+  lift(g)
+  cross(g)
+  use(g, 'wind')
+  const b = g.battle
+  assert.deepEqual(
+    b.combat.agents.map((a) => a.id),
+    ['enemy-0', 'enemy-1'],
+  )
+  return b
+}
+function outcome(g, fin, clock) {
+  assert.equal(g.battle.stage, 'won')
+  tap(g)
+  say(g)
+  assert.ok(!g.battle)
+  assert.equal(has(g, 'J'), fin)
+  assert.equal(has(g, 'K'), clock)
+  assert.ok(g.world.has('done'))
+  assert.equal(g.world.has('safe'), fin && clock)
+  reload(g)
+  assert.equal(has(g, 'J'), fin)
+  assert.equal(has(g, 'K'), clock)
+  assert.deepEqual(g.diagnostics.issues, [])
+}
+for (const [fin, clock] of [
+  [true, true],
+  [false, true],
+  [true, false],
+  [false, false],
+]) {
+  test('值班员与风向鱼分别结算 · ' + [fin, clock].join('/'), () => {
+    const g = start(),
+      b = reach(g)
+    const launches = []
+    b.scope.on('arena:volley', (e) => launches.push(e.data.volley.source))
+    round(g, fin ? act(0) : strike(0), clock ? act(0, 1) : strike(1))
+    assert.deepEqual([...new Set(launches)].sort(), [0, 1])
+    round(g, fin ? act(1) : strike(0), clock ? act(1, 1) : strike(1))
+    launches.length = 0
+    if (!b.finished) {
+      const fresh = (i, safe) => (!b.combat.agents[i].active ? guard : safe ? spare(i) : strike(i))
+      round(g, fresh(0, fin), fresh(1, clock))
+    }
+    assert.ok(!launches.some((n) => (n === 0 && fin) || (n === 1 && clock)))
+    for (let n = 0; n < 3 && !b.finished; n++) {
+      const id = b.combat.agents.findIndex((a) => a.active)
+      round(g, strike(id), strike(id))
+    }
+    outcome(g, fin, clock)
+    g.dispose()
+  })
+}
+test('合力松网后风向鱼先走，搭档主动歇一回合，随后只剩印章', () => {
+  const g = start(),
+    b = reach(g)
+  round(g, act(2))
+  assert.equal(b.combat.agents[0].state.mercy, 100)
+  const launches = []
+  b.scope.on('arena:volley', (e) => launches.push(e.data.volley.source))
+  round(g, spare(0), guard)
+  assert.equal(b.combat.agents[0].active, false)
+  assert.deepEqual(launches, [])
+  round(g, act(0, 1), guard)
+  assert.deepEqual([...new Set(launches)], [1])
+  round(g, act(1, 1), guard)
+  round(g, spare(1), guard)
+  outcome(g, true, true)
+  g.dispose()
+})
