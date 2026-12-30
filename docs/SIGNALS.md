@@ -164,8 +164,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-drop-before"></a>[`drop:before`](../src/engine/world/drops.ts#L31) | 按剧情条件过滤并抽样之前。取消不消耗随机数。 | 是 | `id` | `DropRequest` |
-| <a id="signal-drop-result"></a>[`drop:result`](../src/engine/world/drops.ts#L33) | 报告抽取和放置结果。物件仍存在时附带实例描述。 | — | `id` | `{ game: Game; id: string; room: string; result: DropResult; instance?: Entity }` |
+| <a id="signal-drop-before"></a>[`drop:before`](../src/engine/world/drops.ts#L33) | 按剧情条件过滤并抽样之前。取消不消耗随机数。 | 是 | `id` | `DropRequest` |
+| <a id="signal-drop-result"></a>[`drop:result`](../src/engine/world/drops.ts#L35) | 报告抽取和放置结果。物件仍存在时附带实例描述。 | — | `id` | `{ game: Game; id: string; room: string; result: DropResult; instance?: Entity }` |
 
 <a id="signal-enemy"></a>
 
@@ -283,8 +283,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-pickup-before"></a>[`pickup:before`](../src/engine/world/loot.ts#L22) | 物件仍可见时调整奖励和上限，或取消本次领取。 | 是 | `npc.id` | `PickupRequest` |
-| <a id="signal-pickup-result"></a>[`pickup:result`](../src/engine/world/loot.ts#L24) | 领取结果。成功时库存与场景已经同时生效。 | — | `npc.id` | `PickupRequest & { result: PickupResult }` |
+| <a id="signal-pickup-before"></a>[`pickup:before`](../src/engine/world/loot.ts#L23) | 物件仍可见时调整奖励和上限，或取消本次领取。 | 是 | `npc.id` | `PickupRequest` |
+| <a id="signal-pickup-result"></a>[`pickup:result`](../src/engine/world/loot.ts#L25) | 领取结果。成功时库存与场景已经同时生效。 | — | `npc.id` | `PickupRequest & { result: PickupResult }` |
 
 <a id="signal-plan"></a>
 
