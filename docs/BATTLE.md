@@ -200,9 +200,32 @@ export function meter(b: Encounter) {
 
 `v.amount` 按日志回放，`v.front` 和 `v.trail` 是快慢两条动画进度。可直接用这三个数画自己的能量装置。存档和实际扣费只看战斗模型。
 
+### 改变 TP 又能让玩家反悔
+
+假设一位收票员每次换阶段都要拿走 16 TP，但同伴在场时只收一半。把减免条件放在请求上。UI 动画读取 `battle:tpAdjusted.applied`，不必猜实际付了多少。
+
+```ts
+import type { Encounter } from 'project-ultra'
+
+export function toll(b: Encounter, accompanied: () => boolean) {
+  const life = b.scope.fork()
+  life.on('battle:tpRequest', (e) => {
+    if (e.target === 'ticket' && e.data.amount < 0 && accompanied()) {
+      e.data.amount /= 2
+    }
+  })
+  life.on('enemy:phase', ({ data }) => {
+    if (data.agent.id === 'collector') b.adjustTP(-16, 'ticket')
+  })
+  return () => life.dispose()
+}
+```
+
+`adjustTP` 返回实际盈亏。前一位队员预约了 40 TP 的协作行动时，余额 42 最多只能扣 2。防御带来的临时可用量也不能抵押给收票员，取消防御不会产生负余额。拦截器可以调用 `e.cancel()`。同一调整栈中的递归请求返回 0。换皮时可分别接管 `layers.gaugeFill` 和 `layers.gaugeLabel`，保留另一半原有动画。[边界测试](../tests/adjust-tp.test.mjs)
+
 ### 让每个敌人有自己的状态表
 
-攻击、行动、魔法和饶恕共用 `target` 页面。前三个目标排成一列，更多对象自动分两列，每页六人。默认阵型和队员卡也支持大编队。自制巨型立绘可以按人数单独调整站位、尺寸和气泡避让。`MenuButton.table` 标识目标行，`menuEffects` 中的 `boxes` 与 `offsets` 同时改变光标、触控和绘制位置。标题不参与点击。
+攻击、行动、魔法和饶恕共用 `target` 页面。默认脚本在目标超过三人时排成两列。`MenuFrame.columns` 选 1 时每页三行，选 2 时每页最多六人。一幕剧场默认给目标留整行，技能和道具可另选列数。默认阵型和队员卡也支持大编队。自制巨型立绘可以按人数单独调整站位、尺寸和气泡避让。`MenuButton.table` 标识目标行，`menuEffects` 中的 `boxes` 与 `offsets` 同时改变光标、触控和绘制位置。标题不参与点击。
 
 下面的敌人隐藏了自己的生命值，把饶恕列换成另一种进度。当它离场时，临时排版随它一起释放。对话、状态、名称和标记可随剧情分别变化。
 
@@ -241,6 +264,34 @@ export function hidden(life: EnemyLife) {
 [目标行与命中测试](../tests/targets.test.mjs) · [独立界面组件](../src/player/battle/targets.ts)
 
 指针使用 `menuHit(battle, { x, y })`，可得到选项索引、`'previous'`、`'next'`、`'back'` 或 `undefined`。表头里的返回和翻页跟着表格移动。作者改过坐标的选项优先命中，点在状态条上也能选中同一行。
+
+### 选中谁和翻到哪一页
+
+`menu:focus` 追踪光标。`menu:target` 还会报告目标读数变化，包括聚焦时刚获得的状态。`menu:page` 只关心整页内容和路径，在同一页内移光标不会重播翻页动画。菜单暂停或离开时 `current` 为空。随时用 `menuPage(b)` 获取只读快照。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function dossier(b: Encounter, turn: (page: number, count: number) => void) {
+  const life = b.scope.fork()
+  styles.target.patch(life, (s) => ({
+    ...s, caption: 'always', statusInfo: 'effects', phaseInfo: 'clock',
+    badgeSize: 14, captionSeconds: 2.5,
+  }))
+  styles.list.patch(life, (s) => ({
+    ...s, helpers: 'faces', prices: 'hint', hintSize: 16,
+  }))
+  life.on('menu:page', ({ data: { current } }) => {
+    if (current?.stage === 'target') turn(current.page + 1, current.total)
+  })
+  return () => life.dispose()
+}
+```
+
+- `layers.targetCaption` 控制补充名牌。`captionX`、`captionY` 给出偏好位置，`captionPage` 从 0 起，可以固定一页供玩家慢慢读。`TargetBadge.detail` 和 `duration` 提供说明与持续时间。
+- `layers.entry`、`layers.helper`、`layers.description` 分别控制条目、协作者和长说明。自定义画笔可调用 `paintEntry`、`paintHelper`、`paintDescription`。行动上可读 `option.owner` 区分两个名字一样的对手。
+- `menu:blocked` 解释光标选中的灰色指令。`option.obstacle` 可给出尚未满足的前置、缺席或忙碌的队友与 TP 缺口。计划提交后若条件已变化，再看 `plan:rejected`。
 
 ### 追踪一个护盾
 
@@ -357,6 +408,12 @@ export function moveCrew(b: Encounter) {
 同一回合的波次共享战斗框与灵魂。第一层提供基础控制和场地，持续时间取最长的一层。请统一初始边界、旋转、模式、盾方向数和冲刺控制，避免两名敌人同时接管同一属性。退场的敌人下轮不会出手。子弹与分裂弹继承来源，`respond(report, contacts)` 的第一项是整波报告，第二项仅统计这个来源。`inflict` 只在实际伤害穿透护盾时附加状态。
 
 敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，原生 `locked` 不锁防御，菜单伤害至少留下 1 HP。自定义指令树可以自行安排防御。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
+
+### 让一位对手停手一回合
+
+给这名对手施加带 `pause: true` 的 `BattleStatus`。轮到它时发生 `enemy:skip`，不会为它抽招，搭档仍然正常选招。解除状态不会补发错过的弹幕。场上已经飞出的弹体继续运行，作者可按来源另行回收。`awareness: 'tired'` 和 `'awake'` 控制清醒程度，`seal` 可单独限制饶恕、安抚或两者。`Combat.dispel` 可以提前解除。
+
+多阶段对手在 `opening` 设起始 HP、仁慈、阶段、已过回合和疲惫。过关条件由 `PhaseGate` 组合，超时、生命或仁慈都能成为转场契机。用 `enemy:phase` 的 `crossing` 读取达标依据，直接改阶段时这个字段可能为空。过场可以先解除旧状态，再施加新状态。阶段编号从 0 开始。[转场测试](../tests/crossing.test.mjs)
 
 ### 给每个敌人一张可解释的招式表
 
