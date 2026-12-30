@@ -17,6 +17,7 @@ npm run build -- --outdir=dist/web --inline=auto --report
 在引擎仓库中使用 Node.js 24 和 `npm ci`。完整构建用 `npm run build`。只重打单页时用 `npm run bundle`，这一步不会重新校验项目或生成创作页。
 
 ```sh
+npm run bundle -- --edition=tidefold --outdir=dist/web --inline=auto --report
 npm run bundle -- --edition=nightline --outdir=dist/web --inline=auto --report
 npm run bundle -- --edition=game --outdir=dist/inspect --minify=off --shaking=off
 npm run bundle -- --edition=workshop --outdir=dist/site --precompress=both
@@ -26,7 +27,7 @@ npm run bundle -- --edition=workshop --outdir=dist/site --precompress=both
 
 | 参数 | 默认 | 用法 |
 | --- | --- | --- |
-| `--edition` | 全部 | 仓库可选 `game`、`workshop`、`nightline` 或 `debug`。独立工程只有 `game` |
+| `--edition` | 全部 | 仓库可选 `game`、`workshop`、`nightline`、`tidefold` 或 `debug`。独立工程只有 `game` |
 | `--outdir` | 当前目录 | 向指定目录写入结果。重复构建会替换同名文件，保留其他文件 |
 | `--minify` | `full` | `full` 压缩标识符、空白和语法。`safe` 保留函数名和类名。`off` 关闭三类压缩 |
 | `--shaking` | `on` | 由 esbuild 分析可移除的导出。`off` 关闭这个步骤，便于检查副作用 |

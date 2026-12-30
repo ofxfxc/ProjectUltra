@@ -4,8 +4,7 @@ import { build } from 'esbuild'
 import { signals } from './signals.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-
-const stories = { game: 'title', nightline: 'relay', tidefold: 'tide' }
+import { editions, pages, stories } from './editions.mjs'
 
 /** @brief 发行页与工作台分别裁剪，只有供作者打包的副本需要模块加载器。 */
 async function compile(edition, packed = false) {
@@ -104,15 +103,7 @@ async function bundle(edition = 'workshop') {
   }
 }
 
-const pages = {
-  '/': 'workshop',
-  '/index.html': 'workshop',
-  '/adventure.html': 'game',
-  '/debug.html': 'debug',
-  '/nightline.html': 'nightline',
-  '/tidefold.html': 'tidefold',
-}
-const profile = outputOptions(process.argv.slice(2), ['workshop', 'debug', ...Object.keys(stories)])
+const profile = outputOptions(process.argv.slice(2), editions)
 if (profile.validate) throw Error('校验根项目请使用 npm run validate')
 if (profile.serve) {
   const port = Number(process.env.PORT ?? 5173)

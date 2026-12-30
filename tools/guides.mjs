@@ -2,6 +2,8 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { dirname, join, resolve, relative } from 'node:path'
 import ts from 'typescript'
+import { editions } from './editions.mjs'
+import { project } from '../src/example/project.ts'
 
 const docs = [
   'README.md',
@@ -19,6 +21,20 @@ const problems = []
 let links = 0
 for (const file of docs) {
   const body = readFileSync(file, 'utf8')
+  // 数字与可选入口从实际项目读取。旧版发行说明保留其当时的内容。
+  if (file === 'docs/PLAY.md') {
+    const specs = Object.values(project.encounters)
+    const waves = specs.reduce((count, spec) => count + spec.waves.length, 0)
+    const scenes = specs.reduce((count, spec) => count + (spec.scenarios?.length ?? 0), 0)
+    const expected = waves + ' 个独立波次和 ' + scenes + ' 个实战情境'
+    if (!body.includes(expected)) problems.push(file + ' 请更新练习数量，应为 ' + expected)
+  }
+  if (file === 'docs/BUILD.md') {
+    const row = body.split('\n').find((line) => line.startsWith('| `--edition`')) ?? ''
+    const choices = new Set([...row.matchAll(/`([a-z]+)`/g)].map((m) => m[1]))
+    if (choices.size !== editions.length || editions.some((id) => !choices.has(id)))
+      problems.push(file + ' 请同步 --edition 可选入口 ' + editions.join('、'))
+  }
   const line = (index) => body.slice(0, index).split('\n').length
   for (const m of body.matchAll(/\]\(([^)\s]+)\)/g)) {
     const target = m[1].split(/[?#]/)[0]
