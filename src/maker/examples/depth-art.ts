@@ -1,5 +1,7 @@
 /** @file 七份原画的绑定表。地图、头像与战斗可以指定不同的别名、缩放和事件。 */
 import type { ArtBook } from '../../author/index.ts'
+import { cord, fold, clip } from '../art/depth/traces.ts'
+import { ocean, tea, cup } from '../art/depth/counter.ts'
 import { station } from '../art/depth/station.ts'
 import { gallery } from '../art/depth/gallery.ts'
 import { balloons } from '../art/depth/balloons.ts'
@@ -9,7 +11,21 @@ import { umbrella } from '../art/depth/umbrella.ts'
 import { swift } from '../art/depth/swift.ts'
 import type { Locale } from '../project/schema.ts'
 import { labels } from './depth-lines.ts'
-const sources = { station, gallery, balloons, laundry, phone, umbrella, swift }
+const sources = {
+  station,
+  gallery,
+  balloons,
+  laundry,
+  phone,
+  umbrella,
+  swift,
+  ocean,
+  tea,
+  cup,
+  cord,
+  fold,
+  clip,
+}
 const library: Partial<Record<keyof typeof sources, ReturnType<typeof phone>>> = {}
 
 /** @brief 图像不可变，重开或切换语言时可安全共用。事件游标按会话隔离。 */
@@ -29,6 +45,12 @@ export function depthArt(locale: Locale): ArtBook {
           { source, scale: 2 },
         ]),
       ),
+      'npc/prop-cord': { source: 'cord', scale: 1 },
+      'npc/prop-tea': { source: 'tea', scale: 1 },
+      'npc/prop-tea-prize': { source: 'cup', scale: 1 },
+      'npc/prop-weight': { source: 'ocean', scale: 1 },
+      'npc/prop-peg': { source: 'clip', scale: 1 },
+      'npc/prop-fold': { source: 'fold', scale: 1 },
       'npc/prop-phone': {
         source: 'phone',
         scale: 1,
