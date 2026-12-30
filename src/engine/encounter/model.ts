@@ -187,8 +187,18 @@ export type EnemyStrategy = (ctx: EnemyTurn) => Intent | undefined
 /** @brief 由策略选好攻击来源与目标后的意图。 */
 export interface AttackIntent extends Omit<Intent, 'target'> {
   source: number
+  /** @brief 使用招式表时关联的招式名。协同脚本可以选择保留或去掉这一归属。 */
+  move?: string
   target?: number | 'all'
 }
+
+/** @brief 编队后通过校验的一项行动，不暴露发言、弹幕工厂或状态对象。 */
+export type ReadyIntent = Readonly<{
+  source: number
+  move?: string
+  target?: number | 'all'
+  wave?: number | 'custom'
+}>
 
 /** @brief 音效接收器。talk 的第二个参数为发音配置编号。 */
 export type FeedbackSink = (event: Feedback, voice?: number) => void

@@ -2,7 +2,7 @@
 import type { Encounter } from '../encounter.ts'
 import type { BattleChange, EnemyAgent, DeploymentResult, MoveDecision } from '../combat.ts'
 import type { EnemyLife } from './events.ts'
-import type { Intent, TeamTurn, AttackIntent } from './model.ts'
+import type { Intent, TeamTurn, AttackIntent, ReadyIntent } from './model.ts'
 import type { Cancel } from '../events/lifetime.ts'
 import { synchronous } from '../events/diagnostics.ts'
 
@@ -106,6 +106,21 @@ export class Lifecycle {
     const battle = this.battle
     const event = battle.events.emit('team:intents', { battle, team, intents }, battle.id)
     return event.cancelled ? [] : event.data.intents
+  }
+
+  ready(round: number, intents: readonly AttackIntent[]) {
+    const battle = this.battle
+    if (!battle.events.wants('team:ready')) return
+    const accepted = intents.map(
+      ({ source, move, target, wave }): ReadyIntent =>
+        Object.freeze({
+          source,
+          move,
+          target,
+          wave: typeof wave === 'function' ? 'custom' : wave,
+        }),
+    )
+    battle.events.emit('team:ready', { battle, round, accepted: Object.freeze(accepted) }, battle.id)
   }
 
   results() {

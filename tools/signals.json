@@ -738,6 +738,12 @@
     "en": "Before combining enemy attacks. Replace or cancel the intent list.",
     "ja": "敵の攻撃を組み合わせる前に、行動一覧を変更できます。"
   },
+  "team:ready": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "Final actions after coordination, cancellation and validation. The read-only list can be empty.",
+    "ja": "連携、キャンセル、検証を終えた後の行動一覧です。読み取り専用で、空の場合もあります。"
+  },
   "tile:before": {
     "target": "board.room",
     "cancel": true,

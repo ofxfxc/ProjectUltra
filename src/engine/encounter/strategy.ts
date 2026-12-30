@@ -47,9 +47,15 @@ export function decide(
         intent = duplicate ? { wave, delay: duplicate * 0.25 } : { wave }
       }
       synchronous(intent)
+      const move = intent && !enemy.brain && enemy.moves ? agent.lastMove : undefined
       if (runtime) intent = runtime.intent(agent, intent)
       if (intent)
-        intents.push({ ...intent, source: index, target: targetOf(intent.target, b, index + b.round) })
+        intents.push({
+          ...intent,
+          ...(move !== undefined ? { move } : {}),
+          source: index,
+          target: targetOf(intent.target, b, index + b.round),
+        })
     } catch (error) {
       if (!runtime) throw error
       runtime.fault('strategy', agent.id, error)
@@ -73,7 +79,7 @@ export function decide(
     if (Array.isArray(next)) arranged = next
     else runtime.fault('coordinate', 'team', new TypeError('无效的攻击列表'))
   }
-  return arranged.filter((intent: AttackIntent) => {
+  const accepted = arranged.filter((intent: AttackIntent) => {
     let owner = 'team'
     try {
       const agent = b.agents[intent?.source]
@@ -88,6 +94,8 @@ export function decide(
           b.party[intent.target].reserve)
       )
         throw new RangeError('无效攻击目标')
+      if (intent.move !== undefined && (typeof intent.move !== 'string' || !intent.move))
+        throw new TypeError('无效招式名')
       if (intent.cast !== undefined) validateCast(intent.cast)
       if (intent.inflict) validateStatus(intent.inflict)
       if (intent.lines !== undefined) {
@@ -117,6 +125,8 @@ export function decide(
       return false
     }
   })
+  runtime?.ready(team.round, accepted)
+  return accepted
 }
 
 /** @brief 在普通、协同与练习波次中使用相同的全队加成。不会改写作者的配置。 */

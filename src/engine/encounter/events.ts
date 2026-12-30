@@ -7,7 +7,7 @@ import type { LineupRequest } from './lineup.ts'
 import type { DeploymentResult, MoveDecision } from '../combat.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../combat.ts'
-import type { Intent, AttackIntent, TeamTurn, WaveReport } from './model.ts'
+import type { Intent, AttackIntent, ReadyIntent, TeamTurn, WaveReport } from './model.ts'
 import type { Arena, Contact } from '../arena.ts'
 import type { Encounter } from '../encounter.ts'
 import type { Incident } from '../events/diagnostics.ts'
@@ -112,6 +112,8 @@ export interface BattleEvents {
   'enemy:intent': EnemyLife & { intent?: Intent }
   /** @brief 队伍合成攻击之前。可以替换整个意图列表。 */
   'team:intents': { battle: Encounter; team: TeamTurn; intents: readonly AttackIntent[] }
+  /** @brief 编队、拦截与校验都完成后，公布本轮实际采用的行动快照。全被拦截时列表为空。 */
+  'team:ready': { battle: Encounter; round: number; accepted: readonly ReadyIntent[] }
   /** @brief 结算出错并撤回本轮计划。issue 包含故障位置。 */
   'action:reject': { battle: Encounter; issue: Incident; plan?: Plan }
   /** @brief 演出经过开始、命中、结束或跳过时标。 */

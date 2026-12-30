@@ -306,7 +306,7 @@ export function moveCrew(b: Encounter) {
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。
 
-每个 `EnemyAgent` 有自己的状态、记忆与随机流。在 `Enemy.setup` 里给这一名角色安装效果。用 `agent.active` 和 `live` 判断同伴还在不在，用 `enemy:leave` 区分离场原因。对单人意图监听 `enemy:intent`。编队规则 `coordinate` 在所有活跃个体选招之后运行，可以把两个意图合为一招、调整延迟或替换目标。最后由 `team:intents` 接收整份计划。参看[双人夜班](NIGHTLINE.md)和[策略实现](../src/engine/encounter/strategy.ts)。
+每个 `EnemyAgent` 有自己的状态、记忆与随机流。在 `Enemy.setup` 里给这一名角色安装效果。用 `agent.active` 和 `live` 判断同伴还在不在，用 `enemy:leave` 区分离场原因。对单人意图监听 `enemy:intent`。编队规则 `coordinate` 在所有活跃个体选招之后运行，可以把两个意图合为一招、调整延迟或替换目标。`team:intents` 可改写或否决整份计划。`team:ready` 公布校验后的动作。参看[双人夜班](NIGHTLINE.md)和[策略实现](../src/engine/encounter/strategy.ts)。
 
 同一回合的波次共享战斗框与灵魂。第一层提供基础控制和场地，持续时间取最长的一层。请统一初始边界、旋转、模式、盾方向数和冲刺控制，避免两名敌人同时接管同一属性。退场的敌人下轮不会出手。子弹与分裂弹继承来源，`respond(report, contacts)` 的第一项是整波报告，第二项仅统计这个来源。`inflict` 只在实际伤害穿透护盾时附加状态。
 
@@ -348,6 +348,8 @@ function setup({ scope, agent }: EnemyLife) {
 ```
 
 `enemy:select` 在抽签后、生成意图前触发。可以改为同级有效候选，或用 `e.cancel()` 取消并保留次数。无效重定向记录 `move-override` 并采用原抽选。意图函数没有返回值时也不扣次数。到 `enemy:intent` 时已经登记这次出招，仍可取消实际弹幕。复盘读取 `agent.lastDecision` 可看原抽选 `rolled`、重定向后的 `move` 和候选 `choices`，不重跑条件或推进随机数。候选的 `blocked` 可区分 `spent`、`cooldown`、`condition`、`weight` 和 `priority`。[测试覆盖四名敌人的重定向、取消和计数](../tests/move-selection.test.mjs)。
+
+想让一招改变地图或下一轮菜单时，监听 `team:ready`，读取 `event.data.accepted`。每项包含来源 `source`、招式表里的 `move`、最终目标 `target` 与波次 `wave`。自定义的波次工厂记为 `'custom'`。纯发言也算一项行动，没有波次的 `wave` 为 `undefined`。编队时保留 `move` 即保留归属，合体后的新招式可以改用自己的名称。多层弹幕有可能产生多项，若效果每轮只触发一次，请按来源和招式去重。全部取消时得到空数组。这个通知在发言和组装战场之前发出，想等到真正射出第一发时请监听 `arena:volley`。
 
 ### 按钮被拿走时播放动画
 

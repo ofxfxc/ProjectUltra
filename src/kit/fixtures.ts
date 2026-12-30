@@ -19,6 +19,7 @@ export const fixtureIcons = Object.freeze([
   'fence',
   'flower',
 ] as const)
+/** @brief 内置画笔名称。可搭配任意 NPC、装饰层或自定义碰撞。 */
 export type FixtureIcon = (typeof fixtureIcons)[number]
 
 /** @brief active 是当前状态，changed 是距离上次切换的秒数。略去 changed 直接显示稳定姿势。 */

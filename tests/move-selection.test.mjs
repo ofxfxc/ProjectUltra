@@ -149,3 +149,46 @@ test('拒绝无法比较的优先级和非整数、负数次数', () => {
       RangeError,
     )
 })
+
+test('确认行动只公布实际采用的来源、目标与招式，过滤拦截、编队替换和非法意图', () => {
+  const b = setup([move('rain', 0)], 4)
+  const calls = []
+  b.events.on('enemy:intent', (e) => e.cancel(), { target: 'm1' })
+  b.events.on('team:intents', (e) => {
+    const [a, , c] = e.data.intents
+    e.data.intents = [
+      { ...a, wave: safe, target: 'all' },
+      { ...c, wave: 30 },
+      { source: 2, lines: [{ text: 'Bye.' }] },
+    ]
+  })
+  b.events.on('team:ready', (e) => {
+    calls.push(e.data)
+    assert.equal(e.target, b.id)
+    assert.ok(Object.isFrozen(e.data.accepted))
+    assert.ok(e.data.accepted.every(Object.isFrozen))
+  })
+  defend(b)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].battle, b)
+  assert.equal(calls[0].round, 0)
+  assert.deepEqual(calls[0].accepted, [
+    { source: 0, move: 'rain', target: 'all', wave: 'custom' },
+    { source: 2, move: undefined, target: undefined, wave: undefined },
+  ])
+  assert.equal(b.intents[0].wave, safe)
+  assert.equal(b.events.diagnostics.issues.length, 1)
+  assert.equal(b.events.diagnostics.issues[0].code, 'intent')
+  b.dispose()
+})
+
+test('取消整队行动仍有空快照，消费招式与实际出手可以分别结算', () => {
+  const b = setup([move('rain', 0)])
+  const list = []
+  b.events.on('team:intents', (e) => e.cancel())
+  b.events.on('team:ready', ({ data }) => list.push(data.accepted))
+  defend(b)
+  assert.equal(b.combat.agents[0].timesUsed('rain'), 1)
+  assert.deepEqual(list, [[]])
+  b.dispose()
+})
