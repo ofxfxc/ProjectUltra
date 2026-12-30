@@ -281,6 +281,49 @@ export function moveCrew(b: Encounter) {
 
 结算和演出在不同时刻。修改逻辑状态请看 `action:result`、`action:change`。让粒子、声音与画面对齐请看 `action:cue` 的 `start`、`impact`、`end`、`skip`。失败的结算会发出 `action:reject`，检查 `issue` 和失败计划。战斗内部的计划与资源可以回退，插件写出的外部数据请由作者自行管理。
 
+## 给普攻换一张节拍表
+
+一轮中先选完所有行动，再排攻击条。下面让最后选令的成员先出手，前两条同拍，第三条稍后从另一侧进入。每条轨道都从同一逻辑时钟求位置。按键重映射、暂停、同拍出手和低帧率补步不需要画笔自行计时。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles, layers } from 'project-ultra/player'
+
+export function crossfire(b: Encounter) {
+  const scope = b.scope
+  scope.on('timing:chart', ({ data }) => {
+    if (data.battle !== b) return
+    data.actors.reverse()
+    data.pattern = { lead: 1, spacing: [0, 0.54], perfect: 0.05, early: 0.42, late: 0.2 }
+  })
+  styles.strike.patch(scope, (style, row) =>
+    row.battle === b ? { ...style, reverse: row.index === 2, perfect: '#ffe070' } : style,
+  )
+  layers.strike.wrap(scope, ({ c, battle, ready, targetX, bounds }, paint) => {
+    paint()
+    if (battle === b && ready) {
+      c.fillStyle = '#fff'
+      c.fillRect(targetX - 5, bounds.y, 10, 3)
+    }
+  })
+  scope.on('timing:judge', (e) => {
+    if (e.data.battle === b && e.target === 'miru' && e.data.raw > 0.9) e.data.quality = 1
+  })
+}
+```
+
+| 环节            | 脚本可以做什么                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| `timing:chart`  | 重排本轮已有攻击者，替换 `pattern`。不改变行动消耗与实际结算次序。取消或非法配置恢复遭遇原有规则。  |
+| `timing:input`  | 修改 `dt` 或 `confirm`，取消可暂停本次判定步。单位都是秒。                                          |
+| `timing:early`  | 第一次可按之前的每次输入都能给提示，`remaining` 是还要等多久。没有消耗这一击。                      |
+| `timing:judge`  | 针对队员 ID 调整 `quality`，有效范围 0 到 1。`raw` 是原始成绩，`delta` 为负表示提前。取消保留原分。 |
+| `timing:result` | 逐人读取最终分数、目标下标和时间，可触发独立的剧情或音效。错过也发出，原分为零。                    |
+
+`Skin.strike` 改整组外观。`styles.strike` 用 `lane.actor` 区分队员，`index` 是时序顺序，`row` 是可见行号。`x`、`y` 定位整组的左上角，`height` 为单行高度。`reverse` 同时翻转游标和靶心。`layers.strike` 可以不调用 `paint`，用 `cursorX`、`targetX` 和单侧宽度 `perfectWidth` 自己画，或用 `paintStrike` 复用默认组件。每次重画都只采样，计数与结算应写在上面的事件里。
+
+[判定测试](../tests/strike-hooks.test.mjs) · [对齐与装饰器测试](../tests/strike-ui.test.mjs)
+
 ## 七种灵魂和特殊弹体
 
 | 模式      | 控制                                                                                                         | 源码示例                                                                                      |

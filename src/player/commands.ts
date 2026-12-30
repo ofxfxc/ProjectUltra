@@ -2,7 +2,7 @@ import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
 import { targetMessage, targetRow, type TargetStyle } from './battle/targets.ts'
 import { drawRetry } from './battle/retry.ts'
-import { timing } from './battle/timing.ts'
+import { timing, type StrikeStyle } from './battle/timing.ts'
 import { tell } from './speech.ts'
 import { paginate, typeset, cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
@@ -278,11 +278,12 @@ export function commands(
   colors: readonly string[],
   time = b.elapsed,
   targets?: TargetStyle,
+  strike?: StrikeStyle,
 ) {
   const { stage } = b
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
   if (stage === 'speech') return tell(c, b)
-  if (stage === 'timing') return timing(c, b, colors)
+  if (stage === 'timing') return timing(c, b, colors, strike)
   if (stage === 'escaped') {
     text(c, b.i18n.resolve(b.departure?.title ?? '@ui.departed'), 384, 357, 24, '#9ae4ff', 'center', 696)
     text(c, story ? b.i18n.t('ui.map') : b.i18n.t('ui.restart'), 384, 402, 17)

@@ -5,6 +5,7 @@ import { reaction, overprint } from './effects/reaction.ts'
 import { enemyPlacement, enemySlots, partyPlacement } from './battle/formation.ts'
 import { balloon, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
+import type { StrikeStyle } from './battle/timing.ts'
 import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
 import { partyCard, partyCards } from './battle/hud.ts'
@@ -34,6 +35,7 @@ export interface Skin {
   bubbles?: BubbleTheme
   gauge?: TensionStyle
   targets?: TargetStyle
+  strike?: StrikeStyle
   /** @brief 敌人头顶或旁边的额外状态条。默认只在行动结算的数值变化后短暂出现。 */
   labels?: 'always' | 'changes' | 'never'
   drawParty(
@@ -290,7 +292,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
           partyCard(c, b, s, skin, time, band.index, band),
         )
       layers.commands.draw(b.events, view, () =>
-        commands(c, b, story, s.pose.lines, skin.colors, time, skin.targets),
+        commands(c, b, story, s.pose.lines, skin.colors, time, skin.targets, skin.strike),
       )
     } finally {
       c.restore()

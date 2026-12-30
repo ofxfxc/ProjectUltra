@@ -16,6 +16,7 @@ import type {
   PartyFormationContext,
   PartyPlacement,
 } from './battle/formation.ts'
+import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
@@ -95,6 +96,26 @@ export const styles = {
       (p.clearance ?? 0) < 0
     )
       throw new RangeError('敌方站位或缩放无效')
+  }),
+  strike: new StyleLayer<StrikeStyle, StrikeContext>('strike', (s) => {
+    if (
+      [s.x, s.y, s.width, s.height, s.goal, s.size].some(
+        (v) => v !== undefined && !Number.isFinite(v),
+      ) ||
+      (s.goal ?? 0) < 0 ||
+      (s.goal ?? 0) > 1 ||
+      (s.height ?? 26) < 12 ||
+      (s.width ?? 634) < 40 ||
+      (s.size ?? 22) < 1
+    )
+      throw new RangeError('判定条位置、尺寸或靶心无效')
+    if (
+      (s.reverse !== undefined && typeof s.reverse !== 'boolean') ||
+      [s.color, s.empty, s.muted, s.perfect, s.edge, s.hint, s.font, s.name].some(
+        (v) => v !== undefined && typeof v !== 'string',
+      )
+    )
+      throw new TypeError('判定条方向、文字或颜色无效')
   }),
   target: new StyleLayer<TargetStyle, TargetRow>('target', validateTarget),
   gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>('gauge'),
