@@ -42,7 +42,7 @@ export function appearance(draft: Draft, preview?: LookPreview): Plugin | undefi
           priority: 1,
           when: (ctx) => hasLineup(draft, ctx.battle.id) && belongs(row.id, ctx),
         })
-      if (changes) scope.forBattles(moveLooks(stack, draft, preview))
+      if (changes) moveLooks(scope, stack, draft, preview)
     },
   }
 }
