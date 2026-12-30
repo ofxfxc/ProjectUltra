@@ -90,3 +90,28 @@ for (const name of sketches)
     for (const c of m.cues) assert.ok(trace.includes(c.id), c.id)
     assert.equal(arena.scope.diagnostics.issues.length, 0)
   })
+
+test('整波替换的预演、撤销和重做一并切换初始能力。仅改时间轴时保留它', () => {
+  const original = preset('guard'),
+    b = new ChartBook(undefined, undefined, original)
+  const imported = preset('dash')
+  const plain = b.chart
+  assert.ok(b.replace(plain, 0, imported))
+  assert.deepEqual(b.backing, imported)
+  assert.notEqual(b.backing.columns, imported.columns)
+  assert.equal(b.replace(plain, 0, imported), false)
+  assert.ok(b.undo())
+  assert.deepEqual(b.backing, original)
+  assert.ok(b.undo(true))
+  assert.ok(b.add('fire', 123))
+  assert.ok(b.select(0))
+  assert.deepEqual(b.backing, imported)
+  const edited = b.chart
+  assert.equal(b.replace(plain, 0, { ...original, beat: 0 }), false)
+  assert.equal(b.chart, edited)
+  assert.deepEqual(b.backing, imported)
+  assert.ok(b.replace(plain))
+  assert.deepEqual(b.backing, imported)
+  assert.ok(b.undo())
+  assert.deepEqual(b.chart, edited)
+})

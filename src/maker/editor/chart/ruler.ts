@@ -45,12 +45,11 @@ export function ruler(s: Session, b: ChartBook, ui: Timeline, signal: AbortSigna
   const rack = el('chart-score')
   const ruler = el('chart-ruler')
   const list = el('chart-rows')
-  const beat = s.draft.waves[s.index].beat
   const rows = new Map<string, Row>()
   let total = b.chart.duration
   function quantum() {
     const n = Number(select('chart-snap').value)
-    return n > 0 ? n : beat / -n
+    return n > 0 ? n : (b.backing?.beat ?? s.draft.waves[s.index].beat) / -n
   }
   function scales() {
     const step = scale(total)

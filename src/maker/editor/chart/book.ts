@@ -8,10 +8,11 @@ import {
   type CueKind,
   type Source,
 } from '../../../chart/model.ts'
+import { readBacking, type WaveBacking } from '../../../chart/backing.ts'
 import { readChart } from '../../../chart/read.ts'
 import { Journal } from '../journal.ts'
 
-type Frame = { chart: Chart; index: number }
+type Frame = { chart: Chart; index: number; backing?: WaveBacking }
 export type Problem = 'projectiles' | 'events' | 'cycle' | 'time' | 'dependent' | 'invalid' | 'limit'
 
 /** @brief 查找当前轨道的子孙，防止作者换来源时产生循环。 */
@@ -70,10 +71,14 @@ export function snap(time: number, quantum: number, cap: number) {
 
 export class ChartBook extends Journal<Frame> {
   error?: Problem
-  constructor(original?: Chart, id?: string) {
+  constructor(original?: Chart, id?: string, backing?: WaveBacking) {
     const chart = original ? readChart(original) : createChart()
     const index = chart.cues.findIndex((c) => c.id === id)
-    super({ chart, index: Math.max(0, index) })
+    super({ chart, index: Math.max(0, index), backing: backing && readBacking(backing) })
+  }
+  /** @brief 与轨道共用一次撤销，预演和导出都取当前快照。 */
+  get backing() {
+    return this.state.backing
   }
   get chart() {
     return this.state.chart
@@ -101,7 +106,7 @@ export class ChartBook extends Journal<Frame> {
     if (!this.chart.cues[index]) return false
     this.error = undefined
     this.split()
-    this.state = { chart: this.chart, index }
+    this.state = { ...this.state, index }
     return true
   }
   override undo(redo = false) {
@@ -112,12 +117,20 @@ export class ChartBook extends Journal<Frame> {
     this.error = reason
     return false
   }
-  private save(next: Chart, index = this.index, group?: string) {
+  private save(next: Chart, index = this.index, group?: string, settings = this.backing) {
     try {
       const chart = readChart(next)
       this.error = undefined
-      if (JSON.stringify(chart) === JSON.stringify(this.chart)) return false
-      return this.commit({ chart, index: Math.min(index, Math.max(0, chart.cues.length - 1)) }, group)
+      const backing = settings === this.backing ? settings : settings && readBacking(settings)
+      if (
+        (backing === this.backing || JSON.stringify(backing) === JSON.stringify(this.backing)) &&
+        JSON.stringify(chart) === JSON.stringify(this.chart)
+      )
+        return false
+      return this.commit(
+        { chart, backing, index: Math.min(index, Math.max(0, chart.cues.length - 1)) },
+        group,
+      )
     } catch (e) {
       const path = String(e)
       return this.deny(
@@ -133,8 +146,8 @@ export class ChartBook extends Journal<Frame> {
       )
     }
   }
-  replace(chart: Chart, index = 0) {
-    return this.save(chart, index)
+  replace(chart: Chart, index = 0, backing = this.backing) {
+    return this.save(chart, index, undefined, backing)
   }
   setup(changes: Partial<Pick<Chart, 'duration' | 'grid' | 'credit'>>, group?: string) {
     return this.save({ ...this.chart, ...changes }, this.index, group)

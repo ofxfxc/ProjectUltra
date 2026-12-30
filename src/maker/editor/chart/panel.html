@@ -213,6 +213,10 @@
     <span data-t="chart.credit"></span>
     <textarea id="chart-credit" rows="2" maxlength="1024"></textarea>
   </label>
+  <label id="chart-export-settings">
+    <input type="checkbox" id="chart-include" />
+    <span data-t="chart.include"></span>
+  </label>
   <button id="chart-save-file" data-t="chart.exportFile"></button>
   <div class="chart-path">
     <button id="chart-pick" class="primary" data-t="chart.chooseFile"></button>
@@ -223,6 +227,7 @@
     <small data-t="chart.fileNew"></small>
     <h3 id="chart-filename"></h3>
     <div id="chart-file-stats"></div>
+    <small id="chart-backing"></small>
     <p id="chart-file-credit"></p>
     <label id="chart-switches">
       <input type="checkbox" id="chart-connect" />
@@ -231,6 +236,7 @@
     </label>
     <p data-t="chart.fileUndo"></p>
     <div class="chart-path">
+      <button id="chart-file-whole" data-t="chart.useWave" hidden></button>
       <button id="chart-file-replace" data-t="chart.fileReplace"></button>
       <button class="primary" id="chart-file-join" data-t="chart.fileJoin"></button>
     </div>

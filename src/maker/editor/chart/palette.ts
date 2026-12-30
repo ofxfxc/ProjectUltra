@@ -22,7 +22,7 @@ export class Palette {
 
   constructor(d: Draft) {
     this.existing = new Set(d.art?.sources.map((s) => s.id))
-    this.preview = { ...d }
+    this.preview = { ...d, waves: d.waves.slice() }
   }
   get all() {
     return this.preview.art?.sources ?? []

@@ -1,6 +1,7 @@
 /** @file 编排控制器。对话框独享暂存和历史，取消时释放试跑，应用时一次写回选中的作品。 */
 import type { WaveTape } from '../../../engine/index.ts'
 import { kinds, spanRange } from '../../../chart/model.ts'
+import { readBacking } from '../../../chart/backing.ts'
 import { readChart } from '../../../chart/read.ts'
 import { button, el, input, options, select, setText } from '../dom.ts'
 import type { Session } from '../state.ts'
@@ -39,7 +40,7 @@ export function openChart(
   mounted.set(dialog, life)
   life.signal.addEventListener('abort', () => release(dialog), { once: true })
   const index = s.index
-  const b = new ChartBook(s.score.chart, id)
+  const b = new ChartBook(s.score.chart, id, s.score)
   const tr = translator(s)
   const length = input('chart-span-ms')
   const menu = select('chart-sketch')
@@ -97,6 +98,16 @@ export function openChart(
     status(b, tr)
   }
   function refresh() {
+    ui.palette.preview.waves[index] = { ...s.score, ...b.backing, chart: b.chart }
+    setText(
+      el('chart-wave'),
+      tr('nameWave') +
+        ' ' +
+        String(index + 1).padStart(2, '0') +
+        '  /  ' +
+        s.tr(b.backing?.mode ?? s.score.mode),
+    )
+
     numberField(
       length,
       b.chart.duration,
@@ -152,7 +163,7 @@ export function openChart(
     s.edit((d) => {
       if (result) {
         ui.palette.commit(d, result)
-        d.waves[index].chart = result
+        d.waves[index] = { ...d.waves[index], ...(b.backing && readBacking(b.backing)), chart: result }
       } else delete d.waves[index].chart
     })
   }
@@ -182,7 +193,7 @@ export function openChart(
   }
   button('chart-file').onclick = () => {
     stage.pause()
-    transfer(b, ui, stage.ms, index, renew)
+    transfer(b, ui, stage.ms, index, renew, s.tr)
   }
   button('chart-undo').onclick = () => history()
   button('chart-redo').onclick = () => history(true)
@@ -199,10 +210,6 @@ export function openChart(
   button('chart-cancel').onclick = () => dialog.close()
   button('chart-clear').hidden = !s.score.chart
   button('chart-clear').onclick = () => apply(true)
-  setText(
-    el('chart-wave'),
-    tr('nameWave') + ' ' + String(index + 1).padStart(2, '0') + '  /  ' + s.tr(s.score.mode),
-  )
   dialog.onkeydown = (e) => {
     if (e.isComposing || e.altKey) return
     if (e.key === ' ' && (e.target === el('chart-preview') || e.target === dialog)) {

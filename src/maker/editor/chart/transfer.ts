@@ -1,5 +1,6 @@
 /** @file 在时间轴副本上导入、合并或导出一份弹幕，不连带其他剧本内容。 */
 import { readChartFile, shareChart, type ChartFile } from '../../../chart/index.ts'
+import type { Session } from '../state.ts'
 import { button, el, input, setText } from '../dom.ts'
 import { status } from './status.ts'
 import { send } from '../download.ts'
@@ -25,13 +26,15 @@ export function transfer(
   at: number,
   wave: number,
   renew: (changed: boolean) => void,
+  label: Session['tr'],
 ) {
   const dialog = el<HTMLDialogElement>('chart-transfer')
   if (dialog.open) return
   const { tr, palette } = ui,
     notice = el('chart-file-state'),
     panel = el('chart-incoming')
-  const connect = input('chart-connect'),
+  const include = input('chart-include'),
+    connect = input('chart-connect'),
     fileInput = input('chart-file-input')
   const credit = el<HTMLTextAreaElement>('chart-credit')
   const life = new AbortController()
@@ -53,6 +56,7 @@ export function transfer(
   ui.signal.addEventListener('abort', dispose, { once: true })
   b.split()
   credit.value = b.chart.credit ?? ''
+  include.checked = false
   panel.hidden = true
   connect.checked = false
   setText(notice, '')
@@ -69,7 +73,7 @@ export function transfer(
   )
   click('save-file', () => {
     try {
-      const file = shareChart(b.chart, palette.preview.art)
+      const file = shareChart(b.chart, palette.preview.art, include.checked ? b.backing : undefined)
       send(
         'wave-' + String(wave + 1).padStart(2, '0') + '.chart.json',
         JSON.stringify(file),
@@ -116,6 +120,20 @@ export function transfer(
             sources.length,
         )
         setText(el('chart-file-credit'), chart.credit ?? '')
+        const base = selected.backing
+        button('chart-file-whole').hidden = !base
+        setText(
+          el('chart-backing'),
+          base
+            ? [
+                label(base.mode),
+                label('damage') + ' ' + base.damage,
+                label('beat') + ' ' + base.beat + ' ms',
+                label('speed') + ' ' + base.speed + ' px/s',
+                label('tilt') + ' ' + base.tilt + '°',
+              ].join(' · ')
+            : '',
+        )
         connect.checked = false
         el('chart-switches').hidden = channels.size === 0
         setText(el('chart-ports'), [...channels].join(' · '))
@@ -130,12 +148,12 @@ export function transfer(
     },
     { signal },
   )
-  function use(merge: boolean) {
+  function use(merge: boolean, whole = false) {
     if (!selected) return
     try {
       const index = merge ? b.chart.cues.length : 0
       const next = palette.receive(selected, connect.checked, merge ? { base: b.chart, at } : undefined)
-      const changed = b.replace(next, index)
+      const changed = b.replace(next, index, whole ? selected.backing : undefined)
       dispose()
       renew(changed)
     } catch (e) {
@@ -143,6 +161,7 @@ export function transfer(
       notice.scrollIntoView({ block: 'nearest' })
     }
   }
+  click('file-whole', () => use(false, true))
   click('file-join', () => use(true))
   click('file-replace', () => use(false))
   dialog.showModal()
