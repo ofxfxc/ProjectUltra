@@ -2,6 +2,8 @@
 import type { Point, Game } from '../../engine/index.ts'
 import type { Draft } from '../project/draft.ts'
 import { wire } from '../project/fixtures.ts'
+import { FloorBrush, visibleLayers } from './floor-brush.ts'
+import { gateName } from '../project/ground-story.ts'
 import { openFoot } from '../project/ground.ts'
 import { travelLimits } from '../project/placement.ts'
 import {
@@ -94,16 +96,18 @@ export function pickPiece(pieces: readonly Piece[], at: Point, selected?: Piece)
 }
 
 export class Board {
+  floor = new FloorBrush()
   /** @brief undefined 表示当前编辑路线，空字符串表示暂时没有物件。 */
   id?: string
   ending: (typeof endings)[number] = 'start'
   readonly on = new Set<Channel>()
   followers: Point[] = []
   get editing() {
-    return this.id !== undefined
+    return !this.floor.editing && this.id !== undefined
   }
 
   reset() {
+    this.floor = new FloorBrush()
     this.id = undefined
     this.ending = 'start'
     this.on.clear()
@@ -117,7 +121,11 @@ export class Board {
 
   /** @brief 只替换取景或指定条件试玩的进度。从头试玩和发布时始终回到游戏自己的初始状态。 */
   preview(game: Game) {
-    if (this.editing && (this.on.size || this.ending !== 'start')) {
+    if (this.floor.editing && this.floor.layer !== 'base') {
+      const save = game.save()
+      for (const k of visibleLayers(this.floor.layer)) save.world.flags.push(gateName(k))
+      game.restore(save)
+    } else if (this.editing && (this.on.size || this.ending !== 'start')) {
       const save = game.save()
       if (this.ending !== 'start') save.world.flags.push('done', this.ending)
       for (const name of this.on) save.world.flags.push(wire(name))

@@ -1,4 +1,5 @@
 /** @file 观察真实试玩会话里的进度、交互和结算。观察器只读取事件，最多保留最近六条。 */
+import { cols, groundLayer } from '../project/ground.ts'
 import type { Player } from '../../player/index.ts'
 import { channels } from '../project/pieces.ts'
 import { wire, prize } from '../project/fixtures.ts'
@@ -32,13 +33,13 @@ export class FieldLog {
     this.source = draft
     this.root.hidden = false
     const labels = new Map<string, string>()
-    for (const [index, p] of draft.pieces!.entries()) {
+    for (const [index, p] of (draft.pieces ?? []).entries()) {
       const label = '#' + (index + 1) + ' ' + iconName(s, p.icon)
       labels.set(p.id, label)
       labels.set(prize(p.id), label + ' · ' + tr('trace.drop'))
     }
-    const record = (id: string, key: Label, signal: string, result?: string) => {
-      const name = labels.get(id)
+    const record = (id: string, key: Label, signal: string, result?: string, description?: string) => {
+      const name = description ?? labels.get(id)
       if (!name) return
       const li = document.createElement('li')
       li.dataset.signal = signal
@@ -52,6 +53,34 @@ export class FieldLog {
       this.rows.append(li)
     }
     player.extensions.forStory((_, scope) => {
+      const ground = draft.map.ground
+      if (ground) {
+        const pads = new Map(ground.plates.map((p) => [p.cell, p]))
+        for (const edge of ['enter', 'leave'] as const) {
+          if (!ground.plates.some((p) => p.edge === edge)) continue
+          scope.on(
+            edge === 'enter' ? 'tile:enter' : 'tile:leave',
+            ({ data: { cell }, type }) => {
+              const index = cell.row * cols + cell.col
+              const pad = pads.get(index)
+              if (pad?.edge !== edge) return
+              record(
+                'plate-' + index,
+                edge === 'enter' ? 'floor.enter' : 'floor.leave',
+                type,
+                pad.write,
+                cell.col + ', ' + cell.row + ' → ' + pad.channel + ' ' + tr(`send.${pad.write}`),
+              )
+            },
+            { priority: 100, target: groundLayer },
+          )
+        }
+        scope.on('tile:change', ({ data: { changes }, type }) => {
+          const count = changes.filter((c) => c.layer === groundLayer).length
+          if (count)
+            record('ground', 'floor.trace', type, String(count), tr('floor.tab') + ' × ' + count)
+        })
+      }
       scope.on(
         'npc:interact',
         ({ data: { npc, source }, type }) => {
@@ -72,7 +101,7 @@ export class FieldLog {
   }
 
   update(s: Session, player: Player) {
-    if (!s.draft.pieces?.length) return
+    if (!s.draft.pieces?.length && !s.draft.map.ground) return
     if (this.source !== s.draft) this.start(s, player)
     const g = player.game
     let mask = 0

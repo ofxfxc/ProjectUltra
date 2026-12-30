@@ -99,7 +99,12 @@ function view(live: boolean) {
   button('demo').hidden = !sample
   button('test-load').hidden = !stage.trials.has(book.draft)
   const objects = book.pane === 'map' && book.board.editing
-  const [action, help] = objects ? (['piece.test', 'piece.help'] as const) : preview[book.pane]
+  const painting = book.pane === 'map' && book.board.floor.editing && book.draft.map.ground
+  const [action, help] = painting
+    ? (['floor.test', 'floor.help'] as const)
+    : objects
+      ? (['piece.test', 'piece.help'] as const)
+      : preview[book.pane]
   setText(button('try'), t(action))
   if (!live) {
     setText(el('view'), t('editor'))
@@ -107,7 +112,10 @@ function view(live: boolean) {
     return
   }
   const field = stage.mode === 'world' || stage.mode === 'map'
-  setText(el('hint'), (field ? t(objects ? 'piece.play' : 'start') + ' ' : '') + t('controls'))
+  setText(
+    el('hint'),
+    (field ? t(objects || painting ? 'piece.play' : 'start') + ' ' : '') + t('controls'),
+  )
 }
 
 book.refresh = (full) => {

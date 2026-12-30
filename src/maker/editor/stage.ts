@@ -3,6 +3,7 @@ import { Trials } from './trial.ts'
 import { topActivity, WaveRun, type WaveTape } from '../../engine/index.ts'
 import { Player, unlock, pauseAudio } from '../../player/index.ts'
 import { createTheme } from '../../kit/index.ts'
+import { floorScene } from './floor-scene.ts'
 import { drawMap } from '../project/map.ts'
 import { makeGame } from '../project/game.ts'
 import type { Target } from '../project/placement.ts'
@@ -59,6 +60,8 @@ function dialogue(p: Player, line: Line, instant: boolean) {
     p.game.world.travel('pier', { x: post.x + (right ? 52 : -52), y: post.y }, right ? 'left' : 'right')
   }
   p.game.world.step(1 / 60, ok, ok)
+  // 即使作者暂时把向导封在墙内，试听仍然能独立检查对白。
+  if (!p.game.world.dialogue) p.game.world.interact('guide')
   if (instant) p.story.step(p.game, 1 / 60, back, back)
 }
 
@@ -113,7 +116,9 @@ export class Stage {
       while (!run.done && run.arena.time < at) run.step(none)
       p.runWave(run, true)
     }
-    p.draw()
+    if (pane === 'map' && view.board.floor.editing && draft.map.ground)
+      floorScene(this.canvas, p.game, draft, view.board.floor)
+    else p.draw()
     p.dispose()
     this.canvas.dataset.state = 'edit/' + pane
   }
@@ -122,7 +127,7 @@ export class Stage {
   play({ draft, index, line, board }: Shot, mode: Mode, resume = false, recording?: WaveTape) {
     this.stop()
     if (mode === 'record' && !recording) return false
-    const fieldTest = mode === 'map' && board.editing
+    const fieldTest = mode === 'map' && (board.editing || board.floor.editing)
     const p = new Player(this.canvas, project(draft, mode), fieldTest ? theme : skin(draft, mode))
     this.mode = mode
     this.live = p

@@ -10,6 +10,7 @@ import { npm } from '../tools/npm.mjs'
 import { checkStrokes } from './stroke-browser.mjs'
 import { recordWave } from './record-browser.mjs'
 import { exampleCopy } from './example-browser.mjs'
+import { authorFloor } from './floor-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
 import { editLook } from './look-browser.mjs'
@@ -30,7 +31,12 @@ async function layouts(page) {
           b.dataset.tab === 'battle'
             ? [b, document.querySelector('#rule-tab')]
             : b.dataset.tab === 'map'
-              ? [b, document.querySelector('#route-tab'), document.querySelector('#objects-tab')]
+              ? [
+                  b,
+                  document.querySelector('#route-tab'),
+                  document.querySelector('#objects-tab'),
+                  document.querySelector('#floor-tab'),
+                ]
               : [b],
         )
         for (const tab of buttons) {
@@ -64,7 +70,7 @@ async function layouts(page) {
             if (r.left < left - 1 || r.right > right + 1)
               errors.push([name, e.id || e.dataset.cell || e.tagName, r.left, r.right])
             if (
-              e.closest('#look, #rule-sheet, #object-sheet') &&
+              e.closest('#look, #rule-sheet, #object-sheet, #floor-sheet') &&
               e.tagName !== 'INPUT' &&
               e.scrollWidth > e.clientWidth + 1
             )
@@ -132,6 +138,7 @@ async function studio(page, html, root) {
   await waitView('edit/story')
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('18px UltraPixel')))
+  await authorFloor(page)
   await authorPieces(page)
   await exampleCopy(page)
   await recordWave(page)

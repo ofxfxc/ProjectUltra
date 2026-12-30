@@ -299,13 +299,98 @@
           </details>
         </div>
         <div class="pane" id="map" hidden>
-          <div class="pair switcher">
+          <div class="pair switcher" id="map-tabs">
             <button id="route-tab" data-t="piece.route"></button>
             <button id="objects-tab">
               <span data-t="piece.tab"></span>
               <span id="piece-count"></span>
             </button>
+            <button id="floor-tab" data-t="floor.tab"></button>
           </div>
+          <section id="floor-sheet" class="sheet" hidden>
+            <div class="sheet" id="floor-intro">
+              <b data-t="floor.start"></b>
+              <small data-t="floor.about"></small>
+              <div id="floor-scenes" class="pair">
+                <button id="floor-moon">
+                  <canvas aria-hidden="true" width="384" height="216"></canvas>
+                  <span data-t="floor.moon"></span>
+                </button>
+                <button id="floor-blank">
+                  <canvas aria-hidden="true" width="384" height="216"></canvas>
+                  <span data-t="floor.blank"></span>
+                </button>
+              </div>
+              <small id="floor-example"></small>
+            </div>
+            <div id="floor-studio" class="sheet" hidden>
+              <div class="pair" id="floor-selection">
+                <label>
+                  <span data-t="floor.layer"></span>
+                  <select id="floor-layer"></select>
+                </label>
+                <div id="floor-count">
+                  <small id="floor-edits"></small>
+                  <small id="floor-plates"></small>
+                </div>
+              </div>
+              <div id="floor-tools" class="switcher" role="group" data-hint="floor.tool"></div>
+              <div id="floor-colors" class="sheet">
+                <div class="floor-row">
+                  <b id="floor-name"></b>
+                  <label>
+                    <input id="floor-solid" type="checkbox" />
+                    <span data-t="piece.solid"></span>
+                  </label>
+                </div>
+                <div id="floor-palette" role="group" data-hint="floor.ink"></div>
+              </div>
+              <div id="floor-contacts" hidden>
+                <label>
+                  <span data-t="floor.edge"></span>
+                  <select id="floor-edge"></select>
+                </label>
+                <label>
+                  <span data-t="piece.channel"></span>
+                  <select id="floor-channel"></select>
+                </label>
+                <label>
+                  <span data-t="piece.write"></span>
+                  <select id="floor-write"></select>
+                </label>
+              </div>
+              <div class="floor-row" id="floor-view">
+                <label>
+                  <input id="floor-grid" type="checkbox" />
+                  <span data-t="floor.grid"></span>
+                </label>
+                <label>
+                  <input id="floor-zones" type="checkbox" />
+                  <span data-t="floor.zones"></span>
+                </label>
+                <label>
+                  <input id="floor-actors" type="checkbox" />
+                  <span data-t="floor.actors"></span>
+                </label>
+              </div>
+              <output id="floor-probe" for="game" aria-live="off"></output>
+              <small id="floor-message" role="status" hidden></small>
+              <small id="floor-note"></small>
+              <small id="floor-link" hidden></small>
+              <small data-t="floor.preview"></small>
+              <details id="floor-replace">
+                <summary data-t="floor.replace"></summary>
+                <small data-t="floor.replaceNote"></small>
+                <div class="pair">
+                  <button id="floor-new-moon" data-t="floor.moon"></button>
+                  <button id="floor-new-blank" data-t="floor.blank"></button>
+                </div>
+                <small id="floor-example-again"></small>
+                <button id="floor-pier" data-t="floor.pier"></button>
+                <small id="floor-outside" data-t="floor.outside" hidden></small>
+              </details>
+            </div>
+          </section>
           <div id="route-sheet" class="sheet">
             <label>
               <span data-t="behavior"></span>
@@ -411,14 +496,14 @@
                 <small id="piece-unwired" hidden role="status" data-t="piece.noWire"></small>
                 <small id="piece-trial" hidden data-t="piece.slot"></small>
               </div>
-              <div id="piece-preview">
-                <label>
-                  <span data-t="piece.snapshot"></span>
-                  <select id="piece-ending"></select>
-                </label>
-                <div id="piece-switches" role="group" data-hint="piece.preview"></div>
-                <small data-t="piece.previewHelp"></small>
-              </div>
+            </div>
+            <div id="piece-preview">
+              <label>
+                <span data-t="piece.snapshot"></span>
+                <select id="piece-ending"></select>
+              </label>
+              <div id="piece-switches" role="group" data-hint="piece.preview"></div>
+              <small data-t="piece.previewHelp"></small>
             </div>
           </div>
         </div>

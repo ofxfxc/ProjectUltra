@@ -45,6 +45,7 @@ export class PiecePanel {
   /** @brief 选择不进入撤销栈。按稳定 id 定位，删除时只改变相邻编号。 */
   choose(id?: string) {
     const s = this.book
+    s.board.floor.editing = false
     s.board.id = id
     s.history.split()
     s.refresh(false)
@@ -88,7 +89,7 @@ export class PiecePanel {
   }
 
   private preview(p: Piece, pieces: readonly Piece[]) {
-    const { tr, board } = this.book
+    const { tr } = this.book
     const routes = pieces.flatMap((q, i) => (link(p, q) || link(q, p) ? [i + 1] : []))
     const links = el('piece-links')
     links.hidden = !routes.length
@@ -113,6 +114,11 @@ export class PiecePanel {
     const warning = el('piece-unwired')
     warning.hidden = !missing.length
     if (missing.length) setText(warning, missing.join(', ') + ' · ' + tr('piece.noWire'))
+  }
+  private state(pieces: readonly Piece[]) {
+    const { board, draft } = this.book,
+      ground = draft.map.ground,
+      rules = draft.tactics?.rules ?? []
     this.ending.value = board.ending
     for (const [i, b] of this.switches.entries()) {
       const key = channels[i]
@@ -132,10 +138,10 @@ export class PiecePanel {
       { tr, board, draft } = s,
       pieces = draft.pieces ?? []
     const open = board.editing
-    el('route-sheet').hidden = open
+    el('route-sheet').hidden = open || board.floor.editing
     el('object-sheet').hidden = !open
     setText(el('piece-count'), pieces.length ? String(pieces.length) : '')
-    button('route-tab').setAttribute('aria-pressed', String(!open))
+    button('route-tab').setAttribute('aria-pressed', String(!open && !board.floor.editing))
     button('objects-tab').setAttribute('aria-pressed', String(open))
     if (!open) return
     if (this.locale !== draft.locale) {
@@ -159,6 +165,8 @@ export class PiecePanel {
       this.template.disabled =
         pieces.length >= maxPieces
     setText(button('piece-add'), tr('piece.add') + ' ' + pieces.length + '/' + maxPieces)
+    el('piece-preview').hidden = !chosen && !draft.map.ground
+    this.state(pieces)
     if (!chosen) return
     const names = pieces.map((p, i) => i + 1 + ' · ' + iconName(s, p.icon))
     const list = this.list.options

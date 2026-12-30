@@ -1,0 +1,176 @@
+/* 让图案和碰撞保持在同一视线内。指针与键盘使用同一套按钮。 */
+#map-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#floor-sheet,
+#floor-sheet .sheet {
+  gap: 12px;
+}
+#floor-intro > b {
+  font-size: 18px;
+}
+#floor-scenes {
+  gap: 9px;
+}
+#floor-scenes button {
+  display: grid;
+  width: 100%;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+#floor-scenes span {
+  padding-block: 10px;
+}
+#floor-scenes canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+#floor-moon {
+  color: var(--a);
+  border-color: #318d82;
+}
+#floor-selection {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+  align-items: end;
+}
+#floor-count {
+  text-align: right;
+  display: grid;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+#floor-tools,
+#floor-palette,
+#floor-contacts {
+  display: grid;
+  gap: 5px;
+}
+#floor-tools {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#floor-tools button {
+  padding: 5px 1px;
+  gap: 2px;
+  display: flex;
+  flex-direction: column;
+  min-height: 51px;
+  font-size: 13px;
+}
+#floor-tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#floor-palette {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+#floor-palette button {
+  padding: 2px;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+#floor-palette canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+#floor-palette button[aria-pressed='true'] {
+  outline: 2px solid var(--a);
+  outline-offset: -1px;
+}
+#floor-contacts {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+#floor-sheet select {
+  font-size: 14px;
+  padding-inline: 5px;
+}
+#floor-name {
+  color: var(--a);
+  font-size: 15px;
+  font-weight: 600;
+}
+#floor-colors.sheet {
+  gap: 6px;
+}
+.floor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.floor-row label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+}
+.floor-row input[type='checkbox'] {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+.floor-row label span {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+#floor-view {
+  border-top: 1px solid var(--edge);
+  padding-top: 9px;
+}
+#floor-probe {
+  background: #0c0c17;
+  padding: 8px;
+  color: var(--b);
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 36px;
+  border-radius: 4px;
+}
+#floor-link,
+#floor-message,
+#floor-outside {
+  color: var(--pink);
+}
+#floor-replace[open] > *:not(summary) {
+  display: block;
+  margin-top: 10px;
+}
+#floor-replace[open] > .pair:not(summary) {
+  display: grid;
+  gap: 6px;
+}
+#floor-pier {
+  width: 100%;
+}
+@media (max-width: 440px) {
+  #floor-view label span,
+  #floor-tools button,
+  #map-tabs button,
+  #floor-contacts label span {
+    font-size: 12px;
+  }
+  #floor-tools {
+    gap: 4px;
+  }
+  #floor-sheet select {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+  #floor-replace button,
+  #floor-scenes button {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+}

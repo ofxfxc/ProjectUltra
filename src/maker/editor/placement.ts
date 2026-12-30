@@ -11,6 +11,7 @@ import {
   type Target,
 } from '../project/placement.ts'
 import { clearStart } from '../project/pieces.ts'
+import { FloorPanel } from './floor-panel.ts'
 import { PiecePanel } from './piece-panel.ts'
 import { pickPiece } from './board.ts'
 import { el, select, options, setText } from './dom.ts'
@@ -37,11 +38,13 @@ function constrain(map: Placement, n: number, axis: 'x' | 'y') {
 /** @brief 为地图创建一组静态控件。切换语言、撤销或加载作品时仅同步内容。 */
 export class PlacementUI {
   private readonly book: Session
+  private readonly floor: FloorPanel
   private readonly objects: PiecePanel
   private readonly knobs: (() => void)[] = []
   private readonly pins = new Map<Target, HTMLButtonElement>()
   constructor(s: Session) {
     this.book = s
+    this.floor = new FloorPanel(s)
     this.objects = new PiecePanel(s)
     const behavior = select('behavior')
     behavior.onchange = () =>
@@ -126,7 +129,8 @@ export class PlacementUI {
   private point(canvas: HTMLCanvasElement) {
     const s = this.book
     let offset: Point = { x: 0, y: 0 }
-    const allowed = () => s.pane === 'map' && !document.body.hasAttribute('data-live')
+    const allowed = () =>
+      s.pane === 'map' && !s.board.floor.editing && !document.body.hasAttribute('data-live')
     const local = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect()
       return {
@@ -191,6 +195,7 @@ export class PlacementUI {
   }
   draw(full: boolean) {
     this.objects.draw()
+    this.floor.draw()
     const s = this.book,
       map = s.draft.map,
       active = markers(map)

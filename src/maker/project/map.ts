@@ -24,6 +24,12 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false) {
     c.fillRect(0, 0, 768, 432)
     drawGarden(c, (col, row) => gardenKind(board.get(groundLayer, col, row) ?? 0), t)
   } else drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
+  drawPeople(c, g, t)
+  if (!hidePrompt) drawPrompt(c, g)
+}
+
+/** @brief 单独合成角色和物件，方便在绘制新地形时保留脚底顺序。 */
+export function drawPeople(c: Ink, g: Game, t: number) {
   drawCast(c, g, t, {
     objects(ctx, npc, world, time) {
       if (npc.tags?.includes('pier-piece')) {
@@ -50,5 +56,4 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false) {
     },
   })
   drawReceipts(c, g.world)
-  if (!hidePrompt) drawPrompt(c, g)
 }
