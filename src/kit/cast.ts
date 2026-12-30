@@ -11,6 +11,8 @@ export type Prop = { y: number; draw: () => void }
 /** @brief 混合图层的可选绘图回调。 */
 export interface Cast {
   objects?: (c: Ink, npc: NPC, world: World, time: number) => void
+  /** @brief 贴图替换后继续显示的交互、警觉或其他状态标记，仍遵守遮挡顺序。 */
+  mark?: (c: Ink, npc: NPC, world: World, time: number) => void
   props?: (c: Ink, world: World, cast: Prop[]) => void
   walker?: typeof drawWalker
 }
@@ -24,7 +26,7 @@ export function drawCast(
   c: Ink,
   game: Game,
   time: number,
-  { props, objects = defaultNPC, walker = drawWalker }: Cast = {},
+  { props, mark, objects = defaultNPC, walker = drawWalker }: Cast = {},
 ) {
   const world = game.world
   const cast: Prop[] = []
@@ -38,6 +40,7 @@ export function drawCast(
         if (npc.y > world.hero.y && npc.y - world.hero.y < 66 && Math.abs(world.hero.x - npc.x) < 30)
           c.globalAlpha *= 0.45
         layers.npc.draw(game.events, { c, game, time, npc }, () => objects(c, npc, world, time))
+        mark?.(c, npc, world, time)
         c.restore()
       },
     })

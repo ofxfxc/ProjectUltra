@@ -1,5 +1,6 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
+import { costumes } from './costumes.ts'
 import { applyBattleLook } from '../../player/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
@@ -34,6 +35,7 @@ export function makeGame(draft: Draft): Project {
   )
   const { look, pieces } = draft
   const plugins: Plugin[] = []
+  if (draft.art) plugins.push(costumes(draft.art))
   if (look)
     plugins.push({
       id: 'pier/appearance',

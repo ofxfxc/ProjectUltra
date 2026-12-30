@@ -1,4 +1,4 @@
-/** @file 用微型剧本快照保存编辑历史，播放器和二进制素材不进入草稿。 */
+/** @file 快照只保存数据。相邻版本共享已校验、冻结的图集，播放器不进入草稿。 */
 import { readDraft, type Draft, type Brush, type Score } from '../project/draft.ts'
 
 /** @brief 单次选中与连续笔画都不得跨过八拍边界。 */
@@ -7,6 +7,42 @@ export function paint(w: Score, col: number, row: number, brush: Brush) {
     return
   const s = w.columns[col]
   w.columns[col] = s.slice(0, row) + brush + s.slice(row + 1)
+}
+
+/** @brief 图集未替换时比较引用，避免每画一格都序列化数兆字节。替换时保留等内容去重。 */
+function same(a: Draft, b: Draft) {
+  if (
+    a.art &&
+    b.art &&
+    a.art.sources.length === b.art.sources.length &&
+    a.art.sources.every((r, i) => r.asset === b.art!.sources[i].asset)
+  ) {
+    const strip = (d: Draft) =>
+      JSON.stringify({
+        ...d,
+        art: { ...d.art, sources: d.art!.sources.map(({ id, name }) => ({ id, name })) },
+      })
+    return strip(a) === strip(b)
+  }
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/** @brief 最多保留 80 步，历史中被替换过的图集另有独立预算，避免反复导入大图时耗尽内存。 */
+function trim(previous: Draft[], next: Draft) {
+  const seen = new Set(next.art?.sources.map((s) => s.asset))
+  let cost = 0
+  for (let i = previous.length - 1; i >= 0; i--) {
+    for (const { asset } of previous[i].art?.sources ?? []) {
+      if (seen.has(asset)) continue
+      seen.add(asset)
+      // 保守计入像素缓存和 Base64 字符串。最近的一次修改始终可撤销。
+      cost += asset.width * asset.height * 4 + asset.pixels.length * 2
+    }
+    if (i < previous.length - 1 && (previous.length - i > 80 || cost > 32 * 1024 * 1024)) {
+      previous.splice(0, i + 1)
+      return
+    }
+  }
 }
 
 /** @brief 合并一次连续输入、一次拖动或同一笔画。撤销新建和导入时也能找回上一份作品。 */
@@ -36,10 +72,10 @@ export class History {
   }
 
   private install(next: Draft, group?: string) {
-    if (JSON.stringify(next) === JSON.stringify(this.state)) return false
+    if (same(next, this.state)) return false
     if (!group || this.group !== group) {
       this.before.push(this.state)
-      if (this.before.length > 80) this.before.shift()
+      trim(this.before, next)
     }
     this.state = next
     this.group = group

@@ -4,7 +4,7 @@ import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
 import { shelf, type Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
-import { gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
+import { draftText, gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
 import { button, el, input, setText } from './dom.ts'
 import type { Session } from './state.ts'
 import type { Label } from './labels.ts'
@@ -167,7 +167,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
             new Uint8Array(gameArchive(d, kit, modules.files)).buffer,
             'application/zip',
           )
-        else send(d.id + '.json', JSON.stringify(d, null, 2) + '\n', 'application/json;charset=utf-8')
+        else send(d.id + '.json', draftText(d), 'application/json;charset=utf-8')
         if (dialog.open) dialog.close()
         toast('exported')
       } catch {

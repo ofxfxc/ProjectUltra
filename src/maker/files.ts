@@ -1,5 +1,6 @@
 /** @file 文件格式与浏览器无关。只对构建时打包的文件生成 ZIP，不读取任意压缩包。 */
 import { zipSync, strToU8 } from 'fflate'
+import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
 import { starterLines } from './defaults.ts'
 import { readDraft, languages, type Draft, fields, type Field, type Locale } from './project/draft.ts'
@@ -26,8 +27,11 @@ export function importFile(source: string) {
   const at = start.indexOf(prefix)
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
-  if (end < 0 || end - at - prefix.length > scriptLimit) throw Error('size')
-  return readDraft(JSON.parse(start.slice(at + prefix.length, end)))
+  const size = end - at - prefix.length
+  if (end < 0 || size > scriptLimit + artLimits.bytes) throw Error('size')
+  const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
+  if (size > scriptLimit && (!copy.art || size > scriptLimit + artBytes(copy.art))) throw Error('size')
+  return copy
 }
 
 /** @brief 空白词条可暂存但不发布，花括号留给 TypeScript 版的文字特效。 */
@@ -54,6 +58,12 @@ export function issue(
 /** @brief 单语发行时，未勾选的译文可能包含私稿，不能进入分发给玩家的页面。 */
 function publicDraft(d: Draft) {
   const copy = readDraft(d)
+  // 未分配的草图只保留在编辑稿里。
+  if (copy.art) {
+    const used = new Set(Object.values(copy.art.bindings).map((row) => row.source))
+    copy.art.sources = copy.art.sources.filter((row) => used.has(row.id))
+    if (!copy.art.sources.length) delete copy.art
+  }
   if (!copy.multilingual) {
     for (const tag of languages) {
       if (tag === d.locale) continue
@@ -92,13 +102,19 @@ function bytes(encoded: string) {
   return Uint8Array.from(atob(encoded), (ch) => ch.charCodeAt(0))
 }
 
+/** @brief 通常保留便于审查的缩进。带大量逐帧标记时，避免缩进使自身导出的文件超过回读窗口。 */
+export function draftText(d: Draft): string {
+  const pretty = JSON.stringify(d, null, 2) + '\n'
+  return d.art && strToU8(pretty).length > 4 * 1024 * 1024 ? JSON.stringify(d) + '\n' : pretty
+}
+
 /** @brief 独立工程包含所选语言的剧本、实际引擎、离线字库、预制 HTML 和构建脚本。 */
 export function gameArchive(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
   const files: Record<string, Uint8Array> = {}
   for (const [name, source] of Object.entries(kit.files)) files[name] = strToU8(source)
   files['vendor/' + kit.library] = bytes(kit.tgz)
   files['vendor/pixel.woff2'] = bytes(kit.font)
-  files['src/draft.json'] = strToU8(JSON.stringify(publicDraft(d), null, 2) + '\n')
+  files['src/draft.json'] = strToU8(draftText(publicDraft(d)))
   files['index.html'] = strToU8(gamePage(d, kit, plugins))
   if (plugins.length) {
     // 用户文件名只能出现在来源清单中。分发路径由构建器生成，不受平台保留字、重名或路径分隔符影响。

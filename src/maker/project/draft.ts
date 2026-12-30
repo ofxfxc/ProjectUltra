@@ -1,4 +1,5 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
+import { readArtBook, type ArtBook } from '../../author/index.ts'
 import { readPieces, type Piece } from './pieces.ts'
 import { readTactics, type Tactics } from './tactics.ts'
 import { originalMap, readPlacement, type Placement } from './placement.ts'
@@ -67,6 +68,8 @@ export interface Draft {
   menu: (typeof menus)[number]
   /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
   look?: BattleLook
+  /** @brief 可选的离线原画与分配表。没有绑定的角色使用默认美术。 */
+  art?: ArtBook
   /** @brief 缺省时按波次顺序轮换。 */
   tactics?: Tactics
   map: Placement
@@ -158,6 +161,7 @@ export function readDraft(value: unknown): Draft {
     hp: number(src, 'hp'),
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
+    ...(src.art === undefined ? {} : { art: readArtBook(src.art) }),
     ...(look && Object.keys(look).length ? { look } : {}),
     map,
     ...(pieces.length ? { pieces } : {}),

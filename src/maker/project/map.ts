@@ -51,8 +51,14 @@ export function drawPeople(c: Ink, g: Game, t: number) {
       ctx.scale(0.23, 0.23)
       drawEnemy(ctx, 0, 0, 0, time * (actor?.running ? 1.7 : 1), 0)
       ctx.restore()
-      if (actor?.state === 'alert') outlined(ctx, '!', x, y - 72, 30, '#ff496a')
-      if (actor?.state === 'search') outlined(ctx, '?', x, y - 70, 23, '#ffe67a')
+    },
+    mark(ctx, npc, world) {
+      const actor = world.agent(npc.id)
+      if (!actor) return
+      const x = Math.round(npc.x),
+        y = Math.round(npc.y)
+      if (actor.state === 'alert') outlined(ctx, '!', x, y - 72, 30, '#ff496a')
+      if (actor.state === 'search') outlined(ctx, '?', x, y - 70, 23, '#ffe67a')
     },
   })
   drawReceipts(c, g.world)

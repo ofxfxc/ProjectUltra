@@ -66,6 +66,7 @@ export async function createKit(tarball) {
       files['src/' + file] = src
         .replaceAll("'../../engine/index.ts'", "'project-ultra'")
         .replaceAll("'../../player/index.ts'", "'project-ultra/player'")
+        .replaceAll("'../../author/index.ts'", "'project-ultra/author'")
         .replaceAll("'../../kit/index.ts'", "'project-ultra/kit'")
         .replaceAll("'../../../starter/src/messages.ts'", "'./messages.ts'")
     }
