@@ -169,6 +169,7 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
+      for (const name of Object.values(copy.channelNames ?? {})) name[tag] = ''
       for (const group of copy.lineups ?? []) {
         if (group.name) group.name[tag] = ''
         if (group.flavor) group.flavor[tag] = ''

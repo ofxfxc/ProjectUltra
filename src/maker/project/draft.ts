@@ -1,5 +1,6 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
 import { readArtBook, type ArtBook } from '../../author/index.ts'
+import { readNames, type ChannelNames } from './channel-names.ts'
 import type { Lineup } from './lineups.ts'
 import { readLineups } from './read-lineups.ts'
 import { readAtlas, type Atlas } from './atlas.ts'
@@ -46,6 +47,8 @@ export interface Draft extends Role, Roster, Atlas {
   id: string
   locale: Locale
   multilingual: boolean
+  /** @brief A 至 P 的共享译名。改名不迁移关卡进度。 */
+  channelNames?: ChannelNames
   lines: Record<Locale, Lines>
   voice: number
   rate: number
@@ -121,6 +124,7 @@ export function readDraft(value: unknown): Draft {
     id: src.id,
     locale: pick(languages, src.locale, 'locale'),
     multilingual: src.multilingual,
+    ...(src.channelNames === undefined ? {} : readNames(src.channelNames)),
     lines,
     voice,
     // 早期草稿没有单独的敌人选项。按旧算法迁移一次，此后两者各自独立。

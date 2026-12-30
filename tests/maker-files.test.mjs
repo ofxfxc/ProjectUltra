@@ -158,3 +158,29 @@ test('所有模块同时写满，三语文本含需转义的尖括号，单页�
   assert.deepEqual(saved, readDraft(d))
   assert.throws(() => importFile(html.replace('{"format"', ' '.repeat(300000) + '{"format"')), /size/)
 })
+
+test('通道别名不替换字母，单语打包丢弃未发布译文，旧稿仍然原样往返', async () => {
+  const { channelTitle, channelLimit } = await import('../src/maker/project/channel-names.ts')
+  const d = fresh('en')
+  d.multilingual = false
+  assert.equal(channelTitle(d, 'A'), 'A')
+  const line = { en: 'Door <one>', 'zh-CN': '未公开的中文', ja: '非公開の日本語' }
+  d.channelNames = { A: line, B: { ...line, en: '' } }
+  assert.equal(channelTitle(d, 'A'), 'A · Door <one>')
+  assert.equal(channelTitle(d, 'B'), 'B')
+  assert.deepEqual(readDraft(d), d)
+  const page = gamePage(d, kit)
+  assert.doesNotMatch(page, /未公开的中文|非公開の日本語|Door <one>/)
+  const copy = importFile(page)
+  assert.deepEqual(copy.channelNames, { A: { en: line.en, 'zh-CN': '', ja: '' } })
+  assert.equal(d.channelNames.A.ja, '非公開の日本語')
+  for (const channelNames of [
+    { Q: line },
+    { A: null },
+    { A: { ...line, en: 'a\nb' } },
+    { A: { ...line, en: 'x'.repeat(channelLimit + 1) } },
+    JSON.parse('{"__proto__":{}}'),
+    { A: { ...line, en: 3 } },
+  ])
+    assert.throws(() => readDraft({ ...d, channelNames }), /channelNames/)
+})

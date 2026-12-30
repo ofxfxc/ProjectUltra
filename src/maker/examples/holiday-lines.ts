@@ -69,3 +69,24 @@ export const holidayLines = Object.fromEntries(
     },
   ]),
 ) as Record<Locale, Lines>
+
+/** @brief 地图、镜头、战斗结算和对话共享同一个词表。 */
+export function holidaySignals() {
+  return {
+    A: t('电梯认出了小墨', 'Lift counted Mica', '乗客がふたり'),
+    B: t('月亮灯亮', 'Moon lit', '月が点灯'),
+    C: t('站在太阳上', 'Standing on sun', '太陽に乗った'),
+    D: t('电梯开门', 'Lift open', 'ドアが開いた'),
+    E: t('桥已铺好', 'Bridge down', '橋が架かった'),
+    F: t('跟拍小墨', 'Follow Mica', 'スミを追う'),
+    G: t('已签年休簿', 'Book signed', '台帳に記入済み'),
+    H: t('选择同行', 'Ride together', '一緒に乗る'),
+    I: t('打开检票门', 'Ticket gate open', '改札が開いた'),
+    J: t('风向鱼已休班', 'Windfin off duty', 'カゼノコイは退勤'),
+    K: t('打卡钟已休班', 'Punchclock off duty', 'タイムくんは退勤'),
+    L: t('坐完一圈', 'Round trip over', '一周を終えた'),
+    M: t('已打开邮筒', 'Mailbox opened', '郵便箱を開けた'),
+    N: t('跟到检票门', 'Track to platform', '改札まで追う'),
+    P: t('已收小墨的包裹', 'Mica’s parcel collected', 'スミの荷物を受け取った'),
+  }
+}
