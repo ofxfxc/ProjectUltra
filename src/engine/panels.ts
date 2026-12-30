@@ -57,10 +57,15 @@ export interface PanelSelection extends PanelContext {
 
 /** @brief open / close 以页面为目标。before 可取消。after 表示回调执行完成，具体资源是否支付见 campaign:after。 */
 export interface PanelEvents {
+  /** @brief 探索面板或子页已打开。 */
   'panel:open': PanelContext
+  /** @brief 离开当前面板，可能即将进入其他页面。 */
   'panel:close': PanelContext
+  /** @brief 探索菜单光标选中一行。 */
   'panel:focus': PanelSelection
+  /** @brief 选项执行前。可拦截本次按键，修改列表后按键名复查。 */
   'panel:before': PanelSelection
+  /** @brief 所选面板动作已经执行。 */
   'panel:after': PanelSelection
 }
 

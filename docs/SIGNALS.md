@@ -1,0 +1,309 @@
+# 事件索引
+
+[主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
+
+当前有 94 个具名事件，其中 28 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+
+点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
+
+工作台按 F3 打开「事件索引」。可以用三种语言查找，也能从跟踪记录定位到某个事件。另见 [脚本自定义通道](../src/engine/events/game-events.ts) 和 [Topic](API.md#engine-Topic)。
+
+## 用法
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+export const inspect: Plugin = {
+  id: 'tutorial/inspect', api: 1,
+  setup(api) {
+    api.on('menu:open', ({ data, target }) => {
+      console.log(target, data.path)
+    })
+  },
+}
+```
+
+[`action`](#signal-action) · [`activity`](#signal-activity) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`campaign`](#signal-campaign) · [`dialogue`](#signal-dialogue) · [`enemy`](#signal-enemy) · [`game`](#signal-game) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`plan`](#signal-plan) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`team`](#signal-team) · [`wave`](#signal-wave) · [`world`](#signal-world)
+
+<a id="signal-action"></a>
+
+## action
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-action-change"></a>[`action:change`](../src/engine/encounter/events.ts#L90) | 生命、状态或其他战斗值发生变化。敌我用不同目标标识。 | — | `actor / agent.id` | `{ battle: Encounter; change: BattleChange; result?: ActionResult }` |
+| <a id="signal-action-cue"></a>[`action:cue`](../src/engine/encounter/events.ts#L86) | 演出经过开始、命中、结束或跳过时标。 | — | `command.kind` | `ActionCue` |
+| <a id="signal-action-reject"></a>[`action:reject`](../src/engine/encounter/events.ts#L84) | 结算出错并撤回本轮计划。issue 包含故障位置。 | — | `command.kind` | `{ battle: Encounter; issue: Incident; plan?: Plan }` |
+| <a id="signal-action-result"></a>[`action:result`](../src/engine/encounter/events.ts#L88) | 一个队员的行动已结算，接下来逐条发送变化。 | — | `result.plan.actor` | `{ battle: Encounter; result: ActionResult; index: number }` |
+
+<a id="signal-activity"></a>
+
+## activity
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-activity-before"></a>[`activity:before`](../src/engine/events/activity.ts#L38) | 临时活动压入栈前，可阻止它接管输入。 | 是 | `options.id` | `{ options: Readonly<ActivityOptions> }` |
+| <a id="signal-activity-enter"></a>[`activity:enter`](../src/engine/events/activity.ts#L40) | 活动已压入栈，启动函数即将执行。 | — | `activity.id` | `{ activity: Activity }` |
+| <a id="signal-activity-input"></a>[`activity:input`](../src/engine/events/activity.ts#L42) | 独占按键的活动即将处理输入。可修改或跳过本步操作。 | 是 | `activity.id` | `ActivityInput` |
+| <a id="signal-activity-leave"></a>[`activity:leave`](../src/engine/events/activity.ts#L44) | 活动退出。检查原因和完成时的返回值。 | — | `activity.id` | `ActivityEnd` |
+
+<a id="signal-arena"></a>
+
+## arena
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-arena-create"></a>[`arena:create`](../src/engine/arena/events.ts#L24) | 弹幕场已创建。可安装本场的控制和运动规则。 | — | `arena` | `{ arena: Arena }` |
+| <a id="signal-arena-dispose"></a>[`arena:dispose`](../src/engine/arena/events.ts#L26) | 场地正在清理。应集中释放本场数据。 | — | `arena` | `{ arena: Arena }` |
+| <a id="signal-arena-mode"></a>[`arena:mode`](../src/engine/arena/events.ts#L32) | 切换心的控制模式之前。可替换 mode。 | 是 | `arena` | `{ arena: Arena; previous: SoulMode; mode: SoulMode }` |
+| <a id="signal-arena-reshape"></a>[`arena:reshape`](../src/engine/arena/events.ts#L34) | 战斗框准备变形。可改位置、尺寸、角度和过渡时长。 | 是 | `arena` | `{ arena: Arena; pose: Partial<BoardPose>; seconds: number }` |
+| <a id="signal-arena-step"></a>[`arena:step`](../src/engine/arena/events.ts#L30) | 每个物理步运行弹幕脚本之前。适合批量处理。 | — | `arena` | `{ arena: Arena; dt: number; held: ReadonlySet<string> }` |
+| <a id="signal-arena-volley"></a>[`arena:volley`](../src/engine/arena/events.ts#L28) | 同一来源的一组发射刚开始。可用来触发敌人抬手和后坐。 | — | `volley.source` | `ProjectileEvent & { volley: Readonly<Volley> }` |
+
+<a id="signal-battle"></a>
+
+## battle
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-battle-beforeExit"></a>[`battle:beforeExit`](../src/engine/encounter/events.ts#L110) | 准备撤离。可改写 exit 保存策略或拒绝撤离。 | 是 | `exit.id` | `{ battle: Encounter; exit: Departure }` |
+| <a id="signal-battle-closed"></a>[`battle:closed`](../src/engine/events/game-events.ts#L72) | 旧战斗已释放，地图对白或探索已恢复。 | — | `battle.id` | `{ game: Game; battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
+| <a id="signal-battle-damage"></a>[`battle:damage`](../src/engine/encounter/events.ts#L98) | 对一名队员算伤害之前。可改 damage 或免除本次伤害。 | 是 | `index` | `{ battle: Encounter; index: number; damage: number; source?: number }` |
+| <a id="signal-battle-dispose"></a>[`battle:dispose`](../src/engine/events/game-events.ts#L74) | 战斗即将释放。独立练习和重试替换也会触发。 | — | `battle.id` | `{ battle: Encounter }` |
+| <a id="signal-battle-exit"></a>[`battle:exit`](../src/engine/encounter/events.ts#L112) | 撤离已获准。剧情战斗仍需确认结果才返回地图。 | — | `exit.id` | `{ battle: Encounter; exit: Departure }` |
+| <a id="signal-battle-hurt"></a>[`battle:hurt`](../src/engine/encounter/events.ts#L100) | 队员实际扣血，数值已经过防御和吸收。 | — | `index` | `{ battle: Encounter; index: number; damage: number; source?: number }` |
+| <a id="signal-battle-input"></a>[`battle:input`](../src/engine/encounter/events.ts#L104) | 战斗逻辑步之前。可改按键、指针或步长。 | 是 | `battle.id` | `BattleInput` |
+| <a id="signal-battle-result"></a>[`battle:result`](../src/engine/events/game-events.ts#L70) | 剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。 | — | `battle.id` | `{ battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
+| <a id="signal-battle-retry"></a>[`battle:retry`](../src/engine/events/game-events.ts#L68) | 即将以当前检查点重试，可拦截本次重开。 | 是 | `battle.id` | `{ battle: Encounter; attempt: number; assisted: boolean }` |
+| <a id="signal-battle-round"></a>[`battle:round`](../src/engine/encounter/events.ts#L102) | 战斗进入新的选令轮次。 | — | `battle.id` | `{ battle: Encounter; round: number }` |
+| <a id="signal-battle-stage"></a>[`battle:stage`](../src/engine/encounter/events.ts#L108) | 战斗界面进入新阶段。轮到下一位队员也会重新进入指令页。 | — | `stage` | `{ battle: Encounter; from: Stage; stage: Stage }` |
+| <a id="signal-battle-start"></a>[`battle:start`](../src/engine/events/game-events.ts#L66) | 战斗配置就绪，各敌人即将入场。 | — | `battle.id` | `{ battle: Encounter }` |
+| <a id="signal-battle-step"></a>[`battle:step`](../src/engine/encounter/events.ts#L106) | 这一帧的战斗逻辑已处理。 | — | `battle.id` | `BattleInput` |
+
+<a id="signal-bullet"></a>
+
+## bullet
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-bullet-before"></a>[`bullet:before`](../src/engine/arena/events.ts#L36) | 创建弹体之前。修改 shot 影响本次发射。 | 是 | `shot.source / arena.source` | `{ arena: Arena; shot: Shot }` |
+| <a id="signal-bullet-contact"></a>[`bullet:contact`](../src/engine/arena/events.ts#L44) | 物理接触已确认。检查命中、擦弹、格挡或拾取等种类。 | — | `bullet` | `ProjectileEvent & { contact: Contact }` |
+| <a id="signal-bullet-overlap"></a>[`bullet:overlap`](../src/engine/arena/events.ts#L42) 直订 | 预判进入判定区域。可略过本次接触检查，不代表已经命中。 | 是 | `bullet` | `ProjectileEvent & { dt: number; moving: boolean; distanceSquared: number }` |
+| <a id="signal-bullet-remove"></a>[`bullet:remove`](../src/engine/arena/events.ts#L46) | 单发弹体即将移除。整场释放时请使用场地作用域。 | — | `bullet` | `ProjectileEvent & { reason: Removal }` |
+| <a id="signal-bullet-spawn"></a>[`bullet:spawn`](../src/engine/arena/events.ts#L38) | 弹体实例已创建。可为单发安装独立行为。 | — | `bullet` | `ProjectileEvent` |
+| <a id="signal-bullet-tick"></a>[`bullet:tick`](../src/engine/arena/events.ts#L40) 直订 | 显式监听后，每个活动弹体自身更新之前触发。 | — | `bullet` | `ProjectileEvent & { dt: number }` |
+
+<a id="signal-campaign"></a>
+
+## campaign
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-campaign-after"></a>[`campaign:after`](../src/engine/transactions.ts#L28) | 交易已提交并解锁。此时可以安全发起下一笔。 | — | `action.kind` | `{ campaign: Campaign; action: Transaction }` |
+| <a id="signal-campaign-before"></a>[`campaign:before`](../src/engine/transactions.ts#L26) | 准备结算交易、奖励、道具或装备。可拒绝整笔操作。 | 是 | `action.kind` | `{ campaign: Campaign; action: Transaction }` |
+
+<a id="signal-dialogue"></a>
+
+## dialogue
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-dialogue-before"></a>[`dialogue:before`](../src/engine/world/events.ts#L102) | 提交台词或分支之前。改 index 可选择其他可见选项。 | 是 | `npc` | `DialogueDecision` |
+| <a id="signal-dialogue-commit"></a>[`dialogue:commit`](../src/engine/world/events.ts#L104) | 当前选择已接受。剧情可能正在等待战斗或商店返回。 | — | `npc` | `DialogueDecision` |
+| <a id="signal-dialogue-end"></a>[`dialogue:end`](../src/engine/world/events.ts#L106) | 本次剧本已结束。可以交给下一个对象继续发言。 | — | `npc` | `{ world: World; npc: string }` |
+| <a id="signal-dialogue-focus"></a>[`dialogue:focus`](../src/engine/world/events.ts#L100) | 对话光标换到了另一个可见选项。 | — | `npc` | `{ world: World; npc: string; index: number }` |
+| <a id="signal-dialogue-line"></a>[`dialogue:line`](../src/engine/world/events.ts#L98) | 当前可见台词和分支就绪。 | — | `npc` | `{ world: World; npc: string; line: Dialogue }` |
+
+<a id="signal-enemy"></a>
+
+## enemy
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-enemy-enter"></a>[`enemy:enter`](../src/engine/encounter/events.ts#L74) | 敌人实例已完成初始化。可挂载当前个体的行为。 | — | `agent.id` | `EnemyLife` |
+| <a id="signal-enemy-intent"></a>[`enemy:intent`](../src/engine/encounter/events.ts#L80) | 个体给出了本轮意图。可以改写 intent 或取消出手。 | 是 | `agent.id` | `EnemyLife & { intent?: Intent }` |
+| <a id="signal-enemy-leave"></a>[`enemy:leave`](../src/engine/encounter/events.ts#L76) | 敌人离场，个体作用域即将清理。可读取离场原因。 | — | `agent.id` | `EnemyLife & { reason: Resolution }` |
+| <a id="signal-enemy-phase"></a>[`enemy:phase`](../src/engine/encounter/events.ts#L78) | 敌人切换阶段，包含前后阶段编号。 | — | `agent.id` | `EnemyLife & { previous: number; phase: number }` |
+
+<a id="signal-game"></a>
+
+## game
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-game-dispose"></a>[`game:dispose`](../src/engine/events/game-events.ts#L58) | 活动战斗已释放，即将清理游戏作用域。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-restore"></a>[`game:restore`](../src/engine/events/game-events.ts#L56) | 存档数据已切换，房间和待恢复的战斗即将激活。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-start"></a>[`game:start`](../src/engine/events/game-events.ts#L52) | 内容和启动插件就绪，即将激活初始房间。 | — | `game.project.id` | `{ game: Game }` |
+
+<a id="signal-locale"></a>
+
+## locale
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-locale-change"></a>[`locale:change`](../src/engine/events/game-events.ts#L54) | 语言已切换。可刷新缓存的排版和文案。 | — | `locale` | `{ game: Game; locale: string; previous: string }` |
+
+<a id="signal-memory"></a>
+
+## memory
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-memory-change"></a>[`memory:change`](../src/engine/events/game-events.ts#L64) | 命名空间内的值已改变。battle 存在时来自战斗草稿。 | — | `space` | `Change & { battle?: Encounter }` |
+
+<a id="signal-menu"></a>
+
+## menu
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-menu-after"></a>[`menu:after`](../src/engine/encounter/events.ts#L122) | 按钮逻辑已处理。行动是否提交请看 plan:after。 | — | `key` | `MenuSelection` |
+| <a id="signal-menu-back"></a>[`menu:back`](../src/engine/encounter/events.ts#L126) | 返回上级或撤销上一名队员的行动之前。 | 是 | `path[-1] / stage` | `CommandContext & { stage: Stage }` |
+| <a id="signal-menu-before"></a>[`menu:before`](../src/engine/encounter/events.ts#L118) | 尝试确认战斗选项，锁定状态尚未检查。 | 是 | `key` | `MenuSelection` |
+| <a id="signal-menu-contact"></a>[`menu:contact`](../src/engine/encounter/events.ts#L114) | 菜单危险物碰到光标。可以调整伤害和保护时间。 | 是 | `hazard.id` | `MenuContact` |
+| <a id="signal-menu-focus"></a>[`menu:focus`](../src/engine/encounter/events.ts#L124) | 战斗光标移动到了另一个选项。 | — | `key` | `MenuSelection` |
+| <a id="signal-menu-hurt"></a>[`menu:hurt`](../src/engine/encounter/events.ts#L116) | 菜单接触已结算。damage 为实际数值。 | — | `hazard.id` | `MenuContact` |
+| <a id="signal-menu-open"></a>[`menu:open`](../src/engine/encounter/events.ts#L120) | 即将从父命令打开下级列表。可拦截、换页或改写子项。 | 是 | `key` | `MenuSelection` |
+
+<a id="signal-npc"></a>
+
+## npc
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-npc-before"></a>[`npc:before`](../src/engine/world/events.ts#L92) | 按键、接触或脚本发起互动，尚未打开剧本。 | 是 | `npc.id` | `{ world: World; npc: NPC; source: 'key' \| 'contact' \| 'script' }` |
+| <a id="signal-npc-interact"></a>[`npc:interact`](../src/engine/world/events.ts#L96) | 互动已接受。首句和自动事件即将执行。 | — | `npc.id` | `{ world: World; npc: NPC; source: 'key' \| 'contact' \| 'script' }` |
+| <a id="signal-npc-signal"></a>[`npc:signal`](../src/engine/world/events.ts#L94) | 巡逻对象发来状态变化或追逐信号。 | — | `npc.id` | `{ world: World; npc: NPC; signal: FieldSignal }` |
+
+<a id="signal-object"></a>
+
+## object
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-object-before"></a>[`object:before`](../src/engine/world/events.ts#L70) | 放置、移除或还原对象之前。放置时可修改 instance，保留原目标。 | 是 | `id` | `ObjectRequest` |
+| <a id="signal-object-change"></a>[`object:change`](../src/engine/world/events.ts#L72) | 地图对象变更已生效。before 和 after 给出变更前后的定义。 | — | `id` | `ObjectRequest & { before?: NPC; after?: NPC }` |
+
+<a id="signal-panel"></a>
+
+## panel
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L69) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L67) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L63) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L65) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L61) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
+
+<a id="signal-particle"></a>
+
+## particle
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-particle-before"></a>[`particle:before`](../src/engine/particles.ts#L44) | 生成粒子之前。可改种子参数或取消发射。 | 是 | `group` | `{ group: string; seed: ParticleSeed }` |
+| <a id="signal-particle-born"></a>[`particle:born`](../src/engine/particles.ts#L46) | 粒子已进入对象池。 | — | `particle` | `{ particle: Particle }` |
+| <a id="signal-particle-end"></a>[`particle:end`](../src/engine/particles.ts#L50) | 粒子寿命结束、被移除或发生异常。 | — | `particle` | `{ particle: Particle; reason: 'expired' \| 'removed' \| 'fault' }` |
+| <a id="signal-particle-tick"></a>[`particle:tick`](../src/engine/particles.ts#L48) 直订 | 当前粒子执行自定义更新和运动之前。 | — | `particle` | `{ particle: Particle; dt: number }` |
+
+<a id="signal-plan"></a>
+
+## plan
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-plan-after"></a>[`plan:after`](../src/engine/encounter/events.ts#L130) | 队员行动已成功预留资源并排入队列。 | — | `command.kind` | `PlanRequest` |
+| <a id="signal-plan-before"></a>[`plan:before`](../src/engine/encounter/events.ts#L128) | 行动排入队列前。改写 command 后仍需通过目标和资源检查。 | 是 | `command.kind` | `PlanRequest` |
+
+<a id="signal-plugin"></a>
+
+## plugin
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-plugin-load"></a>[`plugin:load`](../src/engine/events/game-events.ts#L60) | 插件安装完成。 | — | `id` | `{ id: string }` |
+| <a id="signal-plugin-unload"></a>[`plugin:unload`](../src/engine/events/game-events.ts#L62) | 插件即将卸载。此次回调结束后清理插件资源。 | — | `id` | `{ id: string }` |
+
+<a id="signal-room"></a>
+
+## room
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-room-before"></a>[`room:before`](../src/engine/world/events.ts#L86) | 换房前。可改目的地、落脚点和朝向，或保留原场景。 | 是 | `from` | `Travel` |
+| <a id="signal-room-enter"></a>[`room:enter`](../src/engine/world/events.ts#L90) | 初次入场、换房或读档后，当前房间已激活。 | — | `room.id` | `RoomVisit & { reason: 'start' \| 'travel' \| 'restore' }` |
+| <a id="signal-room-leave"></a>[`room:leave`](../src/engine/world/events.ts#L88) | 目的地已通过校验，旧房间的作用域尚未释放。 | — | `from` | `Travel` |
+
+<a id="signal-scene"></a>
+
+## scene
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-scene-end"></a>[`scene:end`](../src/engine/world/events.ts#L118) | 过场结束或跳过。可检查 skipped。 | — | `id` | `{ world: World; id: string; skipped: boolean }` |
+| <a id="signal-scene-start"></a>[`scene:start`](../src/engine/world/events.ts#L116) | 播放器准备启动过场。可拦截本次演出。 | 是 | `id` | `{ world: World; id: string }` |
+
+<a id="signal-script"></a>
+
+## script
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-script-after"></a>[`script:after`](../src/engine/world/events.ts#L110) | 剧情动作、信号和自定函数已处理。 | — | `npc?` | `StoryAction` |
+| <a id="signal-script-before"></a>[`script:before`](../src/engine/world/events.ts#L108) | 剧情效果落地前，允许替换或撤销单个 event。 | 是 | `npc?` | `StoryAction` |
+
+<a id="signal-sense"></a>
+
+## sense
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-sense-enter"></a>[`sense:enter`](../src/engine/world/events.ts#L76) | 观察者首次发现目标，或目标离开后重新出现。 | — | `sensor` | `Observation` |
+| <a id="signal-sense-leave"></a>[`sense:leave`](../src/engine/world/events.ts#L80) | 观察者失去目标，附带最后一次可见状态。 | — | `sensor` | `Observation` |
+| <a id="signal-sense-stay"></a>[`sense:stay`](../src/engine/world/events.ts#L78) | 目标仍在感知范围内。派发间隔由观察规则指定。 | — | `sensor` | `Observation` |
+
+<a id="signal-shop"></a>
+
+## shop
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-shop-close"></a>[`shop:close`](../src/engine/world/events.ts#L114) | 商店已关闭，即将显示后续剧情。 | — | `id` | `{ world: World; id: string }` |
+| <a id="signal-shop-open"></a>[`shop:open`](../src/engine/world/events.ts#L112) | 剧本进入商店，等待购物结束。 | — | `id` | `{ world: World; id: string }` |
+
+<a id="signal-simulation"></a>
+
+## simulation
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-simulation-step"></a>[`simulation:step`](../src/engine/events/game-events.ts#L50) 直订 | 共享时钟已前进。监听后每个活动模拟步派发一次。 | — | `phase` | `{ dt: number; phase: SimulationPhase; time: number }` |
+
+<a id="signal-team"></a>
+
+## team
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-team-intents"></a>[`team:intents`](../src/engine/encounter/events.ts#L82) | 队伍合成攻击之前。可以替换整个意图列表。 | 是 | `battle.id` | `{ battle: Encounter; team: TeamTurn; intents: readonly AttackIntent[] }` |
+
+<a id="signal-wave"></a>
+
+## wave
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-wave-contact"></a>[`wave:contact`](../src/engine/encounter/events.ts#L96) | 战斗处理弹体接触前。可改 contact，已发生的物理效果不会回滚。 | 是 | `agent.id?` | `{ battle: Encounter; contact: Contact; agent?: EnemyAgent }` |
+| <a id="signal-wave-end"></a>[`wave:end`](../src/engine/encounter/events.ts#L94) | 波次报告已生成，尚未清理本波作用域。 | — | `battle.id` | `{ battle: Encounter; arena?: Arena; report: WaveReport }` |
+| <a id="signal-wave-start"></a>[`wave:start`](../src/engine/encounter/events.ts#L92) | 战斗波次和独立作用域就绪。 | — | `battle.id` | `{ battle: Encounter; arena: Arena; scope: GameScope }` |
+
+<a id="signal-world"></a>
+
+## world
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-world-input"></a>[`world:input`](../src/engine/world/events.ts#L82) | 地图处理按键前。可替换按键集合和步长或跳过本步。 | 是 | `world.room.id` | `WorldInput` |
+| <a id="signal-world-motion"></a>[`world:motion`](../src/engine/world/events.ts#L74) 直订 | 显式监听后，在每个移动子步采样队伍和巡逻者。 | — | `world.room.id` | `{ world: World; dt: number }` |
+| <a id="signal-world-step"></a>[`world:step`](../src/engine/world/events.ts#L84) | 地图输入处理和场地刷新完成。 | — | `world.room.id` | `WorldInput` |

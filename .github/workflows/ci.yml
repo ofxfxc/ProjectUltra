@@ -41,7 +41,7 @@ jobs:
         if: inputs.release
         run: npm run release:pack
       - name: Check generated files
-        run: git diff --exit-code -- index.html adventure.html docs/API.md
+        run: git diff --exit-code -- index.html adventure.html docs/API.md docs/SIGNALS.md
       - name: Upload standalone debug build
         if: ${{ !inputs.release }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -59,6 +59,7 @@ jobs:
             dist/plugins/ProjectUltra-*-plugin-starter.zip
             index.html
             docs/API.md
+            docs/SIGNALS.md
           if-no-files-found: error
           retention-days: 14
       - name: Transfer tested release files

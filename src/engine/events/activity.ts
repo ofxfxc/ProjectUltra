@@ -34,9 +34,13 @@ export interface ActivityEnd {
 
 /** @brief 临时互动拦截点。before 可以取消入栈，input 可以截获当步按键。 */
 export interface ActivityEvents {
+  /** @brief 临时活动压入栈前，可阻止它接管输入。 */
   'activity:before': { options: Readonly<ActivityOptions> }
+  /** @brief 活动已压入栈，启动函数即将执行。 */
   'activity:enter': { activity: Activity }
+  /** @brief 独占按键的活动即将处理输入。可修改或跳过本步操作。 */
   'activity:input': ActivityInput
+  /** @brief 活动退出。检查原因和完成时的返回值。 */
   'activity:leave': ActivityEnd
 }
 const stacks = new WeakMap<GameBus, Activity[]>()

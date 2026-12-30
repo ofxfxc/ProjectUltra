@@ -1,0 +1,571 @@
+{
+  "action:change": {
+    "target": "actor / agent.id",
+    "cancel": false,
+    "en": "A combat value changed. Targets use a party index or enemy id.",
+    "ja": "戦闘中に値が変化しました。対象は味方の番号または敵の ID です。"
+  },
+  "action:cue": {
+    "target": "command.kind",
+    "cancel": false,
+    "en": "An action reached its start, impact, end or skip cue.",
+    "ja": "動作の開始、命中、終了、スキップの合図です。"
+  },
+  "action:reject": {
+    "target": "command.kind",
+    "cancel": false,
+    "en": "The turn rolled back after an error. See issue for its cause.",
+    "ja": "処理エラーでターンの計画を戻しました。issue で原因を確認できます。"
+  },
+  "action:result": {
+    "target": "result.plan.actor",
+    "cancel": false,
+    "en": "A party action resolved. Its individual changes follow.",
+    "ja": "味方の行動結果が確定しました。次に個々の変化が届きます。"
+  },
+  "activity:before": {
+    "target": "options.id",
+    "cancel": true,
+    "en": "Before a temporary activity takes over input.",
+    "ja": "一時イベントが入力を引き継ぐ前に中止できます。"
+  },
+  "activity:enter": {
+    "target": "activity.id",
+    "cancel": false,
+    "en": "The activity was pushed, just before its start callback.",
+    "ja": "一時イベントを積みました。開始関数の直前です。"
+  },
+  "activity:input": {
+    "target": "activity.id",
+    "cancel": true,
+    "en": "Before the active interaction handles input. Edit or skip its step.",
+    "ja": "最上位のイベントが入力を処理する前に変更や中止ができます。"
+  },
+  "activity:leave": {
+    "target": "activity.id",
+    "cancel": false,
+    "en": "The activity ended. Inspect its reason and result.",
+    "ja": "一時イベントが終了しました。終了理由と結果を参照できます。"
+  },
+  "arena:create": {
+    "target": "arena",
+    "cancel": false,
+    "en": "An arena was created. Attach controls and motion rules here.",
+    "ja": "弾幕エリアが作られました。操作や移動の規則を追加できます。"
+  },
+  "arena:dispose": {
+    "target": "arena",
+    "cancel": false,
+    "en": "The arena is being disposed. Clean up per-arena state.",
+    "ja": "弾幕エリアを解放します。専用データをまとめて片付けられます。"
+  },
+  "arena:mode": {
+    "target": "arena",
+    "cancel": true,
+    "en": "Change or block a new soul control mode before it applies.",
+    "ja": "ハートの操作モードを切り替える前に mode を変更できます。"
+  },
+  "arena:reshape": {
+    "target": "arena",
+    "cancel": true,
+    "en": "Before changing the battle box. Edit position, size, angle and duration.",
+    "ja": "枠の変形前に位置、大きさ、角度、所要時間を変更できます。"
+  },
+  "arena:step": {
+    "target": "arena",
+    "cancel": false,
+    "en": "Before each physics step runs its pattern. Useful for batch updates.",
+    "ja": "物理ステップごとに弾幕処理の直前に届きます。一括処理向きです。"
+  },
+  "arena:volley": {
+    "target": "volley.source",
+    "cancel": false,
+    "en": "A new volley began for one source. Trigger release or recoil poses.",
+    "ja": "同じ発射元の一斉射撃が始まりました。発射や反動の演出に使えます。"
+  },
+  "battle:beforeExit": {
+    "target": "exit.id",
+    "cancel": true,
+    "en": "Before leaving battle. Change exit settings or deny departure.",
+    "ja": "撤退の直前。引き継ぐ内容を変更したり、撤退を拒否したりできます。"
+  },
+  "battle:closed": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "The battle was disposed. Dialogue or exploration has resumed.",
+    "ja": "戦闘を解放し、会話または探索に戻りました。"
+  },
+  "battle:damage": {
+    "target": "index",
+    "cancel": true,
+    "en": "Before damage calculation for one party member. Edit damage or prevent the hit.",
+    "ja": "味方一人の被ダメージ計算前。damage を変更、または無効にできます。"
+  },
+  "battle:dispose": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "Battle cleanup, including standalone tests and replaced attempts.",
+    "ja": "戦闘の後処理。単独テストや再挑戦による終了も含みます。"
+  },
+  "battle:exit": {
+    "target": "exit.id",
+    "cancel": false,
+    "en": "Departure accepted. Confirm the result to return to the map in story mode.",
+    "ja": "撤退が決まりました。物語では結果を確認してからマップへ戻ります。"
+  },
+  "battle:hurt": {
+    "target": "index",
+    "cancel": false,
+    "en": "Actual HP loss after defense and absorption.",
+    "ja": "防御や吸収を計算し、実際に HP が減少しました。"
+  },
+  "battle:input": {
+    "target": "battle.id",
+    "cancel": true,
+    "en": "Before a battle update. Replace keys, pointer or time step.",
+    "ja": "戦闘更新の前にキー、ポインター、経過時間を変更できます。"
+  },
+  "battle:result": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "Story battle result confirmed. Its memory draft can still be edited.",
+    "ja": "戦闘結果が確定し、仮の記憶に書き込める最後の時点です。"
+  },
+  "battle:retry": {
+    "target": "battle.id",
+    "cancel": true,
+    "en": "About to retry from the current checkpoint. You can block this attempt.",
+    "ja": "チェックポイントからの再挑戦を止められます。"
+  },
+  "battle:round": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "A new command round began.",
+    "ja": "新しいターンの行動選択が始まりました。"
+  },
+  "battle:stage": {
+    "target": "stage",
+    "cancel": false,
+    "en": "A battle stage opened, including the command page for the next actor.",
+    "ja": "戦闘の段階が切り替わりました。次の仲間のコマンド開始も含みます。"
+  },
+  "battle:start": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "The battle is configured, before individual enemies enter.",
+    "ja": "戦闘の初期化が完了。これから敵が個別に登場します。"
+  },
+  "battle:step": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "The battle update completed.",
+    "ja": "戦闘の更新が終わりました。"
+  },
+  "bullet:before": {
+    "target": "shot.source / arena.source",
+    "cancel": true,
+    "en": "Before spawning a projectile. Edit shot for this emission.",
+    "ja": "弾を作る前に shot を編集すると今回の発射が変わります。"
+  },
+  "bullet:contact": {
+    "target": "bullet",
+    "cancel": false,
+    "en": "Contact confirmed. Inspect a hit, graze, block, pickup or other result.",
+    "ja": "接触が確定しました。被弾、かすり、防御、取得などの種類を確認できます。"
+  },
+  "bullet:overlap": {
+    "target": "bullet",
+    "cancel": true,
+    "en": "A projectile entered test range. Skip this contact check if needed. A hit is not guaranteed.",
+    "ja": "判定範囲に入りました。命中は未確定で、今回の接触判定を除外できます。",
+    "direct": true
+  },
+  "bullet:remove": {
+    "target": "bullet",
+    "cancel": false,
+    "en": "One projectile is removed. Use the arena scope for full-wave teardown.",
+    "ja": "弾が一発消えます。全体の後処理にはエリアのスコープを使います。"
+  },
+  "bullet:spawn": {
+    "target": "bullet",
+    "cancel": false,
+    "en": "A projectile was created. Assign behavior to this instance.",
+    "ja": "弾が作られました。この一発だけに動作を設定できます。"
+  },
+  "bullet:tick": {
+    "target": "bullet",
+    "cancel": false,
+    "en": "Subscribe directly to run before each active projectile update.",
+    "ja": "直接購読すると各弾の更新直前に届きます。",
+    "direct": true
+  },
+  "campaign:after": {
+    "target": "action.kind",
+    "cancel": false,
+    "en": "The transaction committed and unlocked. You can start another one.",
+    "ja": "処理が確定し、次の取引を開始できる状態です。"
+  },
+  "campaign:before": {
+    "target": "action.kind",
+    "cancel": true,
+    "en": "Before a trade, reward, item or gear change. Reject the entire transaction.",
+    "ja": "売買や報酬、アイテム、装備の変更をまとめて取り消せます。"
+  },
+  "dialogue:before": {
+    "target": "npc",
+    "cancel": true,
+    "en": "Before confirming a line or choice. Set index to select another visible option.",
+    "ja": "台詞や選択肢を決定する前。index で別の表示中の選択肢に変更できます。"
+  },
+  "dialogue:commit": {
+    "target": "npc",
+    "cancel": false,
+    "en": "The choice was accepted. The script may wait for a battle or shop.",
+    "ja": "選択が確定しました。戦闘や店からの復帰を待つ場合があります。"
+  },
+  "dialogue:end": {
+    "target": "npc",
+    "cancel": false,
+    "en": "The script ended. Another actor may take over.",
+    "ja": "会話が終了し、次の相手に発言を渡せます。"
+  },
+  "dialogue:focus": {
+    "target": "npc",
+    "cancel": false,
+    "en": "The cursor moved to another visible choice.",
+    "ja": "カーソルが別の選択肢に移りました。"
+  },
+  "dialogue:line": {
+    "target": "npc",
+    "cancel": false,
+    "en": "A line and its visible choices are ready.",
+    "ja": "台詞と現在選べる選択肢が確定しました。"
+  },
+  "enemy:enter": {
+    "target": "agent.id",
+    "cancel": false,
+    "en": "An enemy instance is initialized. Attach behavior to this individual.",
+    "ja": "敵の初期化が終わりました。この個体に動作を追加できます。"
+  },
+  "enemy:intent": {
+    "target": "agent.id",
+    "cancel": true,
+    "en": "An enemy proposed an intent. Change intent or decline the move.",
+    "ja": "敵の行動案を変更、または取り消せます。"
+  },
+  "enemy:leave": {
+    "target": "agent.id",
+    "cancel": false,
+    "en": "An enemy left. Inspect the reason before its scope closes.",
+    "ja": "敵が退場します。個体のスコープが閉じる前に退場理由を確認できます。"
+  },
+  "enemy:phase": {
+    "target": "agent.id",
+    "cancel": false,
+    "en": "An enemy changed phase. Includes both phase numbers.",
+    "ja": "敵の段階が変わりました。前後の段階番号を確認できます。"
+  },
+  "game:dispose": {
+    "target": "game.project.id",
+    "cancel": false,
+    "en": "Active battles were disposed. Game cleanup follows.",
+    "ja": "戦闘の解放後、ゲーム全体の後処理に入ります。"
+  },
+  "game:restore": {
+    "target": "game.project.id",
+    "cancel": false,
+    "en": "Saved state was restored. Room and pending battle activation follow.",
+    "ja": "セーブ内容を復元しました。続いて部屋と中断中の戦闘が有効になります。"
+  },
+  "game:start": {
+    "target": "game.project.id",
+    "cancel": false,
+    "en": "Content and startup plugins are ready, before the first room opens.",
+    "ja": "初期プラグインの準備が完了。最初の部屋に入る直前です。"
+  },
+  "locale:change": {
+    "target": "locale",
+    "cancel": false,
+    "en": "Locale changed. Refresh cached text and layout.",
+    "ja": "言語が変わりました。文面やレイアウトのキャッシュを更新できます。"
+  },
+  "memory:change": {
+    "target": "space",
+    "cancel": false,
+    "en": "A value changed in a namespace. A battle field identifies a battle draft.",
+    "ja": "保存領域の値が変わりました。battle がある場合は戦闘中の仮データです。"
+  },
+  "menu:after": {
+    "target": "key",
+    "cancel": false,
+    "en": "The button handler ran. Check plan:after to confirm a queued action.",
+    "ja": "ボタンの処理が終わりました。行動の登録は plan:after で確認できます。"
+  },
+  "menu:back": {
+    "target": "path[-1] / stage",
+    "cancel": true,
+    "en": "Before navigating back or undoing an ally’s command.",
+    "ja": "前の画面に戻るか、仲間のコマンドを取り消す直前です。"
+  },
+  "menu:before": {
+    "target": "key",
+    "cancel": true,
+    "en": "Before a battle option is confirmed, even if locked.",
+    "ja": "戦闘の選択肢を決定する前。ロック中でも届きます。"
+  },
+  "menu:contact": {
+    "target": "hazard.id",
+    "cancel": true,
+    "en": "A menu hazard touched the cursor. Change damage and protection time.",
+    "ja": "メニューの危険物がカーソルに接触しました。ダメージと保護時間を変更できます。"
+  },
+  "menu:focus": {
+    "target": "key",
+    "cancel": false,
+    "en": "The battle cursor moved to another option.",
+    "ja": "戦闘カーソルが別の項目へ移動しました。"
+  },
+  "menu:hurt": {
+    "target": "hazard.id",
+    "cancel": false,
+    "en": "The menu contact resolved. Damage is the actual loss.",
+    "ja": "メニュー上の接触を処理しました。damage は実際の減少量です。"
+  },
+  "menu:open": {
+    "target": "key",
+    "cancel": true,
+    "en": "Before a parent command opens a list. Intercept or change its children.",
+    "ja": "親コマンドの一覧を開く直前。中止や子項目の変更ができます。"
+  },
+  "npc:before": {
+    "target": "npc.id",
+    "cancel": true,
+    "en": "Before interaction from a key, contact or script.",
+    "ja": "キー、接触、スクリプトによる会話の直前です。"
+  },
+  "npc:interact": {
+    "target": "npc.id",
+    "cancel": false,
+    "en": "Interaction accepted, before the first line and automatic events.",
+    "ja": "会話開始が決まり、最初の台詞や自動処理に進みます。"
+  },
+  "npc:signal": {
+    "target": "npc.id",
+    "cancel": false,
+    "en": "A patrol sent a state or pursuit signal.",
+    "ja": "巡回中の相手から状態変化や追跡の合図が届きました。"
+  },
+  "object:before": {
+    "target": "id",
+    "cancel": true,
+    "en": "Before placing, removing or resetting an object. Edit instance without changing the target.",
+    "ja": "配置・削除・復元の直前。対象を変えずに instance を編集できます。"
+  },
+  "object:change": {
+    "target": "id",
+    "cancel": false,
+    "en": "The object changed. Inspect the definitions before and after.",
+    "ja": "マップ上の変更が反映され、変更前後の定義を参照できます。"
+  },
+  "panel:after": {
+    "target": "entry.key",
+    "cancel": false,
+    "en": "The selected panel action ran.",
+    "ja": "選択したメニュー操作を実行しました。"
+  },
+  "panel:before": {
+    "target": "entry.key",
+    "cancel": true,
+    "en": "Before running a menu entry. Changes are checked by stable key.",
+    "ja": "決定前に中止できます。メニューを変えた場合はキーを再確認します。"
+  },
+  "panel:close": {
+    "target": "page",
+    "cancel": false,
+    "en": "Leaving a menu page, possibly to open another.",
+    "ja": "現在のメニューを閉じます。別ページに移る場合もあります。"
+  },
+  "panel:focus": {
+    "target": "entry.key",
+    "cancel": false,
+    "en": "An exploration menu row received focus.",
+    "ja": "探索メニューでカーソルが項目を選びました。"
+  },
+  "panel:open": {
+    "target": "page",
+    "cancel": false,
+    "en": "An exploration menu or subpage opened.",
+    "ja": "探索メニューまたは子ページを開きました。"
+  },
+  "particle:before": {
+    "target": "group",
+    "cancel": true,
+    "en": "Before emitting a particle. Edit the seed or block emission.",
+    "ja": "粒子を出す前に初期値を変更したり、発生を止めたりできます。"
+  },
+  "particle:born": {
+    "target": "particle",
+    "cancel": false,
+    "en": "A particle entered the active pool.",
+    "ja": "粒子がプールに加わりました。"
+  },
+  "particle:end": {
+    "target": "particle",
+    "cancel": false,
+    "en": "A particle expired, was removed or failed.",
+    "ja": "粒子の寿命、削除、エラーによる終了です。"
+  },
+  "particle:tick": {
+    "target": "particle",
+    "cancel": false,
+    "en": "Before this particle runs its custom update and motion.",
+    "ja": "粒子の独自処理と移動の直前です。",
+    "direct": true
+  },
+  "plan:after": {
+    "target": "command.kind",
+    "cancel": false,
+    "en": "A party command was queued and its resources reserved.",
+    "ja": "仲間の行動を登録し、必要な資源を確保しました。"
+  },
+  "plan:before": {
+    "target": "command.kind",
+    "cancel": true,
+    "en": "Edit command before queuing. Target and resource checks still apply.",
+    "ja": "行動登録の直前。command の変更後も対象とコストを確認します。"
+  },
+  "plugin:load": {
+    "target": "id",
+    "cancel": false,
+    "en": "Plugin installation completed.",
+    "ja": "プラグインを読み込みました。"
+  },
+  "plugin:unload": {
+    "target": "id",
+    "cancel": false,
+    "en": "The plugin is about to unload. Its scope will be released next.",
+    "ja": "プラグインを解除する直前です。続いてスコープを解放します。"
+  },
+  "room:before": {
+    "target": "from",
+    "cancel": true,
+    "en": "Before travel. Change destination, spawn or facing, or stay here.",
+    "ja": "移動先、出現位置、向きの変更や部屋移動の中止が可能です。"
+  },
+  "room:enter": {
+    "target": "room.id",
+    "cancel": false,
+    "en": "The room became active on entry, travel or restore.",
+    "ja": "開始、移動、ロードで部屋が有効になりました。"
+  },
+  "room:leave": {
+    "target": "from",
+    "cancel": false,
+    "en": "Destination accepted. The previous room scope is still live.",
+    "ja": "移動先の確認後、元の部屋のスコープが有効な最後の時点です。"
+  },
+  "scene:end": {
+    "target": "id",
+    "cancel": false,
+    "en": "The cutscene ended. Check skipped to distinguish a skip.",
+    "ja": "演出が終了しました。スキップしたかは skipped で確認できます。"
+  },
+  "scene:start": {
+    "target": "id",
+    "cancel": true,
+    "en": "The player is about to run a cutscene. You can block it.",
+    "ja": "カットシーン開始前。今回の演出を止められます。"
+  },
+  "script:after": {
+    "target": "npc?",
+    "cancel": false,
+    "en": "Story effects, signals and callbacks were processed.",
+    "ja": "物語の効果、通知、関数の処理が終わりました。"
+  },
+  "script:before": {
+    "target": "npc?",
+    "cancel": true,
+    "en": "Replace or skip a single story effect before it runs.",
+    "ja": "物語の処理を一件ずつ変更、または中止できます。"
+  },
+  "sense:enter": {
+    "target": "sensor",
+    "cancel": false,
+    "en": "A target entered the observer’s detection area.",
+    "ja": "対象が初めて、または再び感知範囲に入りました。"
+  },
+  "sense:leave": {
+    "target": "sensor",
+    "cancel": false,
+    "en": "The observer lost a target. Includes its last visible state.",
+    "ja": "対象を見失いました。最後に見えた状態が含まれます。"
+  },
+  "sense:stay": {
+    "target": "sensor",
+    "cancel": false,
+    "en": "The target is still detected. The sensor controls the repeat interval.",
+    "ja": "対象を感知し続けています。間隔はセンサーで設定します。"
+  },
+  "shop:close": {
+    "target": "id",
+    "cancel": false,
+    "en": "The shop closed. The next part of the script follows.",
+    "ja": "店を出て、次の会話に進みます。"
+  },
+  "shop:open": {
+    "target": "id",
+    "cancel": false,
+    "en": "The script opened a shop and is waiting for it to close.",
+    "ja": "店に入り、買い物の終了を待っています。"
+  },
+  "simulation:step": {
+    "target": "phase",
+    "cancel": false,
+    "en": "The shared clock advanced. Subscribe for each active simulation step.",
+    "ja": "共有時計が進むたびに発生。購読中のシミュレーション更新単位で届きます。",
+    "direct": true
+  },
+  "team:intents": {
+    "target": "battle.id",
+    "cancel": true,
+    "en": "Before combining enemy attacks. Replace or cancel the intent list.",
+    "ja": "敵の攻撃を組み合わせる前に、行動一覧を変更できます。"
+  },
+  "wave:contact": {
+    "target": "agent.id?",
+    "cancel": true,
+    "en": "Before battle applies a contact. Edit contact. Simulation effects already applied remain.",
+    "ja": "接触を戦闘に反映する前に contact を変更できます。物理処理は巻き戻りません。"
+  },
+  "wave:end": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "The wave report is ready before scope cleanup.",
+    "ja": "弾幕の結果を集計しました。専用のスコープはまだ有効です。"
+  },
+  "wave:start": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "The battle wave and its own scope are ready.",
+    "ja": "弾幕と専用のスコープが準備できました。"
+  },
+  "world:input": {
+    "target": "world.room.id",
+    "cancel": true,
+    "en": "Before map controls. Replace keys or time step, or skip this update.",
+    "ja": "マップ入力の直前。キーや経過時間の変更、処理の中止が可能です。"
+  },
+  "world:motion": {
+    "target": "world.room.id",
+    "cancel": false,
+    "en": "Subscribe to sample the party and patrols after each movement substep.",
+    "ja": "購読すると移動の細分ステップごとに隊列と巡回位置が届きます。",
+    "direct": true
+  },
+  "world:step": {
+    "target": "world.room.id",
+    "cancel": false,
+    "en": "Map input processing and field refresh finished.",
+    "ja": "マップ入力と地形の更新が完了しました。"
+  }
+}

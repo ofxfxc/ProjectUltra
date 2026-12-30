@@ -66,29 +66,54 @@ export interface RoomVisit {
 
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
+  /** @brief 放置、移除或还原对象之前。放置时可修改 instance，保留原目标。 */
   'object:before': ObjectRequest
+  /** @brief 地图对象变更已生效。before 和 after 给出变更前后的定义。 */
   'object:change': ObjectRequest & { before?: NPC; after?: NPC }
+  /** @brief 显式监听后，在每个移动子步采样队伍和巡逻者。 */
   'world:motion': { world: World; dt: number }
+  /** @brief 观察者首次发现目标，或目标离开后重新出现。 */
   'sense:enter': Observation
+  /** @brief 目标仍在感知范围内。派发间隔由观察规则指定。 */
   'sense:stay': Observation
+  /** @brief 观察者失去目标，附带最后一次可见状态。 */
   'sense:leave': Observation
+  /** @brief 地图处理按键前。可替换按键集合和步长或跳过本步。 */
   'world:input': WorldInput
+  /** @brief 地图输入处理和场地刷新完成。 */
   'world:step': WorldInput
+  /** @brief 换房前。可改目的地、落脚点和朝向，或保留原场景。 */
   'room:before': Travel
+  /** @brief 目的地已通过校验，旧房间的作用域尚未释放。 */
   'room:leave': Travel
+  /** @brief 初次入场、换房或读档后，当前房间已激活。 */
   'room:enter': RoomVisit & { reason: 'start' | 'travel' | 'restore' }
+  /** @brief 按键、接触或脚本发起互动，尚未打开剧本。 */
   'npc:before': { world: World; npc: NPC; source: 'key' | 'contact' | 'script' }
+  /** @brief 巡逻对象发来状态变化或追逐信号。 */
   'npc:signal': { world: World; npc: NPC; signal: FieldSignal }
+  /** @brief 互动已接受。首句和自动事件即将执行。 */
   'npc:interact': { world: World; npc: NPC; source: 'key' | 'contact' | 'script' }
+  /** @brief 当前可见台词和分支就绪。 */
   'dialogue:line': { world: World; npc: string; line: Dialogue }
+  /** @brief 对话光标换到了另一个可见选项。 */
   'dialogue:focus': { world: World; npc: string; index: number }
+  /** @brief 提交台词或分支之前。改 index 可选择其他可见选项。 */
   'dialogue:before': DialogueDecision
+  /** @brief 当前选择已接受。剧情可能正在等待战斗或商店返回。 */
   'dialogue:commit': DialogueDecision
+  /** @brief 本次剧本已结束。可以交给下一个对象继续发言。 */
   'dialogue:end': { world: World; npc: string }
+  /** @brief 剧情效果落地前，允许替换或撤销单个 event。 */
   'script:before': StoryAction
+  /** @brief 剧情动作、信号和自定函数已处理。 */
   'script:after': StoryAction
+  /** @brief 剧本进入商店，等待购物结束。 */
   'shop:open': { world: World; id: string }
+  /** @brief 商店已关闭，即将显示后续剧情。 */
   'shop:close': { world: World; id: string }
+  /** @brief 播放器准备启动过场。可拦截本次演出。 */
   'scene:start': { world: World; id: string }
+  /** @brief 过场结束或跳过。可检查 skipped。 */
   'scene:end': { world: World; id: string; skipped: boolean }
 }

@@ -20,16 +20,28 @@ export interface Volley {
 }
 /** @brief before、overlap、mode、reshape 可取消。step 每个物理步一次，适合批量处理。 */
 export interface ArenaEvents {
+  /** @brief 弹幕场已创建。可安装本场的控制和运动规则。 */
   'arena:create': { arena: Arena }
+  /** @brief 场地正在清理。应集中释放本场数据。 */
   'arena:dispose': { arena: Arena }
+  /** @brief 同一来源的一组发射刚开始。可用来触发敌人抬手和后坐。 */
   'arena:volley': ProjectileEvent & { volley: Readonly<Volley> }
+  /** @brief 每个物理步运行弹幕脚本之前。适合批量处理。 */
   'arena:step': { arena: Arena; dt: number; held: ReadonlySet<string> }
+  /** @brief 切换心的控制模式之前。可替换 mode。 */
   'arena:mode': { arena: Arena; previous: SoulMode; mode: SoulMode }
+  /** @brief 战斗框准备变形。可改位置、尺寸、角度和过渡时长。 */
   'arena:reshape': { arena: Arena; pose: Partial<BoardPose>; seconds: number }
+  /** @brief 创建弹体之前。修改 shot 影响本次发射。 */
   'bullet:before': { arena: Arena; shot: Shot }
+  /** @brief 弹体实例已创建。可为单发安装独立行为。 */
   'bullet:spawn': ProjectileEvent
+  /** @brief 显式监听后，每个活动弹体自身更新之前触发。 */
   'bullet:tick': ProjectileEvent & { dt: number }
+  /** @brief 预判进入判定区域。可略过本次接触检查，不代表已经命中。 */
   'bullet:overlap': ProjectileEvent & { dt: number; moving: boolean; distanceSquared: number }
+  /** @brief 物理接触已确认。检查命中、擦弹、格挡或拾取等种类。 */
   'bullet:contact': ProjectileEvent & { contact: Contact }
+  /** @brief 单发弹体即将移除。整场释放时请使用场地作用域。 */
   'bullet:remove': ProjectileEvent & { reason: Removal }
 }

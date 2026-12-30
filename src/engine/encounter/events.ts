@@ -70,33 +70,62 @@ export interface EnemyLife {
 
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
+  /** @brief 敌人实例已完成初始化。可挂载当前个体的行为。 */
   'enemy:enter': EnemyLife
+  /** @brief 敌人离场，个体作用域即将清理。可读取离场原因。 */
   'enemy:leave': EnemyLife & { reason: Resolution }
+  /** @brief 敌人切换阶段，包含前后阶段编号。 */
   'enemy:phase': EnemyLife & { previous: number; phase: number }
+  /** @brief 个体给出了本轮意图。可以改写 intent 或取消出手。 */
   'enemy:intent': EnemyLife & { intent?: Intent }
+  /** @brief 队伍合成攻击之前。可以替换整个意图列表。 */
   'team:intents': { battle: Encounter; team: TeamTurn; intents: readonly AttackIntent[] }
+  /** @brief 结算出错并撤回本轮计划。issue 包含故障位置。 */
   'action:reject': { battle: Encounter; issue: Incident; plan?: Plan }
+  /** @brief 演出经过开始、命中、结束或跳过时标。 */
   'action:cue': ActionCue
+  /** @brief 一个队员的行动已结算，接下来逐条发送变化。 */
   'action:result': { battle: Encounter; result: ActionResult; index: number }
+  /** @brief 生命、状态或其他战斗值发生变化。敌我用不同目标标识。 */
   'action:change': { battle: Encounter; change: BattleChange; result?: ActionResult }
+  /** @brief 战斗波次和独立作用域就绪。 */
   'wave:start': { battle: Encounter; arena: Arena; scope: GameScope }
+  /** @brief 波次报告已生成，尚未清理本波作用域。 */
   'wave:end': { battle: Encounter; arena?: Arena; report: WaveReport }
+  /** @brief 战斗处理弹体接触前。可改 contact，已发生的物理效果不会回滚。 */
   'wave:contact': { battle: Encounter; contact: Contact; agent?: EnemyAgent }
+  /** @brief 对一名队员算伤害之前。可改 damage 或免除本次伤害。 */
   'battle:damage': { battle: Encounter; index: number; damage: number; source?: number }
+  /** @brief 队员实际扣血，数值已经过防御和吸收。 */
   'battle:hurt': { battle: Encounter; index: number; damage: number; source?: number }
+  /** @brief 战斗进入新的选令轮次。 */
   'battle:round': { battle: Encounter; round: number }
+  /** @brief 战斗逻辑步之前。可改按键、指针或步长。 */
   'battle:input': BattleInput
+  /** @brief 这一帧的战斗逻辑已处理。 */
   'battle:step': BattleInput
+  /** @brief 战斗界面进入新阶段。轮到下一位队员也会重新进入指令页。 */
   'battle:stage': { battle: Encounter; from: Stage; stage: Stage }
+  /** @brief 准备撤离。可改写 exit 保存策略或拒绝撤离。 */
   'battle:beforeExit': { battle: Encounter; exit: Departure }
+  /** @brief 撤离已获准。剧情战斗仍需确认结果才返回地图。 */
   'battle:exit': { battle: Encounter; exit: Departure }
+  /** @brief 菜单危险物碰到光标。可以调整伤害和保护时间。 */
   'menu:contact': MenuContact
+  /** @brief 菜单接触已结算。damage 为实际数值。 */
   'menu:hurt': MenuContact
+  /** @brief 尝试确认战斗选项，锁定状态尚未检查。 */
   'menu:before': MenuSelection
+  /** @brief 即将从父命令打开下级列表。可拦截、换页或改写子项。 */
   'menu:open': MenuSelection
+  /** @brief 按钮逻辑已处理。行动是否提交请看 plan:after。 */
   'menu:after': MenuSelection
+  /** @brief 战斗光标移动到了另一个选项。 */
   'menu:focus': MenuSelection
+  /** @brief 返回上级或撤销上一名队员的行动之前。 */
   'menu:back': CommandContext & { stage: Stage }
+  /** @brief 行动排入队列前。改写 command 后仍需通过目标和资源检查。 */
   'plan:before': PlanRequest
+  /** @brief 队员行动已成功预留资源并排入队列。 */
   'plan:after': PlanRequest
 }

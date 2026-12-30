@@ -22,7 +22,9 @@ export type Transaction = Readonly<
 
 /** @brief before 可否决整个请求，after 只在真正扣款或修改资源后派发一次。target 为 kind。 */
 export interface CampaignEvents {
+  /** @brief 准备结算交易、奖励、道具或装备。可拒绝整笔操作。 */
   'campaign:before': { campaign: Campaign; action: Transaction }
+  /** @brief 交易已提交并解锁。此时可以安全发起下一笔。 */
   'campaign:after': { campaign: Campaign; action: Transaction }
 }
 

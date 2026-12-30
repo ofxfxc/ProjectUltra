@@ -40,9 +40,13 @@ export interface ParticleOptions<T = unknown> {
 
 /** @brief before 可取消，tick 在有直接监听时才采样。整场卸载不会逐个发送结束事件。 */
 export interface ParticleEvents {
+  /** @brief 生成粒子之前。可改种子参数或取消发射。 */
   'particle:before': { group: string; seed: ParticleSeed }
+  /** @brief 粒子已进入对象池。 */
   'particle:born': { particle: Particle }
+  /** @brief 当前粒子执行自定义更新和运动之前。 */
   'particle:tick': { particle: Particle; dt: number }
+  /** @brief 粒子寿命结束、被移除或发生异常。 */
   'particle:end': { particle: Particle; reason: 'expired' | 'removed' | 'fault' }
 }
 

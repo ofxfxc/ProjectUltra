@@ -875,6 +875,54 @@ export interface ArenaEvents {
 }
 ```
 
+#### `'arena:create'`
+
+弹幕场已创建。可安装本场的控制和运动规则。
+
+#### `'arena:dispose'`
+
+场地正在清理。应集中释放本场数据。
+
+#### `'arena:volley'`
+
+同一来源的一组发射刚开始。可用来触发敌人抬手和后坐。
+
+#### `'arena:step'`
+
+每个物理步运行弹幕脚本之前。适合批量处理。
+
+#### `'arena:mode'`
+
+切换心的控制模式之前。可替换 mode。
+
+#### `'arena:reshape'`
+
+战斗框准备变形。可改位置、尺寸、角度和过渡时长。
+
+#### `'bullet:before'`
+
+创建弹体之前。修改 shot 影响本次发射。
+
+#### `'bullet:spawn'`
+
+弹体实例已创建。可为单发安装独立行为。
+
+#### `'bullet:tick'`
+
+显式监听后，每个活动弹体自身更新之前触发。
+
+#### `'bullet:overlap'`
+
+预判进入判定区域。可略过本次接触检查，不代表已经命中。
+
+#### `'bullet:contact'`
+
+物理接触已确认。检查命中、擦弹、格挡或拾取等种类。
+
+#### `'bullet:remove'`
+
+单发弹体即将移除。整场释放时请使用场地作用域。
+
 ## [src/engine/arena/gravity.ts](../src/engine/arena/gravity.ts)
 
 签名中使用的本地类型
@@ -3306,6 +3354,122 @@ export interface BattleEvents {
 
 </details>
 
+#### `'enemy:enter'`
+
+敌人实例已完成初始化。可挂载当前个体的行为。
+
+#### `'enemy:leave'`
+
+敌人离场，个体作用域即将清理。可读取离场原因。
+
+#### `'enemy:phase'`
+
+敌人切换阶段，包含前后阶段编号。
+
+#### `'enemy:intent'`
+
+个体给出了本轮意图。可以改写 intent 或取消出手。
+
+#### `'team:intents'`
+
+队伍合成攻击之前。可以替换整个意图列表。
+
+#### `'action:reject'`
+
+结算出错并撤回本轮计划。issue 包含故障位置。
+
+#### `'action:cue'`
+
+演出经过开始、命中、结束或跳过时标。
+
+#### `'action:result'`
+
+一个队员的行动已结算，接下来逐条发送变化。
+
+#### `'action:change'`
+
+生命、状态或其他战斗值发生变化。敌我用不同目标标识。
+
+#### `'wave:start'`
+
+战斗波次和独立作用域就绪。
+
+#### `'wave:end'`
+
+波次报告已生成，尚未清理本波作用域。
+
+#### `'wave:contact'`
+
+战斗处理弹体接触前。可改 contact，已发生的物理效果不会回滚。
+
+#### `'battle:damage'`
+
+对一名队员算伤害之前。可改 damage 或免除本次伤害。
+
+#### `'battle:hurt'`
+
+队员实际扣血，数值已经过防御和吸收。
+
+#### `'battle:round'`
+
+战斗进入新的选令轮次。
+
+#### `'battle:input'`
+
+战斗逻辑步之前。可改按键、指针或步长。
+
+#### `'battle:step'`
+
+这一帧的战斗逻辑已处理。
+
+#### `'battle:stage'`
+
+战斗界面进入新阶段。轮到下一位队员也会重新进入指令页。
+
+#### `'battle:beforeExit'`
+
+准备撤离。可改写 exit 保存策略或拒绝撤离。
+
+#### `'battle:exit'`
+
+撤离已获准。剧情战斗仍需确认结果才返回地图。
+
+#### `'menu:contact'`
+
+菜单危险物碰到光标。可以调整伤害和保护时间。
+
+#### `'menu:hurt'`
+
+菜单接触已结算。damage 为实际数值。
+
+#### `'menu:before'`
+
+尝试确认战斗选项，锁定状态尚未检查。
+
+#### `'menu:open'`
+
+即将从父命令打开下级列表。可拦截、换页或改写子项。
+
+#### `'menu:after'`
+
+按钮逻辑已处理。行动是否提交请看 plan:after。
+
+#### `'menu:focus'`
+
+战斗光标移动到了另一个选项。
+
+#### `'menu:back'`
+
+返回上级或撤销上一名队员的行动之前。
+
+#### `'plan:before'`
+
+行动排入队列前。改写 command 后仍需通过目标和资源检查。
+
+#### `'plan:after'`
+
+队员行动已成功预留资源并排入队列。
+
 ## [src/engine/encounter/menu.ts](../src/engine/encounter/menu.ts)
 
 <a id="engine-MenuHazard"></a>
@@ -4541,6 +4705,22 @@ export interface ActivityEvents {
 }
 ```
 
+#### `'activity:before'`
+
+临时活动压入栈前，可阻止它接管输入。
+
+#### `'activity:enter'`
+
+活动已压入栈，启动函数即将执行。
+
+#### `'activity:input'`
+
+独占按键的活动即将处理输入。可修改或跳过本步操作。
+
+#### `'activity:leave'`
+
+活动退出。检查原因和完成时的返回值。
+
 <a id="engine-topActivity"></a>
 
 ### `topActivity`
@@ -4757,6 +4937,7 @@ export class EventBus<M extends object = Record<string, unknown>> {
   get current(): number | undefined;
   causedBy<T>(id: number | undefined, fn: () => T, owner?: string): T;
   emit<K extends EventKey<M>>(key: K, data: Payload<M, K>, target?: EventTargetId): Signal<Payload<M, K>>;
+  request<K extends EventKey<M>, R>(key: K, data: Payload<M, K>, apply: (value: Payload<M, K>, signal: Signal<Payload<M, K>>) => R, target?: EventTargetId): R | undefined;
   post<K extends EventKey<M>>(key: K, data: Payload<M, K>, target?: EventTargetId): void;
 }
 ```
@@ -4792,6 +4973,16 @@ export class EventBus<M extends object = Record<string, unknown>> {
 #### `emit`
 
 立即派发，可在上层读取修改过的 data 并检查 cancelled。
+
+#### `request`
+
+同步派发一个可拦截的请求。只有放行后才执行默认动作，其内部事件继承本次请求的编号。
+
+- 参数 `key`　请求名或强类型通道。
+- 参数 `data`　拦截器可以在提交前修改的参数。
+- 参数 `apply`　接收修改后的参数与原始信号。返回值直接交给调用者，异常向调用者传播。
+- 参数 `target`　可按实例、内容 id 或数字索引过滤。
+- **返回值**　取消或超过嵌套上限时返回 undefined。需要区分时可让成功动作返回 true。
 
 #### `post`
 
@@ -5302,9 +5493,57 @@ export interface GameEvents extends PanelEvents, CampaignEvents, WorldEvents, Ba
 }
 ```
 
+#### `'simulation:step'`
+
+共享时钟已前进。监听后每个活动模拟步派发一次。
+
+#### `'game:start'`
+
+内容和启动插件就绪，即将激活初始房间。
+
+#### `'locale:change'`
+
+语言已切换。可刷新缓存的排版和文案。
+
+#### `'game:restore'`
+
+存档数据已切换，房间和待恢复的战斗即将激活。
+
+#### `'game:dispose'`
+
+活动战斗已释放，即将清理游戏作用域。
+
+#### `'plugin:load'`
+
+插件安装完成。
+
+#### `'plugin:unload'`
+
+插件即将卸载。此次回调结束后清理插件资源。
+
+#### `'memory:change'`
+
+命名空间内的值已改变。battle 存在时来自战斗草稿。
+
+#### `'battle:start'`
+
+战斗配置就绪，各敌人即将入场。
+
+#### `'battle:retry'`
+
+即将以当前检查点重试，可拦截本次重开。
+
+#### `'battle:result'`
+
+剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。
+
 #### `'battle:closed'`
 
-剧情结果已提交，旧战斗已释放，地图恢复了对白或自由移动。可在此衔接后续事件。
+旧战斗已释放，地图对白或探索已恢复。
+
+#### `'battle:dispose'`
+
+战斗即将释放。独立练习和重试替换也会触发。
 
 #### `constructor`
 
@@ -5532,12 +5771,17 @@ export class EventScope<M extends object = Record<string, unknown>> extends Life
   fork(...parents: Lifetime[]): EventScope<M>;
   on<K extends EventKey<M>>(key: K, run: (event: Signal<Payload<M, K>>) => void, options?: Omit<Listen<Payload<M, K>>, 'scope'>): Cancel;
   emit<K extends EventKey<M>>(key: K, data: Payload<M, K>, target?: EventTargetId): Signal<Payload<M, K>>;
+  request<K extends EventKey<M>, R>(key: K, data: Payload<M, K>, apply: (value: Payload<M, K>, signal: Signal<Payload<M, K>>) => R, target?: EventTargetId): R | undefined;
   schedule(call: Alarm, options?: Omit<Schedule, 'scope'>): Cancel;
   after(seconds: number, call: Alarm): Cancel;
   every(seconds: number, call: Alarm, count?: number): Cancel;
   rhythm(options: Omit<Rhythm, 'scope'>, call: Alarm): Cancel;
 }
 ```
+
+#### `request`
+
+提交可拦截的请求。拦截期间作用域若被释放，默认动作也会撤销。
 
 #### `schedule`
 
@@ -6265,6 +6509,26 @@ export interface PanelEvents {
 }
 ```
 
+#### `'panel:open'`
+
+探索面板或子页已打开。
+
+#### `'panel:close'`
+
+离开当前面板，可能即将进入其他页面。
+
+#### `'panel:focus'`
+
+探索菜单光标选中一行。
+
+#### `'panel:before'`
+
+选项执行前。可拦截本次按键，修改列表后按键名复查。
+
+#### `'panel:after'`
+
+所选面板动作已经执行。
+
 ## [src/engine/particles.ts](../src/engine/particles.ts)
 
 <a id="engine-ParticleSeed"></a>
@@ -6355,6 +6619,22 @@ export interface ParticleEvents {
   };
 }
 ```
+
+#### `'particle:before'`
+
+生成粒子之前。可改种子参数或取消发射。
+
+#### `'particle:born'`
+
+粒子已进入对象池。
+
+#### `'particle:tick'`
+
+当前粒子执行自定义更新和运动之前。
+
+#### `'particle:end'`
+
+粒子寿命结束、被移除或发生异常。
 
 <a id="engine-Particles"></a>
 
@@ -7290,6 +7570,14 @@ export interface CampaignEvents {
 }
 ```
 
+#### `'campaign:before'`
+
+准备结算交易、奖励、道具或装备。可拒绝整笔操作。
+
+#### `'campaign:after'`
+
+交易已提交并解锁。此时可以安全发起下一笔。
+
 ## [src/engine/typewriter.ts](../src/engine/typewriter.ts)
 
 <a id="engine-Glyph"></a>
@@ -7853,6 +8141,106 @@ export interface WorldEvents {
   };
 }
 ```
+
+#### `'object:before'`
+
+放置、移除或还原对象之前。放置时可修改 instance，保留原目标。
+
+#### `'object:change'`
+
+地图对象变更已生效。before 和 after 给出变更前后的定义。
+
+#### `'world:motion'`
+
+显式监听后，在每个移动子步采样队伍和巡逻者。
+
+#### `'sense:enter'`
+
+观察者首次发现目标，或目标离开后重新出现。
+
+#### `'sense:stay'`
+
+目标仍在感知范围内。派发间隔由观察规则指定。
+
+#### `'sense:leave'`
+
+观察者失去目标，附带最后一次可见状态。
+
+#### `'world:input'`
+
+地图处理按键前。可替换按键集合和步长或跳过本步。
+
+#### `'world:step'`
+
+地图输入处理和场地刷新完成。
+
+#### `'room:before'`
+
+换房前。可改目的地、落脚点和朝向，或保留原场景。
+
+#### `'room:leave'`
+
+目的地已通过校验，旧房间的作用域尚未释放。
+
+#### `'room:enter'`
+
+初次入场、换房或读档后，当前房间已激活。
+
+#### `'npc:before'`
+
+按键、接触或脚本发起互动，尚未打开剧本。
+
+#### `'npc:signal'`
+
+巡逻对象发来状态变化或追逐信号。
+
+#### `'npc:interact'`
+
+互动已接受。首句和自动事件即将执行。
+
+#### `'dialogue:line'`
+
+当前可见台词和分支就绪。
+
+#### `'dialogue:focus'`
+
+对话光标换到了另一个可见选项。
+
+#### `'dialogue:before'`
+
+提交台词或分支之前。改 index 可选择其他可见选项。
+
+#### `'dialogue:commit'`
+
+当前选择已接受。剧情可能正在等待战斗或商店返回。
+
+#### `'dialogue:end'`
+
+本次剧本已结束。可以交给下一个对象继续发言。
+
+#### `'script:before'`
+
+剧情效果落地前，允许替换或撤销单个 event。
+
+#### `'script:after'`
+
+剧情动作、信号和自定函数已处理。
+
+#### `'shop:open'`
+
+剧本进入商店，等待购物结束。
+
+#### `'shop:close'`
+
+商店已关闭，即将显示后续剧情。
+
+#### `'scene:start'`
+
+播放器准备启动过场。可拦截本次演出。
+
+#### `'scene:end'`
+
+过场结束或跳过。可检查 skipped。
 
 ## [src/engine/world/model.ts](../src/engine/world/model.ts)
 

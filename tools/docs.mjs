@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { signals, signalGuide } from './signals.mjs'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed })
@@ -182,5 +183,9 @@ if (process.argv.includes('--stdout')) {
 } else {
   mkdirSync('docs', { recursive: true })
   writeFileSync('docs/API.md', markdown)
-  console.log('已生成 ' + documented.size + ' 个公开符号的 API 手册。')
+  const index = signals()
+  writeFileSync('docs/SIGNALS.md', signalGuide(index))
+  console.log(
+    '已生成 ' + documented.size + ' 个公开符号的 API 手册和 ' + index.length + ' 个事件的索引。',
+  )
 }

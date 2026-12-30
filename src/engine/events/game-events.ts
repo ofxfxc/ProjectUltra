@@ -46,19 +46,31 @@ export interface GameEvents
     ArenaEvents,
     ParticleEvents,
     ActivityEvents {
+  /** @brief 共享时钟已前进。监听后每个活动模拟步派发一次。 */
   'simulation:step': { dt: number; phase: SimulationPhase; time: number }
+  /** @brief 内容和启动插件就绪，即将激活初始房间。 */
   'game:start': { game: Game }
+  /** @brief 语言已切换。可刷新缓存的排版和文案。 */
   'locale:change': { game: Game; locale: string; previous: string }
+  /** @brief 存档数据已切换，房间和待恢复的战斗即将激活。 */
   'game:restore': { game: Game }
+  /** @brief 活动战斗已释放，即将清理游戏作用域。 */
   'game:dispose': { game: Game }
+  /** @brief 插件安装完成。 */
   'plugin:load': { id: string }
+  /** @brief 插件即将卸载。此次回调结束后清理插件资源。 */
   'plugin:unload': { id: string }
+  /** @brief 命名空间内的值已改变。battle 存在时来自战斗草稿。 */
   'memory:change': Change & { battle?: Encounter }
+  /** @brief 战斗配置就绪，各敌人即将入场。 */
   'battle:start': { battle: Encounter }
+  /** @brief 即将以当前检查点重试，可拦截本次重开。 */
   'battle:retry': { battle: Encounter; attempt: number; assisted: boolean }
+  /** @brief 剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。 */
   'battle:result': { battle: Encounter; result: 'won' | 'lost' | 'escaped' }
-  /** @brief 剧情结果已提交，旧战斗已释放，地图恢复了对白或自由移动。可在此衔接后续事件。 */
+  /** @brief 旧战斗已释放，地图对白或探索已恢复。 */
   'battle:closed': { game: Game; battle: Encounter; result: 'won' | 'lost' | 'escaped' }
+  /** @brief 战斗即将释放。独立练习和重试替换也会触发。 */
   'battle:dispose': { battle: Encounter }
   /** @brief 给纯数据剧本或跨插件约定的开放通道。 */
   [key: `user:${string}`]: unknown
