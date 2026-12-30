@@ -19,6 +19,7 @@ import type {
 } from './combat/model.ts'
 import { EnemyAgent } from './combat/agent.ts'
 export { EnemyAgent, type EnemyMove } from './combat/agent.ts'
+export type { MoveRating, MoveDecision } from './combat/moves.ts'
 import { Roster } from './combat/roster.ts'
 import { rearrange, type Deployment, type DeploymentResult } from './combat/deployment.ts'
 export type { Rotation, Deployment, DeploymentResult, RosterDelta } from './combat/deployment.ts'

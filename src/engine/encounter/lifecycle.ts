@@ -1,6 +1,6 @@
 /** @file 将纯结算结果转换为一次性的实例事件。渲染和查询不影响结算。 */
 import type { Encounter } from '../encounter.ts'
-import type { BattleChange, EnemyAgent, DeploymentResult } from '../combat.ts'
+import type { BattleChange, EnemyAgent, DeploymentResult, MoveDecision } from '../combat.ts'
 import type { EnemyLife } from './events.ts'
 import type { Intent, TeamTurn, AttackIntent } from './model.ts'
 import type { Cancel } from '../events/lifetime.ts'
@@ -78,6 +78,19 @@ export class Lifecycle {
       for (const life of this.members) this.prepare(life)
       opening()
     })
+  }
+
+  select(agent: EnemyAgent, proposal: MoveDecision) {
+    const event = this.battle.events.emit(
+      'enemy:select',
+      { ...this.members[agent.index], proposal, move: proposal.rolled },
+      agent.id,
+    )
+    if (event.cancelled) return
+    const { move } = event.data
+    if (move === undefined || proposal.choices.some((c) => c.id === move && !c.blocked)) return move
+    this.fault('move-override', agent.id, new RangeError('招式不可用'))
+    return proposal.rolled
   }
 
   intent(agent: EnemyAgent, intent?: Intent) {

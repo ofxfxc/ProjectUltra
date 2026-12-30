@@ -38,7 +38,7 @@
 
 | 目标 | 入口 |
 | --- | --- |
-| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [139 个事件的触发时机与目标](docs/SIGNALS.md) |
+| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [140 个事件的触发时机与目标](docs/SIGNALS.md) |
 | 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.7.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
 | 切换视角与跳台 | [《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html) · [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold-compact.html)。按 V 或点上方的三个标签，试着在行走中转动相机 |
 | 体验插件联动 | [装好插件的《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline-plugins.html) · [查看模块](addons/) |

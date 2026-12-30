@@ -373,6 +373,12 @@
     "en": "An enemy changed phase. Includes both phase numbers.",
     "ja": "敵の段階が変わりました。前後の段階番号を確認できます。"
   },
+  "enemy:select": {
+    "target": "agent.id",
+    "cancel": true,
+    "en": "After a move is drawn, redirect move to an eligible peer or cancel before it costs a use.",
+    "ja": "抽選後に同じ優先度の有効な技へ変更できます。ここで中止すると回数は減りません。"
+  },
   "enemy:withdraw": {
     "target": "agent.id",
     "cancel": false,

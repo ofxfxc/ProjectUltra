@@ -4,7 +4,7 @@ import type { BattleStatusDelta } from './status.ts'
 import type { TimingChart, StrikeGrade } from './strikes.ts'
 import type { TensionReadout, TargetReadout } from './readout.ts'
 import type { LineupRequest } from './lineup.ts'
-import type { DeploymentResult } from '../combat.ts'
+import type { DeploymentResult, MoveDecision } from '../combat.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../combat.ts'
 import type { Intent, AttackIntent, TeamTurn, WaveReport } from './model.ts'
@@ -106,6 +106,8 @@ export interface BattleEvents {
   'enemy:leave': EnemyLife & { reason: Resolution }
   /** @brief 敌人切换阶段，包含前后阶段编号。 */
   'enemy:phase': EnemyLife & { previous: number; phase: number }
+  /** @brief 招式抽签后、执行前。可将 move 改为同层有效候选或取消，不扣次数。 */
+  'enemy:select': EnemyLife & { proposal: MoveDecision; move?: string }
   /** @brief 个体给出了本轮意图。可以改写 intent 或取消出手。 */
   'enemy:intent': EnemyLife & { intent?: Intent }
   /** @brief 队伍合成攻击之前。可以替换整个意图列表。 */

@@ -37,7 +37,8 @@ export function decide(
     let intent: Intent | undefined
     try {
       if (enemy.brain) intent = enemy.brain(ctx)
-      else if (enemy.moves) intent = agent.choose(ctx)
+      else if (enemy.moves)
+        intent = agent.choose(ctx, runtime && ((proposal) => runtime.select(agent, proposal)))
       else if (spec.strategy) intent = spec.strategy(ctx)
       else if (spec.wavePolicy !== 'shared' || agent === live[0]) {
         const wave = (b.round + (spec.wavePolicy === 'shared' ? 0 : index)) % spec.waves.length

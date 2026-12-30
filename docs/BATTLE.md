@@ -312,6 +312,43 @@ export function moveCrew(b: Encounter) {
 
 敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，原生 `locked` 不锁防御，菜单伤害至少留下 1 HP。自定义指令树可以自行安排防御。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
 
+### 给每个敌人一张可解释的招式表
+
+假设两名守卫共用三种弹幕。平时按三比一抽选直线与弧线。只剩一人时，对手会举起最后一面盾。这次出手每名敌人至多有一次。把下面的 `moves` 放在各自的 `Enemy` 上，保留三项 `waves`，省略 `brain`。
+
+```ts
+import type { EnemyMove } from 'project-ultra'
+
+const moves: EnemyMove[] = [
+  { id: 'line', weight: 3, intent: { wave: 0 } },
+  { id: 'arc', weight: 1, cooldown: 1, intent: { wave: 1 } },
+  {
+    id: 'shield',
+    priority: 5,
+    limit: 1,
+    when: ({ live }) => live.length === 1,
+    intent: { wave: 2, target: 'strongest' },
+  },
+]
+```
+
+每人先排除次数用尽、冷却中、条件未满足或权重为零的选项。最高优先级内按权重抽一次，默认为优先级 0、权重 1。没有符合项时休息，随机流停在原位。需要一个普通攻击兜底时，加一个没有条件且优先级低于其他招式的候选。每个实例的 `timesUsed(id)`、`cooldown(id)` 和随机流独立。一个敌人在本场战斗中暂离再返回时仍保留这些记录。
+
+```ts
+import type { EnemyLife } from 'project-ultra'
+
+// 挂到敌人的 setup，若此前记录过一个约定，就尽量改用直线。
+function setup({ scope, agent }: EnemyLife) {
+  scope.on('enemy:select', (e) => {
+    const { choices } = e.data.proposal
+    if (agent.memory.has('promise') && choices.some((m) => m.id === 'line' && !m.blocked))
+      e.data.move = 'line'
+  }, { target: agent.id })
+}
+```
+
+`enemy:select` 在抽签后、生成意图前触发。可以改为同级有效候选，或用 `e.cancel()` 取消并保留次数。无效重定向记录 `move-override` 并采用原抽选。意图函数没有返回值时也不扣次数。到 `enemy:intent` 时已经登记这次出招，仍可取消实际弹幕。复盘读取 `agent.lastDecision` 可看原抽选 `rolled`、重定向后的 `move` 和候选 `choices`，不重跑条件或推进随机数。候选的 `blocked` 可区分 `spent`、`cooldown`、`condition`、`weight` 和 `priority`。[测试覆盖四名敌人的重定向、取消和计数](../tests/move-selection.test.mjs)。
+
 ### 按钮被拿走时播放动画
 
 `menu:open` 在打开上级选项之前触发，可用来改变接下来的分支。`menu:change` 在逻辑提交后对比可见指令的稳定键。下面只观察同一位队员停留在同一菜单时丢失的按钮。把 `lift` 换成你的夺取动画就能用在任意指令上。
