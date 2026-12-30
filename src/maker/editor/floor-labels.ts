@@ -48,6 +48,13 @@ export const floorLabels = {
     'The pier is smaller. Move the cast, waypoints and objects back inside first.',
     '桟橋は小さめです。人物、経路、物を先に範囲内へ移動してください。',
   ],
+  'floor.stack': ['叠看下层信号', 'Preview lower signals', '下の信号を重ねる'],
+  'floor.solo': ['清除叠加', 'Clear overlays', '重ね表示を解除'],
+  'floor.lower': [
+    '只能叠加排在当前层之前的信号。画笔只改当前层。切换图层时会记住勾选。',
+    'Only earlier signals can appear under this layer. Paint changes the selected layer only. Selections are remembered as you switch layers.',
+    '編集中のレイヤーより前の信号を重ねます。描くのは選択中の層だけです。切り替えても選択は残ります。',
+  ],
   'floor.layer': ['绘制图层', 'Edit layer', '編集レイヤー'],
   'floor.base': ['基础地面', 'Base', '下地'],
   'floor.when': ['信号', 'Signal', '信号'],
@@ -71,9 +78,9 @@ export const floorLabels = {
     'ドラッグで描画。画面選択中は矢印で移動、空白で描画、1–8 でツール変更、Esc で取消。',
   ],
   'floor.preview': [
-    '选中图层的条件会带入「按条件试玩」。从头试玩和发布从基础地面开始。',
-    'Test preview applies this layer’s condition. Play from start and published games start on the base layer.',
-    '条件テストでは選択したレイヤーが有効です。最初からのプレイと公開版は下地で始まります。',
+    '当前层和叠看的信号会带入「按条件试玩」。从头试玩和发布从基础地面开始。',
+    'Test preview includes this layer and the signals below it. Play from start and published games start on the base layer.',
+    '条件テストでは選択した層と重ねた信号が有効です。最初からのプレイと公開版は下地で始まります。',
   ],
   'floor.patch': [
     '左上角青点标出本层改动。擦除后沿用下层。叠加顺序为 A–H、战后、饶恕或击败。',

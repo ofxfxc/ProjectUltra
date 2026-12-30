@@ -219,3 +219,32 @@ test('取景器按当前静态物件和通道判断路径，不改变底稿或�
   assert.equal(observe('base').cells[at(5, 8)], 'path')
   assert.equal(start.cells[at(5, 8)], 'blocked')
 })
+
+test('叠看下层信号时只在当前层绘制，吸管和油漆桶按合成画面取样', () => {
+  const { map } = art()
+  const g = map.ground
+  g.layers.A = Array(size).fill(0)
+  g.layers.A[0] = g.layers.A[1] = plank
+  g.layers.C = Array(size).fill(0)
+  g.layers.C[1] = wall
+  const brush = new FloorBrush()
+  brush.lower.add('C').add('A')
+  assert.deepEqual([...brush.active], [])
+  brush.layer = 'A'
+  assert.deepEqual([...brush.active], ['A'])
+  brush.layer = 'B'
+  assert.deepEqual([...brush.active], ['A', 'B'])
+  brush.sample(g, 1)
+  assert.equal(brush.tile, 'wood')
+  brush.choose('star')
+  brush.tool = 'flood'
+  const edit = new FloorStroke(map, brush, 0)
+  assert.deepEqual(edit.preview.layers.B.slice(0, 3), [gardenId('star'), gardenId('star'), 0])
+  assert.equal(g.layers.B, undefined)
+  assert.equal(edit.preview.layers.C[1], wall)
+  brush.layer = 'safe'
+  assert.deepEqual([...brush.active], ['A', 'C', 'done', 'safe'])
+  brush.sample(g, 1)
+  assert.equal(brush.tile, 'wall')
+  assert.equal(brush.solid, true)
+})

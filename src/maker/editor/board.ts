@@ -2,7 +2,7 @@
 import type { Point, Game } from '../../engine/index.ts'
 import type { Draft } from '../project/draft.ts'
 import { wire } from '../project/fixtures.ts'
-import { FloorBrush, visibleLayers } from './floor-brush.ts'
+import { FloorBrush } from './floor-brush.ts'
 import { gateName } from '../project/ground-story.ts'
 import { openFoot } from '../project/ground.ts'
 import { travelLimits } from '../project/placement.ts'
@@ -123,7 +123,7 @@ export class Board {
   preview(game: Game) {
     if (this.floor.editing && this.floor.layer !== 'base') {
       const save = game.save()
-      for (const k of visibleLayers(this.floor.layer)) save.world.flags.push(gateName(k))
+      for (const k of this.floor.active) save.world.flags.push(gateName(k))
       game.restore(save)
     } else if (this.editing && (this.on.size || this.ending !== 'start')) {
       const save = game.save()

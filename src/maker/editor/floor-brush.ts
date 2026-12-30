@@ -12,15 +12,21 @@ import {
   type Ground,
   type PatchKey,
 } from '../project/ground.ts'
+import { channels, type Channel } from '../project/signals.ts'
 import { FloorCamera } from './floor-camera.ts'
 import type { Placement } from '../project/placement.ts'
 
 export const tools = ['paint', 'box', 'flood', 'sample', 'erase', 'block', 'plate', 'lift'] as const
 export type Tool = (typeof tools)[number]
 
-/** @brief 取景只启用正在绘制的一层。饶恕或击败后也满足「战后」。 */
-export function visibleLayers(layer: Sheet) {
+/** @brief 可以叠看较低优先级的信号。所画层保持最上，避免预览遮住正在落下的笔画。 */
+export function visibleLayers(layer: Sheet, lower?: ReadonlySet<Channel>) {
   const active = new Set<PatchKey>()
+  if (lower && layer !== 'base')
+    for (const channel of channels) {
+      if (layer === channel) break
+      if (lower.has(channel)) active.add(channel)
+    }
   if (layer === 'quiet' || layer === 'safe') active.add('done')
   if (layer !== 'base') active.add(layer)
   return active
@@ -35,6 +41,10 @@ export class FloorBrush {
   readonly camera = new FloorCamera()
   editing = false
   layer: Sheet = 'base'
+  readonly lower = new Set<Channel>()
+  get active() {
+    return visibleLayers(this.layer, this.lower)
+  }
   tool: Tool = 'paint'
   tile: GardenTile = 'wood'
   solid = false
@@ -53,7 +63,7 @@ export class FloorBrush {
   }
 
   sample(g: Ground, cell: number) {
-    const id = composite(g, cell, visibleLayers(this.layer))
+    const id = composite(g, cell, this.active)
     this.choose(gardenKind(id)!, gardenSolids.includes(id))
     const p = g.plates.find((p) => p.cell === cell)
     if (p) this.plate = { channel: p.channel, write: p.write, edge: p.edge }
@@ -118,7 +128,7 @@ export class FloorStroke {
     this.source = map
     const { layer, tool, tile, solid, plate } = brush
     this.brush = { layer, tool, tile, solid, plate: { ...plate } }
-    this.active = visibleLayers(layer)
+    this.active = brush.active
     this.original = sheet(source, layer) ?? Array<number>(size).fill(0)
     this.values = this.original.slice()
     const g = (this.preview = { ...source, layers: { ...source.layers }, plates: source.plates.slice() })

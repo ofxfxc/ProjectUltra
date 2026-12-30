@@ -230,3 +230,26 @@
 #tmj-result[data-error] {
   color: var(--pink);
 }
+
+#floor-pinned {
+  color: var(--a);
+  overflow-wrap: anywhere;
+}
+#floor-lower {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  margin-block: 9px;
+}
+#floor-lower button {
+  padding-inline: 0;
+}
+#floor-stack small {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 420px) {
+  #floor-lower {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -16,7 +16,7 @@ import { drawPeople } from '../project/map.ts'
 import { cols, rows, size, composite, type Ground } from '../project/ground.ts'
 import { travelArea } from '../project/placement.ts'
 import type { Draft } from '../project/draft.ts'
-import { visibleLayers, type FloorBrush } from './floor-brush.ts'
+import type { FloorBrush } from './floor-brush.ts'
 
 type Surface = { routes?: FloorRoutes; draft: Draft; cast: HTMLCanvasElement; floor: FloorBrush }
 const scenes = new WeakMap<HTMLCanvasElement, Surface>()
@@ -98,7 +98,7 @@ export function repaintFloor(canvas: HTMLCanvasElement, draft: Draft, b: FloorBr
     c.imageSmoothingEnabled = false
     c.globalAlpha = 1
     c.globalCompositeOperation = 'source-over'
-    const active = visibleLayers(b.layer)
+    const active = b.active
     const values = b.layer === 'base' ? g.base : g.base.map((_, cell) => composite(g, cell, active))
     drawGarden(
       c,

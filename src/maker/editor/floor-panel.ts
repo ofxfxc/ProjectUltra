@@ -15,7 +15,7 @@ import { channels, writes } from '../project/signals.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
 import { palette, previewCards } from './floor-palette.ts'
 import { floorInput } from './floor-input.ts'
-import { FloorBrush, visibleLayers, type Tool } from './floor-brush.ts'
+import { FloorBrush, type Tool } from './floor-brush.ts'
 import { moonCourt, spareWire, fitsPier } from './court.ts'
 import { tiledPanel } from './tiled-panel.ts'
 import { sends } from './board.ts'
@@ -34,12 +34,14 @@ export class FloorPanel {
   private readonly book: Session
   private readonly sync: () => void
   private readonly repaint: () => void
+  private readonly stack: () => void
   private readonly tiled: () => void
   private cards = false
 
   constructor(s: Session) {
     this.book = s
     this.tiled = tiledPanel(s)
+    this.stack = stackPanel(s)
     const tool = (name: Tool) => {
       s.board.floor.tool = name
       this.brush()
@@ -109,7 +111,7 @@ export class FloorPanel {
       cell = b.cursor,
       g = b.stroke?.preview ?? draft.map.ground
     if (!g) return
-    const id = composite(g, cell, visibleLayers(b.layer))
+    const id = composite(g, cell, b.active)
     const p = g.plates.find((p) => p.cell === cell)
     const bits = [
       (cell % cols) + ', ' + Math.floor(cell / cols),
@@ -185,6 +187,7 @@ export class FloorPanel {
       return title(s, name) + (count ? ' · ' + count : '')
     })
     layer.value = b.layer
+    this.stack()
     options(select('floor-edge'), edges, (_, i) => tr(`floor.${edges[i]}`))
     options(select('floor-channel'), channels, (v) => v)
     options(select('floor-write'), writes, (_, i) => tr(`send.${writes[i]}`))
@@ -212,4 +215,39 @@ export class FloorPanel {
 
 export function describePlate(s: Session, p: Plate) {
   return s.tr(`floor.${p.edge}`) + ' → ' + p.channel + ' ' + s.tr(`send.${p.write}`)
+}
+
+/** @brief 叠看状态只属于取景器，不进剧本、历史和导出物。 */
+function stackPanel(s: Session) {
+  const choices = channels.map((key) => {
+    const node = document.createElement('button')
+    node.textContent = key
+    node.dataset.lower = key
+    node.onclick = () => {
+      const pins = s.board.floor.lower
+      if (pins.has(key)) pins.delete(key)
+      else pins.add(key)
+      s.refresh(false)
+    }
+    el('floor-lower').append(node)
+    return { key, node }
+  })
+  button('floor-solo').onclick = () => {
+    s.board.floor.lower.clear()
+    s.refresh(false)
+  }
+  return () => {
+    const b = s.board.floor,
+      active = b.active
+    el('floor-stack').hidden = b.layer === 'base' || b.layer === 'A'
+    const on = []
+    for (const { key, node } of choices) {
+      node.disabled = layers.indexOf(key) >= layers.indexOf(b.layer)
+      const show = !node.disabled && active.has(key)
+      if (show) on.push(key)
+      node.setAttribute('aria-pressed', String(show))
+    }
+    setText(el('floor-pinned'), on.length ? ' · ' + on.join(' + ') : '')
+    button('floor-solo').disabled = b.lower.size === 0
+  }
 }
