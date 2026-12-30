@@ -1,7 +1,7 @@
 /** @file 战斗沿用场景信号。选招记录各自独立，共享开关只在剧情战斗胜利时提交。 */
 import type { EnemyAgent, Encounter, Plugin } from '../../engine/index.ts'
 import { sfx } from '../../player/index.ts'
-import { soundKeys, type ChartEvent } from '../../chart/index.ts'
+import { soundKeys, onCue } from '../../chart/index.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
@@ -104,17 +104,9 @@ export function battleCircuit(draft: Draft): Plugin {
         battle.combat.agents.forEach(copy)
         // 只有真实对局接收标记。拖动时间轴和验算回放可读取同一事件，不能发声音或提交剧情。
         if (markers && api.game.role !== 'practice')
-          scope.on('user:pier.cued', ({ data }) => {
-            const e = data as ChartEvent | undefined
-            const mark = e?.cue
-            if (
-              !e ||
-              e.result !== 'applied' ||
-              !e.arena ||
-              e.arena !== battle.arena ||
-              mark?.kind !== 'mark'
-            )
-              return
+          onCue(scope, 'after', ({ data: e }) => {
+            const mark = e.cue
+            if (e.result !== 'applied' || e.arena !== battle.arena || mark.kind !== 'mark') return
             if (mark.sound !== 'none' && soundKeys.includes(mark.sound)) sfx(mark.sound)
             if (!mark.send || e.source === undefined) return
             const owner = battle.combat.agents[e.source]

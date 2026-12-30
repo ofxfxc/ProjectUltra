@@ -68,7 +68,8 @@ export function chartPattern(chart: Chart, o: ChartOptions): Pattern {
     let play = actors.get(source)
     if (!play) {
       const clock = new ChartClock(chart, o.round, o.actor ?? String(source), o.lead !== false)
-      const act = (row: Entry) => perform(arena, row, (c) => execute(arena, clock, o, row, c), o.wave)
+      const act = (row: Entry) =>
+        perform(arena, row, (c) => execute(arena, clock, o, row, c), o.wave, o.actor)
       play = (time, step) => clock.step(time, step, act)
       actors.set(source, play)
     }

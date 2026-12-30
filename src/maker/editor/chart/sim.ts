@@ -4,7 +4,7 @@ import { buttons, controls } from '../../../engine/replay/tape.ts'
 import { makeGame } from '../../project/game.ts'
 import type { Draft } from '../../project/draft.ts'
 import type { Chart, Mark } from '../../../chart/model.ts'
-import type { ChartEvent } from '../../../chart/events.ts'
+import { onCue } from '../../../chart/index.ts'
 import type { Impact } from '../../../chart/aim.ts'
 
 export interface Reaction {
@@ -60,8 +60,8 @@ export class Simulator {
     waves[index] = { ...waves[index], chart }
     const game = makeGame({ ...draft, waves })
     const run = new WaveRun(game, 'dusk', index)
-    run.arena.scope.on('user:pier.cued', ({ data }) => {
-      const { cue, impact, result, arena } = data as ChartEvent
+    onCue(run.arena.scope, 'after', ({ data }) => {
+      const { cue, impact, result, arena } = data
       if (result === 'blocked' || arena !== run.arena) return
       const last = arena.globalTime * 1000
       const previous = this.events.get(cue.id)

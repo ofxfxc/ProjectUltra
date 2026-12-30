@@ -10,6 +10,8 @@ export type Played = 'applied' | 'blocked' | 'partial'
 /** @brief user:pier.cue 请求和 user:pier.cued 通知的内容。只有通知含 result。 */
 export interface ChartEvent {
   arena: Arena
+  /** @brief 轨道所属角色的稳定标识和当时在战斗中的槽位。 */
+  actor?: string
   source?: number
   wave?: number
   /** @brief 本组编号从零开始。origin 为触发本次反应的母弹编号。 */
@@ -47,11 +49,12 @@ function checked(raw: unknown, base: Cue) {
   return change
 }
 
-export function perform(a: Arena, row: Entry, run: (cue: Cue) => Played, wave?: number) {
+export function perform(a: Arena, row: Entry, run: (cue: Cue) => Played, wave?: number, actor?: string) {
   const c = row.cue,
     source = a.source
   const details = (cue: Cue): ChartEvent => ({
     arena: a,
+    ...(actor !== undefined && { actor }),
     source,
     wave,
     part: row.part,

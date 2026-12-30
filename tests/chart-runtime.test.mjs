@@ -345,3 +345,42 @@ test('延迟反应向画笔提供事件发生时的本地坐标。监听器篡�
   close(bullet.y, result.y)
   assert.notEqual(a.bullets[0].y, result.y)
 })
+
+test('有类型的轨道请求按演员与轨道过滤。伪造的同名消息不消费一次性订阅', async () => {
+  const { onCue } = await import('../src/chart/index.ts')
+  const row = chart(fire('trail', { count: 5, repeat: 4, interval: 100, speed: 0, rule: 'decoration' }))
+  const a = new Arena({
+    ...options(),
+    pattern: chartPattern(row, { round: 2, wave: 1, actor: 'ticket', damage: 5 }),
+  })
+  const log = []
+  const scope = a.scope.fork()
+  onCue(scope, 'before', (e) => e.cancel(), {
+    target: 'trail',
+    once: true,
+    when: (e) => e.data.actor === 'ticket',
+  })
+  onCue(scope, 'before', ({ data }) => {
+    if (data.part === 1) data.cue.count = 2
+  })
+  const stop = onCue(
+    scope,
+    'after',
+    ({ data }) => log.push([data.actor, data.part, data.cue.count, data.result]),
+    { target: 'trail' },
+  )
+  a.scope.emit('user:pier.cue', { actor: 'ticket', part: 0, cue: row.cues[0] }, 'trail')
+  a.scope.emit('user:pier.cued', { actor: 'ticket', part: 0, cue: row.cues[0] }, 'trail')
+  advance(a, 25)
+  assert.deepEqual(log, [
+    ['ticket', 1, 2, 'applied'],
+    ['ticket', 2, 5, 'applied'],
+  ])
+  stop()
+  advance(a, 20)
+  assert.equal(a.emitted, 12)
+  assert.equal(log.length, 2)
+  scope.dispose()
+  assert.ok(!a.events.wants('user:pier.cue'))
+  assert.deepEqual(a.scope.diagnostics.issues, [])
+})
