@@ -227,6 +227,18 @@
     "en": "Battle starts or TP, committed balance, cost preview or darkness changes.",
     "ja": "戦闘開始時や TP、予約後の残高、消費予告、暗闇の変化を通知します。"
   },
+  "battle:tpAdjusted": {
+    "target": "source",
+    "cancel": false,
+    "en": "Applied a scripted TP change. Includes zero when a cap or a reservation absorbs it.",
+    "ja": "スクリプトによる TP 増減の結果。上限や予約で変化が 0 の場合も通知します。"
+  },
+  "battle:tpRequest": {
+    "target": "source",
+    "cancel": true,
+    "en": "A script requests a TP gain or drain. Edit amount or cancel it.",
+    "ja": "スクリプトからの TP 増減要求。amount を変更するか中止できます。"
+  },
   "bullet:before": {
     "target": "shot.source / arena.source",
     "cancel": true,
@@ -463,6 +475,12 @@
     "en": "Before a battle option is confirmed, even if locked.",
     "ja": "戦闘の選択肢を決定する前。ロック中でも届きます。"
   },
+  "menu:blocked": {
+    "target": "key",
+    "cancel": false,
+    "en": "A disabled choice remained blocked after menu:before. Check reason and option.obstacle.",
+    "ja": "menu:before の後も選択できません。reason と option.obstacle で原因を調べられます。"
+  },
   "menu:change": {
     "target": "battle.id",
     "cancel": false,
@@ -635,6 +653,12 @@
     "cancel": true,
     "en": "Edit command before queuing. Target and resource checks still apply.",
     "ja": "行動登録の直前。command の変更後も対象とコストを確認します。"
+  },
+  "plan:rejected": {
+    "target": "request.command.kind",
+    "cancel": false,
+    "en": "The final request failed validation. Explicitly cancelled plans are excluded.",
+    "ja": "変更後の行動を予約できませんでした。取り消した要求では発生しません。"
   },
   "platform:contact": {
     "target": "surface / controller.id",
