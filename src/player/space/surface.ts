@@ -2,6 +2,7 @@
 import { projectionLimit, type Point3, type Projection } from '../../engine/view/projection.ts'
 import type { Rect } from '../../engine/world/model.ts'
 import type { PixelTexture } from './billboard.ts'
+import { cover } from './compose.ts'
 import { area, type Buffers } from './raster.ts'
 
 /** @brief at 是纹理左上角，across 和 down 是两条边向量。交换方向可用于镜像。 */
@@ -15,6 +16,8 @@ export interface Surface {
 export interface SurfaceStyle {
   source?: Rect
   cutoff?: number
+  /** @brief 指定时按源图 alpha 混合，0 表示完全穿透。省略时保留逐像素原色。 */
+  opacity?: number
   /** @brief 沿两条边平铺的次数，1 表示刚好铺满。 */
   repeatX?: number
   repeatY?: number
@@ -81,6 +84,7 @@ export function surface(
     throw new RangeError('贴图需要有限坐标和两条不平行的边')
   const {
     cutoff = 128,
+    opacity,
     source = { x: 0, y: 0, w: texture.width, h: texture.height },
     repeatX = 1,
     repeatY = 1,
@@ -106,7 +110,14 @@ export function surface(
     repeatY > 65536
   )
     throw new RangeError('贴图透明度或重复次数超出范围')
+  if (opacity !== undefined && (!Number.isFinite(opacity) || opacity < 0 || opacity > 1))
+    throw new RangeError('贴图透明度超出范围')
+  if (opacity === 0) return
   const { width, height, pixels, tags, depths } = target
+  const destination =
+    opacity === undefined
+      ? undefined
+      : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength)
   const right = plus(at, across)
   const corners = [at, right, plus(right, down), plus(at, down)]
   if (!corners.every(finite)) throw new RangeError('贴图坐标溢出')
@@ -165,8 +176,11 @@ export function surface(
       const tx = Math.floor((i - Math.floor(i)) * sw),
         ty = Math.floor((k - Math.floor(k)) * sh)
       const index = (y0 + ty) * stride + x0 + tx
-      if (bytes[index * 4 + 3] < cutoff) continue
-      pixels[j] = texture.pixels[index]
+      const alpha = bytes[index * 4 + 3]
+      if (alpha < cutoff) continue
+      if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {
+        if (!cover(destination, j * 4, bytes, index * 4, opacity)) continue
+      } else pixels[j] = texture.pixels[index]
       depths[j] = depth
       tags[j] = id
     }

@@ -184,3 +184,23 @@ test('只穿过指定地面。拾取使用排序深度，最后的前景不受�
   stage.sprite(pt(7, 4), cloth, 'front', { overlay: true })
   assert.equal(stage.pick(5, 3).id, 'front')
 })
+
+test('透视布景与直立人物共用透明混合。完全透明像素不改变拾取', () => {
+  const s = new PixelStage(80, 48, 1),
+    eye = new Projection({ x: 40, y: 24, cx: 40, cy: 24 })
+  const bytes = new Uint8Array([250, 50, 0, 128])
+  const pane = { width: 1, height: 1, pixels: new Uint32Array(bytes.buffer) }
+  s.begin(eye, 0x0a3264)
+  s.surface(board, pane, 'pane', { opacity: 0.5 })
+  assert.equal(s.pick(1, 1).id, 'pane')
+  const rgba = new Uint8Array(s.pixels.buffer)
+  assert.deepEqual([...rgba.subarray(0, 4)], [70, 50, 75, 255])
+  s.surface(board, pane, 'zero', { opacity: 0 })
+  s.surface(board, pane, 'tiny', { opacity: 0.001 })
+  assert.equal(s.pick(1, 1).id, 'pane')
+  s.begin(eye)
+  s.surface(board, pane, 'pane', { opacity: 0.5 })
+  assert.deepEqual([...rgba.subarray(0, 4)], [250, 50, 0, 64])
+  for (const opacity of [NaN, -0.1, 1.1, Infinity])
+    assert.throws(() => s.surface(board, pane, 'invalid', { opacity }), RangeError)
+})

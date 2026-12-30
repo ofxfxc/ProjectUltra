@@ -2,6 +2,7 @@
 import type { Rect } from '../../engine/world/model.ts'
 import type { Projected, Position3 } from '../../engine/view/projection.ts'
 import type { Ink } from '../paint.ts'
+import { cover } from './compose.ts'
 import { area, packed, type Buffers } from './raster.ts'
 
 /** @brief 纹理按行存放原生 RGBA 字节顺序的像素。可从画布或自定义调色板一次制成。 */
@@ -119,15 +120,7 @@ export function billboard(
       const alpha = bytes[idx * 4 + 3]
       if (alpha < cutoff) continue
       if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {
-        const a = (alpha * opacity) / 255,
-          b = ((1 - a) * destination[j * 4 + 3]) / 255,
-          coverage = a + b
-        if (coverage < 0.5 / 255) continue
-        for (let channel = 0; channel < 3; channel++) {
-          const out = j * 4 + channel
-          destination[out] = (bytes[idx * 4 + channel] * a + destination[out] * b) / coverage
-        }
-        destination[j * 4 + 3] = coverage * 255
+        if (!cover(destination, j * 4, bytes, idx * 4, opacity)) continue
       } else pixels[j] = tex.pixels[idx]
       depths[j] = z
       tags[j] = id
