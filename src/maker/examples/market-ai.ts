@@ -81,9 +81,9 @@ export function drumPlan() {
       target: 'rotate',
       notice: t('独奏', 'Solo', '独奏'),
       menuLine: t(
-        '锵仔翻了个身，指令也跟着逆序排列。',
-        'Clack rolls over. The commands follow suit.',
-        'カン吉が転がるとコマンドの順番も逆になった。',
+        '锵仔翻了个身。菜单的方向键也反了。',
+        'Clack rolls over. Menu controls reverse.',
+        'カン吉が転がると、メニューの操作が逆になった。',
       ),
       look: {
         gauge: { ticks: 5, fill: '#ff6979' },
@@ -158,9 +158,9 @@ export function whalePlan() {
     {
       menu: 'reverse',
       menuLine: t(
-        '船翻了个底朝天，TP 也开始往下流。',
-        'The boat rolls over. TP flows downhill.',
-        '舟もコマンドも逆さまだ。TP が下へ流れる。',
+        '船翻了。菜单方向反转，TP 往下流。',
+        'Capsized! Menu controls reverse. TP flows down.',
+        '舟が転覆！ メニュー操作が逆になり、TP が下へ流れる。',
       ),
       notice: t('倒悬', 'Capsized', '転覆'),
       look: {

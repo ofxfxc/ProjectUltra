@@ -58,7 +58,7 @@ export const tacticLabels = {
   'rule.next': ['下轮指令栏', 'Next menu', '次のメニュー'],
   'rule.lock': ['下轮封锁', 'Lock next turn', '次のターン禁止'],
   'rule.inherit': ['沿用战斗设置', 'Battle default', '基本設定'],
-  'rule.reverse': ['反转方向键', 'Reverse input', '左右を反転'],
+  'rule.reverse': ['反转方向键', 'Reverse input', '方向キーを反転'],
   'rule.fallback': ['无匹配规则时', 'If none match', '該当なし'],
   'rule.preview': ['预览发言', 'Line to preview', 'プレビューするセリフ'],
   'rule.menuLine': ['下一回合旁白', 'Next turn’s narration', '次ターンの説明文'],
