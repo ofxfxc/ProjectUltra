@@ -105,9 +105,10 @@ export const styles = {
   }),
   formation: new StyleLayer<EnemyPlacement, FormationContext>('formation', (p) => {
     if (
-      ![p.x, p.y, p.scale, p.clearance ?? 0].every(Number.isFinite) ||
+      ![p.x, p.y, p.scale, p.clearance ?? 0, p.reflow ?? 0].every(Number.isFinite) ||
       p.scale <= 0 ||
-      (p.clearance ?? 0) < 0
+      (p.clearance ?? 0) < 0 ||
+      (p.reflow ?? 0) < 0
     )
       throw new RangeError('敌方站位或缩放无效')
   }),

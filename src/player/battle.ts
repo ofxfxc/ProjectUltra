@@ -3,6 +3,7 @@ import { actionPose, type ActionPose } from './effects/windup.ts'
 import { layers } from './layers.ts'
 import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
+import { advanceStage } from './battle/reflow.ts'
 import { enemyPlacement, enemySlots, partyPlacement } from './battle/formation.ts'
 import { balloon, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
@@ -231,6 +232,7 @@ function enemyLabel(
 function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
   const foes = b.combat.enemies
   const slots = enemySlots(b)
+  const follow = advanceStage(b, slots, time)
   const single = slots.length === 1
   const shift = ease(b.waveFrame?.open ?? 0)
   const option = b.stage === 'target' ? b.options[b.cursor] : undefined
@@ -238,7 +240,7 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   return foes.map((_e, i) => {
     if (!slots.includes(i)) return { x: 1024, y: 0 }
     const entrance = Math.max(0, 1 - (time - (s.enemySince[i] ?? time)) * 4)
-    const at = enemyPlacement(b, i, shift, entrance, slots)
+    const at = follow(i, enemyPlacement(b, i, shift, entrance, slots))
     const { x, y, scale } = at
     const pose = s.pose.foes[i]
     const { x: dx, y: dy, opacity } = reaction(pose)
@@ -258,7 +260,8 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     c.restore()
     if (selecting && option.id === i) {
       layers.aim.draw(b.events, { c, battle: b, time, index: i, pose, x, y, scale }, () => {
-        const left = x - Math.round(119 * scale) - 31 + Math.round(3 * Math.sin(time * 7))
+        const left =
+          x - (at.clearance ?? Math.round(116 * scale)) - 31 + Math.round(3 * Math.sin(time * 7))
         stamp(c, arrow, left, y - 7, 3, '#160813')
         stamp(c, arrow, left, y - 9, 3, '#ffdf29')
       })

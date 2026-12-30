@@ -153,3 +153,31 @@ test('队友阵型支持独立修饰、诊断和撤销。立绘中心同样交�
   temp.dispose()
   assert.deepEqual(partyPlacement(b, 1), start)
 })
+
+test('换位从实际画面续接，可中断、瞬移或倒带。目标坐标不受绘制次数影响', () => {
+  const { b, draw } = stage()
+  const at = (time) => {
+    const row = draw(time).enemy.find((e) => e.index === 1)
+    return [row.x, row.y, row.scale]
+  }
+  draw(0)
+  const home = at(1)
+  swap(b, { enemy: { enter: ['a'] } })
+  const final = enemyPlacement(b, 1)
+  assert.deepEqual(at(2), home)
+  const mid = at(2.12)
+  assert.deepEqual(at(2.12), mid)
+  assert.ok(mid[0] > final.x && mid[0] < home[0])
+  assert.ok(mid[1] < final.y && mid[1] > home[1])
+  assert.ok(Math.abs(mid[2] - (final.scale + 1) / 2) < 1e-8)
+  swap(b, { enemy: { withdraw: ['a'] } })
+  assert.deepEqual(at(2.13), mid)
+  assert.deepEqual(at(2.4), home)
+  swap(b, { enemy: { enter: ['a'] } })
+  assert.deepEqual(at(3), home)
+  assert.deepEqual(at(1), [final.x, final.y, final.scale])
+  styles.formation.patch(b.scope, (p) => ({ ...p, reflow: 0 }))
+  swap(b, { enemy: { withdraw: ['a'] } })
+  assert.deepEqual(at(1.02), home)
+  assert.deepEqual(b.events.diagnostics.issues, [])
+})

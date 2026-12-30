@@ -150,7 +150,7 @@ function resolveStyle(theme: BubbleTheme | undefined, b: Encounter, line: Speech
 export function layoutBubble(
   c: Ink,
   line: SpeechFrame,
-  anchor: Point & { clearance?: number },
+  anchor: Point & { clearance?: number; dock?: Point & { clearance?: number } },
   party: number,
   foes: number,
   style: BubbleStyle = {},
@@ -158,11 +158,13 @@ export function layoutBubble(
   const a = style.area
   const x = limit(a?.x, party > 1 ? 236 : 188, 0, 768 - 64),
     y = limit(a?.y, 12, 0, 432 - 40)
-  const gap = anchor.clearance ?? (foes === 1 ? 114 : foes === 2 ? 64 : 46)
+  // 在最终站位分页，途中只平移气泡。否则同一句话会随着尾尖移动反复拆行或跳页。
+  const dock = anchor.dock ?? anchor
+  const gap = dock.clearance ?? (foes === 1 ? 114 : foes === 2 ? 64 : 46)
   const area = {
     x,
     y,
-    w: limit(a?.w, anchor.x - gap - x, 64, 768 - x),
+    w: limit(a?.w, dock.x - gap - x, 64, 768 - x),
     h: limit(a?.h, 234, 40, 432 - y),
   }
   const tail = limit(style.tail, 16, 0, Math.min(64, area.w - 64))
@@ -185,7 +187,10 @@ export function layoutBubble(
   const w = style.width !== undefined ? width : Math.min(width, Math.max(76, block.width + 2 * padding))
   const h =
     style.height !== undefined ? height : Math.min(height, Math.max(40, block.height + 2 * padding))
-  const right = x + area.w - tail
+  const right =
+    a?.w !== undefined || !anchor.dock
+      ? x + area.w - tail
+      : limit(anchor.x - (anchor.clearance ?? gap) - tail, x + area.w - tail, x + w, 768 - tail)
   const body = {
     x: limit(right - w + (style.offset?.x ?? 0), right - w, x, right - w),
     y: limit(anchor.y - h / 2 - 9 + (style.offset?.y ?? 0), y, y, y + area.h - h),

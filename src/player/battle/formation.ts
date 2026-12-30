@@ -6,6 +6,8 @@ import { styles } from '../styles.ts'
 export interface EnemyPlacement extends Point {
   scale: number
   clearance?: number
+  /** @brief 在场人数或排位改变时的过渡秒数，默认 0.24。设为 0 可立即定位。 */
+  reflow?: number
 }
 
 /** @brief shift 从站定的 0 到闪避期间的 1，entrance 为尚未完成的入场比例。 */

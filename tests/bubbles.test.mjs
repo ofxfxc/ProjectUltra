@@ -249,3 +249,21 @@ test('加载无关词典时保留气泡页、口型、停顿和已读字素。�
   i18n.use('ja')
   assert.equal(speech.frame.full, '手紙')
 })
+
+test('同伴离开时，长对白的断行和页界不随尖角移动而变化', () => {
+  const line = dialogue('还要等多久？在下一盏灯亮起来之前，我会一直等。'.repeat(9), 1).frame
+  const dock = { x: 560, y: 102, clearance: 116 }
+  const style = { width: 254, rows: 3 }
+  const final = layoutBubble(canvas(), line, dock, 2, 1, style)
+  for (let i = 0; i <= 24; i++) {
+    const anchor = { x: 572, y: 60, clearance: 63 + i * 2, dock }
+    const plan = layoutBubble(canvas(), line, anchor, 2, 1, style)
+    assert.equal(plan.tip.x, anchor.x - anchor.clearance)
+    assert.ok(plan.body.x >= 236)
+    assert.deepEqual(plan.pages, final.pages)
+    assert.deepEqual(plan.ends, final.ends)
+  }
+  const fixed = { ...style, area: { x: 248, y: 28, w: 190, h: 196 } }
+  const at = layoutBubble(canvas(), line, { x: 572, y: 60, clearance: 63, dock }, 2, 1, fixed)
+  assert.equal(at.tip.x, 438)
+})
