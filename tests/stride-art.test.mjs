@@ -108,3 +108,27 @@ test('循环标记遵循非等时帧和往返顺序，大步长按位置合并�
   ])
   assert.deepEqual(spriteCues(cue, second, second.turns), [])
 })
+
+test('图集范围以最大未裁切帧为准，使用相同的 fit、镜像和原点且无需 DOM', async () => {
+  const { spriteBounds } = await import('../src/player/index.ts')
+  const sheet = createSpriteAsset(
+    { width: 8, height: 8, data: new Uint8Array(256).fill(255) },
+    {
+      idle: clip([0, 1], 4),
+      hop: {
+        frames: [{ value: { x: 2, y: 2, w: 2, h: 3, trim: { x: 2, y: 1, w: 8, h: 6 } }, duration: 0.3 }],
+      },
+    },
+  )
+  assert.deepEqual(spriteBounds(sheet), { x: -4, y: -6, w: 8, h: 6 })
+  const style = { fit: { w: 32, h: 14 }, anchor: { x: 0.25, y: 0 } }
+  assert.deepEqual(spriteBounds(sheet, style), { x: -4, y: 0, w: 16, h: 12 })
+  assert.deepEqual(spriteBounds(sheet, { ...style, flipX: true, flipY: true }), {
+    x: -12,
+    y: -12,
+    w: 16,
+    h: 12,
+  })
+  assert.equal(spriteBounds(sheet, { ...style, scale: 4 }).w, 32)
+  assert.throws(() => spriteBounds(sheet, { anchor: { x: NaN, y: 0 } }), /sprite.style/)
+})

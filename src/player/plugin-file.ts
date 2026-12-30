@@ -33,7 +33,7 @@ import { voicePCM, voices } from './sound/voice.ts'
 import { drawTiles } from './tiles.ts'
 import { readSpriteAsset, reviseSprite, createSpriteAsset, spritePixels } from '../author/art.ts'
 import { readArtBook } from '../author/cast.ts'
-import { drawAsset, prepareSprite, sampleSprite } from './sprite-art.ts'
+import { drawAsset, prepareSprite, sampleSprite, spriteBounds } from './sprite-art.ts'
 import { costumeFrame } from './costume.ts'
 import { artStyle, applyArt, lookupArt } from './wardrobe.ts'
 import { SpriteDirector } from './director.ts'
@@ -108,6 +108,7 @@ export function pluginKit() {
     drawAsset,
     prepareSprite,
     sampleSprite,
+    spriteBounds,
     costumeFrame,
     artStyle,
     applyArt,

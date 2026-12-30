@@ -125,6 +125,22 @@ function fit(style: AssetStyle, width: number, height: number) {
 }
 
 /**
+ * @brief 以未裁切帧的最大画幅计算整套动作的稳定矩形，坐标相对于绘图锚点。
+ * @details 与 drawAsset 共用缩放和整像素规则。透明留白也参与计算，帧切换不会使头顶标记抖动。
+ */
+export function spriteBounds(asset: SpriteAsset, style: AssetStyle = {}) {
+  const { width, height } = compiled(readSpriteAsset(asset))
+  const scale = fit(style, width, height)
+  const { x, y } = style.anchor ?? { x: 0.5, y: 1 }
+  if (![x, y, scale].every(Number.isFinite) || scale <= 0) throw RangeError('sprite.style')
+  const w = Math.round(width * scale),
+    h = Math.round(height * scale)
+  const left = Math.round(-width * scale * x) || 0,
+    top = Math.round(-height * scale * y) || 0
+  return { x: style.flipX ? -left - w : left, y: style.flipY ? -top - h : top, w, h }
+}
+
+/**
  * @brief 选择第一个可用的动作。若都缺失，按 idle、default、首个标签的顺序回退。
  * @details 每个请求可有不同的时钟。缺少受击图时，回退到待机图也能继续原本的呼吸节奏。
  */

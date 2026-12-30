@@ -754,6 +754,7 @@ export {
 export {
   prepareSprite,
   sampleSprite,
+  spriteBounds,
   spriteCues,
   drawAsset,
   type AssetStyle,
