@@ -178,3 +178,86 @@ test('菜单提供稳定编号，行动结果仅记录真正执行的编号，�
       ),
   )
 })
+
+test('行动失效与脚本故障分开发布，前置条件变化仍显示正常战报和因果记录', () => {
+  const b = scene([actions[1]])
+  b.events.diagnostics.trace(256)
+  const event = []
+  b.scope.on('action:blocked', ({ data }) => event.push(data))
+  b.choose(1)
+  b.choose(0)
+  b.choose(0)
+  assert.deepEqual(event, [])
+  b.choose(1)
+  b.choose(0)
+  b.choose(0)
+  assert.equal(b.stage, 'log')
+  assert.equal(event.length, 1)
+  assert.equal(event[0].result, b.combat.results[1])
+  assert.equal(event[0].reason, 'condition')
+  assert.equal(event[0].index, 1)
+  const row = b.events.diagnostics.history().find((x) => x.type === 'action:blocked')
+  assert.equal(row.target, 'condition')
+  assert.equal(b.events.diagnostics.causes(row.id).at(-2).type, 'action:result')
+  assert.deepEqual(b.events.diagnostics.issues, [])
+  b.dispose()
+})
+test('离场、满血、清醒、封锁和解除落空可分别触发', () => {
+  const h = {
+    ...hero,
+    skills: [
+      { name: '醒', cost: 5, effect: { pacify: true } },
+      { name: '散', cost: 5, effect: { dispel: 'air' } },
+    ],
+  }
+  const magic = (index) => ({ kind: 'magic', target: 0, index })
+  const c = new Combat(
+    [h, h],
+    [
+      { ...foe, hp: 1 },
+      { ...foe, id: 'slow' },
+    ],
+    [],
+    20,
+  )
+  const take = (cmd1, cmd2) => {
+    assert.ok(c.plan(cmd1))
+    assert.ok(c.plan(cmd2))
+    c.resolve()
+    const a = c.results.map((x) => x.blocked)
+    c.endWave()
+    return a
+  }
+  assert.deepEqual(take(magic(0), magic(1)), ['awake', 'no-effect'])
+  assert.deepEqual(take({ kind: 'attack', target: 0 }, act(1)), [undefined, 'gone'])
+  const sealed = new Combat(
+    [h],
+    [
+      {
+        ...foe,
+        openingStatuses: [{ ...key, seal: 'pacify' }],
+        acts: [{ name: '冷', mercy: 0, perform: () => ({ fatigue: 100 }) }],
+      },
+    ],
+    [],
+    10,
+  )
+  sealed.plan(act(0))
+  sealed.resolve()
+  sealed.endWave()
+  sealed.plan(magic(0))
+  sealed.resolve()
+  assert.equal(sealed.results[0].blocked, 'sealed')
+  assert.equal(sealed.tp, 10)
+  const healed = new Combat(
+    [{ ...h, hp: 15, maxHp: 30 }, h],
+    [foe],
+    [{ name: '草', heal: 20, count: 2 }],
+  )
+  const item = { kind: 'item', target: 0, index: 0 }
+  assert.ok(healed.plan(item))
+  assert.ok(healed.plan(item))
+  healed.resolve()
+  assert.equal(healed.results[1].blocked, 'full')
+  assert.equal(healed.items[0].count, 1)
+})

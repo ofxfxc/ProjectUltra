@@ -1,4 +1,10 @@
 {
+  "action:blocked": {
+    "target": "result.blocked",
+    "cancel": false,
+    "en": "An accepted command could not take effect. Its cost was not charged. See reason.",
+    "ja": "決定後の行動が成立せず、消費はありません。原因は reason に入ります。"
+  },
   "action:change": {
     "target": "actor / agent.id",
     "cancel": false,

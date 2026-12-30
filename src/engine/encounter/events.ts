@@ -120,6 +120,13 @@ export interface BattleEvents {
   'action:cue': ActionCue
   /** @brief 一个队员的行动已结算，接下来逐条发送变化。 */
   'action:result': { battle: Encounter; result: ActionResult; index: number }
+  /** @brief 一项已确认的行动在实际结算时失效，资源未扣除。reason 给出原因，原行动仍有战报。 */
+  'action:blocked': {
+    battle: Encounter
+    result: ActionResult
+    index: number
+    reason: NonNullable<ActionResult['blocked']>
+  }
   /** @brief 生命、状态或其他战斗值发生变化。敌我用不同目标标识。 */
   'action:change': { battle: Encounter; change: BattleChange; result?: ActionResult }
   /** @brief 战斗波次和独立作用域就绪。 */

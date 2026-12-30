@@ -17,6 +17,10 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     r.points -= paid
     return { plan, message, changes, cost: paid, gain }
   }
+  const blocked = (reason: NonNullable<ActionResult['blocked']>, message: Text): ActionResult => ({
+    ...report(message),
+    blocked: reason,
+  })
   if (command.kind === 'defend') {
     hero.defending = true
     const gain = r.rules.defendTP
@@ -32,7 +36,7 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     r.heroes.forEach((h, i) => {
       if ((aid.all || i === target) && support(h, i, aid, changes)) used = true
     })
-    if (!used) return report({ key: 'log.full', values: { hero: r.heroes[target].name } })
+    if (!used) return blocked('full', { key: 'log.full', values: { hero: r.heroes[target].name } })
     if (item) item.count--
     const hp = changes.reduce((n, c) => n + c.amount, 0)
     const result: Text = hp
@@ -47,11 +51,14 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     : present(enemy)
       ? [target]
       : []
-  if (!targets.length) return report({ key: 'log.gone', values: { enemy: enemy.name } })
+  if (!targets.length) return blocked('gone', { key: 'log.gone', values: { enemy: enemy.name } })
   if (command.kind === 'act') {
     const act = enemy.acts[command.index]
     if (!checkAct(r, actor, target, act))
-      return report(act.lockedHint || { key: 'log.unavailable', values: { name: act.name } })
+      return blocked(
+        'condition',
+        act.lockedHint || { key: 'log.unavailable', values: { name: act.name } },
+      )
   }
   const offering = command.kind === 'spare'
   const seal = offering ? departureSeal(enemy, 'spare') : undefined
@@ -105,10 +112,10 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
   }
   if (effect.pacify) {
     const tired = targets.filter((i) => r.foes[i].tired)
-    if (!tired.length) return report({ key: 'log.awake', values: { enemy: enemy.name } })
+    if (!tired.length) return blocked('awake', { key: 'log.awake', values: { enemy: enemy.name } })
     if (tired.every((i) => departureSeal(r.foes[i], 'pacify'))) {
       const foe = r.foes[tired[0]]
-      return report({
+      return blocked('sealed', {
         key: 'log.sealed',
         values: { enemy: foe.name, reason: departureSeal(foe, 'pacify')!.name },
       })
@@ -119,7 +126,7 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     message ??= reaction
   }
   if (skill && effect.dispel && !changes.length)
-    return report({ key: 'log.noEffect', values: { name: skill.name } })
+    return blocked('no-effect', { key: 'log.noEffect', values: { name: skill.name } })
   const hits = changes.filter((c) => c.kind === 'damage')
   const gain =
     r.rules.attackTP && command.kind === 'attack' && hits.length

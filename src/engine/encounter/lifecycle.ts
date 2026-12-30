@@ -128,6 +128,12 @@ export class Lifecycle {
     b.combat.results.forEach((result, index) => {
       const action = b.events.emit('action:result', { battle: b, result, index }, result.plan.actor)
       b.events.causedBy(action.id, () => {
+        if (result.blocked)
+          b.events.emit(
+            'action:blocked',
+            { battle: b, result, index, reason: result.blocked },
+            result.blocked,
+          )
         for (const change of result.changes) this.notify(change, result)
       })
     })

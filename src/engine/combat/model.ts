@@ -273,6 +273,8 @@ export interface BattleChange {
 
 /** @brief 一条已结算的指令，包含每个目标的独立表现事件。 */
 export interface ActionResult {
+  /** @brief 结算时条件不再成立等造成的无效行动，保留资源。命中后被闪避或吸收不在此列。 */
+  blocked?: 'condition' | 'gone' | 'full' | 'awake' | 'sealed' | 'no-effect'
   /** @brief 真正执行的行动 ID。条件失效、目标离场或行动未提供 ID 时省略。 */
   act?: string
   plan: Plan
