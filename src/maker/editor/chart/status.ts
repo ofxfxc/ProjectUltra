@@ -26,7 +26,7 @@ export function status(b: ChartBook, tr: Translate) {
   input('chart-grid').checked = b.chart.grid
   for (const key of kinds) button('chart-add-' + key).disabled = b.full
   const { shots, events } = budget(chart.cues)
-  setText(el('chart-count'), tr('tracks') + '  ' + chart.cues.length)
+  setText(el('chart-total-rows'), tr('tracks') + '  ' + chart.cues.length)
   setText(
     el('chart-budget'),
     tr('used') +

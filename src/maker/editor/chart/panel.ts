@@ -34,7 +34,7 @@ export function openChart(s: Session, id?: string, contact?: { frame: number; ta
   const index = s.index
   const b = new ChartBook(s.score.chart, id)
   const tr = translator(s)
-  const length = input('chart-length')
+  const length = input('chart-span-ms')
   const menu = select('chart-sketch')
   const snapMenu = select('chart-snap')
   s.history.split()

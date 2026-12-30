@@ -50,7 +50,7 @@
   color: var(--dim);
   font-size: 12px;
 }
-#chart-count {
+#chart-total-rows {
   padding: 6px 12px;
 }
 #chart-ruler,
@@ -246,7 +246,7 @@
 #chart-snap {
   width: auto;
 }
-#chart-length {
+#chart-span-ms {
   width: 86px;
 }
 @media (max-height: 805px) and (min-width: 941px) {
