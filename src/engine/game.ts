@@ -1,4 +1,5 @@
 import { Loot } from './world/loot.ts'
+import { Checkpoints, type CheckpointStore } from './archive.ts'
 import { Exclusive } from './events/exclusive.ts'
 import type { Arena } from './arena.ts'
 import { panelPipeline } from './panels.ts'
@@ -50,6 +51,8 @@ export type GameRole = 'story' | 'playtest' | 'trial' | 'practice'
 /** @brief 宿主可追加仅在本次运行中生效的扩展，不会更改项目或存档。 */
 export interface GameOptions {
   role?: GameRole
+  /** @brief 可选的同步存储。浏览器适配器可在创建后再绑定。 */
+  storage?: CheckpointStore
   extensions?: readonly Plugin[]
 }
 
@@ -69,6 +72,8 @@ export class Game extends Campaign {
   }
   /** @brief 拾取物件时合并对象移除和奖励事务。 */
   readonly loot: Loot
+  /** @brief 存档点与外壳共同使用的存储服务。 */
+  readonly checkpoints: Checkpoints
   readonly world: World
   readonly events: EventBus<GameEvents>
   readonly scope: EventScope<GameEvents>
@@ -103,6 +108,8 @@ export class Game extends Campaign {
     this.role = options.role ?? 'story'
     this.events = events
     this.scope = scope
+    this.checkpoints = new Checkpoints(this)
+    if (options.storage) this.checkpoints.connect(options.storage)
     this.scope.on(
       'arena:create',
       ({ data: { arena } }) => {

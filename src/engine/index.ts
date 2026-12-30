@@ -22,6 +22,14 @@ export type { CampaignEvents, Quote, Transaction } from './transactions.ts'
 export * from './encounter.ts'
 export * from './game.ts'
 export type {
+  Checkpoints,
+  CheckpointStore,
+  CheckpointResult,
+  CheckpointInfo,
+  CheckpointRequest,
+  CheckpointEvents,
+} from './archive.ts'
+export type {
   PanelPage,
   PanelContext,
   PanelControls,

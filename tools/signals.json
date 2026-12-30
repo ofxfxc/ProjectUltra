@@ -241,6 +241,18 @@
     "en": "Before a trade, reward, item or gear change. Reject the entire transaction.",
     "ja": "売買や報酬、アイテム、装備の変更をまとめて取り消せます。"
   },
+  "checkpoint:before": {
+    "target": "point",
+    "cancel": true,
+    "en": "Change the save slot or cancel before the snapshot is captured.",
+    "ja": "進行状況の保存前にスロットを変更または中止できます。"
+  },
+  "checkpoint:result": {
+    "target": "point",
+    "cancel": false,
+    "en": "The host reported the result of a save request.",
+    "ja": "保存処理の結果が届きました。"
+  },
   "dialogue:before": {
     "target": "npc",
     "cancel": true,

@@ -294,6 +294,28 @@ export function beacon(world: World, life: GameScope) {
 
 [快照异常与兼容测试](../tests/scene-save.test.mjs)
 
+## 用存档点写入进度
+
+`game.save()` 只拍摄快照。`game.checkpoints.save(point, slot, overwrite)` 把快照交给宿主写入，`point` 是这次动作的来源。槽位从零开始。默认只写空位。覆盖必须由作者选择，作品或版本不匹配时仍然拒绝。
+
+```ts
+import type { Game, CheckpointStore } from 'project-ultra'
+
+export function connectLocal(game: Game, prefix: string) {
+  const key = (slot: number) => prefix + '/' + game.project.id + '/' + slot
+  const store: CheckpointStore = {
+    slots: 3,
+    read: slot => localStorage.getItem(key(slot)),
+    write: (slot, json) => localStorage.setItem(key(slot), json),
+  }
+  return game.checkpoints.connect(store)
+}
+```
+
+宿主可以在创建 `Game` 时传 `{ storage: store }`，或之后调用 `connect`。适配器须同步读写，写失败抛出异常并保留旧文件。没有连接、选择器出错、写入被拒或空间不足时都不会报告 `saved`。其他平台可以在游戏启动前加载存储，使用本地事务同步保存，再由宿主异步同步到云端。
+
+`checkpoint:before` 可修改 `slot` 和 `overwrite` 或取消，`checkpoint:result` 报告结果，两者都能按存档点 ID 过滤。`inspect(slot)` 只读基本信息，真正载入时由 `Game.restore` 全面校验。自定义播放器使用 `player.restore(game.checkpoints.read(slot))`。只用逻辑引擎时，可在两个模拟步之间调用 `game.checkpoints.load(slot)`。战斗中保存的是战前检查点。
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。
