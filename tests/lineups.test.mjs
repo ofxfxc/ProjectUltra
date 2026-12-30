@@ -252,3 +252,35 @@ test('战场信号在下一句对白之前写回，剧情提交被取消时丢�
     g.dispose()
   }
 })
+
+test('场次可单独改变暗处规则、选令提示和配乐，切换语言或回到默认场次时没有泄漏', async () => {
+  const { gamePage, importFile, issue } = await import('../src/maker/files.ts')
+  const { d, id } = script()
+  const stage = d.lineups[1]
+  d.multilingual = true
+  stage.song = 'quiet'
+  stage.darkness = true
+  stage.flavor = { 'zh-CN': '风擦过空心的琴弦。', en: '', ja: '非公開の文章' }
+  const g = new Game(makeGame(readDraft(d)))
+  const read = (battle) =>
+    styles.score.resolve(g.events, { track: 'battle' }, { game: g, battle, scene: 'battle' }).track
+  const a = g.encounter(id)
+  const b = g.encounter('dusk')
+  assert.equal(read(a), 'quiet')
+  assert.equal(read(b), 'battle')
+  assert.equal(a.combat.darkness, true)
+  assert.equal(b.combat.darkness, false)
+  assert.equal(a.i18n.resolve(a.spec.flavor), stage.flavor['zh-CN'])
+  assert.equal(b.i18n.resolve(b.spec.flavor), d.lines['zh-CN'].flavor)
+  assert.equal(g.i18n.use('en'), true)
+  assert.equal(a.i18n.resolve(a.spec.flavor), d.lines.en.flavor)
+  a.dispose()
+  b.dispose()
+  g.dispose()
+  stage.flavor.en = '{unfinished}'
+  assert.deepEqual(issue(d), { battle: id, locale: 'en', key: 'flavor', reason: 'braces' })
+  d.multilingual = false
+  const page = gamePage(d, { files: { 'src/page.html': '<!-- SCRIPT -->' } })
+  assert.ok(!page.includes('非公開の文章'))
+  assert.equal(importFile(page).lineups[1].flavor.ja, '')
+})

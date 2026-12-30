@@ -1,6 +1,6 @@
 /** @file 对手私有外观和全局外观在取读数前合并，避免先遮住数值又无法恢复。 */
 import type { Plugin } from '../../engine/index.ts'
-import { applyBattleLook, type LookContext } from '../../player/index.ts'
+import { styles, applyBattleLook, type LookContext } from '../../player/index.ts'
 import { hasLineup } from './lineups.ts'
 import type { Draft } from './draft.ts'
 import { showNotices } from './notices.ts'
@@ -26,11 +26,24 @@ export function appearance(draft: Draft): Plugin | undefined {
     personal.set(key, patch)
   }
   const notices = castRules(draft).some((r) => r.notice)
-  if (!look && !personal.size && !notices) return
+  const songs = new Map(
+    draft.lineups?.filter((g) => g.song && g.song !== 'auto').map((g) => [g.id, g.song]),
+  )
+  if (!look && !personal.size && !notices && !songs.size) return
   return {
     id: 'pier/appearance',
     api: 1,
     setup(scope) {
+      if (songs.size)
+        styles.score.patch(
+          scope,
+          (base, { battle, scene }) => {
+            if (!battle || (scene !== 'battle' && scene !== 'boss')) return base
+            const song = songs.get(battle.id)
+            return song && song !== 'auto' ? { track: song } : base
+          },
+          -10,
+        )
       if (notices) showNotices(scope, draft)
       if (look)
         applyBattleLook(scope, look, {

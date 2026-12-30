@@ -1,4 +1,6 @@
 /** @file 在地图、对话和角色分别校验后检查所有跨组件引用。 */
+import { musicChoices } from './climate.ts'
+import { textLimits } from './limits.ts'
 import { firstBattle, maxBattles, maxOnstage, titleLimit, type Lineup } from './lineups.ts'
 import { parts, members } from './members.ts'
 import { districts } from './atlas.ts'
@@ -59,6 +61,13 @@ export function readLineups(value: unknown, draft: Draft): Lineup[] | undefined 
         const name = translated(row.name, titleLimit, at + '.name')
         valid(!Object.values(name).some((t) => t.includes('\n')), at + '.name')
         group.name = name
+      }
+      if (row.flavor !== undefined)
+        group.flavor = translated(row.flavor, textLimits.flavor, at + '.flavor')
+      if (row.song !== undefined) group.song = pick(musicChoices, row.song, at + '.song')
+      if (row.darkness !== undefined) {
+        valid(typeof row.darkness === 'boolean', at + '.darkness')
+        group.darkness = row.darkness
       }
       if (row.tp !== undefined) group.tp = integer(row.tp, [0, 100], at + '.tp')
       if (row.conduct !== undefined) group.conduct = pick(parts, row.conduct, at + '.conduct')

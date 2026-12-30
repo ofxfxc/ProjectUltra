@@ -40,7 +40,8 @@ export function ensemble(draft: Draft, id = firstBattle): EncounterSpec {
   const tp = row?.tp ?? draft.tuning?.tp
   const cast = onstage(draft, id)
   return {
-    flavor: '@flavor',
+    flavor: row?.flavor ? '@' + id + '.flavor' : '@flavor',
+    ...(row?.darkness !== undefined && { rules: { darkness: row.darkness } }),
     ...(tp === undefined ? {} : { tp }),
     menu: menuFor(d),
     waveNames: d.waves.map(() => '@rain'),

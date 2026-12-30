@@ -57,6 +57,7 @@ export function issue(d: Draft):
   | {
       locale: Locale
       foe?: string
+      battle?: string
       key: Field | 'piece.text' | 'piece.label' | 'room.place'
       room?: string
       piece?: number
@@ -66,6 +67,9 @@ export function issue(d: Draft):
     }
   | undefined {
   for (const locale of d.multilingual ? languages : [d.locale]) {
+    for (const group of d.lineups ?? [])
+      if (/[{}]/.test(group.flavor?.[locale] ?? ''))
+        return { locale, battle: group.id, key: 'flavor', reason: 'braces' }
     for (const key of fields) {
       const value = d.lines[locale][key]
       if (!value.trim()) return { locale, key, reason: 'empty' }
@@ -126,7 +130,10 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
-      for (const group of copy.lineups ?? []) if (group.name) group.name[tag] = ''
+      for (const group of copy.lineups ?? []) {
+        if (group.name) group.name[tag] = ''
+        if (group.flavor) group.flavor[tag] = ''
+      }
       for (const [, page] of districts(copy)) if (page.place) page.place[tag] = ''
       for (const piece of scenery(copy)) {
         piece.text[tag] = ''

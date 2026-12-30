@@ -12,6 +12,8 @@ import {
 } from '../project/lineups.ts'
 import { nameOfRoom } from '../project/atlas.ts'
 import { members, parts, firstId } from '../project/members.ts'
+import { textLimits } from '../project/limits.ts'
+import { musicChoices } from '../project/climate.ts'
 import { menus } from '../project/schema.ts'
 import { emptyWords } from '../project/speech.ts'
 import { button, el, input, select, options, setText, hint } from './dom.ts'
@@ -65,6 +67,9 @@ function seats(s: Session) {
 export function lineupPanel(s: Session) {
   const field = select('lineup'),
     name = input('lineup-name'),
+    song = select('lineup-song'),
+    light = select('lineup-light'),
+    flavor = input('lineup-flavor'),
     spares = select('lineup-choice'),
     mode = select('lineup-mode'),
     menu = select('lineup-menu'),
@@ -94,6 +99,24 @@ export function lineupPanel(s: Session) {
     s.edit((d) => {
       if (assignRole(d, s.battle, spares.value, true)) s.focusFoe(spares.value)
     })
+  song.onchange = () =>
+    edit((g) => {
+      if (song.value === 'auto') delete g.song
+      else g.song = song.value as (typeof musicChoices)[number]
+    })
+  light.onchange = () =>
+    edit((g) => {
+      if (light.value) g.darkness = light.value === 'dark'
+      else delete g.darkness
+    })
+  flavor.maxLength = textLimits.flavor
+  flavor.oninput = () =>
+    edit((g) => {
+      const words = (g.flavor ??= emptyWords())
+      words[s.draft.locale] = flavor.value
+      if (!Object.values(words).some(Boolean)) delete g.flavor
+    }, 'lineup.flavor')
+  flavor.onblur = () => s.history.split()
   name.maxLength = titleLimit
   name.oninput = () =>
     edit((g) => {
@@ -178,6 +201,7 @@ export function lineupPanel(s: Session) {
     }
     if (locale !== d.locale) {
       const shared = tr('line.shared')
+      options(song, musicChoices, (_, i) => tr(`sky.${musicChoices[i]}`))
       options(mode, ['', ...parts], (_, i) => (i ? tr(`cast.${parts[i - 1]}`) : shared))
       options(menu, ['', ...menus], (_, i) => (i ? tr(menus[i - 1]) : shared))
       options(tp, ['', ...Array.from({ length: 101 }, (_, i) => String(i))], (v) =>
@@ -185,6 +209,11 @@ export function lineupPanel(s: Session) {
       )
       locale = d.locale
     }
+    song.value = group.song ?? 'auto'
+    light.value = group.darkness === undefined ? '' : group.darkness ? 'dark' : 'normal'
+    flavor.placeholder = d.lines[d.locale].flavor
+    const override = group.flavor?.[d.locale] ?? ''
+    if (flavor.value !== override) flavor.value = override
     mode.value = group.conduct ?? ''
     menu.value = group.menu ?? ''
     tp.value = String(group.tp ?? '')

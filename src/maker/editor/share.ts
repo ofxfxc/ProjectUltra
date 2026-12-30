@@ -1,4 +1,5 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { battleTitle } from '../project/lineups.ts'
 import { district, nameOfRoom } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
 import { openSpeech } from './speech/panel.ts'
@@ -59,6 +60,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
         el('invalid'),
         why.locale +
           ' · ' +
+          (why.battle ? battleTitle(d, why.battle, why.locale) + ' · ' : '') +
           (why.room ? nameOfRoom(d, why.room, why.locale) + ' · ' : '') +
           (why.piece === undefined ? '' : t('piece.text') + ' ' + (why.piece + 1) + ' · ') +
           (why.line === undefined ? '' : t('speech.row') + ' ' + (why.line + 1) + ' · ') +

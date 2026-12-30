@@ -9,6 +9,12 @@ export const lineupLabels = {
     'Everyone appears in order. Edit lineups to reuse the same actor across encounters.',
     '通常は全員が並び順で出場します。出場者を設定すると、同じ敵が別のバトルにも出られます。',
   ],
+  'line.song': ['本场配乐', 'Music', 'バトル曲'],
+  'line.flavor': [
+    '本场提示 · 留空沿用剧本',
+    'Battle text · leave blank to inherit',
+    'バトルの説明 ・ 空欄で共通設定',
+  ],
   'line.name': ['场次名', 'Encounter name', 'バトル名'],
   'line.order': ['按出场顺序', 'In stage order', '出場順'],
   'line.addRole': ['从角色库加入', 'From the cast', '登録済みの敵を追加'],

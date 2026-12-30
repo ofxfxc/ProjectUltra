@@ -38,6 +38,11 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
           pierSoothe: spellName(tag),
           ...lines,
           ...remarks(draft, tag),
+          ...Object.fromEntries(
+            (draft.lineups ?? [])
+              .filter((g) => g.flavor)
+              .map((g) => [g.id + '.flavor', g.flavor?.[tag].trim() || lines.flavor]),
+          ),
           ...Object.fromEntries(places.map(([id]) => ['map.' + id, nameOfRoom(draft, id, tag)])),
           ...(pieces.length ? fieldText(draft, tag) : {}),
           hello: effect[draft.effect] + lines.hello,
