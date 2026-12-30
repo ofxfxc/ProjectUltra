@@ -4,7 +4,13 @@ import { shown, type Motion } from '../effects/motion.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
 import { limit, type Typeface } from '../typography.ts'
-import { tensionLayout, tensionLevel, type TensionLayout } from './gauge-geometry.ts'
+import {
+  tensionLayout,
+  tensionLevel,
+  horizontal,
+  type TensionFlow,
+  type TensionLayout,
+} from './gauge-geometry.ts'
 import { paintTensionLabel } from './gauge-label.ts'
 import { glint, type Ink } from '../paint.ts'
 
@@ -12,7 +18,11 @@ import { glint, type Ink } from '../paint.ts'
 export interface TensionStyle extends Typeface {
   x?: number
   y?: number
+  /** @brief 填充方向。默认 up，横置时沿用同一组厚度与长度，读数仍然正立。 */
+  flow?: TensionFlow
+  /** @brief 槽体厚度。 */
   width?: number
+  /** @brief 槽体长度。竖槽最多 267，横槽最多 544。 */
   height?: number
   enter?: number
   title?: string
@@ -97,6 +107,35 @@ function budget({ c, layout, readout, style, battle }: Readonly<TensionPart>) {
 
 /** @brief 槽体、尾迹、消费区间和收支。可以只替换本层并保留默认侧标。 */
 export function paintTensionFill(view: Readonly<TensionPart>) {
+  const { layout, c } = view
+  const {
+    flow,
+    track: { x, y, w, h },
+  } = layout
+  if (!flow || flow === 'up') return vertical(view)
+  // 以整数轴交换做刚体变换。槽内所有像素共用一个绘制过程，插件仍收到画布坐标。
+  const width = horizontal(flow) ? h : w,
+    height = horizontal(flow) ? w : h
+  c.save()
+  try {
+    if (flow === 'right') c.transform(0, 1, -1, 0, x + w, y)
+    else if (flow === 'left') c.transform(0, -1, 1, 0, x, y + h)
+    else c.transform(-1, 0, 0, -1, x + w, y + h)
+    vertical({
+      ...view,
+      layout: {
+        ...layout,
+        flow: 'up',
+        track: { x: 0, y: 0, w: width, h: height },
+        fill: { x: 4, y: 4, w: width - 8, h: height - 8 },
+      },
+    })
+  } finally {
+    c.restore()
+  }
+}
+
+function vertical(view: Readonly<TensionPart>) {
   const { c, time, layout, color, readout, amount, front, trail, style, pulse } = view
   const { x, y, w, h } = layout.track
   const full = amount === 100

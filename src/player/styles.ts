@@ -78,6 +78,7 @@ function validateTension(style: TensionStyle) {
   ])
     if (value !== undefined && !Number.isFinite(value)) throw new TypeError('TP 布局必须使用有限数')
   if (
+    (style.flow !== undefined && !['up', 'down', 'left', 'right'].includes(style.flow)) ||
     (style.ticks !== undefined &&
       (!Number.isInteger(style.ticks) || style.ticks < 0 || style.ticks > 10)) ||
     (style.meterOnly !== undefined && typeof style.meterOnly !== 'boolean') ||

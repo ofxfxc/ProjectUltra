@@ -7,6 +7,8 @@ import {
   paintTension,
   tensionLayout,
   tensionLevel,
+  tensionPoint,
+  tensionRange,
   pluginKit,
 } from '../src/player/index.ts'
 
@@ -19,14 +21,28 @@ function trial(partial = {}) {
     stack = []
   const c = {
     globalAlpha: 1,
+    matrix: [1, 0, 0, 1, 0, 0],
+    transform(...m) {
+      this.matrix = m
+    },
     save() {
-      stack.push(this.globalAlpha)
+      stack.push([this.globalAlpha, this.matrix])
     },
     restore() {
-      this.globalAlpha = stack.pop()
+      ;[this.globalAlpha, this.matrix] = stack.pop()
     },
     fillRect(x, y, w, h) {
-      fills.push({ x, y, w, h, color: this.fillStyle, alpha: this.globalAlpha })
+      const [a, b, u, d, e, f] = this.matrix
+      const dx = w * a + h * u,
+        dy = w * b + h * d
+      fills.push({
+        x: x * a + y * u + e + Math.min(0, dx),
+        y: x * b + y * d + f + Math.min(0, dy),
+        w: Math.abs(dx),
+        h: Math.abs(dy),
+        color: this.fillStyle,
+        alpha: this.globalAlpha,
+      })
     },
     measureText(str) {
       return { width: [...str].length * 8 }
@@ -100,6 +116,10 @@ test('点阵左、右、整百与垂直 MAX 不越出读数盒，关闭侧标不
       { size: 32, x: 721 },
       { size: 10, y: -12, height: 32, lineHeight: 36 },
       { digits: 'numeric', x: 0, y: 200 },
+      { flow: 'right', size: 10, x: 330, y: 270 },
+      { flow: 'left', size: 32, x: 765, height: 540, y: 0, digits: 'numeric' },
+      { flow: 'right', size: 25, x: 0, width: 13 },
+      { flow: 'down', size: 27, x: 31 },
       { meterOnly: true },
     ]) {
       const { v, b, draw, fills } = trial({ style, amount: n })
@@ -184,4 +204,59 @@ test('坏插件排版回退到上一层并带诊断，卸载时保留原游戏�
   assert.deepEqual(resolve(), { width: 20 })
   assert.equal(b.combat.tp, 46)
   b.dispose()
+})
+test('四向 TP 在插件中可按百分数查询高度或宽度，实际前景和消费缺口严格跟随同一组坐标', () => {
+  const kit = pluginKit()
+  assert.equal(kit.tensionRange, tensionRange)
+  assert.equal(kit.tensionPoint, tensionPoint)
+  for (const flow of ['up', 'down', 'left', 'right']) {
+    for (const amount of [0, 1, 17, 39, 72, 99]) {
+      const { v, b, c, fills, draw } = trial({
+        style: { flow, width: 19, height: 199, x: 124, y: 33, fill: '#fedabc' },
+        readout: { total: 10, available: amount, cost: 79, darkness: false },
+        amount,
+        front: amount,
+        trail: amount,
+      })
+      const l = tensionLayout(v.style)
+      draw()
+      const box = ({ x, y, w, h }) => ({ x, y, w, h })
+      const range = tensionRange(l, 0, amount)
+      assert.deepEqual(box(fills.find((r) => r.color === '#fedabc')), range)
+      assert.deepEqual(range, tensionRange(l, amount, 0))
+      if (amount < 79)
+        assert.deepEqual(
+          box(fills.find((r) => r.color === '#fc294b' && r.alpha < 1)),
+          tensionRange(l, amount, 79),
+        )
+      const mid = tensionPoint(l, amount)
+      assert.equal(mid[['left', 'right'].includes(flow) ? 'x' : 'y'], tensionLevel(l, amount))
+      assert.deepEqual(c.matrix, [1, 0, 0, 1, 0, 0])
+      assert.deepEqual(b.events.diagnostics.issues, [])
+      b.dispose()
+    }
+  }
+})
+test('横槽在任意入场侧读数不挤占战斗区外的空间，读数和前沿与槽体同向移动', () => {
+  for (const flow of ['left', 'right'])
+    for (const labelSide of ['auto', 'left', 'right', 'hidden'])
+      for (const height of [21, 190, 500, 999])
+        for (const width of [14, 21, 135])
+          for (const x of [-30, 38, 110, 320, 640, 999]) {
+            const opt = { flow, width, height, labelSide, x, y: x, size: 32 }
+            const l = tensionLayout(opt)
+            assert.deepEqual(tensionRange(l, -1, 150), l.fill)
+            assert.ok(tensionLevel(l, 90) > tensionLevel(l, 0) === (flow === 'right'))
+            const start = tensionLayout(opt, 0)
+            for (const box of [start.track, start.label].filter(Boolean))
+              assert.ok(box.x + box.w <= 0 || box.x >= 768)
+            for (const r of [l.track, l.label].filter(Boolean))
+              assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= 768 && r.y + r.h <= 271)
+            if (l.label)
+              assert.ok(l.label.x + l.label.w < l.track.x || l.label.x > l.track.x + l.track.w)
+            const part = tensionLayout(opt, 0.41)
+            const distance = part.track.x - l.track.x
+            if (part.label) assert.equal(part.label.x - l.label.x, distance)
+            assert.equal(tensionPoint(part, 60).x - tensionPoint(l, 60).x, distance)
+          }
 })

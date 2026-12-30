@@ -1,6 +1,7 @@
 /** @file TP 侧标。数字使用独立的五列点阵，作者也能指定自己的字体。 */
 import { stamp, type Ink } from '../paint.ts'
 import { label } from '../typography.ts'
+import { horizontal } from './gauge-geometry.ts'
 import type { TensionPart } from './gauge.ts'
 
 // 每行从左到右读五位，首尾留出折角。与文字字号共享上下边界。
@@ -23,9 +24,9 @@ const shapes: Readonly<Record<string, readonly number[]>> = {
 const tee = ['#######', '#######', '..###..', '..###..', '..###..', '..###..', '..###..']
 const pee = ['######.', '#######', '##...##', '#######', '######.', '##.....', '##.....']
 
-function digits(c: Ink, s: string, x: number, y: number, h: number, color: string) {
+function digits(c: Ink, s: string, x: number, y: number, h: number, color: string, span = 32) {
   // 只在整数边界上变更笔画粗细。两位数与三位数同样不超出侧标。
-  const step = Math.min(Math.round(h * 0.75), Math.floor(33 / s.length))
+  const step = Math.min(Math.round(h * 0.75), Math.floor((span + 1) / s.length))
   const width = step - 2
   const left = x - Math.floor((step * s.length - 2) / 2)
   const top = y - Math.floor(h / 2)
@@ -50,6 +51,40 @@ function digits(c: Ink, s: string, x: number, y: number, h: number, color: strin
   }
 }
 
+/** @brief 横槽只占一行。标题与数值分别排版，百分号和 MAX 都按可用宽度分配像素。 */
+function singleLine(view: Readonly<TensionPart>) {
+  const {
+    c,
+    layout: { label: box, baseline: cy, size },
+    style,
+    color,
+  } = view
+  if (!box) return
+  const n = Math.min(100, Math.max(0, Math.floor(view.amount)))
+  const full = n === 100 && style.digits !== 'numeric'
+  const number = full ? 'MAX' : n + '%'
+  const ink = full ? color : (style.ink ?? '#fff')
+  const pixel = style.digits !== 'printed' && !style.font
+  const tag = style.title === '' ? 0 : Math.max(32, Math.round(box.w * 0.36))
+  const print = (word: string, center: number, span: number, tone: string) => {
+    for (const off of [2, 0])
+      label(c, word, center, cy + off, span, size, off ? '#050207' : tone, style.font, 'center')
+  }
+  if (tag) {
+    const cx = box.x + Math.floor(tag / 2)
+    if (pixel && style.title === undefined) {
+      for (const off of [2, 0]) {
+        stamp(c, tee, cx - 13, cy - 11 + off, 2, off ? '#050207' : color)
+        stamp(c, pee, cx - 2, cy - 3 + off, 2, off ? '#050207' : color)
+      }
+    } else print(style.title ?? 'TP', cx, tag, color)
+  }
+  const span = box.w - tag - 2
+  const mid = box.x + box.w - Math.ceil(span / 2)
+  if (pixel) digits(c, number, mid, cy, Math.max(8, Math.round(size * 0.84)), ink, span)
+  else print(number, mid, span, ink)
+}
+
 /** @brief 自绘标题和读数。达到 100 时可在 MAX 与实际百分数之间选择。 */
 export function paintTensionLabel(view: Readonly<TensionPart>) {
   const {
@@ -59,6 +94,7 @@ export function paintTensionLabel(view: Readonly<TensionPart>) {
     color,
   } = view
   if (!box) return
+  if (horizontal(view.layout.flow)) return singleLine(view)
   const cx = box.x + 16
   const print = (s: string, y: number, ink: string, dx = 0) => {
     for (const offset of [2, 0])
