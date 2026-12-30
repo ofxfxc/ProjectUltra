@@ -22,6 +22,19 @@ export const tacticLabels = {
     'Eligible every turn.',
     '条件なし。毎ターン候補になります。',
   ],
+  'rule.read': ['通道', 'Signal', '信号'],
+  'rule.wireHelp': [
+    '通道开启为 1，关闭为 0。按条件试玩能从指定的开关状态开始。',
+    'On is 1 and off is 0. Start Test preview from the map to choose the initial signals.',
+    'オンは 1、オフは 0 です。マップの条件テストで最初の状態を指定できます。',
+  ],
+  'rule.send': ['出招后', 'On move', '技の発動時'],
+  'rule.sendHelp': [
+    '下一轮就能读取变化。胜利时才写回地图，取消的招式不发送信号。',
+    'The next turn can read the change. Only a win carries it back to the map. Cancelled moves send nothing.',
+    '次のターンから参照できます。勝利時だけマップに反映し、取り消した技は送信しません。',
+  ],
+  'rule.links': ['关联规则', 'Linked rules', '連動ルール'],
   'rule.opening': [
     '首回合没有上一波记录。需要此记录的条件从第二回合开始判断。',
     'Tests about a previous wave only apply from turn two on.',
@@ -85,6 +98,8 @@ export const tacticLabels = {
   'seal.item': ['物品', 'Item', 'アイテム'],
   'seal.spare': ['饶恕', 'Spare', 'みのがす'],
   'pick.title': ['选招记录', 'Move log', '抽選の記録'],
+  'pick.channels': ['战斗内通道', 'Battle signals', '戦闘内の信号'],
+  'pick.cancelled': ['已拦截', 'Cancelled', '取り消し'],
   'pick.turn': ['回合', 'Turn', 'ターン'],
   'pick.won': ['出招', 'Chosen', '選択'],
   'pick.skipped': ['未出手', 'Skipped', '見送り'],

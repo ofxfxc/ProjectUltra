@@ -2,6 +2,8 @@
 import {
   bounds,
   checks,
+  signalFact,
+  factChannel,
   maxTests,
   ordering,
   type Check,
@@ -35,6 +37,10 @@ function condition(s: Session, i: number, edit: ChangeRule) {
   key.onchange = () =>
     edit((r) => {
       const fact = key.value as Fact
+      if (signalFact(fact) && !signalFact(r.tests[i].fact)) {
+        r.tests[i].op = 'eq'
+        r.tests[i].value = 1
+      }
       r.tests[i].fact = fact
       const [min, max] = checks[fact]
       r.tests[i].value = Math.max(min, Math.min(max, r.tests[i].value))
@@ -54,7 +60,10 @@ function condition(s: Session, i: number, edit: ChangeRule) {
     if (!test) return
     const tr = s.tr
     const number = ' · ' + (i + 1)
-    options(key, facts, (_, j) => tr(`fact.${facts[j]}`))
+    options(key, facts, (_, j) => {
+      const name = facts[j]
+      return signalFact(name) ? tr('rule.read') + ' ' + factChannel(name) : tr(`fact.${name}`)
+    })
     key.value = test.fact
     op.value = test.op
     value.draw(test.value, checks[test.fact])

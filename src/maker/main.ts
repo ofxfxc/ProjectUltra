@@ -51,7 +51,7 @@ function update(p: Player) {
   pause.disabled = !!r?.done
   if (!r) {
     if (stage.mode === 'map' || stage.mode === 'world') fieldLog.update(book, p)
-    picks.update(book, p.battle?.combat.agents[0]?.lastDecision)
+    picks.update(book, p.battle?.combat.agents[0])
     return
   }
   const total = r.total ?? r.frames

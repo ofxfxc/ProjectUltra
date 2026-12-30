@@ -161,6 +161,11 @@
             ·
             <span id="pick-last" aria-live="polite"></span>
           </summary>
+          <small id="pick-signals" hidden>
+            <span data-t="pick.channels"></span>
+            ·
+            <span id="pick-channels"></span>
+          </small>
           <ol id="pick-list"></ol>
         </details>
         <div class="status">
@@ -351,6 +356,7 @@
                   </label>
                 </div>
                 <small id="piece-links" hidden></small>
+                <small id="piece-rules" hidden></small>
                 <small id="piece-unwired" hidden role="status" data-t="piece.noWire"></small>
                 <small id="piece-trial" hidden data-t="piece.slot"></small>
               </div>
@@ -410,6 +416,7 @@
                 </div>
                 <small id="rule-always" data-t="rule.always"></small>
                 <div id="rule-tests"></div>
+                <small id="rule-wires" hidden data-t="rule.wireHelp"></small>
                 <small id="rule-opening" hidden data-t="rule.opening"></small>
               </div>
               <div class="pair">
@@ -429,6 +436,19 @@
                   <span data-t="rule.lock"></span>
                   <select id="rule-lock"></select>
                 </label>
+              </div>
+              <div class="rule-group">
+                <div class="pair">
+                  <label>
+                    <span data-t="rule.send"></span>
+                    <select id="rule-write"></select>
+                  </label>
+                  <label id="rule-output" hidden>
+                    <span data-t="piece.channel"></span>
+                    <select id="rule-channel"></select>
+                  </label>
+                </div>
+                <small id="rule-signal-help" hidden data-t="rule.sendHelp"></small>
               </div>
               <label>
                 <span data-t="rule.say"></span>

@@ -9,10 +9,12 @@ import {
   nextRule,
   remarkLength,
   seals,
+  signalFact,
   type Fallback,
   type Outcome,
   type Rule,
 } from '../project/tactics.ts'
+import { pulses, channels } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
 import { ruleFields, type ChangeRule } from './rule-fields.ts'
 import type { Session } from './state.ts'
@@ -92,7 +94,28 @@ export class RulePanel {
           r.menu = v
         }),
     )
+    const output = select('rule-channel')
+    options(output, channels, (v) => v)
+    output.onchange = () =>
+      edit((r) => {
+        if (r.send) r.send.channel = channels[output.selectedIndex]
+      })
+    const write = choice(
+      'write',
+      pulses,
+      (v) => `send.${v}`,
+      s,
+      (v) =>
+        edit((r) => {
+          if (v === 'none') delete r.send
+          else r.send = { write: v, channel: r.send?.channel ?? 'A' }
+        }),
+    )
     this.paint = (r) => {
+      write(r.send?.write ?? 'none')
+      output.value = r.send?.channel ?? 'A'
+      el('rule-output').hidden = el('rule-signal-help').hidden = !r.send
+      el('rule-wires').hidden = !r.tests.some((c) => signalFact(c.fact))
       values(r)
       mode(r.mode)
       target(r.target)

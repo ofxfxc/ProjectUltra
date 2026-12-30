@@ -35,7 +35,7 @@ export function battleCircuit(rules: readonly Rule[]): Plugin {
           local.set(lastTurn, data.round)
           local.delete(lastKey)
           const move = data.accepted.find(
-            (i) => i.source === owner.index && i.move && (table.has(i.move)||i.move===cycleKey),
+            (i) => i.source === owner.index && i.move && (table.has(i.move) || i.move === cycleKey),
           )?.move
           if (!move) return
           local.set(lastKey, move)

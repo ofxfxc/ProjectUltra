@@ -93,14 +93,27 @@ export class PiecePanel {
     const links = el('piece-links')
     links.hidden = !routes.length
     if (routes.length) setText(links, tr('piece.outputs') + ' · ' + routes.join(', '))
-    el('piece-unwired').hidden = !listens(p) || pieces.some((q) => sends(q) && q.channel === p.watch)
+    const rules = this.book.draft.tactics?.rules ?? []
+    const related = rules.filter(
+      (r) =>
+        (listens(p) && r.send?.channel === p.watch) ||
+        (sends(p) && r.tests.some((t) => t.fact === 'wire' + p.channel)),
+    )
+    const uses = el('piece-rules')
+    uses.hidden = !related.length
+    if (related.length) setText(uses, tr('rule.links') + ' · ' + related.map((r) => r.id).join(', '))
+    el('piece-unwired').hidden =
+      !listens(p) ||
+      pieces.some((q) => sends(q) && q.channel === p.watch) ||
+      rules.some((r) => r.send?.channel === p.watch)
     this.ending.value = board.ending
     for (const [i, b] of this.switches.entries()) {
       const key = channels[i]
       b.setAttribute('aria-pressed', String(board.on.has(key)))
       b.toggleAttribute(
         'data-used',
-        pieces.some((q) => (sends(q) && q.channel === key) || (listens(q) && q.watch === key)),
+        pieces.some((q) => (sends(q) && q.channel === key) || (listens(q) && q.watch === key)) ||
+          rules.some((r) => r.send?.channel === key || r.tests.some((t) => t.fact === 'wire' + key)),
       )
     }
   }
