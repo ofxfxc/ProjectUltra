@@ -1,4 +1,5 @@
 /** @file 演示关卡。敌人、命令、关系和活动都由项目组装，无需更改引擎规则。 */
+import { gestures } from '../gestures.ts'
 import { speakerVoice } from '../voices.ts'
 import type { Act, Enemy, EnemyLife, EnemyStrategy, EncounterSpec } from '../../engine/index.ts'
 import { lightStage } from './night-stage.ts'
@@ -59,6 +60,7 @@ function brain(copper: boolean): EnemyStrategy {
                     ? '@relay.firstA'
                     : '@relay.firstB'
     return {
+      cast: copper ? gestures.cloche : gestures.reel,
       wave: (guard ? 2 : 0) + (copper ? 0 : 1),
       target: angry ? 'strongest' : copper ? 'rotate' : 'weakest',
       inflict: angry

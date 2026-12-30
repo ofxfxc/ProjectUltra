@@ -18,7 +18,7 @@ export const drawPost: Skin['drawEnemy'] = (c, i, x, y, t, mercy, b, pose) => {
       : cast?.phase === 'recover'
         ? Math.round((1 - cast.progress) * 3)
         : cast?.phase === 'prepare'
-          ? -1
+          ? -Math.round(cast.progress)
           : 0
   const f = Math.floor(t * 12) % 48
   const m: DeliveryPose = {

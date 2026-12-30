@@ -1,4 +1,5 @@
 /** @file 零点和退件戳独立选招。按上次回合的具体表现、同伴是否还在以及同伴离开的原因决定。 */
+import { gestures } from '../gestures.ts'
 import { speakerVoice } from '../voices.ts'
 import {
   UtilityAI,
@@ -90,6 +91,7 @@ export const deliver: EnemyStrategy = (ctx) => {
                   : '@tide.keepTime'
   return {
     lines: talk(message),
+    cast: choice === 'fold' ? { ...gestures.tock, prepare: 0.6, recover: 0.36 } : gestures.tock,
     wave: choice === 'sort' ? 0 : choice === 'dial' ? 1 : 3,
     target: angry ? 'strongest' : 'rotate',
     respond: (_, hits) => ({
@@ -116,6 +118,7 @@ export const stamp: EnemyStrategy = ({ agent, enemy, live, round }) => {
             : '@tide.deny'
   return {
     lines: talk(line, true),
+    cast: angry ? { ...gestures.stamp, recover: 0.11 } : gestures.stamp,
     ...(ready ? {} : { wave: 2 }),
     delay: solo ? 0 : 0.32,
     target: angry ? 'all' : 'strongest',
