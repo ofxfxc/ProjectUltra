@@ -3,6 +3,7 @@ import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point, Rect } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
+import { readScroll, type Scroll } from './lens/panorama.ts'
 import { readFold, liftLimits, type Fold } from './lens/mount.ts'
 import { readPin, type Pin } from './pin.ts'
 import { readSpeech, type Speech } from './speech.ts'
@@ -35,6 +36,8 @@ export interface Piece extends Point {
   /** @brief 视觉排序独立于碰撞、交互和存档位置。同层按脚底加偏移的结果排列。 */
   plane?: (typeof planes)[number]
   /** @brief 投影时抬高或绕轴展开。地图坐标与占地保持不变。 */
+  /** @brief 非阻挡的独立布景可以改为在屏幕前或远景按比例移动。 */
+  scroll?: Scroll
   fold?: Fold
   lift?: number
   offset?: number
@@ -138,6 +141,7 @@ export function readPieces(value: unknown, map: Placement) {
       x: integer(p.x, mapLimits.x, name + '.x'),
       y: integer(p.y, mapLimits.y, name + '.y'),
       ...(p.plane === undefined ? {} : { plane: pick(planes, p.plane, name + '.plane') }),
+      ...(p.scroll === undefined ? {} : { scroll: readScroll(p.scroll, name + '.scroll') }),
       ...(p.fold === undefined ? {} : { fold: readFold(p.fold, name + '.fold') }),
       ...(p.lift === undefined ? {} : { lift: integer(p.lift, liftLimits, name + '.lift') }),
       ...(p.dim === undefined ? {} : { dim: p.dim }),

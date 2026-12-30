@@ -4,6 +4,7 @@ import type { Game, ObjectLife, Plugin, World } from '../../engine/index.ts'
 import { styles, savePoint, sfx } from '../../player/index.ts'
 import { mountDoor } from './passage.ts'
 import { districts, type Atlas } from './atlas.ts'
+import { freeLayer } from './lens/panorama.ts'
 import { planes, type Piece } from './pieces.ts'
 import { landingAt } from './landing.ts'
 import { send } from './signals.ts'
@@ -103,6 +104,7 @@ export function scenePieces(d: Atlas): Plugin {
         if (
           !Array.from(objects.values()).some(
             (p) =>
+              p.scroll !== undefined ||
               p.plane !== undefined ||
               p.opacity !== undefined ||
               p.offset !== undefined ||
@@ -117,7 +119,7 @@ export function scenePieces(d: Atlas): Plugin {
             const p = objects.get(view.npc.id)
             if (!p) return base
             const plane = planes.indexOf(p.plane ?? 'feet') - 1
-            const dim = p.dim ?? plane === 0
+            const dim = p.dim ?? (plane === 0 && !(p.scroll && freeLayer(p)))
             return {
               plane,
               y: base.y + (p.offset ?? 0),

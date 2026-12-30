@@ -4,6 +4,7 @@ import { mounted, unfolding } from './mount.ts'
 import type { ArtBook } from '../../../author/index.ts'
 import type { CastItem, FieldAppearance } from '../../../kit/index.ts'
 import type { Piece } from '../pieces.ts'
+import { scrolling } from './panorama.ts'
 import { pinned } from '../pin.ts'
 
 /** @brief 留出随角色转向的挂件、脚底阴影和警觉标志。较大背景应使用地表层。 */
@@ -32,6 +33,7 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
     return [{ to: pin.to, w: Math.abs(pin.dx) + radius, h: Math.abs(pin.dy) + pin.bob + radius }]
   })
   const objects = new Map(pieces.map((p) => [p.id, p]))
+  const layers = new Map(pieces.filter((p) => p.scroll).map((p) => [p.id, scrolling(p)]))
   return ({ who }: CastItem, camera: Projection): FieldAppearance | undefined => {
     if (who.kind === 'prop') return
     const owner = who.kind === 'npc' ? who.npc.id : who.index ? 'ally' : 'leader'
@@ -58,6 +60,7 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
     const panel = p?.fold ? mounted(p.fold, amount) : undefined
     const lift = p?.lift ? p.lift * amount : undefined
     return {
+      parallax: layers.get(owner),
       panel,
       upright: true,
       lift,
