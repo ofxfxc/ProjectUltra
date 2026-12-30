@@ -60,6 +60,7 @@ export async function home(version, api, events) {
      const state = [
        'Play/Adventure.html',
        'Play/EighthBell.html',
+       'Play/ReturnPost.html',
        'Play/MoonBowl.html',
        'Play/Nightline.html',
        'Play/Nightline-plugins.html',
@@ -96,6 +97,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/ReturnPost.html', 'Art', '寄给长大的我', 'To Me, All Grown Up', 'おとなのぼくへ'],
     ['Play/MoonBowl.html', 'Map', '借一碗月亮', 'A Bowl of Moonlight', 'お月さまをひと椀'],
     ['Play/EighthBell.html', 'Maker', '等到第八声', 'The Eighth Bell', '八つ目の鐘を待って'],
     ['Play/Nightline.html', '03:17', '夜间回线', 'The Night Line', '夜間回線'],
@@ -149,6 +151,13 @@ ${col(
       'Lesson · A Bowl of Moonlight',
       'お月さまをひと椀・制作',
     ],
+    [
+      'Manual/docs/RETURN_POST.html',
+      'PNG',
+      '第四课 · 寄给长大的我',
+      'Lesson · To Me, All Grown Up',
+      'おとなのぼくへ・制作',
+    ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
     ['Manual/docs/TIDEFOLD.html', 'TS', '折潮岬制作笔记', 'Inside Tidefold', '潮折り岬の制作ノート'],
@@ -163,6 +172,7 @@ ${col(
     ['Manual/README.html', 'DOCS', '创作手册', 'Creator guide', '制作ガイド'],
     ['Manual/docs/API.html', api, '接口检索', 'API search', 'API 検索'],
     ['Manual/docs/SIGNALS.html', events, '事件索引', 'Event reference', 'イベント索引'],
+    ['Manual/docs/ART.html', 'TS', '角色、帧与事件', 'Art, frames & events', 'キャラクターとイベント'],
     ['Manual/docs/BUBBLES.html', 'UI', '排版与气泡', 'Bubbles & layout', '吹き出しと配置'],
     ['Manual/docs/BEHAVIOUR.html', 'AI', '状态机与效用决策', 'States and utility AI', '状態と効用 AI'],
     ['Manual/docs/EVENTS.html', 'TS', '事件、时钟与存档', 'Events & saves', 'イベントとセーブ'],

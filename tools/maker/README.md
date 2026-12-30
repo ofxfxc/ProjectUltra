@@ -23,6 +23,7 @@ npm run dev
 - 场景物件由 `src/pieces.ts` 定义。`src/fixtures.ts` 负责出现条件和外形，`src/use-piece.ts` 处理领取、掉落、告示和存档灯。试跑时点亮的通道和试跑档不会打包。
 - 可选的 `map.ground` 数据由 `src/ground.ts` 验证，`src/ground-story.ts` 把条件图层和踏板接到普通地图事件。地形以 24 像素为一格。基础层不可留空，叠加层中 0 表示继承。用创作页的「地图 → 地面」就能改画或交换 Tiled 文件。
 - `src/tactics.ts` 读取选招规则，`src/reactions.ts` 负责检查条件并生成招式。`src/circuit.ts` 只在实际采用招式后触发信号，剧情胜利后把改动写回地图。开包时可从 `src/draft.json` 找到 `pieces`、`tactics` 和 `look`。未修改的可选字段可以省略。
+- `src/costumes.ts` 从 `art` 读取角色与物件的图集绑定。`src/performances.ts` 把交谈和战斗事件送给动作轨。`src/motion-events.ts` 规定哪些帧标记输出可以播放音效或写入开关。可用「剧本 → 角色与图集」导入自己的 PNG 和 Aseprite 标签。
 - 手工修改的 TypeScript 不会写回创作页。再次从页面导出时请解压到新目录，按需合并 `src/draft.json`，保留手写代码。
 
 ## 发行插件
@@ -35,6 +36,8 @@ npm run dev
 
 ## English
 
+For art and animation, start with `src/costumes.ts` and `src/performances.ts`. Open the character panel in Pocket Stage to change the sprite sheets, cues and event bindings.
+
 Paint the ground under Map → Ground in Pocket Stage, or edit the exported TMJ file in Tiled. See `src/ground-story.ts` for the plate events and conditional tile changes.
 
 Use `src/draft.json` to edit the data. Check `src/use-piece.ts` for object actions, `src/reactions.ts` for enemy decisions and `src/circuit.ts` for signals between the map and a battle. Test saves and input recordings stay in the editor.
@@ -46,6 +49,8 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+原画やアニメの設定は `src/costumes.ts` と `src/performances.ts` を参照してください。エディターのキャラクター画面で画像やフレームの合図、イベントとの対応を編集できます。
 
 「マップ → 地形」で床を描いたり、Tiled 用の TMJ を書き出したりできます。床スイッチと地形の変化は `src/ground-story.ts` を参照してください。
 
