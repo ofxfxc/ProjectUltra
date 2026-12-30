@@ -355,6 +355,12 @@
     "en": "An enemy changed phase. Includes both phase numbers.",
     "ja": "敵の段階が変わりました。前後の段階番号を確認できます。"
   },
+  "enemy:withdraw": {
+    "target": "agent.id",
+    "cancel": false,
+    "en": "A foe temporarily leaves the field. Its current scope is about to close.",
+    "ja": "敵が一時離脱し、今回の参加に対応するスコープが閉じられます。"
+  },
   "game:dispose": {
     "target": "game.project.id",
     "cancel": false,
@@ -372,6 +378,24 @@
     "cancel": false,
     "en": "Content and startup plugins are ready, before the first room opens.",
     "ja": "初期プラグインの準備が完了。最初の部屋に入る直前です。"
+  },
+  "lineup:before": {
+    "target": "battle.id",
+    "cancel": true,
+    "en": "Edit or cancel the entire deployment before it commits.",
+    "ja": "交代の確定前に編成を変更、または一括で取り消せます。"
+  },
+  "lineup:change": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "Both teams have changed. New fighters have their own scopes.",
+    "ja": "両陣営の交代が完了し、参加者のスコープが有効になりました。"
+  },
+  "lineup:reject": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "An invalid deployment left both teams unchanged.",
+    "ja": "交代の検証に失敗しました。編成は変わりません。"
   },
   "locale:change": {
     "target": "locale",

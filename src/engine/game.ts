@@ -244,7 +244,19 @@ export class Game extends Campaign {
       this.notify,
       this.i18n,
       retry,
-      { id, events: this.events, memory, story, deferStart: true },
+      {
+        id,
+        events: this.events,
+        memory,
+        story,
+        deferStart: true,
+        validateDeployment: (changes) => {
+          for (const enemy of changes.enemy?.add ?? []) {
+            if (enemy.recruit && !Object.hasOwn(this.project.recruits ?? {}, enemy.recruit))
+              throw new RangeError('未知招募对象 ' + enemy.recruit)
+          }
+        },
+      },
     )
     this.running.add(instance)
     instance.scope.own(() => {
@@ -315,8 +327,11 @@ export class Game extends Campaign {
         const exit = battle.departure
         if (stage === 'won' || stage === 'escaped') {
           if (exit?.keepMemory !== false) this.memory.replace(battle.memory)
-          if (exit?.keepHP !== false && combat.party.some((p) => p.hp > 0))
+          if (exit?.keepHP !== false && combat.party.some((p) => p.hp > 0)) {
             this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
+            // 只有临时援军站着时，离开战斗仍需一名能在地图上行动的队员。
+            if (this.party.every((h) => !h.hp)) this.party[0].hp = 1
+          }
           if (exit?.keepItems !== false)
             this.bag.forEach((item, i) => (item.count = combat.items[i].count))
         }
@@ -328,10 +343,11 @@ export class Game extends Campaign {
           this.timers.restore(this.checkpointTimers)
         this.checkpointTimers = undefined
         this.checkpointSeed = undefined
+        const resolved = combat.enemies.filter((enemy) => !!enemy.outcome)
         this.world.resume(
           stage === 'won',
-          combat.enemies.every((enemy) => enemy.spared),
-          stage === 'won' ? victory(this.world, combat.enemies, this.project.recruits) : {},
+          resolved.length > 0 && resolved.every((enemy) => enemy.spared),
+          stage === 'won' ? victory(this.world, resolved, this.project.recruits) : {},
         )
         if (!this.closing)
           this.events.emit('battle:closed', { game: this, battle, result: stage }, battle.id)

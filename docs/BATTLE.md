@@ -7,42 +7,54 @@
 把下面的 `beacon` 注册到 `project.encounters`，再给地图选项加上 `encounter: 'beacon'`。本例故意只用一个阶段门槛，方便在两回合内看到首领改变出招。队员可以用「回信」累积饶恕，也可以把攻击打在光带中心。下列示例使用中文常量，发布多语言作品时请替换为[词典键](I18N.md)。
 
 ```ts
-import {
-  continuousGraze, sequence, spread, type EncounterSpec, type WaveFactory,
-} from 'project-ultra'
+import { continuousGraze, sequence, spread, type EncounterSpec, type WaveFactory } from 'project-ultra'
 
 const flash: WaveFactory = (round) => ({
   box: { left: 238, right: 530, top: 42, bottom: 224 },
-  radius: 4, duration: 5.8, seed: 86 + round,
+  radius: 4,
+  duration: 5.8,
+  seed: 86 + round,
   grazeRules: continuousGraze,
   pattern: sequence(
     {
-      at: 0.3, interval: 1.1, repeat: 4,
+      at: 0.3,
+      interval: 1.1,
+      repeat: 4,
       fire(a, i) {
         spread(a, {
-          x: i % 2 ? 245 : 523, y: 132, aim: { x: a.x, y: a.y },
-          count: 7, speed: 99, arc: Math.PI / 2, gaps: [3],
+          x: i % 2 ? 245 : 523,
+          y: 132,
+          aim: { x: a.x, y: a.y },
+          count: 7,
+          speed: 99,
+          arc: Math.PI / 2,
+          gaps: [3],
           shot: { radius: 5, damage: 7, turn: i % 2 ? 0.08 : -0.08 },
         })
       },
     },
-    { at: 2, fire: a => a.reshape({ left: 265, right: 503, rotation: 0.18 }, 0.8) },
-    { at: 3.6, fire: a => a.reshape({ left: 238, right: 530, rotation: 0 }, 0.7) },
+    { at: 2, fire: (a) => a.reshape({ left: 265, right: 503, rotation: 0.18 }, 0.8) },
+    { at: 3.6, fire: (a) => a.reshape({ left: 238, right: 530, rotation: 0 }, 0.7) },
   ),
 })
 
 export const beacon: EncounterSpec = {
-  enemies: [{
-    name: '灯塔守信人', hp: 220, defense: 2,
-    gates: [{ hp: 110, mercy: 50 }],
-    acts: [
-      { name: '回信', mercy: 50 },
-      { name: '道晚安', mercy: 20, perform: () => ({ fatigue: 55 }) },
-    ],
-    react: ({ quality, plan }) =>
-      plan.command.kind === 'attack' && quality < 0.45
-        ? { dodge: true, message: '信封从剑下溜走了。' } : undefined,
-  }],
+  enemies: [
+    {
+      name: '灯塔守信人',
+      hp: 220,
+      defense: 2,
+      gates: [{ hp: 110, mercy: 50 }],
+      acts: [
+        { name: '回信', mercy: 50 },
+        { name: '道晚安', mercy: 20, perform: () => ({ fatigue: 55 }) },
+      ],
+      react: ({ quality, plan }) =>
+        plan.command.kind === 'attack' && quality < 0.45
+          ? { dodge: true, message: '信封从剑下溜走了。' }
+          : undefined,
+    },
+  ],
   waves: [flash],
   waveNames: ['回光'],
   rules: { transition: { enter: 0.5, exit: 0.28 }, attackTP: true },
@@ -58,11 +70,16 @@ export const beacon: EncounterSpec = {
     return {
       order: ['act', 'spare'],
       hint: '注意横穿菜单的光点。',
-      hazards: [{
-        id: 'light-' + Math.floor(cycle),
-        x: 780 * (cycle % 1), y: 317,
-        warning: cycle % 1 < 0.12, radius: 9, damage: 2,
-      }],
+      hazards: [
+        {
+          id: 'light-' + Math.floor(cycle),
+          x: 780 * (cycle % 1),
+          y: 317,
+          warning: cycle % 1 < 0.12,
+          radius: 9,
+          damage: 2,
+        },
+      ],
     }
   },
 }
@@ -70,11 +87,11 @@ export const beacon: EncounterSpec = {
 
 ## 分清三层时钟
 
-| 层 | 所有者 | 扩展点 |
-| --- | --- | --- |
-| 回合结算 | [Combat](../src/engine/combat.ts) | `plan`、`undo`、`resolve` 管指令和资源。状态、阶段、伤害及行动结果都在这一层 |
-| 交互流程 | [Encounter](../src/engine/encounter.ts) | `command`、`target`、`detail`、`timing`、`log`、`speech`、`wave`、`won`、`lost`。只给当前阶段传输入 |
-| 实时弹幕 | [Arena](../src/engine/arena.ts) | 120 Hz 固定步，时间用秒，距离用逻辑像素，角度用弧度。`Arena.update` 接收模拟时间、按住的键和可选指针坐标 |
+| 层       | 所有者                                  | 扩展点                                                                                                   |
+| -------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 回合结算 | [Combat](../src/engine/combat.ts)       | `plan`、`undo`、`resolve` 管指令和资源。状态、阶段、伤害及行动结果都在这一层                             |
+| 交互流程 | [Encounter](../src/engine/encounter.ts) | `command`、`target`、`detail`、`timing`、`log`、`speech`、`wave`、`won`、`lost`。只给当前阶段传输入      |
+| 实时弹幕 | [Arena](../src/engine/arena.ts)         | 120 Hz 固定步，时间用秒，距离用逻辑像素，角度用弧度。`Arena.update` 接收模拟时间、按住的键和可选指针坐标 |
 
 默认播放器每秒推进 60 个逻辑帧。自定义宿主每帧调用一次 `Game.step` 即可让剧情中的战斗前进。只测试战斗时可以创建独立的 `game.encounter(id)` 再驱动它。不要同时手动推进它内部的 `Arena`，否则一帧会算两次。框的展开和收回隔离了有效判定时间。
 
@@ -122,7 +139,9 @@ import { styles, layers, paintTension } from 'project-ultra/player'
 export function meter(b: Encounter) {
   const life = b.scope.fork()
   styles.gauge.patch(life, (s, { readout }) => ({
-    ...s, title: readout.cost > readout.available ? '!' : 'TP', full: '#afffee',
+    ...s,
+    title: readout.cost > readout.available ? '!' : 'TP',
+    full: '#afffee',
   }))
   layers.gauge.wrap(life, (v, next) => {
     if (v.battle.stage === 'wave') {
@@ -150,11 +169,19 @@ export function hidden(life: EnemyLife) {
     if (target.side !== 'enemy' || target.id !== life.agent.id) return s
     const n = Math.min(4, battle.round)
     return {
-      ...s, size: 22,
+      ...s,
+      size: 22,
       badges: [...(s.badges ?? []), { id: 'mask', color: '#aedbff', text: '?' }],
       meters: [
         { id: 'hp', title: 'HP', text: '???', fraction: 0, fill: '#fff', empty: '#5c1b39' },
-        { id: 'phase', title: '月相', text: n + '/4', fraction: n/4, fill: '#817fe8', empty: '#391e69' },
+        {
+          id: 'phase',
+          title: '月相',
+          text: n + '/4',
+          fraction: n / 4,
+          fill: '#817fe8',
+          empty: '#391e69',
+        },
       ],
     }
   })
@@ -188,6 +215,37 @@ export function deploy({ scope, agent }: EnemyLife) {
 
 内置画笔把同一坐标传给敌人、准星、命中效果与气泡。自定义表演可参照[拦截轨迹](../src/example/relay/intercept.ts)。对白分页也会测量站位，建议让说话者在同一句期间保留足够的横向空间，或为气泡给定固定 `area`。
 
+### 候场、暂离和中途入队
+
+在遭遇的 `enemies` 里给角色填 `id`，用 `reserve: true` 让它暂时留在场外。也能在战斗中创建角色。下面在第一个对手退场时，让后备上场，同时增援一个临时队友。把函数赋给遭遇的 `setup`，敌人列表应有 `west` 和候场的 `east`。
+
+```ts
+import type { Encounter } from 'project-ultra'
+
+export function changeWatch(b: Encounter) {
+  b.scope.on('enemy:leave', (e) => {
+    if (e.target !== 'west') return
+    b.lineup.request({
+      enemy: { enter: ['east'] },
+      party: { add: [{ id: 'pilot', name: '引航员', hp: 60, attack: 9, skills: [] }] },
+    })
+  })
+  b.scope.on('lineup:change', ({ data: { result } }) => {
+    for (const i of result.enemy.entered)
+      b.scope.emit('user:arrival', { index: i }, b.combat.agents[i].id)
+  })
+}
+```
+
+默认在下一个安全时机生效。`opening` 在初始敌人装配后，`menu` 在根指令页且还没有预订行动的模拟步，`opposition` 在我方行动演出后、胜负判断和敌方选招前，`round` 在本波结束、新一轮开始前。在 `lineup:change` 中再次请求会等到下一个时机。要在最后一名敌人退场时追加下一批，请在 `enemy:leave` 里使用默认时机，并让请求归战斗持有。退场者自己的作用域即将被释放。
+
+- `request(changes, at, owner)` 返回带状态的单据。操作仍为 `pending` 时可以 `cancel()`。可选的 `owner` 被释放也会撤销待办。`lineup:before` 允许取消或改写整批变动，校验失败会记入诊断并发出 `lineup:reject`。战斗结束后未执行的请求为 `closed`。
+- `enter` 和 `withdraw` 按稳定 ID 或原数组下标引用。两方一起校验、一起变更。`add` 须有唯一 ID。`combat.fielded` 含在场倒下的队员，`combat.living` 只含能存活的在场队员。临时队友随战斗结束离开。
+- 暂离的敌人发出 `enemy:withdraw`，卸载当前的演出与监听。再次登场会重新运行 `setup`，保留之前的个体记忆和状态。暂离不计入战果。已经解决的敌人不能回场。
+- 只用纯战斗模型的项目可以在无待结算行动时调用 `combat.deploy`。使用 `Encounter` 时请走 `lineup`，让表演、敌人作用域和战役记录同步更新。
+
+[查看完整演练与失败用例](../tests/lineup.test.mjs)
+
 ## 怪物如何一起行动
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。
@@ -208,15 +266,15 @@ export function deploy({ scope, agent }: EnemyLife) {
 
 ## 七种灵魂和特殊弹体
 
-| 模式 | 控制 | 源码示例 |
-| --- | --- | --- |
-| `free` | 自由移动，`a.reshape` 平移、伸缩或旋转框。弹体逻辑使用旋转前的局部坐标 | [休止与间奏](../src/example/studies.ts) |
-| `gravity` | `pull` 指定四向重力，`redirect` 改向。`platforms`、`jumpWindow`、`shortHop` 控制落脚、起跳宽容时间与松键收跳 | [升降台](../src/example/railway/platforms.ts) |
-| `guard` | `guardSides` 选 4 或 8 个方向，`blocks` 设格挡次数或禁止格挡 | [对位](../src/example/studies.ts) |
-| `shot` | 可以蓄力，`durability` 指定耐久。普通弹削 1，蓄力弹削 4 | [打孔](../src/example/railway/inspection.ts) |
-| `dash` | 按下或松键冲刺，`break`、`parry`、`bounce` 分别击碎、反击或踏跳，`altitude` 可限制有效高度 | [佯攻](../src/example/railway/syncopation.ts) · [连续踏跳](../src/example/railway/springs.ts) |
-| `rail` | `lanes` 指定横轨数量，`rails` 可以定义分叉节点与边 | [五线谱和岔路](../src/example/studies.ts) |
-| `light` | `exposure` 指定净化所需照射时间，配合拾取事件构成资源循环 | [暗战](../src/example/angler/waves.ts) |
+| 模式      | 控制                                                                                                         | 源码示例                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `free`    | 自由移动，`a.reshape` 平移、伸缩或旋转框。弹体逻辑使用旋转前的局部坐标                                       | [休止与间奏](../src/example/studies.ts)                                                       |
+| `gravity` | `pull` 指定四向重力，`redirect` 改向。`platforms`、`jumpWindow`、`shortHop` 控制落脚、起跳宽容时间与松键收跳 | [升降台](../src/example/railway/platforms.ts)                                                 |
+| `guard`   | `guardSides` 选 4 或 8 个方向，`blocks` 设格挡次数或禁止格挡                                                 | [对位](../src/example/studies.ts)                                                             |
+| `shot`    | 可以蓄力，`durability` 指定耐久。普通弹削 1，蓄力弹削 4                                                      | [打孔](../src/example/railway/inspection.ts)                                                  |
+| `dash`    | 按下或松键冲刺，`break`、`parry`、`bounce` 分别击碎、反击或踏跳，`altitude` 可限制有效高度                   | [佯攻](../src/example/railway/syncopation.ts) · [连续踏跳](../src/example/railway/springs.ts) |
+| `rail`    | `lanes` 指定横轨数量，`rails` 可以定义分叉节点与边                                                           | [五线谱和岔路](../src/example/studies.ts)                                                     |
+| `light`   | `exposure` 指定净化所需照射时间，配合拾取事件构成资源循环                                                    | [暗战](../src/example/angler/waves.ts)                                                        |
 
 `a.setMode` 可以在同一波里切换形态。`sequence` 按时间调度，`repeat` 包含第一次。`ring`、`spread`、`beam`、`drop` 可生成圆环、扇形、预警光束与拾取物。`warning` 期间弹体仍在运动，`lifetime` 从生成时开始计时。`rule: 'moving'` 只伤害移动者，`'still'` 只伤害静止者。`tick` 在运动前执行，`onEvent` 可处理接触并发射下一步才开始移动的子弹。
 

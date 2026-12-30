@@ -66,7 +66,7 @@ export function victory(world: World, enemies: readonly Readonly<EnemyState>[], 
   for (const e of enemies) {
     const outcome = e.outcome ?? (e.spared ? 'spared' : 'defeated')
     count[outcome]++
-    if (!e.recruit) continue
+    if (!e.recruit || !Object.hasOwn(book, e.recruit)) continue
     changed.add(e.recruit)
     world.record({ add: { ['recruit.' + e.recruit + '.' + outcome]: 1 } })
   }

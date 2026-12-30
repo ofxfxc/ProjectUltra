@@ -49,6 +49,8 @@ export {
   type MenuContext,
   type MenuHazard,
 } from './encounter/menu.ts'
+import { BattleLineup, type Lineup } from './encounter/lineup.ts'
+export type { Lineup, LineupPoint, LineupTicket, LineupRequest } from './encounter/lineup.ts'
 import { Opposition } from './encounter/opposition.ts'
 export { practiceArena, practiceCount, practiceName, practiceTop } from './encounter/practice.ts'
 export { composeWaves, createArena } from './encounter/strategy.ts'
@@ -69,6 +71,8 @@ export interface EncounterContext {
   events?: GameBus
   memory?: Memory
   deferStart?: boolean
+  /** @brief 宿主额外检查剧情名册、资源或 DLC 条件，失败时抛错以拒绝换阵。 */
+  validateDeployment?: (changes: import('./combat.ts').Deployment) => void
 }
 
 /**
@@ -176,6 +180,11 @@ export class Encounter {
   timing?: AttackTrack
   private readonly opposition: Opposition
   private readonly lifecycle: Lifecycle
+  private readonly queue: BattleLineup
+  /** @brief 脚本可在任意时间请求援军、临时退场或换人，演出与选令不会被截断。 */
+  get lineup(): Lineup {
+    return this.queue
+  }
   /** @brief 所有实例的作用域，离场者保留可查询身份，临时行为自动结束。 */
   get enemies() {
     return this.lifecycle.members
@@ -217,6 +226,11 @@ export class Encounter {
     this.combat = prepareBattle(spec, heroes, items, i18n, retry)
     this.notify = notify
     this.lifecycle = new Lifecycle(this)
+    this.queue = new BattleLineup(
+      this,
+      (delta) => this.lifecycle.change(delta),
+      context.validateDeployment,
+    )
     this.opposition = new Opposition(this, this.lifecycle, notify)
     this.disturbance = new MenuTrack(this)
     if (this.combat.phase === 'lost') this.stage = 'lost'
@@ -227,7 +241,11 @@ export class Encounter {
   start() {
     if (this.started || this.scope.disposed) return
     this.started = true
-    this.lifecycle.start()
+    this.lifecycle.start(() => {
+      this.queue.flush('opening')
+      if (!this.scope.disposed && !this.finished)
+        this.events.emit('battle:round', { battle: this, round: this.round }, this.id)
+    })
     this.readouts.publish(this)
   }
 
@@ -307,6 +325,7 @@ export class Encounter {
     if (this.exitData && stage !== 'escaped') return
     const from = this.stage
     this.stage = stage
+    if (this.finished) this.queue.close()
     this.elapsed = 0
     this.path = path
     this.cursor = cursor
@@ -427,6 +446,8 @@ export class Encounter {
   }
 
   private afterLog() {
+    this.queue.flush('opposition')
+    if (this.scope.disposed || this.finished) return
     if (this.combat.phase === 'won') {
       this.enter('won')
       this.notify('win')
@@ -448,7 +469,10 @@ export class Encounter {
   }
 
   private endTurn() {
-    const state = this.opposition.finish()
+    this.opposition.finish()
+    this.queue.flush('round')
+    if (this.scope.disposed || this.finished) return
+    const state = this.combat.phase
     if (state === 'won' || state === 'lost') {
       this.enter(state)
       this.notify(state === 'won' ? 'win' : 'lose')
@@ -653,6 +677,11 @@ export class Encounter {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的战斗步长')
     if (this.scope.disposed) return
     if (routeActivity(this.events, dt, held, pressed, pointer)) return
+    if (this.stage === 'command' && !this.combat.plans.length && this.queue.flush('menu')) {
+      if (this.finished || this.scope.disposed || topActivity(this.events)) return
+      this.cursor = Math.min(this.cursor, Math.max(0, this.options.length - 1))
+      this.readouts.publish(this)
+    }
     const stage = this.stage,
       path = this.path,
       actor = this.combat.actor

@@ -1,5 +1,7 @@
 /** @file 战斗各阶段的拦截点与通知。 */
 import type { TensionReadout, TargetReadout } from './readout.ts'
+import type { LineupRequest } from './lineup.ts'
+import type { DeploymentResult } from '../combat.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../combat.ts'
 import type { Intent, AttackIntent, TeamTurn, WaveReport } from './model.ts'
@@ -71,6 +73,14 @@ export interface EnemyLife {
 
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
+  /** @brief 换阵提交前可修改 changes 或取消整批调动。 */
+  'lineup:before': LineupRequest
+  /** @brief 双方阵容已变，临时离场作用域已释放，新上场个体已装配。 */
+  'lineup:change': LineupRequest & { result: DeploymentResult }
+  /** @brief 换阵校验失败，整批未提交。 */
+  'lineup:reject': LineupRequest & { issue: Incident }
+  /** @brief 敌人暂时离开，随即清理本次上场的作用域。不会结算招募或胜负。 */
+  'enemy:withdraw': EnemyLife
   /** @brief 进入战斗或已结算 TP、预留余额、消耗预览、黑暗状态变化。重绘不触发。 */
   'battle:tp': { battle: Encounter; previous?: TensionReadout; current: TensionReadout }
   /** @brief 打开目标页、移动至另一目标、目标读数变化或退出选取。离开时 current 为空。 */
