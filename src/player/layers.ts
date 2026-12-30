@@ -24,7 +24,7 @@ import type { TargetCaptionView } from './battle/target-caption.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
 import type { HealthNumberView } from './battle/numbers.ts'
-import type { TensionView } from './battle/gauge.ts'
+import type { TensionView, TensionPart } from './battle/gauge.ts'
 import type { BubbleView } from './bubbles.ts'
 import type { Ink } from './paint.ts'
 
@@ -152,6 +152,8 @@ export const layers = {
   badge: new PaintLayer<TargetBadgeView>('badge'),
   stat: new PaintLayer<TargetStatView>('stat'),
   gauge: new PaintLayer<TensionView>('gauge'),
+  gaugeFill: new PaintLayer<TensionPart>('gaugeFill'),
+  gaugeLabel: new PaintLayer<TensionPart>('gaugeLabel'),
   party: new PaintLayer<
     BattleView & Point & { index: number; scale: number; pose: PartyPose; action?: ActionPose }
   >('party'),

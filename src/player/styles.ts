@@ -55,7 +55,53 @@ export class StyleLayer<S extends object, C extends object> {
   }
 }
 
+function validateTension(style: TensionStyle) {
+  for (const value of [
+    style.width,
+    style.height,
+    style.x,
+    style.y,
+    style.enter,
+    style.size,
+    style.lineHeight,
+  ])
+    if (value !== undefined && !Number.isFinite(value)) throw new TypeError('TP 布局必须使用有限数')
+  if (
+    (style.ticks !== undefined &&
+      (!Number.isInteger(style.ticks) || style.ticks < 0 || style.ticks > 10)) ||
+    (style.meterOnly !== undefined && typeof style.meterOnly !== 'boolean') ||
+    (style.labelSide !== undefined && !['auto', 'left', 'right', 'hidden'].includes(style.labelSide)) ||
+    (style.digits !== undefined && !['native', 'printed', 'numeric'].includes(style.digits))
+  )
+    throw new RangeError('TP 刻度或侧标选项无效')
+  if (
+    [
+      style.title,
+      style.font,
+      style.fill,
+      style.empty,
+      style.cost,
+      style.full,
+      style.dark,
+      style.darkFull,
+      style.edge,
+      style.ink,
+      style.income,
+      style.reserved,
+      style.shortfall,
+    ].some((value) => value !== undefined && typeof value !== 'string')
+  )
+    throw new TypeError('TP 文字或颜色无效')
+}
+
 function validateTarget(style: TargetStyle) {
+  if (
+    (style.caption !== undefined && !['auto', 'always', 'hidden'].includes(style.caption)) ||
+    (style.headings !== undefined && !['native', 'hidden'].includes(style.headings)) ||
+    (style.badgesMode !== undefined &&
+      !['native', 'focused', 'symbols', 'hidden'].includes(style.badgesMode))
+  )
+    throw new RangeError('目标名牌或状态标记的显示方式无效')
   if (style.accent !== undefined && style.accent !== false && typeof style.accent !== 'string')
     throw new TypeError('目标名渐变色无效')
   if (style.name !== undefined && typeof style.name !== 'string') throw new TypeError('目标名必须是文字')
@@ -147,7 +193,10 @@ export const styles = {
       throw new TypeError('判定条方向、文字或颜色无效')
   }),
   target: new StyleLayer<TargetStyle, TargetRow>('target', validateTarget),
-  gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>('gauge'),
+  gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>(
+    'gauge',
+    validateTension,
+  ),
   bubble: new StyleLayer<BubbleStyle, { battle: Encounter; line: SpeechFrame }>('bubble'),
   dialogue: new StyleLayer<DialogueStyle, { game: Game; line: Dialogue }>('dialogue'),
 }

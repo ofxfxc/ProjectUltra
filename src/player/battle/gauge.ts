@@ -3,10 +3,12 @@ import { tensionReadout, type TensionReadout } from '../../engine/index.ts'
 import { shown, type Motion } from '../effects/motion.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
-import { label, limit, type Typeface } from '../typography.ts'
-import { glint, stamp, type Ink } from '../paint.ts'
+import { limit, type Typeface } from '../typography.ts'
+import { tensionLayout, tensionLevel, type TensionLayout } from './gauge-geometry.ts'
+import { paintTensionLabel } from './gauge-label.ts'
+import { glint, type Ink } from '../paint.ts'
 
-/** @brief x、y 指槽的左上角。槽左侧预留 36 像素给标题和读数。时长为秒，0 关闭入场。 */
+/** @brief x、y 指槽的左上角。默认预留 36 像素给侧标。时长为秒，0 关闭入场。 */
 export interface TensionStyle extends Typeface {
   x?: number
   y?: number
@@ -22,6 +24,15 @@ export interface TensionStyle extends Typeface {
   cost?: string
   shortfall?: string
   reserved?: string
+  /** @brief 尚未结算的回合内收入。 */
+  income?: string
+  ink?: string
+  darkFull?: string
+  labelSide?: 'auto' | 'left' | 'right' | 'hidden'
+  /** @brief 默认使用点阵和 MAX，printed 使用字体，numeric 在满槽时仍写 100%。 */
+  digits?: 'native' | 'printed' | 'numeric'
+  /** @brief 均分轨道的内部刻度数量，0 至 10。 */
+  ticks?: number
   /** @brief 不显示标题和数字，便于另一个组件单独接管读数。 */
   meterOnly?: boolean
 }
@@ -37,30 +48,10 @@ export interface TensionView extends BattleView {
   pulse: number
 }
 
-const tee = ['#######', '#######', '..###..', '..###..', '..###..', '..###..', '..###..']
-const pee = ['######.', '#######', '##...##', '#######', '######.', '##.....', '##.....']
-
-function lettering(c: Ink, x: number, y: number, n: number, style: TensionStyle, color: string) {
-  if (style.meterOnly) return
-  const size = limit(style.size, 24, 10, 32)
-  const line = limit(style.lineHeight, size - 2, 10, 35)
-  const print = (s: string, dx: number, dy: number, tint: string) => {
-    label(c, s, x - 18 + dx, y + dy + 2, 32, size, '#050207', style.font, 'center')
-    label(c, s, x - 18 + dx, y + dy, 32, size, tint, style.font, 'center')
-  }
-  if (style.title !== undefined || style.font) print(style.title ?? 'TP', 0, -line * 1.45, color)
-  else {
-    for (const offset of [2, 0]) {
-      stamp(c, tee, x - 32, y - 45 + offset, 2, offset ? '#000' : color)
-      stamp(c, pee, x - 21, y - 36 + offset, 2, offset ? '#000' : color)
-    }
-  }
-  if (n === 100) {
-    for (let i = 0; i < 3; i++) print('MAX'[i], -4 + i * 4, i * line, color)
-  } else {
-    print(String(n), 0, 0, '#fff')
-    print('%', 2, line, '#fff')
-  }
+/** @brief 槽体与侧标分别进入独立的画笔层。两者共享同一位置与换色结果。 */
+export interface TensionPart extends TensionView {
+  layout: TensionLayout
+  color: string
 }
 
 function shell(c: Ink, x: number, y: number, w: number, h: number, color: string) {
@@ -69,29 +60,52 @@ function shell(c: Ink, x: number, y: number, w: number, h: number, color: string
   c.fillRect(x, y + 3, w, h - 6)
 }
 
-/** @brief 绘制连续填充、收支尾迹、预留与不足。适用于自定义画笔调用或重定位。 */
-export function paintTension(view: Readonly<TensionView>) {
-  const { c, battle, time, amount, front, trail, style, opening, pulse, readout } = view
-  const w = limit(style.width, 26, 12, 144),
-    h = limit(style.height, 198, 32, 267)
-  const left = limit(style.x, 38, 0, 768 - w)
-  const x = left - Math.round((1 - opening) ** 3 * (left + w + 6))
-  const y = limit(style.y, 30, 0, 271 - h)
-  const bottom = y + h - 4
-  const at = (p: number) => bottom - Math.round(((h - 8) * Math.min(100, Math.max(0, p))) / 100)
+/** @brief 消费预览在余额足够时标出扣除区间，不足时额外标出缺口。 */
+function preview({ c, layout, readout, amount, style, time }: Readonly<TensionPart>) {
+  const bill = readout.cost
+  if (!(bill > 0)) return
+  const { x, w } = layout.fill
+  const top = tensionLevel(layout, amount)
+  const end = tensionLevel(layout, amount - bill)
+  const price = tensionLevel(layout, bill)
+  const missing = bill > amount
+  const cost = style.cost ?? '#fff4ad'
+  const warning = style.shortfall ?? '#fc294b'
+  c.save()
+  c.globalAlpha *= 0.5 + 0.24 * Math.sin(time * 9)
+  c.fillStyle = cost
+  c.fillRect(x, top, w, Math.max(0, end - top))
+  if (missing) {
+    c.fillStyle = warning
+    c.fillRect(x, price, w, Math.max(0, top - price))
+  }
+  c.restore()
+  c.fillStyle = missing ? warning : cost
+  c.fillRect(x - 2, missing ? price : end - 2, w + 4, 2)
+}
+
+/** @brief 排队中的净收支单独占右缘，叠加在动画和花费之后。战报只播放已经结算的读数。 */
+function budget({ c, layout, readout, style, battle }: Readonly<TensionPart>) {
+  if (readout.total === readout.available || battle.stage === 'log') return
+  const stored = tensionLevel(layout, readout.total),
+    plan = tensionLevel(layout, readout.available)
+  const { x, w } = layout.fill
+  const track = Math.min(3, Math.max(1, Math.floor(w / 4)))
+  c.fillStyle = stored < plan ? (style.reserved ?? '#bc76ff') : (style.income ?? '#55faca')
+  c.fillRect(x + w - track, Math.min(stored, plan), track, Math.abs(plan - stored))
+}
+
+/** @brief 槽体、尾迹、消费区间和收支。可以只替换本层并保留默认侧标。 */
+export function paintTensionFill(view: Readonly<TensionPart>) {
+  const { c, time, layout, color, readout, amount, front, trail, style, pulse } = view
+  const { x, y, w, h } = layout.track
   const full = amount === 100
-  const color = full
-    ? (style.full ?? '#ffec39')
-    : readout.darkness
-      ? (style.dark ?? '#168aff')
-      : (style.fill ?? '#ff8b18')
-  const lit = readout.darkness && !full ? '#79e1ff' : '#ffe26d'
-  const level = at(front),
-    old = at(trail)
+  const lit = readout.darkness ? '#79e1ff' : '#ffe26d'
+  const level = tensionLevel(layout, front),
+    old = tensionLevel(layout, trail)
   const edge = style.edge ?? (full ? '#fff69a' : '#d4d1d8')
   const spent = style.shortfall ?? '#fc294b'
-  const cost = style.cost ?? '#fff4ad'
-  const stored = at(battle.stage === 'log' ? amount : readout.total)
+  const bottom = y + h - 4
   c.save()
   shell(c, x - 2, y - 2, w + 4, h + 4, '#040206')
   shell(c, x, y, w, h, edge)
@@ -99,28 +113,22 @@ export function paintTension(view: Readonly<TensionView>) {
   c.fillRect(x + 2, y + 2, w - 4, h - 4)
   c.fillStyle = style.empty ?? '#391524'
   c.fillRect(x + 4, y + 4, w - 8, h - 8)
-  // 已预留但尚未扣除的 TP 只占一根细轨。动画尾迹和预算互不覆盖。
-  if (stored < at(amount)) {
-    c.fillStyle = style.reserved ?? '#bc76ff'
-    c.fillRect(x + w - 7, stored, 3, at(amount) - stored)
-  }
   c.fillStyle = color
   c.fillRect(x + 4, level, w - 8, bottom - level)
   if (level !== old) {
     c.fillStyle = level > old ? spent : lit
     c.fillRect(x + 4, Math.min(old, level), w - 8, Math.abs(old - level))
   }
-  const bill = readout.cost
-  if (bill > 0) {
-    const top = at(Math.max(bill, amount)),
-      end = at(amount - bill)
-    c.save()
-    c.globalAlpha *= 0.48 + 0.19 * Math.sin(time * 9)
-    c.fillStyle = bill > amount ? spent : cost
-    c.fillRect(x + 4, top, w - 8, end - top)
-    c.restore()
-    c.fillStyle = bill > amount ? spent : cost
-    c.fillRect(x + 2, bill > amount ? top : end - 2, w - 4, 2)
+  preview(view)
+  const ticks = limit(style.ticks, 0, 0, 10)
+  for (let i = 1; i <= ticks; i++) {
+    c.fillStyle = edge
+    c.fillRect(
+      x + 1,
+      tensionLevel(layout, (100 * i) / (ticks + 1)) - 1,
+      Math.min(7, Math.floor(w / 3)),
+      2,
+    )
   }
   if (front > 0) {
     c.fillStyle = full ? '#ffffc2' : '#fff'
@@ -129,12 +137,31 @@ export function paintTension(view: Readonly<TensionView>) {
     if (pulse > 0) glint(c, x + w - 3, level, 3 + 7 * pulse, lit)
     if (full) {
       const k = (time * 1.25) % 1
+      c.save()
       c.globalAlpha *= Math.sin(k * Math.PI)
       glint(c, x + w - 2, Math.round(y + h - (h - 8) * k), 5, '#fff9a2')
+      c.restore()
     }
   }
+  budget(view)
   c.restore()
-  lettering(c, x, y + Math.round(h * 0.41), amount, style, color)
+}
+
+/** @brief 既可替换整个 TP 组件，也可以通过 gaugeFill 和 gaugeLabel 只替换一个部分。 */
+export function paintTension(view: Readonly<TensionView>) {
+  const { style, battle, amount, readout } = view
+  const layout = tensionLayout(style, view.opening)
+  const full = amount === 100
+  const color = readout.darkness
+    ? full
+      ? (style.darkFull ?? '#78e7ff')
+      : (style.dark ?? '#168aff')
+    : full
+      ? (style.full ?? '#ffec39')
+      : (style.fill ?? '#ff8b18')
+  const part = { ...view, layout, color }
+  layers.gaugeFill.draw(battle.events, part, () => paintTensionFill(part))
+  if (layout.label) layers.gaugeLabel.draw(battle.events, part, () => paintTensionLabel(part))
 }
 
 /** @brief 先应用主题和插件样式，再交给可替换的组件。 */

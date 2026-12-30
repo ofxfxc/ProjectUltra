@@ -99,7 +99,15 @@ export { paintStrike, type StrikeStyle, type StrikeContext, type StrikeView } fr
 export { applyBattleLook, type LookOptions, type LookContext } from './looks/bind.ts'
 export { lookFields, readBattleLook, type BattleLook, type LookPart } from './looks/model.ts'
 export { paintHealthNumber, type HealthNumberView } from './battle/numbers.ts'
-export { paintTension, type TensionView, type TensionStyle } from './battle/gauge.ts'
+export { tensionLevel, tensionLayout, type TensionLayout } from './battle/gauge-geometry.ts'
+export { paintTensionLabel } from './battle/gauge-label.ts'
+export {
+  paintTension,
+  paintTensionFill,
+  type TensionPart,
+  type TensionView,
+  type TensionStyle,
+} from './battle/gauge.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'
 
