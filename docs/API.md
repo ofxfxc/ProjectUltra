@@ -14291,6 +14291,7 @@ export class PixelStage {
   get pixels(): Uint32Array<ArrayBufferLike>;
   get camera(): Projection;
   begin(camera: Projection, background?: number): void;
+  beginFrom(base: PixelStage): void;
   face(points: readonly Position3[], color: number, id?: string): void;
   box(min: Point3, size: Point3, colors: FaceColors | number, id?: string): void;
   sprite(at: Position3, texture: PixelTexture, id?: string, options?: BillboardOptions): void;
@@ -14314,6 +14315,10 @@ export class PixelStage {
 #### `begin`
 
 清理上一帧。省略底色即可在场景下方使用其他画笔绘制天空。
+
+#### `beginFrom`
+
+从预绘制场景开始一帧。复制相机、颜色、深度和拾取信息，后续绘制不会改变原场景。
 
 #### `face`
 

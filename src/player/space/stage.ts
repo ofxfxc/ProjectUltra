@@ -30,6 +30,7 @@ export class PixelStage {
   readonly pixel: number
   private readonly buffer: Buffers
   private lens = new Projection()
+  private eye: Point3 = { x: 0, y: 0, z: 1 }
   private readonly names: string[] = []
   private readonly ids = new Map<string, number>()
   private output?: { ctx: Ink; image: ImageData }
@@ -56,11 +57,30 @@ export class PixelStage {
   /** @brief 清理上一帧。省略底色即可在场景下方使用其他画笔绘制天空。 */
   begin(camera: Projection, background?: number) {
     this.lens = camera
+    this.eye = camera.ray({ x: camera.pose.cx, y: camera.pose.cy }).dir
     this.names.length = 0
     this.ids.clear()
     this.pixels.fill(background === undefined ? 0 : packed(background))
     this.buffer.depths.fill(-Infinity)
     this.buffer.tags.fill(0)
+  }
+  /** @brief 从预绘制场景开始一帧。复制相机、颜色、深度和拾取信息，后续绘制不会改变原场景。 */
+  beginFrom(base: PixelStage) {
+    if (
+      this === base ||
+      this.width !== base.width ||
+      this.height !== base.height ||
+      this.pixel !== base.pixel
+    )
+      throw RangeError('底图需要另一座相同分辨率的舞台')
+    this.lens = base.lens
+    this.eye = base.eye
+    this.pixels.set(base.pixels)
+    this.buffer.depths.set(base.buffer.depths)
+    this.buffer.tags.set(base.buffer.tags)
+    this.names.length = 0
+    this.ids.clear()
+    for (const id of base.names) this.tag(id)
   }
   private tag(id?: string) {
     if (!id) return 0
@@ -95,12 +115,26 @@ export class PixelStage {
       f = { x: u, y, z: h },
       g = { x: u, y: v, z: h },
       j = { x, y: v, z: h }
-    this.face([a, b, c, d], paint.bottom ?? paint.top, id)
-    this.face([a, b, f, e], paint.back ?? paint.front ?? paint.top, id)
-    this.face([d, c, g, j], paint.front ?? paint.top, id)
-    this.face([a, d, j, e], paint.left ?? paint.right ?? paint.top, id)
-    this.face([b, c, g, f], paint.right ?? paint.front ?? paint.top, id)
-    this.face([e, f, g, j], paint.top, id)
+    // 封闭物体只光栅化朝向观察者的面。与近裁剪面相交时保留内侧，避免切开后出现空洞。
+    const eye = this.eye,
+      focus = this.lens.pose,
+      k = focus.perspective
+    const near =
+      k > 0 &&
+      k *
+        ((eye.x >= 0 ? u - focus.x : x - focus.x) * eye.x +
+          (eye.y >= 0 ? v - focus.y : y - focus.y) * eye.y +
+          (eye.z >= 0 ? h - focus.z : z - focus.z) * eye.z) >=
+        31 / 32
+    if (near || eye.z + k * (focus.z - z) < 0) this.face([a, b, c, d], paint.bottom ?? paint.top, id)
+    if (near || eye.y + k * (focus.y - y) < 0)
+      this.face([a, b, f, e], paint.back ?? paint.front ?? paint.top, id)
+    if (near || eye.y + k * (focus.y - v) > 0) this.face([d, c, g, j], paint.front ?? paint.top, id)
+    if (near || eye.x + k * (focus.x - x) < 0)
+      this.face([a, d, j, e], paint.left ?? paint.right ?? paint.top, id)
+    if (near || eye.x + k * (focus.x - u) > 0)
+      this.face([b, c, g, f], paint.right ?? paint.front ?? paint.top, id)
+    if (near || eye.z + k * (focus.z - h) > 0) this.face([e, f, g, j], paint.top, id)
   }
 
   /** @brief 面向镜头的透明像素贴图。避开无效深度，按脚底和其他几何体逐像素判遮挡。 */

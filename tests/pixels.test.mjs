@@ -143,3 +143,62 @@ test('世界点击读取上次实际绘制的 ID。开启对话后不会同时�
   assert.equal(w.tap({ x: 370, y: 205 }), false)
   assert.equal(seen.length, 3)
 })
+
+test('预绘制静态场景保留深度和拾取 ID，不污染下一帧', () => {
+  const base = new PixelStage(80, 46, 1),
+    live = new PixelStage(80, 46, 1)
+  base.begin(new Projection(pose))
+  base.box({ x: 3, y: 3, z: 0 }, { x: 50, y: 34, z: 10 }, 0x438ac6, 'wall')
+  live.beginFrom(base)
+  live.box({ x: 3, y: 3, z: -10 }, { x: 20, y: 16, z: 5 }, 0x234b6c, 'behind')
+  assert.deepEqual(live.pixels, base.pixels)
+  assert.equal(live.pick(8, 8).id, 'wall')
+  live.box({ x: 3, y: 3, z: 11 }, { x: 20, y: 16, z: 5 }, 0x234b6c, 'front')
+  assert.equal(live.pick(8, 8).id, 'front')
+  assert.equal(base.pick(8, 8).id, 'wall')
+  live.beginFrom(base)
+  base.begin(new Projection({ tilt: 0.5 }))
+  assert.equal(live.pick(8, 8).id, 'wall')
+  assert.equal(live.camera.pose.tilt, 0)
+  assert.throws(() => live.beginFrom(live))
+  assert.throws(() => live.beginFrom(new PixelStage()))
+})
+test('实体盒的背面剔除与手绘六面在正交、透视和近裁剪下逐像素一致', () => {
+  for (const yaw of [0, 0.55, 1.47, 3.11, 5.8])
+    for (const tilt of [0, 1.2, -2.4])
+      for (const perspective of [0, 0.008, 0.054]) {
+        const lens = new Projection({ ...pose, yaw, tilt, perspective, roll: 0.07 })
+        const a = new PixelStage(80, 46, 1),
+          b = new PixelStage(80, 46, 1)
+        a.begin(lens)
+        b.begin(lens)
+        a.box(
+          { x: 19, y: 7, z: -8 },
+          { x: 37, y: 29, z: 20 },
+          { top: 1, bottom: 2, front: 3, back: 4, left: 5, right: 6 },
+          'sample',
+        )
+        const p = Array.from({ length: 8 }, (_, i) => ({
+          x: i & 1 ? 56 : 19,
+          y: i & 2 ? 36 : 7,
+          z: i & 4 ? 12 : -8,
+        }))
+        for (const [color, indices] of [
+          [2, [0, 1, 3, 2]],
+          [4, [0, 1, 5, 4]],
+          [3, [2, 3, 7, 6]],
+          [5, [0, 2, 6, 4]],
+          [6, [1, 3, 7, 5]],
+          [1, [4, 5, 7, 6]],
+        ])
+          b.face(
+            indices.map((i) => p[i]),
+            color,
+            'sample',
+          )
+        assert.ok(
+          a.pixels.every((v, i) => v === b.pixels[i]),
+          JSON.stringify({ yaw, tilt, perspective }),
+        )
+      }
+})
