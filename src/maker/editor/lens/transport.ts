@@ -51,7 +51,7 @@ export function transport(s: Session, b: LensBook, scene: LensPreview) {
       el('lens-path'),
       n === 1 ? '01' : String(from).padStart(2, '0') + ' → ' + String(b.index + 1).padStart(2, '0'),
     )
-    if (origin !== undefined) request()
+    if (fault.hidden && (origin !== undefined || scene.settling)) request()
   }
   function request() {
     if (!handle) {

@@ -8,7 +8,7 @@ import { el } from '../dom.ts'
 import type { LensBook } from './book.ts'
 import { previewCamera } from './geometry.ts'
 import { drawPlan, guides } from './scope.ts'
-
+import { PreviewAim } from './aim.ts'
 import { rehearsal } from '../rehearsal.ts'
 
 /** @brief 预演不步进剧情时钟，不自动拾取、不触发区域、不读写存档。 */
@@ -21,6 +21,8 @@ export class LensPreview {
   private readonly book: LensBook
   private projection = new Projection()
   private last = ''
+  private readonly tracking = new PreviewAim()
+  settling = false
   readonly stand: Point
   constructor(s: Session, book: LensBook) {
     this.game = rehearsal(s, book.plan)
@@ -50,7 +52,9 @@ export class LensPreview {
     const { plan, shot, preceding } = this.book
     if (this.view.plan.pixel !== plan.pixel) this.view.field = undefined
     this.view.plan = plan
-    const camera = (this.projection = previewCamera(preceding, shot, t, this.stand))
+    const aim = this.tracking.frame(this.game.world, this.stand, preceding, shot, performance.now())
+    this.settling = aim.settling
+    const camera = (this.projection = previewCamera(preceding, shot, t, aim.from, aim.to))
     const c = this.scene.getContext('2d')!
     c.save()
     try {
@@ -74,7 +78,8 @@ export class LensPreview {
     }
     const p = this.map.getContext('2d')!
     p.drawImage(this.background, 0, 0)
-    drawPlan(p, camera, shot, this.stand)
+    drawPlan(p, camera, shot, this.stand, aim)
+    this.scene.dataset.focus = [camera.pose.x, camera.pose.y].map(Math.round).join(',')
     this.scene.dataset.shot = shot.id
     this.scene.dataset.seek = String(Math.round(1000 * t))
   }

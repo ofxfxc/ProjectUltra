@@ -26,6 +26,15 @@ export function subject(w: World, id: string) {
   }
 }
 
+/** @brief 共用的跟拍目标与离场处理。空值表示沿用最后一次成功取样。 */
+export function readAim(w: World, shot?: Shot) {
+  const t = shot?.track
+  const id = t?.actor ?? '$hero'
+  const found = subject(w, id)
+  if (found) return { id, at: lookAt(found, t?.lead) }
+  if (t?.lost === 'hero') return { id: '$hero', at: lookAt(w.hero, t.lead) }
+  if (t?.lost === 'frame' && shot) return { id: shot.id, at: lookAt(shot) }
+}
 function same(a?: TrackSettings, b?: TrackSettings) {
   return (
     a === b ||
@@ -67,13 +76,8 @@ export class LensAim {
   }
   /** @brief 目标暂时离场时，可保持上一位置、返回领队或沿用机位自身的焦点。 */
   private sample() {
-    const shot = this.current
-    const t = shot?.track
-    const id = t?.actor ?? '$hero'
-    const found = subject(this.w, id)
-    if (found) return this.rig.aim(id, lookAt(found, t?.lead))
-    if (t?.lost === 'hero') return this.rig.aim('$hero', lookAt(this.w.hero, t.lead))
-    if (t?.lost === 'frame' && shot) return this.rig.aim(shot.id, shot)
+    const target = readAim(this.w, this.current)
+    if (target) return this.rig.aim(target.id, target.at)
   }
   get point() {
     const current = this.direct ? lookAt(this.w.hero) : this.motion.point

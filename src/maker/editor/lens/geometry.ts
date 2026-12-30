@@ -1,20 +1,29 @@
 /** @file 取景器的坐标和预演。与运行时一样对透视系数作插值，跟随量单独平滑变化。 */
-import { easeValue, flatView, Projection, type Rect, type Point } from '../../../engine/index.ts'
+import {
+  easeValue,
+  flatView,
+  Projection,
+  type Rect,
+  type Position3,
+  type Point,
+} from '../../../engine/index.ts'
 import { poseFields } from '../../../engine/view/projection.ts'
 import { lensPose } from '../../project/lens/shots.ts'
 import type { Shot } from '../../project/lens/model.ts'
 
 export const whole = (n: number, [lo, hi]: readonly [number, number]) =>
   Math.max(lo, Math.min(hi, Math.round(n)))
-export function previewCamera(a: Shot, b: Shot, t: number, actor: Point) {
+export function previewCamera(a: Shot, b: Shot, t: number, actor: Position3, dest: Position3 = actor) {
   const blend = b.duration ? easeValue(t, b.ease) : 1
   const from = { ...flatView, ...lensPose(a) },
     to = { ...flatView, ...lensPose(b) }
   const current = { ...from }
   for (const k of poseFields) current[k] = from[k] * (1 - blend) + to[k] * blend
   const follow = a.follow / 100 + (b.follow / 100 - a.follow / 100) * blend
-  current.x += (actor.x - current.x) * follow
-  current.y += (actor.y - current.y) * follow
+  for (const k of ['x', 'y', 'z'] as const) {
+    const target = (actor[k] ?? 0) * (1 - blend) + (dest[k] ?? 0) * blend
+    current[k] += (target - current[k]) * follow
+  }
   return new Projection(current)
 }
 

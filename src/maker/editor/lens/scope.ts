@@ -27,7 +27,13 @@ export function guides(c: Ink, { pose }: Projection) {
 }
 
 /** @brief 先用镜头近面与屏幕边界裁剪，视点离开地面时仍能显示可见区域。 */
-export function drawPlan(c: Ink, camera: Projection, s: Shot, leader: Point) {
+export function drawPlan(
+  c: Ink,
+  camera: Projection,
+  s: Shot,
+  leader: Point,
+  aim: { goal: Point; to: Point },
+) {
   const quad = [
     { x: 0, y: 0 },
     { x: 768, y: 0 },
@@ -67,6 +73,21 @@ export function drawPlan(c: Ink, camera: Projection, s: Shot, leader: Point) {
   c.strokeStyle = '#6df4e0'
   c.stroke()
   c.beginPath()
+  if (s.follow && s.track) {
+    const { marginX: w, marginY: h } = s.track
+    const { goal, to } = aim
+    c.save()
+    c.strokeStyle = '#ffc850'
+    if (w || h) {
+      c.setLineDash([13, 8])
+      c.lineWidth = 4
+      c.strokeRect(goal.x - w, goal.y - h, 2 * w, 2 * h)
+    }
+    c.setLineDash([])
+    c.lineWidth = 6
+    c.strokeRect(to.x - 14, to.y - 14, 28, 28)
+    c.restore()
+  }
   c.arc(leader.x, leader.y, 11, 0, Math.PI * 2)
   c.strokeStyle = '#0c0920'
   c.stroke()

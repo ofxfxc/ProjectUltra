@@ -10,6 +10,8 @@ import { send } from '../src/maker/project/signals.ts'
 import { addRoom } from '../src/maker/editor/rooms.ts'
 import { freshLens } from '../src/maker/project/lens/model.ts'
 import { freshTrack, lookAt } from '../src/maker/project/lens/track.ts'
+import { PreviewAim } from '../src/maker/editor/lens/aim.ts'
+import { previewCamera } from '../src/maker/editor/lens/geometry.ts'
 import { subject } from '../src/maker/project/lens/aim.ts'
 const off = new Set()
 const pose = (g) => worldCamera(g.world).projection().pose
@@ -102,4 +104,35 @@ test('镜头复制重连箱子和掉落物。越界、无效编号和误填字�
     draft.lens.shots[0].track[k] = v
     assert.throws(() => readDraft(draft), new RegExp('lens.shots.0.track.' + k))
   }
+})
+
+test('取景器使用真实的物件和队伍焦点。试站位不会改变存档或让物件跟着玩家走', () => {
+  const d = stage(),
+    g = load(d)
+  const w = g.world,
+    [a, b] = d.lens.shots.slice(1)
+  const trial = new PreviewAim()
+  row(g).select(a.id, true)
+  row(g).select(b.id)
+  const stand = { x: w.hero.x, y: w.hero.y }
+  for (let n = 0; n <= 14; n++) {
+    if (n) advanceTime(g.events, 0.05, 'world')
+    const frame = trial.frame(w, stand, a, b, n * 50)
+    const prediction = previewCamera(a, b, n / 14, frame.from, frame.to).pose
+    for (const key of Object.keys(prediction))
+      assert.ok(Math.abs(prediction[key] - pose(g)[key]) < 1e-8, key + ' / ' + n)
+  }
+  const save = g.save()
+  const p = trial.frame(w, stand, a, b, 710)
+  stand.x += 10
+  assert.deepEqual(trial.frame(w, stand, a, b, 730), p)
+  stand.x += 90
+  const q = trial.frame(w, stand, a, b, 830)
+  assert.equal(q.from.x, 540)
+  assert.equal(q.goal.x, p.goal.x + 80)
+  assert.ok(q.to.x > p.to.x && q.to.x < q.goal.x && q.settling)
+  const r = trial.frame(w, stand, a, b, 930)
+  assert.ok(Math.abs(r.to.x - p.to.x - 40) < 1e-8)
+  assert.deepEqual(g.save(), save)
+  g.dispose()
 })
