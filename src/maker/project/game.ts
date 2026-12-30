@@ -1,37 +1,13 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
-import type { MenuScript, Project } from '../../engine/index.ts'
+import type { Project } from '../../engine/index.ts'
 import { applyBattleLook } from '../../player/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
 import { area, wandering } from './placement.ts'
 import { scoreWave } from './wave.ts'
 
-function menuFor(mode: Draft['menu']): MenuScript | undefined {
-  if (mode === 'steady') return
-  return ({ time, stage, round }) => {
-    if (stage !== 'command') return {}
-    const bar = time / 4
-    return {
-      offsets: Array.from({ length: 6 }, (_, i) => ({
-        x: 0,
-        y: Math.round(4 * Math.sin(time * 3.5 + i)),
-      })),
-      hazards:
-        mode === 'attack'
-          ? [
-              {
-                id: round + '-' + Math.floor(bar),
-                x: 810 * (bar % 1) - 21,
-                y: 316,
-                radius: 8,
-                damage: 3,
-                warning: bar % 1 < 0.065,
-              },
-            ]
-          : [],
-    }
-  }
-}
+import { menuFor } from './menu.ts'
+import { remarks, repertoire } from './reactions.ts'
 
 const effect = { plain: '', shake: '{shake:1}', wave: '{wave:2}', gold: '{color:#ffcd57}' }
 
@@ -41,7 +17,15 @@ export function makeGame(draft: Draft): Project {
   const locales = Object.fromEntries(
     (draft.multilingual ? languages : [locale]).map((tag) => {
       const lines = draft.lines[tag]
-      return [tag, { ...messages[tag], ...lines, hello: effect[draft.effect] + lines.hello }]
+      return [
+        tag,
+        {
+          ...messages[tag],
+          ...lines,
+          ...remarks(draft, tag),
+          hello: effect[draft.effect] + lines.hello,
+        },
+      ]
     }),
   )
   const look = draft.look
@@ -76,13 +60,14 @@ export function makeGame(draft: Draft): Project {
     encounters: {
       dusk: {
         flavor: '@flavor',
-        menu: menuFor(draft.menu),
+        menu: menuFor(draft),
         waveNames: draft.waves.map(() => '@rain'),
         waves: draft.waves.map(scoreWave),
         enemies: [
           {
             name: '@moth',
             hp: draft.hp,
+            moves: repertoire(draft),
             acts: [
               { name: '@dance', mercy: draft.mercy },
               { name: '@sing', mercy: 100 - draft.mercy, cost: 16 },

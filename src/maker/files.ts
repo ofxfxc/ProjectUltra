@@ -36,6 +36,8 @@ export function issue(d: Draft): { locale: Locale; key: Field; reason: 'empty' |
       if (!value.trim()) return { locale, key, reason: 'empty' }
       if (/[{}]/.test(value)) return { locale, key, reason: 'braces' }
     }
+    if (d.tactics?.rules.some((r) => /[{}]/.test(r.say[locale])))
+      return { locale, key: 'taunt', reason: 'braces' }
   }
 }
 
@@ -43,7 +45,11 @@ export function issue(d: Draft): { locale: Locale; key: Field; reason: 'empty' |
 function publicDraft(d: Draft) {
   const copy = readDraft(d)
   if (!copy.multilingual) {
-    for (const tag of languages) if (tag !== d.locale) copy.lines[tag] = starterLines(tag)
+    for (const tag of languages) {
+      if (tag === d.locale) continue
+      copy.lines[tag] = starterLines(tag)
+      for (const rule of copy.tactics?.rules ?? []) rule.say[tag] = ''
+    }
   }
   return copy
 }

@@ -1,0 +1,140 @@
+/** @file 选招规则的交换格式。只存数据，运行时转换成引擎的 EnemyMove。 */
+import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
+import type { Draft, Score } from './draft.ts'
+
+export const maxRules = 16
+export const maxTests = 4
+export const remarkLength = 112
+export const checks = {
+  round: [1, 999],
+  hp: [0, 100],
+  mercy: [0, 100],
+  tp: [0, 100],
+  hurt: [0, 999],
+  attacks: [0, 2],
+  acts: [0, 2],
+  defends: [0, 2],
+  spells: [0, 2],
+  items: [0, 2],
+  spares: [0, 2],
+  hits: [0, 999],
+  grazes: [0, 999],
+  parries: [0, 999],
+  purifies: [0, 999],
+  standing: [0, 2],
+} as const
+export const ordering = ['gte', 'eq', 'lte'] as const
+export const combine = ['all', 'any'] as const
+export const aim = ['auto', 'weakest', 'strongest', 'rotate', 'all'] as const
+export const nextMenu = ['inherit', ...menus, 'reverse'] as const
+export const seals = ['none', 'attack', 'act', 'item', 'magic', 'spare'] as const
+export const bounds = { priority: [0, 9], weight: [1, 100], cooldown: [0, 99], limit: [0, 99] } as const
+export type Fact = keyof typeof checks
+export type Check = { fact: Fact; op: (typeof ordering)[number]; value: number }
+export type Outcome = number | 'rest'
+export type Fallback = Outcome | 'cycle'
+
+/** @brief limit 为 0 时不设上限。语句留空的语言沿用该语言的默认发言。 */
+export interface Rule {
+  id: number
+  tests: Check[]
+  mode: (typeof combine)[number]
+  priority: number
+  weight: number
+  cooldown: number
+  limit: number
+  wave: Outcome
+  target: (typeof aim)[number]
+  menu: (typeof nextMenu)[number]
+  lock: (typeof seals)[number]
+  say: Translation
+}
+
+export type Tactics = { rules: Rule[]; fallback: Fallback }
+
+/** @brief id 在同一份表内唯一。增加、删除相邻项时不重排现有招式编号。 */
+export function nextRule(rules: readonly Rule[], wave: number): Rule {
+  const ids = new Set(rules.map((r) => r.id))
+  let id = 1
+  while (ids.has(id)) id++
+  return {
+    id,
+    tests: [],
+    mode: 'all',
+    priority: 0,
+    weight: 1,
+    cooldown: 0,
+    limit: 0,
+    wave,
+    target: 'auto',
+    menu: 'inherit',
+    lock: 'none',
+    say: { 'zh-CN': '', en: '', ja: '' },
+  }
+}
+
+function readCheck(raw: unknown, name: string): Check {
+  const c = object(raw, name)
+  const fact = pick(Object.keys(checks) as Fact[], c.fact, name + '.fact')
+  return {
+    fact,
+    op: pick(ordering, c.op, name + '.op'),
+    value: integer(c.value, checks[fact], name + '.value'),
+  }
+}
+
+/** @brief 逐项复制，所有非休息选项都必须引用当前工程内的弹幕。 */
+export function readTactics(value: unknown, count: number): Tactics {
+  const t = object(value, 'tactics')
+  valid(Array.isArray(t.rules) && t.rules.length > 0 && t.rules.length <= maxRules, 'tactics.rules')
+  const ids = new Set<number>()
+  const outcome = (v: unknown, name: string) => (v === 'rest' ? v : integer(v, [0, count - 1], name))
+  const rules: Rule[] = t.rules.map((raw, i) => {
+    const name = 'tactics.rules.' + i
+    const r = object(raw, name)
+    const id = integer(r.id, [1, 9999], name + '.id')
+    valid(!ids.has(id), name + '.id')
+    ids.add(id)
+    valid(Array.isArray(r.tests) && r.tests.length <= maxTests, name + '.tests')
+    const read = (key: keyof typeof bounds) => integer(r[key], bounds[key], name + '.' + key)
+    return {
+      id,
+      mode: pick(combine, r.mode, name + '.mode'),
+      tests: r.tests.map((c, j) => readCheck(c, name + '.tests.' + j)),
+      priority: read('priority'),
+      weight: read('weight'),
+      cooldown: read('cooldown'),
+      limit: read('limit'),
+      target: pick(aim, r.target, name + '.target'),
+      wave: outcome(r.wave, name + '.wave'),
+      lock: pick(seals, r.lock, name + '.lock'),
+      menu: pick(nextMenu, r.menu, name + '.menu'),
+      say: translated(r.say, remarkLength, name + '.say'),
+    }
+  })
+  return { rules, fallback: t.fallback === 'cycle' ? 'cycle' : outcome(t.fallback, 'tactics.fallback') }
+}
+
+/** @brief 禁止直接删掉仍被引用的波次，避免让另一个攻击静悄悄顶替它。 */
+export function linked(t: Tactics | undefined, index: number) {
+  return t?.fallback === index || !!t?.rules.some((r) => r.wave === index)
+}
+
+/** @brief 在同一条撤销记录中插入或删除一波，同时迁移所有引用。 */
+export function changeWave(d: Draft, index: number, insert?: Score) {
+  if (!Number.isInteger(index) || index < 0 || index > d.waves.length) return false
+  if (insert) {
+    if (d.waves.length >= 4) return false
+    d.waves.splice(index, 0, insert)
+  } else {
+    if (d.waves.length <= 1 || index >= d.waves.length || linked(d.tactics, index)) return false
+    d.waves.splice(index, 1)
+  }
+  const shift = (x: Outcome) => (typeof x === 'number' && x >= index ? x + (insert ? 1 : -1) : x)
+  if (d.tactics) {
+    const table = d.tactics
+    if (table.fallback !== 'cycle') table.fallback = shift(table.fallback)
+    for (const r of table.rules) r.wave = shift(r.wave)
+  }
+  return true
+}

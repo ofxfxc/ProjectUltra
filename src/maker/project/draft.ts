@@ -1,4 +1,5 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
+import { readTactics, type Tactics } from './tactics.ts'
 import { originalMap, readPlacement, type Placement } from './placement.ts'
 import { voices, readBattleLook, type BattleLook } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
@@ -65,6 +66,8 @@ export interface Draft {
   menu: (typeof menus)[number]
   /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
   look?: BattleLook
+  /** @brief 缺省时按波次顺序轮换。 */
+  tactics?: Tactics
   map: Placement
   waves: Score[]
 }
@@ -153,5 +156,6 @@ export function readDraft(value: unknown): Draft {
     ...(look && Object.keys(look).length ? { look } : {}),
     map: src.map === undefined ? originalMap() : readPlacement(src.map),
     waves: src.waves.map(readScore),
+    ...(src.tactics === undefined ? {} : { tactics: readTactics(src.tactics, src.waves.length) }),
   }
 }

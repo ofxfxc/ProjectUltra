@@ -22,7 +22,8 @@ export class LookSample {
 
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
-    const project = makeGame(this.plain ? { ...draft, look: undefined } : draft)
+    // 示例中的队员动作只用于取景，避免触发作者编写的应对策略。
+    const project = makeGame({ ...draft, tactics: undefined, look: this.plain ? undefined : draft.look })
     project.encounters.dusk.tp = this.at.gauge
     const tr = new I18n(project.locale, playerMessages, project.locales)
     const game = new Game(project, undefined, tr, { role: 'trial' })
