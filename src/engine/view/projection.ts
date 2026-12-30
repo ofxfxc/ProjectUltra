@@ -56,6 +56,9 @@ export function validatePose(value: CameraPose) {
     throw new RangeError('相机需要有限坐标、正缩放与非负透视系数')
 }
 
+function dot(v: Point3, x: number, y: number, z: number) {
+  return x * v.x + y * v.y + z * v.z
+}
 const margin = 1 / 32
 const mix = (a: Point3, b: Point3, t: number): Point3 => ({
   x: a.x + (b.x - a.x) * t,
@@ -103,8 +106,7 @@ export class Projection {
     const x = p.x - this.pose.x,
       y = p.y - this.pose.y,
       z = (p.z ?? 0) - this.pose.z
-    const dot = (a: Point3) => x * a.x + y * a.y + z * a.z
-    return { x: dot(this.right), y: dot(this.down), z: dot(this.normal) }
+    return { x: dot(this.right, x, y, z), y: dot(this.down, x, y, z), z: dot(this.normal, x, y, z) }
   }
 
   private screen(p: Point3): Projected {
@@ -115,9 +117,28 @@ export class Projection {
 
   /** @brief 近裁剪面之后的点不可投影。屏幕之外但在镜头前的点仍返回坐标。 */
   project(p: Position3): Projected | undefined {
-    const v = this.local(p)
-    if (![v.x, v.y, v.z].every(Number.isFinite) || 1 - this.pose.perspective * v.z < margin) return
-    return this.screen(v)
+    const out = { x: 0, y: 0, depth: 0, scale: 0 }
+    return this.projectInto(p, out) ? out : undefined
+  }
+
+  /** @brief 将投影写入可复用的结果槽。点无效或在近面之后时返回 false，保留槽内原值。 */
+  projectInto(p: Position3, out: Projected): boolean {
+    const pose = this.pose
+    const x = p.x - pose.x,
+      y = p.y - pose.y,
+      z = (p.z ?? 0) - pose.z
+    const depth = dot(this.normal, x, y, z)
+    const div = 1 - pose.perspective * depth
+    if (!Number.isFinite(depth) || !Number.isFinite(div) || div < margin) return false
+    const scale = pose.zoom / div
+    const u = pose.cx + dot(this.right, x, y, z) * scale,
+      v = pose.cy + dot(this.down, x, y, z) * scale
+    if (!Number.isFinite(u) || !Number.isFinite(v) || !Number.isFinite(scale)) return false
+    out.x = u
+    out.y = v
+    out.scale = scale
+    out.depth = depth
+    return true
   }
 
   /** @brief 对凸多边形先裁近面再裁视口。跨过相机的面不会反转或出现无穷坐标。 */

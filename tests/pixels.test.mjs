@@ -249,3 +249,25 @@ test('动态装饰绕过缓存，旧帧按访问顺序淘汰，重入或读图�
   assert.throws(() => new PixelFrames(2, 0))
   assert.throws(() => new PixelFrames(5, 8, -1))
 })
+
+test('连续提交三角形、四边形与跨越近面的面片，与强制裁切的像素和拾取深度逐点一致', () => {
+  const clipped = new PixelStage(80, 46, 2),
+    fast = new PixelStage(80, 46, 2)
+  class Clip extends Projection {
+    projectInto() {
+      return false
+    }
+  }
+  for (const k of [0, 1 / 200, 1 / 15]) {
+    const view = { ...pose, perspective: k, roll: 0.43, tilt: 0.05 }
+    fast.begin(new Projection(view))
+    clipped.begin(new Clip(view))
+    for (const stage of [fast, clipped]) {
+      for (let i = 0; i < 32; i++)
+        stage.face(across(i / 9 - 0.8).slice(0, 3 + (i % 2)), 0x27184d + 43 * i, 'face-' + i)
+    }
+    assert.deepEqual(fast.pixels, clipped.pixels)
+    for (let i = 0; i < 46; i += 2)
+      for (let j = 0; j < 80; j += 2) assert.deepEqual(fast.pick(j, i), clipped.pick(j, i))
+  }
+})

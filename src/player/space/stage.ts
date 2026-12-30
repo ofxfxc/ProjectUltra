@@ -1,5 +1,5 @@
 /** @file 像素分辨率软件渲染器。不依赖 WebGL，衔接已有的 Canvas、像素画和组件画笔。 */
-import { Projection, type Point3, type Position3 } from '../../engine/view/projection.ts'
+import { Projection, type Point3, type Position3, type Projected } from '../../engine/view/projection.ts'
 import type { Point } from '../../engine/world/model.ts'
 import { allocate, packed, raster, type Buffers } from './raster.ts'
 import { billboard, type BillboardOptions, type PixelTexture } from './billboard.ts'
@@ -23,12 +23,19 @@ export interface PixelHit {
   depth: number
 }
 
+// 高密度场景的短面片共享输出槽。跨越近面的几何体仍交给完整多边形裁切。
+function vertexSlots(size: number): Projected[] {
+  return Array.from({ length: size }, () => ({ x: 0, y: 0, depth: 0, scale: 0 }))
+}
+
 /** @brief 可嵌入 Canvas 的低分辨率三维场景。深度缓冲使同一张贴图能同时出现在栏杆前后。 */
 export class PixelStage {
   readonly width: number
   readonly height: number
   readonly pixel: number
   private readonly buffer: Buffers
+  private readonly tri = vertexSlots(3)
+  private readonly quad = vertexSlots(4)
   private lens = new Projection()
   private eye: Point3 = { x: 0, y: 0, z: 1 }
   private readonly names: string[] = []
@@ -94,6 +101,12 @@ export class PixelStage {
 
   /** @brief 绘制凸平面。深度相等时最后绘制的像素优先。 */
   face(points: readonly Position3[], color: number, id?: string) {
+    const slots = points.length === 4 ? this.quad : points.length === 3 ? this.tri : undefined
+    if (slots) {
+      let i = 0
+      for (; i < points.length; i++) if (!this.lens.projectInto(points[i], slots[i])) break
+      if (i === points.length) return raster(this.buffer, slots, this.pixel, packed(color), this.tag(id))
+    }
     const polygon = this.lens.polygon(points)
     if (polygon.length) raster(this.buffer, polygon, this.pixel, packed(color), this.tag(id))
   }

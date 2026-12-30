@@ -9683,6 +9683,7 @@ export class Projection {
   constructor(options?: Partial<CameraPose>);
   local(p: Position3): Point3;
   project(p: Position3): Projected | undefined;
+  projectInto(p: Position3, out: Projected): boolean;
   polygon(vertices: readonly Position3[], viewport?: Rect): Projected[];
   ray(pixel: Point): PickRay;
   unproject(pixel: Point, axis?: keyof Point3, value?: number): Point3 | undefined;
@@ -9696,6 +9697,10 @@ export class Projection {
 #### `project`
 
 近裁剪面之后的点不可投影。屏幕之外但在镜头前的点仍返回坐标。
+
+#### `projectInto`
+
+将投影写入可复用的结果槽。点无效或在近面之后时返回 false，保留槽内原值。
 
 #### `polygon`
 

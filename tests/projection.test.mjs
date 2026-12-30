@@ -96,3 +96,37 @@ test('坏参数不进入投影。近大远小，正交与透视的过渡可连�
     assert.equal(lens.project({ x: NaN, y: 0 }), undefined)
   }
 })
+
+test('批绘顶点复用同一槽，与完整多边形每个顶点逐位相等。拒绝越界值时保持上一笔数据', () => {
+  const slot = { x: 1, y: 2, depth: 3, scale: 4 }
+  const points = [
+    { x: 0, y: 50, z: 8 },
+    { x: 120, y: 12 },
+    { x: 52, y: 78, z: -28 },
+  ]
+  for (let i = 0; i < 36; i++) {
+    const view = new Projection({
+      ...origin,
+      zoom: 1.4,
+      tilt: i / 30,
+      yaw: i / 28,
+      roll: i * 0.2,
+      perspective: i / (37 * 260),
+    })
+    const expected = view.polygon(points)
+    for (const [j, p] of points.entries()) {
+      assert.ok(view.projectInto(p, slot))
+      assert.deepEqual(slot, expected[j])
+    }
+  }
+  const near = new Projection({ ...origin, perspective: 1 / 16 })
+  const before = { ...slot }
+  for (const p of [
+    { x: 0, y: 0, z: 16 },
+    { x: 2, y: NaN },
+    { x: Infinity, y: -1 },
+  ]) {
+    assert.equal(near.projectInto(p, slot), false)
+    assert.deepEqual(slot, before)
+  }
+})
