@@ -1350,5 +1350,168 @@
       "active": 0,
       "jumps": 0
     }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "post",
+    "wave": 0,
+    "frames": 372,
+    "runs": [
+      [95, 0],
+      [11, 8],
+      [73, 0],
+      [11, 4],
+      [75, 0],
+      [11, 4],
+      [96, 0]
+    ],
+    "result": {
+      "time": 6.2,
+      "x": 384,
+      "y": 99.84999999999994,
+      "hits": 0,
+      "grazes": 0,
+      "saved": 0,
+      "tp": 8,
+      "emitted": 18,
+      "active": 4,
+      "jumps": 0
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "post",
+    "wave": 1,
+    "frames": 372,
+    "runs": [
+      [24, 0],
+      [17, 2],
+      [22, 4],
+      [25, 0],
+      [21, 8],
+      [17, 1],
+      [48, 0],
+      [17, 1],
+      [18, 4],
+      [11, 0],
+      [19, 4],
+      [2, 0],
+      [18, 2],
+      [113, 0]
+    ],
+    "result": {
+      "time": 6.2,
+      "x": 398.1371171462373,
+      "y": 51.23718925560596,
+      "hits": 0,
+      "grazes": 2,
+      "saved": 0,
+      "tp": 14,
+      "emitted": 4,
+      "active": 0,
+      "jumps": 0
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "post",
+    "wave": 2,
+    "frames": 372,
+    "runs": [
+      [37, 0],
+      [19, 4],
+      [50, 0],
+      [19, 2],
+      [50, 0],
+      [19, 8],
+      [50, 0],
+      [19, 1],
+      [50, 0],
+      [19, 4],
+      [40, 0]
+    ],
+    "result": {
+      "time": 6.2,
+      "x": 384,
+      "y": 78.64999999999989,
+      "hits": 0,
+      "grazes": 3,
+      "saved": 0,
+      "tp": 3,
+      "emitted": 21,
+      "active": 4,
+      "jumps": 0
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "post",
+    "wave": 3,
+    "frames": 372,
+    "runs": [
+      [83, 0],
+      [34, 4],
+      [34, 0],
+      [34, 4],
+      [34, 0],
+      [34, 4],
+      [34, 0],
+      [34, 4],
+      [51, 0]
+    ],
+    "result": {
+      "time": 6.2,
+      "x": 384,
+      "y": 214,
+      "hits": 0,
+      "grazes": 0,
+      "saved": 0,
+      "tp": 0,
+      "emitted": 8,
+      "active": 0,
+      "jumps": 4
+    }
+  },
+  {
+    "format": "ultra.wave/1",
+    "project": "ultra-demo-1",
+    "encounter": "post",
+    "wave": 4,
+    "frames": 372,
+    "runs": [
+      [58, 0],
+      [9, 1],
+      [37, 0],
+      [9, 2],
+      [25, 0],
+      [9, 1],
+      [37, 0],
+      [9, 2],
+      [25, 0],
+      [9, 4],
+      [37, 0],
+      [9, 8],
+      [25, 0],
+      [9, 1],
+      [37, 0],
+      [9, 2],
+      [19, 0]
+    ],
+    "result": {
+      "time": 6.2,
+      "x": 384,
+      "y": 129,
+      "hits": 0,
+      "grazes": 5,
+      "saved": 0,
+      "tp": 10,
+      "emitted": 7,
+      "active": 0,
+      "jumps": 0
+    }
   }
 ]

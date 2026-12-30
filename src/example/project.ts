@@ -1,4 +1,5 @@
 import { payphone, relayStation, relics } from './relay/station.ts'
+import { post } from './tide/encounter.ts'
 import { headland, tideObjects } from './tide/room.ts'
 import { tidefold } from './tide/scene.ts'
 import { nightline } from './relay/connections.ts'
@@ -247,6 +248,7 @@ export const project: Project = {
     },
     angler,
     relay,
+    post,
   },
   rooms: [
     {
