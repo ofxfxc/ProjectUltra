@@ -1,6 +1,6 @@
 # 折潮岬 · 末班邮船
 
-[单页试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-tidefold.html) · [小体积版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-tidefold-compact.html) · [章节源码](../src/example/tide/) · [全程操作测试](../tests/tidefold.mjs)
+[单页试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.13.0/ProjectUltra-v0.13.0-tidefold.html) · [小体积版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.13.0/ProjectUltra-v0.13.0-tidefold-compact.html) · [章节源码](../src/example/tide/) · [全程操作测试](../tests/tidefold.mjs)
 
 邮袋里夹着一封明天寄出的信。零点把信写给了昨天的自己。纸鸥小折想知道，为什么每一封都写着「今晚别亮灯」。
 

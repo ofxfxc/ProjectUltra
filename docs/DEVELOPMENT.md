@@ -112,10 +112,10 @@ git diff --check
 
 ## 发版清单
 
-1. 在干净的 Git 分支上运行 `npm version 0.12.0 --no-git-tag-version`。这里用 0.12.0 举例。准备 `docs/releases/0.12.0.md`，更新 README 的示例文件名与迁移说明。
+1. 在干净的 Git 分支上运行 `npm version 0.13.0 --no-git-tag-version`。这里用 0.13.0 举例。准备 `docs/releases/0.13.0.md`，更新 README 的示例文件名与迁移说明。
 2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html`、`docs/API.md` 和 `docs/SIGNALS.md` 已提交。工作区应当干净，包括未跟踪文件。
-3. 在具有 Git 的开发环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.12.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
-4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.12.0 -m "ProjectUltra v0.12.0"` 标记已验证的提交，再运行 `git push origin v0.12.0`。标签和包版本不一致时打包会停止。
-5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对 30 个附件。应有十二个 HTML、五个单文件插件、十一个 ZIP（源码、游戏模板、插件模板、三份创作页工程、两张 Tiled 地图、信使图集、素材和完整创作套件）、库 TGZ 与校验文件。逐一对照 SHA256SUMS 和 GitHub 记录的摘要。已发布版本若需修复，递增补丁号并保留旧版本。
+3. 在具有 Git 的开发环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.13.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.13.0 -m "ProjectUltra v0.13.0"` 标记已验证的提交，再运行 `git push origin v0.13.0`。标签和包版本不一致时打包会停止。
+5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对 42 个附件。应有 15 个 HTML、5 个单文件插件、20 个 ZIP（源码、游戏模板、插件模板、6 份创作页工程、5 份 Tiled 地图、4 份画稿与动作、素材和完整创作套件）、库 TGZ 与校验文件。逐一对照 SHA256SUMS 和 GitHub 记录的摘要。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)
