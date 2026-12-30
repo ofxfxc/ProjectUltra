@@ -62,6 +62,7 @@ export async function createKit(tarball) {
       const src = await readFile('src/maker/project/' + file, 'utf8')
       files['src/' + file] = src
         .replaceAll("'../../engine/index.ts'", "'project-ultra'")
+        .replaceAll("'../../player/index.ts'", "'project-ultra/player'")
         .replaceAll("'../../kit/index.ts'", "'project-ultra/kit'")
         .replaceAll("'../../../starter/src/messages.ts'", "'./messages.ts'")
     }

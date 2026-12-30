@@ -90,6 +90,7 @@ export function fresh(locale: Locale = 'zh-CN'): Draft {
     multilingual: false,
     lines,
     voice: 4,
+    enemyVoice: 6,
     rate: 30,
     effect: 'plain',
     hp: 88,

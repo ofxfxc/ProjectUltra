@@ -165,11 +165,17 @@
             <label data-field="friend"></label>
           </div>
           <label data-field="hello" data-rows="3"></label>
-          <div class="pair">
+          <div class="voice-row">
             <label data-choice="voice"></label>
-            <label data-choice="effect"></label>
+            <button type="button" id="hearGuide" data-hint="hearGuide">
+              <span aria-hidden="true">▶</span>
+              <span data-t="hear"></span>
+            </button>
           </div>
-          <label data-scale="rate"></label>
+          <div class="pair">
+            <label data-choice="effect"></label>
+            <label data-scale="rate"></label>
+          </div>
           <div class="pair">
             <label data-field="yes"></label>
             <label data-field="no"></label>
@@ -208,6 +214,13 @@
           </div>
           <label data-field="flavor" data-rows="2"></label>
           <label data-field="taunt" data-rows="2"></label>
+          <div class="voice-row">
+            <label data-choice="enemyVoice"></label>
+            <button type="button" id="hearEnemy" data-hint="hearEnemy">
+              <span aria-hidden="true">▶</span>
+              <span data-t="hear"></span>
+            </button>
+          </div>
           <div class="pair">
             <label data-field="dance"></label>
             <label data-field="sing"></label>

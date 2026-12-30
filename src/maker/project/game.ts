@@ -78,7 +78,7 @@ export function makeGame(draft: Draft): Project {
         ],
         strategy: ({ round }) => ({
           wave: round % draft.waves.length,
-          lines: [{ text: '@taunt', voice: (voice + 2) % 8, speed, hold: 0.78 }],
+          lines: [{ text: '@taunt', voice: draft.enemyVoice, speed, hold: 0.78 }],
         }),
       },
     },

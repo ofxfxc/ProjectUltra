@@ -58,7 +58,9 @@ test('导入只接受声明的数据，不复用原始引用或其他作品的�
     { locale: 'nl' },
     { id: 'pier-any' },
     { hp: 1 },
-    { voice: 8 },
+    { voice: 16 },
+    { enemyVoice: -1 },
+    { enemyVoice: 16 },
     { waves: [] },
     { waves: Array(5).fill(a.waves[0]) },
     { lines: { ...a.lines, ja: { ...a.lines.ja, title: 'a'.repeat(33) } } },
@@ -173,5 +175,21 @@ test('港口的两种巡逻员可进入同一场战斗，读档延续追击，�
     assert.equal(w.encounter, undefined)
     w.step(1 / 60, ok, ok)
     assert.equal(w.dialogue.text, d.lines[d.locale][spared ? 'safe' : 'quiet'])
+  }
+})
+
+test('旧稿迁移后保留敌人的原音色，改向导不会再隐式改敌人，十六个编号均可往返', () => {
+  const legacy = fresh()
+  delete legacy.enemyVoice
+  for (let i = 0; i < 8; i++) {
+    const d = readDraft({ ...legacy, voice: i })
+    assert.equal(d.enemyVoice, (i + 2) % 8)
+    assert.equal(readDraft({ ...d, voice: 15 }).enemyVoice, d.enemyVoice)
+  }
+  for (let i = 0; i < 16; i++) {
+    const copy = readDraft({ ...legacy, voice: i, enemyVoice: 15 - i })
+    const p = makeGame(copy)
+    assert.equal(copy.voice, i)
+    assert.equal(p.encounters.dusk.strategy({ round: 1 }).lines[0].voice, 15 - i)
   }
 })

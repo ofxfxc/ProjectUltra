@@ -413,6 +413,16 @@ button.square {
   align-items: start;
   gap: 14px;
 }
+.voice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+.voice-row button[aria-pressed='true'] {
+  border-color: var(--b);
+  color: var(--b);
+}
 .trio {
   grid-template-columns: 1.24fr 1fr 1fr;
 }

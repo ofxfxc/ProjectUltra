@@ -6,6 +6,7 @@ import { languages } from './project/draft.ts'
 import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
+import { audition } from './editor/audition.ts'
 import { Panel } from './editor/panel.ts'
 import { files } from './editor/share.ts'
 import { Stage, type Mode } from './editor/stage.ts'
@@ -27,6 +28,7 @@ if (lang) {
     })
 }
 const panel = new Panel(book)
+const stopSample = audition(book)
 const frame = input('frame')
 const stage = new Stage(
   el('game'),
@@ -82,6 +84,7 @@ function view(live: boolean) {
 }
 
 book.refresh = (full) => {
+  stopSample()
   stage.stop()
   cancelAnimationFrame(painting)
   panel.draw(full)
@@ -89,6 +92,7 @@ book.refresh = (full) => {
   painting = requestAnimationFrame(() => stage.still(book, book.pane, book.column))
 }
 function run(mode: Mode) {
+  stopSample()
   cancelAnimationFrame(painting)
   stage.play(book, mode)
   view(true)

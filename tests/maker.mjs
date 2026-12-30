@@ -89,7 +89,12 @@ async function studio(page, html, root) {
   const title = '明天启航 $&'
   await set('edit-title', title)
   await set('edit-hello', '十点的船。')
+  assert.equal(await page.locator('#edit-voice option').count(), 16)
   await choose('edit-voice', '2')
+  await hit('hearGuide')
+  await page.waitForFunction(
+    () => document.querySelector('#hearGuide').getAttribute('aria-pressed') === 'false',
+  )
   await choose('edit-effect', 'gold')
   await hit('try')
   await waitView('world/dialogue/false')
@@ -150,6 +155,11 @@ async function studio(page, html, root) {
   assert.ok(await page.isHidden('#pursuit'))
   console.log('PASS 地图拖动、键盘微调、触控落点、重叠保护、追击后进入战斗')
   await tab('battle')
+  await choose('edit-enemyVoice', '15')
+  await hit('hearEnemy')
+  assert.equal(await page.getAttribute('#hearEnemy', 'aria-pressed'), 'true')
+  await hit('hearEnemy')
+  assert.equal(await page.getAttribute('#hearEnemy', 'aria-pressed'), 'false')
   await choose('edit-menu', 'drift')
   await hit('try')
   await waitView('battle/command/false')
@@ -228,6 +238,8 @@ async function studio(page, html, root) {
   assert.equal(await page.getAttribute('[data-cell="1"]', 'data-ink'), '.')
   const draft = await download('json')
   const saved = importFile(draft.toString('utf8'))
+  assert.equal(saved.voice, 2)
+  assert.equal(saved.enemyVoice, 15)
   assert.equal(saved.map.behavior, 'patrol')
   assert.equal(saved.map.delay, 380)
   assert.equal(saved.map.reach, 232)

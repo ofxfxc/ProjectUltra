@@ -1,5 +1,6 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
 import { originalMap, readPlacement, type Placement } from './placement.ts'
+import { voices } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
 
 /** @brief 字典、编辑界面与发布页使用相同的语言标记。 */
@@ -59,6 +60,7 @@ export interface Draft {
   multilingual: boolean
   lines: Record<Locale, Lines>
   voice: number
+  enemyVoice: number
   rate: number
   effect: (typeof delivery)[number]
   hp: number
@@ -70,7 +72,8 @@ export interface Draft {
 
 /** @brief 导入与编辑控件共用的数值范围，依次为最小值、最大值。 */
 export const ranges = {
-  voice: [0, 7],
+  voice: [0, voices.length - 1],
+  enemyVoice: [0, voices.length - 1],
   rate: [8, 60],
   hp: [30, 300],
   mercy: [15, 85],
@@ -145,13 +148,16 @@ export function readDraft(value: unknown): Draft {
     lines[lang] = target
   }
   valid(Array.isArray(src.waves) && src.waves.length >= 1 && src.waves.length <= 4, 'waves')
+  const voice = number(src, 'voice')
   return {
     format: src.format,
     id: src.id,
     locale: pick(languages, src.locale, 'locale'),
     multilingual: src.multilingual,
     lines,
-    voice: number(src, 'voice'),
+    voice,
+    // 早期草稿没有单独的敌人选项。按旧算法迁移一次，此后两者各自独立。
+    enemyVoice: src.enemyVoice === undefined ? (voice + 2) % 8 : number(src, 'enemyVoice'),
     rate: number(src, 'rate'),
     effect: pick(delivery, src.effect, 'effect'),
     hp: number(src, 'hp'),

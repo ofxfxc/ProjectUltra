@@ -18,11 +18,16 @@ import type { Session } from './state.ts'
 import type { Pane } from './stage.ts'
 import type { Label } from './labels.ts'
 
-type Scale = keyof typeof ranges
+type VoiceSelect = 'voice' | 'enemyVoice'
+type Scale = Exclude<keyof typeof ranges, VoiceSelect>
 type Global = 'rate' | 'mercy' | 'hp'
-type Choice = 'mode' | 'voice' | 'effect' | 'menu'
-const unit = { rate: '', hp: ' HP', tilt: '°', beat: ' ms', damage: '', speed: ' px/s', voice: '' }
-const choices = { mode: modes, effect: delivery, menu: menus, voice: voices.map((_, i) => String(i)) }
+type Choice = 'mode' | VoiceSelect | 'effect' | 'menu'
+const unit = { rate: '', hp: ' HP', tilt: '°', beat: ' ms', damage: '', speed: ' px/s' }
+const presets = voices.map((_, i) => String(i))
+const choices = { mode: modes, effect: delivery, menu: menus, voice: presets, enemyVoice: presets }
+function isVoice(key: Choice): key is VoiceSelect {
+  return key === 'voice' || key === 'enemyVoice'
+}
 function caption(box: HTMLElement, key: string) {
   const text = document.createElement('span')
   const title = document.createElement('span')
@@ -47,12 +52,12 @@ function numberBox(box: HTMLElement, key: Scale, book: Session) {
     const n = Number(range.value)
     book.edit((d) => {
       if (global(key)) d[key] = n
-      else if (key !== 'voice') d.waves[book.index][key] = n
+      else d.waves[book.index][key] = n
     }, key)
   }
   range.onchange = () => book.history.split()
   return () => {
-    const n = global(key) ? book.draft[key] : key === 'voice' ? book.draft.voice : book.score[key]
+    const n = global(key) ? book.draft[key] : book.score[key]
     range.value = String(n)
     setText(output, key === 'mercy' ? n + '% / ' + (100 - n) + '%' : n + unit[key])
   }
@@ -67,7 +72,7 @@ function selector(box: HTMLElement, key: Choice, book: Session) {
   list.onchange = () => {
     const v = list.value
     book.edit((d) => {
-      if (key === 'voice') d.voice = Number(v)
+      if (isVoice(key)) d[key] = Number(v)
       else if (key === 'effect') d.effect = v as Draft['effect']
       else if (key === 'mode') d.waves[book.index].mode = v as Score['mode']
       else d.menu = v as Draft['menu']
@@ -75,7 +80,7 @@ function selector(box: HTMLElement, key: Choice, book: Session) {
   }
   return () => {
     options(list, choices[key], (v, i) =>
-      key === 'voice' ? i + 1 + ' · ' + voices[i].pitch + ' Hz' : book.tr(v as Label),
+      isVoice(key) ? '#' + i + ' · ' + voices[i].pitch + ' Hz' : book.tr(v as Label),
     )
     list.value = String(key === 'mode' ? book.score.mode : book.draft[key])
   }
