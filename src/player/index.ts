@@ -696,5 +696,12 @@ export {
   type SpriteSample,
 } from './sprite-art.ts'
 export { costumeFrame, walkingPoses, enemyPoses, spriteCostume, type Costume } from './costume.ts'
-export { artStyle, applyArt, type CostumeView, type CostumeOptions } from './wardrobe.ts'
+export {
+  artStyle,
+  applyArt,
+  lookupArt,
+  type ArtMatch,
+  type CostumeView,
+  type CostumeOptions,
+} from './wardrobe.ts'
 export { bindSpriteTrack, type SpriteTrackOptions, type SpriteAxis } from './sprite-track.ts'

@@ -1,7 +1,7 @@
 /** @file 按插件作用域安装角色原画。动作筛选与图集解码、物件逻辑和剧情脚本分离。 */
-import type { Actor, GameScope, NPC } from '../engine/index.ts'
+import type { Actor, GameBus, GameScope, NPC } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
-import { readArtBook, type ArtBook, type ArtBinding } from '../author/cast.ts'
+import { readArtBook, type ArtBook, type ArtBinding, type ArtSource } from '../author/cast.ts'
 import { drawAsset, prepareSprite } from './sprite-art.ts'
 import { costumeFrame, spriteCostume, walkingPoses, type Costume } from './costume.ts'
 import { layers, type WorldView, type SpriteView } from './layers.ts'
@@ -74,6 +74,36 @@ export function costumeOf(view: CostumeView) {
   return view.place === 'npc' || view.place === 'walker' ? mapCostume(view) : spriteCostume(view)
 }
 
+/** @brief 图集查询结果。可修改定位和别名副本，保持像素与帧定义只读。 */
+export interface ArtMatch {
+  key: string
+  source: ArtSource
+  binding: ArtBinding
+}
+
+interface Installation {
+  priority: number
+  book: ArtBook
+}
+const catalog = new WeakMap<GameBus, Installation[]>()
+
+/**
+ * @brief 按绘制顺序查找已安装的静态绑定。先选高优先级画册，再按给定的候选位置查找。
+ * @details 不运行 plan 和绘制回调。查找仅限该游戏实例的活动作用域，卸载后自动露出下层画册。
+ */
+export function lookupArt(events: GameBus, slots: string | readonly string[]): ArtMatch | undefined {
+  const keys = typeof slots === 'string' ? [slots] : slots
+  for (const { book } of catalog.get(events) ?? []) {
+    for (const key of keys) {
+      const hit = book.bindings[key]
+      if (!hit) continue
+      const binding = { ...hit }
+      if (hit.aliases) binding.aliases = Object.assign(Object.create(null), hit.aliases)
+      return { key, binding, source: { ...book.sources.find((s) => s.id === hit.source)! } }
+    }
+  }
+}
+
 /**
  * @brief 为该作用域安装可卸载的原画。缺少绑定时保留原主题，旧项目不需要额外图集。
  * @details 安装前校验所有图像与引用。图集按身份共享，动作取自当前对象，不在绘制时推进脚本或发送事件。
@@ -103,5 +133,17 @@ export function applyArt(scope: GameScope, input: ArtBook, options: CostumeOptio
     }
     next()
   }
-  return costumeLayer(scope, paint, options.priority ?? 0)
+  const priority = options.priority ?? 0
+  const remove = costumeLayer(scope, paint, priority)
+  const installation = { priority, book }
+  const events = scope.events
+  const list = catalog.get(events) ?? []
+  list.push(installation)
+  list.sort((a, b) => b.priority - a.priority)
+  catalog.set(events, list)
+  return scope.own(() => {
+    list.splice(list.indexOf(installation), 1)
+    if (!list.length) catalog.delete(events)
+    remove()
+  })
 }

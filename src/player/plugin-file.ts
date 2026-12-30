@@ -22,6 +22,12 @@ import { actionPose } from './effects/windup.ts'
 import { sfx, playEffect, voiceBank, decodeAudio } from './audio.ts'
 import { voicePCM, voices } from './sound/voice.ts'
 import { drawTiles } from './tiles.ts'
+import { readSpriteAsset, reviseSprite, createSpriteAsset, spritePixels } from '../author/art.ts'
+import { readArtBook } from '../author/cast.ts'
+import { drawAsset, prepareSprite, sampleSprite } from './sprite-art.ts'
+import { costumeFrame } from './costume.ts'
+import { artStyle, applyArt, lookupArt } from './wardrobe.ts'
+import { bindSpriteTrack } from './sprite-track.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
 import { PixelFrames } from './space/frames.ts'
@@ -67,6 +73,19 @@ export function pluginKit() {
     voicePCM,
     voices,
     decodeAudio,
+    readSpriteAsset,
+    reviseSprite,
+    createSpriteAsset,
+    spritePixels,
+    readArtBook,
+    drawAsset,
+    prepareSprite,
+    sampleSprite,
+    costumeFrame,
+    artStyle,
+    applyArt,
+    lookupArt,
+    bindSpriteTrack,
     drawSprite,
     drawTiles,
     fitLabel,
