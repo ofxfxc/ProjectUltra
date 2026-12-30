@@ -5,13 +5,16 @@ import { join } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
 import { openChrome } from '../chrome.mjs'
 import { shelf } from '../../src/maker/examples/shelf.ts'
+import { readDraft } from '../../src/maker/project/draft.ts'
+import { tiledWorld } from '../../src/maker/editor/tiled-world.ts'
+import { applyMaps, checkMaps } from '../../src/maker/editor/tiled-import.ts'
 import { fromTiled } from '../../src/maker/editor/tiled-floor.ts'
 import { gameArchive, gamePage, importFile } from '../../src/maker/files.ts'
 
 import { works } from './works.mjs'
 
 /** @brief 通过将要发布的创作页真实导出地面。拒绝缺图、非法格式或和发布版不一致的数据。 */
-async function mapFile(src, key, ground) {
+async function mapFile(src, key, story, map) {
   const browser = await openChrome()
   try {
     const url = 'https://export.invalid/'
@@ -28,11 +31,28 @@ async function mapFile(src, key, ground) {
     if (!(await page.isVisible('#floor-tab'))) await page.click('[data-tab=map]')
     if (!(await page.isVisible('#floor-studio'))) await page.click('#floor-tab')
     await page.click('#tmj summary')
-    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#tmj-export')])
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.click(map === 'world' ? '#tmj-world' : '#tmj-export'),
+    ])
     const bytes = await readFile(await download.path())
     const files = unzipSync(bytes)
-    assert.deepEqual(Object.keys(files).sort(), ['README.txt', 'garden.png', 'ground.tmj'])
-    assert.deepEqual(await fromTiled(JSON.parse(strFromU8(files['ground.tmj']))), ground)
+    const read = (name) => JSON.parse(strFromU8(files[name]))
+    if (map === 'world') {
+      const world = read('atlas.world')
+      assert.deepEqual(world, tiledWorld(story))
+      const names = world.maps.map((row) => row.fileName)
+      assert.deepEqual(
+        Object.keys(files).sort(),
+        ['README.txt', 'garden.png', 'atlas.world', ...names].sort(),
+      )
+      const restored = readDraft(story)
+      applyMaps(restored, await checkMaps(restored, names.map(read)))
+      assert.deepEqual(restored, story)
+    } else {
+      assert.deepEqual(Object.keys(files).sort(), ['README.txt', 'garden.png', 'ground.tmj'])
+      assert.deepEqual(await fromTiled(read('ground.tmj')), story.map.ground)
+    }
     assert.equal(Buffer.from(files['garden.png']).toString('ascii', 1, 4), 'PNG')
     return bytes
   } finally {
@@ -49,7 +69,6 @@ export async function packExamples(stage, name, kit) {
     const path = root + '-' + title
     await writeFile(path + '.html', page)
     await writeFile(path + '.zip', gameArchive(story, kit))
-    if (map)
-      await writeFile(path + '-Tiled.zip', await mapFile(root + '-maker.html', key, story.map.ground))
+    if (map) await writeFile(path + '-Tiled.zip', await mapFile(root + '-maker.html', key, story, map))
   }
 }

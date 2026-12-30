@@ -1,4 +1,4 @@
-/** @file 七份原画的绑定表。地图、头像与战斗可以指定不同的别名、缩放和事件。 */
+/** @file 十三份原画的绑定表。地图、头像与战斗可以指定不同的别名、缩放和事件。 */
 import type { ArtBook } from '../../author/index.ts'
 import { cord, fold, clip } from '../art/depth/traces.ts'
 import { ocean, tea, cup } from '../art/depth/counter.ts'

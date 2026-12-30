@@ -1,10 +1,26 @@
-/** @file 双人剧场美术包。整本画册保留分配关系，每一份图集也可独立交接。 */
+/** @file 原画包。整本画册保留分配关系，每一份图集也可独立交接。 */
 import { readFile } from 'node:fs/promises'
 import { zipSync, unzipSync, strToU8 } from 'fflate'
 import { readArtBook } from '../../src/author/index.ts'
+import { depthArt } from '../../src/maker/examples/depth-art.ts'
 import { theatreArt } from '../../src/maker/examples/duet-art.ts'
 import { spriteArchive } from '../../src/maker/art/package.ts'
 
+const weatherNotes = `海底气象台
+打开同名范例，在「角色与图集」读入 Weather.art.json，替换整本画册、分配和动作事件。请先另存原作。单张图只需选中对象，再读入对应目录下的 Sprite.sprite.json。
+station 夜间值班室   gallery 观测廊   balloons 放球台   laundry 旧晒衣场
+phone 值班蟹   swift 纸雨燕   umbrella 小红伞   ocean 水压表   tea 保温桶   cup 热茶   cord 电话线和插头   fold 背面的雨   clip 孤单的衣夹
+
+The Weather Below
+Open the example in Pocket Stage and import Weather.art.json under Characters & sprites. Save a copy of your project first. This replaces the collection, assignments and animation hooks. For one sprite, select a role and import its Sprite.sprite.json.
+station, gallery, balloons and laundry are room backgrounds. The phone, swift and umbrella have multiple poses. The other folders hold individual props.
+
+海底気象台
+同名の作例を開き、先に作品を保存してください。「キャラと画像」で Weather.art.json を読み込むと割り当てや合図を含む画集全体を置き換えます。単体なら対象を選び、各フォルダーの Sprite.sprite.json を読み込んでください。
+station・gallery・balloons・laundry が背景、phone・swift・umbrella が動きのある役、残りは小道具です。
+
+MIT · ProjectUltra contributors · See LICENSE
+`
 const instructions = `请把掌声分成两份
 打开一幕剧场里的同名范例。角色与图集 → 导入图集 → Theatre.art.json 会替换整本画册，包括动作、事件连线与分配。请先另存已有作品。只想使用一个角色，选择对象后导入对应目录下的 Sprite.sprite.json。
 day 昼先生   night 弦小姐   hall 舞台   chair 座位   box 检票匣
@@ -20,12 +36,15 @@ day 昼の人形   night 夜の人形   hall 舞台   chair 椅子   box もぎ�
 MIT · ProjectUltra contributors · See LICENSE
 `
 /** @brief 与创作页导出同格式。固定画册和单张图的来源，避免维护两套动画定义。 */
-export async function theatreArchive() {
-  const book = readArtBook(theatreArt('zh-CN'))
+export const theatreArchive = () => artArchive('Theatre', theatreArt('zh-CN'), instructions)
+export const weatherArchive = () => artArchive('Weather', depthArt('zh-CN'), weatherNotes)
+
+async function artArchive(name, data, notes) {
+  const book = readArtBook(data)
   const entries = Object.create(null)
-  entries['README.txt'] = strToU8(instructions)
+  entries['README.txt'] = strToU8(notes)
   entries['LICENSE'] = await readFile('LICENSE')
-  entries['Theatre.art.json'] = strToU8(JSON.stringify(book) + '\n')
+  entries[name + '.art.json'] = strToU8(JSON.stringify(book) + '\n')
   for (const row of book.sources) {
     for (const [name, data] of Object.entries(unzipSync(await spriteArchive(row.asset))))
       entries[row.id + '/' + name] = data
