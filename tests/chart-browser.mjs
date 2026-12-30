@@ -1,6 +1,7 @@
 /** @file 从空白作品编写、预演并导出一份带碰撞因果的谱面，使用实测录像反查来源。 */
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { encodePng } from '../src/author/index.ts'
 import { WaveRun } from '../src/engine/index.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { inspectTake, recordingFile } from '../src/maker/recording.ts'
@@ -49,7 +50,12 @@ export async function authorChart(p, photo = async () => {}) {
   await edit('open')
   await set('sketch', 'beam')
   assert.equal(await tracks(), 4)
+  const previous = (await cache()).art
+  await select(1)
+  await tab('image')
+  await p.click('[data-glint="bubble"]')
   await edit('cancel')
+  assert.deepEqual((await cache()).art, previous)
   assert.equal((await cache()).waves[0].chart, undefined)
   await edit('open')
   assert.equal(await tracks(), 0)
@@ -87,6 +93,32 @@ export async function authorChart(p, photo = async () => {}) {
   await fill('length', 12)
   await fill('warning', 180)
   await photo('body')
+  await tab('image')
+  await p.setInputFiles('#chart-image-file', {
+    name: 'oops.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from([1, 2, 3]),
+  })
+  await p.waitForSelector('#chart-fields [role=alert]:not(:empty)')
+  const png = await encodePng({ width: 6, height: 3, data: new Uint8Array(6 * 3 * 4).fill(250) })
+  await p.setInputFiles('#chart-image-file', {
+    name: '<x>.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png),
+  })
+  await p.waitForSelector('#chart-image-clip')
+  assert.equal(await v('image-clip'), 'idle')
+  assert.equal(await p.locator('#chart-fields x').count(), 0)
+  await edit('undo')
+  assert.equal(await v('image-source'), '')
+  await edit('redo')
+  assert.equal(await v('image-clip'), 'idle')
+  await p.click('[data-glint="lantern"]')
+  assert.equal(await v('image-clip'), 'lantern')
+  await set('image-draw', 'over')
+  await fill('image-rate', 150)
+  await unique()
+  await photo('art')
   await edit('chain')
   assert.equal(await v('source'), 'cue-1')
   await set('on', 'hit')
@@ -97,6 +129,11 @@ export async function authorChart(p, photo = async () => {}) {
   await fill('count', 8)
   await tab('body')
   await set('rule', 'tp')
+  await tab('image')
+  await p.click('[data-glint="token"]')
+  await set('image-turn', 'flight')
+  await fill('image-scale', 145)
+  await unique()
   await select(0)
   await edit('remove')
   assert.equal(await tracks(), 2)
@@ -138,11 +175,19 @@ export async function authorChart(p, photo = async () => {}) {
     ['cue-1', 'cue-2', 'cue-3'],
   )
   assert.equal(chart.cues[1].when.on, 'hit')
+  assert.equal(d.art.sources.length, 1)
+  assert.equal(chart.cues[0].image.source, d.art.sources[0].id)
+  assert.equal(chart.cues[0].image.rate, 150)
+  assert.equal(chart.cues[0].image.draw, 'over')
+  assert.equal(chart.cues[1].image.clip, 'token')
+  assert.equal(chart.cues[1].image.turn, 'flight')
+  assert.equal(chart.cues[1].image.scale, 145)
   assert.equal(chart.cues[2].send.write, 'toggle')
   assert.equal(chart.cues[0].title, '回声 <a>')
   assert.ok(await p.isHidden('#matrix'))
   await hit('undo')
   assert.ok(await p.isVisible('#matrix'))
+  assert.deepEqual((await cache()).art, previous)
   await hit('redo')
   assert.deepEqual((await cache()).waves[0].chart, chart)
   const run = new WaveRun(makeGame(d), 'dusk', 0)
@@ -197,7 +242,33 @@ export async function authorChart(p, photo = async () => {}) {
   const html = await readFile(await file.path(), 'utf8')
   const back = importFile(html)
   assert.deepEqual(back.waves[0].chart, chart)
+  assert.equal(back.art.sources[0].asset.pixels, d.art.sources[0].asset.pixels)
   if (await p.isVisible('#close')) await hit('close')
+  back.waves[0].chart.cues[1].image.clip = 'lost-tag'
+  await p.setInputFiles('#file', {
+    name: 'missing.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(back)),
+  })
+  await p.waitForFunction(
+    () =>
+      JSON.parse(localStorage.getItem('ultra:maker:pier:1')).waves[0].chart.cues[1].image.clip ===
+      'lost-tag',
+  )
+  await hit('export')
+  assert.match(await p.textContent('#invalid'), /cue-2/)
+  assert.equal(await p.textContent('#talk-fix'), '発射トラックを開く')
+  assert.ok(await p.isDisabled('dialog [data-download=html]'))
+  assert.ok(await p.isEnabled('dialog [data-download=json]'))
+  await hit('talk-fix')
+  assert.equal(await v('name'), '裂片')
+  assert.equal(await v('image-clip'), 'lost-tag')
+  await set('image-clip', 'token')
+  await edit('apply')
+  assert.deepEqual((await cache()).waves[0].chart, chart)
+  await hit('export')
+  assert.ok(await p.isEnabled('dialog [data-download=html]'))
+  await hit('close')
   await hit('new')
   console.log('PASS 拖动握点、吸附与撤销、母弹事件、帧定位、信号反查、三语切换和独立游戏回读')
   return html
@@ -216,6 +287,23 @@ export async function playChart(browser, html) {
         return r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' })
       errors.push(r.request().url())
       return r.abort()
+    })
+    // 记录游戏实际提交给画布的铜钱帧，避免仅验证了数据、未挂载实战画笔。
+    await p.addInitScript(() => {
+      const orig = CanvasRenderingContext2D.prototype.drawImage
+      globalThis.tokenFrames = new Set()
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+        if (
+          image.width === 128 &&
+          image.height === 64 &&
+          args[1] === 16 &&
+          args[0] < 64 &&
+          args[2] === 16 &&
+          args[3] === 16
+        )
+          globalThis.tokenFrames.add(args[0])
+        return orig.call(this, image, ...args)
+      }
     })
     await p.goto(url)
     await p.context().setOffline(true)
@@ -237,6 +325,10 @@ export async function playChart(browser, html) {
     await press('z')
     await state('wave')
     await state('command')
+    assert.ok(
+      await p.evaluate(() => globalThis.tokenFrames.size >= 2),
+      'at least two different token frames',
+    )
     await press('ArrowRight', 'z', 'z', 'ArrowDown', 'z', 'ArrowLeft', 'ArrowLeft', 'z', 'z')
     await state('log')
     await press('z')
