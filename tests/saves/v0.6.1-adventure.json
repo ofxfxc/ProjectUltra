@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "revision": 1,
+  "project": "ultra-demo-1",
+  "world": {
+    "version": 1,
+    "room": "pier",
+    "hero": {
+      "x": 340.4000000000019,
+      "y": 328,
+      "dir": "right"
+    },
+    "trail": [
+      {
+        "x": 340.4000000000019,
+        "y": 328,
+        "dir": "right",
+        "running": false
+      },
+      {
+        "x": 227.76,
+        "y": 328
+      }
+    ],
+    "flags": [],
+    "variables": {}
+  },
+  "campaign": {
+    "gold": 56,
+    "gear": [0, 0, 0, 0, 0],
+    "equipped": [{}, {}, {}]
+  },
+  "hp": [90, 110, 72],
+  "items": [3, 2]
+}

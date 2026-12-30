@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "revision": 1,
+  "project": "ultra-nightline-1",
+  "world": {
+    "version": 1,
+    "room": "relay",
+    "hero": {
+      "x": 230.39999999999964,
+      "y": 332,
+      "dir": "right"
+    },
+    "trail": [
+      {
+        "x": 230.39999999999964,
+        "y": 332,
+        "dir": "right",
+        "running": false
+      },
+      {
+        "x": 53.760000000000005,
+        "y": 332
+      }
+    ],
+    "flags": ["relay.arrived", "relay.read"],
+    "variables": {},
+    "agents": [
+      {
+        "id": "courier",
+        "x": 627.6846760676876,
+        "y": 352.7994433252775,
+        "dir": "left",
+        "walk": 0.9666666666666657,
+        "running": false,
+        "state": "patrol",
+        "index": 0,
+        "wait": 0,
+        "grace": 0,
+        "speed": 0,
+        "touching": false
+      }
+    ]
+  },
+  "campaign": {
+    "gold": 56,
+    "gear": [0, 0, 0, 0, 0],
+    "equipped": [{}, {}, {}]
+  },
+  "hp": [90, 110, 72],
+  "items": [3, 2]
+}

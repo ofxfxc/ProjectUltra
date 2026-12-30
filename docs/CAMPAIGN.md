@@ -139,6 +139,8 @@ export function outfit(game: Game) {
 
 ## 保存、升级和回归
 
+测试升级时，先用已发布的游戏导出真实进度，保留文件原样。新版导入后在模拟时钟继续前再次导出，就能把地图、队员、巡逻坐标和分支逐项对照。再走一条新路线，存读一次，检查旧进度是否还能访问新内容。见[本篇和短篇的跨版本测试](../tests/upgrade.test.mjs)及[两个旧版样本](../tests/saves/)。
+
 把 `JSON.stringify(game.save())` 交给宿主选定的存储介质。读取时调用 `game.restore(JSON.parse(text))`，检查返回值。商店可原地续接，战斗会从战前检查点重新开始。原来没有经济字段的存档使用项目的初始金币和库存。示例宿主提供三个槽位及 JSON 导入导出，见 [settings.ts](../src/settings.ts)。浏览器限制本地存储时，请使用固定网址游玩。
 
 `Project.id` 隔离不同作品。`GameSave.version` 由引擎维护，`revision` 表示当前项目已应用多少次迁移。改动旧目录顺序、房间标识或对话结构时，可以在 `migrations` 的末尾添加函数。例子假设旧项目只有一种物品，新版本又在末尾增加一种。
