@@ -99,7 +99,8 @@ export async function authorPieces(page) {
   await coordinate('radius', 26)
   await page.check('#landing-route')
   await page.check('#landing-clear')
-  assert.ok(!(await page.textContent('#landing-out')).includes('287, 340'))
+  // 地图在下一帧重绘。相邻物件的中心在 264，右侧避让边界为 264 + 39。
+  await page.locator('#landing-out').filter({ hasText: '303, 340' }).waitFor()
   await page.uncheck('#landing-clear')
   await page.locator('#landing-out').filter({ hasText: '287, 340' }).waitFor()
   await page.click('#landing summary')
