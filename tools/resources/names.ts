@@ -1,6 +1,13 @@
 /** @file 素材索引显示名，原始 ID 供创作者匹配文件、动作与 API。 */
+import { fixtureNames } from '../../src/kit/objects/names.ts'
 import { speakerVoice } from '../../src/example/voices.ts'
 const labels: Record<string, [string, string, string]> = {
+  ...Object.fromEntries(Object.entries(fixtureNames).map(([id, words]) => ['prop-' + id, words])),
+  open: ['打开', 'Open', '開く'],
+  close: ['关闭', 'Close', '閉じる'],
+  active: ['已触发', 'Active', '作動中'],
+  engage: ['扳下', 'Switch on', '入れる'],
+  reset: ['复位', 'Switch off', '戻す'],
   announcer: ['广播员', 'Announcer', '車内放送'],
   field: ['地图', 'Map', 'マップ'],
   face: ['头像', 'Face', '顔'],

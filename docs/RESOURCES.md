@@ -19,12 +19,16 @@
 
 | 文件夹 | 内容 | 在项目中使用 |
 | --- | --- | --- |
-| `sprites` | 42 张透明 PNG 与配套 JSON，共 202 段动作。14 张地图角色与物件、3 张队员战斗图、15 张头像、10 张敌人图 | [动画手册](SPRITES.md)里的 `importAseprite` 读取 JSON。把 `meta.anchor` 传给 `drawSprite`。头像、敌人以中心定位，地图角色以脚下定位 |
+| `sprites` | 51 张透明 PNG 与配套 JSON，共 220 段动作、2217 帧。23 张地图角色与物件、3 张队员战斗图、15 张头像、10 张敌人图 | [动画手册](SPRITES.md)里的 `importAseprite` 读取 JSON。把 `meta.anchor` 传给 `drawSprite`。头像、敌人以中心定位，地图角色以脚下定位 |
 | `voices` | 16 种声线，每种 6 枚音节，24 kHz 单声道 | `4-0.wav` 表示 4 号声线的第 0 个音节。用 `voiceBank.set` 登记整组，最小起音间隔见 `manifest.json` 中的 `interval` |
 | `effects` | 34 个事件音，44.1 kHz 立体声 | 文件名对应 `sfx` 的事件名。用 `decodeAudio` 和 `setEffect` 替换，见[声音手册](SOUND.md) |
 | `tracks` | 4 首原创场景曲，44.1 kHz 立体声 | 16 小节为一轮，跨边界的延音叠入开头。整段播放即可循环。打包时只引入实际需要的曲目 |
 | `waves` | 45 份 `ultra.wave/1` 输入记录 | 对应版本的完整示例工作台按 F3，选择「录制与回放 → 导入回放」。参考[实战情境](BATTLE.md)制作自己的示范 |
 | `locales` | 各语种的 `ultra.locale/1` 翻译文件 | 在 F3「翻译试读」里预览，见[译者说明](I18N.md)。这些文件属于完整示例，独立模板使用自己的 `messages.ts` |
+
+`field-prop-*` 是九种地图物件。搜索 `宝箱 open` 或 `Lever reset` 能直接定位。宝箱用 `idle → open → active`，反向用 `active → close → idle`。拉杆的切换片段叫 `engage` 和 `reset`。切换片段只播一次，读档直接选稳定姿势。各帧共用脚下锚点，金币的上下浮动已画在帧内。
+
+不需要图片文件时，可直接从 `project-ultra/kit` 导入画笔。调用 `drawFixture(c, 'lever', x, y, t, { active: true, changed: 0.08 })` 会画出扳下 80 毫秒后的状态。外形与脚下的碰撞、触发逻辑分开选择。
 
 ## 自己导出和验收
 

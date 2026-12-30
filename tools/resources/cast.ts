@@ -8,6 +8,8 @@ import type { PartyPose } from '../../src/player/index.ts'
 import { portrait } from '../../src/example/map.ts'
 import { theme } from '../../src/example/theme.ts'
 import { project } from '../../src/example/project.ts'
+import { fixtureIcons } from '../../src/kit/fixtures.ts'
+import { fixtureAtlas } from './fixtures.ts'
 import { Atlas } from './atlas.ts'
 
 const heroes = ['loy', 'fei', 'miru']
@@ -129,6 +131,8 @@ for (const [id, a, b] of [
   ['relay', 'cloche', 'reel'],
 ] as const)
   [a, b].forEach((role, i) => roster.set('enemy-' + role, (key) => enemy(key, id, i, role)))
+
+for (const icon of fixtureIcons) roster.set('field-prop-' + icon, (key) => fixtureAtlas(key, icon))
 
 /** @brief 每次只组装一个角色的图集，交付 PNG 后即可回收该次采样。 */
 export const cast = {

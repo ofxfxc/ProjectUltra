@@ -2,6 +2,8 @@
 
 完整解压，保留目录结构，打开 `index.html`。可以切换界面语言，预览每个动作、逐帧拖动、试听或下载。图集下显示脚本使用的文件名和动作名。音乐会循环，音效和对白单个播放。`manifest.json` 记录发行版本、资源文件、锚点、声音参数与练习编号。
 
+地图物件使用 `field-prop-*`。搜索 `宝箱 open` 查看开盖。宝箱和拉杆各有两段循环和两段一次性动作。用 `idle` 表示初始状态，用 `active` 表示触发后。
+
 输入 `Tock 冰封` 查找零点的战后形态，输入 `#8` 查找退件戳的六个音节。名称、文件与动作可以混用。按 Esc 清空，回车预览第一项。
 
 Search across languages by name, action, file or voice ID (e.g. `#8`). Press Enter to preview, Esc to clear.
