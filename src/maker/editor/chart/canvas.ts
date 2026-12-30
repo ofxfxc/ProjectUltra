@@ -4,7 +4,7 @@ import type { Arena, Point } from '../../../engine/index.ts'
 import type { Guides, Grip } from './handles.ts'
 
 type Ink = CanvasRenderingContext2D
-export function pointer(canvas: HTMLCanvasElement, e: PointerEvent, zoom: number): Point {
+export function pointer(canvas: HTMLCanvasElement, e: MouseEvent, zoom: number): Point {
   const rect = canvas.getBoundingClientRect()
   return {
     x: 384 + (canvas.width * ((e.clientX - rect.left) / rect.width - 0.5)) / zoom,

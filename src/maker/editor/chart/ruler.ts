@@ -1,4 +1,5 @@
 /** @file 波次刻度。实线为绝对时刻，虚线为事件发生的最早可能位置，白点是实际触发。 */
+import { stroke } from '../stroke.ts'
 import type { Session } from '../state.ts'
 import { el, hint, select, setText } from '../dom.ts'
 import { earliest, snap, visibleSpan, type ChartBook } from './book.ts'
@@ -64,28 +65,69 @@ export function ruler(s: Session, b: ChartBook, ui: Timeline, signal: AbortSigna
     rack.style.setProperty('--every', (step / total) * 100 + '%')
     rack.style.setProperty('--finish', (b.chart.duration / total) * 100 + '%')
   }
-  function point(e: PointerEvent) {
+  function point(e: MouseEvent) {
     const rect = ruler.getBoundingClientRect()
     return bound((e.clientX - rect.left) / rect.width, 0, 1) * total
   }
-  function scrub(e: PointerEvent) {
-    if (e.button !== 0 || !e.isPrimary) return
-    const host = e.currentTarget as HTMLElement
-    host.setPointerCapture(e.pointerId)
-    ui.seek(point(e))
-    host.onpointermove = (ev) => {
-      if (host.hasPointerCapture(ev.pointerId)) ui.seek(point(ev))
-    }
-  }
-  ruler.addEventListener('pointerdown', scrub, { signal })
+  const scrub = (e: MouseEvent) => ui.seek(point(e))
+  stroke(
+    ruler,
+    {
+      begin(e) {
+        scrub(e)
+        return true
+      },
+      move: scrub,
+      release: scrub,
+      end() {},
+    },
+    signal,
+  )
+  let slide: ((e: MouseEvent) => void) | undefined
+  const drag = (e: MouseEvent) => slide?.(e)
+  // 列表只绑定一笔捕获。新增、删除和撤销不向对话框累积窗口事件。
+  stroke(
+    list,
+    {
+      begin(e) {
+        if (!(e.target instanceof Element)) return false
+        const lane = e.target.closest('.track-lane')
+        const id = lane?.parentElement?.dataset.cue
+        const i = b.chart.cues.findIndex((c) => c.id === id)
+        if (i < 0) return false
+        const bar = e.target.closest<HTMLButtonElement>('.track-span')
+        ui.focus(i, !!bar)
+        if (!bar) {
+          slide = scrub
+          scrub(e)
+          return true
+        }
+        bar.focus({ preventScroll: true })
+        const from = b.chart.cues[i].at,
+          start = e.clientX
+        const factor = total / ruler.getBoundingClientRect().width
+        let moved = false
+        b.split()
+        slide = (ev) => {
+          if (!moved && Math.abs(ev.clientX - start) < 2) return
+          moved = true
+          const ms = from + (ev.clientX - start) * factor
+          ui.move(i, snap(ms, ev.shiftKey ? 1 : quantum(), b.chart.duration - 1))
+        }
+        return true
+      },
+      move: drag,
+      release: drag,
+      end() {
+        slide = undefined
+        b.split()
+      },
+    },
+    signal,
+  )
   function bind(item: Row) {
     const index = () => b.chart.cues.findIndex((c) => c.id === item.row.dataset.cue)
     item.name.onclick = () => ui.focus(index(), true)
-    item.lane.onpointerdown = (e) => {
-      if (e.target === item.bar) return
-      ui.focus(index(), false)
-      scrub(e)
-    }
     item.bar.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
@@ -100,26 +142,6 @@ export function ruler(s: Session, b: ChartBook, ui: Timeline, signal: AbortSigna
       ui.focus(i, false)
       const q = e.shiftKey ? 1 : quantum()
       ui.move(i, snap(c.at + (left ? -q : q), q, b.chart.duration - 1))
-    }
-    item.bar.onpointerdown = (e) => {
-      if (e.button !== 0 || !e.isPrimary) return
-      const i = index()
-      ui.focus(i, true)
-      const from = b.chart.cues[i].at
-      const start = e.clientX
-      const factor = total / ruler.getBoundingClientRect().width
-      const bar = item.bar
-      bar.setPointerCapture(e.pointerId)
-      b.split()
-      bar.onpointermove = (ev) => {
-        if (!bar.hasPointerCapture(ev.pointerId) || Math.abs(ev.clientX - start) < 2) return
-        const ms = from + (ev.clientX - start) * factor
-        ui.move(i, snap(ms, ev.shiftKey ? 1 : quantum(), b.chart.duration - 1))
-      }
-      bar.onlostpointercapture = () => {
-        bar.onpointermove = null
-        b.split()
-      }
     }
   }
   function refresh() {
@@ -192,7 +214,6 @@ export function ruler(s: Session, b: ChartBook, ui: Timeline, signal: AbortSigna
   signal.addEventListener(
     'abort',
     () => {
-      ruler.onpointermove = null
       list.replaceChildren()
       rows.clear()
     },

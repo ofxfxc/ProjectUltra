@@ -1,12 +1,13 @@
 /** @file 试躲的方向键和指针。捕获、失焦、切换控件时都释放按键。 */
 import type { Point } from '../../../engine/index.ts'
+import { stroke } from '../stroke.ts'
 import { pointer } from './canvas.ts'
 import { nearest, type Guides, type Grip } from './handles.ts'
 import type { ChartBook } from './book.ts'
 import type { ChartUI } from './ui.ts'
 import { el, input, select } from '../dom.ts'
 
-type Drag = { id: number; start: Point; grip: Grip }
+type Drag = { start: Point; grip: Grip }
 const mapping = new Map([
   ['ArrowLeft', 'left'],
   ['ArrowRight', 'right'],
@@ -77,59 +78,59 @@ export function steering(
   )
   window.addEventListener('blur', reset, { signal })
   input('chart-control').addEventListener('change', reset, { signal })
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.button !== 0 || !e.isPrimary) return
-      const start = pointer(canvas, e, zoom(canvas))
-      if (enabled()) target = start
-      else {
-        const grip = find(start, e.pointerType !== 'mouse')
-        if (!grip) return
-        pause()
-        b.split()
-        drag = { id: e.pointerId, start, grip }
-      }
-      e.preventDefault()
-      canvas.focus({ preventScroll: true })
-      canvas.setPointerCapture(e.pointerId)
-    },
-    { signal },
-  )
-  canvas.addEventListener(
-    'pointermove',
-    (e) => {
-      if (!e.isPrimary) return
-      const p = pointer(canvas, e, zoom(canvas))
-      if (enabled()) {
-        canvas.style.cursor = 'crosshair'
-        if (canvas.hasPointerCapture(e.pointerId)) target = p
-        return
-      }
-      if (!drag) {
-        canvas.style.cursor = find(p, e.pointerType !== 'mouse') ? 'grab' : 'default'
-        return
-      }
-      if (drag.id !== e.pointerId) return
-      const { grip, start } = drag
-      canvas.style.cursor = 'grabbing'
-      const point = { x: grip.pos.x + p.x - start.x, y: grip.pos.y + p.y - start.y }
-      ui.change(
-        b.update((c) => grip.write(c, point, e.shiftKey), 'drag'),
-        true,
-      )
-    },
-    { signal },
-  )
-  for (const event of ['pointercancel', 'lostpointercapture', 'pointerup'] as const)
-    canvas.addEventListener(
-      event,
-      (e) => {
-        if (!e.isPrimary) return
+  function move(e: MouseEvent) {
+    const p = pointer(canvas, e, zoom(canvas))
+    if (enabled()) {
+      target = p
+      return
+    }
+    if (!drag) return
+    const { grip, start } = drag
+    const point = { x: grip.pos.x + p.x - start.x, y: grip.pos.y + p.y - start.y }
+    ui.change(
+      b.update((c) => grip.write(c, point, e.shiftKey), 'drag'),
+      true,
+    )
+  }
+  stroke(
+    canvas,
+    {
+      begin(e) {
+        const start = pointer(canvas, e, zoom(canvas))
+        if (enabled()) target = start
+        else {
+          const grip = find(start, 'pointerType' in e && e.pointerType !== 'mouse')
+          if (!grip) return false
+          pause()
+          b.split()
+          drag = { start, grip }
+        }
+        canvas.style.cursor = drag ? 'grabbing' : 'crosshair'
+        canvas.focus({ preventScroll: true })
+        return true
+      },
+      move,
+      release(e) {
+        if (drag) move(e)
+      },
+      end() {
         canvas.style.cursor = ''
         release()
       },
-      { signal },
-    )
+    },
+    signal,
+  )
+  canvas.addEventListener(
+    'mousemove',
+    (e) => {
+      if (!drag)
+        canvas.style.cursor = enabled()
+          ? 'crosshair'
+          : find(pointer(canvas, e, zoom(canvas)), false)
+            ? 'grab'
+            : 'default'
+    },
+    { signal },
+  )
   return { current: () => (enabled() ? { held, pointer: target } : undefined), reset }
 }
