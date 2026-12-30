@@ -279,7 +279,7 @@ const lead: Record<Track, Motif[]> = {
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 
 /** @brief 根据强拍和小节位置切换底鼓、军鼓、踩镲与过门。 */
-function drums(bus: Bus, t: number, beat: number, bar: number, track: Track) {
+function drums(bus: Pick<Bus, 'play'>, t: number, beat: number, bar: number, track: Track) {
   const boss = track === 'boss'
   const world = track === 'world'
   if (beat === 0 || beat === 8 || (boss && [3, 6, 10, 14].includes(beat)) || (!world && beat === 11)) {
@@ -310,7 +310,7 @@ function drums(bus: Bus, t: number, beat: number, bar: number, track: Track) {
  * @param step 从 0 开始的十六分音符步号。
  * @param time Web Audio 上下文的绝对起音时刻。
  */
-export function playStep(bus: Bus, track: Track, step: number, time: number) {
+export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, time: number) {
   const beat = step % 16,
     bar = Math.floor(step / 16) % 16
   const chord = harmony[track][bar]
