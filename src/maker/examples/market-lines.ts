@@ -18,7 +18,7 @@ export const label = {
   booths: t('夜市摊位', 'Stalls', '夜店'),
   boards: t('栈桥和舞台', 'Boardwalk', '桟橋と舞台'),
   steps: t('鼓、脚印和座位', 'Drum, pads and seats', '太鼓と足跡と座席'),
-  glints: t('八种流光', 'Eight glints', '八つの光'),
+  glints: t('夜市小物', 'Market lights', '夜店の小物'),
   fireworks: t('烟花与回声', 'Twin fireworks', '花火とこだま'),
   reed: t('芦', 'Reed', 'アシ'),
   kit: t('栗', 'Kit', 'クリ'),

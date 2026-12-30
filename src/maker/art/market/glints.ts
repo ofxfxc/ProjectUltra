@@ -117,7 +117,61 @@ function drop(p: Pixel, t: number) {
   p.line(7, 13, 9, 12, ice)
 }
 
-const motifs = { lantern, sprat, token, blossom, comet, bubble, ticket, drop }
+/** @brief 同一根竹签上的三种口味。错开转头、鼓腮和眨眼。 */
+function sweet(p: Pixel, t: number, k: number) {
+  const w = t === 3 ? 7 : 6
+  const y = t === 3 ? 9 : 8
+  const rim = [brick, brass, deep][k]
+  const body = [rose, lemon, mint][k]
+  const cheek = [white, pink, gleam][k]
+  const light = [blush, paper, ice][k]
+  p.oval(7, y, w, 14 - y, rim)
+  p.oval(7, y - 1, w, 14 - y, body)
+  p.oval(6, y - 2, w - 2, 12 - y, light)
+  p.rect(4, y - 5, 3, 1, white)
+  const dx = float[(t + k) % 4]
+  for (const x of [4 + dx, 9 + dx]) {
+    if ((t + k) % 4 === 2) p.rect(x - 1, y, 3, 1, night)
+    else p.rect(x, y - 1, 1, 2, night)
+    p.rect(x - 1, y + 1, 2, 1, cheek)
+  }
+  p.rect(6 + dx, y + 1, 2, 1, rim)
+  if (k === 1) p.oval(7, y - 4, 2, 1, gold)
+  if (k === 2) tile(p, mint, sea, [6, y - 5], [7, y - 8], [11, y - 8], [9, y - 5])
+  if (k === 0) p.star(11, y - 3, 1, paper)
+}
+
+function drum(p: Pixel, t: number) {
+  const a = [-1, 0, 1, 0][t]
+  p.oval(7, 10, 7, 4, brick)
+  p.rect(0, 5, 15, 6, brick)
+  p.rect(1, 5, 13, 6, red)
+  p.rect(3, 9, 8, 3, pink)
+  for (const x of [2, 6, 10]) {
+    p.line(x, 9, x + 2, 12, brass)
+    p.line(x + 2, 12, x + 3, 9, lemon)
+  }
+  p.oval(7, 6 + a, 7, 3, brass)
+  p.oval(7, 5 + a, 7, 3, gold)
+  p.oval(7, 5 + a, 6, 2, lemon)
+  p.oval(7, 5 + a, 5, 2, paper)
+  p.oval(7, 5 + a, 3 + a, 1, brick)
+  p.star(8, 4 + a, 1 - a, white)
+}
+const motifs = {
+  lantern,
+  sprat,
+  token,
+  blossom,
+  comet,
+  bubble,
+  ticket,
+  drop,
+  berry: (p: Pixel, t: number) => sweet(p, t, 0),
+  mochi: (p: Pixel, t: number) => sweet(p, t, 1),
+  matcha: (p: Pixel, t: number) => sweet(p, t, 2),
+  drum,
+}
 export const glintTags = Object.keys(motifs) as (keyof typeof motifs)[]
 let cache: SpriteAsset | undefined
 /** @brief 所有使用位置共享一张小图集。只有选中其中的动作才会写进作品。 */
@@ -139,6 +193,6 @@ export function glints() {
       },
     },
     tags,
-    'Whale Lantern Market · ProjectUltra / MIT',
+    'Whalelight Fair · ProjectUltra / MIT',
   ))
 }
