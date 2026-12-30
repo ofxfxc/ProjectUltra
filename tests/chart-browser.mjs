@@ -369,22 +369,22 @@ export async function playChart(browser, html) {
       return r.abort()
     })
     // 记录游戏实际提交给画布的铜钱帧，避免仅验证了数据、未挂载实战画笔。
-    await p.addInitScript(() => {
-      const orig = CanvasRenderingContext2D.prototype.drawImage
-      globalThis.tokenFrames = new Set()
-      CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
-        if (
-          image.width === 128 &&
-          image.height === 64 &&
-          args[1] === 16 &&
-          args[0] < 64 &&
-          args[2] === 16 &&
-          args[3] === 16
-        )
-          globalThis.tokenFrames.add(args[0])
-        return orig.call(this, image, ...args)
-      }
-    })
+    const { width, height, clips } = importFile(html).art.sources[0].asset
+    const rects = clips.token.frames.map(({ value: { x, y, w, h } }) => [x, y, w, h])
+    await p.addInitScript(
+      ({ width, height, rects }) => {
+        const orig = CanvasRenderingContext2D.prototype.drawImage
+        globalThis.tokenFrames = new Set()
+        CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+          if (image.width === width && image.height === height && args.length === 8) {
+            const index = rects.findIndex((rect) => rect.every((v, i) => args[i] === v))
+            if (index !== -1) globalThis.tokenFrames.add(index)
+          }
+          return orig.call(this, image, ...args)
+        }
+      },
+      { width, height, rects },
+    )
     await p.goto(url)
     await p.context().setOffline(true)
     await p.bringToFront()
