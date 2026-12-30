@@ -79,7 +79,13 @@ export function makeGame(
   if (pieces.some(pinned)) plugins.push(attachments(draft))
   if (places.some(([, page]) => page.climate)) plugins.push(weatherPlan(draft))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
-  if (draft.tactics || draft.foes?.length || reels || usesMarkers(draft))
+  if (
+    draft.tactics ||
+    draft.foes?.length ||
+    reels ||
+    usesMarkers(draft) ||
+    draft.lineups?.some((g) => g.mix)
+  )
     plugins.push(battleCircuit(draft))
   if (draft.lineups?.some((g) => g.settlement || g.payouts)) plugins.push(settleBattles(draft))
   if (reels && draft.art) plugins.push(performances(draft.art, options.arrival))

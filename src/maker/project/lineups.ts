@@ -1,4 +1,5 @@
 /** @file 角色库与出场名单。角色资料共享，战斗中的 HP、招式记忆和冷却只属于一次遭遇。 */
+import type { Mix } from './mix.ts'
 import type { musicChoices } from './climate.ts'
 import type { Event } from '../../engine/index.ts'
 import type { Draft } from './draft.ts'
@@ -20,6 +21,7 @@ export interface Lineup {
   /** @brief 当前语言留空就沿用全局提示。配乐不覆盖结算或商店音乐。 */
   flavor?: Translation
   song?: (typeof musicChoices)[number]
+  mix?: Mix
   darkness?: boolean
   conduct?: (typeof parts)[number]
   menu?: (typeof menus)[number]

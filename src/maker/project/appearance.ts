@@ -1,5 +1,6 @@
 /** @file 对手私有外观和全局外观在取读数前合并，避免先遮住数值又无法恢复。 */
 import type { Plugin } from '../../engine/index.ts'
+import { arrangement } from './mix.ts'
 import { styles, BattleLookStack } from '../../player/index.ts'
 import { hasLineup } from './lineups.ts'
 import { belongs, moveLooks, type LookPreview } from './move-look.ts'
@@ -16,7 +17,9 @@ export function appearance(draft: Draft, preview?: LookPreview): Plugin | undefi
   const changes = castRules(draft).some((r) => r.look)
   const notices = castRules(draft).some((r) => r.notice)
   const songs = new Map(
-    draft.lineups?.filter((g) => g.song && g.song !== 'auto').map((g) => [g.id, g.song]),
+    draft.lineups?.flatMap((g) =>
+      g.song && g.song !== 'auto' ? [[g.id, arrangement(g.song, g.mix)] as const] : [],
+    ),
   )
   if (!look && !personal.length && !changes && !notices && !songs.size) return
   return {
@@ -29,7 +32,7 @@ export function appearance(draft: Draft, preview?: LookPreview): Plugin | undefi
           (base, { battle, scene }) => {
             if (!battle || (scene !== 'battle' && scene !== 'boss')) return base
             const song = songs.get(battle.id)
-            return song && song !== 'auto' ? { track: song } : base
+            return song ? { track: song(battle) } : base
           },
           -10,
         )

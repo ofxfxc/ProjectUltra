@@ -1,6 +1,7 @@
 /** @file 地图专用的环境调度。普通脚本、踏板、战斗或插件都能改变同一组条件。 */
 import type { Plugin, World } from '../../engine/index.ts'
 import { WeatherField, clearWeather } from '../../kit/index.ts'
+import { arrangement } from './mix.ts'
 import { styles } from '../../player/index.ts'
 import { district, type Atlas } from './atlas.ts'
 import { forecast, type Climate } from './climate.ts'
@@ -26,6 +27,11 @@ export function weatherPlan(atlas: Atlas): Plugin {
         scope.own(() => {
           if (active.get(world) === field) active.delete(world)
         })
+        const tracks = new Map(
+          rows.flatMap((row) =>
+            row.song === 'auto' ? [] : [[row, arrangement(row.song, row.mix)()] as const],
+          ),
+        )
         let tried: Climate | undefined, playing: Climate | undefined
         const update = (snap = false) => {
           const next = forecast(rows, (k) => world.has(gateName(k)))
@@ -43,8 +49,8 @@ export function weatherPlan(atlas: Atlas): Plugin {
         styles.score.patch(
           scope,
           (base, { scene }) => {
-            const song = playing?.song
-            return scene === 'world' && song && song !== 'auto' ? { track: song } : base
+            const song = playing && tracks.get(playing)
+            return scene === 'world' && song ? { track: song } : base
           },
           -10,
         )

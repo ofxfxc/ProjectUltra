@@ -172,7 +172,7 @@ export function nextRule(rules: readonly Rule[], wave: number): Rule {
   }
 }
 
-function readCheck(raw: unknown, name: string, ids?: ReadonlySet<string>): Check {
+export function readCheck(raw: unknown, name: string, ids?: ReadonlySet<string>): Check {
   const c = object(raw, name)
   const fact = pick(Object.keys(checks) as Fact[], c.fact, name + '.fact')
   if (c.who !== undefined)

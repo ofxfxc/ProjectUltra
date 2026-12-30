@@ -18,7 +18,12 @@ export const moveKey = (id: number) => 'rule-' + id
 export const cycleKey = 'fallback'
 
 /** @brief 同回合读取结算结果，上回合读取弹幕接触。开场没有上一波，即使比较零次也不会命中。 */
-export function readFact(ctx: EnemyTurn, key: Fact, who?: string, ref?: number) {
+export function readFact(
+  ctx: Pick<EnemyTurn, 'combat' | 'agent' | 'round' | 'previous'>,
+  key: Fact,
+  who?: string,
+  ref?: number,
+) {
   const { combat, previous } = ctx
   const agent = who === undefined ? ctx.agent : combat.agents.find((a) => a.id === who)
   if (!agent) return
@@ -130,7 +135,11 @@ export function readFact(ctx: EnemyTurn, key: Fact, who?: string, ref?: number) 
     }
   }
 }
-export function matches(rule: Rule, ctx: EnemyTurn, observe?: MoveProbe) {
+export function matches(
+  rule: Pick<Rule, 'tests' | 'mode'>,
+  ctx: Pick<EnemyTurn, 'combat' | 'agent' | 'round' | 'previous'>,
+  observe?: MoveProbe,
+) {
   // 每个事实均为纯查询。即使第一项已经满足“任一”，仍为调试器保留本次所有读数。
   if (!rule.tests.length) return true
   const each = rule.mode === 'all'
