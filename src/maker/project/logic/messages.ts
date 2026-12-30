@@ -1,5 +1,6 @@
 /** @file 将引擎实际发出的消息转成房间内的近期事件。监听随房间释放，不重放旧地图的交互。 */
 import { EventWindow, type EventWatch, type GameScope, type World } from '../../../engine/index.ts'
+import { markerOwner } from '../stride.ts'
 import type { RoomRule } from './model.ts'
 import { isTopic, messageName, watchId, type Topic } from './topics.ts'
 
@@ -74,6 +75,17 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
     scope.on('battle:closed', ({ data }) => {
       if (data.battle.story) see(`battle.${data.result}`, '$hero')
     })
+  if (groups.has('cue')) {
+    scope.on('animation:cue', ({ data }) => {
+      const name = messageName(data.cue)
+      if (name) see(`cue.${name}`, markerOwner(data.track.id))
+    })
+    scope.on('user:pier.stride', ({ data, target }) => {
+      if (!data || typeof data !== 'object' || !('cue' in data) || typeof target !== 'string') return
+      const name = messageName(data.cue)
+      if (name) see(`cue.${name}`, target)
+    })
+  }
   if (groups.has('msg'))
     scope.on('user:pier.message', ({ data, target }) => {
       const name = messageName(data)

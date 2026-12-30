@@ -50,6 +50,13 @@ export const logicWords = {
   'logic.event': ['发生了什么', 'Event', '出来事'],
   'logic.within': ['保留时长 (ms)', 'Remember (ms)', '有効時間 (ms)'],
   'logic.message': ['自定义消息', 'Custom message', '独自メッセージ'],
+  'logic.marker': ['动画帧标记', 'Animation cue', 'アニメの合図'],
+  'logic.markerName': ['标记名', 'Cue name', '合図の名前'],
+  'logic.markerTip': [
+    '来自图集的事件反应或按路程播放的走跑动画。',
+    'From event reactions or distance-based walk and run cycles.',
+    'イベント反応や移動距離で再生する歩行・走行の合図。',
+  ],
   'logic.msgName': ['消息名', 'Name', 'メッセージ名'],
   'logic.msgHint': [
     '1 至 32 位。可用汉字、字母、数字、下划线和短横线。',

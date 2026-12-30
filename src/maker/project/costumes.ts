@@ -14,6 +14,7 @@ import {
   type Costume,
   type CostumeView,
 } from '../../player/index.ts'
+import { strideSignals } from './stride.ts'
 import { fixturePose } from './receipt.ts'
 
 const directions = new WeakMap<World | Encounter, SpriteDirector>()
@@ -113,6 +114,13 @@ export function costumes(book: ArtBook): Plugin {
     api: 1,
     setup(api) {
       painters.set(api.events, api)
+      if (Object.values(book.bindings).some((b) => b.walkCycle))
+        api.forRooms(({ world }, scope) => {
+          strideSignals(api.game, world, scope, book, (slot) => {
+            const d = directions.get(world)
+            return !!(d?.at(slot) || d?.stance(slot))
+          })
+        })
       api.own(() => {
         if (painters.get(api.events) === api) painters.delete(api.events)
       })

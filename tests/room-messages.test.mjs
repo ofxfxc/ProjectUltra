@@ -320,3 +320,78 @@ test('在实际追击、接触、战斗、结局对白中保留瞬时事件，�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('两份真实步行图集都带有 step 标记，按角色判定。原地静止、读取旧画面和转身不额外响铃', async () => {
+  const { reed, kit } = await import('../src/maker/art/market/walk.ts')
+  const d = script()
+  const bind = (source) => ({ source, walkCycle: 48, runCycle: 64 })
+  d.art = {
+    format: 'ultra.art/1',
+    sources: [
+      { id: 'reed', name: '芦', asset: reed() },
+      { id: 'kit', name: '栗', asset: kit() },
+    ],
+    bindings: { 'walker/lan': bind('reed'), 'walker/ember': bind('kit') },
+  }
+  d.logic = [
+    event('reed', [heard('cue.step', '$hero')], [turn('A', 'toggle')]),
+    event('kit', [heard('cue.step', '$ally1')], [turn('B')]),
+    event('separate', [heard('msg.step')], [turn('C')]),
+  ]
+  const g = load(d)
+  const strikes = []
+  g.scope.on('user:pier.stride', (e) => strikes.push([e.target, e.data.frame, e.data.count]))
+  step(g, 2)
+  assert.deepEqual(strikes, [])
+  for (let i = 0; i < 12; i++) g.step(1 / 60, new Set(['right']), off)
+  assert.deepEqual(
+    strikes.filter(([a]) => a === '$hero'),
+    [
+      ['$hero', 0, 1],
+      ['$hero', 4, 1],
+    ],
+  )
+  assert.ok(!on(g, 'A') && !on(g, 'C'))
+  g.step(1 / 60, new Set(['down']), off)
+  assert.equal(strikes.filter(([a]) => a === '$hero').length, 2)
+  for (let i = 0; i < 12; i++) g.step(1 / 60, new Set(['down', 'back']), off)
+  assert.ok(on(g, 'B'))
+  step(g)
+  const at = strikes.length
+  assert.ok(g.restore(g.save()))
+  step(g, 15)
+  assert.equal(strikes.length, at)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+test('事件反应的帧标记即使没有预设输出也能组合条件。相同名字的自定义消息隔离', async () => {
+  const { library } = await import('./art-helper.mjs')
+  const { reviseSprite } = await import('../src/author/index.ts')
+  const d = fresh()
+  d.art = library()
+  const source = d.art.sources[0]
+  source.asset = reviseSprite(source.asset, {
+    clips: {
+      ...source.asset.clips,
+      tag: {
+        frames: [
+          { value: source.asset.clips.idle.frames[0].value, duration: 0.05 },
+          { value: source.asset.clips.idle.frames[0].value, duration: 0.2, cue: '开门' },
+        ],
+      },
+    },
+  })
+  d.art.bindings = { 'npc/guide': { source: source.id, routes: [{ input: 'arrive', clip: 'tag' }] } }
+  d.logic = [
+    event('open', [heard('cue.开门', 'guide')], [turn('D')]),
+    event('other', [heard('cue.开门', '$hero')], [turn('E')]),
+    event('message', [heard('msg.开门')], [turn('F')]),
+  ]
+  const g = load(d)
+  step(g, 2)
+  assert.ok(!on(g, 'D'))
+  step(g, 2)
+  assert.ok(on(g, 'D') && !on(g, 'E') && !on(g, 'F'))
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

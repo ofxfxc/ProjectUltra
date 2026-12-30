@@ -42,7 +42,11 @@ export function labelRow(s: Session, r: RecordRow) {
         return [
           name(r.rule) + ' / ' + (r.index + 1),
           actorName(s, r.actor, district(d, r.room)),
-          r.topic.startsWith('msg.') ? r.topic.slice(4) : eventTitle(tr, r.topic as Builtin),
+          r.topic.startsWith('cue.')
+            ? tr('logic.marker') + ' · ' + r.topic.slice(4)
+            : r.topic.startsWith('msg.')
+              ? r.topic.slice(4)
+              : eventTitle(tr, r.topic as Builtin),
           r.within > 0 ? r.within + ' ms' : tr('log.heardFrame'),
         ].join(' · ')
       case 'look':

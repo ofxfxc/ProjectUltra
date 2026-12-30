@@ -51,7 +51,21 @@ export function messageField(
     node.removeAttribute('aria-invalid')
     c.split()
   }
-  return { label, read: () => current }
+  const list = part('datalist')
+  list.id = node.id + '-choices'
+  node.setAttribute('list', list.id)
+  label.append(list)
+  function suggest(names: Iterable<string>, marker = false) {
+    const keys = new Set(names)
+    list.replaceChildren(
+      ...[...keys]
+        .filter(isName)
+        .slice(0, 150)
+        .map((v) => new Option(v, v)),
+    )
+    label.querySelector('span')!.textContent = s.tr(marker ? 'logic.markerName' : 'logic.msgName')
+  }
+  return { label, read: () => current, suggest }
 }
 
 export function eventField(
@@ -60,37 +74,70 @@ export function eventField(
   row: Extract<Fact, { type: 'heard' }>,
   change: (topic: Topic, group?: string) => void,
 ) {
-  const custom = row.topic.startsWith('msg.')
-  const choices = ['message', ...builtins] as const
+  const kind = row.topic.startsWith('msg.')
+    ? 'message'
+    : row.topic.startsWith('cue.')
+      ? 'marker'
+      : undefined
+  const choices = ['message', 'marker', ...builtins] as const
+  const names = () => {
+    const tags = new Set<string>()
+    for (const source of s.draft.art?.sources ?? []) {
+      for (const clip of Object.values(source.asset.clips))
+        for (const frame of clip.frames) {
+          if (frame.cue) tags.add(frame.cue.normalize('NFC'))
+        }
+    }
+    return tags
+  }
+  function display(v: (typeof choices)[number]) {
+    field.label.hidden = v !== 'message' && v !== 'marker'
+    if (v === 'marker') field.suggest(names(), true)
+    else
+      field.suggest(
+        (s.page.logic ?? []).flatMap((r) =>
+          r.actions.flatMap((a) => (a.type === 'broadcast' ? [a.name] : [])),
+        ),
+      )
+  }
   const tip = part('small', 'logic-event-note')
   function explain(v: Topic) {
-    const owner = v.startsWith('msg.')
-      ? 'logic.signalTip'
-      : v.startsWith('battle.')
-        ? 'logic.ownerTip'
-        : /^(pickup|drop)\./.test(v)
-          ? 'logic.itemTip'
-          : undefined
+    const owner = v.startsWith('cue.')
+      ? 'logic.markerTip'
+      : v.startsWith('msg.')
+        ? 'logic.signalTip'
+        : v.startsWith('battle.')
+          ? 'logic.ownerTip'
+          : /^(pickup|drop)\./.test(v)
+            ? 'logic.itemTip'
+            : undefined
     tip.textContent = [s.tr('logic.heardTip'), ...(owner ? [s.tr(owner)] : [])].join(' ')
   }
   const select = c.select(
     'event',
     s.tr('logic.event'),
     choices,
-    custom ? 'message' : (row.topic as Builtin),
-    (v) => (v === 'message' ? s.tr('logic.message') : eventTitle(s.tr, v)),
+    kind ?? (row.topic as Builtin),
+    (v) =>
+      v === 'marker'
+        ? s.tr('logic.marker')
+        : v === 'message'
+          ? s.tr('logic.message')
+          : eventTitle(s.tr, v),
     (v) => {
-      field.label.hidden = v !== 'message'
-      const topic: Topic = v === 'message' ? `msg.${field.read()}` : v
+      display(v)
+      const topic: Topic =
+        v === 'marker' ? `cue.${field.read()}` : v === 'message' ? `msg.${field.read()}` : v
       explain(topic)
       change(topic)
     },
     'logic-event',
   )
-  const field = messageField(c, s, custom ? row.topic.slice(4) : defaultName, (v, g) => {
+  const field = messageField(c, s, kind ? row.topic.slice(4) : defaultName, (v, g) => {
     if (select.value === 'message') change(`msg.${v}`, g)
+    if (select.value === 'marker') change(`cue.${v}`, g)
   })
-  field.label.hidden = !custom
+  display(kind ?? (row.topic as Builtin))
   explain(row.topic)
   return tip
 }

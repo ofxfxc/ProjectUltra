@@ -31,7 +31,7 @@ export const builtins = [
   'battle.escaped',
 ] as const
 export type Builtin = (typeof builtins)[number]
-export type Topic = Builtin | `msg.${string}`
+export type Topic = Builtin | `msg.${string}` | `cue.${string}`
 export const defaultName = 'echo'
 export const nameLimit = 32
 export const isName = (name: unknown): name is string =>
@@ -47,7 +47,7 @@ export function messageName(raw: unknown) {
 export function isTopic(v: unknown): v is Topic {
   return (
     typeof v === 'string' &&
-    (v.startsWith('msg.') ? isName(v.slice(4)) : builtins.includes(v as Builtin))
+    (v.startsWith('msg.') || v.startsWith('cue.') ? isName(v.slice(4)) : builtins.includes(v as Builtin))
   )
 }
 /** @brief 不同条件可以共享同一条观察记录，时限或者对象不同才需要分开。 */
