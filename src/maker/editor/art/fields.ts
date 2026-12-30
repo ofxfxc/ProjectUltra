@@ -23,8 +23,8 @@ const target = () => select('art-role'),
   clip = () => select('art-clip')
 const text = () => el<HTMLTextAreaElement>('art-credit')
 const cut = () => el<HTMLDetailsElement>('art-cut')
-const numeric = ['dx', 'dy', 'rate'] as const
-const defaults = { dx: 0, dy: 0, rate: 100 }
+const numeric = ['dx', 'dy', 'rate', 'walkCycle', 'runCycle'] as const
+const defaults = { dx: 0, dy: 0, rate: 100, walkCycle: 0, runCycle: 0 }
 
 function records(w: Workspace, tr: ReturnType<typeof translator>) {
   const groups = new Map<Subject['group'], HTMLOptGroupElement>()
@@ -212,6 +212,8 @@ export function fields(monitor: Monitor, change: Change) {
           delete b.scale
           delete b.flip
           delete b.rate
+          delete b.walkCycle
+          delete b.runCycle
         }),
       undefined,
       true,
@@ -246,6 +248,7 @@ export function fields(monitor: Monitor, change: Change) {
       book = w.book
     const match = w.current
     records(w, tr)
+    el('art-gait').hidden = w.target.part !== 'walker' && w.target.part !== 'hunter'
     connect(w, tr, match?.binding)
     el('art-fields').hidden = !match || match.inherited
     button('art-save').disabled = !book?.sources.length

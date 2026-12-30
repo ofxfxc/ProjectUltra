@@ -31,6 +31,8 @@ export function artStyle(pick: Pick<Costume, 'anchor' | 'fit'>, binding: Readonl
     anchor: pick.anchor,
     fit: pick.fit,
     rate: (binding.rate ?? 100) / 100,
+    walkCycle: binding.walkCycle,
+    runCycle: binding.runCycle,
     scale: binding.scale || undefined,
     aliases: binding.aliases,
     flipX: binding.flip,
@@ -51,7 +53,10 @@ function mapCostume(view: Extract<CostumeView, WorldView & { place: 'walker' | '
     w = game.world
   const actor = w.agent(npc.id)
   const poses = actor ? walkingPoses(actor) : [{ name: 'idle' }]
-  if (actor) poses.unshift({ name: actor.state })
+  if (actor) {
+    const { walkPixels, runPixels } = actor
+    poses.unshift(actor.walk >= 0 ? { name: actor.state, walkPixels, runPixels } : { name: actor.state })
+  }
   if (npc.id === w.interlocutor) poses.unshift({ name: 'speak' })
   const slots = ['npc/' + npc.id]
   if (npc.prefab) slots.push('prefab/' + npc.prefab)

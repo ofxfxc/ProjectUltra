@@ -40,9 +40,13 @@ export function walkingPoses(actor: Readonly<Actor>): SpriteRequest[] {
   const dir = actor.dir
   const other = dir === 'left' ? 'right' : dir === 'right' ? 'left' : undefined
   function add(action: string, seconds?: number) {
-    poses.push({ name: action + '.' + dir, seconds })
-    if (other) poses.push({ name: action + '.' + other, seconds, mirror: true })
-    poses.push({ name: action, seconds })
+    const clock =
+      seconds !== undefined && actor.walkPixels !== undefined && actor.runPixels !== undefined
+        ? { seconds, walkPixels: actor.walkPixels, runPixels: actor.runPixels }
+        : { seconds }
+    poses.push({ name: action + '.' + dir, ...clock })
+    if (other) poses.push({ name: action + '.' + other, ...clock, mirror: true })
+    poses.push({ name: action, ...clock })
   }
   if (actor.walk >= 0) {
     if (actor.running) add('run', actor.walk)

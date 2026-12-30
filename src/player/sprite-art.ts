@@ -10,12 +10,20 @@ export interface SpriteRequest {
   seconds?: number
   progress?: number
   mirror?: boolean
+  /** @brief 当前连续位移中的步行里程。与 runPixels 配对用于运动采样。 */
+  walkPixels?: number
+  /** @brief 当前连续位移中的跑步里程。 */
+  runPixels?: number
 }
 
 /** @brief 每个对象的绘制参数。同一图集可以有不同的名称映射、翻转、速度与缩放。 */
 export interface AssetStyle extends SpriteOptions {
   aliases?: Readonly<Record<string, string>>
   rate?: number
+  /** @brief 对带里程的请求，指定走完一次循环所需的逻辑像素数。优先于时间倍率。 */
+  walkCycle?: number
+  /** @brief 奔跑周期距离，为 0 时继承步行值。 */
+  runCycle?: number
   /** @brief scale 未指定时，按未裁切帧在此区域内等比缩放。放大时取整数像素倍数。 */
   fit?: { w: number; h: number }
 }
@@ -119,7 +127,9 @@ export function sampleSprite(
   let name = record.defaultClip,
     at = time * (style.rate ?? 1),
     mirror = false
-  const { aliases, rate = 1 } = style
+  const { aliases, rate = 1, walkCycle = 0, runCycle = 0 } = style
+  if (!Number.isFinite(walkCycle) || walkCycle < 0 || !Number.isFinite(runCycle) || runCycle < 0)
+    throw RangeError('sprite.cycle')
   for (const req of poses) {
     const key = aliases && Object.hasOwn(aliases, req.name) ? aliases[req.name] : req.name
     const length = record.lengths.get(key)
@@ -129,6 +139,12 @@ export function sampleSprite(
     if (req.progress !== undefined) {
       // 在阶段末端停在本周期末帧，避免一帧闪回起手或跳过命中。
       at = Math.min(length - 1e-8, Math.max(0, req.progress) * length)
+    } else if (walkCycle > 0 && req.walkPixels !== undefined && req.runPixels !== undefined) {
+      // 两段里程分别按各自的步幅累加，切换跑步片段时保留同一只支撑脚。
+      const turns = req.walkPixels / walkCycle + req.runPixels / (runCycle || walkCycle)
+      if (!Number.isFinite(turns) || req.walkPixels < 0 || req.runPixels < 0)
+        throw RangeError('sprite.distance')
+      at = ((turns + 1e-10) % 1) * length
     } else at = (req.seconds ?? time) * rate
     break
   }

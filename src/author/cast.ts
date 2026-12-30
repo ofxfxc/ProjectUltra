@@ -16,6 +16,10 @@ export interface ArtBinding {
   dx?: number
   dy?: number
   rate?: number
+  /** @brief 一整轮步行的逻辑像素数。正数改为按实际路程播放，0 或省略为计时播放。 */
+  walkCycle?: number
+  /** @brief 一整轮跑步的逻辑像素数。0 或省略沿用 walkCycle。 */
+  runCycle?: number
   flip?: boolean
   aliases?: Record<string, string>
   routes?: ArtRoute[]
@@ -38,6 +42,8 @@ export const artLimits = Object.freeze({
   dx: [-384, 384],
   dy: [-216, 216],
   rate: [5, 500],
+  walkCycle: [0, 4096],
+  runCycle: [0, 4096],
 } as const)
 
 function expect(condition: unknown, key: string): asserts condition {
@@ -53,7 +59,7 @@ function binding(input: unknown, assets: Map<string, SpriteAsset>, path: string)
   const source = row.source
   expect(typeof source === 'string' && assets.has(source), path + '.source')
   const result: ArtBinding = { source }
-  for (const key of ['scale', 'dx', 'dy', 'rate'] as const) {
+  for (const key of ['scale', 'dx', 'dy', 'rate', 'walkCycle', 'runCycle'] as const) {
     const value = row[key]
     if (value === undefined) continue
     const [lo, hi] = artLimits[key]

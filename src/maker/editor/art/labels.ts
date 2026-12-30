@@ -93,6 +93,13 @@ export const artLabels = {
   'art.clip': ['播放标签', 'Play tag', '再生タグ'],
   'art.auto': ['自动', 'Auto', '自動'],
   'art.flip': ['左右翻转', 'Flip horizontally', '左右反転'],
+  'art.walkCycle': ['走一轮 (px)', 'Walk cycle (px)', '歩行一周 (px)'],
+  'art.runCycle': ['跑一轮 (px)', 'Run cycle (px)', '走行一周 (px)'],
+  'art.gait': [
+    '一轮指左右脚各走一步。步行填 0 时按时间播放，奔跑填 0 时沿用步行距离。按路程播放时忽略速度倍率，预演采用默认移速。',
+    'Distance for two steps. Walk 0 uses time. Run 0 inherits walk. Distance ignores playback speed. Preview uses default walking and running speeds.',
+    '左右一歩ずつ進む距離。歩行 0 は時間再生、走行 0 は歩行と同じ。距離指定は倍率を使わず、標準速度で試します。',
+  ],
   'art.scale': ['像素倍数', 'Scale', '倍率'],
   'art.speed': ['速度 %', 'Speed %', '速度 %'],
   'art.dx': ['左右偏移', 'Offset X', '左右'],

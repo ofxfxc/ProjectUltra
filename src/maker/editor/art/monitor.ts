@@ -1,9 +1,13 @@
 /** @file 可暂停、逐帧和往返的展示时钟。关闭面板立即停止调度并释放画布引用。 */
+import { walking } from '../../../engine/index.ts'
 import { spriteSurface } from '../../../player/sprite-art.ts'
 import { button, el, hint, input, setText } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
 import { stage, sheet, pick, viewpoint, type Model } from './paper.ts'
 import { cellAt, validCells, type Cells } from './cells.ts'
+
+const walkSpeed = walking(new Set(['right'])).vx
+const runSpeed = walking(new Set(['right', 'back'])).vx
 
 /** @brief 包括倒放段的一个周期，长度按逐帧时长计算。 */
 export function track(model: Model) {
@@ -187,7 +191,17 @@ export class Monitor {
     const { ends, duration } = this.timeline
     const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000))
     this.last = now
-    this.time = (this.time + (dt * (this.model.source?.binding.rate ?? 100)) / 100) % duration
+    const binding = this.model.source?.binding
+    let rate = (binding?.rate ?? 100) / 100
+    if (binding?.walkCycle) {
+      const action = this.model.action.split('.')[0]
+      if (action === 'walk' || action === 'run') {
+        const run = action === 'run'
+        const span = run && binding.runCycle ? binding.runCycle : binding.walkCycle
+        rate = (duration * (run ? runSpeed : walkSpeed)) / span
+      }
+    }
+    this.time = (this.time + dt * rate) % duration
     const i = ends.findIndex((end) => end > this.time)
     if (i !== this.frame || (!this.model.source && (this.delta += dt) > 1 / 30)) {
       this.frame = Math.max(0, i)

@@ -168,6 +168,10 @@
   flex: 1 1 80px;
   min-width: 25px;
 }
+#art-gait {
+  display: grid;
+  gap: 7px;
+}
 .art-pair,
 .art-numbers {
   display: grid;
