@@ -263,6 +263,24 @@
 #inspector #addon-active button {
   flex: 0 0 auto;
 }
+#addon-pack {
+  border-top: 1px solid var(--stroke);
+  padding-top: 8px;
+}
+#addon-pack label {
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+#inspector #addon-pack select {
+  max-width: 100%;
+}
+#addon-pack button {
+  width: 100%;
+}
+#addon-pack #addon-partial {
+  color: #ffc88f;
+  margin: 6px 0;
+}
 #addon-message {
   display: block;
   overflow-wrap: anywhere;

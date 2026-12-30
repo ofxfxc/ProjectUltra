@@ -204,6 +204,18 @@
       accept=".mjs,.js,text/javascript,application/javascript"
     />
     <div id="addon-active"></div>
+    <div id="addon-pack" hidden>
+      <small data-i18n="plugin.shipInfo"></small>
+      <label>
+        <span data-i18n="plugin.edition"></span>
+        <select id="addon-edition">
+          <option value="game" data-i18n="title.name"></option>
+          <option value="nightline" data-i18n="relay.title"></option>
+        </select>
+      </label>
+      <small id="addon-partial" data-i18n="plugin.partial" hidden></small>
+      <button id="addon-export" data-i18n="plugin.ship" disabled></button>
+    </div>
     <output id="addon-message" aria-live="polite"></output>
   </details>
   <details id="signals">

@@ -28,7 +28,7 @@
     "smoke": "node tests/browser.mjs",
     "test:compact": "node tools/build.mjs --edition=nightline --inline=auto --precompress=both --outdir=dist/web --report && node tests/nightline.mjs --compact",
     "test:nightline": "node tests/nightline.mjs",
-    "test:addons": "node tests/addons.mjs && node tests/signal-browser.mjs",
+    "test:addons": "node tests/addons.mjs && node tests/signal-browser.mjs && node tests/workshop-ship.mjs",
     "test:maker": "node tests/maker.mjs && node tests/ship.mjs",
     "test:starter": "npm run lib && node tools/test-starter.mjs",
     "lib": "node tools/clean-lib.mjs && tsc -p tsconfig.lib.json && node tools/types.mjs",

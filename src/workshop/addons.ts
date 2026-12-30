@@ -1,11 +1,18 @@
 /** @file 显式本地脚本入口。与存档、地图和录制 JSON 导入完全分离。 */
-import { readPlugin, type Player } from '../player/index.ts'
+import { readPlugin, readPluginSource, type Player } from '../player/index.ts'
+import { InstalledFiles, exportEdition } from './publish.ts'
+import { downloadFile } from './files.ts'
 
 export function addonTools(player: Player) {
   const tr = player.i18n
   const open = document.getElementById('addon-load') as HTMLButtonElement
   const picker = document.getElementById('addon-file') as HTMLInputElement
   const list = document.getElementById('addon-active')!
+  const included = new InstalledFiles()
+  const bundle = document.getElementById('addon-pack')!
+  const select = document.getElementById('addon-edition') as HTMLSelectElement
+  const exportButton = document.getElementById('addon-export') as HTMLButtonElement
+  const partial = document.getElementById('addon-partial')!
   const status = document.getElementById('addon-message')!
   let last = ''
   let key = '',
@@ -20,6 +27,10 @@ export function addonTools(player: Player) {
   function show() {
     last = player.extensions.ids.join('|')
     locale = tr.version
+    bundle.hidden = !last
+    const complete = included.collect(player.extensions.snapshot())
+    partial.hidden = !!complete
+    exportButton.disabled = !complete?.length || open.disabled
     if (key) status.textContent = tr.t(key, args)
     list.replaceChildren(
       ...player.extensions.ids.map((name) => {
@@ -39,19 +50,35 @@ export function addonTools(player: Player) {
       }),
     )
   }
+  exportButton.onclick = () => {
+    const chosen = included.collect(player.extensions.snapshot())
+    if (!chosen?.length || open.disabled) return
+    try {
+      const night = select.value === 'nightline'
+      const html = exportEdition(night, chosen)
+      const name = (night ? 'Nightline' : 'Adventure') + '-mod.html'
+      downloadFile(name, html, 'text/html;charset=utf-8')
+      message('plugin.packed', { name })
+    } catch (error) {
+      message('plugin.exportFailed', { reason: String(error) }, true)
+    }
+  }
   open.onclick = () => picker.click()
   picker.onchange = async () => {
     const files = Array.from(picker.files ?? [])
     picker.value = ''
     if (!files.length || open.disabled) return
     open.disabled = true
+    exportButton.disabled = true
     try {
-      const plugins = []
+      const modules = []
       for (const file of files) {
-        if (!/\.(m?js)$/i.test(file.name)) throw new TypeError(file.name + ' · .js / .mjs')
-        plugins.push(...(await readPlugin(file)))
+        const source = await readPluginSource(file)
+        const plugins = await readPlugin(new Blob([source.code]))
+        modules.push({ source, plugins })
       }
-      const names = player.extensions.install(...plugins)
+      const names = player.extensions.install(...modules.flatMap((m) => m.plugins))
+      for (const m of modules) included.add(m.source, m.plugins)
       message('plugin.ready', { name: names.join(' · ') })
     } catch (error) {
       const reason = String(error instanceof Error ? error.message : error)
@@ -63,8 +90,8 @@ export function addonTools(player: Player) {
         files.map((f) => f.name).join(', '),
       )
     } finally {
-      show()
       open.disabled = false
+      show()
     }
   }
   return () => {

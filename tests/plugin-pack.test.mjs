@@ -32,3 +32,26 @@ test('读取文件不执行模块，保留字节序标记且不悄悄转换坏�
   await assert.rejects(() => readPluginSource(new File([new Uint8Array([0xf0, 0x80])], 'bad.js')))
   await assert.rejects(() => readPluginSource(new File(['{}'], 'map.json')))
 })
+test('只导出完整且仍活跃的模块，卸载同名重装不能复活旧源码', async () => {
+  const { InstalledFiles } = await import('../src/workshop/publish.ts')
+  const set = new InstalledFiles()
+  const a = { id: 'a' },
+    b = { id: 'b' },
+    c = { id: 'c' }
+  set.add({ name: '1.mjs', code: 'old' }, [a, b])
+  set.add({ name: '2.mjs', code: '2' }, [c])
+  assert.deepEqual(set.collect([]), [])
+  assert.deepEqual(
+    set.collect([a, b, c]).map((f) => f.ids),
+    [['a', 'b'], ['c']],
+  )
+  assert.equal(set.collect([a, c]), undefined)
+  const fresh = { id: 'a' }
+  assert.equal(set.collect([fresh, c]), undefined)
+  set.add({ name: '3.mjs', code: 'new' }, [fresh])
+  assert.deepEqual(
+    set.collect([c, fresh]).map((f) => f.code),
+    ['2', 'new'],
+  )
+  assert.equal(set.collect([c, fresh, b]), undefined)
+})
