@@ -1,0 +1,86 @@
+/** @file 独立格式化，导出的记录仍保留跨语言一致的原始键。 */
+import { district, nameOfRoom } from '../../project/atlas.ts'
+import { battleTitle } from '../../project/lineups.ts'
+import { findRole } from '../../project/members.ts'
+import type { Order } from '../../project/logic/model.ts'
+import type { RecordRow } from './notes.ts'
+import type { Session } from '../state.ts'
+
+function target(s: Session, a: Order) {
+  switch (a.type) {
+    case 'wire':
+      return s.channel(a.channel) + ' · ' + s.tr(`send.${a.write}`)
+    case 'call':
+      return a.actor
+    case 'focus':
+      return a.shot
+    case 'depart':
+      return '(' + a.x + ', ' + a.y + ')'
+    case 'sound':
+      return a.sound
+    case 'recall':
+      return a.speed + ' px/s'
+    case 'hold':
+      return a.dir
+  }
+}
+export function labelRow(s: Session, r: RecordRow) {
+  const { tr, draft: d } = s
+  const label = tr(`log.${r.kind}`)
+  const room = nameOfRoom(d, r.room)
+  const name = (id: string) => district(d, r.room)?.logic?.find((row) => row.id === id)?.title || id
+  const warn = 'result' in r && ['blocked', 'fault', 'miss', 'denied', 'cancelled'].includes(r.result)
+  function describe(r: RecordRow) {
+    switch (r.kind) {
+      case 'room':
+        return room
+      case 'map':
+      case 'stage':
+        return (
+          s.channel(r.channel) +
+          ' · ' +
+          Number(r.before) +
+          ' → ' +
+          Number(r.after) +
+          (r.by ? ' · ' + r.by : '')
+        )
+      case 'rule':
+        return (
+          name(r.rule) +
+          ' · ' +
+          tr(`logic.${r.phase}`) +
+          (r.count > 1 ? ' × ' + r.count : '') +
+          ' · ' +
+          tr(`log.${r.result}`)
+        )
+      case 'order':
+        return (
+          name(r.rule) +
+          ' / ' +
+          (r.index + 1) +
+          ' · ' +
+          tr(`logic.${r.action.type}`) +
+          ' ' +
+          target(s, r.action) +
+          ' · ' +
+          tr(`log.${r.result}`)
+        )
+      case 'companion':
+        return '#' + (r.index + 1) + ' · ' + tr(`logic.escort.${r.status}`)
+      case 'shot':
+        return r.shot + ' · ' + tr(`log.${r.reason}`)
+      case 'battle':
+        return battleTitle(d, r.battle) + ' · ' + tr(`log.${r.result}`)
+      case 'enemy':
+        return (findRole(d, r.foe)?.lines[d.locale].moth || r.foe) + ' · ' + tr(`log.${r.result}`)
+    }
+  }
+  const text = describe(r)
+  return {
+    text,
+    room,
+    label,
+    warn,
+    search: [text, room, label, r.frame, JSON.stringify(r)].join(' ').toLowerCase(),
+  }
+}

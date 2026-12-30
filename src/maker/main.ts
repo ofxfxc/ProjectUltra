@@ -6,6 +6,7 @@ import { languages } from './project/draft.ts'
 import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
+import { monitor } from './editor/monitor/panel.ts'
 import { wirePanel } from './editor/wiring/panel.ts'
 import { wireNavigator } from './editor/wiring/visit.ts'
 import { artPanel } from './editor/art/panel.ts'
@@ -60,7 +61,10 @@ function update(p: Player) {
   setText(pause, t(p.paused ? 'resume' : 'pause'))
   pause.disabled = !!r?.done
   if (!r) {
-    if (stage.mode === 'map' || stage.mode === 'world') fieldLog.update(book, p)
+    if (stage.mode === 'map' || stage.mode === 'world') {
+      fieldLog.update(book, p)
+      trace.update(p)
+    }
     picks.update(book, p.battle?.combat.agents)
     return
   }
@@ -145,6 +149,7 @@ book.refresh = (full) => {
   stopSample()
   stage.stop()
   cancelAnimationFrame(painting)
+  trace.edit()
   fieldLog.reset(book.draft)
   picks.reset(book.draft)
   panel.draw(full)
@@ -158,6 +163,7 @@ book.refresh = (full) => {
 function run(mode: Mode, resume = false) {
   stopSample()
   cancelAnimationFrame(painting)
+  trace.reset()
   fieldLog.reset()
   picks.reset()
   const preview = mode === 'record' ? recordings.stored : undefined
@@ -188,7 +194,8 @@ function settle() {
 }
 files(book, kit, settle)
 const openArt = artPanel(book, settle)
-wirePanel(book, wireNavigator(book, panel.rules, openArt), settle)
+const signals = wirePanel(book, wireNavigator(book, panel.rules, openArt), settle)
+const trace = monitor(book, panel.rules, signals)
 setText(el('version'), 'ProjectUltra ' + kit.version)
 book.persist()
 book.refresh(true)

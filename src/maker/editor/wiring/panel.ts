@@ -40,7 +40,10 @@ function signalRow(s: Session, key: Channel, c: Circuit) {
 export function wirePanel(s: Session, jump: Jump, settle: () => void) {
   const dialog = el<HTMLDialogElement>('wire-dialog')
   let current: Channel = channels[0]
-  button('wire-open').onclick = () => {
+  button('wire-open').onclick = () => open()
+  return open
+  function open(key?: Channel) {
+    if (key) current = key
     settle()
     const { draft: d, tr } = s,
       { locale } = d

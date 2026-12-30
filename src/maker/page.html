@@ -215,6 +215,18 @@
           <span aria-hidden="true">✦</span>
           <p id="hint"></p>
         </div>
+        <div id="trace-bar" hidden>
+          <label>
+            <span data-t="log.trace"></span>
+            <select id="trace-watch" data-hint="log.hint"></select>
+          </label>
+          <button id="trace-step" data-t="step" hidden></button>
+          <button id="trace-open" hidden>
+            <span data-t="log.open"></span>
+            <span id="trace-count"></span>
+          </button>
+          <small id="trace-result" role="status" hidden></small>
+        </div>
         <section id="rehearsal" hidden aria-labelledby="run-name">
           <div class="run-row">
             <strong id="run-name" data-t="record.title"></strong>
@@ -1143,6 +1155,29 @@
       </div>
     </div>
     <output id="note" role="status" hidden></output>
+    <dialog id="trace-dialog" aria-labelledby="trace-title">
+      <div class="trace-head">
+        <h2 id="trace-title" data-t="log.trace"></h2>
+        <small data-t="log.rows"></small>
+        <button id="trace-save" data-t="log.json"></button>
+        <button id="trace-close" class="primary" data-t="close"></button>
+      </div>
+      <div class="trace-body">
+        <div class="trace-events">
+          <input type="search" id="trace-search" data-hint="log.find" autocomplete="off" />
+          <div role="group" id="trace-list" data-hint="log.trace"></div>
+        </div>
+        <div class="trace-item">
+          <small id="trace-where"></small>
+          <h3 id="trace-name"></h3>
+          <p id="trace-text"></p>
+          <button id="trace-visit"></button>
+          <h3 data-t="log.chain"></h3>
+          <ol id="trace-causes"></ol>
+          <small data-t="log.hint"></small>
+        </div>
+      </div>
+    </dialog>
     <dialog id="wire-dialog" aria-labelledby="wire-title">
       <div class="wire-head">
         <h2 id="wire-title" data-t="wire.title"></h2>
