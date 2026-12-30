@@ -1,6 +1,7 @@
 /** @file 由本地文件显式加载受信任的独立 ES 模块。不要把存档、URL 或地图字段交给本接口。 */
 import * as engine from '../engine/index.ts'
 import * as paint from './paint.ts'
+import { styles } from './styles.ts'
 import { present } from './activity.ts'
 import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
@@ -16,6 +17,7 @@ export function pluginKit() {
     engine,
     paint,
     layers,
+    styles,
     PaintLayer,
     present,
     drawParticles,

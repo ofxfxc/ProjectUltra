@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { typeset, spokenBetween, glyphOffset, I18n } from '../src/engine/index.ts'
 import { SpeechTrack } from '../src/engine/encounter/speech.ts'
 import { balloon } from '../src/player/speech.ts'
+import { Game } from '../src/engine/index.ts'
+import { project } from '../src/example/project.ts'
+import { styles, DialogueBox } from '../src/player/index.ts'
 import { StoryUI } from '../src/player/story.ts'
 
 const none = new Set()
@@ -114,4 +117,32 @@ test('触摸对话分页时不提前选择，左右页箭头只移动光标', ()
   assert.equal(tap(62), true)
   assert.equal(d.selected, 0)
   assert.equal(next(), false)
+})
+
+test('世界主题热替换后头像和选项同步排版，损坏的画笔只记录诊断，正文保留', () => {
+  const g = new Game(project),
+    c = canvas()
+  Object.assign(c, { translate() {}, scale() {} })
+  const line = { text: 'Hello', speaker: 'A', portrait: 'bad', choices: [{ text: 'Yes' }], selected: 0 }
+  const box = new DialogueBox(),
+    broken = () => {
+      throw Error('no texture')
+    }
+  styles.dialogue.patch(g.world.scene, (s) => ({ ...s, size: 16, portraitSize: 54, draw: broken }))
+  box.layout(c, line, broken, broken, g)
+  assert.equal(box.geometry.size, 16)
+  assert.equal(box.geometry.face.w, 54)
+  const button = box.geometry.buttons[0]
+  assert.ok(button.x > box.geometry.face.x + box.geometry.face.w)
+  box.advance(5, none, none)
+  box.draw(c, line, 0, broken)
+  assert.equal(box.pickTarget(button.x + 2, button.y + 2).index, 0)
+  assert.deepEqual(
+    g.diagnostics.issues.map((d) => d.site),
+    ['style', 'draw', 'portrait'],
+  )
+  assert.ok(c.drawn.some(({ glyph }) => glyph === 'H'))
+  g.world.travel('cape')
+  box.layout(c, line, broken, {}, g)
+  assert.equal(box.geometry.face.w, 88)
 })

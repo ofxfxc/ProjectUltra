@@ -75,7 +75,7 @@ export class StoryUI {
     }
     const d = game.world.dialogue
     if (d) {
-      this.box.layout(this.c, d, this.skin.portrait, this.skin.dialogue)
+      this.box.layout(this.c, d, this.skin.portrait, this.skin.dialogue, game)
       const target = this.box.pickTarget(p.x, p.y)
       // 点到选项外的空白只吞掉这次触摸。快进台词和键盘确认仍由输入层处理。
       if (target === undefined) return this.box.complete && d.choices.length > 0
@@ -128,7 +128,7 @@ export class StoryUI {
     const serial = w.lineRevision
     const line = w.dialogue
     if (line) {
-      this.box.layout(this.c, line, this.skin.portrait, this.skin.dialogue)
+      this.box.layout(this.c, line, this.skin.portrait, this.skin.dialogue, game)
       if (this.box.advance(dt, pressed, held)) return advanceTime(game.events, dt, 'dialogue')
     }
     const room = w.room.id,
@@ -184,7 +184,7 @@ export class StoryUI {
     if (!g.battle) {
       const line = g.world.dialogue
       if (line) {
-        this.box.layout(c, line, this.skin.portrait, this.skin.dialogue)
+        this.box.layout(c, line, this.skin.portrait, this.skin.dialogue, g)
         layers.dialogue.draw(g.events, { ...view, line }, () =>
           this.box.draw(c, line, this.actorTime, this.skin.portrait),
         )

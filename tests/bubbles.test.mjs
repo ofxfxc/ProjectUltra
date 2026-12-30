@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { I18n } from '../src/engine/index.ts'
+import { I18n, EventBus, EventScope } from '../src/engine/index.ts'
 import { SpeechTrack } from '../src/engine/encounter/speech.ts'
 import {
   foeAnchor,
   layoutBubble,
+  styles,
   prepareSpeech,
   balloon,
   invalidateBubble,
@@ -173,4 +174,47 @@ test('气泡脚本报错时回退到默认布局并显示当前页，记录来�
       ['draw', 'loud'],
     ],
   )
+})
+
+test('热插拔样式在分页前生效，影响本战斗和当前发言者，卸载后还原', () => {
+  const events = new EventBus(),
+    scope = new EventScope(events, 'reading')
+  const t = dialogue('甲乙丙丁戊己庚辛壬癸'.repeat(4), 1)
+  const b = {
+    stage: 'speech',
+    combat: { party: [1], enemies: [1, 2] },
+    events,
+    get speech() {
+      return t.frame
+    },
+    setSpeechPages: (pages) => t.setPages(pages),
+  }
+  let sampled
+  const c = canvas(),
+    theme = {
+      base: {
+        size: 14,
+        draw: (_c, v) => {
+          sampled = v
+        },
+      },
+    }
+  const draw = () => {
+    prepareSpeech(c, b, theme)
+    balloon(c, b, [foeAnchor(2, 0), foeAnchor(2, 1)], theme)
+    assert.equal(sampled.pages.length, b.speech.pages)
+    return sampled.pages.length
+  }
+  const n = draw()
+  styles.bubble.patch(scope, (style, { line }) =>
+    line.source === 1 ? { ...style, size: 24, rows: 1 } : style,
+  )
+  styles.bubble.patch(scope, () => null)
+  assert.ok(draw() > n)
+  assert.equal(sampled.size, 24)
+  assert.equal(events.diagnostics.issues[0].site, 'style.bubble')
+  assert.equal(styles.bubble.resolve(new EventBus(), { size: 14 }, {}).size, 14)
+  scope.dispose()
+  assert.equal(draw(), n)
+  assert.equal(sampled.size, 14)
 })

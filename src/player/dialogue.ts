@@ -5,7 +5,11 @@ import {
   paginate,
   type Letter,
   type Dialogue,
+  type Game,
+  type Diagnostics,
 } from '../engine/index.ts'
+import { synchronous } from '../engine/events/diagnostics.ts'
+import { styles } from './styles.ts'
 import { fontFace, label } from './typography.ts'
 import {
   layoutDialogue,
@@ -35,6 +39,7 @@ export class DialogueBox {
   private key = ''
   private style: DialogueStyle = {}
   private plan?: DialogueLayout
+  private diagnostics?: Diagnostics
   private metrics = ''
   private mouth = 0
 
@@ -56,10 +61,20 @@ export class DialogueBox {
   }
 
   /** @brief 逐字换行。选项翻页不重置正文，字体变化时保留已经读到的位置。 */
-  layout(c: Ink, d: Dialogue, portrait?: Portrait, theme?: DialogueTheme) {
+  layout(c: Ink, d: Dialogue, portrait?: Portrait, theme?: DialogueTheme, game?: Game) {
     const key = [d.speaker, d.voice, d.speed, d.portrait, d.text].join('\n')
     if (key !== this.key) this.reset()
-    const style = (typeof theme === 'function' ? theme(d) : theme) ?? {}
+    this.diagnostics = game?.diagnostics
+    let base: DialogueStyle = {}
+    try {
+      const result = typeof theme === 'function' ? theme(d) : theme
+      synchronous(result)
+      base = result ?? {}
+    } catch (error) {
+      if (!this.diagnostics) throw error
+      this.diagnostics.fault('dialogue', 'style', error, d.portrait ?? d.speaker)
+    }
+    const style = game ? styles.dialogue.resolve(game.events, { ...base }, { game, line: d }) : base
     this.style = style
     const plan = (this.plan = layoutDialogue(d, !!(portrait && d.portrait), style))
     const metrics = [style.font, plan.size, plan.lineHeight, plan.rows, plan.body.w].join('|')
@@ -151,21 +166,29 @@ export class DialogueBox {
     const custom = this.style.draw
     if (!custom) return drawDefault()
     c.save()
+    let failed = false
     try {
-      custom(c, {
-        line: d,
-        time: t,
-        layout,
-        letters: this.letters,
-        shown: this.shown,
-        page: this.page,
-        pages: this.pages.length,
-        complete: this.complete,
-        drawDefault,
-      })
+      synchronous(
+        custom(c, {
+          line: d,
+          time: t,
+          layout,
+          letters: this.letters,
+          shown: this.shown,
+          page: this.page,
+          pages: this.pages.length,
+          complete: this.complete,
+          drawDefault,
+        }),
+      )
+    } catch (error) {
+      if (!this.diagnostics) throw error
+      this.diagnostics.fault('dialogue', 'draw', error, d.portrait ?? d.speaker)
+      failed = true
     } finally {
       c.restore()
     }
+    if (failed) drawDefault()
   }
 
   private paint(c: Ink, d: Dialogue, t: number, plan: DialogueLayout, portrait?: Portrait) {
@@ -176,8 +199,16 @@ export class DialogueBox {
       c.save()
       c.translate(face.x + face.w / 2, face.y + face.h / 2)
       if (face.w !== 88) c.scale(face.w / 88, face.h / 88)
-      portrait(c, d.portrait!, t, this.mouth > 0, this.letters[Math.max(0, this.shown - 1)]?.face)
-      c.restore()
+      try {
+        synchronous(
+          portrait(c, d.portrait!, t, this.mouth > 0, this.letters[Math.max(0, this.shown - 1)]?.face),
+        )
+      } catch (error) {
+        if (!this.diagnostics) throw error
+        this.diagnostics.fault('dialogue', 'portrait', error, d.portrait ?? d.speaker)
+      } finally {
+        c.restore()
+      }
     }
     label(
       c,

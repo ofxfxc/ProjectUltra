@@ -9,6 +9,7 @@ import {
   type Rect,
   type SpeechFrame,
 } from '../engine/index.ts'
+import { styles } from './styles.ts'
 import { layers } from './layers.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import type { Ink } from './paint.ts'
@@ -141,10 +142,10 @@ function resolveStyle(theme: BubbleTheme | undefined, b: Encounter, line: Speech
   try {
     const resolved = theme?.resolve?.(b, line)
     synchronous(resolved)
-    return { ...base, ...resolved }
+    return styles.bubble.resolve(b.events, { ...base, ...resolved }, { battle: b, line })
   } catch (error) {
     b.events.diagnostics.fault('bubble', 'style', error, line.bubble ?? b.id)
-    return base
+    return styles.bubble.resolve(b.events, base, { battle: b, line })
   }
 }
 
