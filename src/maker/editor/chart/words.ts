@@ -62,9 +62,9 @@ export const chartWords = {
   'chart.debug': ['判定', 'Hitboxes', '判定'],
   'chart.control': ['试躲', 'Dodge', '操作'],
   'chart.controlHint': [
-    '播放后在画面上指向目标，或用方向键移动，Z 操作能力。拖动时间轴会重算。',
-    'Play, then point inside the arena or use arrows and Z. Seeking resets the preview.',
-    '再生後に画面を指すか、矢印と Z で操作します。シークで再計算します。',
+    '播放时按住画面或用方向键移动，Z 使用能力。关掉试躲可重放操作。',
+    'Hold the canvas or use arrows and Z during play. Turn off Dodge to replay inputs.',
+    '再生中に画面を押すか、矢印と Z で操作。操作をオフにすると入力を再生します。',
   ],
   'chart.slide': [
     '拖动十字设起点，拖圆点改方向。数字可在右侧微调。',
@@ -219,4 +219,27 @@ export const chartWords = {
     'A timeline holds up to 48 tracks.',
     'トラックは48件までです。',
   ],
+  'chart.zoom': ['画面缩放', 'View scale', '画面の倍率'],
+  'chart.forget': ['清除试躲', 'Clear path', '入力を消去'],
+  'chart.forgetHint': [
+    '只清除本次预演的操作，已保存的录像不受影响。',
+    'Reset preview inputs. Saved recordings are safe.',
+    'プレビューの入力だけを削除し、保存した記録は残します。',
+  ],
+  'chart.pending': [
+    '等候触发，暂用框心作参考。',
+    'Waiting for a trigger. The centre stands in for the contact.',
+    '発動を待っています。仮の基準は枠の中央です。',
+  ],
+  'chart.plays': ['执行次数', 'Triggers', '実行回数'],
+  'chart.used': ['发射上限', 'Shot budget', '発射上限'],
+  'chart.actions': ['动作上限', 'Event budget', 'イベント上限'],
+  'chart.seekHint': [
+    '拖刻度跳转，拖色条移时。按住 Shift 可临时关闭吸附。',
+    'Drag the ruler to seek or a bar to shift time. Shift bypasses snapping.',
+    '目盛りでシーク、帯で移動。Shift でスナップ解除。',
+  ],
+  'chart.detach': ['还原为八拍格', 'Use grid only', '8拍だけに戻す'],
+  'chart.waiting': ['正在重算…', 'Recalculating…', '再計算中…'],
+  'chart.nameWave': ['波次', 'Wave', 'ウェーブ'],
 } as const
