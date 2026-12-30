@@ -6,6 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
+Play/OneMoreFrame.html   《散场以后》。按 Z 跟检票鹭交谈，拿好两张票。第七课展示个人结算、行动条件和分镜。可编辑的三场战斗在 OneMoreFrame/src/draft.json，原画在 Sprites/Cinema/。
 Play/WeatherBelow.html   《海底气象台》。接起电话，向右走，过桥找纸雨燕。第六课教你接通房间、写分支、送伞回家。用 Tiled 打开 Maps/WeatherBelow/atlas.world，原画在 Sprites/Weather/。
 Play/ApplauseForTwo.html  《请把掌声分成两份》。往上走到检票匣。两位演员都得谢幕。第五课教你在编辑器中改他们的默契、独舞和站位。原画在 Sprites/Theatre/。
 Play/ReturnPost.html    《寄给长大的我》。选攻击，等信使举信、铃响，按 X 返回。再选行动。用 Tools/Maker.html 改角色和事件，Sprites/Iris/ 里有图集，Plugins/salute.mjs 是可选的招呼插件。
@@ -39,6 +40,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/OneMoreFrame.html    One More Frame. Press Z to speak to the heron. Lesson seven covers individual outcomes, conditional ACTs and storyboards. Open OneMoreFrame/src/draft.json in Tools/Maker.html. Art is in Sprites/Cinema/.
 Play/WeatherBelow.html    The Weather Below. Pick up the phone. Head right across the whale gallery. Lesson six covers doors, choices and carrying a prop home. Open Maps/WeatherBelow/atlas.world in Tiled. Art is in Sprites/Weather/.
 Play/ApplauseForTwo.html   Applause for Two. Walk up to the ticket machine. Help both performers take their final bow. Lesson five covers their moves, reactions and positions. Find the art in Sprites/Theatre/.
 Play/ReturnPost.html     To Me, All Grown Up. Choose Attack. Listen for the bell, press X and choose Act. Edit sprites and events in Tools/Maker.html. The sheet is in Sprites/Iris/. Plugins/salute.mjs adds an optional greeting.
@@ -54,6 +56,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/OneMoreFrame.html は『エンドロールのあとで』です。Z でもぎりサギに話しかけます。第7課で個別の結末、行動条件、絵コンテを学びます。台本は OneMoreFrame/src/draft.json、原画は Sprites/Cinema/ にあります。
 Play/WeatherBelow.html は『海底気象台』です。電話に出て、右の観測回廊へ。第6課で部屋の接続、選択肢、傘の持ち帰りを学べます。Tiled 用の Maps/WeatherBelow/atlas.world と原画 Sprites/Weather/ が付属します。
 Play/ApplauseForTwo.html は『ふたりぶんの拍手』です。上のもぎり機に話しかけます。第5課で二人の技、反応、立ち位置を編集しましょう。原画は Sprites/Theatre/ にあります。
 Play/ReturnPost.html は『おとなのぼくへ』です。攻撃を選んで鈴を待ち、X で戻って行動を選びます。Tools/Maker.html で絵とイベントを編集できます。原画は Sprites/Iris/ にあります。Plugins/salute.mjs は挨拶を追加する拡張です。

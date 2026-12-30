@@ -2,10 +2,23 @@
 import { readFile } from 'node:fs/promises'
 import { zipSync, unzipSync, strToU8 } from 'fflate'
 import { readArtBook } from '../../src/author/index.ts'
+import { filmArt } from '../../src/maker/examples/film-art.ts'
 import { depthArt } from '../../src/maker/examples/depth-art.ts'
 import { theatreArt } from '../../src/maker/examples/duet-art.ts'
 import { spriteArchive } from '../../src/maker/art/package.ts'
 
+const filmNotes = `散场以后
+先另存自己的剧本。在「一幕剧场」的同名副本中选择「原画」，导入 Cinema.art.json 可替换整套绑定。单个图集在各自目录的 Sprite.sprite.json 中。
+facade、audience、booth、silver 是四个房间的远景。pavement、carpet 是地面，departure 和 reflection 在分镜里叠放。名字以 Face 结尾的是独立的表情和说话口型。
+
+One More Frame
+Save your draft first. Open the example in Pocket Stage, then import Cinema.art.json in Art to replace its collection and bindings. Each folder includes a standalone Sprite.sprite.json.
+The four backgrounds are facade, audience, booth and silver. Layer pavement or carpet underneath the actors. The film overlays reflection on departure. Portraits ending in Face include separate poses for speaking.
+
+エンドロールのあとで
+先に自作の台本を保存してください。同名の作例を開き「原画」で Cinema.art.json を読み込むと、画集と割り当てをまとめて置き換えます。単体なら各フォルダーの Sprite.sprite.json を使います。
+背景は facade、audience、booth、silver、床は pavement と carpet です。絵コンテでは departure に reflection を重ねます。末尾が Face の画像には表情と口パクがあります。
+`
 const weatherNotes = `海底气象台
 打开同名范例，在「角色与图集」读入 Weather.art.json，替换整本画册、分配和动作事件。请先另存原作。单张图只需选中对象，再读入对应目录下的 Sprite.sprite.json。
 station 夜间值班室   gallery 观测廊   balloons 放球台   laundry 旧晒衣场
@@ -37,6 +50,7 @@ MIT · ProjectUltra contributors · See LICENSE
 `
 /** @brief 与创作页导出同格式。固定画册和单张图的来源，避免维护两套动画定义。 */
 export const theatreArchive = () => artArchive('Theatre', theatreArt('zh-CN'), instructions)
+export const cinemaArchive = () => artArchive('Cinema', filmArt('zh-CN'), filmNotes)
 export const weatherArchive = () => artArchive('Weather', depthArt('zh-CN'), weatherNotes)
 
 async function artArchive(name, data, notes) {

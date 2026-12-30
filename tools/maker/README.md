@@ -2,6 +2,8 @@
 
 解压后打开 `index.html`。方向键移动，Z 交谈和确认，X 快进和返回，C 看背包。先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。两次请选同一个目标。多人编队可以对剩余演员重复这两轮。自编剧本的条件和消耗可能不同。也可以选择攻击，观察不同结局。
 
+《散场以后》从检票口开始。先按 Z，过检后向右走到灯牌。打开剧本可以修改每场战斗的阵容、个人结果和画面。
+
 ## 在浏览器继续写
 
 在同版本的创作页点「打开」，选这里的 `src/draft.json`，也能选刚导出的 `index.html`。下载的游戏和工程只保留发布所选的译文。单语模式下，其他语言重置成示例。请单独下载完整草稿保留未发布的译文。
@@ -23,6 +25,7 @@ npm run dev
 - `src/atlas.ts` 校验所有房间，`src/passage.ts` 检查门的条件、出口和落脚位置。`src/conversation.ts` 把多句对白和选项转成游戏事件，`src/climate.ts` 负责房间天气与配乐，`src/attachments.ts` 让物件跟着角色移动。试改《海底气象台》时，先接电话，再往右过桥找纸雨燕。
 - 场景物件由 `src/pieces.ts` 定义。`src/fixtures.ts` 负责出现条件和外形，`src/use-piece.ts` 处理领取、掉落、告示和存档灯。试跑时点亮的通道和试跑档不会打包。
 - 可选的 `map.ground` 数据由 `src/ground.ts` 验证，`src/ground-story.ts` 把条件图层和踏板接到普通地图事件。地形以 24 像素为一格。基础层不可留空，叠加层中 0 表示继承。用创作页的「地图 → 地面」就能改画或交换 Tiled 文件。
+- `src/lineups.ts` 定义场次，`src/settlement.ts` 分别处理整场胜利和个人离场。战斗读取 `src/act-set.ts` 和 `src/phases.ts` 的行动与阶段条件。`src/reel.ts` 校验分镜。让剧情选择镜头，再让镜头发声，快进不会重复发放奖励。
 - `src/ensemble.ts` 组合敌人和谱面。`src/members.ts` 维护身份和显示顺序，`src/tuning.ts` 设定 TP、安眠与结算先后。`src/menu.ts` 负责指令干扰。`src/formation.ts` 安排站位，`src/notices.ts` 显示选敌提示。
 - `src/tactics.ts` 读取选招规则，`src/reactions.ts` 负责检查条件并生成招式。`src/circuit.ts` 只在实际采用招式后触发信号，剧情胜利后把改动写回地图。开包时可从 `src/draft.json` 找到 `pieces`、`tactics` 和 `look`。未修改的可选字段可以省略。
 - `src/costumes.ts` 从 `art` 读取角色与物件的图集绑定。`src/performances.ts` 把交谈和战斗事件送给动作轨。`src/motion-events.ts` 规定哪些帧标记输出可以播放音效或写入开关。可用「剧本 → 角色与图集」导入自己的 PNG 和 Aseprite 标签。
@@ -37,6 +40,8 @@ npm run dev
 `npm run build -- --outdir=dist/web --inline=auto --report` 输出独立网页和模块体积报告。只需分发 `dist/web/index.html`。自动内嵌压缩仅在加上解码器后文件仍然更小时启用，需要浏览器支持 `DecompressionStream`。兼容老浏览器请保留默认的 `--inline=plain`。调试可用 `--minify=off --shaking=off`。依赖类名和函数名的插件可选 `--minify=safe`。所有开关见 [构建指南](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/BUILD.md)。
 
 ## English
+
+In One More Frame, press Z to meet the heron, then walk right to the exit light. Open `src/lineups.ts` for encounters, `src/settlement.ts` for individual outcomes and `src/reel.ts` for storyboards.
 
 In The Weather Below, pick up the phone, then head right across the gallery. See `src/atlas.ts` for rooms, `src/passage.ts` for exits, `src/conversation.ts` for choices, `src/climate.ts` for weather and music, and `src/attachments.ts` for the umbrella.
 
@@ -55,6 +60,8 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+『エンドロールのあとで』は Z でもぎりサギと話し、右の出口へ。戦闘ごとの編成は `src/lineups.ts`、個別の結果は `src/settlement.ts`、絵コンテは `src/reel.ts` です。
 
 『海底気象台』ではまず電話に出て、右の観測回廊へ進んでください。部屋の一覧は `src/atlas.ts`、出口は `src/passage.ts`、選択肢は `src/conversation.ts`、天気と音楽は `src/climate.ts`、傘の追従は `src/attachments.ts` にあります。
 

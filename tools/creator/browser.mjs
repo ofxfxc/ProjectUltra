@@ -47,6 +47,21 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Play/OneMoreFrame.html"]')
+    await page.waitForSelector('canvas[data-state=map]')
+    assert.equal(await page.title(), 'One More Frame')
+    await page.goto(base + 'index.html#en')
+    await page.click('a[href^="Manual/docs/FILM.html"]')
+    await page
+      .locator('article a[href*="OneMoreFrame.html"]')
+      .filter({ hasText: 'TypeScript' })
+      .first()
+      .click()
+    await page.waitForURL('**/Manual/OneMoreFrame.html*')
+    await page.click('article a[href*="OneMoreFrame/src/settlement.ts.html"]')
+    await page.waitForURL('**/OneMoreFrame/src/settlement.ts.html*')
+    assert.match(await page.textContent('article'), /verdict\.members/)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Play/WeatherBelow.html"]')
     await page.waitForSelector('canvas[data-state=map]')
     assert.equal(await page.title(), 'The Weather Below')

@@ -43,6 +43,13 @@ const groups = [
         '第5課 · ふたりぶんの拍手',
       ],
       ['docs/WEATHER', '第六课 · 海底气象台', 'Sixth lesson · The Weather Below', '第6課・海底気象台'],
+      [
+        'docs/FILM',
+        '第七课 · 散场以后',
+        'Seventh lesson · One More Frame',
+        '第7課・エンドロールのあとで',
+      ],
+      ['OneMoreFrame', '改写三场战斗与电影结局', 'Edit the encounters and endings', '戦闘と結末を編集'],
       ['WeatherBelow', '改写气象台的四间房', 'Edit the weather station', '気象台の4部屋を編集'],
       ['ApplauseForTwo', '编辑双人剧场与对手编队', 'Edit the puppet theatre', '人形劇と編成の編集'],
       ['ReturnPost', '编辑夜间邮局与动画', 'Edit the night post office', '夜の郵便局と動作の編集'],

@@ -10,7 +10,7 @@ import { spriteArchive } from '../src/maker/art/package.ts'
 import { iris } from '../src/maker/art/iris/index.ts'
 import { makerPage } from './maker.mjs'
 import { createKit } from './maker/kit.mjs'
-import { theatreArchive, weatherArchive } from './maker/theatre.mjs'
+import { theatreArchive, weatherArchive, cinemaArchive } from './maker/theatre.mjs'
 import { archive } from './maker/archive.mjs'
 import { packExamples } from './maker/examples.mjs'
 import { starterScripts } from './scaffold.mjs'
@@ -58,6 +58,7 @@ try {
   await packPlugin(stage, tgz)
   await writeFile(join(stage, name + '-Theatre.zip'), await theatreArchive())
   await writeFile(join(stage, name + '-Weather.zip'), await weatherArchive())
+  await writeFile(join(stage, name + '-Cinema.zip'), await cinemaArchive())
   const starter = join(stage, name + '-starter.zip')
   await checkStarter(tgz, async (cwd) => {
     await writeFile(
