@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Workspace } from '../src/maker/editor/art/workspace.ts'
+import { viewpoint } from '../src/maker/editor/art/paper.ts'
+import { returnPost } from '../src/maker/examples/post.ts'
 import { track } from '../src/maker/editor/art/monitor.ts'
 import { roles, motionTitle, requests } from '../src/maker/editor/art/motion.ts'
 import { languages } from '../src/maker/project/draft.ts'
@@ -186,4 +188,18 @@ test('切换常规姿势和事件播放不会改动另一种绑定，后继标�
   assert.equal(w.route.clip, '高兴')
   w.select('party/lan')
   assert.equal(w.input, '')
+})
+
+test('取景包住整组帧、脚底和偏移。宽度刚好填满时保留整像素', () => {
+  const w = new Workspace(returnPost(), 'npc/prop-station')
+  const model = w.model
+  assert.deepEqual(viewpoint(model), { ax: 192, ay: 204, z: 1 })
+  const { ax, ay, z } = viewpoint({
+    ...model,
+    source: { ...model.source, binding: { source: 'station', scale: 4, dx: 48, dy: -24 } },
+  })
+  assert.ok(z < 1)
+  assert.ok(ax - (384 - 48) * z >= 0 && ax + (384 + 48) * z <= 384)
+  assert.ok(ay - (304 + 24) * z >= 0 && ay <= 256)
+  assert.ok(viewpoint(new Workspace(fresh(), 'walker/lan').model).z >= 2)
 })

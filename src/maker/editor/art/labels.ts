@@ -89,7 +89,7 @@ export const artLabels = {
   'art.dy': ['上下偏移', 'Offset Y', '上下'],
   'art.layout': ['对齐与速度', 'Position & speed', '位置と速度'],
   'art.reset': ['还原位置', 'Reset fit', '位置を戻す'],
-  'art.zoom': ['放大', 'Zoom in', '拡大'],
+  'art.zoom': ['适应画布', 'Fit view', '全体表示'],
   'art.actual': ['原比例', 'Actual size', '等倍'],
   'art.play': ['播放', 'Play', '再生'],
   'art.prev': ['上一帧', 'Previous frame', '前のコマ'],

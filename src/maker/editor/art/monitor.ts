@@ -2,7 +2,7 @@
 import { spriteSurface } from '../../../player/sprite-art.ts'
 import { button, el, hint, input, setText } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
-import { stage, sheet, pick, type Model } from './paper.ts'
+import { stage, sheet, pick, viewpoint, type Model } from './paper.ts'
 import { cellAt, validCells, type Cells } from './cells.ts'
 
 /** @brief 包括倒放段的一个周期，长度按逐帧时长计算。 */
@@ -32,6 +32,7 @@ export class Monitor {
   private delta = 0
   private paused = false
   private zoom = true
+  private view?: ReturnType<typeof viewpoint>
   private grid?: Cells
   private whole = false
   private hover?: number
@@ -96,10 +97,10 @@ export class Monitor {
     const { target, source, action } = model
     this.model = model
     if (!before) {
-      this.zoom = target.place !== 'enemy'
       this.paused = matchMedia('(prefers-reduced-motion: reduce)').matches
     }
-    if (before && before.target.place !== target.place) this.zoom = target.place !== 'enemy'
+    if (!before || before.target.keys[0] !== target.keys[0]) this.zoom = true
+    this.view = viewpoint(model)
     const clip = (this.timeline = track(model))
     if (
       !before ||
@@ -194,7 +195,7 @@ export class Monitor {
     if (!model) return
     if (this.whole && model.source)
       sheet(this.c, spriteSurface(model.source.asset), model, this.time, this.grid, this.hover)
-    else stage(this.c, model, this.time, this.zoom)
+    else stage(this.c, model, this.time, this.zoom ? this.view : undefined)
     const cue =
       this.timeline && model.source?.asset.clips[this.timeline.name]?.frames[this.keyIndex]?.cue
     this.marker.hidden = !cue || this.whole
