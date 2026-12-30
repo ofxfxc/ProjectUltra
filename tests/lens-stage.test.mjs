@@ -9,7 +9,7 @@ import { blankGround, size } from '../src/maker/project/ground.ts'
 import { send } from '../src/maker/project/signals.ts'
 import { freshLens } from '../src/maker/project/lens/model.ts'
 import { lensIn } from '../src/maker/project/lens/binding.ts'
-import { ridges } from '../src/maker/project/lens/relief.ts'
+import { ridges, groundStamp } from '../src/maker/project/lens/relief.ts'
 
 test('凸起地形取同一帧的活动图层。相邻合并，机关换格时重排，读档时恢复', () => {
   const d = fresh()
@@ -81,4 +81,37 @@ test('偏移转轴和抬升同样投影到标签，切回平面保留原来的�
     )
   }
   assert.throws(() => readDraft({ ...d, pieces: [{ ...p, lift: -1 }] }), /pieces\.0\.lift/)
+})
+
+test('静止地面只采样一次。格子、墙高、底图或水光变动时按版本失效', () => {
+  const plan = freshLens()
+  const d = fresh()
+  const game = new Game(makeGame(d))
+  assert.equal(groundStamp(plan, game.world.tiles, 0), undefined)
+  game.dispose()
+  d.map.ground = blankGround()
+  const g = new Game(makeGame(readDraft(d)))
+  const w = g.world
+  const key = (t) => groundStamp(plan, w.tiles, t)
+  const paint = (tile) =>
+    assert.ok(w.tiles.paint([{ layer: 'ground', col: 0, row: 0, value: gardenId(tile) }]))
+  assert.equal(key(0), key(120))
+  const flat = key(0)
+  paint('hedge')
+  assert.notEqual(key(0), flat)
+  assert.equal(key(0), key(120))
+  plan.relief.hedge = 16
+  assert.equal(ridges(plan, w)[0].height, 16)
+  ridges(plan, w)[0].height = 70
+  assert.equal(ridges(plan, w)[0].height, 16)
+  plan.relief.hedge = 23
+  assert.equal(ridges(plan, w)[0].height, 23)
+  for (const effect of ['pool', 'deep', 'light', 'star']) {
+    paint(effect)
+    assert.equal(key(0), key(0.01))
+    assert.notEqual(key(0), key(1))
+  }
+  paint('wood')
+  assert.equal(key(0), key(120))
+  g.dispose()
 })

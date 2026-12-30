@@ -3,10 +3,9 @@ import type { Game, Projection } from '../../../engine/index.ts'
 import { drawViewSwitch, layers, viewSwitch } from '../../../player/index.ts'
 import { drawPrompt, ProjectedField, type Cast, type Ink } from '../../../kit/index.ts'
 import { mapStamp } from '../costumes.ts'
-import { groundLayer } from '../ground.ts'
 import { drawReceipts } from '../receipt.ts'
 import type { RoomLens } from './binding.ts'
-import { buildRelief } from './relief.ts'
+import { buildRelief, groundStamp } from './relief.ts'
 
 function horizon(c: Ink, eye: Projection, time: number, { plan }: RoomLens) {
   const g = c.createLinearGradient(0, 0, 0, 432)
@@ -49,10 +48,7 @@ export function paintField(
   layers.horizon.draw(game.events, { c, ...shared }, () => horizon(c, camera, time, state))
   // 本地图的水面与灯光以像素动画帧率采样，图块版本变化即时刷新。插件仍可每帧绘制。
   const grid = game.world.tiles
-  const sample =
-    !layers.terrain.active(game.events) && grid.get(groundLayer, 0, 0) !== undefined
-      ? grid.revision + '/' + Math.floor(time * 15)
-      : undefined
+  const sample = layers.terrain.active(game.events) ? undefined : groundStamp(plan, grid, time)
   field.draw(c, game, time, camera, {
     terrainKey: sample,
     stampKey: mapStamp,

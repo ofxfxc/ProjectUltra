@@ -1,5 +1,5 @@
 /** @file 从本帧已求值的地板生成凸起面，图块切换时同步重排墙体。碰撞仍由 TileBoard 控制。 */
-import type { World } from '../../../engine/index.ts'
+import type { TileBoard, World } from '../../../engine/index.ts'
 import { gardenKind, gardenSize, type GardenTile } from '../../../kit/index.ts'
 import type { PixelStage, PixelTexture } from '../../../player/index.ts'
 import { cols, rows, groundLayer } from '../ground.ts'
@@ -14,13 +14,27 @@ export interface Ridge {
   height: number
 }
 
-/** @brief 把相邻且同材质同高度的格子合并成连续墙面。 */
-export function ridges(plan: LensPlan, world: World) {
+interface Layout {
+  revision: number
+  material: string
+  moving: boolean
+  blocks: Ridge[]
+}
+const layouts = new WeakMap<TileBoard, Layout>()
+
+/** @brief 墙体和地面的动画需求只随画笔、通道和格子版本变化。每张活动地图仅留一版。 */
+function layout(plan: LensPlan, grid: TileBoard) {
+  const { revision } = grid
+  const material = JSON.stringify(plan.relief)
+  const last = layouts.get(grid)
+  if (last?.revision === revision && last.material === material) return last
+  let moving = false
   const result: Ridge[] = []
   for (let row = 0; row < rows; row++) {
     let last: Ridge | undefined
     for (let col = 0; col < cols; col++) {
-      const tile = gardenKind(world.tiles.get(groundLayer, col, row) ?? 0)
+      const tile = gardenKind(grid.get(groundLayer, col, row) ?? 0)
+      if (tile === 'star' || tile === 'light' || tile === 'pool' || tile === 'deep') moving = true
       const height = tile && plan.relief[tile]
       if (!tile || !height) {
         last = undefined
@@ -33,7 +47,21 @@ export function ridges(plan: LensPlan, world: World) {
       }
     }
   }
-  return result
+  const value = { revision, material, moving, blocks: result }
+  layouts.set(grid, value)
+  return value
+}
+
+/** @brief 同材质同高度的相邻格合并为连续墙面。返回副本以免调用者改坏后续绘制。 */
+export function ridges(plan: LensPlan, world: World) {
+  return layout(plan, world.tiles).blocks.map((b) => ({ ...b }))
+}
+
+/** @brief 没有水面和动态光的地板不因时钟走动而失效。港口背景由独立的连续动画绘制。 */
+export function groundStamp(plan: LensPlan, grid: TileBoard, time: number) {
+  if (grid.get(groundLayer, 0, 0) === undefined) return
+  const sheet = layout(plan, grid)
+  return sheet.revision + '/' + (sheet.moving ? Math.floor(time * 15) : '-')
 }
 
 /** @brief 深度只影响画面。顶面从活动底图取样，夜色、灯光和机关变化不需要另一份图集。 */
@@ -49,7 +77,7 @@ export function buildRelief(stage: PixelStage, texture: PixelTexture, plan: Lens
     'field/base',
   )
   if (!Object.keys(plan.relief).length || !world.tiles.at(groundLayer, { x: 2, y: 2 })) return
-  const blocks = ridges(plan, world)
+  const { blocks } = layout(plan, world.tiles)
   for (const b of blocks) {
     const x = b.col * gardenSize,
       y = b.row * gardenSize,
