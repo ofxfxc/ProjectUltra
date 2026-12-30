@@ -1,5 +1,7 @@
 /** @file 在实时和离线 Web Audio 上下文中共用的合成器。 */
 
+import { fillNoise, partials, resonance } from './timbre.ts'
+
 /** @brief 单个音色层。频率单位为赫兹，延迟、音长和起音单位为秒，声像范围为 -1 到 1。 */
 export type Tone = readonly [
   wave: OscillatorType | 'noise' | 'chip',
@@ -39,12 +41,7 @@ export class Bus {
     if (!this.noise) {
       const rate = this.context.sampleRate
       const buffer = this.context.createBuffer(1, rate, rate)
-      const samples = buffer.getChannelData(0)
-      let seed = 9031
-      for (let i = 0; i < samples.length; i++) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-        samples[i] = seed / 2147483648 - 1
-      }
+      fillNoise(buffer.getChannelData(0))
       this.noise = buffer
     }
     return this.noise
@@ -124,23 +121,22 @@ export class Bus {
       noise.loop = true
       const filter = c.createBiquadFilter()
       filter.type = 'bandpass'
-      filter.Q.value = 0.68
+      filter.Q.value = resonance
       noise.connect(filter).connect(env)
       source = noise
       pitch = filter.frequency
     } else {
       const osc = c.createOscillator()
       if (wave === 'chip' || wave === 'custom') {
-        this.chip ??= c.createPeriodicWave(
-          new Float32Array(9),
-          new Float32Array([0, 1, 0.49, 0.17, -0.06, -0.16, -0.09, 0.025, 0.055]),
-        )
+        this.chip ??= c.createPeriodicWave(new Float32Array(partials.length), new Float32Array(partials))
         osc.setPeriodicWave(this.chip)
       } else osc.type = wave
       osc.connect(env)
       source = osc
       pitch = osc.frequency
     }
+    // 预约点可能位于音频块中间。先设起始值，避免该块前几帧仍使用节点默认频率。
+    pitch.value = hz
     pitch.setValueAtTime(hz, t)
     if (end !== hz) pitch.exponentialRampToValueAtTime(end, t + length)
     const rise = Math.min(length * 0.4, attack)

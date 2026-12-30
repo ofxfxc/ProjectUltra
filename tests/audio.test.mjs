@@ -87,7 +87,7 @@ test(
         export * from './audio.ts'
         export { effect, patches } from './sound/effects.ts'
         export { playStep, tempo } from './sound/music.ts'
-        export { mixer } from './sound/synth.ts'
+        export { Bus, mixer } from './sound/synth.ts'
         export {VoiceBank,voices} from './sound/voice.ts'`,
         resolveDir: fileURLToPath(new URL('../src/player', import.meta.url)),
       },
@@ -103,6 +103,25 @@ test(
       page.on('pageerror', (e) => errors.push(e.message))
       await page.context().setOffline(true)
       await page.addScriptTag({ content: bundle.outputFiles[0].text })
+      // 错开 51 帧进入第二个 128 帧的音频块。换起音点不能借来振荡器默认的 440 Hz。
+      const attack = await page.evaluate(async () => {
+        async function sample(offset) {
+          const ctx = new OfflineAudioContext(1, 2400, 44100)
+          new audio.Bus(ctx.destination, 2).play(offset / 44100, ['sine', 1684, 1670, 0.28, 0.1])
+          return (await ctx.startRendering()).getChannelData(0).slice(offset, offset + 480)
+        }
+        const [a, b] = await Promise.all([sample(0), sample(179)])
+        let ab = 0,
+          aa = 0,
+          bb = 0
+        for (let i = 0; i < a.length; i++) {
+          ab += a[i] * b[i]
+          aa += a[i] ** 2
+          bb += b[i] ** 2
+        }
+        return ab / Math.sqrt(aa * bb)
+      })
+      assert.ok(attack > 0.998, '滑音起点相似度 ' + attack)
       const result = await page.evaluate(async () => {
         async function render(seconds, feed) {
           const rate = 24000
