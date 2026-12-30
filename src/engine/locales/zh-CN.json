@@ -23,6 +23,7 @@
   "log.full": "{hero} 已满血",
   "log.defend": "{hero} 防御，TP +{amount}",
   "log.gone": "{enemy} 已离场",
+  "log.consider": "{enemy} 有些动摇。饶恕 +{amount}%",
   "log.refuse": "{enemy} 暂时不愿离开",
   "log.spare": "{hero} 饶恕了 {enemy}",
   "log.attack": "{hero} 攻击",

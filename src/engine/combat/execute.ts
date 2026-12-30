@@ -47,8 +47,8 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
       ? [target]
       : []
   if (!targets.length) return report({ key: 'log.gone', values: { enemy: enemy.name } })
-  if (command.kind === 'spare') {
-    if (enemy.mercy < 100) return report({ key: 'log.refuse', values: { enemy: enemy.name } })
+  const offering = command.kind === 'spare'
+  if (offering && enemy.mercy >= 100) {
     enemy.spared = true
     enemy.outcome = 'spared'
     changes.push({ side: 'enemy', target, kind: 'spared', amount: 0 })
@@ -59,8 +59,11 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
   let message: Text | undefined
   let effect: Effect
   const quality = Number.isFinite(timing) ? Math.max(0, Math.min(1, timing)) : 0
-  if (command.kind === 'act') {
-    const act = enemy.acts[command.index]
+  if (command.kind === 'act' || offering) {
+    const act =
+      command.kind === 'act'
+        ? enemy.acts[command.index]
+        : { name: '@cmd.spare', mercy: enemy.spareGain ?? 0, perform: enemy.onRefuse }
     name = act.name
     const result =
       act.perform?.(hero, enemy, {
@@ -109,6 +112,12 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
       : 0
   if (targets.length > 1)
     message = { key: 'log.area', values: { name, count: new Set(changes.map((c) => c.target)).size } }
+  if (offering && !message && !hits.length) {
+    const amount = changes.find((c) => c.kind === 'mercy')?.amount
+    message = amount
+      ? { key: 'log.consider', values: { enemy: enemy.name, amount } }
+      : { key: 'log.refuse', values: { enemy: enemy.name } }
+  }
   if (!message) {
     const dealt = hits.reduce((sum, c) => sum + c.amount, 0)
     message = {

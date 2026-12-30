@@ -137,6 +137,10 @@ export interface Enemy {
   hp: number
   defense?: number
   acts: readonly Act[]
+  /** @brief 未满时尝试饶恕可获得的进度，默认 0。达到 100 后由下一次饶恕正式离场。 */
+  spareGain?: number
+  /** @brief 未满时的反应。与行动共享上下文、伤害和阶段规则。返回 mercy 会覆盖固定增量。 */
+  onRefuse?: Act['perform']
   /** @brief 受击后进入疲惫的剩余生命比例。默认一半，false 禁用按血量疲惫。 */
   tiredAt?: number | false
   /** @brief 通过行动累积的疲劳阈值，默认 100。 */

@@ -23,6 +23,7 @@
   "log.full": "{hero}のHPは満タンだ。",
   "log.defend": "{hero}は身を守った。TP +{amount}",
   "log.gone": "{enemy}はもういない。",
+  "log.consider": "{enemy}は迷っている。 にがす +{amount}%",
   "log.refuse": "{enemy}はまだ帰る気がない。",
   "log.spare": "{hero}は{enemy}をにがした。",
   "log.attack": "{hero}の攻撃",

@@ -29,7 +29,9 @@ export function createEnemy(enemy: Enemy): EnemyState {
   requireStat(
     integer(enemy.hp, 1) &&
       Number.isSafeInteger(enemy.defense ?? 0) &&
-      integer(enemy.fatigueLimit ?? 100, 1),
+      integer(enemy.fatigueLimit ?? 100, 1) &&
+      (enemy.spareGain === undefined || integer(enemy.spareGain, 0, 100)) &&
+      (enemy.onRefuse === undefined || typeof enemy.onRefuse === 'function'),
     enemy.name,
   )
   const t = enemy.tiredAt ?? 0.5
