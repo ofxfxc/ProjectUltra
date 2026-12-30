@@ -82,6 +82,7 @@ function view(live: boolean) {
   const t = book.tr
   const sample = book.pane === 'waves' && original(book.score)
   button('demo').hidden = !sample
+  button('test-load').hidden = !stage.trials.has(book.draft)
   const [action, help] = preview[book.pane]
   setText(button('try'), t(action))
   if (!live) {
@@ -105,17 +106,22 @@ book.refresh = (full) => {
     if (pages !== undefined) panel.look.preview(pages)
   })
 }
-function run(mode: Mode) {
+function run(mode: Mode, resume = false) {
   stopSample()
   cancelAnimationFrame(painting)
   picks.reset()
-  stage.play(book, mode)
+  if (!stage.play(book, mode, resume)) {
+    book.refresh(false)
+    setText(el('hint'), book.tr('trial.error'))
+    return
+  }
   view(true)
   const screen = el('stage')
   const rect = screen.getBoundingClientRect()
   if (rect.top < 0 || rect.bottom > innerHeight) screen.scrollIntoView({ block: 'start' })
 }
 button('play').onclick = () => run('world')
+button('test-load').onclick = () => run('world', true)
 button('try').onclick = () => run(book.pane === 'look' ? 'battle' : book.pane)
 button('demo').onclick = () => run('demo')
 button('stop').onclick = () => book.refresh(false)

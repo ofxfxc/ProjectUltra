@@ -6,6 +6,17 @@ import { languages, type Locale } from '../project/draft.ts'
 export const labels = {
   ...lookLabels,
   ...tacticLabels,
+  'trial.load': ['读试玩档', 'Load test save', 'テスト読込'],
+  'trial.tip': [
+    '仅本页当前版本的临时存档。关闭页面后清除。',
+    'For this revision only. Closing the page clears the test save.',
+    'この版だけの一時セーブです。ページを閉じると消えます。',
+  ],
+  'trial.error': [
+    '这份试玩档无法读取，原稿已保留。',
+    'Could not load that test save. Your draft is safe.',
+    'テスト用セーブを読み込めません。下書きはそのままです。',
+  ],
   maker: ['一幕剧场', 'Pocket Stage', 'ひと幕シアター'],
   create: ['新建', 'New', '新規'],
   open: ['打开', 'Open', '開く'],

@@ -1,5 +1,6 @@
 /** @file 所有预览都由 Player 绘制。静帧不运行 requestAnimationFrame，试玩不写剧情存档。 */
-import { WaveRun } from '../../engine/index.ts'
+import { Trials } from './trial.ts'
+import { topActivity, WaveRun } from '../../engine/index.ts'
 import { Player, unlock, pauseAudio } from '../../player/index.ts'
 import { createTheme } from '../../kit/index.ts'
 import { drawMap } from '../project/map.ts'
@@ -53,6 +54,7 @@ function dialogue(p: Player, line: Line, instant: boolean) {
 
 /** @brief 管理独立播放器实例，替换图样时移除旧监听器。 */
 export class Stage {
+  readonly trials = new Trials()
   private readonly canvas: HTMLCanvasElement
   private readonly update: (player: Player) => void
   private readonly controls: HTMLElement[]
@@ -72,6 +74,7 @@ export class Stage {
       this.live = undefined
     }
     this.mode = undefined
+    delete this.canvas.dataset.activity
     pauseAudio(true)
     this.canvas.style.cursor = ''
   }
@@ -105,11 +108,20 @@ export class Stage {
   }
 
   /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
-  play({ draft, index, line }: Shot, mode: Mode) {
+  play({ draft, index, line }: Shot, mode: Mode, resume = false) {
     this.stop()
     const p = new Player(this.canvas, project(draft, mode), skin(draft, mode))
     this.mode = mode
     this.live = p
+    if (mode === 'world' || mode === 'map') {
+      p.extensions.forStory((game, scope) => {
+        game.checkpoints.connect(this.trials.store(draft), scope)
+      })
+      if (resume && !p.restore(p.game.checkpoints.read(0))) {
+        this.stop()
+        return false
+      }
+    }
     unlock()
     p.pause(false)
     if (mode === 'story') dialogue(p, line, false)
@@ -134,11 +146,14 @@ export class Stage {
         '/' +
         player.paused
       if (this.canvas.dataset.state !== state) this.canvas.dataset.state = state
+      const activity = topActivity(player.game.events)?.id ?? ''
+      if (this.canvas.dataset.activity !== activity) this.canvas.dataset.activity = activity
       this.update(player)
     }
     p.draw()
     next(p)
     p.start(next)
+    return true
   }
 
   pause() {

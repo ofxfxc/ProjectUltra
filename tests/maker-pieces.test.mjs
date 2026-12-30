@@ -4,6 +4,8 @@ import test from 'node:test'
 import { Game, topActivity } from '../src/engine/index.ts'
 import { assertProject } from '../src/author/index.ts'
 import { playerMessages } from '../src/player/index.ts'
+import { History } from '../src/maker/editor/history.ts'
+import { Trials } from '../src/maker/editor/trial.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { gamePage, importFile, issue } from '../src/maker/files.ts'
 import { languages, readDraft } from '../src/maker/project/draft.ts'
@@ -258,4 +260,32 @@ test('动作时钟与剧情进度独立。开箱后未拾取时读档保留掉�
   for (let i = 0; i < 30; i++) g.step(1 / 60, off, off)
   assert.deepEqual(pose(l), { active: false, changed: undefined })
   g.dispose()
+})
+
+test('试玩档随撤销和重做恢复，不跨越版本或同名草稿，不进入下载文件', () => {
+  const trials = new Trials()
+  const lamp = prop('save', 194)
+  const h = new History(field(lamp))
+  const game = new Game(makeGame(h.draft))
+  const slot = trials.store(h.draft)
+  assert.equal(slot.read(0), null)
+  game.checkpoints.connect(slot, game.world.scene)
+  game.world.interact(lamp.id)
+  tap(game)
+  tap(game)
+  const save = slot.read(0)
+  assert.ok(save)
+  assert.ok(trials.has(h.draft))
+  const copy = readDraft(h.draft)
+  assert.ok(!trials.has(copy))
+  h.edit((d) => {
+    d.pieces[0].x++
+  })
+  assert.ok(!trials.has(h.draft))
+  assert.ok(h.move(false))
+  assert.equal(trials.store(h.draft).read(0), save)
+  assert.deepEqual(h.draft, copy)
+  assert.ok(h.move(true))
+  assert.equal(trials.store(h.draft).read(0), null)
+  game.dispose()
 })
