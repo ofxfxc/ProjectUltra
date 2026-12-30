@@ -1,6 +1,6 @@
 # 角色、关键帧与事件
 
-[打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-maker.html) · [下载原画](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-Iris.zip) · [跟做一次](RETURN_POST.md) · [直接编写画笔](SPRITES.md) · [运行时扩展](PLUGINS.md)
+[打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-maker.html) · [下载原画](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-Iris.zip) · [跟做一次](RETURN_POST.md) · [直接编写画笔](SPRITES.md) · [运行时扩展](PLUGINS.md)
 
 地图上的信使会走路，台词旁的信使会说话。战斗时她收起翅膀保护信封。三处使用同一张图，每一处的动作、大小和反应都可以分开改。
 

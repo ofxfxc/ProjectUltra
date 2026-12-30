@@ -1,6 +1,6 @@
 # 一幕剧场 · 做出第一场能玩的战斗
 
-[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
+[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
 
 下载后在浏览器中打开。先点「从头试玩」，靠近向导，按 Z 对话，选左边应战。用方向键移动或选择，Z 确认，X 快进或返回，C 打开背包，P 暂停。手机可以用画面下方的按钮。「返回编辑」会结束这次试玩，保留你的改动。
 
@@ -8,7 +8,7 @@
 
 一幕包含一张地图、一位向导、两名队员、一个对手和两种战后结果。地图可加 20 个物件，战斗可选一到四波弹幕，按条件选招或轮换。要增加房间、同屏敌人或新的首领形态，导出源工程后继续写 TypeScript。
 
-**想先拆一部成品**　「剧本」页里点[《寄给长大的我》](RETURN_POST.md)旁的「拆开范例」，可以给举起信封的动作加上铃声。点[《借一碗月亮》](MOON_BOWL.md)旁的「拆开范例」，就能画一条真正可以走的桥。还可以拆开[《等到第八声》](EIGHTH_BELL.md)。试着改动一根拉杆，让敌人的发言、下一回合的指令和结局后的场景一起改变。也可以直接[下载游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-EighthBell.html)，拖进浏览器里的创作页。
+**想先拆一部成品**　「剧本」页里点[《寄给长大的我》](RETURN_POST.md)旁的「拆开范例」，可以给举起信封的动作加上铃声。点[《借一碗月亮》](MOON_BOWL.md)旁的「拆开范例」，就能画一条真正可以走的桥。还可以拆开[《等到第八声》](EIGHTH_BELL.md)。试着改动一根拉杆，让敌人的发言、下一回合的指令和结局后的场景一起改变。也可以直接[下载游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-EighthBell.html)，拖进浏览器里的创作页。
 
 ![剧本编辑页与游戏内的第一句话](images/maker-preview.png)
 
