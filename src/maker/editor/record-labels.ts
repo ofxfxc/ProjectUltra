@@ -35,7 +35,8 @@ export const recordLabels = {
   'record.save': ['下载录像', 'Download', '記録を保存'],
   'record.open': ['读取录像', 'Load run', '記録を読込'],
   'record.cue': ['接触帧', 'Contact frame', '接触フレーム'],
-  'record.origin': ['发射格', 'Source', '発射元'],
+  'record.origin': ['发射格', 'Grid cell', '発射マス'],
+  'record.emitter': ['发射轨', 'Emitter', '発射トラック'],
   'record.jump': ['定位', 'Go to', '移動'],
   'record.earlier': ['提前半秒', '½ s earlier', '0.5 秒前'],
   'record.beforeTip': [

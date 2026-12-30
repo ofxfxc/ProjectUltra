@@ -270,7 +270,7 @@ export async function authorChart(p, photo = async () => {}) {
     buffer: Buffer.from(recordingFile(take)),
   })
   await p.waitForSelector('#rehearsal[data-status=hit]')
-  assert.match(await p.textContent('#run-cell'), /回声/)
+  assert.match(await p.textContent('#run-cell'), /发射轨.*回声/)
   await hit('run-cell')
   await frame(at.frame)
   assert.equal(await v('name'), '回声 <a>')

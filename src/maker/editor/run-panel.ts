@@ -123,7 +123,7 @@ export class RunPanel {
     const row = contact?.cue && this.book.score.chart?.cues.find((c) => c.id === contact.cue)
     const name = row ? title(translator(this.book), row) : cell
     button.hidden = !name
-    if (name) setText(button, this.book.tr('record.origin') + ' ' + name)
+    if (name) setText(button, this.book.tr(row ? 'record.emitter' : 'record.origin') + ' ' + name)
   }
 
   private draw(take: Take | undefined, live: boolean) {
