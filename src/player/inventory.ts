@@ -8,6 +8,7 @@ import type {
   PanelContext,
   PanelPage as Page,
   PanelControls,
+  PanelSelection,
 } from '../engine/index.ts'
 import type { Skin } from './battle.ts'
 import { sfx, type Cue } from './audio.ts'
@@ -98,7 +99,15 @@ export class Inventory {
 
   private confirm(game: Game, entry: Entry) {
     const selected = { ...this.context(game), index: this.selected, entry }
-    if (game.events.emit('panel:before', selected, entry.key).cancelled) return
+    game.events.request(
+      'panel:before',
+      selected,
+      (approved) => this.accept(game, entry, approved),
+      entry.key,
+    )
+  }
+
+  private accept(game: Game, entry: Entry, selected: PanelSelection) {
     if (this.page !== selected.page || game.shop !== this.store || game.battle) return
     const list = this.read(game).items
     const index = list.findIndex((row) => row.key === entry.key)
@@ -143,7 +152,7 @@ export class Inventory {
       active = false
       game.events.emit('panel:after', { ...selected, index, entry: current }, current.key)
     } catch (error) {
-      game.diagnostics.fault('panel', 'accept', error, entry.key)
+      game.diagnostics.fault('panel', 'accept', error, entry.key, game.events.current)
       this.result(false, '', 'error')
     } finally {
       active = false

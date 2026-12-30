@@ -175,3 +175,23 @@ test('在输入事件中压入活动时，原界面不会处理启动它的同�
   assert.equal(g.world.hero.x, x)
   assert.equal(topActivity(g.events).id, 'alarm')
 })
+
+test('活动内的定时器和直接输入可追溯至不同来源，无需添加空监听器', () => {
+  const b = enter(),
+    trace = b.events.diagnostics
+  trace.trace()
+  const pending = () => b.scope.emit('user:timer', null)
+  new Activity(b.scope, {
+    id: 'cut',
+    start(event) {
+      event.after(0.025, pending)
+    },
+    step({ activity, pressed }) {
+      if (pressed.has('ok')) activity.finish('yes')
+    },
+  })
+  b.step(0.04, off, ok)
+  const chain = (key) => trace.causes(trace.history().find((r) => r.type === key).id).map((r) => r.type)
+  assert.deepEqual(chain('user:timer'), ['activity:before', 'activity:enter', 'user:timer'])
+  assert.deepEqual(chain('activity:leave'), ['activity:input', 'activity:leave'])
+})

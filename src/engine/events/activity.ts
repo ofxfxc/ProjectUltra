@@ -69,7 +69,8 @@ export class Activity {
     this.options = options
     this.clock = new Timeline(events.diagnostics)
     this.scope = owner.fork()
-    if (events.emit('activity:before', { options }, options.id).cancelled || this.scope.disposed) {
+    const request = events.emit('activity:before', { options }, options.id)
+    if (request.cancelled || this.scope.disposed) {
       this.scope.dispose()
       return
     }
@@ -90,22 +91,36 @@ export class Activity {
       events.emit('activity:leave', end, this.id)
     })
     this.scope.on('game:restore', () => this.cancel())
-    events.emit('activity:enter', { activity: this }, this.id)
+    const entered = events.causedBy(request.id, () =>
+      events.emit('activity:enter', { activity: this }, this.id),
+    )
     if (!this.scope.disposed)
-      try {
-        synchronous(options.start?.(this))
-      } catch (error) {
-        this.fail('start', error)
-      }
+      events.causedBy(
+        entered.id,
+        () => {
+          try {
+            synchronous(options.start?.(this))
+          } catch (error) {
+            this.fail('start', error)
+          }
+        },
+        owner.owner,
+      )
+  }
+
+  private timed(call: Alarm): Alarm {
+    const { events, owner } = this.scope,
+      cause = events.current
+    return (m) => events.causedBy(cause, () => call(m), owner)
   }
 
   /** @brief 绑定本地时钟的延迟回调，上层活动接管期间暂停。 */
   after(seconds: number, call: Alarm) {
-    return this.clock.schedule(call, { after: seconds, scope: this.scope })
+    return this.clock.schedule(this.timed(call), { after: seconds, scope: this.scope })
   }
   /** @brief 在本活动内循环触发节拍。 */
   rhythm(options: Omit<Rhythm, 'scope'>, call: Alarm) {
-    return this.clock.rhythm({ ...options, scope: this.scope }, call)
+    return this.clock.rhythm({ ...options, scope: this.scope }, this.timed(call))
   }
   get elapsed() {
     return this.clock.time
@@ -152,11 +167,16 @@ export class Activity {
       this.clock.advance(delta)
       if (!this.active) return
       const input = { activity: this, dt: delta, pressed, held, pointer }
-      if (
-        !events.listening('activity:input') ||
-        !events.emit('activity:input', input, this.id).cancelled
-      )
-        if (this.active) synchronous(this.options.step?.(input))
+      if (events.wants('activity:input')) {
+        events.request(
+          'activity:input',
+          input,
+          (data) => {
+            if (this.active) synchronous(this.options.step?.(data))
+          },
+          this.id,
+        )
+      } else synchronous(this.options.step?.(input))
       if (this.elapsed + 1e-9 >= this.duration && this.active) this.finish()
     } catch (error) {
       this.fail('step', error)
