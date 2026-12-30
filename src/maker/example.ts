@@ -1,24 +1,40 @@
-/** @file 七种起始图样的手写示范操作。只生成输入，不能改变战场。 */
+/** @file 起始图样与短篇范例的示范操作。只生成输入，不能改变战场。 */
 import { WaveRun, type Project } from '../engine/index.ts'
+import { bellScores } from './examples/bell.ts'
+import { notation } from './recording.ts'
 import { preset } from './defaults.ts'
 import type { Score } from './project/draft.ts'
 
-/** @brief 只有与预设完全一致的波次才展示示范。 */
+const bell = bellScores().map(notation)
+
+/** @brief 只有与预设或范例完全一致的波次才展示内置示范。 */
 export function original(w: Score) {
-  const standard = preset(w.mode)
-  return (
-    w.speed === standard.speed &&
-    w.beat === standard.beat &&
-    w.tilt === standard.tilt &&
-    w.damage === standard.damage &&
-    w.columns.join('') === standard.columns.join('')
-  )
+  const key = notation(w)
+  return key === notation(preset(w.mode)) || bell.includes(key)
 }
 
 /** @brief 每个操作都通过 WaveRun 的公开录制路径生成，可在编辑器中暂停检查和接手。 */
-export function demonstration(project: Project, index: number) {
-  const run = new WaveRun(project, 'dusk', index),
-    a = run.arena
+export function demonstration(project: Project, index: number, score?: Score) {
+  const run = new WaveRun(project, 'dusk', index)
+  try {
+    if (score && notation(score) === bell[0]) {
+      const up = new Set(['up']),
+        down = new Set(['down'])
+      while (!run.done) {
+        const f = run.frames
+        run.step(f >= 58 && f < 72 ? up : f >= 84 && f < 98 ? down : undefined)
+      }
+    } else perform(run)
+    const tape = run.tape()
+    if (!tape || run.hits || run.arena.remaining) throw Error('demo')
+    return tape
+  } finally {
+    run.dispose()
+  }
+}
+
+function perform(run: WaveRun) {
+  const a = run.arena
   while (!run.done) {
     const keys = new Set<string>()
     const next = a.bullets
@@ -60,7 +76,4 @@ export function demonstration(project: Project, index: number) {
     }
     run.step(keys)
   }
-  const tape = run.tape()
-  if (!tape || run.hits) throw Error('demo')
-  return tape
 }

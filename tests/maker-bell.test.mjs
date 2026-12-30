@@ -6,7 +6,7 @@ import { eighthBell } from '../src/maker/examples/bell.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { languages } from '../src/maker/project/draft.ts'
 import { wire } from '../src/maker/project/fixtures.ts'
-import { demonstration } from '../src/maker/example.ts'
+import { demonstration, original } from '../src/maker/example.ts'
 
 const defend = { kind: 'defend', target: 0 }
 const attack = { kind: 'attack', target: 0 }
@@ -113,14 +113,11 @@ test('同轮双防触发举盾支线，战后有一枚可拾取的八金币', ()
   g.dispose()
 })
 test('范例四波的无伤路径可复演，金钟开合后拾取两次且擦弹', () => {
-  const p = makeGame(eighthBell())
-  const run = new WaveRun(p, 'dusk', 0)
-  while (!run.done) {
-    const f = run.frames
-    run.step(f >= 58 && f < 72 ? new Set(['up']) : f >= 84 && f < 98 ? new Set(['down']) : off)
-  }
-  for (let i = 0; i < 4; i++) {
-    const tape = i ? demonstration(p, i) : run.tape()
+  const d = eighthBell(),
+    p = makeGame(d)
+  for (const [i, w] of d.waves.entries()) {
+    assert.ok(original(w))
+    const tape = demonstration(p, i, w)
     const replay = WaveRun.replay(p, tape)
     const hits = []
     while (!replay.done) {

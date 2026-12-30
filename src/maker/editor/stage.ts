@@ -143,7 +143,7 @@ export class Stage {
       p.pauseOverlay = false
       const run =
         mode === 'demo'
-          ? WaveRun.replay(p.project, demonstration(p.project, index))
+          ? WaveRun.replay(p.project, demonstration(p.project, index, draft.waves[index]))
           : new WaveRun(p.project, 'dusk', index)
       p.runWave(run)
     }

@@ -1,0 +1,77 @@
+/** @file 仅供作者使用的弹幕试跑记录。可独立导出给 project-ultra/author 或 WaveRun 校验。 */
+import { reviewWave } from '../author/review.ts'
+import type { Contact, WaveTape } from '../engine/index.ts'
+import type { Draft, Score } from './project/draft.ts'
+import { makeGame } from './project/game.ts'
+
+/** @brief 使用固定字段顺序，保证修改文本、切换界面语言或重新导出后仍能找回同一张谱。 */
+export function notation(w: Score) {
+  return JSON.stringify([w.mode, w.beat, w.speed, w.damage, w.tilt, ...w.columns])
+}
+
+/** @brief 接触对应的输入帧，1 代表第一次 step 刚刚结束。 */
+export type Cue = Pick<Contact, 'id' | 'kind'> & { frame: number }
+
+/** @brief 校验过的真实试跑。短片段和受击片段可用来分段练习，不得标为无伤。 */
+export interface Take {
+  readonly tape: WaveTape
+  readonly score: string
+  readonly cues: readonly Cue[]
+  readonly status: 'clip' | 'clear' | 'hit'
+}
+
+export const recordingLimit = 128 * 1024
+
+/** @brief 导入原生 ultra.wave/1 的扩展字段仅用于识别图样。得分、接触位置与完成状态在本地重算。 */
+export function inspectTake(draft: Draft, index: number, input: unknown) {
+  const src = input as Partial<WaveTape> & { notation?: unknown }
+  if (!src || src.format !== 'ultra.wave/1' || !Number.isSafeInteger(src.frames) || src.frames! > 1024)
+    return 'record.invalid' as const
+  if (src.project !== draft.id || src.encounter !== 'dusk' || src.wave !== index || !draft.waves[index])
+    return 'record.foreign' as const
+  const score = notation(draft.waves[index])
+  if (src.notation !== undefined && src.notation !== score) return 'record.changed' as const
+  const cues: Cue[] = []
+  try {
+    const review = reviewWave(makeGame(draft), input, {
+      onContact(frame, { id, kind }) {
+        cues.push({ frame, id, kind })
+      },
+    })
+    if (!review.verified) return 'record.drift' as const
+    const take: Take = {
+      tape: review.tape,
+      score,
+      cues,
+      status: !review.complete ? 'clip' : review.actual.hits ? 'hit' : 'clear',
+    }
+    return take
+  } catch {
+    return 'record.invalid' as const
+  }
+}
+
+/** @brief 仅导出清理后的按键文件和图样信息，不含脚本、台词或存档。 */
+export function recordingFile(take: Take) {
+  return JSON.stringify({ ...take.tape, notation: take.score }) + '\n'
+}
+
+const address = (id: string, index: number, key: string) => JSON.stringify([id, index, key])
+
+/** @brief 只在当前窗口中保留最近 24 份。图样、项目和波次编号都相同才提供回放。 */
+export class Takes {
+  private readonly entries = new Map<string, Take>()
+  get(d: Draft, index: number) {
+    return this.entries.get(address(d.id, index, notation(d.waves[index])))
+  }
+  keep(take: Take) {
+    const { tape, score } = take
+    const key = address(tape.project, tape.wave, score)
+    this.entries.delete(key)
+    this.entries.set(key, take)
+    if (this.entries.size > 24) this.entries.delete(this.entries.keys().next().value!)
+  }
+  remove(d: Draft, index: number) {
+    this.entries.delete(address(d.id, index, notation(d.waves[index])))
+  }
+}

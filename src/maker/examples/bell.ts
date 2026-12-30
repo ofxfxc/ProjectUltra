@@ -67,7 +67,8 @@ function tactics(): Rule[] {
   })
   return table
 }
-function bells(): Score[] {
+/** @brief 编辑器用这四张谱识别对应的示范操作。只用于匹配数据。 */
+export function bellScores(): Score[] {
   return [
     {
       ...preset('free'),
@@ -130,7 +131,7 @@ export function eighthBell(locale: Locale = 'zh-CN', id?: string): Draft {
   d.lines = bellLines
   d.pieces = harbor()
   d.tactics = { rules: tactics(), fallback: 0 }
-  d.waves = bells()
+  d.waves = bellScores()
   d.mercy = 55
   d.hp = 114
   d.enemyVoice = 13
