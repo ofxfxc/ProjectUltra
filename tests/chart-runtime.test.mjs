@@ -384,3 +384,35 @@ test('有类型的轨道请求按演员与轨道过滤。伪造的同名消息�
   assert.ok(!a.events.wants('user:pier.cue'))
   assert.deepEqual(a.scope.diagnostics.issues, [])
 })
+
+test('编译时隔离原始谱、参数与嵌套图像。同一个 Pattern 可供多个战场同时使用', async () => {
+  const { pictureOf } = await import('../src/chart/index.ts')
+  const image = {
+    source: 'art-1',
+    clip: 'token',
+    turn: 'upright',
+    draw: 'instead',
+    rate: 100,
+    scale: 100,
+  }
+  const base = chart(fire('glint', { image, speed: 0, repeat: 2, count: 2, interval: 150 }))
+  const o = { round: 0, damage: 3 }
+  const pattern = chartPattern(base, o)
+  o.damage = 99
+  base.cues[0].count = 100000
+  base.cues[0].image.clip = 'new'
+  for (let i = 0; i < 2; i++) {
+    const a = new Arena({ ...options(), pattern })
+    advance(a, 30)
+    assert.equal(a.emitted, 4)
+    const [first, last] = a.bullets
+    assert.equal(first.damage, 3)
+    assert.equal(pictureOf(first).clip, 'token')
+    assert.throws(() => (pictureOf(first).clip = 'oops'), TypeError)
+    assert.equal(pictureOf(last).clip, 'token')
+  }
+  assert.throws(() => chartPattern(base, o), /count/)
+  base.cues[0].count = 3
+  assert.throws(() => chartPattern(base, { ...o, damage: NaN }), /damage/)
+  assert.throws(() => chartPattern(base, { ...o, round: Infinity }), /round/)
+})

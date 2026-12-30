@@ -62,6 +62,6 @@ export function markPicture(b: Bullet, style: Picture) {
   pictures.set(b, style)
 }
 /** @brief 查询实际弹体的造型。未绑定图集时返回 undefined。 */
-export function pictureOf(b: Bullet) {
+export function pictureOf(b: Bullet): Readonly<Picture> | undefined {
   return pictures.get(b)
 }

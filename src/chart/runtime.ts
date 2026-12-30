@@ -1,6 +1,7 @@
 /** @file 将可编辑的发射、战斗框和心形编译为标准 Pattern。源工程可单独复用，播放时不依赖 DOM。 */
 import { regularOutline, type Arena, type Pattern } from '../engine/index.ts'
 import { pictureKind, markPicture } from './image.ts'
+import { readChart } from './read.ts'
 import { ChartClock } from './clock.ts'
 import { perform, type Played } from './events.ts'
 import { origin, radians, shotAt } from './aim.ts'
@@ -22,6 +23,7 @@ function execute(a: Arena, clock: ChartClock, o: ChartOptions, row: Entry, c: Cu
     case 'fire': {
       const center = origin(c, row.part, a.box, a.soul, row.impact, o.mirror)
       const watch = clock.watch(c.id)
+      if (c.image) Object.freeze(c.image)
       let count = 0
       for (let i = 0; i < c.count && !a.scope.disposed; i++) {
         const shot = shotAt(a, c, center, i, o.damage)
@@ -59,7 +61,11 @@ function execute(a: Arena, clock: ChartClock, o: ChartOptions, row: Entry, c: Cu
 }
 
 /** @brief 即使复用同一个 Pattern，多次试跑和多个发射来源也不会共享执行进度。 */
-export function chartPattern(chart: Chart, o: ChartOptions): Pattern {
+export function chartPattern(input: Chart, options: ChartOptions): Pattern {
+  const chart = readChart(input)
+  const o = { ...options }
+  if (!Number.isFinite(o.damage) || o.damage < 0) throw RangeError('chart.damage')
+  if (!Number.isSafeInteger(o.round)) throw RangeError('chart.round')
   const running = new WeakMap<Arena, Map<number, (time: number, dt: number) => void>>()
   return (arena, dt) => {
     let actors = running.get(arena)
