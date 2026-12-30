@@ -19,7 +19,7 @@ export class Pixel {
   }
 
   /** @brief 用水平扫描线填充椭圆。 */
-  oval(x: number, y: number, a: number, b: number, color: string) {
+  oval(x: number, y: number, a: number, b: number, color: string | CanvasGradient) {
     const c = this.c
     c.fillStyle = color
     for (let i = -b; i <= b; i++) {

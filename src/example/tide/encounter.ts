@@ -1,5 +1,6 @@
 /** @file 末班邮航。行动、阶段锁、援军、扰动界面和临时活动均由本章节组装。 */
 import type { Enemy, EncounterSpec } from '../../engine/index.ts'
+import { stagePost } from './scene-post.ts'
 import { crossPost, watch, postmark, crease } from './waves.ts'
 import { deliver, mount, stamp, witness } from './decisions.ts'
 import { align, installClocks } from './calibrate.ts'
@@ -83,6 +84,7 @@ export const post: EncounterSpec = {
   ],
   setup(b) {
     installClocks(b)
+    stagePost(b)
   },
   menu({ stage, time, combat }) {
     const stamp = combat.agents[1]

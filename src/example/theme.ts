@@ -1,4 +1,6 @@
 /** @file 示例游戏的美术分派。引擎和默认播放器无需知道任何角色 ID。 */
+import { mailKinds, paperBullet } from './tide/paper.ts'
+import { drawPost, postalBubbles } from './tide/operators.ts'
 import { callBullet, drawOperator, relayBubbles, relayKinds } from './relay/art.ts'
 import type { Skin, Theme } from '../player/index.ts'
 import { drawParty } from '../kit/party.ts'
@@ -14,6 +16,7 @@ type Painter = Skin['drawEnemy']
 const hurt = (state: string) => state === 'hurt' || state === 'frozen' || state === 'defeated'
 const art = new Map<string, Painter>([
   ['relay', drawOperator],
+  ['post', drawPost],
   [
     'angler',
     (c, i, x, y, t, _, battle, pose) => drawAngler(c, x, y, t, pose, battle.combat.enemies[i].stage),
@@ -48,10 +51,11 @@ const art = new Map<string, Painter>([
 
 /** @brief 同一组主题可传给主页面、独立游戏和开发者预览。 */
 export const theme: Theme = {
-  bubbles: relayBubbles,
+  bubbles: { ...relayBubbles, variants: { ...relayBubbles.variants, ...postalBubbles } },
   arena: {
-    customKinds: ['ticket', 'seal', 'confetti', ...anglerKinds, ...relayKinds],
-    drawBullet: (c, b) => callBullet(c, b) || anglerBullet(c, b) || railwayBullet(c, b),
+    customKinds: ['ticket', 'seal', 'confetti', ...anglerKinds, ...relayKinds, ...mailKinds],
+    drawBullet: (c, b) =>
+      paperBullet(c, b) || callBullet(c, b) || anglerBullet(c, b) || railwayBullet(c, b),
   },
   drawEnemy(c, i, x, y, t, mercy, b, pose) {
     const painter = art.get(b.spec.art ?? '')
