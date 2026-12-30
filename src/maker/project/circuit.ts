@@ -1,6 +1,6 @@
 /** @file 战斗沿用场景信号。临时开关保存在本次对手的记忆中，胜利返回地图后才写入进度。 */
 import type { EnemyAgent, Plugin } from '../../engine/index.ts'
-import { channels, type Channel } from './pieces.ts'
+import { channels, type Channel, type Write } from './signals.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
 import type { Rule } from './tactics.ts'
@@ -14,6 +14,16 @@ export function activeMove(agent: EnemyAgent | undefined, round: number) {
   if (!agent || agent.memory.get(lastTurn) !== round - 1) return
   const key = agent.memory.get(lastKey)
   return typeof key === 'string' ? key : undefined
+}
+
+/** @brief 选招和动作标记共用同一份战斗草稿。试战、重试与失败不会直接修改地图。 */
+export function stageSignal(agent: EnemyAgent, channel: Channel, write: Write) {
+  const key = wire(channel)
+  const { memory } = agent
+  const value = write === 'on' || (write === 'toggle' && memory.get(key) !== true)
+  memory.set(key, value)
+  memory.set(changed(channel), true)
+  return value
 }
 
 /** @brief 一幕剧场每条规则绑定当前对手。拆成多层的同一行动只发一次信号。 */
@@ -41,9 +51,7 @@ export function battleCircuit(rules: readonly Rule[]): Plugin {
           local.set(lastKey, move)
           const send = table.get(move)?.send
           if (!send) return
-          const key = wire(send.channel)
-          local.set(key, send.write === 'on' || (send.write === 'toggle' && local.get(key) !== true))
-          local.set(changed(send.channel), true)
+          stageSignal(owner, send.channel, send.write)
         })
       })
 

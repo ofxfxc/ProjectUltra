@@ -1,5 +1,6 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
+import { performances } from './performances.ts'
 import { costumes } from './costumes.ts'
 import { applyBattleLook } from '../../player/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
@@ -45,7 +46,9 @@ export function makeGame(draft: Draft): Project {
   const ground = draft.map.ground
   if (ground) plugins.push(groundStory(ground))
   if (pieces?.length) plugins.push(scenePieces(pieces))
-  if (draft.tactics) plugins.push(battleCircuit(draft.tactics.rules))
+  const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
+  if (draft.tactics || reels) plugins.push(battleCircuit(draft.tactics?.rules ?? []))
+  if (reels && draft.art) plugins.push(performances(draft.art))
   const guide = { portrait: 'guide', voice, speed }
   return {
     id: draft.id,

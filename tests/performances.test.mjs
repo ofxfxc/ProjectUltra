@@ -1,0 +1,157 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../src/engine/index.ts'
+import { makeGame } from '../src/maker/project/game.ts'
+import { newPiece } from '../src/maker/project/pieces.ts'
+import { wire, send } from '../src/maker/project/signals.ts'
+import { fresh } from '../src/maker/defaults.ts'
+import { readDraft } from '../src/maker/project/draft.ts'
+import { reviseSprite } from '../src/author/index.ts'
+import { library } from './art-helper.mjs'
+
+const off = new Set(),
+  ok = new Set(['ok'])
+const guide = 'npc/guide',
+  foe = 'enemy/enemy-0'
+const route = (input, ...signals) => ({
+  input,
+  clip: 'wave',
+  outputs: signals.map((signal) => ({ cue: 'drop', signal })),
+})
+const bind = (...routes) => ({ source: 'art-1', routes })
+function project(bindings) {
+  const d = fresh()
+  const art = library(),
+    old = art.sources[0].asset
+  const value = old.clips.idle.frames[0].value
+  art.sources[0].asset = reviseSprite(old, {
+    clips: {
+      ...old.clips,
+      wave: {
+        frames: [
+          { value, duration: 0.04 },
+          { value, duration: 0.1, cue: 'drop' },
+        ],
+        repeat: 'loop',
+      },
+    },
+  })
+  art.bindings = bindings
+  d.art = art
+  for (const wave of d.waves) {
+    wave.columns.fill('........')
+    wave.beat = 300
+  }
+  d.pieces = [{ ...newPiece('prop-gift', { x: 494, y: 334 }, 'take'), show: 'on', watch: 'B' }]
+  return makeGame(readDraft(d))
+}
+function tick(g, n = 5) {
+  for (let i = 0; i < n; i++) g.step(1 / 60, off, off)
+}
+test('首次入场动画打开开关，开关启动下一位演员，再出现可领取的物件。读档不重复发标记', () => {
+  const p = project({
+    [guide]: bind(route('arrive', 'switch/A/on', 'sound/door')),
+    'walker/lan': bind(route('switch/A/on', 'switch/B/toggle')),
+  })
+  const g = new Game(p),
+    events = []
+  g.events.on('user:pier.output', (e) => events.push([e.target, e.data.signal]))
+  tick(g, 2)
+  assert.ok(!g.world.has(wire('A')))
+  tick(g, 1)
+  assert.ok(g.world.has(wire('A')))
+  assert.ok(!g.world.has(wire('B')))
+  tick(g)
+  assert.ok(g.world.npcs.some((x) => x.id === 'prop-gift'))
+  assert.deepEqual(events, [
+    [guide, 'switch/A/on'],
+    [guide, 'sound/door'],
+    ['walker/lan', 'switch/B/toggle'],
+  ])
+  send(g.world, 'A', 'on')
+  tick(g, 30)
+  assert.equal(events.length, 3)
+  assert.ok(g.restore(g.save()))
+  tick(g, 32)
+  assert.equal(events.length, 3)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+test('受信插件可拦截与转发，未识别输出不会执行。地图交互仅触发相应的角色', () => {
+  const p = project({
+    [guide]: bind(route('interact', 'other', 'switch/B/on'), route('jumpNow', 'switch/C/on')),
+    'walker/lan': bind(route('interact', 'switch/H/on'), route('jumpNow', 'switch/G/on')),
+  })
+  const g = new Game(p)
+  const effects = []
+  g.events.on('user:pier.output', (e) => {
+    effects.push(e.data.signal)
+    if (e.data.signal === 'switch/B/on') e.cancel()
+  })
+  assert.ok(g.world.interact('guide'))
+  tick(g, 14)
+  assert.deepEqual(effects, ['other', 'switch/B/on'])
+  assert.equal(g.world.has(wire('B')), false)
+  g.events.emit('user:pier.input', { input: 'jumpNow' }, guide)
+  tick(g)
+  assert.equal(g.world.has(wire('C')), true)
+  assert.equal(g.world.has(wire('G')), false)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+const defend = { kind: 'defend', target: 0 }
+function turn(b, command) {
+  b.submit(command)
+  b.submit(defend)
+  for (let i = 0; i < 300 && !b.finished && b.stage !== 'command'; i++) b.step(0.04, off, ok)
+}
+test('试战与撤退不把关键帧影响写回场景，剧情胜利后提交，地图的响应可以再触发其他对象', () => {
+  const p = project({
+    [foe]: bind(route('start', 'switch/B/on')),
+    [guide]: bind(route('win', 'switch/C/toggle')),
+  })
+  for (const reason of ['practice', 'leave', 'won']) {
+    const g = new Game(p)
+    let battle
+    if (reason === 'practice') battle = g.encounter('dusk')
+    else {
+      g.world.interact('guide')
+      for (let i = 0; i < 8 && !g.battle; i++) g.step(1 / 60, off, ok)
+      battle = g.battle
+    }
+    tick(battle)
+    assert.equal(battle.combat.agents[0].memory.get(wire('B')), true)
+    assert.ok(!g.world.has(wire('B')))
+    if (reason === 'practice') battle.dispose()
+    else {
+      if (reason === 'leave') assert.ok(battle.leave({ id: 'go' }))
+      else {
+        turn(battle, { kind: 'act', index: 0, target: 0 })
+        turn(battle, { kind: 'act', index: 1, target: 0 })
+        turn(battle, { kind: 'spare', target: 0 })
+        assert.equal(battle.stage, 'won')
+      }
+      g.step(0.01, off, ok)
+    }
+    tick(g)
+    assert.equal(g.world.has(wire('B')), reason === 'won')
+    assert.equal(g.world.has(wire('C')), reason === 'won')
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+  }
+})
+test('选择攻击对象先触发选敌动作。查看目标本身不扣血也不执行攻击', () => {
+  const g = new Game(
+    project({ [foe]: bind(route('targetAttack', 'switch/E/toggle'), route('attack', 'switch/G/on')) }),
+  )
+  const b = g.encounter('dusk'),
+    a = b.combat.agents[0]
+  b.step(0.01, off, ok)
+  assert.equal(b.stage, 'target')
+  tick(b, 16)
+  assert.equal(a.memory.get(wire('E')), true)
+  assert.equal(a.memory.get(wire('G')), false)
+  assert.equal(b.combat.enemies[0].hp, b.combat.enemies[0].maxHp)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
