@@ -170,6 +170,8 @@ export interface Exit extends Rect, Gate {
 
 /** @brief bounds 限制脚底中心，默认为 768 × 432。 */
 export interface Room {
+  /** @brief 可修改、随存档持久化的逻辑格子层。 */
+  tiles?: readonly import('../tiles/surface.ts').TilePlane[]
   id: string
   facing?: Direction
   follow?: FollowRules

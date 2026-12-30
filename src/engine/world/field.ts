@@ -1,4 +1,5 @@
-import type { Point, Room, Gate } from './model.ts'
+import type { Board } from '../tiles/board.ts'
+import type { Point, Room, Gate, Rect } from './model.ts'
 import type { Progress } from './progress.ts'
 import type { Party } from './motion.ts'
 import { Patrols } from './pursuit.ts'
@@ -19,27 +20,33 @@ export class Field {
   private readonly template: Room
   private readonly dynamic: boolean
   private readonly story: Progress
+  readonly board: Board
+  private cells = -1
   private revision = -1
   private delayed = false
   readonly patrols: Patrols
   room: Room
 
-  constructor(room: Room, progress: Progress) {
+  constructor(room: Room, progress: Progress, board: Board) {
+    this.board = board
     this.template = room
     this.room = permanent(room)
-    this.dynamic = this.room !== room
+    this.dynamic = this.room !== room || board.active
     this.story = progress
     this.patrols = new Patrols(this.room)
   }
 
   /** @brief 关闭门前检查队伍轨迹及移动 NPC。占用中的门会延迟关闭，防止夹住角色。 */
   refresh(party?: Party) {
-    if (!this.dynamic || (!this.delayed && this.revision === this.story.revision)) return
+    if (
+      !this.dynamic ||
+      (!this.delayed && this.cells === this.board.revision && this.revision === this.story.revision)
+    )
+      return
     this.revision = this.story.revision
+    this.cells = this.board.revision
     this.delayed = false
-    const solids = this.template.solids!.filter((r) => {
-      if (fixed(r)) return true
-      if (!this.story.allows(r)) return false
+    const busy = (r: Rect) => {
       const area = { x: r.x - 6.999, y: r.y - 2.999, w: r.w + 13.998, h: r.h + 5.998 }
       const occupied = (a: Point, b = a) => blocked(a, b, area)
       if (
@@ -57,10 +64,14 @@ export class Field {
         this.template.npcs?.some((n) => n.patrol && occupied(this.patrols.resolve(n)))
       ) {
         this.delayed = true
-        return false
+        return true
       }
-      return true
-    })
+      return false
+    }
+    const solids = (this.template.solids ?? []).filter(
+      (r) => fixed(r) || (this.story.allows(r) && !busy(r)),
+    )
+    this.board.append(solids, this.story, busy)
     if (solids.length === this.room.solids?.length && solids.every((r, i) => r === this.room.solids![i]))
       return
     this.room = { ...this.template, solids }

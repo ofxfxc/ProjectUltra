@@ -1,4 +1,6 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
+import { buildBoards, type Board, type TileBoard } from './tiles/board.ts'
+import type { TileDelta } from './tiles/surface.ts'
 import { SceneSnapshots, sceneData, type SceneData } from './world/snapshots.ts'
 import { Exclusive } from './events/exclusive.ts'
 import {
@@ -67,6 +69,7 @@ export interface WorldSave {
   agents?: AgentSave[]
   components?: SceneData
   objects?: ObjectChange[]
+  tiles?: TileDelta[]
   speaker?: Entity | 'base'
 }
 
@@ -89,6 +92,18 @@ export class World {
   readonly i18n: I18n
   private readonly rooms = new Map<string, Room>()
   private field: Field
+  private boards: Map<string, Board>
+  private readonly refreshTiles = (board: Board) => {
+    if (this.field.board === board) this.field.refresh(this.party)
+  }
+  /** @brief 当前房间的逻辑格子。只读查询无事件副作用。 */
+  get tiles(): TileBoard {
+    return this.field.board
+  }
+  /** @brief 可在别处修改指定房间的格子。读档后需重新取引用。 */
+  grid(room: string): TileBoard | undefined {
+    return this.boards.get(room)
+  }
   private objects: Objects
   private readonly forms: Map<string, Prefab>
   private origin?: Entity | 'base'
@@ -176,7 +191,8 @@ export class World {
     }
     this.forms = new Map(Object.entries(context.prefabs ?? {}))
     this.objects = new Objects(this.rooms, this.forms)
-    this.field = new Field(rooms[0], this.progress)
+    this.boards = buildBoards(this, this.rooms, this.refreshTiles)
+    this.field = new Field(rooms[0], this.progress, this.boards.get(rooms[0].id)!)
     this.party = new Party(followerCount, this.room, this.npcs)
     this.field.refresh(this.party)
     this.location = new EventScope(this.events, 'room/' + this.room.id)
@@ -276,7 +292,7 @@ export class World {
             if (request.instance && (request.instance.id !== id || request.instance.room !== room))
               throw new Error('不能更改对象目标')
             const next = this.objects.change(room, id, action, request.instance)
-            const field = new Field(next.room(room)!, this.progress)
+            const field = new Field(next.room(room)!, this.progress, this.boards.get(room)!)
             if (room === this.room.id) {
               field.patrols.inherit(this.patrols, id)
               field.refresh(this.party)
@@ -421,13 +437,18 @@ export class World {
     }
     if (!Number.isFinite(dt) || dt < 0) return
     const sample = this.events.listening('world:motion')
+    const tiles = this.field.board
+    const watch =
+      tiles.active && (this.events.listening('tile:enter') || this.events.listening('tile:leave'))
     const control = this.events.listening('world:drive')
     const base = walking(held)
     const idle: ReadonlySet<string> = new Set()
-    const steps = this.patrols.active || sample || control ? Math.max(1, Math.ceil(dt * 120)) : 1
+    const steps =
+      this.patrols.active || sample || control || watch ? Math.max(1, Math.ceil(dt * 120)) : 1
     const delta = dt / steps
     let npcs = this.npcs
     const scene = this.scene
+    const interrupted = () => scene.disposed || !!this.script?.active || !!topActivity(this.events)
     for (let i = 0; i < steps; i++) {
       const { x, y } = this.hero
       const v = control ? drive(this, delta, held, i ? idle : pressed, base) : base
@@ -435,9 +456,19 @@ export class World {
         if (scene.disposed || this.script?.active || topActivity(this.events)) return
         npcs = this.npcs
       }
-      const exit =
-        this.party.move(delta, v, this.room, npcs, this.progress) ??
-        this.patrols.step(delta, this.hero, npcs, this.signal)
+      const room = this.room
+      const cross = watch
+        ? (from: Point) => {
+            tiles.cross(from, this.hero, interrupted)
+            return interrupted() || this.room !== room
+          }
+        : undefined
+      const touched = this.party.move(delta, v, room, npcs, this.progress, cross)
+      if (watch) {
+        if (interrupted()) return
+        npcs = this.npcs
+      }
+      const exit = touched ?? this.patrols.step(delta, this.hero, npcs, this.signal)
       if (scene.disposed || this.script?.active || topActivity(this.events)) return
       if (sample) {
         this.events.emit(
@@ -514,7 +545,7 @@ export class World {
             if (!room) return false
             const at = { ...(request.data.spawn ?? room.spawn) }
             const dir = request.data.facing ?? room.facing ?? 'down'
-            const field = new Field(room, this.progress)
+            const field = new Field(room, this.progress, this.boards.get(room.id)!)
             field.refresh()
             if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir))
               return false
@@ -523,7 +554,9 @@ export class World {
             this.location.dispose()
             // 离场监听和清理函数可以向目的地投递物体或切换地形。此后以新队伍占位判断延迟关门。
             this.field =
-              before === this.objects ? field : new Field(this.objects.room(room.id)!, this.progress)
+              before === this.objects
+                ? field
+                : new Field(this.objects.room(room.id)!, this.progress, this.boards.get(room.id)!)
             this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
             this.field.refresh(this.party)
             this.narration.script = undefined
@@ -559,8 +592,11 @@ export class World {
     const { x, y, dir } = this.hero
     const conversation = this.script?.save()
     const components = this.snapshots.collect()
+    const tiles: TileDelta[] = []
+    for (const board of this.boards.values()) board.collect(tiles)
     return {
       ...(components ? { components } : {}),
+      ...(tiles.length ? { tiles } : {}),
       version: 1,
       room: this.room.id,
       hero: { x, y, dir },
@@ -643,7 +679,8 @@ export class World {
       ...(dir ? { dir } : {}),
       ...(running !== undefined ? { running } : {}),
     }))
-    const field = new Field(source, restored)
+    const boards = buildBoards(this, this.rooms, this.refreshTiles, data.tiles)
+    const field = new Field(source, restored, boards.get(source.id)!)
     if (data.agents !== undefined && !field.patrols.restore(data.agents)) return false
     const party = new Party(this.followers.length, room, [], hero, hero.dir, points)
     field.refresh(party)
@@ -654,6 +691,7 @@ export class World {
         this.location.dispose()
         staged = undefined
         this.field = field
+        this.boards = boards
         this.party = party
         this.progress = restored
         this.objects = objects

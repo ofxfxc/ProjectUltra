@@ -117,6 +117,36 @@ export const crossing: Plugin = {
 
 场景变化先发出 `room:before`。离开和进入分别使用 `room:leave` 与 `room:enter`。局部监听和动效挂在 `world.scene` 或 `api.forRooms` 传给你的作用域上。路人的视线、范围、持续停留和离开用 `watch` 描述。[可跨存档的投递例子](EVENTS.md) · [真实地图中的接线台](../src/example/relay/station.ts)。
 
+## 在脚下切换地板
+
+每个房间有独立的格子板。下面的开关把第二行第六到第八格之间的墙撤掉。走到开关时同步修改地形。机关、渲染和读档都可以查询 `world.tiles`。
+
+```ts
+import { World, type Room } from 'project-ultra'
+
+const room: Room = {
+  id: 'lock',
+  spawn: { x: 16, y: 48 },
+  tiles: [
+    { id: 'wall', cols: 24, rows: 12, tileWidth: 32, tileHeight: 32, solid: [8] },
+    { id: 'switch', cols: 24, rows: 12, tileWidth: 32, tileHeight: 32 },
+  ],
+}
+const world = new World([room])
+const gate = { x: 5, y: 1, w: 3, h: 1 }
+world.tiles.fill('wall', gate, 8)
+world.tiles.paint([{ layer: 'switch', col: 2, row: 1, value: 3 }])
+world.scene.on('tile:enter', ({ data: { board, cell } }) => {
+  if (cell.gid === 3) board.fill('wall', gate, 0)
+}, { target: 'switch' })
+```
+
+- `at(layer, world.hero)` 用脚底世界坐标取格子。`bounds(layer, col, row)` 反查绘制矩形。坐标从零开始，每层可以有不同原点和尺寸。`get`、`at`、`bounds` 对越界查询返回 `undefined`。
+- `value` 保留翻转标记，`gid` 只含图块编号。写入 0 清空，省略值还原原图。`solid` 中的编号阻挡脚底和视线，`requires`、`unless` 和 `when` 只控制阻挡。动态关闭会避开队员、队列轨迹和移动 NPC。
+- `tile:before` 以房间为目标，可以调整或取消整批。越界、重复和无效编号不会留下半批结果。`tile:change` 在碰撞更新后报告实际差异。一次矩形填充最多 1,048,576 格。避免在同一批的回调内再改同一块板，可改写请求或安排到下一步。
+- `tile:leave` 与 `tile:enter` 按图层声明顺序在移动中触发，目标为图层名。进入房间、读档和在原地改格不重放踩踏。出生点逻辑请用 `room:enter`。只在直接订阅移动事件时开启逐步取样。
+- 用 `world.grid('lock')` 修改其他房间。存档保留所有房间相对原始图层的差异。读档后重新查询格子板，旧引用不会再接受写入。
+
 ## 让每个物件拥有自己的行为
 
 `api.forObjects` 按可见实例安装行为。手工放置的角色、触发区、动态生成的物品都用同一入口。给两盏灯都打上 `beacon` 标签，下面的插件会给它们各自一座钟。拿走其中一盏，另一盏的节奏不变。

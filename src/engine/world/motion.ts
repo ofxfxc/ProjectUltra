@@ -46,6 +46,7 @@ export class Party {
     room: Room,
     npcs: readonly NPC[],
     progress: Progress,
+    crossed?: (from: Point) => boolean,
   ): Exit | NPC | undefined {
     const { vx: dx, vy: dy } = motion
     if (motion.facing) this.hero.dir = motion.facing
@@ -69,6 +70,7 @@ export class Party {
     const free = (p: Point) =>
       walkable(room, p) &&
       !npcs.some((n) => !n.zone && !n.passable && overlaps(p, n) && !overlaps(hero, n))
+    const previous = { x: 0, y: 0 }
     let touched: NPC | Exit | undefined
     let moved = false
     for (let i = 0; i < steps; i++) {
@@ -87,6 +89,11 @@ export class Party {
       moved = true
       const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))
       if (this.followers.length) this.route.record(hero)
+      if (crossed) {
+        previous.x = x
+        previous.y = y
+        if (crossed(previous)) break
+      }
       if (exit) {
         touched = exit
         break

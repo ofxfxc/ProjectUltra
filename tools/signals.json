@@ -579,6 +579,32 @@
     "en": "Before combining enemy attacks. Replace or cancel the intent list.",
     "ja": "敵の攻撃を組み合わせる前に、行動一覧を変更できます。"
   },
+  "tile:before": {
+    "target": "board.room",
+    "cancel": true,
+    "en": "Edit or cancel a batch of tile changes before validation.",
+    "ja": "検証前にマスの変更内容を編集、または一括で取り消せます。"
+  },
+  "tile:change": {
+    "target": "board.room",
+    "cancel": false,
+    "en": "A tile batch and its collision changes are live.",
+    "ja": "マスの変更と地形判定が反映されました。"
+  },
+  "tile:enter": {
+    "target": "cell.layer",
+    "cancel": false,
+    "en": "The party leader stepped onto a tile.",
+    "ja": "先頭のキャラクターがマスに入りました。",
+    "direct": true
+  },
+  "tile:leave": {
+    "target": "cell.layer",
+    "cancel": false,
+    "en": "The party leader stepped out of a tile.",
+    "ja": "先頭のキャラクターがマスから出ました。",
+    "direct": true
+  },
   "wave:contact": {
     "target": "agent.id?",
     "cancel": true,

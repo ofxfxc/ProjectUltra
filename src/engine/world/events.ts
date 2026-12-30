@@ -1,4 +1,5 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
+import type { TileBoard, TileChange, TileRequest, TileCrossing } from '../tiles/board.ts'
 import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
 import type { Drive, Movement } from './drive.ts'
 import type { Detection } from './sensors.ts'
@@ -68,6 +69,14 @@ export interface RoomVisit {
 
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
+  /** @brief 整批改格前可重写 edits 或取消。目标为房间。 */
+  'tile:before': TileRequest
+  /** @brief 格子、地形与巡逻路径已同步更新。目标为房间。 */
+  'tile:change': { world: World; board: TileBoard; changes: readonly TileChange[] }
+  /** @brief 主角移动进入格子。目标为图层。 */
+  'tile:enter': TileCrossing
+  /** @brief 主角移动离开格子。目标为图层。 */
+  'tile:leave': TileCrossing
   /** @brief 空闲地图上的点击。point 为逻辑屏幕像素。取消后不再补发确认键。 */
   'world:tap': { world: World; point: Point }
   /** @brief 可修改横版起跳力度或取消跳跃。 */
