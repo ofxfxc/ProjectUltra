@@ -40,8 +40,8 @@ export { departureSeal } from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { orderedPlans } from './combat/sequence.ts'
-import { immediate, credit, protectedTP } from './combat/tension.ts'
-import { execute } from './combat/execute.ts'
+import { protectedTP } from './combat/tension.ts'
+import { resolveQueue } from './combat/resolve.ts'
 export type * from './combat/model.ts'
 
 /**
@@ -291,24 +291,17 @@ export class Combat {
     const lines: string[] = []
     this.resolving = true
     try {
-      this.results = this.roster.transact((draft) => {
-        const results: ActionResult[] = []
-        for (const plan of orderedPlans(draft, this.orders.queue)) {
-          const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
-          this.rejected = plan
-          const row = execute(draft, plan, timing)
-          results.push(row)
-          if (immediate(draft, plan)) credit(draft, row)
-          if (!draft.foes.some(present)) break
-        }
-        // TP 封顶会重写防御和物品文案。所有收益到账后再翻译，仍在事务内捕获脚本错误。
-        for (const row of results) {
-          this.rejected = row.plan
-          if (!immediate(draft, row.plan)) credit(draft, row)
-          lines.push(this.i18n.resolve(row.message))
-        }
-        return results
-      })
+      this.results = this.roster.transact((draft) =>
+        resolveQueue(
+          draft,
+          this.orders.queue,
+          quality,
+          (plan) => {
+            this.rejected = plan
+          },
+          (row) => lines.push(this.i18n.resolve(row.message)),
+        ),
+      )
     } finally {
       this.resolving = false
     }

@@ -197,9 +197,9 @@ export class Roster {
     if (typeof ref === 'string') return this.heroes.findIndex((h) => h.id === ref)
     return integer(ref, 0, this.heroes.length - 1) ? ref : -1
   }
-  /** @brief 在草稿中运行整轮指令。脚本返回非法数据时不留下半轮伤害或道具消耗。 */
-  transact<T>(fn: (draft: BattleDraft) => T) {
-    const draft: BattleDraft = {
+  /** @brief 只复制结算会改写的成员、状态和物品。事务结束前任何改动都留在副本内。 */
+  fork(): BattleDraft {
+    return {
       heroes: this.heroes.map((h) => ({ ...h, statuses: h.statuses.map((s) => ({ ...s })) })),
       foes: this.foes.map((e) => ({ ...e, statuses: e.statuses.map((s) => ({ ...s })) })),
       bag: this.bag.map((i) => ({ ...i })),
@@ -207,6 +207,11 @@ export class Roster {
       points: this.points,
       rules: this.rules,
     }
+  }
+
+  /** @brief 在草稿中运行整轮指令。脚本返回非法数据时不留下半轮伤害或道具消耗。 */
+  transact<T>(fn: (draft: BattleDraft) => T) {
+    const draft = this.fork()
     const result = fn(draft)
     draft.heroes.forEach((h, i) => Object.assign(this.heroes[i], h))
     draft.foes.forEach((e, i) => Object.assign(this.foes[i], e))
