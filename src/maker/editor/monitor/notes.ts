@@ -8,11 +8,15 @@ import { isChannel } from '../../project/channel-names.ts'
 import type { Channel } from '../../project/signals.ts'
 import type { Activation, OrderResult, FiredRule, ActionReport } from '../../project/logic/order.ts'
 import type { StageRecord } from '../../project/circuit.ts'
+import { isTopic } from '../../project/logic/topics.ts'
+import type { MessageReceipt } from '../../project/logic/messages.ts'
+import { limits } from '../../project/logic/model.ts'
 import type { Order } from '../../project/logic/model.ts'
 import { readOrder } from '../../project/logic/read.ts'
 
 export type LookState = 'request' | 'applied' | 'blocked' | 'ended' | 'fault'
 export type Note =
+  | ({ kind: 'heard' } & MessageReceipt)
   | {
       kind: 'look'
       battle: string
@@ -40,11 +44,36 @@ export type Note =
   | { kind: 'battle'; battle: string; result: 'start' | 'won' | 'lost' | 'escaped' }
   | { kind: 'enemy'; battle: string; foe: string; result: 'spared' | 'pacified' | 'frozen' | 'defeated' }
 export type RecordRow = Note & { frame: number; room: string; chain: string[]; id: number }
-export type BreakOn = '' | '*' | 'mark' | 'look' | Channel
+export type BreakOn = '' | '*' | 'mark' | 'look' | 'heard' | Channel
 export const limit = 256
 
 /** @brief 项目插件同样可以向开放通道派发事件。检查记录所需字段，不执行传进来的动作。 */
 export function observeNotes(scope: GameScope, record: (e: Signal<unknown>, note: Note) => void) {
+  scope.on('user:pier.heard', (e) => {
+    const r = e.data as MessageReceipt | undefined
+    if (
+      !r ||
+      typeof r.rule !== 'string' ||
+      !/^[a-z][a-z0-9_-]{0,39}$/.test(r.rule) ||
+      !isTopic(r.topic) ||
+      !Number.isSafeInteger(r.index) ||
+      r.index < 0 ||
+      r.index >= limits.checks ||
+      !Number.isSafeInteger(r.within) ||
+      r.within < 0 ||
+      r.within > limits.ms ||
+      typeof r.actor !== 'string'
+    )
+      return
+    record(e, {
+      kind: 'heard',
+      rule: r.rule,
+      actor: r.actor.slice(0, 80),
+      topic: r.topic,
+      index: r.index,
+      within: r.within,
+    })
+  })
   // 临时界面只记组件名。拒绝任意键，不保留插件传入的颜色表、函数、对象或战斗实例。
   for (const [key, result] of [
     ['user:pier.look', 'request'],

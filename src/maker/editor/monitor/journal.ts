@@ -44,6 +44,7 @@ export class Journal {
       this.rows.push(row)
       this.version++
       if (
+        (note.kind === 'heard' && this.watch === 'heard') ||
         (note.kind === 'look' && note.result !== 'request' && this.watch === 'look') ||
         (note.kind === 'cue' && note.effect === 'mark' && this.watch === 'mark') ||
         ((note.kind === 'map' || note.kind === 'stage') &&

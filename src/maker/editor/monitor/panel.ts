@@ -50,7 +50,11 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
     if (!d) return
     s.pane = 'map'
     if (!s.focusRoom(r.room)) return
-    if ('rule' in r && d.logic?.some((a) => a.id === r.rule)) return openLogic(s, r.rule)
+    if ('rule' in r && d.logic?.some((a) => a.id === r.rule)) {
+      openLogic(s, r.rule)
+      if (r.kind === 'heard') document.getElementById('logic-test-' + r.index + '-event')?.focus()
+      return
+    }
     if (r.kind === 'shot' && d.lens?.shots.some((a) => a.id === r.shot)) return openLens(s, r.shot)
     el('room-list').focus()
   }
@@ -143,6 +147,7 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
           new Option(s.tr('log.off'), 'off'),
           new Option(s.tr('log.record'), ''),
           new Option(s.tr('log.any'), '*'),
+          new Option(s.tr('log.heardStop'), 'heard'),
           new Option(s.tr('log.mark'), 'mark'),
           new Option(s.tr('log.lookStop'), 'look'),
           group,

@@ -3,13 +3,26 @@ import { EventWindow, type EventWatch, type GameScope, type World } from '../../
 import type { RoomRule } from './model.ts'
 import { messageName, watchId, type Topic } from './topics.ts'
 
+/** @brief 供调试器定位接收方。记录到达并不等于整条规则已经成立。 */
+export interface MessageReceipt {
+  rule: string
+  index: number
+  actor: string
+  topic: Topic
+  within: number
+}
+
 /** @brief 房间中的事件按暂停后的游戏时间计时。对话或战斗期间到来的消息会等到能自由行动再取样。 */
 export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
   const slots = new Map<string, EventWatch>()
   const groups = new Set<string>()
+  const routes = new Map<Topic, MessageReceipt[]>()
   for (const r of rules)
-    for (const t of r.tests) {
+    for (const [index, t] of r.tests.entries()) {
       if (t.type !== 'heard') continue
+      const route = routes.get(t.topic) ?? []
+      route.push({ rule: r.id, index, topic: t.topic, actor: t.actor, within: t.within })
+      routes.set(t.topic, route)
       const id = watchId(t)
       slots.set(id, {
         id,
@@ -30,7 +43,12 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
     scope,
   )
   const see = (topic: Topic, source: string) => {
-    recent.record(topic, source)
+    if (!recent.record(topic, source) || !scope.events.listening('user:pier.heard')) return
+    for (const info of routes.get(topic) ?? []) {
+      if (scope.disposed) break
+      if (info.actor === '*' || info.actor === source)
+        scope.emit('user:pier.heard', { ...info, actor: source } satisfies MessageReceipt, info.rule)
+    }
   }
   if (groups.has('use')) scope.on('npc:interact', ({ data }) => see(`use.${data.source}`, data.npc.id))
   if (groups.has('pursuit'))

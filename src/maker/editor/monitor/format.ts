@@ -1,4 +1,7 @@
 /** @file 独立格式化，导出的记录仍保留跨语言一致的原始键。 */
+import { actorName } from '../actor-name.ts'
+import { eventTitle } from '../logic/topics.ts'
+import type { Builtin } from '../../project/logic/topics.ts'
 import { district, nameOfRoom } from '../../project/atlas.ts'
 import { battleTitle } from '../../project/lineups.ts'
 import { findRole } from '../../project/members.ts'
@@ -35,6 +38,13 @@ export function labelRow(s: Session, r: RecordRow) {
     'result' in r && ['blocked', 'partial', 'fault', 'miss', 'denied', 'cancelled'].includes(r.result)
   function describe(r: RecordRow) {
     switch (r.kind) {
+      case 'heard':
+        return [
+          name(r.rule) + ' / ' + (r.index + 1),
+          actorName(s, r.actor, district(d, r.room)),
+          r.topic.startsWith('msg.') ? r.topic.slice(4) : eventTitle(tr, r.topic as Builtin),
+          r.within > 0 ? r.within + ' ms' : tr('log.heardFrame'),
+        ].join(' · ')
       case 'look':
         return [
           findRole(d, r.actor)?.lines[d.locale].moth || r.actor,

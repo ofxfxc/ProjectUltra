@@ -281,3 +281,54 @@ test('独立波次的断点按录像帧号记录。拖动后重新绑定，不�
   assert.deepEqual(seek.arena.events.diagnostics.issues, [])
   seek.dispose()
 })
+
+test('收到事件和规则成立是两件事。相同条件只采样一次，诊断仍可分别定位，暂停不重入', () => {
+  const d = fresh()
+  d.id = 'pier-7050431224545412'
+  const watch = { type: 'heard', topic: 'msg.灯亮', within: 0, actor: '*' }
+  const r = { ...newRule([], 'F'), tests: [watch, { type: 'gate', key: 'G' }] }
+  d.logic = [r, { ...r, id: 'again', tests: [watch, { ...watch, actor: '$ally1' }] }]
+  const load = () => new Game(makeGame(d))
+  const g = load(),
+    reference = load(),
+    log = new Journal(),
+    stops = []
+  const f = g.scope.fork()
+  log.watch = 'heard'
+  log.attach(
+    g,
+    f,
+    () => 17,
+    () => stops.push(log.stopped.frame),
+  )
+  for (const game of [g, reference]) {
+    game.scope.emit('user:pier.message', '灯亮', '$ally1')
+    game.step(1 / 60, off, off)
+  }
+  assert.deepEqual(stops, [17])
+  const received = log.recent.filter((r) => r.kind === 'heard')
+  assert.deepEqual(
+    received.map((r) => [r.rule, r.index, r.actor, r.topic]),
+    [
+      [r.id, 0, '$ally1', 'msg.灯亮'],
+      ['again', 0, '$ally1', 'msg.灯亮'],
+      ['again', 1, '$ally1', 'msg.灯亮'],
+    ],
+  )
+  assert.deepEqual(
+    log.recent.filter((r) => r.kind === 'rule').map((r) => r.rule),
+    ['again'],
+  )
+  assert.match(log.stopped.chain.join(' '), /user:pier.message.*user:pier.heard/)
+  assert.deepEqual(g.save(), reference.save())
+  const version = log.version
+  for (const extra of [{ actor: {} }, { index: 9 }, { topic: '??' }, { within: -1 }, { rule: '<>' }]) {
+    g.scope.emit('user:pier.heard', { ...watch, rule: 'again', index: 0, ...extra })
+  }
+  assert.equal(log.version, version)
+  f.dispose()
+  assert.equal(g.events.listening('user:pier.heard'), false)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+  reference.dispose()
+})
