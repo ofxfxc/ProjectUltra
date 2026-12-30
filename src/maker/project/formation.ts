@@ -1,0 +1,84 @@
+/** @file 分两步读取编队。先验证所有身份，再解析可向前引用的同伴条件。 */
+import {
+  firstId,
+  capacity,
+  foeFields,
+  entrances,
+  parts,
+  type Guest,
+  type Part,
+  type Roster,
+} from './members.ts'
+import { ranges, partBounds, textLimits } from './limits.ts'
+import { integer, valid, pick, object, languages } from './schema.ts'
+import { readTactics } from './tactics.ts'
+
+function readPart(value: unknown): Part {
+  const p = object(value, 'part')
+  return {
+    direction: pick(entrances, p.direction, 'part.direction'),
+    shift: integer(p.shift, partBounds.shift, 'part.shift'),
+    delay: integer(p.delay, partBounds.delay, 'part.delay'),
+  }
+}
+
+/** @brief 旧稿无编队设置时不产生附加字段。所有战斗规则中的角色引用都必须能解析。 */
+export function readRoster(src: Record<string, unknown>, count: number) {
+  const extra = src.foes === undefined ? [] : src.foes
+  valid(Array.isArray(extra) && extra.length < capacity, 'foes')
+  const ids = new Set([firstId])
+  const actors = Array.from(extra, (input, i) => {
+    const raw = object(input, 'foes.' + i)
+    const { id } = raw
+    valid(
+      typeof id === 'string' && /^enemy-[1-9][0-9]{0,5}$/.test(id) && !ids.has(id),
+      'foes.' + i + '.id',
+    )
+    ids.add(id)
+    return { raw, id }
+  })
+  function options(raw: Record<string, unknown>) {
+    return {
+      ...(raw.part === undefined ? {} : { part: readPart(raw.part) }),
+      ...(raw.tactics === undefined ? {} : { tactics: readTactics(raw.tactics, count, ids) }),
+    }
+  }
+  const foes = actors.map(({ id, raw }): Guest => {
+    const text = object(raw.lines, id + '.lines')
+    const lines = {} as Guest['lines']
+    for (const lang of languages) {
+      const row = object(text[lang], id + '.' + lang)
+      const l = (lines[lang] = {} as Guest['lines'][typeof lang])
+      for (const key of foeFields) {
+        const value = row[key]
+        valid(
+          typeof value === 'string' && value.length <= textLimits[key] && !/[\0\r]/.test(value),
+          id + '.' + lang + '.' + key,
+        )
+        l[key] = value
+      }
+    }
+    return {
+      id,
+      lines,
+      hp: integer(raw.hp, ranges.hp, id + '.hp'),
+      mercy: integer(raw.mercy, ranges.mercy, id + '.mercy'),
+      enemyVoice: integer(raw.enemyVoice, ranges.enemyVoice, id + '.enemyVoice'),
+      ...options(raw),
+    }
+  })
+  const roster: Roster = {}
+  if (foes.length) roster.foes = foes
+  if (src.order !== undefined) {
+    valid(
+      Array.isArray(src.order) &&
+        src.order.length === ids.size &&
+        new Set(src.order).size === ids.size &&
+        src.order.every((id) => ids.has(id)),
+      'order',
+    )
+    roster.order = src.order.slice()
+  }
+  if (src.conduct !== undefined) roster.conduct = pick(parts, src.conduct, 'conduct')
+  return { ...roster, ...options(src) }
+}

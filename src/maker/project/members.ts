@@ -1,0 +1,60 @@
+/** @file 同场对手的编辑模型。首位沿用早期草稿结构，其他角色各有稳定 ID。 */
+import type { Draft, Lines, Locale } from './draft.ts'
+import type { Tactics } from './tactics.ts'
+
+/** @brief 一幕剧场的可视编队上限。首位在原有剧本里，不另存一份。 */
+export const capacity = 3
+export const firstId = 'enemy-0'
+export const parts = ['together', 'rotate', 'solo'] as const
+export const entrances = ['right', 'left'] as const
+export const foeFields = ['moth', 'dance', 'sing', 'taunt'] as const
+export type FoeField = (typeof foeFields)[number]
+export type Verse = Pick<Lines, FoeField>
+/** @brief direction 指来弹从哪边入场。delay 使用毫秒，shift 表示沿 8 条发射道循环移位。 */
+export type Part = { direction: (typeof entrances)[number]; delay: number; shift: number }
+
+/** @brief 选招、台词、声音与弹幕起点都属于单个角色。 */
+export interface Role {
+  lines: Record<Locale, Verse>
+  hp: number
+  mercy: number
+  enemyVoice: number
+  tactics?: Tactics
+  part?: Part
+}
+export interface Guest extends Role {
+  id: string
+}
+
+export interface Roster {
+  foes?: Guest[]
+  order?: string[]
+  conduct?: (typeof parts)[number]
+}
+
+/** @brief 候选位置只决定排列和出手顺序，不作为角色的长期标识。 */
+export function members(d: Draft): { key: string; role: Role }[] {
+  const rows = [{ key: firstId, role: d }, ...(d.foes ?? []).map((role) => ({ key: role.id, role }))]
+  const order = d.order
+  return order ? rows.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : rows
+}
+export function findRole(d: Draft, id: string): Role | undefined {
+  if (id === firstId) return d
+  return d.foes?.find((a) => a.id === id)
+}
+export function castRules(d: Draft) {
+  return members(d).flatMap(({ role }) => role.tactics?.rules ?? [])
+}
+export function verse(l: Verse): Verse {
+  return { moth: l.moth, dance: l.dance, sing: l.sing, taunt: l.taunt }
+}
+
+/** @brief 角色的关卡文案使用各自的前缀，旧稿的首位保留原有词条。 */
+export function phraseKey(key: string, field: string) {
+  return key === firstId ? field : key + '-' + field
+}
+
+/** @brief 从右、从左、偏两轨进入。默认把重复发射错开，作者可改回同帧。 */
+export function staging(index: number): Part {
+  return { direction: index % 2 ? 'left' : 'right', delay: index * 175, shift: index === 2 ? 2 : 0 }
+}

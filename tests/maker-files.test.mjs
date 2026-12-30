@@ -8,6 +8,8 @@ import { blankGround, size, patchKeys, underFoot } from '../src/maker/project/gr
 import { gardenId } from '../src/kit/index.ts'
 import { maxPieces, messageLength, promptLength, newPiece } from '../src/maker/project/pieces.ts'
 import { lookFields } from '../src/player/index.ts'
+import { enlist } from '../src/maker/casting.ts'
+import { maxWaves } from '../src/maker/project/limits.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { gamePage, gameArchive, importFile, issue } from '../src/maker/files.ts'
 
@@ -29,6 +31,13 @@ test('单语发行保留当前稿，另两份未发布的稿子不进入网页�
   d.lines.ja.hello = "</script><em>紙船</em> $' $&"
   d.lines.en.hello = 'PRIVATE NOTE'
   d.lines['zh-CN'].quiet = 'PRIVATE NOTE'
+  const second = enlist(d)
+  const other = d.foes.find((r) => r.id === second)
+  other.lines.en.taunt = 'PRIVATE NOTE'
+  const move = nextRule([], 0)
+  move.say['zh-CN'] = 'PRIVATE NOTE'
+  move.tests = [{ fact: 'hurt', who: 'enemy-0', op: 'gte', value: 10 }]
+  other.tactics = { rules: [move], fallback: 'cycle' }
   const html = gamePage(d, kit)
   assert.ok(html.startsWith('<html lang="ja"><title>ULTRA_FONT &lt;$&amp;&gt;</title>cGl4ZWw='))
   assert.equal(html.split('</script>').length, 3)
@@ -99,7 +108,7 @@ test('所有模块同时写满，三语文本含需转义的尖括号，单页�
       Object.fromEntries(Object.entries(spec).map(([key, value]) => [key, value.initial])),
     ]),
   )
-  d.waves = Array(4).fill(d.waves[0])
+  d.waves = Array(maxWaves).fill(d.waves[0])
   d.pieces = Array.from({ length: maxPieces }, (_, n) =>
     newPiece('prop-' + String(n).padStart(24, 'a'), { x: 123, y: 300 }, 'talk'),
   )
@@ -127,6 +136,11 @@ test('所有模块同时写满，三语文本含需转义的尖括号，单页�
     }
     for (const r of rules) r.say[tag] = '<'.repeat(remarkLength)
   }
+  enlist(d, 'enemy-0')
+  enlist(d, 'enemy-0')
+  for (const actor of d.foes)
+    for (const rule of actor.tactics.rules)
+      rule.tests = Array(maxTests).fill({ fact: 'skimmed', who: 'enemy-0', op: 'gte', value: 999 })
   const html = gamePage(d, kit)
   const saved = importFile(html)
   assert.deepEqual(saved, readDraft(d))

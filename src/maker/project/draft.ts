@@ -1,31 +1,17 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
 import { readArtBook, type ArtBook } from '../../author/index.ts'
 import { readPieces, type Piece } from './pieces.ts'
-import { readTactics, type Tactics } from './tactics.ts'
 import { originalMap, readPlacement, type Placement } from './placement.ts'
-import { voices, readBattleLook, type BattleLook } from '../../player/index.ts'
+import { readBattleLook, type BattleLook } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
 import { integer, valid, pick, object, languages, menus, type Locale } from './schema.ts'
 export { languages, menus, type Locale } from './schema.ts'
 
-/** @brief 这里的上限按浏览器输入框的 UTF-16 码元计。对白由播放器分页。 */
-export const textLimits = {
-  title: 32,
-  guide: 16,
-  hero: 14,
-  friend: 14,
-  hello: 420,
-  yes: 26,
-  no: 26,
-  safe: 420,
-  quiet: 420,
-  moth: 20,
-  dance: 22,
-  sing: 22,
-  rain: 26,
-  flavor: 84,
-  taunt: 112,
-} as const
+import type { Role, Roster } from './members.ts'
+import { readRoster } from './formation.ts'
+import { ranges, textLimits, maxWaves } from './limits.ts'
+export { ranges, textLimits } from './limits.ts'
+
 export type Field = keyof typeof textLimits
 export type Lines = Record<Field, string>
 export const fields = Object.keys(textLimits) as Field[]
@@ -53,43 +39,25 @@ export interface Score {
 }
 
 /** @brief 同一份数据用于编辑、实战和下载的 TypeScript 工程。 */
-export interface Draft {
+export interface Draft extends Role, Roster {
   format: 'ultra.pier/1'
   id: string
   locale: Locale
   multilingual: boolean
   lines: Record<Locale, Lines>
   voice: number
-  enemyVoice: number
   rate: number
   effect: (typeof delivery)[number]
-  hp: number
-  mercy: number
   menu: (typeof menus)[number]
   /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
   look?: BattleLook
   /** @brief 可选的离线原画与分配表。没有绑定的角色使用默认美术。 */
   art?: ArtBook
-  /** @brief 缺省时按波次顺序轮换。 */
-  tactics?: Tactics
   map: Placement
   /** @brief 额外场景物件，身份与排列顺序分离。 */
   pieces?: Piece[]
   waves: Score[]
 }
-
-/** @brief 导入与编辑控件共用的数值范围，依次为最小值、最大值。 */
-export const ranges = {
-  voice: [0, voices.length - 1],
-  enemyVoice: [0, voices.length - 1],
-  rate: [8, 60],
-  hp: [30, 300],
-  mercy: [15, 85],
-  speed: [80, 300],
-  beat: [300, 1250],
-  damage: [1, 25],
-  tilt: [0, 15],
-} as const
 
 function number(source: Record<string, unknown>, key: keyof typeof ranges) {
   return integer(source[key], ranges[key], key)
@@ -142,7 +110,7 @@ export function readDraft(value: unknown): Draft {
     }
     lines[lang] = target
   }
-  valid(Array.isArray(src.waves) && src.waves.length >= 1 && src.waves.length <= 4, 'waves')
+  valid(Array.isArray(src.waves) && src.waves.length >= 1 && src.waves.length <= maxWaves, 'waves')
   const voice = number(src, 'voice')
   const map = src.map === undefined ? originalMap() : readPlacement(src.map)
   const pieces = src.pieces === undefined ? [] : readPieces(src.pieces, map)
@@ -166,6 +134,6 @@ export function readDraft(value: unknown): Draft {
     map,
     ...(pieces.length ? { pieces } : {}),
     waves: src.waves.map(readScore),
-    ...(src.tactics === undefined ? {} : { tactics: readTactics(src.tactics, src.waves.length) }),
+    ...readRoster(src, src.waves.length),
   }
 }

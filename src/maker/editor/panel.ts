@@ -1,4 +1,5 @@
 /** @file 每个输入只绑定一次。打字或拖动期间保留浏览器焦点、光标和输入法。 */
+import { maxWaves } from '../project/limits.ts'
 import { voices } from '../../player/index.ts'
 import { preset } from '../defaults.ts'
 import {
@@ -177,7 +178,7 @@ export class Panel {
     }
     for (const key of ['add', 'copy']) {
       button(key).onclick = () => {
-        if (s.draft.waves.length === 4) return
+        if (s.draft.waves.length >= maxWaves) return
         const next =
           key === 'copy' ? s.score : preset(modes[(modes.indexOf(s.score.mode) + 1) % modes.length])
         s.index++
@@ -234,7 +235,7 @@ export class Panel {
         (_, i) => t('pattern') + ' ' + (i + 1) + ' / ' + n,
       )
       wave.value = String(s.index)
-      button('add').disabled = button('copy').disabled = n >= 4
+      button('add').disabled = button('copy').disabled = n >= maxWaves
       this.rules.draw()
     }
     for (const fn of this.numbers) fn()

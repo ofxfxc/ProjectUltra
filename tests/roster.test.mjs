@@ -1,135 +1,96 @@
-/** @file 大队伍的卡片、翻页、装备入口和治疗目标共用稳定下标。 */
-import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Game } from '../src/engine/index.ts'
-import { project } from '../src/example/project.ts'
-import { Inventory } from '../src/player/inventory.ts'
-import { playerMessages, styles, layers } from '../src/player/index.ts'
+import assert from 'node:assert/strict'
+import { members, findRole } from '../src/maker/project/members.ts'
+import { readDraft } from '../src/maker/project/draft.ts'
+import { returnPost } from '../src/maker/examples/post.ts'
+import { enlist, releaseRole, usedBy, moveRole } from '../src/maker/casting.ts'
+import { changeWave } from '../src/maker/project/tactics.ts'
+import { issue } from '../src/maker/files.ts'
+import { fresh, preset } from '../src/maker/defaults.ts'
 
-function expedition() {
-  const heroes = Array.from(
-    { length: 8 },
-    (_, i) => project.heroes[i] ?? { ...project.heroes[0], id: 'guest' + i, name: '旅人' + i },
+test('三位角色互相引用，换位、删人只影响对应的身份。复制图集不共用编辑中的连接', () => {
+  const d = returnPost()
+  const b = enlist(d, 'enemy-0'),
+    c = enlist(d)
+  assert.equal(b, 'enemy-1')
+  assert.equal(c, 'enemy-2')
+  assert.equal(enlist(d), undefined)
+  const row = findRole(d, b)
+  row.lines.en.moth = 'Second'
+  assert.notEqual(d.lines.en.moth, 'Second')
+  d.art.bindings['enemy/' + b].routes[0].outputs[0].signal = 'sound/jump'
+  assert.equal(d.art.bindings['enemy/enemy-0'].routes[0].outputs[0].signal, 'sound/bellHigh')
+  const tests = row.tactics.rules[0].tests
+  tests.push({ who: c, fact: 'spared', op: 'eq', value: 1 })
+  assert.equal(d.tactics.rules[0].tests.length, 1)
+  assert.ok(moveRole(d, b, -1))
+  assert.equal(moveRole(d, b, -1), false)
+  assert.deepEqual(
+    members(readDraft(d)).map((r) => r.key),
+    [b, 'enemy-0', c],
   )
-  const g = new Game({ ...project, heroes })
-  g.i18n.add(playerMessages)
-  const ui = new Inventory()
-  const card = () => ui.cards(g).map((c) => c.index)
-  const selected = () => ui.cards(g).find((c) => c.focused)?.index
-  const key = (...actions) => actions.forEach((action) => ui.handle(g, new Set([action])))
-  const tap = (x, y) => ui.handle(g, new Set(), { x, y })
-  key('menu')
-  return { g, ui, card, selected, key, tap }
-}
-
-test('八名常驻队员在地图、装备页和背包页都能访问，换人前先关闭旧页', () => {
-  const { g, ui, card, selected, key, tap } = expedition()
-  assert.equal(g.world.followers.length, 7)
-  assert.deepEqual(card(), [0, 1, 2])
-  const log = []
-  g.scope.on('panel:open', (e) => log.push('+' + e.data.hero))
-  g.scope.on('panel:close', (e) => log.push('-' + e.data.hero))
-  tap(261, 332)
-  assert.deepEqual(card(), [3, 4, 5])
-  tap(261, 332)
-  assert.deepEqual(card(), [6, 7])
-  assert.equal(ui.active, 'bag')
-  tap(131, 195)
-  assert.equal(ui.active, 'gear')
-  assert.equal(selected(), 7)
-  key('left')
-  assert.equal(selected(), 6)
-  assert.deepEqual(log, ['-0', '+7', '-7', '+6'])
-  tap(128, 332)
-  assert.equal(selected(), 3)
-  key('left')
-  assert.deepEqual(card(), [0, 1, 2])
-  assert.equal(selected(), 2)
-  assert.ok(g.restore(g.save()))
-  g.dispose()
+  assert.deepEqual(usedBy(d, c), { key: b, index: 0 })
+  assert.equal(releaseRole(d, c), false)
+  assert.ok(releaseRole(d, b))
+  assert.equal(d.art.bindings['enemy/' + b], undefined)
+  assert.ok(d.art.bindings['enemy/enemy-0'])
+  assert.deepEqual(
+    members(readDraft(d)).map((r) => r.key),
+    ['enemy-0', c],
+  )
+  assert.ok(releaseRole(d, c))
+  assert.equal(d.foes, undefined)
+  assert.equal(d.order, undefined)
+  assert.equal(releaseRole(d, 'enemy-0'), false)
+  assert.deepEqual(d, returnPost('zh-CN', d.id))
 })
 
-test('治疗页按 member 锁定真实成员。插件倒序后可点卡片聚焦，未确认不消耗道具', () => {
-  const { g, ui, card, key, tap, selected } = expedition()
-  const focus = []
-  g.scope.on('panel:focus', (e) => focus.push(e.target))
-  g.panels.patch((base, { page }) =>
-    page === 'target' ? { ...base, items: [...base.items].reverse() } : base,
-  )
-  g.party[6].hp = 5
-  key('ok')
-  assert.equal(ui.active, 'target')
-  assert.deepEqual(card(), [6, 7])
-  tap(117, 132)
-  assert.equal(selected(), 6)
-  assert.equal(focus.at(-1), 'target/6')
-  assert.equal(g.bag[0].count, 3)
-  key('ok')
-  assert.equal(g.bag[0].count, 2)
-  assert.equal(g.party[6].hp, 55)
-  key('ok', 'next')
-  assert.equal(selected(), 2)
-  tap(262, 332)
-  assert.deepEqual(card(), [3, 4, 5])
-  assert.equal(g.bag[0].count, 2)
-  g.dispose()
+test('队友的弹幕引用也阻止删除。插入、移除其他波次时随谱面移动', () => {
+  const d = returnPost()
+  const id = enlist(d, 'enemy-0')
+  const role = findRole(d, id)
+  delete d.tactics
+  assert.equal(changeWave(d, 0), false)
+  assert.equal(changeWave(d, 2), false)
+  assert.ok(changeWave(d, 0, preset('dash')))
+  assert.equal(role.tactics.rules[0].wave, 3)
+  assert.equal(role.tactics.fallback, 1)
+  assert.ok(changeWave(d, 0))
+  assert.equal(role.tactics.rules[0].wave, 2)
+  assert.equal(role.tactics.fallback, 0)
+  while (d.waves.length < 12) assert.ok(changeWave(d, d.waves.length, preset('free')))
+  assert.equal(changeWave(d, 12, preset('free')), false)
+  assert.equal(readDraft(d).waves.length, 12)
 })
 
-test('队员卡样式改变绘制与点击，按键与点选共用可取消或重定向的页签请求', () => {
-  const { g, ui, key, tap, selected } = expedition()
-  const move = styles.bagCard.patch(g.scope, (s, { index }) =>
-    index === 0 ? { ...s, x: 30, w: 62 } : s,
-  )
-  tap(180, 132)
-  assert.equal(ui.active, 'bag')
-  const log = []
-  g.scope.on('panel:tab', (e) => {
-    log.push([e.target, e.data.member])
-    if (log.length === 1) e.cancel()
-    else e.data.member = 5
-  })
-  tap(46, 132)
-  assert.equal(ui.active, 'bag')
-  key('right')
-  assert.equal(selected(), 5)
-  assert.deepEqual(log, [
-    ['gear', 0],
-    ['gear', 0],
+test('拒绝失效的招式目标、重复身份、越界输入和异形顺序，未翻译的草稿定位到角色', () => {
+  const d = returnPost()
+  const id = enlist(d, 'enemy-0')
+  const f = d.foes[0]
+  for (const patch of [
+    { id: 'enemy-0' },
+    { id: 'enemy-01' },
+    { id: 'abc' },
+    { lines: {} },
+    { hp: 10000 },
+    { enemyVoice: -1 },
+    { part: { ...f.part, shift: 8 } },
+    { part: { ...f.part, delay: 5000 } },
   ])
-  move()
-  const rendered = []
-  layers.bagCard.wrap(g.scope, (v) => rendered.push(v.index))
-  const c = new Proxy({ measureText: () => ({ width: 25 }) }, { get: (o, k) => o[k] ?? (() => {}) })
-  ui.draw(
-    c,
-    g,
-    {
-      colors: [],
-      drawParty() {
-        throw new Error('replaced')
-      },
-    },
-    0,
-  )
-  assert.deepEqual(rendered, [3, 4, 5])
-  assert.equal(log.length, 2)
-  assert.deepEqual(g.diagnostics.issues, [])
-  g.dispose()
-})
-
-test('目标页跳过被插件整体隐藏的队员分组，焦点保持在可确认对象上', () => {
-  const { g, key, selected, tap } = expedition()
-  g.panels.patch((base, { page }) =>
-    page === 'target'
-      ? { ...base, items: base.items.filter(({ member }) => member < 3 || member > 5) }
-      : base,
-  )
-  key('ok')
-  assert.equal(selected(), 0)
-  tap(282, 332)
-  assert.equal(selected(), 6)
-  tap(101, 332)
-  assert.equal(selected(), 0)
-  assert.equal(g.bag[0].count, 3)
-  g.dispose()
+    assert.throws(() => readDraft({ ...d, foes: [{ ...f, ...patch }] }))
+  for (const order of [['enemy-0'], [id, id], [id, 'enemy-2'], null])
+    assert.throws(() => readDraft({ ...d, order }), /order/)
+  assert.throws(() => readDraft({ ...d, foes: [f, f] }))
+  assert.throws(() => readDraft({ ...fresh(), conduct: 'random' }))
+  for (const [fact, who] of [
+    ['tp', id],
+    ['hp', 'enemy-2'],
+    ['defeated', 42],
+  ]) {
+    const r = readDraft(d)
+    r.foes[0].tactics.rules[0].tests = [{ fact, who, op: 'eq', value: 1 }]
+    assert.throws(() => readDraft(r), /who/)
+  }
+  f.lines.ja.moth = ''
+  assert.deepEqual(issue(d), { locale: 'ja', key: 'moth', reason: 'empty', foe: id })
 })

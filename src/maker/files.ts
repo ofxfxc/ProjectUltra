@@ -2,6 +2,7 @@
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
+import { foeFields, castRules, verse } from './project/members.ts'
 import { starterLines } from './defaults.ts'
 import { readDraft, languages, type Draft, fields, type Field, type Locale } from './project/draft.ts'
 
@@ -19,6 +20,7 @@ const prefix = '<script type="application/json" id="ultra-pier">'
 const suffix = '</script>'
 // 字符上限要计入每个 '<' 编码后的六个 ASCII 字符。长度只约束 JSON 数据岛。
 const scriptLimit = 256 * 1024
+const extraLimit = 96 * 1024
 
 /** @brief 使用纯 JSON 或取出已发布单页中的数据岛，绝不挂载导入的 HTML。 */
 export function importFile(source: string) {
@@ -28,17 +30,21 @@ export function importFile(source: string) {
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
   const size = end - at - prefix.length
-  if (end < 0 || size > scriptLimit + artLimits.bytes) throw Error('size')
+  if (end < 0 || size > scriptLimit + extraLimit + artLimits.bytes) throw Error('size')
   const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
-  if (size > scriptLimit && (!copy.art || size > scriptLimit + artBytes(copy.art))) throw Error('size')
+  const limit = scriptLimit + (copy.foes?.length ? extraLimit : 0)
+  if (size > limit && (!copy.art || size > limit + artBytes(copy.art))) throw Error('size')
   return copy
 }
 
 /** @brief 空白词条可暂存但不发布，花括号留给 TypeScript 版的文字特效。 */
-export function issue(
-  d: Draft,
-):
-  | { locale: Locale; key: Field | 'piece.text' | 'piece.label'; reason: 'empty' | 'braces' }
+export function issue(d: Draft):
+  | {
+      locale: Locale
+      foe?: string
+      key: Field | 'piece.text' | 'piece.label'
+      reason: 'empty' | 'braces'
+    }
   | undefined {
   for (const locale of d.multilingual ? languages : [d.locale]) {
     for (const key of fields) {
@@ -50,6 +56,15 @@ export function issue(
       return { locale, key: 'piece.text', reason: 'braces' }
     if (d.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
       return { locale, key: 'piece.label', reason: 'braces' }
+    for (const foe of d.foes ?? []) {
+      for (const key of foeFields) {
+        const value = foe.lines[locale][key]
+        if (!value.trim()) return { locale, key, foe: foe.id, reason: 'empty' }
+        if (/[{}]/.test(value)) return { locale, key, foe: foe.id, reason: 'braces' }
+      }
+      if (foe.tactics?.rules.some((r) => /[{}]/.test(r.say[locale])))
+        return { locale, key: 'taunt', foe: foe.id, reason: 'braces' }
+    }
     if (d.tactics?.rules.some((r) => /[{}]/.test(r.say[locale])))
       return { locale, key: 'taunt', reason: 'braces' }
   }
@@ -72,7 +87,8 @@ function publicDraft(d: Draft) {
         piece.text[tag] = ''
         if (piece.label) piece.label[tag] = ''
       }
-      for (const rule of copy.tactics?.rules ?? []) rule.say[tag] = ''
+      for (const foe of copy.foes ?? []) foe.lines[tag] = verse(copy.lines[tag])
+      for (const rule of castRules(copy)) rule.say[tag] = ''
     }
   }
   return copy

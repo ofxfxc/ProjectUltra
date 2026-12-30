@@ -8,12 +8,36 @@ export const moveKey = (id: number) => 'rule-' + id
 export const cycleKey = 'fallback'
 
 /** @brief 同回合读取结算结果，上回合读取弹幕接触。开场没有上一波，即使比较零次也不会命中。 */
-export function readFact(ctx: EnemyTurn, key: Fact) {
-  const { combat, enemy, previous } = ctx
+export function readFact(ctx: EnemyTurn, key: Fact, who?: string) {
+  const { combat, previous } = ctx
+  const agent = who === undefined ? ctx.agent : combat.agents.find((a) => a.id === who)
+  if (!agent) return
+  const { index, state: enemy } = agent
   if (signalFact(key)) return ctx.agent.memory.get(wire(factChannel(key))) === true ? 1 : 0
   switch (key) {
     case 'round':
       return ctx.round + 1
+    case 'present':
+      return combat.agents.filter((a) => a.active).length
+    case 'active':
+      return Number(agent.active)
+    case 'spared':
+    case 'defeated':
+    case 'pacified':
+    case 'frozen':
+      return Number(enemy.outcome === key)
+    case 'tired':
+      return Number(enemy.tired)
+    case 'aimed':
+    case 'spoken':
+      return combat.results.filter(
+        ({ plan: { command } }) =>
+          command.target === index && command.kind === (key === 'aimed' ? 'attack' : 'act'),
+      ).length
+    case 'struck':
+      return previous?.bySource[index]?.hit
+    case 'skimmed':
+      return previous?.bySource[index]?.graze
     case 'hp':
       return Math.ceil((100 * Math.max(0, enemy.hp)) / enemy.maxHp)
     case 'mercy':
@@ -27,7 +51,7 @@ export function readFact(ctx: EnemyTurn, key: Fact) {
         (sum, result) =>
           result.changes.reduce(
             (n, c) =>
-              c.kind === 'damage' && c.side === 'enemy' && c.target === ctx.index ? n + c.amount : n,
+              c.kind === 'damage' && c.side === 'enemy' && c.target === index ? n + c.amount : n,
             sum,
           ),
         0,
@@ -54,8 +78,8 @@ export function readFact(ctx: EnemyTurn, key: Fact) {
   }
 }
 export function matches(rule: Rule, ctx: EnemyTurn) {
-  const test = ({ fact, op, value }: Check) => {
-    const n = readFact(ctx, fact)
+  const test = ({ fact, who, op, value }: Check) => {
+    const n = readFact(ctx, fact, who)
     if (n === undefined) return false
     return op === 'gte' ? n >= value : op === 'lte' ? n <= value : n === value
   }

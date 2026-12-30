@@ -62,7 +62,7 @@ test('导入只接受声明的数据，不复用原始引用或其他作品的�
     { enemyVoice: -1 },
     { enemyVoice: 16 },
     { waves: [] },
-    { waves: Array(5).fill(a.waves[0]) },
+    { waves: Array(13).fill(a.waves[0]) },
     { lines: { ...a.lines, ja: { ...a.lines.ja, title: 'a'.repeat(33) } } },
     { lines: { ...a.lines, en: { ...a.lines.en, hello: 'broken\0' } } },
     ...[

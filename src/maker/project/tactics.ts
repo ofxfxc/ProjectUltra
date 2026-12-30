@@ -1,6 +1,8 @@
 /** @file 选招规则的交换格式。只存数据，运行时转换成引擎的 EnemyMove。 */
 import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
 import { channels, writes, type Channel } from './pieces.ts'
+import { members } from './members.ts'
+import { maxWaves } from './limits.ts'
 import type { Draft, Score } from './draft.ts'
 
 export const maxRules = 16
@@ -36,6 +38,17 @@ export const checks = {
   parries: [0, 999],
   purifies: [0, 999],
   standing: [0, 2],
+  present: [0, 3],
+  active: [0, 1],
+  tired: [0, 1],
+  spared: [0, 1],
+  defeated: [0, 1],
+  pacified: [0, 1],
+  frozen: [0, 1],
+  aimed: [0, 2],
+  spoken: [0, 2],
+  struck: [0, 999],
+  skimmed: [0, 999],
   ...wireTests,
 } as const
 export const ordering = ['gte', 'eq', 'lte'] as const
@@ -45,7 +58,25 @@ export const nextMenu = ['inherit', ...menus, 'reverse'] as const
 export const seals = ['none', 'attack', 'act', 'item', 'magic', 'spare'] as const
 export const bounds = { priority: [0, 9], weight: [1, 100], cooldown: [0, 99], limit: [0, 99] } as const
 export type Fact = keyof typeof checks
-export type Check = { fact: Fact; op: (typeof ordering)[number]; value: number }
+/** @brief 这些数据可以按角色查。旧稿中 hits、grazes 统计整波，保留原义。 */
+export function individual(fact: Fact) {
+  return [
+    'hp',
+    'mercy',
+    'hurt',
+    'active',
+    'tired',
+    'spared',
+    'defeated',
+    'pacified',
+    'frozen',
+    'aimed',
+    'spoken',
+    'struck',
+    'skimmed',
+  ].includes(fact)
+}
+export type Check = { fact: Fact; who?: string; op: (typeof ordering)[number]; value: number }
 export type Outcome = number | 'rest'
 export type Fallback = Outcome | 'cycle'
 
@@ -89,35 +120,38 @@ export function nextRule(rules: readonly Rule[], wave: number): Rule {
   }
 }
 
-function readCheck(raw: unknown, name: string): Check {
+function readCheck(raw: unknown, name: string, ids?: ReadonlySet<string>): Check {
   const c = object(raw, name)
   const fact = pick(Object.keys(checks) as Fact[], c.fact, name + '.fact')
+  if (c.who !== undefined)
+    valid(individual(fact) && typeof c.who === 'string' && ids?.has(c.who), name + '.who')
   return {
     fact,
+    ...(c.who === undefined ? {} : { who: c.who }),
     op: pick(ordering, c.op, name + '.op'),
     value: integer(c.value, checks[fact], name + '.value'),
   }
 }
 
 /** @brief 逐项复制，所有非休息选项都必须引用当前工程内的弹幕。 */
-export function readTactics(value: unknown, count: number): Tactics {
+export function readTactics(value: unknown, count: number, ids?: ReadonlySet<string>): Tactics {
   const t = object(value, 'tactics')
   valid(Array.isArray(t.rules) && t.rules.length > 0 && t.rules.length <= maxRules, 'tactics.rules')
-  const ids = new Set<number>()
+  const ruleIds = new Set<number>()
   const outcome = (v: unknown, name: string) => (v === 'rest' ? v : integer(v, [0, count - 1], name))
   const rules: Rule[] = t.rules.map((raw, i) => {
     const name = 'tactics.rules.' + i
     const r = object(raw, name)
     const id = integer(r.id, [1, 9999], name + '.id')
-    valid(!ids.has(id), name + '.id')
-    ids.add(id)
+    valid(!ruleIds.has(id), name + '.id')
+    ruleIds.add(id)
     valid(Array.isArray(r.tests) && r.tests.length <= maxTests, name + '.tests')
     const send = r.send === undefined ? undefined : object(r.send, name + '.send')
     const read = (key: keyof typeof bounds) => integer(r[key], bounds[key], name + '.' + key)
     return {
       id,
       mode: pick(combine, r.mode, name + '.mode'),
-      tests: r.tests.map((c, j) => readCheck(c, name + '.tests.' + j)),
+      tests: r.tests.map((c, j) => readCheck(c, name + '.tests.' + j, ids)),
       priority: read('priority'),
       weight: read('weight'),
       cooldown: read('cooldown'),
@@ -147,17 +181,24 @@ export function linked(t: Tactics | undefined, index: number) {
 
 /** @brief 在同一条撤销记录中插入或删除一波，同时迁移所有引用。 */
 export function changeWave(d: Draft, index: number, insert?: Score) {
+  const lineup = members(d)
   if (!Number.isInteger(index) || index < 0 || index > d.waves.length) return false
   if (insert) {
-    if (d.waves.length >= 4) return false
+    if (d.waves.length >= maxWaves) return false
     d.waves.splice(index, 0, insert)
   } else {
-    if (d.waves.length <= 1 || index >= d.waves.length || linked(d.tactics, index)) return false
+    if (
+      d.waves.length <= 1 ||
+      index >= d.waves.length ||
+      lineup.some(({ role }) => linked(role.tactics, index))
+    )
+      return false
     d.waves.splice(index, 1)
   }
   const shift = (x: Outcome) => (typeof x === 'number' && x >= index ? x + (insert ? 1 : -1) : x)
-  if (d.tactics) {
-    const table = d.tactics
+  for (const { role } of lineup) {
+    const table = role.tactics
+    if (!table) continue
     if (table.fallback !== 'cycle') table.fallback = shift(table.fallback)
     for (const r of table.rules) r.wave = shift(r.wave)
   }
