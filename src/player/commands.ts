@@ -146,7 +146,11 @@ export function actionSymbol(c: Ink, kind: string, x: number, y: number, color: 
   if (icon) stamp(c, icon, x, y, 1, color)
 }
 
-function button(c: Ink, b: Encounter, slot: MenuButton) {
+function signal(opt: MenuButton['opt'] | undefined, time: number) {
+  return opt?.highlight && !opt.disabled && Math.cos(time * 6.28) > 0.12
+}
+
+function button(c: Ink, b: Encounter, slot: MenuButton, time: number) {
   const { opt, index, x, w, h, y } = slot
   const focus = b.cursor === index
   c.save()
@@ -156,16 +160,17 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
   c.clip()
   if (slot.list) {
     const cy = y + Math.floor(h / 2)
-    const tint = opt.cost && opt.cost > b.combat.availableTP ? '#b694b8' : white
+    const tint =
+      opt.cost && opt.cost > b.combat.availableTP ? '#b694b8' : signal(opt, time) ? '#ffe650' : white
     const icon = opt.helpers?.length ? (opt.helpers.length > 1 ? '++ ' : '+ ') : ''
     text(c, icon + opt.text, x + 34, cy, Math.min(h - 4, 24), tint, 'left', w - 42)
   } else {
-    const edge = focus ? '#ffed3e' : orange
+    const edge = signal(opt, time) ? '#fff' : focus ? '#ffed3e' : orange
     const cx = x + Math.floor(w / 2)
     c.fillStyle = edge
     c.fillRect(x + 2, y, w - 4, h)
     c.fillRect(x, y + 2, w, h - 4)
-    c.fillStyle = focus ? '#fff11c' : '#000'
+    c.fillStyle = focus ? (signal(opt, time) ? '#fff' : '#fff11c') : '#000'
     c.fillRect(x + 2, y + 2, w - 4, h - 4)
     const ink = focus ? '#050307' : edge
     const symbol = opt.icon
@@ -231,7 +236,7 @@ function measureHint(c: Ink, hint: string) {
   return pages
 }
 
-function footer(c: Ink, b: Encounter) {
+function footer(c: Ink, b: Encounter, time: number) {
   const options = b.options
   const opt = options[b.cursor]
   const back = b.stage !== 'command' || b.combat.plans.length > 0
@@ -241,7 +246,7 @@ function footer(c: Ink, b: Encounter) {
     const line = fault || flavor || opt?.hint || ''
     text(c, '*', 21, 355, 24, white, 'left')
     text(c, line, 47, 355, 24, fault ? '#ff786a' : white, 'left', 692)
-    text(c, opt?.text ?? '', 47, 398, 24, orange, 'left', 105)
+    text(c, opt?.text ?? '', 47, 398, 24, signal(opt, time) ? '#fff' : orange, 'left', 105)
     text(c, flavor ? (opt?.hint ?? '') : '', 163, 398, 18, white, 'left', options.length > 6 ? 312 : 410)
     if (options.length > 6)
       text(c, '◀ ' + (b.page + 1) + '/' + Math.ceil(options.length / 6) + ' ▶', 536, 398, 16, orange)
@@ -332,10 +337,10 @@ export function commands(
   const view = { c, battle: b, time }
   for (const slot of buttons)
     layers.button.draw(b.events, { ...view, button: slot }, () =>
-      slot.table ? targetRow(view, slot, targets) : button(c, b, slot),
+      slot.table ? targetRow(view, slot, targets) : button(c, b, slot, time),
     )
   if (buttons[0]?.table) targetMessage(view, buttons[0])
-  else footer(c, b)
+  else footer(c, b, time)
   const selected = buttons.find((slot) => slot.index === b.cursor)
   if (selected && (selected.list || selected.marker || b.menu.hazards?.length))
     layers.cursor.draw(b.events, { c, battle: b, time, button: selected }, () =>

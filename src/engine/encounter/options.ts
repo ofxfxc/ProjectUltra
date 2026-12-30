@@ -15,6 +15,19 @@ export type Stage =
   | 'lost'
   | 'escaped'
 
+/** @brief 只使用现有状态和已预留的预算。预测时不执行行动脚本。 */
+function canSoothe(b: Combat, index: number) {
+  const spell = b.party[b.actor]?.skills[index]
+  if (!spell?.effect.pacify) return false
+  const target = b.agents.findIndex((agent) => agent.active && agent.state.tired)
+  return target !== -1 && b.canPlan({ kind: 'magic', target, index })
+}
+function recommend(b: Combat, action: (typeof actions)[number]) {
+  if (action === 'spare') return b.agents.some((a) => a.active && a.state.mercy === 100)
+  if (action === 'magic') return !!b.party[b.actor]?.skills.some((_, i) => canSoothe(b, i))
+  return false
+}
+
 /** @brief 纯函数构建菜单，所用 ID 保持原列表索引。 */
 export function options(
   b: Combat,
@@ -29,6 +42,7 @@ export function options(
       id,
       text: tr.t('cmd.' + key),
       hint: tr.t('hint.' + key, { amount: b.defendTP }),
+      ...(recommend(b, key) ? { highlight: true } : {}),
     }))
   if (stage === 'target') {
     if (
@@ -89,6 +103,7 @@ export function options(
       return b.party[b.actor].skills.map((s, id) => ({
         id,
         cost: s.cost,
+        ...(canSoothe(b, id) ? { highlight: true } : {}),
         text: tr.resolve(s.name),
         hint:
           s.cost +

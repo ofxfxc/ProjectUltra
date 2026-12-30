@@ -1,5 +1,6 @@
 /** @file 按当前战况求值的指令树。查询只读，执行与打开页面时才发送事件。 */
 import type { Encounter } from '../encounter.ts'
+import { synchronous } from '../events/diagnostics.ts'
 import { Pipeline } from '../events/pipeline.ts'
 import type { Text } from '../i18n.ts'
 import type { Cancel, Lifetime } from '../events/lifetime.ts'
@@ -24,6 +25,8 @@ export interface CommandNode {
   children?: CommandSource
   visible?: (ctx: CommandContext) => boolean
   disabled?: boolean | ((ctx: CommandContext) => boolean)
+  /** @brief 返回 true 让图标与提示高亮。省略时继承内置行为，false 关闭。 */
+  highlight?: boolean | ((ctx: CommandContext) => boolean)
   run?: (ctx: CommandContext) => void
 }
 /** @brief 列表项保留稳定的作者键，翻译、移动和隐藏时不会依赖屏幕编号。 */
@@ -111,6 +114,16 @@ export class CommandTree {
         const disabled = typeof node.disabled === 'function' ? node.disabled(ctx) : node.disabled
         if (disabled ?? native?.disabled ?? (!node.command && !node.children && !node.run))
           option.disabled = true
+        if (!option.disabled) {
+          try {
+            const hint = typeof node.highlight === 'function' ? node.highlight(ctx) : node.highlight
+            synchronous(hint)
+            if (hint !== undefined && typeof hint !== 'boolean') throw TypeError('highlight')
+            if (hint ?? native?.highlight) option.highlight = true
+          } catch (error) {
+            this.fail(node.key + '.highlight', error)
+          }
+        }
         return { node, option }
       })
     } catch (error) {

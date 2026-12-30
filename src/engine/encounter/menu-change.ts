@@ -9,6 +9,8 @@ export interface MenuEntryState {
   readonly text: string
   readonly hint: string
   readonly disabled: boolean
+  /** @brief 逻辑高亮，不随视觉亮度或光标位置改变。 */
+  readonly highlight?: boolean
   readonly cost?: number
 }
 
@@ -47,6 +49,7 @@ export function menuReadout(battle: Encounter): MenuReadout | undefined {
       text: o.text,
       hint: o.hint,
       disabled: !!o.disabled,
+      ...(o.highlight && !o.disabled ? { highlight: true } : {}),
       ...(o.cost === undefined ? {} : { cost: o.cost }),
     }),
   )
@@ -76,6 +79,7 @@ function same(a?: MenuEntryState, b?: MenuEntryState) {
     a.text === b.text &&
     a.hint === b.hint &&
     a.disabled === b.disabled &&
+    a.highlight === b.highlight &&
     a.cost === b.cost
   )
 }

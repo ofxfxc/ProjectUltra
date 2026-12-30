@@ -113,3 +113,80 @@ test('只有直接订阅才额外采样。通知回调可以进下一级，已�
   assert.deepEqual(log, ['command', 'target'])
   assert.deepEqual(b.events.diagnostics.issues, [])
 })
+
+test('发光与焦点分开，内置饶恕、安眠与自定义指令共享高亮事件，禁用后熄灭', () => {
+  let flagged = false,
+    locked = false
+  const b = new Encounter(
+    {
+      enemies: [{ name: 'Moth', hp: 50, acts: [] }],
+      waves: [() => ({})],
+      commands: [
+        'attack',
+        'magic',
+        'spare',
+        'defend',
+        { key: 'bell', text: 'Ring', highlight: () => flagged, disabled: () => locked, run() {} },
+      ],
+    },
+    [hero, { ...hero, skills: [{ name: 'Soothe', cost: 16, effect: { pacify: true } }] }],
+  )
+  const events = []
+  b.scope.on('menu:change', ({ data }) => events.push(data))
+  const lights = () =>
+    menuReadout(b)
+      .entries.filter((e) => e.highlight)
+      .map((e) => e.key)
+  assert.deepEqual(lights(), [])
+  step(b)
+  flagged = true
+  step(b)
+  assert.deepEqual(lights(), ['bell'])
+  assert.equal(events.at(-1).changes[0].after.highlight, true)
+  const t = events.length
+  for (let i = 0; i < 5; i++) {
+    b.focus(i)
+    step(b)
+  }
+  assert.equal(events.length, t)
+  locked = true
+  step(b)
+  assert.deepEqual(lights(), [])
+  const c = b.combat
+  c.plan({ kind: 'defend', target: 0 })
+  c.plan({ kind: 'defend', target: 0 })
+  c.resolve()
+  c.respond(0, { mercy: 100, fatigue: 100 })
+  c.endWave()
+  assert.deepEqual(lights(), ['spare'])
+  b.submit({ kind: 'defend', target: 0 })
+  assert.deepEqual(lights(), ['magic', 'spare'])
+  b.choose(1)
+  assert.equal(b.stage, 'detail')
+  assert.equal(b.options[0].highlight, true)
+  assert.deepEqual(b.events.diagnostics.issues, [])
+})
+test('指令高亮回调抛错时其它菜单保留。显式关闭可以盖过原生提示', () => {
+  const b = make({
+    commands: [
+      {
+        key: 'wait',
+        command: 'defend',
+        highlight() {
+          throw Error('missing lamp')
+        },
+      },
+      { key: 'spare', command: 'spare', highlight: false },
+    ],
+  })
+  b.combat.plan({ kind: 'defend', target: 0 })
+  b.combat.resolve()
+  b.combat.respond(0, { mercy: 100 })
+  b.combat.endWave()
+  assert.deepEqual(
+    b.options.map((o) => o.key),
+    ['wait', 'spare'],
+  )
+  assert.ok(b.options.every((o) => !o.highlight))
+  assert.ok(b.events.diagnostics.issues.some((i) => i.site === 'wait.highlight'))
+})

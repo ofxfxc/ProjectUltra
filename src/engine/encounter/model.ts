@@ -76,6 +76,8 @@ export interface Option {
   id: number
   key?: string
   icon?: string | readonly string[]
+  /** @brief 此刻值得留意的指令，独立于焦点与可用性。 */
+  highlight?: boolean
   text: string
   hint: string
   disabled?: boolean
