@@ -1,7 +1,8 @@
 /** @file 把作者的条件与反应编译为引擎的普通招式。没有独立的回合循环或随机源。 */
 import type { EnemyMove, EnemyTurn, Intent } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
-import type { Check, Fact, Fallback, Rule } from './tactics.ts'
+import { wire } from './fixtures.ts'
+import { factChannel, signalFact, type Check, type Fact, type Fallback, type Rule } from './tactics.ts'
 
 export const moveKey = (id: number) => 'rule-' + id
 export const cycleKey = 'fallback'
@@ -9,6 +10,7 @@ export const cycleKey = 'fallback'
 /** @brief 同回合读取结算结果，上回合读取弹幕接触。开场没有上一波，即使比较零次也不会命中。 */
 export function readFact(ctx: EnemyTurn, key: Fact) {
   const { combat, enemy, previous } = ctx
+  if (signalFact(key)) return ctx.agent.memory.get(wire(factChannel(key))) === true ? 1 : 0
   switch (key) {
     case 'round':
       return ctx.round + 1

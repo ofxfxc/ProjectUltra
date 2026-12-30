@@ -1,6 +1,7 @@
 /** @file 只读取上一次已提交的决策。光标、触碰与绘制多次采样也不会重复扣次数或抽签。 */
 import type { MenuScript } from '../../engine/index.ts'
 import type { Draft } from './draft.ts'
+import { activeMove } from './circuit.ts'
 import { moveKey } from './reactions.ts'
 
 /** @brief 带有效期的菜单变化在下一回合开始生效。保护指令仍由引擎决定。 */
@@ -10,9 +11,8 @@ export function menuFor(draft: Draft): MenuScript | undefined {
   return ({ time, stage, round, combat }) => {
     if (stage !== 'command') return {}
     const agent = changes.size ? combat.agents[0] : undefined
-    const p = agent?.lastDecision
-    const rule =
-      p?.round === round - 1 && p.move && p.move === agent?.lastMove ? changes.get(p.move) : undefined
+    const played = activeMove(agent, round)
+    const rule = played ? changes.get(played) : undefined
     const mode = rule && rule.menu !== 'inherit' ? rule.menu : draft.menu
     const locked = rule && rule.lock !== 'none' ? [rule.lock] : undefined
     if (mode === 'steady') return locked ? { locked } : {}

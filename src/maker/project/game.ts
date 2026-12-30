@@ -7,6 +7,7 @@ import { area, wandering } from './placement.ts'
 import { scoreWave } from './wave.ts'
 import { fieldText, fixture, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
+import { battleCircuit } from './circuit.ts'
 import { menuFor } from './menu.ts'
 import { remarks, repertoire } from './reactions.ts'
 
@@ -39,6 +40,7 @@ export function makeGame(draft: Draft): Project {
       setup: (api) => applyBattleLook(api, look, { priority: -10 }),
     })
   if (pieces?.length) plugins.push(scenePieces(pieces))
+  if (draft.tactics) plugins.push(battleCircuit(draft.tactics.rules))
   const guide = { portrait: 'guide', voice, speed }
   return {
     id: draft.id,

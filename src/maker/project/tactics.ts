@@ -1,10 +1,24 @@
 /** @file 选招规则的交换格式。只存数据，运行时转换成引擎的 EnemyMove。 */
 import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
+import { channels, writes, type Channel } from './pieces.ts'
 import type { Draft, Score } from './draft.ts'
 
 export const maxRules = 16
 export const maxTests = 4
 export const remarkLength = 112
+export interface Transmission {
+  channel: Channel
+  write: (typeof writes)[number]
+}
+type SignalFact = `wire${Channel}`
+const wireTests = Object.fromEntries(channels.map((key) => ['wire' + key, [0, 1] as const])) as Record<
+  SignalFact,
+  readonly [0, 1]
+>
+export function signalFact(fact: Fact): fact is SignalFact {
+  return Object.hasOwn(wireTests, fact)
+}
+export const factChannel = (fact: SignalFact) => fact.slice(4) as Channel
 export const checks = {
   round: [1, 999],
   hp: [0, 100],
@@ -22,6 +36,7 @@ export const checks = {
   parries: [0, 999],
   purifies: [0, 999],
   standing: [0, 2],
+  ...wireTests,
 } as const
 export const ordering = ['gte', 'eq', 'lte'] as const
 export const combine = ['all', 'any'] as const
@@ -48,6 +63,7 @@ export interface Rule {
   menu: (typeof nextMenu)[number]
   lock: (typeof seals)[number]
   say: Translation
+  send?: Transmission
 }
 
 export type Tactics = { rules: Rule[]; fallback: Fallback }
@@ -96,6 +112,7 @@ export function readTactics(value: unknown, count: number): Tactics {
     valid(!ids.has(id), name + '.id')
     ids.add(id)
     valid(Array.isArray(r.tests) && r.tests.length <= maxTests, name + '.tests')
+    const send = r.send === undefined ? undefined : object(r.send, name + '.send')
     const read = (key: keyof typeof bounds) => integer(r[key], bounds[key], name + '.' + key)
     return {
       id,
@@ -110,6 +127,14 @@ export function readTactics(value: unknown, count: number): Tactics {
       lock: pick(seals, r.lock, name + '.lock'),
       menu: pick(nextMenu, r.menu, name + '.menu'),
       say: translated(r.say, remarkLength, name + '.say'),
+      ...(send
+        ? {
+            send: {
+              channel: pick(channels, send.channel, name + '.send.channel'),
+              write: pick(writes, send.write, name + '.send.write'),
+            },
+          }
+        : {}),
     }
   })
   return { rules, fallback: t.fallback === 'cycle' ? 'cycle' : outcome(t.fallback, 'tactics.fallback') }
