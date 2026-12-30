@@ -13,6 +13,7 @@ function choice<const T extends string[]>(...values: T) {
  */
 export const lookFields = Object.freeze({
   gauge: Object.freeze({
+    flow: choice('up', 'down', 'right', 'left'),
     labelSide: choice('auto', 'left', 'right', 'hidden'),
     digits: choice('native', 'printed', 'numeric'),
     ticks: range(0, 0, 10),

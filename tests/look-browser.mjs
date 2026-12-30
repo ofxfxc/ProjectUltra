@@ -85,6 +85,30 @@ export async function editLook(page) {
   assert.equal(await page.getAttribute('#look-gauge-fill-hex', 'aria-invalid'), 'true')
   await page.press('#look-gauge-fill-hex', 'Escape')
   assert.equal(await value('gauge-fill-hex'), '#286fe3')
+  for (const flow of ['right', 'left', 'down', 'up']) {
+    await select('gauge-flow', flow)
+    await readyLook(page, 'gauge')
+    assert.equal(await value('gauge-y'), flow === 'left' || flow === 'right' ? '12' : '30')
+    assert.ok((await ink('286fe3')) > 900)
+    const box = await page.evaluate(() => {
+      const ctx = document.getElementById('game').getContext('2d')
+      // 标题和槽体共用颜色。只测量可放置槽体的区域，不把两侧文字误当作进度。
+      const pixels = ctx.getImageData(38, 0, 198, 271).data
+      const x = [],
+        y = []
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i] === 40 && pixels[i + 1] === 111 && pixels[i + 2] === 227) {
+          x.push(38 + ((i / 4) % 198))
+          y.push(Math.floor(i / (198 * 4)))
+        }
+      return { left: Math.min(...x), right: Math.max(...x), top: Math.min(...y), bottom: Math.max(...y) }
+    })
+    if (flow === 'up') assert.equal(box.bottom, 223)
+    if (flow === 'down') assert.equal(box.top, 34)
+    if (flow === 'right') assert.equal(box.left, 42)
+    if (flow === 'left') assert.equal(box.right, 231)
+  }
+  await page.locator('.look-field:has(#look-gauge-flow) .revert').click()
   await part('target')
   const max = Number(await page.getAttribute('#look-health', 'max'))
   assert.ok(max > 1)

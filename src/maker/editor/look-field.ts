@@ -16,6 +16,18 @@ function resetIcon() {
   return svg
 }
 
+function fieldName(part: LookPart, key: string) {
+  if (part === 'list' && key === 'muted') return 'look.disabled'
+  if (part === 'gauge' && key === 'width') return 'look.thickness'
+  if (part === 'gauge' && key === 'height') return 'look.extent'
+  return ('look.' + key) as Label
+}
+function optionName(key: string, v: string) {
+  if (key === 'flow' && v === 'left') return 'value.west'
+  if (key === 'flow' && v === 'right') return 'value.east'
+  return ('value.' + v) as Label
+}
+
 /** @brief 一个局部覆盖。还原操作会删除该项，以后可以继续继承主题。 */
 export function lookField(book: Session, part: LookPart, key: string, field: Field) {
   const id = 'look-' + part + '-' + key
@@ -84,16 +96,19 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
     const { tr, draft } = book
     if (language !== draft.locale) {
       language = draft.locale
-      const name = tr((part === 'list' && key === 'muted' ? 'look.disabled' : 'look.' + key) as Label)
+      const name = tr(fieldName(part, key))
       setText(heading, name)
       hint(reset, tr('lookInherit') + ' · ' + name)
-      if (field.kind === 'choice') options(list, field.values, (v) => tr(('value.' + v) as Label))
+      if (field.kind === 'choice') options(list, field.values, (v) => tr(optionName(key, v)))
       if (field.kind === 'color') hint(hex, name + ' · ' + tr('hexHint'))
     }
     const attrs = book.look()?.[part]
     const inherited = draft.look?.[part]
     const value = attrs ? Reflect.get(attrs, key) : undefined
-    const raw = String(value ?? (inherited && Reflect.get(inherited, key)) ?? field.initial)
+    const flow = draft.look?.gauge?.flow
+    const fallback =
+      part === 'gauge' && key === 'y' && (flow === 'left' || flow === 'right') ? 12 : field.initial
+    const raw = String(value ?? (inherited && Reflect.get(inherited, key)) ?? fallback)
     if (control.value !== raw) control.value = raw
     reset.disabled = value === undefined
     box.toggleAttribute('data-edited', !reset.disabled)
