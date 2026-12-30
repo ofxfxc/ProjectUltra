@@ -597,7 +597,7 @@
               <div id="piece-art">
                 <canvas id="piece-sample" aria-hidden="true" width="72" height="64"></canvas>
                 <label>
-                  <span data-t="piece.icon"></span>
+                  <span id="icon-label" data-t="piece.icon"></span>
                   <select id="piece-icon"></select>
                 </label>
                 <label>
@@ -608,6 +608,7 @@
               <button class="art-entry" id="piece-custom" data-art-open="piece">
                 <svg><use href="#i-look" /></svg>
                 <span data-t="art.objectArt"></span>
+                <b id="piece-source"></b>
               </button>
               <div class="sheet" id="piece-pin" hidden>
                 <label>

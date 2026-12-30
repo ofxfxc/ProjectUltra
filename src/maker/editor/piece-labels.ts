@@ -40,6 +40,8 @@ export const pieceLabels = {
     'Add a lever and a barrier. Pulling the lever turns on A and clears the way.',
     'レバーと柵を置いてみましょう。レバーを引くと A がオンになり、柵が消えます。',
   ],
+  'piece.fallback': ['备用图标', 'Fallback icon', '代替アイコン'],
+  'piece.shortName': ['物件短名', 'Object name', 'オブジェクト名'],
   'piece.icon': ['外形', 'Appearance', '見た目'],
   'piece.pose': ['外形跟随', 'Animate from', '見た目の連動'],
   'piece.self': ['自动', 'Automatic', '自動'],

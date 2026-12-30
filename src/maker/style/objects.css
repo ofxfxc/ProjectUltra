@@ -299,3 +299,13 @@
 #pin-to {
   text-overflow: ellipsis;
 }
+
+#piece-source {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffdf88;
+  min-width: 0;
+}

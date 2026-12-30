@@ -133,7 +133,10 @@ export function pieceFields(s: Session, edit: ChangePiece) {
       : p.act === 'door'
         ? !!p.route && (!p.route.require || s.board.matches(p.route.require) !== !!p.route.unless)
         : undefined
+    setText(el('icon-label'), s.tr(source ? 'piece.fallback' : 'piece.icon'))
+    el('piece-source').hidden = !source
     if (source) {
+      setText(el('piece-source'), source.row.name)
       const { row, binding } = source
       drawAsset(
         ctx,
@@ -166,7 +169,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     el('piece-prompt').hidden = !idle && p.sensor !== 'key'
     name.lang = tag
     name.placeholder = s.tr(`act.${p.act}`)
-    setText(el('piece-label-hint'), s.tr('piece.label') + ' · ' + tag)
+    setText(el('piece-label-hint'), s.tr(idle ? 'piece.shortName' : 'piece.label') + ' · ' + tag)
     const value = p.label?.[tag] ?? ''
     if (name.value !== value) name.value = value
     el('piece-method').hidden = idle
