@@ -52,6 +52,7 @@ export async function assemble(stage, version, commit) {
     ['', 'Play/Adventure'],
     ['-nightline', 'Play/Nightline'],
     ['-nightline-compact', 'Play/Nightline-small'],
+    ['-nightline-plugins', 'Play/Nightline-plugins'],
     ['-debug', 'Tools/Debug'],
     ['-workshop', 'Tools/Workshop'],
     ['-maker', 'Tools/Maker'],
@@ -59,6 +60,18 @@ export async function assemble(stage, version, commit) {
     await include(suffix + '.html', page + '.html')
   for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow'])
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
+  const bundled = Buffer.from(files.get('Play/Nightline-plugins.html')).toString()
+  const packed = JSON.parse(bundled.split('id="ultra-plugins">')[1]?.split('</script>')[0] ?? '[]')
+  const plugins = ['field-notes.mjs', 'afterglow.mjs', 'intercom.mjs', 'recall.mjs']
+  if (
+    packed.length !== plugins.length ||
+    plugins.some(
+      (name, i) =>
+        packed[i].name !== name ||
+        digest(Buffer.from(packed[i].code)) !== digest(files.get('Plugins/' + name)),
+    )
+  )
+    throw Error('四插件版与发行附件不一致')
   const pkg = JSON.parse(Buffer.from(files.get('Engine/package.json')).toString())
   if (pkg.version !== version) throw Error('源码版本不一致')
   for (const file of starterScripts) {

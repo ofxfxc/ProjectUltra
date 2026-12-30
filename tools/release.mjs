@@ -30,6 +30,7 @@ try {
     ['adventure', ''],
     ['nightline', '-nightline'],
     ['dist/web/nightline', '-nightline-compact'],
+    ['dist/web/nightline-plugins', '-nightline-plugins'],
     ['index', '-workshop'],
     ['debug', '-debug'],
     ['maker', '-maker'],

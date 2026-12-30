@@ -46,6 +46,10 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Play/Nightline-plugins.html"]')
+    await page.waitForSelector('html[data-boot="ready"] #begin')
+    assert.equal(await page.locator('#inspector').count(), 0)
+    await page.goto(base + 'index.html#en')
     await page.click('[data-guide]')
     await page.waitForURL('**/Manual/docs/QUICKSTART.en.html')
     await page.keyboard.press('/')

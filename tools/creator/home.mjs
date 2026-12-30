@@ -56,7 +56,12 @@ export async function home(version, api, events) {
   ) => `<section class="column"><h3><b>0${number}</b>${i(...titles)}</h3>
  ${rows
    .map(([path, meta, ...labels]) => {
-     const state = ['Play/Adventure.html', 'MyGame/index.html', 'Tools/Debug.html'].includes(path)
+     const state = [
+       'Play/Adventure.html',
+       'Play/Nightline-plugins.html',
+       'MyGame/index.html',
+       'Tools/Debug.html',
+     ].includes(path)
        ? ' data-localize'
        : path === 'Manual/README.html'
          ? ' data-guide'
@@ -88,6 +93,13 @@ ${col(
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
     ['Play/Adventure.html', 'RPG', '借来的明天 · 两章', 'Borrowed Tomorrow', '借りものの明日'],
+    [
+      'Play/Nightline-plugins.html',
+      '+4',
+      '夜间回线 · 四插件版',
+      'The Night Line + plugins',
+      '夜間回線・拡張版',
+    ],
     ['MyGame/index.html', 'MyGame', '最后一盏航灯 · 模板', 'Play the starter', 'テンプレートを遊ぶ'],
     [
       'Manual/docs/NIGHTLINE.html',
@@ -118,6 +130,7 @@ ${col(
     ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
+    ['Manual/docs/PLUGINS.html', 'JS', '试装与导出插件', 'Ship your plugins', 'プラグインの同梱'],
     ['Tools/Debug.html', 'F3', '调试与逐帧检查', 'Frame debugger', 'フレーム単位のデバッグ'],
   ],
 )}
@@ -128,6 +141,7 @@ ${col(
     ['Manual/README.html', 'DOCS', '创作手册', 'Creator guide', '制作ガイド'],
     ['Manual/docs/API.html', api, '接口检索', 'API search', 'API 検索'],
     ['Manual/docs/SIGNALS.html', events, '事件索引', 'Event reference', 'イベント索引'],
+    ['Manual/docs/BUBBLES.html', 'UI', '排版与气泡', 'Bubbles & layout', '吹き出しと配置'],
     ['Manual/docs/EVENTS.html', 'TS', '事件、时钟与存档', 'Events & saves', 'イベントとセーブ'],
   ],
 )}</div>

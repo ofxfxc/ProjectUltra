@@ -54,6 +54,7 @@ jobs:
             nightline.html
             dist/web/nightline.html
             dist/web/nightline.html.report.json
+            dist/web/nightline-plugins.html
             addons/*.mjs
             dist/plugins/ProjectUltra-*-recall.mjs
             dist/plugins/ProjectUltra-*-plugin-starter.zip

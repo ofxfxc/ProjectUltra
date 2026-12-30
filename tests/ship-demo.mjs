@@ -1,5 +1,6 @@
 /** @file 用 F3 实际安装、卸载和导出社区插件的组合。产物交给原有夜间回线流程继续测试。 */
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 import { file, offline } from './ship.mjs'
@@ -10,7 +11,8 @@ for (const name of ['field-notes', 'afterglow', 'intercom']) {
   inputs.push(file(path, await readFile('addons/' + path)))
 }
 const { outputFiles } = await build({
-  entryPoints: ['addons/recall/src/main.ts'],
+  absWorkingDir: resolve('addons/recall'),
+  entryPoints: ['src/main.ts'],
   bundle: true,
   write: false,
   format: 'esm',

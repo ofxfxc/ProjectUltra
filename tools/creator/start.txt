@@ -7,6 +7,7 @@ Git COMMIT
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
 Play/Nightline.html     《夜间回线》。方向键移动，Z 确认，X 取消。先读值班簿，再到接线台打开「仁慈」。
+Play/Nightline-plugins.html  《夜间回线》四插件版。装有行旅手记、攻击余光、对讲机和回潮，存档独立。
 Play/Adventure.html     《借来的明天》。两章冒险与中继站支线，独立存档。
 Tools/Maker.html         一幕剧场。导入 Engine/docs/lesson/Lesson.json，改地图和台词后导出单页。
 Tools/Workshop.html      按 F3 打开工作台，试排气泡、搜索事件、跟踪故障和试装 Plugins 中的插件。
@@ -32,6 +33,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/Nightline-plugins.html ships with four extensions and has its own save slots.
 Play/Nightline.html and Play/Adventure.html each work as a single offline game. Move with arrows, confirm with Z and go back with X. Export your saves before moving a file.
 Start a story in Tools/Maker.html. Press F3 in Tools/Workshop.html for the event reference, plugin loader and battle tests. Only install trusted modules. They have the same privileges as the page.
 Open Manual/docs/QUICKSTART.en.html for the English guide and press / to search. Most in-depth reference material is in Chinese. External links require internet access.
@@ -40,6 +42,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/Nightline-plugins.html は４種類のプラグインを同梱し、専用のセーブ枠を使います。
 Play/Nightline.html と Play/Adventure.html はそれぞれ単体で動作します。矢印で移動、Z で決定、X で戻ります。移動前にセーブデータを書き出してください。
 Tools/Maker.html で短編を作れます。Tools/Workshop.html の F3 でイベント検索、拡張の読み込み、戦闘テストができます。
 プラグインはページと同じ権限で動きます。信頼できるコードだけを読み込んでください。
