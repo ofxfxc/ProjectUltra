@@ -45,6 +45,11 @@ export function phasePanel(s: Session) {
   const add = button('gate-add'),
     insert = button('gate-insert'),
     remove = button('gate-delete')
+  const after = input('gate-after')
+  after.onchange = () => s.refresh(false)
+  sheet.ontoggle = () => {
+    if (s.pane === 'battle' && !document.body.hasAttribute('data-live')) s.refresh(false)
+  }
   function split(i: number) {
     s.edit((d) => {
       if (insertGate(s.role(d), i)) index = i
@@ -76,7 +81,7 @@ export function phasePanel(s: Session) {
     const gate = s.role().gates?.[index]
     if (!gate) return
     s.sample.part = 'target'
-    s.sample.phase = index
+    s.sample.phase = index + Number(after.checked)
     s.sample.remaining = gate.hp
     s.sample.at.target = gate.mercy
     s.sample.tired = false
@@ -91,7 +96,9 @@ export function phasePanel(s: Session) {
       gates = role.gates ?? [],
       n = gates.length,
       { tr } = s
+    s.sample.transition = undefined
     if (s.foe !== owner) {
+      after.checked = false
       owner = s.foe
       index = 0
     }
@@ -111,6 +118,13 @@ export function phasePanel(s: Session) {
     entry.value = String(index)
     const gate = gates[index],
       bounds = gateRange(role, index)
+    if (sheet.open && !el('enemy-sheet').hidden && s.pane === 'battle' && !s.sample.action)
+      s.sample.transition = {
+        phase: index + Number(after.checked),
+        hp: gate.hp,
+        mercy: gate.mercy,
+        after: after.checked,
+      }
     hp(gate.hp, bounds.hp)
     mercy(gate.mercy, bounds.mercy)
     rounds(gate.rounds, [1, gate.timeout ?? maxPhaseTurns])

@@ -32,6 +32,8 @@ export class LookSample {
   speakerRule = 0
   remaining?: number
   phase = 0
+  /** @brief 战斗页的临时取景，与外观页的数值和试战开局彼此隔离。 */
+  transition?: { phase: number; hp: number; mercy: number; after: boolean }
   tired = false
   sealed = false
   action?: ActFocus

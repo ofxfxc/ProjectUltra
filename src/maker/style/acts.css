@@ -68,7 +68,8 @@
 #act-book #act-default {
   color: var(--dim);
 }
-#act-stats {
+#act-stats,
+#gate-count {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--dim);

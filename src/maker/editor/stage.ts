@@ -15,7 +15,7 @@ import { drawBoard } from './handles.ts'
 import { drawPaths } from './paths.ts'
 import type { Draft } from '../project/draft.ts'
 import { castSample, showAct } from './act-sample.ts'
-import type { LookSample } from './sample.ts'
+import { LookSample } from './sample.ts'
 import { motion } from '../../player/effects/motion.ts'
 import { demonstration } from '../example.ts'
 
@@ -126,6 +126,20 @@ export class Stage {
     const { index, line, sample } = view
     const draft =
       pane === 'battle' && sample.action ? castSample(view.draft, sample.battle, sample.who) : view.draft
+    if (pane === 'battle' && sample.transition) {
+      const focus = sample.transition
+      const shot = new LookSample()
+      shot.battle = sample.battle
+      shot.who = sample.who
+      shot.part = 'target'
+      shot.phase = focus.phase
+      shot.remaining = focus.hp
+      shot.at.target = focus.mercy
+      shot.at.gauge = draft.lineups?.find((row) => row.id === shot.battle)?.tp ?? draft.tuning?.tp ?? 0
+      shot.draw(this.canvas, theme, draft)
+      this.canvas.dataset.state = 'edit/battle/phase/' + focus.phase
+      return
+    }
     if (pane === 'look') {
       const pages = view.sample.draw(this.canvas, theme, draft)
       this.canvas.dataset.state = 'edit/look/' + view.sample.part

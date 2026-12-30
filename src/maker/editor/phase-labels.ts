@@ -26,6 +26,17 @@ export const phaseLabels = {
     '次の段階では解除してから付与します。状態は上のメニューで作成します。',
   ],
   'gate.counter': ['全程', 'Phases', '段階数'],
+  'gate.after': ['预览转场后的状态', 'Show after transition', '切り替え後の状態を表示'],
+  'gate.beforeHelp': [
+    '正在预览本段门槛。试战从实际开局开始。',
+    'Preview at the current gate. Playtests start at the opening.',
+    '現在の段階の境界を表示中です。テストは開幕から始まります。',
+  ],
+  'gate.afterHelp': [
+    '正在预览跨过这道门槛后的状态，按每段最少回合推算。',
+    'Preview after this gate, assuming minimum turns in each phase.',
+    '各段階の最短ターンで、移行後の状態を表示中です。',
+  ],
   'gate.preview': ['查看这一段的选敌页', 'Preview this phase', 'この段階を確認'],
   'gate.sample': ['预览阶段', 'Preview phase', '段階をプレビュー'],
   'gate.hint': [

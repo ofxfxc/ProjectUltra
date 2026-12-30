@@ -1,7 +1,7 @@
-<details id="gate-book">
+<details id="gate-book" name="actor-controls">
   <summary>
     <span data-t="gate.title"></span>
-    <output id="gate-count"></output>
+    <span id="gate-count"></span>
   </summary>
   <div class="sheet">
     <small data-t="gate.help"></small>
@@ -47,6 +47,10 @@
         </label>
       </div>
       <small data-t="gate.note"></small>
+      <label class="gate-check">
+        <input type="checkbox" id="gate-after" />
+        <span data-t="gate.after"></span>
+      </label>
       <button id="gate-preview" data-t="gate.preview"></button>
     </div>
   </div>

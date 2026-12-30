@@ -107,6 +107,11 @@ function view(live: boolean) {
   if (!live) {
     setText(el('view'), t('editor'))
     const group = book.pane === 'battle' && book.draft.foes?.length
+    const gate = book.sample.transition
+    if (gate) {
+      setText(el('hint'), t(gate.after ? 'gate.afterHelp' : 'gate.beforeHelp'))
+      return
+    }
     const focus = book.sample.action
     const custom = book.pane === 'battle' && book.role().actSet
     setText(
