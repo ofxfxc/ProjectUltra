@@ -1,4 +1,5 @@
 /** @file 战斗各阶段的拦截点与通知。 */
+import type { BattleStatusDelta } from './status.ts'
 import type { TimingChart, StrikeGrade } from './strikes.ts'
 import type { TensionReadout, TargetReadout } from './readout.ts'
 import type { LineupRequest } from './lineup.ts'
@@ -74,6 +75,8 @@ export interface EnemyLife {
 
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
+  /** @brief 操作或逻辑步提交后，报告队员和敌人临时效果的新增、更新或移除。目标是效果 ID。 */
+  'battle:status': BattleStatusDelta
   /** @brief 计划收齐后、本轮计时前，改变队员顺序或间隔。取消时使用原始配置。 */
   'timing:chart': TimingChart
   /** @brief 调整本步判定时间 dt 或确认标志 confirm。取消会暂停本步判定条。 */

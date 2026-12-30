@@ -1,6 +1,7 @@
 /** @file 战斗读数。只依赖战斗逻辑，画布、无障碍界面和插件可以读取同一组值。 */
 import type { Encounter } from '../encounter.ts'
-import type { Command } from '../combat.ts'
+import { StatusChanges, freezeStatuses, matchingStatuses } from './status.ts'
+import type { Command, BattleStatus } from '../combat.ts'
 import type { Option } from './model.ts'
 
 /** @brief total 为已结算总量，available 为逐条应用预留和即时收入后的余额，cost 只预览，单位为百分比。 */
@@ -22,6 +23,8 @@ export interface TargetReadout {
   readonly maxHp: number
   readonly mercy?: number
   readonly tired?: boolean
+  /** @brief 当前状态快照。无临时效果时省略。 */
+  readonly statuses?: readonly Readonly<BattleStatus>[]
 }
 
 /** @brief 只在有消费明细的页面读选项，避免为了查询 TP 而执行作者的根菜单函数。 */
@@ -57,21 +60,25 @@ export function targetReadout(battle: Encounter, option?: Option): TargetReadout
     action,
     hp,
     maxHp,
+    ...(unit.statuses.length && { statuses: freezeStatuses(unit.statuses) }),
     ...(enemy && { mercy: enemy.mercy, tired: enemy.tired }),
   })
 }
 
 function same<T extends object>(a: T | undefined, b: T | undefined): boolean {
   if (!a || !b) return a === b
-  for (const k in a) if (a[k] !== b[k]) return false
+  for (const k in a) if (k !== 'statuses' && a[k] !== b[k]) return false
   return true
 }
 
 /** @brief 在操作完成后发布差值。先存快照再通知，监听器可在回调中改变选项或离开。 */
 export class Readouts {
+  private readonly changes = new StatusChanges()
   private tension?: TensionReadout
   private target?: TargetReadout
   publish(battle: Encounter) {
+    if (battle.scope.disposed) return
+    this.changes.publish(battle)
     if (battle.scope.disposed) return
     const { events } = battle
     const previous = this.tension
@@ -94,7 +101,7 @@ export class Readouts {
     if (battle.scope.disposed || (!this.target && battle.stage !== 'target')) return
     const before = this.target
     const current = targetReadout(battle)
-    if (same(before, current)) return
+    if (same(before, current) && matchingStatuses(before?.statuses, current?.statuses)) return
     this.target = current
     events.emit('menu:target', { battle, previous: before, current }, current?.id ?? before?.id)
   }

@@ -203,6 +203,12 @@
     "en": "The battle is configured, before individual enemies enter.",
     "ja": "戦闘の初期化が完了。これから敵が個別に登場します。"
   },
+  "battle:status": {
+    "target": "status.id",
+    "cancel": false,
+    "en": "A temporary effect was added, changed or removed on a party member or enemy after a committed step.",
+    "ja": "操作や更新の確定後、味方や敵の一時効果の追加、変化、解除を通知します。"
+  },
   "battle:step": {
     "target": "battle.id",
     "cancel": false,

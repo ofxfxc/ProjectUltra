@@ -1,4 +1,5 @@
 import { Readouts } from './encounter/readout.ts'
+export { type BattleStatusDelta, statusReadout } from './encounter/status.ts'
 export {
   targetReadout,
   tensionReadout,
