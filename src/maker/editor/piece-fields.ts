@@ -81,6 +81,9 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   number('x', 'coord-x')
   number('y', 'coord-y')
   number('amount', 'piece-units')
+  const cap = numeric(s, 'piece-capacity', (capacity, group) => edit({ capacity }, group))
+  el('piece-cap').append(cap.node)
+  sync.push((p) => cap.draw(p.capacity ?? 0, limits.capacity))
   number('chance', 'piece-rate')
   number('reach', 'piece-radius')
 
@@ -178,6 +181,12 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     el('piece-pulse').hidden = idle
     el('piece-reward').hidden = p.act !== 'drop' && p.act !== 'take'
     el('piece-units').hidden = p.gift === 'heal'
+    el('piece-cap').hidden = p.gift !== 'tea'
+    el('piece-limit').hidden = p.gift !== 'tea' || (p.act !== 'drop' && p.act !== 'take')
+    setText(
+      el('piece-limit'),
+      s.tr(p.capacity && p.amount > p.capacity ? 'piece.noSpace' : 'piece.capHint'),
+    )
     el('piece-rate').hidden = p.act !== 'drop'
     el('piece-listen').hidden = !listens(p)
     el('piece-send').hidden = !sends(p)

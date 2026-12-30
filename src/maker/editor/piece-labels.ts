@@ -117,6 +117,17 @@ export const pieceLabels = {
   'piece.sensor': ['触发方式', 'Trigger', 'きっかけ'],
   'piece.reach': ['半径 (px)', 'Radius (px)', '半径 (px)'],
   'piece.gift': ['奖励', 'Reward', '報酬'],
+  'piece.capacity': ['持有上限', 'Carry limit', '所持上限'],
+  'piece.capHint': [
+    '0 表示不限。超过上限时整份留在原处，房间事件可响应「背包已满」。',
+    '0 means no limit. If the whole stack cannot fit, it stays put and triggers Bag full.',
+    '0 は無制限。上限を超えると品物はその場に残り、「持ち物がいっぱいです」が発生します。',
+  ],
+  'piece.noSpace': [
+    '一次发放的数量已超过持有上限，即使空背包也拿不走。',
+    'This stack exceeds the limit even with an empty bag.',
+    '配布数が上限を超えています。空の鞄にも入りません。',
+  ],
   'piece.amount': ['数量', 'Amount', '数量'],
   'piece.chance': ['掉落概率 (%)', 'Drop chance (%)', 'ドロップ率 (%)'],
   'piece.write': ['触发后', 'After use', '作動後'],

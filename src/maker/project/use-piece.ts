@@ -29,12 +29,19 @@ function openChest(game: Game, p: Piece) {
     flash(w, p, '…')
     return false
   }
-  const { gift, amount, chance } = p
+  const { gift, amount, chance, capacity } = p
   const { at, search } = landingAt(w, p)
   const result = game.loot.drop(
     prize(p.id),
     at,
-    [{ prefab: prizePrefab, data: { gift, amount }, weight: chance }, { weight: 100 - chance }],
+    [
+      {
+        prefab: prizePrefab,
+        data: { gift, amount, ...(gift === 'tea' && capacity ? { capacity } : {}) },
+        weight: chance,
+      },
+      { weight: 100 - chance },
+    ],
     search,
   )
   // 取消或位置被堵住时允许再尝试。抽到空的也必须记录已开。
@@ -60,7 +67,11 @@ function use(game: Game, p: Piece) {
       })
       return
     case 'take':
-      if (game.loot.take(p.id, reward(p)) !== 'taken') return
+      if (
+        game.loot.take(p.id, reward(p), p.gift === 'tea' && p.capacity ? p.capacity : undefined) !==
+        'taken'
+      )
+        return
       break
     case 'drop':
       if (!openChest(game, p)) return
@@ -76,7 +87,7 @@ function bind(game: Game, life: ObjectLife, d: Atlas, p?: Piece) {
     scope.on(
       'npc:interact',
       () => {
-        game.loot.take(id, reward(gift))
+        game.loot.take(id, reward(gift), gift.capacity || undefined)
       },
       { target: id },
     )

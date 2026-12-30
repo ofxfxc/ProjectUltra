@@ -22,7 +22,12 @@ export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off
 export const planes = ['floor', 'feet', 'front'] as const
 export const paintRange = { offset: [-1536, 1536], opacity: [0, 100] } as const
 export const grants = ['gold', 'tea', 'heal'] as const
-export const limits = { amount: [1, 99], chance: [0, 100], reach: [24, 320] } as const
+export const limits = {
+  capacity: [0, 9999],
+  amount: [1, 99],
+  chance: [0, 100],
+  reach: [24, 320],
+} as const
 export type Operation = (typeof acts)[number]
 
 /** @brief id 存在读档记录中。移动、删除相邻对象和改外观都不会改变 id。 */
@@ -55,6 +60,8 @@ export interface Piece extends Point {
   reach: number
   gift: (typeof grants)[number]
   amount: number
+  /** @brief 此次领取后允许的道具持有总量。0 或省略沿用不限制，不改变其他来源的上限。 */
+  capacity?: number
   landing?: Landing
   /** @brief 门的连接。未连接时仍可显示锁上的提示。 */
   route?: Route
@@ -163,6 +170,9 @@ export function readPieces(value: unknown, map: Placement) {
       watch: pick(channels, p.watch, name + '.watch'),
       gift: pick(grants, p.gift, name + '.gift'),
       amount: integer(p.amount, limits.amount, name + '.amount'),
+      ...(p.capacity === undefined
+        ? {}
+        : { capacity: integer(p.capacity, limits.capacity, name + '.capacity') }),
       ...(p.landing === undefined ? {} : { landing: readLanding(p.landing, name + '.landing') }),
       ...(p.route === undefined ? {} : { route: readRoute(p.route, name + '.route') }),
       chance: integer(p.chance, limits.chance, name + '.chance'),

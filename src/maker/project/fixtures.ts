@@ -104,6 +104,9 @@ export function readPrize(data: unknown) {
   return {
     gift: pick(grants, row.gift, 'prize.gift'),
     amount: integer(row.amount, limits.amount, 'prize.amount'),
+    ...(row.capacity === undefined
+      ? {}
+      : { capacity: integer(row.capacity, limits.capacity, 'prize.capacity') }),
   }
 }
 
