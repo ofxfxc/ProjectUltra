@@ -83,7 +83,8 @@ function view(live: boolean) {
   const sample = book.pane === 'waves' && original(book.score)
   button('demo').hidden = !sample
   button('test-load').hidden = !stage.trials.has(book.draft)
-  const [action, help] = preview[book.pane]
+  const objects = book.pane === 'map' && book.board.editing
+  const [action, help] = objects ? (['piece.test', 'piece.help'] as const) : preview[book.pane]
   setText(button('try'), t(action))
   if (!live) {
     setText(el('view'), t('editor'))
@@ -91,7 +92,7 @@ function view(live: boolean) {
     return
   }
   const field = stage.mode === 'world' || stage.mode === 'map'
-  setText(el('hint'), (field ? t('start') + ' ' : '') + t('controls'))
+  setText(el('hint'), (field ? t(objects ? 'piece.play' : 'start') + ' ' : '') + t('controls'))
 }
 
 book.refresh = (full) => {
@@ -122,7 +123,8 @@ function run(mode: Mode, resume = false) {
 }
 button('play').onclick = () => run('world')
 button('test-load').onclick = () => run('world', true)
-button('try').onclick = () => run(book.pane === 'look' ? 'battle' : book.pane)
+button('try').onclick = () =>
+  run(book.pane === 'look' ? 'battle' : book.pane === 'map' && book.board.editing ? 'world' : book.pane)
 button('demo').onclick = () => run('demo')
 button('stop').onclick = () => book.refresh(false)
 button('pause').onclick = () => stage.pause()

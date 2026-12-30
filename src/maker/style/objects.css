@@ -1,0 +1,171 @@
+/* 地图检查器。坐标与开关保持可键盘访问，通道上的点标出有实际连接的信号。 */
+#object-sheet,
+#piece-fields {
+  gap: 13px;
+}
+#piece-count {
+  color: var(--b);
+  font-size: 13px;
+}
+#piece-count:empty {
+  display: none;
+}
+.piece-tools {
+  display: flex;
+  gap: 7px;
+}
+.piece-tools select {
+  flex: 1 1 auto;
+  width: 0;
+}
+.piece-tools button {
+  flex: none;
+  padding-inline: 9px;
+  font-size: 14px;
+}
+#piece-add {
+  color: var(--a);
+  border-color: #318d82;
+  font-variant-numeric: tabular-nums;
+}
+#piece-delete {
+  color: #ff9ab6;
+}
+#piece-empty,
+#piece-preview {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  line-height: 1.55;
+  border-radius: 6px;
+  background: #0d101d;
+  border: 1px solid var(--edge);
+}
+#piece-art,
+#piece-place {
+  display: grid;
+  grid-template-columns: 62px repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 9px;
+}
+#piece-place {
+  grid-template-columns: minmax(60px, 1fr) minmax(60px, 1fr) auto;
+}
+#piece-sample {
+  width: 100%;
+  image-rendering: pixelated;
+  align-self: center;
+  background: #090e1e;
+  border-radius: 4px;
+}
+#piece-wall {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  cursor: pointer;
+}
+#piece-wall input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+#piece-wall span {
+  margin: 0;
+}
+#piece-message b {
+  font-weight: 500;
+}
+#piece-wire,
+#piece-preview,
+#piece-fields {
+  min-width: 0;
+}
+.piece-wire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+#piece-fields .pair {
+  gap: 10px;
+}
+#piece-switches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+#piece-switches button {
+  position: relative;
+  color: var(--dim);
+  padding: 0;
+  background: #121423;
+}
+#piece-switches button[data-used]::after {
+  position: absolute;
+  bottom: 4px;
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--b);
+}
+#piece-switches button[aria-pressed='true'] {
+  color: var(--a);
+  background: #132e2f;
+  border-color: var(--a);
+}
+#piece-links {
+  color: var(--b);
+}
+#piece-unwired,
+#piece-blocked {
+  color: var(--pink);
+  font-size: 14px;
+}
+#piece-fields [aria-invalid='true'] {
+  border-color: var(--pink);
+}
+@media (max-width: 1059px) {
+  #piece-fields label > span,
+  #object-sheet select,
+  #object-sheet button,
+  #object-sheet input {
+    font-size: 14px;
+  }
+  #piece-fields select,
+  #object-sheet input {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 406px) {
+  #piece-fields label > span,
+  #object-sheet select,
+  #object-sheet button,
+  #object-sheet input {
+    font-size: 13px;
+  }
+  #piece-art {
+    grid-template-columns: 46px repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #piece-place {
+    gap: 6px;
+  }
+  #piece-preview {
+    padding: 8px;
+  }
+  #piece-switches {
+    gap: 3px;
+  }
+  .piece-tools {
+    gap: 5px;
+  }
+  .piece-tools button {
+    padding-inline: 6px;
+  }
+  #object-sheet select {
+    padding-inline: 4px;
+  }
+}

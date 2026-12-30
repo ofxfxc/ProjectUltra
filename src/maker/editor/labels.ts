@@ -1,9 +1,11 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { pieceLabels } from './piece-labels.ts'
 import { tacticLabels } from './tactic-labels.ts'
 import { lookLabels } from './look-labels.ts'
 import { languages, type Locale } from '../project/draft.ts'
 
 export const labels = {
+  ...pieceLabels,
   ...lookLabels,
   ...tacticLabels,
   'trial.load': ['读试玩档', 'Load test save', 'テスト読込'],
@@ -26,7 +28,6 @@ export const labels = {
   redo: ['重做', 'Redo', 'やり直す'],
   story: ['剧本', 'Story', '台本'],
   map: ['地图', 'Map', 'マップ'],
-  'piece.text': ['物件文本', 'Object text', 'オブジェクトの文'],
   location: ['放置位置', 'Place on map', '配置するもの'],
   spawn: ['出发点', 'Start', '出発地点'],
   post: ['向导', 'Guide', '案内人'],

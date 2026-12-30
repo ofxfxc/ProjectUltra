@@ -1,0 +1,113 @@
+/** @file 物件检查器。选择项与数值范围直接读取剧本格式，打字中间态留在输入框。 */
+import { fixtureNames } from '../../kit/objects/names.ts'
+import { drawFixture } from '../../kit/index.ts'
+import {
+  acts,
+  channels,
+  grants,
+  limits,
+  messageLength,
+  portraits,
+  pulses,
+  sensors,
+  showWhen,
+  type Icon,
+  type Piece,
+} from '../project/pieces.ts'
+import { mapLimits } from '../project/placement.ts'
+import { languages } from '../project/draft.ts'
+import { listens, sends } from './board.ts'
+import { el, input, options, select, setText } from './dom.ts'
+import { numeric } from './numeric.ts'
+import type { Session } from './state.ts'
+
+export type PieceEdit = Partial<Omit<Piece, 'id'>>
+export type ChangePiece = (patch: PieceEdit, group?: string) => boolean
+export function iconName(s: Session, icon: Icon) {
+  if (icon === 'chest' && s.draft.locale === 'en') return 'Chest'
+  return fixtureNames[icon][languages.indexOf(s.draft.locale)]
+}
+
+/** @brief DOM 只建立一次。连续移动或输入时不替换焦点所在的控件。 */
+export function pieceFields(s: Session, edit: ChangePiece) {
+  const sync: ((p: Piece) => void)[] = []
+  const art = el<HTMLCanvasElement>('piece-sample')
+  const ctx = art.getContext('2d')!
+  const solid = input('piece-solid')
+  const text = el<HTMLTextAreaElement>('piece-text')
+  text.maxLength = messageLength
+  text.oninput = () => {
+    const p = s.board.selected(s.draft)
+    if (p) edit({ text: { ...p.text, [s.draft.locale]: text.value } }, 'piece-text')
+  }
+  text.onblur = () => s.history.split()
+  solid.onchange = () => {
+    if (!edit({ solid: solid.checked })) solid.checked = !solid.checked
+  }
+
+  function number(key: 'x' | 'y' | 'amount' | 'chance' | 'reach', container: string) {
+    const field = numeric(s, 'piece-' + key, (n, group) => edit({ [key]: n }, group))
+    el(container).append(field.node)
+    sync.push((p) => field.draw(p[key], key === 'x' || key === 'y' ? mapLimits[key] : limits[key]))
+  }
+  number('x', 'coord-x')
+  number('y', 'coord-y')
+  number('amount', 'piece-units')
+  number('chance', 'piece-rate')
+  number('reach', 'piece-radius')
+
+  function list<K extends 'icon' | 'act' | 'show' | 'watch' | 'sensor' | 'gift' | 'write' | 'channel'>(
+    key: K,
+    values: readonly Piece[K][],
+    label: (v: Piece[K]) => string,
+  ) {
+    const node = select('piece-' + key)
+    node.onchange = () => {
+      const patch: Partial<Piece> = { [key]: node.value }
+      if (patch.act === 'switch' && s.board.selected(s.draft)?.write === 'none') patch.write = 'toggle'
+      if (!edit(patch)) node.value = s.board.selected(s.draft)?.[key] ?? ''
+    }
+    let locale = ''
+    sync.push((p) => {
+      if (s.draft.locale !== locale) {
+        options(node, values, (_, i) => label(values[i]))
+        locale = s.draft.locale
+      }
+      node.value = p[key]
+    })
+  }
+  list('icon', portraits, (icon) => iconName(s, icon))
+  list('act', acts, (v) => s.tr(`act.${v}`))
+  list('show', showWhen, (v) => s.tr(`spawn.${v}`))
+  list('watch', channels, (v) => v)
+  list('sensor', sensors, (v) => s.tr(`sense.${v}`))
+  list('gift', grants, (v) => s.tr(`gift.${v}`))
+  list('write', pulses, (v) => s.tr(`send.${v}`))
+  list('channel', channels, (v) => v)
+
+  return (p: Piece) => {
+    const tag = s.draft.locale
+    for (const f of sync) f(p)
+    solid.checked = p.solid
+    ctx.clearRect(0, 0, art.width, art.height)
+    drawFixture(ctx, p.icon, 36, 52, 0.24)
+    const message = p.act === 'talk' || p.act === 'save'
+    el('piece-message').hidden = !message
+    if (message) {
+      setText(el('piece-subject'), s.tr(p.act === 'save' ? 'piece.save' : 'piece.text') + ' · ' + tag)
+      text.lang = tag
+      text.placeholder = s.tr('piece.noText')
+      if (text.value !== p.text[tag]) text.value = p.text[tag]
+      setText(el('piece-length'), text.value.length + '/' + messageLength)
+    }
+    const idle = p.act === 'idle'
+    el('piece-method').hidden = idle
+    el('piece-pulse').hidden = idle
+    el('piece-reward').hidden = p.act !== 'drop' && p.act !== 'take'
+    el('piece-units').hidden = p.gift === 'heal'
+    el('piece-rate').hidden = p.act !== 'drop'
+    el('piece-listen').hidden = !listens(p)
+    el('piece-send').hidden = !sends(p)
+    el('piece-trial').hidden = p.act !== 'save'
+  }
+}

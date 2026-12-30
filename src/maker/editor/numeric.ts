@@ -2,7 +2,11 @@
 import type { Session } from './state.ts'
 
 /** @brief 输入控件不把无效中间值写进历史。连续有效输入共用一个撤销点。 */
-export function numeric(session: Session, id: string, set: (n: number, group: string) => void) {
+export function numeric(
+  session: Session,
+  id: string,
+  set: (n: number, group: string) => void | boolean,
+) {
   const node = document.createElement('input')
   node.type = 'number'
   node.step = '1'
@@ -14,8 +18,8 @@ export function numeric(session: Session, id: string, set: (n: number, group: st
     const valid = Number.isSafeInteger(n) && node.validity.valid
     node.setAttribute('aria-invalid', String(!valid))
     if (valid) {
-      committed = n
-      set(n, id)
+      if (set(n, id) === false) node.setAttribute('aria-invalid', 'true')
+      else committed = n
     }
   }
   node.onblur = () => {

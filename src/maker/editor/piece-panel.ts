@@ -1,0 +1,157 @@
+/** @file 管理地图物件的新增、选择、撤销回显与八个信号的取景。 */
+import type { Point } from '../../engine/index.ts'
+import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
+import { button, el, options, select, setText } from './dom.ts'
+import { endings, link, listens, makePiece, sends } from './board.ts'
+import { iconName, pieceFields, type PieceEdit } from './piece-fields.ts'
+import type { Session } from './state.ts'
+
+export class PiecePanel {
+  private readonly book: Session
+  private readonly template = select('piece-template')
+  private readonly ending = select('piece-ending')
+  private readonly list = select('piece-list')
+  private readonly fields: (p: Piece) => void
+  private readonly switches: HTMLButtonElement[] = []
+  private locale = ''
+
+  constructor(s: Session) {
+    this.book = s
+    button('route-tab').onclick = () => this.choose()
+    button('objects-tab').onclick = () => this.choose(s.board.id ?? '')
+    button('piece-add').onclick = () => this.add()
+    button('piece-copy').onclick = () => this.add(s.board.selected(s.draft))
+    button('piece-delete').onclick = () => this.remove()
+    this.list.onchange = () => this.choose(this.list.value)
+    this.ending.onchange = () => {
+      s.board.ending = endings[this.ending.selectedIndex]
+      s.refresh(false)
+    }
+    for (const channel of channels) {
+      const b = document.createElement('button')
+      b.textContent = channel
+      b.dataset.wire = channel
+      b.onclick = () => {
+        const on = s.board.on
+        if (!on.delete(channel)) on.add(channel)
+        s.refresh(false)
+      }
+      el('piece-switches').append(b)
+      this.switches.push(b)
+    }
+    this.fields = pieceFields(s, (patch, group) => this.change(patch, group))
+  }
+
+  /** @brief 选择不进入撤销栈。按稳定 id 定位，删除时只改变相邻编号。 */
+  choose(id?: string) {
+    const s = this.book
+    s.board.id = id
+    s.history.split()
+    s.refresh(false)
+  }
+  private add(source?: Piece) {
+    const s = this.book
+    if ((s.draft.pieces?.length ?? 0) >= maxPieces) return
+    const p = makePiece(s.draft, this.template.value as Operation, source)
+    s.board.id = p.id
+    s.edit((d) => {
+      ;(d.pieces ??= []).push(p)
+    })
+  }
+
+  private remove() {
+    const s = this.book,
+      list = s.draft.pieces
+    if (!list) return
+    const at = list.findIndex((p) => p.id === s.board.id)
+    if (at < 0) return
+    s.board.id = (list[at + 1] ?? list[at - 1])?.id ?? ''
+    s.edit((d) => {
+      d.pieces!.splice(at, 1)
+      if (!d.pieces!.length) delete d.pieces
+    })
+  }
+
+  private change(patch: PieceEdit, group?: string) {
+    const s = this.book,
+      p = s.board.selected(s.draft)
+    if (!p) return false
+    const valid = clearStart(s.draft.map, { ...p, ...patch })
+    el('piece-blocked').hidden = valid
+    if (!valid) return false
+    const i = s.draft.pieces!.indexOf(p)
+    s.edit((d) => Object.assign(d.pieces![i], patch), group)
+    return true
+  }
+  move({ x, y }: Point, group: string) {
+    return this.change({ x, y }, group)
+  }
+
+  private preview(p: Piece, pieces: readonly Piece[]) {
+    const { tr, board } = this.book
+    const routes = pieces.flatMap((q, i) => (link(p, q) || link(q, p) ? [i + 1] : []))
+    const links = el('piece-links')
+    links.hidden = !routes.length
+    if (routes.length) setText(links, tr('piece.outputs') + ' · ' + routes.join(', '))
+    el('piece-unwired').hidden = !listens(p) || pieces.some((q) => sends(q) && q.channel === p.watch)
+    this.ending.value = board.ending
+    for (const [i, b] of this.switches.entries()) {
+      const key = channels[i]
+      b.setAttribute('aria-pressed', String(board.on.has(key)))
+      b.toggleAttribute(
+        'data-used',
+        pieces.some((q) => (sends(q) && q.channel === key) || (listens(q) && q.watch === key)),
+      )
+    }
+  }
+
+  draw() {
+    const s = this.book,
+      { tr, board, draft } = s,
+      pieces = draft.pieces ?? []
+    const open = board.editing
+    el('route-sheet').hidden = open
+    el('object-sheet').hidden = !open
+    setText(el('piece-count'), pieces.length ? String(pieces.length) : '')
+    button('route-tab').setAttribute('aria-pressed', String(!open))
+    button('objects-tab').setAttribute('aria-pressed', String(open))
+    if (!open) return
+    if (this.locale !== draft.locale) {
+      const before = this.template.value
+      options(this.template, acts, (_, i) => tr(`seed.${acts[i]}`))
+      this.template.value = before || 'save'
+      options(this.ending, endings, (_, i) =>
+        tr(
+          endings[i] === 'start' ? 'spawn.before' : endings[i] === 'safe' ? 'spawn.safe' : 'spawn.quiet',
+        ),
+      )
+      this.locale = draft.locale
+    }
+    const chosen = board.selected(draft)
+    board.id = chosen?.id ?? ''
+    el('piece-blocked').hidden = true
+    el('piece-fields').hidden = !chosen
+    el('piece-empty').hidden = !!chosen
+    button('piece-add').disabled =
+      button('piece-copy').disabled =
+      this.template.disabled =
+        pieces.length >= maxPieces
+    setText(button('piece-add'), tr('piece.add') + ' ' + pieces.length + '/' + maxPieces)
+    if (!chosen) return
+    const names = pieces.map((p, i) => i + 1 + ' · ' + iconName(s, p.icon))
+    const list = this.list.options
+    if (
+      list.length !== pieces.length ||
+      pieces.some((p, i) => list[i].value !== p.id || list[i].text !== names[i])
+    ) {
+      options(
+        this.list,
+        pieces.map((p) => p.id),
+        (_, i) => names[i],
+      )
+    }
+    this.list.value = chosen.id
+    this.fields(chosen)
+    this.preview(chosen, pieces)
+  }
+}

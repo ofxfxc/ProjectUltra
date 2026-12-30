@@ -238,7 +238,9 @@ export class Panel {
     if (s.pane === 'look') this.look.draw()
     if (s.pane === 'waves') this.matrix.draw()
     if (s.pane === 'map') this.placement.draw(full)
-    setText(el('name'), d.lines[d.locale].title)
+    const title = d.lines[d.locale].title
+    setText(el('name'), title)
+    el('name').title = title
     button('undo').disabled = !s.history.canUndo
     button('redo').disabled = !s.history.canRedo
     el('cache').parentElement!.classList.toggle('warning', !s.saved)

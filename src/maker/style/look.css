@@ -226,21 +226,3 @@
     padding-inline: 11px;
   }
 }
-
-/* 竖屏调参时，保留画布。进入试战或横屏时让控制区重新跟随页面。 */
-@media (max-width: 870px) and (orientation: portrait) and (min-height: 520px) {
-  body[data-look] #stage {
-    display: contents;
-  }
-  body[data-look] .screen {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    box-shadow:
-      0 1px 0 var(--edge),
-      0 5px 14px #05050dbb;
-  }
-  body[data-look] :is(button, input, select) {
-    scroll-margin-top: min(57vw, 438px);
-  }
-}

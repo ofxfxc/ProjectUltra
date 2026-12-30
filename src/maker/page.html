@@ -234,25 +234,123 @@
           </details>
         </div>
         <div class="pane" id="map" hidden>
-          <label>
-            <span data-t="behavior"></span>
-            <select id="behavior"></select>
-          </label>
-          <div>
-            <small data-t="location"></small>
-            <div id="positions" class="pair"></div>
+          <div class="pair switcher">
+            <button id="route-tab" data-t="piece.route"></button>
+            <button id="objects-tab">
+              <span data-t="piece.tab"></span>
+              <span id="piece-count"></span>
+            </button>
           </div>
-          <div class="pair">
-            <label data-knob="x"></label>
-            <label data-knob="y"></label>
+          <div id="route-sheet" class="sheet">
+            <label>
+              <span data-t="behavior"></span>
+              <select id="behavior"></select>
+            </label>
+            <div>
+              <small data-t="location"></small>
+              <div id="positions" class="pair"></div>
+            </div>
+            <div class="pair">
+              <label data-knob="x"></label>
+              <label data-knob="y"></label>
+            </div>
+            <p role="status" id="overlap" hidden data-t="overlap"></p>
+            <label data-knob="delay"></label>
+            <div class="pair" id="pursuit">
+              <label data-knob="reach"></label>
+              <label data-knob="pace"></label>
+            </div>
+            <small id="paths-tip"></small>
           </div>
-          <p role="status" id="overlap" hidden data-t="overlap"></p>
-          <label data-knob="delay"></label>
-          <div class="pair" id="pursuit">
-            <label data-knob="reach"></label>
-            <label data-knob="pace"></label>
+          <div id="object-sheet" class="sheet" hidden>
+            <div class="piece-tools">
+              <select id="piece-template" data-hint="piece.template"></select>
+              <button id="piece-add" data-t="piece.add"></button>
+            </div>
+            <small id="piece-empty" data-t="piece.empty"></small>
+            <div id="piece-fields" class="sheet" hidden>
+              <div class="piece-tools">
+                <select id="piece-list" data-hint="piece.list"></select>
+                <button id="piece-copy" data-t="copy"></button>
+                <button id="piece-delete" data-t="remove"></button>
+              </div>
+              <div id="piece-art">
+                <canvas id="piece-sample" aria-hidden="true" width="72" height="64"></canvas>
+                <label>
+                  <span data-t="piece.icon"></span>
+                  <select id="piece-icon"></select>
+                </label>
+                <label>
+                  <span data-t="piece.act"></span>
+                  <select id="piece-act"></select>
+                </label>
+              </div>
+              <div id="piece-place">
+                <label id="coord-x"><span>X</span></label>
+                <label id="coord-y"><span>Y</span></label>
+                <label id="piece-wall">
+                  <input type="checkbox" id="piece-solid" />
+                  <span data-t="piece.solid"></span>
+                </label>
+              </div>
+              <p role="status" id="piece-blocked" hidden data-t="piece.blocked"></p>
+              <div class="pair" id="piece-method">
+                <label>
+                  <span data-t="piece.sensor"></span>
+                  <select id="piece-sensor"></select>
+                </label>
+                <label id="piece-radius"><span data-t="piece.reach"></span></label>
+              </div>
+              <label id="piece-message">
+                <span>
+                  <b id="piece-subject"></b>
+                  <output id="piece-length" for="piece-text"></output>
+                </span>
+                <textarea id="piece-text" rows="2"></textarea>
+              </label>
+              <div class="pair" id="piece-reward">
+                <label>
+                  <span data-t="piece.gift"></span>
+                  <select id="piece-gift"></select>
+                </label>
+                <label id="piece-units"><span data-t="piece.amount"></span></label>
+                <label id="piece-rate"><span data-t="piece.chance"></span></label>
+              </div>
+              <div class="piece-wire">
+                <div class="pair">
+                  <label>
+                    <span data-t="piece.show"></span>
+                    <select id="piece-show"></select>
+                  </label>
+                  <label id="piece-listen">
+                    <span data-t="piece.watch"></span>
+                    <select id="piece-watch"></select>
+                  </label>
+                </div>
+                <div class="pair" id="piece-pulse">
+                  <label>
+                    <span data-t="piece.write"></span>
+                    <select id="piece-write"></select>
+                  </label>
+                  <label id="piece-send">
+                    <span data-t="piece.channel"></span>
+                    <select id="piece-channel"></select>
+                  </label>
+                </div>
+                <small id="piece-links" hidden></small>
+                <small id="piece-unwired" hidden role="status" data-t="piece.noWire"></small>
+                <small id="piece-trial" hidden data-t="piece.slot"></small>
+              </div>
+              <div id="piece-preview">
+                <label>
+                  <span data-t="piece.snapshot"></span>
+                  <select id="piece-ending"></select>
+                </label>
+                <div id="piece-switches" role="group" data-hint="piece.preview"></div>
+                <small data-t="piece.previewHelp"></small>
+              </div>
+            </div>
           </div>
-          <small id="paths-tip"></small>
         </div>
         <div class="pane" id="battle" hidden>
           <div class="pair switcher">

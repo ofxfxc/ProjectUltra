@@ -8,6 +8,9 @@ import {
   type Placement,
   type Target,
 } from '../project/placement.ts'
+import { clearStart } from '../project/pieces.ts'
+import { PiecePanel } from './piece-panel.ts'
+import { pickPiece } from './board.ts'
 import { el, select, options, setText } from './dom.ts'
 import { markers, pinColors } from './paths.ts'
 import type { Session } from './state.ts'
@@ -32,10 +35,12 @@ function constrain(n: number, axis: 'x' | 'y') {
 /** @brief 为地图创建一组静态控件。切换语言、撤销或加载作品时仅同步内容。 */
 export class PlacementUI {
   private readonly book: Session
+  private readonly objects: PiecePanel
   private readonly knobs: (() => void)[] = []
   private readonly pins = new Map<Target, HTMLButtonElement>()
   constructor(s: Session) {
     this.book = s
+    this.objects = new PiecePanel(s)
     const behavior = select('behavior')
     behavior.onchange = () =>
       s.edit(({ map }) => {
@@ -69,7 +74,11 @@ export class PlacementUI {
     const s = this.book,
       k = s.target
     const at = { x: constrain(point.x, 'x'), y: constrain(point.y, 'y') }
-    const valid = separated({ ...s.draft.map, [k]: at })
+    if (s.board.editing) return this.objects.move(at, group)
+    const next = { ...s.draft.map, [k]: at }
+    const blocked = s.draft.pieces?.some((p) => !clearStart(next, p))
+    const valid = !blocked && separated(next)
+    setText(el('overlap'), s.tr(blocked ? 'piece.blocked' : 'overlap'))
     el('overlap').hidden = valid
     if (!valid) return false
     s.edit((d) => {
@@ -131,17 +140,41 @@ export class PlacementUI {
       if (!allowed() || drag || e.button !== 0 || !e.isPrimary) return
       const p = local(e),
         map = s.draft.map,
-        name = hit(map, p, s.target)
-      if (!name && (p.y < mapLimits.y[0] - 10 || p.y > mapLimits.y[1] + 10)) return
+        name = s.board.editing ? undefined : hit(map, p, s.target),
+        piece = s.board.editing
+          ? pickPiece(s.draft.pieces ?? [], p, s.board.selected(s.draft))
+          : undefined,
+        target = name ? map[name] : piece
+      if (s.board.editing && !s.draft.pieces?.length) return
+      if (!target && (p.y < mapLimits.y[0] - 10 || p.y > mapLimits.y[1] + 10)) return
       e.preventDefault()
       s.history.split()
+      canvas.focus({ preventScroll: true })
       canvas.setPointerCapture(e.pointerId)
       drag = {
         id: e.pointerId,
-        offset: name ? { x: map[name].x - p.x, y: map[name].y - p.y } : { x: 0, y: 0 },
+        offset: target ? { x: target.x - p.x, y: target.y - p.y } : { x: 0, y: 0 },
       }
       if (name) this.choose(name)
+      else if (piece) this.objects.choose(piece.id)
       else move(e)
+    })
+    const arrows: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }
+    canvas.addEventListener('keydown', (e) => {
+      if (!allowed() || drag || e.altKey || e.ctrlKey || e.metaKey || !Object.hasOwn(arrows, e.key))
+        return
+      const p = s.board.editing ? s.board.selected(s.draft) : s.draft.map[s.target]
+      if (!p) return
+      const [dx, dy] = arrows[e.key],
+        step = e.shiftKey ? 8 : 1
+      e.preventDefault()
+      if (!e.repeat) s.history.split()
+      this.place({ x: p.x + dx * step, y: p.y + dy * step }, 'nudge')
     })
     canvas.addEventListener('pointermove', move)
     canvas.addEventListener('pointerup', move)
@@ -153,6 +186,7 @@ export class PlacementUI {
     })
   }
   draw(full: boolean) {
+    this.objects.draw()
     const s = this.book,
       map = s.draft.map,
       active = markers(map)
