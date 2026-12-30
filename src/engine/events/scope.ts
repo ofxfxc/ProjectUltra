@@ -36,6 +36,26 @@ export class EventScope<M extends object = Record<string, unknown>> extends Life
       this.owner,
     )
   }
+  /** @brief 提交可拦截的请求。拦截期间作用域若被释放，默认动作也会撤销。 */
+  request<K extends EventKey<M>, R>(
+    key: K,
+    data: Payload<M, K>,
+    apply: (value: Payload<M, K>, signal: Signal<Payload<M, K>>) => R,
+    target?: EventTargetId,
+  ): R | undefined {
+    if (this.disposed) return
+    return this.events.causedBy(
+      this.events.current,
+      () =>
+        this.events.request(
+          key,
+          data,
+          (value, signal) => (this.disposed ? undefined : apply(value, signal)),
+          target,
+        ),
+      this.owner,
+    )
+  }
   private timed(call: Alarm): Alarm {
     const { events, owner } = this
     const cause = events.current

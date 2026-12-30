@@ -94,13 +94,14 @@ export class EventBus<M extends object = Record<string, unknown>> {
   private generation = 0
   /** @brief 读档时丢弃旧时间轴，清除冷却并恢复随机流，保留注册的规则。 */
   restart(seed = 1) {
-    if (this.depth || this.clock.advancing) throw new Error('请在模拟步之间读档')
+    if (this.depth || this.applying || this.clock.advancing) throw new Error('请在模拟步之间读档')
     this.dice.state = seed
     this.clock.reset()
     this.generation++
   }
   private next = 0
   private depth = 0
+  private applying = 0
   private spent = 0
   private parent?: number
   private origin?: string
@@ -232,6 +233,39 @@ export class EventBus<M extends object = Record<string, unknown>> {
       return signal as Signal<Payload<M, K>>
     } finally {
       if (root) this.queued.length = 0
+    }
+  }
+
+  /**
+   * @brief 同步派发一个可拦截的请求。只有放行后才执行默认动作，其内部事件继承本次请求的编号。
+   * @param key 请求名或强类型通道。
+   * @param data 拦截器可以在提交前修改的参数。
+   * @param apply 接收修改后的参数与原始信号。返回值直接交给调用者，异常向调用者传播。
+   * @param target 可按实例、内容 id 或数字索引过滤。
+   * @return 取消或超过嵌套上限时返回 undefined。需要区分时可让成功动作返回 true。
+   */
+  request<K extends EventKey<M>, R>(
+    key: K,
+    data: Payload<M, K>,
+    apply: (value: Payload<M, K>, signal: Signal<Payload<M, K>>) => R,
+    target?: EventTargetId,
+  ): R | undefined {
+    // 默认动作之间可以直接调用 request。此时派发栈可能已清空，需另行限制嵌套。
+    if (this.applying >= 32) {
+      this.overflow({ key, value: data, target, parent: this.parent, origin: this.origin })
+      return
+    }
+    const signal = this.emit(key, data, target)
+    if (signal.cancelled) return
+    this.applying++
+    try {
+      return this.causedBy(signal.id, () => {
+        const result = apply(signal.data, signal)
+        synchronous(result)
+        return result
+      })
+    } finally {
+      this.applying--
     }
   }
 
