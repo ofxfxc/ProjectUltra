@@ -99,6 +99,17 @@ export interface BattleEvents {
   'enemy:withdraw': EnemyLife
   /** @brief 进入战斗或已结算 TP、预留余额、消耗预览、黑暗状态变化。重绘不触发。 */
   'battle:tp': { battle: Encounter; previous?: TensionReadout; current: TensionReadout }
+  /** @brief 脚本申请增加或抽走已到账 TP。可以取消或重写 amount。 */
+  'battle:tpRequest': { battle: Encounter; source: string; amount: number }
+  /** @brief 脚本请求已处理。报告实际变化，包含触顶和被预留挡住的零变化。 */
+  'battle:tpAdjusted': {
+    battle: Encounter
+    source: string
+    amount: number
+    applied: number
+    previous: number
+    current: number
+  }
   /** @brief 打开目标页、移动至另一目标、目标读数变化或退出选取。离开时 current 为空。 */
   'menu:target': { battle: Encounter; previous?: TargetReadout; current?: TargetReadout }
   /** @brief 敌人实例已完成初始化。可挂载当前个体的行为。 */

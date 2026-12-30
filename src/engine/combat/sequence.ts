@@ -19,17 +19,22 @@ export function readSequence(value: BattleRules['defer']) {
   })
 }
 
-/** @brief 根据本场规则推导实际顺序，不执行动作回调或修改输入队列。 */
-export function orderedPlans(draft: BattleDraft, plans: readonly Plan[]) {
-  const stages = draft.rules.defer
-  if (!stages?.length || plans.length < 2) return plans
+/** @internal 未延迟的行动为第 0 批。预留计算与实际结算共用同一分类。 */
+export function batchOf(draft: BattleDraft) {
+  const stages = draft.rules.defer ?? []
   const distinct = stages.some((group) => group.includes('pacify'))
-  function rank({ actor, command: c }: Plan) {
+  return function rank({ actor, command: c }: Plan) {
     const kind =
       distinct && c.kind === 'magic' && draft.heroes[actor].skills[c.index].effect.pacify
         ? 'pacify'
         : c.kind
-    return stages!.findIndex((group) => group.includes(kind))
+    return 1 + stages.findIndex((group) => group.includes(kind))
   }
+}
+
+/** @brief 根据本场规则推导实际顺序，不执行动作回调或修改输入队列。 */
+export function orderedPlans(draft: BattleDraft, plans: readonly Plan[]) {
+  if (!draft.rules.defer?.length || plans.length < 2) return plans
+  const rank = batchOf(draft)
   return [...plans].sort((a, b) => rank(a) - rank(b))
 }

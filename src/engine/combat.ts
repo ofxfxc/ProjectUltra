@@ -40,7 +40,7 @@ export { departureSeal } from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { orderedPlans } from './combat/sequence.ts'
-import { immediate, credit } from './combat/tension.ts'
+import { immediate, credit, protectedTP } from './combat/tension.ts'
 import { execute } from './combat/execute.ts'
 export type * from './combat/model.ts'
 
@@ -57,6 +57,7 @@ export class Combat {
   readonly diagnostics: Diagnostics
   private readonly instances: EnemyAgent[]
   private deploying = false
+  private resolving = false
   /** @brief 原始索引不变的敌方实例，增援只在末尾追加。 */
   get agents(): readonly EnemyAgent[] {
     return this.instances
@@ -179,6 +180,29 @@ export class Combat {
     return this.roster.points
   }
 
+  /** @brief 已预留而不可抽走的 TP。可用余额包含预计收入，不等于当前总量减去这一数值。 */
+  get reservedTP() {
+    return protectedTP(this.roster, this.orders.queue)
+  }
+
+  /** @brief 调整已到账的 TP。返回实际有符号变化量。保护所有计划和撤销路径，结算回调内部及战斗结束时不修改。 */
+  adjustTP(amount: number) {
+    if (
+      !Number.isSafeInteger(amount) ||
+      !amount ||
+      this.resolving ||
+      this.state === 'won' ||
+      this.state === 'lost'
+    )
+      return 0
+    const applied =
+      amount > 0
+        ? Math.min(amount, 100 - this.tp)
+        : Math.max(amount, Math.min(0, this.reservedTP - this.tp))
+    this.roster.points += applied
+    return applied
+  }
+
   /** @brief 黑暗战会减少常规 TP 来源。供弹幕、训练器和界面共用。 */
   get darkness() {
     return !!this.roster.rules.darkness
@@ -263,26 +287,31 @@ export class Combat {
    * @return 行动日志。非选令阶段或尚未选完时返回空数组，保留已有计划。
    */
   resolve(quality: number | readonly number[] = 1): string[] {
-    if (this.state !== 'plan' || this.actor !== -1) return []
+    if (this.resolving || this.state !== 'plan' || this.actor !== -1) return []
     const lines: string[] = []
-    this.results = this.roster.transact((draft) => {
-      const results: ActionResult[] = []
-      for (const plan of orderedPlans(draft, this.orders.queue)) {
-        const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
-        this.rejected = plan
-        const row = execute(draft, plan, timing)
-        results.push(row)
-        if (immediate(draft, plan)) credit(draft, row)
-        if (!draft.foes.some(present)) break
-      }
-      // TP 封顶会重写防御和物品文案。所有收益到账后再翻译，仍在事务内捕获脚本错误。
-      for (const row of results) {
-        this.rejected = row.plan
-        if (!immediate(draft, row.plan)) credit(draft, row)
-        lines.push(this.i18n.resolve(row.message))
-      }
-      return results
-    })
+    this.resolving = true
+    try {
+      this.results = this.roster.transact((draft) => {
+        const results: ActionResult[] = []
+        for (const plan of orderedPlans(draft, this.orders.queue)) {
+          const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
+          this.rejected = plan
+          const row = execute(draft, plan, timing)
+          results.push(row)
+          if (immediate(draft, plan)) credit(draft, row)
+          if (!draft.foes.some(present)) break
+        }
+        // TP 封顶会重写防御和物品文案。所有收益到账后再翻译，仍在事务内捕获脚本错误。
+        for (const row of results) {
+          this.rejected = row.plan
+          if (!immediate(draft, row.plan)) credit(draft, row)
+          lines.push(this.i18n.resolve(row.message))
+        }
+        return results
+      })
+    } finally {
+      this.resolving = false
+    }
     this.rejected = undefined
     this.orders.queue.length = 0
     this.state = this.roster.foes.some(present) ? 'wave' : 'won'

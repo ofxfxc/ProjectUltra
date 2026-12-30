@@ -89,6 +89,7 @@ export interface EncounterContext {
 export class Encounter {
   private readonly stepping = new Exclusive()
   private readonly readouts = new Readouts()
+  private adjustingTP = false
   readonly combat: Combat
   readonly events: GameBus
   readonly scope: GameScope
@@ -405,6 +406,54 @@ export class Encounter {
     } finally {
       this.leaving = false
       this.readouts.publish(this)
+    }
+  }
+
+  /**
+   * @brief 按来源调整 TP，适合菜单事件、关卡机关和临时奖励。不会伪造擦弹、伤害或防御。
+   * @param amount 正数为获得，负数为消耗或抽走。只接受安全整数。
+   * @param source 事件目标，供同场不同来源过滤。
+   * @return 实际变化。取消、递归、战斗结束或无可用资源时为 0。
+   */
+  adjustTP(amount: number, source = 'script'): number {
+    if (
+      this.adjustingTP ||
+      this.finished ||
+      this.scope.disposed ||
+      !Number.isSafeInteger(amount) ||
+      !amount
+    )
+      return 0
+    this.adjustingTP = true
+    try {
+      return (
+        this.events.request(
+          'battle:tpRequest',
+          { battle: this, source, amount },
+          (request) => {
+            if (this.finished || this.scope.disposed || !Number.isSafeInteger(request.amount)) return 0
+            const previous = this.combat.tp
+            const applied = this.combat.adjustTP(request.amount)
+            this.events.emit(
+              'battle:tpAdjusted',
+              {
+                battle: this,
+                source,
+                amount: request.amount,
+                applied,
+                previous,
+                current: this.combat.tp,
+              },
+              source,
+            )
+            this.readouts.publish(this)
+            return applied
+          },
+          source,
+        ) ?? 0
+      )
+    } finally {
+      this.adjustingTP = false
     }
   }
 
