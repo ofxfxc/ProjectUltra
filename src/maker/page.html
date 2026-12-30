@@ -104,6 +104,15 @@
           <input id="look-at" type="range" min="0" max="100" step="1" />
           <output id="at-result" for="look-at"></output>
           <button id="look-compare" aria-pressed="false" data-t="lookDefault"></button>
+          <div id="target-preview" hidden>
+            <label for="look-health" data-t="preview.health"></label>
+            <input type="range" id="look-health" min="1" />
+            <output for="look-health" id="health-text"></output>
+            <label id="look-condition">
+              <input type="checkbox" id="look-tired" />
+              <span id="tired-text"></span>
+            </label>
+          </div>
         </div>
         <div id="seeker" hidden>
           <input type="range" id="frame" data-hint="scrub" value="0" min="0" max="1" />

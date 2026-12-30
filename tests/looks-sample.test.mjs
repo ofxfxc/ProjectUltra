@@ -26,12 +26,18 @@ test('四个取景点使用独立试战，预览与对照均不改变剧本', ()
   view.part = 'target'
   for (const mercy of [0, 49, 80, 100]) {
     view.at.target = mercy
-    view.inspect(d, (b) => {
-      const info = targetReadout(b)
-      assert.equal(info.mercy, mercy)
-      assert.ok(info.hp > 0)
-      assert.equal(info.tired, mercy >= 50)
-    })
+    for (const remaining of [1, Math.floor(d.hp / 2), Math.floor(d.hp / 2) + 1, d.hp, undefined]) {
+      for (const tired of [false, true]) {
+        view.remaining = remaining
+        view.tired = tired
+        view.inspect(d, (b) => {
+          const info = targetReadout(b)
+          assert.equal(info.mercy, mercy)
+          assert.equal(info.hp, remaining ?? d.hp)
+          assert.equal(info.tired, tired || info.hp <= d.hp / 2)
+        })
+      }
+    }
   }
   view.part = 'strike'
   view.at.strike = 100

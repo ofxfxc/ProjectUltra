@@ -103,6 +103,8 @@ export class Session {
   private selectStory() {
     this.board.reset()
     this.sample.speakerRule = 0
+    this.sample.remaining = undefined
+    this.sample.tired = false
     this.sample.at.bubble = 1
     this.index = 0
     this.column = 2

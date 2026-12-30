@@ -226,3 +226,50 @@
     padding-inline: 11px;
   }
 }
+
+#target-preview {
+  display: contents;
+}
+#look-health {
+  width: 100%;
+  min-width: 0;
+}
+#health-text {
+  text-align: right;
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#look-condition {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 34px;
+}
+#look-condition input,
+#look-condition span {
+  margin: 0;
+}
+#look-condition span {
+  font-size: inherit;
+  white-space: nowrap;
+}
+#look-condition input:checked + span {
+  color: #77cffd;
+}
+#look-condition input:disabled {
+  cursor: default;
+}
+@media (max-width: 365px) {
+  #look-condition {
+    gap: 3px;
+  }
+  #look-condition span {
+    font-size: 12px;
+  }
+  #health-text {
+    font-size: 12px;
+  }
+}

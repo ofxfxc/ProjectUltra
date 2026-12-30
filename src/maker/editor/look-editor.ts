@@ -47,6 +47,14 @@ export class LookEditor {
       s.sample.at[s.sample.part] = (e.target as HTMLInputElement).valueAsNumber
       s.refresh(false)
     }
+    input('look-health').oninput = () => {
+      s.sample.remaining = input('look-health').valueAsNumber
+      s.refresh(false)
+    }
+    input('look-tired').onchange = () => {
+      s.sample.tired = input('look-tired').checked
+      s.refresh(false)
+    }
     button('look-compare').onclick = () => {
       s.sample.plain = !s.sample.plain
       s.refresh(false)
@@ -56,6 +64,21 @@ export class LookEditor {
   draw() {
     const { draft, sample, tr } = this.session
     const { part } = sample
+    el('target-preview').hidden = part !== 'target'
+    if (part === 'target') {
+      const hp = sample.health(draft.hp)
+      const range = input('look-health')
+      range.max = String(draft.hp)
+      range.value = String(hp)
+      const caption = hp + ' / ' + draft.hp
+      setText(el('health-text'), caption)
+      range.setAttribute('aria-valuetext', caption)
+      const tired = input('look-tired')
+      tired.disabled = hp <= draft.hp / 2
+      tired.checked = tired.disabled || sample.tired
+      el('look-condition').title = tr('preview.fatigue')
+      setText(el('tired-text'), tr(tired.disabled ? 'preview.low' : 'preview.tired'))
+    }
     const speaker = el('look-speaker')
     const rules = draft.tactics?.rules ?? []
     speaker.hidden = part !== 'bubble' || !rules.length

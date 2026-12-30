@@ -20,6 +20,13 @@ export class LookSample {
   part: LookPart = 'gauge'
   plain = false
   speakerRule = 0
+  remaining?: number
+  tired = false
+
+  /** @brief 目标预览的生命与饶恕互不推算。低于 1 HP 会使目标退场，故保留最后一点。 */
+  health(maximum: number) {
+    return Math.max(1, Math.min(maximum, this.remaining ?? maximum))
+  }
   at: Record<LookPart, number> = { gauge: 62, target: 42, strike: 70, bubble: 1 }
 
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
@@ -71,7 +78,7 @@ export class LookSample {
         c.resolve()
         const mercy = this.at.target
         const hp = c.enemies[0].hp
-        c.respond(0, { damage: Math.min(hp - 1, Math.floor((hp * mercy) / 100)), mercy })
+        c.respond(0, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
         c.endWave()
         b.choose(0)
         break
