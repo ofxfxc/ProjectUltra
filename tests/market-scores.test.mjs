@@ -13,9 +13,11 @@ test('独练十一张夜市谱，每张都能无伤重放。鼓阵能挡六次�
   assert.equal(draft.waves.length, scripts.length)
   for (const [i, inputs] of scripts.entries()) {
     const run = new WaveRun(project, i < 6 ? 'dusk' : 'battle-1', i)
+    const contacts = []
     while (!run.done) {
       const keys = inputs.find(([from, to]) => run.frames >= from && run.frames < to)
       run.step(new Set((keys ?? []).slice(2)))
+      for (const { kind } of run.arena.contacts) contacts.push(kind)
     }
     const id = 'wave ' + (i + 1)
     assert.equal(run.hits, 0, id)
@@ -26,7 +28,16 @@ test('独练十一张夜市谱，每张都能无伤重放。鼓阵能挡六次�
         6,
         id,
       )
-    if (i === 6) assert.ok(run.result.grazes > 0, id)
+    if (i === 6) assert.equal(run.result.grazes, 3, id)
+    if (i === 7) {
+      assert.equal(contacts.filter((kind) => kind === 'break').length, 3, id)
+      assert.equal(contacts.filter((kind) => kind === 'pickup').length, 3, id)
+      assert.equal(run.result.emitted, 6, id)
+    }
+    if (i === 9) {
+      assert.equal(contacts.filter((kind) => kind === 'pickup').length, 6, id)
+      assert.ok(run.result.grazes > 0, id)
+    }
     if (i === 10) assert.equal(run.result.jumps, 2, id)
     const tape = JSON.parse(JSON.stringify(run.tape()))
     run.dispose()
@@ -48,7 +59,14 @@ test('两位摊主独立出手，原地能被双方击中，两段合奏各有�
     turns: turns.slice(0, i + 1),
   }))
   const routes = [
-    [[0, 40, 'up']],
+    [
+      [0, 36, 'up'],
+      [76, 125, 'right'],
+      [140, 186, 'down'],
+      [186, 191, 'down', 'left'],
+      [191, 235, 'left'],
+      [249, 275, 'up'],
+    ],
     [
       [0, 40, 'down'],
       [89, 178, 'up'],
@@ -69,10 +87,10 @@ test('两位摊主独立出手，原地能被双方击中，两段合奏各有�
     const active = run()
     while (!active.done) {
       const step = seq.find(([start, end]) => start <= active.frames && active.frames < end)
-      active.step(new Set(step ? [step[2]] : []))
+      active.step(new Set(step?.slice(2)))
     }
     assert.equal(active.hits, 0)
-    if (i) assert.ok(active.result.grazes >= 2)
+    assert.ok(active.result.grazes >= 2)
     const tape = active.tape()
     active.dispose()
     const replay = WaveRun.replay(project, tape, tape.frames)
