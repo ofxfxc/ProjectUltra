@@ -672,6 +672,7 @@ export {
   type BattleView,
   type BoardView,
   type WorldView,
+  type SpriteView,
 } from './layers.ts'
 export { actionPose, type ActionPose } from './effects/windup.ts'
 export { drawParticles, type ParticlePainter } from './effects/particles.ts'

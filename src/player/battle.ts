@@ -138,22 +138,43 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
       b.events,
       { c, battle: b, time, index: i, x, y, scale, pose, action: sample },
       () => {
+        const ink = (px: number, py: number, action?: ActionPose, trail = false) =>
+          layers.sprite.draw(
+            b.events,
+            {
+              c,
+              battle: b,
+              time,
+              place: trail ? 'trail' : 'party',
+              index: i,
+              x: px,
+              y: py,
+              pose,
+              action,
+            },
+            () => skin.drawParty(c, i, px, py, time, pose, action),
+          )
         if (attacking && lunge > 9 && sample && sample.progress < 1.2) {
           c.save()
           c.globalAlpha = 0.28
-          skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose, {
-            ...sample,
-            frame: Math.max(0, sample.frame - 1),
-          })
+          ink(
+            x - Math.round(lunge * 0.53),
+            y,
+            {
+              ...sample,
+              frame: Math.max(0, sample.frame - 1),
+            },
+            true,
+          )
           c.restore()
         }
         if (exit > 0) {
           c.save()
           c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
           c.scale(-1, 1)
-          skin.drawParty(c, i, 0, 0, time, pose)
+          ink(0, 0)
           c.restore()
-        } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose, sample)
+        } else ink(x, y - Math.round(jump), sample)
         if (hero.defending) {
           const ox = x + 34
           c.fillStyle = color
@@ -227,7 +248,11 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     c.translate(x + dx, y + dy)
     c.scale(scale, scale)
     layers.enemy.draw(b.events, { c, battle: b, time, index: i, x, y, pose, scale }, () => {
-      skin.drawEnemy(c, i, 0, 0, time + i, pose.mercy, b, pose)
+      layers.sprite.draw(
+        b.events,
+        { c, battle: b, time, place: 'enemy', index: i, x: 0, y: 0, pose },
+        () => skin.drawEnemy(c, i, 0, 0, time + i, pose.mercy, b, pose),
+      )
       overprint(c, pose, b.i18n, time)
     })
     c.restore()

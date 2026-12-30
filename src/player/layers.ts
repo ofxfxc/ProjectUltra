@@ -107,10 +107,35 @@ export type BattleView = { c: Ink; battle: Encounter; time: number }
 /** @brief 弹幕局部空间。frame 在旋转之前，其余层已应用当前旋转。 */
 export type BoardView = { c: Ink; arena: Arena; time: number }
 
+/**
+ * @brief 原画层。替换贴图时保留受击位移、阴影、护盾、命中闪光和文字。
+ * @details 队员 x/y 为脚底，portrait 和 enemy 的原点在图形中心。trail 是出招残影。
+ * card 和 bag 已裁切到各自面板的安全区域，适合单独指定头像。
+ */
+export type SpriteView = Point &
+  (
+    | (BattleView & {
+        place: 'party' | 'trail' | 'card'
+        index: number
+        pose: PartyPose
+        action?: ActionPose
+      })
+    | (BattleView & { place: 'enemy'; index: number; pose: EnemyPose })
+    | (WorldView & { place: 'bag'; index: number; pose: PartyPose })
+    | (WorldView & {
+        place: 'portrait'
+        key: string
+        line: Dialogue
+        speaking: boolean
+        expression?: string
+      })
+  )
+
 /** @brief 默认渲染器的可替换组件。world 和 battle 包住完整画面，npc、walker 位于地图相机内，enemy 位于局部原点。 */
 export const layers = {
   world: new PaintLayer<WorldView>('world'),
   map: new PaintLayer<WorldView>('map'),
+  sprite: new PaintLayer<SpriteView>('sprite'),
   npc: new PaintLayer<WorldView & { npc: NPC }>('npc'),
   walker: new PaintLayer<WorldView & { actor: Actor; index: number }>('walker'),
   scene: new PaintLayer<WorldView>('scene'),

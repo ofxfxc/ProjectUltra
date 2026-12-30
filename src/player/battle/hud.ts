@@ -1,3 +1,4 @@
+import { layers } from '../layers.ts'
 import { memberInk } from './colors.ts'
 import { partyBand, type Encounter } from '../../engine/index.ts'
 import type { Skin } from '../battle.ts'
@@ -85,7 +86,12 @@ export function partyCard(
     c.rect(x + 6, center - 21, 49, 42)
     c.clip()
     c.globalAlpha = hero.hp ? 1 : 0.55
-    skin.drawParty(c, i, x + 31, center + 43, time, hit ? 'hit' : 'idle')
+    const pose = hit ? 'hit' : 'idle'
+    layers.sprite.draw(
+      b.events,
+      { c, battle: b, time, place: 'card', index: i, x: x + 31, y: center + 43, pose },
+      () => skin.drawParty(c, i, x + 31, center + 43, time, pose),
+    )
     c.restore()
     const nameWidth = right - left - width - 6
     text(c, name, left, center - (label || plan ? 8 : 0), 24, color, 'left', nameWidth)

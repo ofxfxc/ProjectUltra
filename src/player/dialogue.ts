@@ -9,6 +9,7 @@ import {
   type Diagnostics,
 } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
+import { layers } from './layers.ts'
 import { styles } from './styles.ts'
 import { fontFace, label } from './typography.ts'
 import {
@@ -39,6 +40,7 @@ export class DialogueBox {
   private key = ''
   private style: DialogueStyle = {}
   private plan?: DialogueLayout
+  private host?: Game
   private diagnostics?: Diagnostics
   private metrics = ''
   private mouth = 0
@@ -46,6 +48,8 @@ export class DialogueBox {
   /** @brief 离开对话或读档时清空播放进度。 */
   reset() {
     this.key = ''
+    this.host = undefined
+    this.diagnostics = undefined
     this.plan = undefined
     this.metrics = ''
     this.page = 0
@@ -64,6 +68,7 @@ export class DialogueBox {
   layout(c: Ink, d: Dialogue, portrait?: Portrait, theme?: DialogueTheme, game?: Game) {
     const key = [d.speaker, d.voice, d.speed, d.portrait, d.text].join('\n')
     if (key !== this.key) this.reset()
+    this.host = game
     this.diagnostics = game?.diagnostics
     let base: DialogueStyle = {}
     try {
@@ -208,9 +213,20 @@ export class DialogueBox {
       c.translate(face.x + face.w / 2, face.y + face.h / 2)
       if (face.w !== 88) c.scale(face.w / 88, face.h / 88)
       try {
-        synchronous(
-          portrait(c, d.portrait!, t, this.mouth > 0, this.letters[Math.max(0, this.shown - 1)]?.face),
-        )
+        const game = this.host,
+          speaking = this.mouth > 0,
+          key = d.portrait!
+        const expression = this.letters[Math.max(0, this.shown - 1)]?.face
+        const original = () => {
+          synchronous(portrait(c, key, t, speaking, expression))
+        }
+        if (game)
+          layers.sprite.draw(
+            game.events,
+            { c, game, time: t, x: 0, y: 0, place: 'portrait', key, line: d, speaking, expression },
+            original,
+          )
+        else original()
       } catch (error) {
         if (!this.diagnostics) throw error
         this.diagnostics.fault('dialogue', 'portrait', error, d.portrait ?? d.speaker)

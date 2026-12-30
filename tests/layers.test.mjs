@@ -1,7 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventBus, EventScope, Game, Encounter } from '../src/engine/index.ts'
-import { layers, styles, paintTension, PaintLayer, drawBattle } from '../src/player/index.ts'
+import {
+  layers,
+  styles,
+  paintTension,
+  PaintLayer,
+  drawBattle,
+  paintInventoryCard,
+  DialogueBox,
+} from '../src/player/index.ts'
 import { drawCast } from '../src/kit/cast.ts'
 import { project } from '../src/example/project.ts'
 
@@ -212,4 +220,80 @@ test('TP 样式与画笔独立撤下，支出前沿快于尾迹，消费提示�
   assert.equal(c.nesting, 0)
   assert.equal(b.combat.availableTP, 23)
   assert.equal(b.events.diagnostics.issues.length, 0)
+})
+
+test('原画层在不同实例间隔离。只换敌人和队员卡，队伍与外层绘制仍生效', () => {
+  const hero = { name: 'Amy', attack: 7, hp: 10, skills: [] }
+  const setup = { enemies: [{ name: 'F', hp: 52, acts: [] }], waves: [() => ({})] }
+  const b = new Encounter(setup, [hero])
+  const other = new Encounter(setup, [hero])
+  const c = canvas(),
+    custom = [],
+    base = []
+  const skin = {
+    background() {},
+    colors: ['#fff'],
+    drawParty() {
+      base.push('party')
+    },
+    drawEnemy() {
+      base.push('enemy')
+    },
+  }
+  const scope = b.scope.fork()
+  layers.enemy.wrap(scope, (_, next) => {
+    custom.push('before')
+    next()
+    custom.push('after')
+  })
+  layers.sprite.wrap(scope, (v, next) => {
+    assert.equal(v.battle, b)
+    assert.equal(v.index, 0)
+    custom.push(v.place)
+    if (v.place === 'party') next()
+    if (v.place === 'enemy') assert.deepEqual([v.x, v.y, v.pose.state], [0, 0, 'idle'])
+  })
+  drawBattle(c, b, 1, skin)
+  assert.deepEqual(custom, ['party', 'before', 'enemy', 'after', 'card'])
+  assert.deepEqual(base, ['party'])
+  scope.dispose()
+  drawBattle(c, b, 1, skin)
+  drawBattle(c, other, 1, skin)
+  assert.equal(base.filter((v) => v === 'enemy').length, 2)
+  assert.equal(base.filter((v) => v === 'party').length, 5)
+  assert.equal(c.nesting, 0)
+  assert.deepEqual(b.events.diagnostics.issues, [])
+})
+
+test('对话肖像和背包使用同一原画接口。翻页不产生新的逻辑事件，换房后恢复原主题', () => {
+  const g = new Game(project),
+    c = canvas(),
+    draws = []
+  const box = new DialogueBox(),
+    portrait = () => draws.push('original')
+  const d = { speaker: 'A', portrait: 'guide', text: 'yes', selected: 0, choices: [] }
+  const skin = {
+    colors: ['#fff'],
+    drawParty() {
+      draws.push('member')
+    },
+  }
+  const card = { game: g, index: 0, focused: false, style: { x: 0, y: 0, w: 242, h: 72, name: '甲' } }
+  const draw = () => {
+    box.layout(c, d, portrait, {}, g)
+    box.draw(c, d, 2, portrait)
+    paintInventoryCard(c, card, skin, 2)
+  }
+  layers.sprite.wrap(g.world.scene, (v) => {
+    assert.equal(v.game, g)
+    if (v.place === 'portrait') assert.equal(v.key, 'guide')
+    draws.push(v.place)
+  })
+  draw()
+  g.world.travel('cape')
+  draw()
+  assert.deepEqual(draws, ['portrait', 'bag', 'original', 'member'])
+  assert.equal(c.nesting, 0)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
 })

@@ -66,7 +66,12 @@ export function paintInventoryCard(c: Ink, card: InventoryCard, skin: Skin, t: n
       c.beginPath()
       c.rect(3, 3, 77, 66)
       c.clip()
-      skin.drawParty(c, index, 41, 67, t, hero.hp ? 'idle' : 'ko')
+      const pose = hero.hp ? 'idle' : 'ko'
+      layers.sprite.draw(
+        g.events,
+        { c, game: g, time: t, place: 'bag', index, x: 41, y: 67, pose },
+        () => skin.drawParty(c, index, 41, 67, t, pose),
+      )
     } finally {
       c.restore()
     }
