@@ -49,6 +49,13 @@ const groups = [
         'Seventh lesson · One More Frame',
         '第7課・エンドロールのあとで',
       ],
+      ['docs/DAY_OFF', '第八课 · 影子放假那天', 'Eighth lesson · A Day Off', '第8課・影の休日'],
+      [
+        'DayOff',
+        '编辑天台的镜头和事件',
+        'Edit cameras and rooftop events',
+        '屋上のカメラとイベントを編集',
+      ],
       ['OneMoreFrame', '改写三场战斗与电影结局', 'Edit the encounters and endings', '戦闘と結末を編集'],
       ['WeatherBelow', '改写气象台的四间房', 'Edit the weather station', '気象台の4部屋を編集'],
       ['ApplauseForTwo', '编辑双人剧场与对手编队', 'Edit the puppet theatre', '人形劇と編成の編集'],
