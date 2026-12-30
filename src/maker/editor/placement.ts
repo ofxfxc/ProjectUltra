@@ -81,6 +81,7 @@ export class PlacementUI {
   private place(point: Point, group: string) {
     const s = this.book,
       k = s.target
+    if (s.board.editing && s.board.selected(s.page)?.pin) return this.objects.move(point, group)
     const at = { x: constrain(s.page.map, point.x, 'x'), y: constrain(s.page.map, point.y, 'y') }
     if (s.board.editing) return this.objects.move(at, group)
     const next = { ...s.page.map, [k]: at }
@@ -153,7 +154,11 @@ export class PlacementUI {
           map = s.page.map,
           name = s.board.editing ? undefined : hit(map, p, s.target),
           piece = s.board.editing
-            ? pickPiece(s.page.pieces ?? [], p, s.board.selected(s.page))
+            ? pickPiece(
+                (s.page.pieces ?? []).map(s.board.display),
+                p,
+                s.board.selected(s.page) && s.board.display(s.board.selected(s.page)!),
+              )
             : undefined,
           target = name ? map[name] : piece
         if (s.board.editing && !s.page.pieces?.length) return false
@@ -187,7 +192,8 @@ export class PlacementUI {
         !Object.hasOwn(arrows, e.key)
       )
         return
-      const p = s.board.editing ? s.board.selected(s.page) : s.page.map[s.target]
+      const item = s.board.selected(s.page)
+      const p = s.board.editing ? item && s.board.display(item) : s.page.map[s.target]
       if (!p) return
       const [dx, dy] = arrows[e.key],
         step = e.shiftKey ? 8 : 1

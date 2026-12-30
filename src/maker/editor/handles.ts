@@ -1,5 +1,7 @@
 /** @file 仅在地图编辑层显示物件的编号、激活范围、脚下碰撞和信号连接。 */
-import type { World } from '../../engine/index.ts'
+import { fixture, visibility } from '../project/fixtures.ts'
+import { layers } from '../../player/index.ts'
+import type { Game } from '../../engine/index.ts'
 import { drawFixture, frame, text, type Ink } from '../../kit/index.ts'
 import { district } from '../project/atlas.ts'
 import type { Draft } from '../project/draft.ts'
@@ -60,11 +62,15 @@ function bounds(c: Ink, p: Piece) {
 }
 
 /** @brief 隐藏物以半透明轮廓留在编辑层，试玩时不起作用。信号线只展开当前选择。 */
-export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
+export function drawBoard(c: Ink, game: Game, d: Draft, board: Board, t: number) {
+  const w = game.world
   const page = district(d, board.room) ?? d
-  const pieces = page.pieces ?? []
+  const pieces = (page.pieces ?? []).map(board.display)
   const visible = new Set(w.npcs.map((n) => n.id))
-  const chosen = board.selected(page)
+  const focus = board.selected(page)
+  const chosen = pieces.find((p) => p.id === focus?.id)
+  for (const p of pieces)
+    if (p.pin && board.roots.has(p.pin.to) && w.allows(visibility(p))) visible.add(p.id)
   c.save()
   c.strokeStyle = '#edf0ff88'
   c.lineWidth = 2
@@ -76,7 +82,9 @@ export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
     if (!visible.has(p.id)) {
       c.save()
       c.globalAlpha = chosen === p ? 0.6 : 0.36
-      drawFixture(c, p.icon, p.x, p.y, t)
+      layers.npc.draw(game.events, { game, c, time: t, npc: fixture(p) }, () =>
+        drawFixture(c, p.icon, p.x, p.y, t),
+      )
       c.restore()
     }
   if (chosen) {
@@ -84,7 +92,19 @@ export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
       const channel = link(chosen, other) ?? link(other, chosen)
       if (channel) guide(c, chosen, other, channel)
     }
-    bounds(c, chosen)
+    if (chosen.pin) {
+      const host = board.roots.get(chosen.pin.to)
+      if (host) {
+        c.strokeStyle = '#95efca'
+        c.lineWidth = 2
+        c.setLineDash([4, 4])
+        c.beginPath()
+        c.moveTo(host.x, host.y)
+        c.lineTo(chosen.x, chosen.y)
+        c.stroke()
+        c.setLineDash([])
+      }
+    } else bounds(c, chosen)
   }
   for (const [i, p] of pieces.entries()) if (chosen !== p) badge(c, p, i, false, visible.has(p.id))
   if (chosen) {

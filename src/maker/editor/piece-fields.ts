@@ -23,6 +23,7 @@ import { languages } from '../project/draft.ts'
 import { listens, sends } from './board.ts'
 import { el, input, options, select, setText } from './dom.ts'
 import { speechPanel } from './speech/panel.ts'
+import { pinPanel } from './pin-panel.ts'
 import { bodyPanel } from './body-panel.ts'
 import { doorPanel } from './door-panel.ts'
 import { landingPanel } from './landing-panel.ts'
@@ -40,6 +41,7 @@ export function iconName(s: Session, icon: Icon) {
 export function pieceFields(s: Session, edit: ChangePiece) {
   const sync: ((p: Piece) => void)[] = [
     bodyPanel(s, edit),
+    pinPanel(s, edit),
     landingPanel(s, edit),
     doorPanel(s, edit),
     speechPanel(s),
@@ -161,7 +163,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
       setText(el('piece-length'), text.value.length + '/' + messageLength)
     }
     const idle = p.act === 'idle'
-    el('piece-prompt').hidden = idle || p.sensor !== 'key'
+    el('piece-prompt').hidden = !idle && p.sensor !== 'key'
     name.lang = tag
     name.placeholder = s.tr(`act.${p.act}`)
     setText(el('piece-label-hint'), s.tr('piece.label') + ' · ' + tag)

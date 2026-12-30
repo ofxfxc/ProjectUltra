@@ -264,3 +264,38 @@
 #landing-out[data-error] {
   color: #ff9ab6;
 }
+
+#piece-pin,
+#pin-fields {
+  gap: 9px;
+}
+#pin-fields {
+  border-left: 2px solid #377a83;
+  padding-left: 9px;
+}
+.pin-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.pin-flags label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 36px;
+}
+.pin-flags label span {
+  margin: 0;
+}
+.pin-flags input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+#pin-used {
+  color: var(--b);
+}
+#pin-to {
+  text-overflow: ellipsis;
+}

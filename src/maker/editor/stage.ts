@@ -34,7 +34,7 @@ function skin(draft: Draft, mode: Mode, target?: Target, board?: Board) {
   return createTheme({
     drawMap(c, g, t) {
       drawMap(c, g, t, board?.editing)
-      if (board?.editing) drawBoard(c, g.world, draft, board, t)
+      if (board?.editing) drawBoard(c, g, draft, board, t)
       else drawPaths(c, g.world, district(draft, g.world.room.id)?.map ?? draft.map, target)
     },
   })

@@ -609,6 +609,37 @@
                 <svg><use href="#i-look" /></svg>
                 <span data-t="art.objectArt"></span>
               </button>
+              <div class="sheet" id="piece-pin" hidden>
+                <label>
+                  <span data-t="pin.link"></span>
+                  <select id="pin-to"></select>
+                </label>
+                <small id="pin-used" data-t="pin.used" hidden></small>
+                <div class="sheet" id="pin-fields" hidden>
+                  <div class="pair">
+                    <label id="pin-field-dx"><span data-t="pin.dx"></span></label>
+                    <label id="pin-field-dy"><span data-t="pin.dy"></span></label>
+                    <label id="pin-field-angle"><span data-t="pin.angle"></span></label>
+                    <label id="pin-field-bob"><span data-t="pin.bob"></span></label>
+                    <label id="pin-field-period"><span data-t="pin.period"></span></label>
+                  </div>
+                  <div class="pin-flags">
+                    <label>
+                      <input id="pin-behind" type="checkbox" />
+                      <span data-t="pin.behind"></span>
+                    </label>
+                    <label>
+                      <input id="pin-turn" type="checkbox" />
+                      <span data-t="pin.turn"></span>
+                    </label>
+                    <label>
+                      <input id="pin-across" type="checkbox" />
+                      <span data-t="pin.across"></span>
+                    </label>
+                  </div>
+                  <small data-t="pin.hint"></small>
+                </div>
+              </div>
               <div id="piece-place">
                 <label id="coord-x"><span>X</span></label>
                 <label id="coord-y"><span>Y</span></label>

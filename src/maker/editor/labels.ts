@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { pinWords } from './pin-words.ts'
 import { climateWords } from './climate-words.ts'
 import { speechLabels } from './speech/words.ts'
 import { roomLabels } from './room-labels.ts'
@@ -21,6 +22,7 @@ export const labels = {
   ...eventLabels,
   ...roomLabels,
   ...climateWords,
+  ...pinWords,
   ...speechLabels,
   ...pieceLabels,
   ...floorLabels,
