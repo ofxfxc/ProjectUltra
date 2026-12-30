@@ -2,19 +2,18 @@
 import type { Game, ObjectLife, Plugin, Reward, World } from '../../engine/index.ts'
 import { savePoint, sfx } from '../../player/index.ts'
 import type { Piece } from './pieces.ts'
-import { activeLight, wire, opened, prize, readPrize } from './fixtures.ts'
+import { send } from './signals.ts'
+import { activeLight, opened, prize, readPrize } from './fixtures.ts'
 import { flash, listenReceipts } from './receipt.ts'
 
 export const prizePrefab = 'pier-prize'
 
 function pulse(w: World, p: Piece) {
   if (p.write === 'none') return
-  const flag = wire(p.channel)
-  const on = p.write === 'on' || (p.write === 'toggle' && !w.has(flag))
-  w.record(on ? { set: flag } : { clear: flag })
+  const on = send(w, p.channel, p.write)
   if (p.act === 'switch') {
     sfx('door')
-    flash(w, p, p.channel + (w.has(flag) ? ' ✦' : ' ·'))
+    flash(w, p, p.channel + (on ? ' ✦' : ' ·'))
   }
 }
 

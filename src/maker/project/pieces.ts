@@ -1,4 +1,6 @@
 /** @file 可摆放的物件。外形、碰撞、可见条件、交互、奖励和信号独立编排。 */
+import { channels, pulses, type Channel } from './signals.ts'
+export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
 import { mapLimits, type Placement } from './placement.ts'
@@ -11,12 +13,8 @@ export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle'] as const
 export const sensors = ['key', 'touch'] as const
 export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
 export const grants = ['gold', 'tea', 'heal'] as const
-export const writes = ['on', 'off', 'toggle'] as const
-export const pulses = ['none', ...writes] as const
-export const channels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
 export const limits = { amount: [1, 99], chance: [0, 100], reach: [24, 100] } as const
 export type Operation = (typeof acts)[number]
-export type Channel = (typeof channels)[number]
 
 /** @brief id 存在读档记录中。移动、删除相邻对象和改外观都不会改变 id。 */
 export interface Piece extends Point {

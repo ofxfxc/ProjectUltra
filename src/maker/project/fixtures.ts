@@ -2,9 +2,10 @@
 import type { Gate, NPC, Prefab } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
 import { integer, object, pick } from './schema.ts'
-import { acts, grants, limits, footprint, type Piece, type Channel, type Icon } from './pieces.ts'
+import { wire } from './signals.ts'
+export { wire } from './signals.ts'
+import { acts, grants, limits, footprint, type Piece, type Icon } from './pieces.ts'
 
-export const wire = (channel: Channel) => 'pier.circuit.' + channel
 export const activeLight = (id: string) => 'pier.light.' + id
 export const opened = (id: string) => 'pier.opened.' + id
 export const prize = (id: string) => id + '-prize'
