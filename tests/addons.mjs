@@ -160,11 +160,38 @@ try {
   await page.selectOption('#language', 'en')
   await page.keyboard.press('Escape')
   assert.equal(await fontCaption.textContent(), 'Local font')
+  await load(
+    ['intercom', 'field-notes'].map((name) =>
+      fileURLToPath(new URL('../addons/' + name + '.mjs', import.meta.url)),
+    ),
+  )
+  await status('ultra/field-notes')
+  assert.equal(await remove.count(), 2)
+  await page.click('#tools-close')
+  await page.click('[data-mode=world]')
+  await page.click('#bag')
+  const at = (stage) => page.waitForSelector('#screen[data-stage="' + stage + '"]')
+  await at('bag')
+  await page.keyboard.press('z')
+  await at('user:field-notes/index')
+  await page.keyboard.press('z')
+  await at('user:field-notes/room/pier')
+  await page.keyboard.press('F3')
+  await page
+    .locator('[data-metric="scene"][data-code="user:field-notes/room/pier"]')
+    .filter({ hasText: 'Starlit Pier' })
+    .waitFor()
+  await remove.last().click()
+  await remove.first().click()
+  await page.click('#tools-close')
+  await at('bag')
+  await page.keyboard.press('x')
+  await at('map')
   assert.deepEqual(events, [])
   console.log(
     'PASS ' +
       browser.browserType().name() +
-      ' · 离线加载扩展、API 校验、战斗热装、可撤销错误、事件因果链、导出诊断与实测气泡插件',
+      ' · 离线加载扩展、API 校验、战斗热装、可撤销错误、事件因果链、导出诊断、气泡插件、热载语言、卸载时退出手记',
   )
 } finally {
   await browser.close()
