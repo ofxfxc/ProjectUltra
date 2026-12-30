@@ -6,9 +6,17 @@ Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party command
 
 ![The Maestro's battle menu in English](images/english.png)
 
+## Try The Night Line
+
+[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
+
+![Reel speaking with the party clear of the speech bubble](images/en-speech3.png)
+
+To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
+
 ## Make a short adventure in your browser
 
-Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.5.0/ProjectUltra-v0.5.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
 
 [Watch the 80-second lesson and get both editable drafts](lesson/README.md). Open `NightShift.json` for the full story in three languages, or `Lesson.json` to continue the video exercise. After importing, choose English again. Try taking over at frame 232 and changing just two cells to reverse the dodge.
 
@@ -27,9 +35,9 @@ Download `adventure.html` for the story or `index.html` for the workshop. Open t
 - Move with the arrow keys or WASD. Z confirms a choice, advances dialogue or times a strike. Hold X to run on the map or move slowly in battle. Tap X to cancel. C opens the bag, equipment and recruits. P pauses, M toggles sound and F toggles fullscreen. Touch controls and standard gamepads also work.
 - In story mode, press 1 to save or 2 to load. Settings offer three slots and JSON export/import. Export before changing browsers or sites. A battle save restarts the encounter from its checkpoint.
 - In the workshop, select an encounter below the canvas. Use the practice tab and `[` / `]` to cycle through waves. Press F3 to inspect collisions, slow down time, step a frame with N or record a wave. Export the replay as JSON to share a difficult dodge with another creator using the same build.
-- Choose **No-hit demo** to watch any of the 34 practice entries. Drag the slider to pause. N advances one frame. Choose **Take over here** and press P to play from that instant. Your recording keeps all earlier inputs.
-- Under **Try a translation**, export JSON, edit `locale` and the translations in `messages`, then choose **Preview JSON**. Keep the keys, variables and dialogue tags intact. **End preview** restores the previous dictionary. To ship a new language in all three pages, use `npm run locale -- check fr.json`, `npm run locale -- import fr.json` and `npm run build` in the engine repository.
-- The Maestro can move or seal menu buttons. Look at the current icons before confirming. During waves you may need to jump against gravity, face a shield, charge a shot, dash, ride rails or illuminate targets. The heart's core takes damage. A near miss inside the outer ring can give TP.
+- Choose **No-hit demo** to watch any of the 40 practice entries. Drag the slider to pause. N advances one frame. Choose **Take over here** and press P to play from that instant. Your recording keeps all earlier inputs.
+- Under **Try a translation**, export JSON, edit `locale` and the translations in `messages`, then choose **Preview JSON**. Keep the keys, variables and dialogue tags intact. **End preview** restores the previous dictionary. To ship a new language in the game and workshop pages, use `npm run locale -- check fr.json`, `npm run locale -- import fr.json` and `npm run build` in the engine repository.
+- The Maestro can move or seal menu buttons. Look at the current icons before confirming. During waves you may need to jump against gravity, face a shield, charge a shot, dash, ride rails or illuminate targets. The heart's core takes damage. A heart-shaped flash signals a graze that can earn TP. F3 can show the actual collision radii.
 
 <details>
 <summary>Hints for a peaceful run</summary>
