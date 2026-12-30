@@ -129,4 +129,6 @@ export const lensWords = {
     '部屋に対象がありません。選び直すか、離場時の設定を使えます。',
   ],
   'lens.recenter': ['重置为紧跟队长', 'Reset to leader', '先頭への追従に戻す'],
+  'lens.cut': ['镂空此图块', 'Cut out tile', '床を抜く'],
+  'lens.thickness': ['底座厚度 px', 'Base depth · px', '土台の厚さ px'],
 } as const

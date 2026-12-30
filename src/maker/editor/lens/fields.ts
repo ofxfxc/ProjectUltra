@@ -1,6 +1,6 @@
 /** @file 数值滑条、条件、触发区域和房间共用的镜头设置。只写临时镜头簿。 */
-import { gardenTiles, drawGardenTile, type GardenTile } from '../../../kit/index.ts'
-import { heightRange, eyeEase, lensLimits, type Shot } from '../../project/lens/model.ts'
+import { scenery } from './land.ts'
+import { eyeEase, lensLimits, type Shot } from '../../project/lens/model.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { button, el, input, select, options, hint } from '../dom.ts'
 import type { Session } from '../state.ts'
@@ -116,84 +116,6 @@ function triggers(s: Session, b: LensBook, refresh: () => void) {
     el('shot-region').hidden = !shot.zone
     for (const draw of fields) draw()
   }
-}
-
-function scenery(s: Session, b: LensBook, refresh: () => void) {
-  const tile = select('lens-tile'),
-    pixel = select('lens-pixel')
-  options(tile, gardenTiles, (_, i) => s.tr(`tile.${gardenTiles[i]}`))
-  tile.value = 'wall'
-  tile.onchange = () => {
-    b.split()
-    draw()
-  }
-  const height = numberField(input('lens-height'), b, (v, id) => {
-    const k = tile.value as GardenTile
-    b.edit(
-      (_, plan) => {
-        if (v) plan.relief[k] = v
-        else delete plan.relief[k]
-      },
-      id + '-' + k,
-    )
-    refresh()
-  })
-  pixel.onchange = () => {
-    b.edit((_, plan) => {
-      plan.pixel = Number(pixel.value) as 1 | 2 | 3
-    })
-    refresh()
-  }
-  const controls = ['controls', 'screenWalk'] as const
-  const colors = ['sky', 'horizon'] as const
-  for (const k of controls) {
-    const n = input('lens-' + k)
-    n.onchange = () => {
-      b.edit((_, plan) => {
-        plan[k] = n.checked
-      })
-      refresh()
-    }
-  }
-  for (const k of colors) {
-    const n = input('lens-' + k)
-    n.oninput = () => {
-      b.edit((_, plan) => {
-        plan[k] = n.value
-      }, n.id)
-      refresh()
-    }
-    n.onchange = () => b.split()
-  }
-  const cells = gardenTiles.map((k) => {
-    const cell = document.createElement('button')
-    const c = document.createElement('canvas')
-    const label = document.createElement('span')
-    c.width = c.height = 24
-    drawGardenTile(c.getContext('2d')!, k, 0, 0)
-    cell.append(c, label)
-    cell.onclick = () => {
-      tile.value = k
-      b.split()
-      draw()
-    }
-    cell.dataset.tile = k
-    return { cell, k, label }
-  })
-  el('lens-blocks').replaceChildren(...cells.map((v) => v.cell))
-  function draw() {
-    for (const k of controls) input('lens-' + k).checked = b.plan[k]
-    for (const k of colors) input('lens-' + k).value = b.plan[k]
-    pixel.value = String(b.plan.pixel)
-    height.show(b.plan.relief[tile.value as GardenTile] ?? 0, heightRange)
-    for (const { cell, k, label } of cells) {
-      const value = b.plan.relief[k] ?? 0
-      cell.setAttribute('aria-pressed', String(k === tile.value))
-      label.textContent = String(value)
-      hint(cell, s.tr(`tile.${k}`) + ' · ' + value)
-    }
-  }
-  return draw
 }
 
 export function fields(s: Session, b: LensBook, refresh: () => void) {
