@@ -2,6 +2,8 @@
 import { phaseLabels } from './phase-labels.ts'
 import { actLabels } from './act-labels.ts'
 import { pinWords } from './pin-words.ts'
+import { logicWords } from './logic/words.ts'
+import { soundWords } from './logic/sounds.ts'
 import { lensWords } from './lens/words.ts'
 import { climateWords } from './climate-words.ts'
 import { reelLabels } from './reel/words.ts'
@@ -30,6 +32,8 @@ export const labels = {
   ...eventLabels,
   ...roomLabels,
   ...lensWords,
+  ...logicWords,
+  ...soundWords,
   ...climateWords,
   ...pinWords,
   ...speechLabels,

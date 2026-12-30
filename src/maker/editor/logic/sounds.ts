@@ -1,0 +1,20 @@
+/** @file 房间事件编辑器的本地化用语。 */
+export const soundWords = {
+  'logic.sound.notice': ['提示', 'Notice', '通知'],
+  'logic.sound.bellLow': ['低钟', 'Low bell', '低い鐘'],
+  'logic.sound.bellHigh': ['高钟', 'High bell', '高い鐘'],
+  'logic.sound.railway': ['列车', 'Train', '列車'],
+  'logic.sound.chest': ['开箱', 'Chest', '宝箱'],
+  'logic.sound.jump': ['跳跃', 'Jump', 'ジャンプ'],
+  'logic.sound.pulse': ['脉冲', 'Pulse', 'パルス'],
+  'logic.sound.door': ['开门', 'Door', '扉'],
+  'logic.sound.evade': ['闪身', 'Dodge', '回避'],
+  'logic.sound.magic': ['魔法', 'Magic', '魔法'],
+  'logic.sound.freeze': ['冰冻', 'Freeze', '凍結'],
+  'logic.sound.save': ['存档', 'Save', 'セーブ'],
+  'logic.sound.step': ['脚步', 'Footstep', '足音'],
+  'logic.sound.chuckle': ['轻笑', 'Chuckle', '笑い声'],
+  'logic.sound.projector': ['放映机', 'Projector', '映写機'],
+  'logic.sound.shutter': ['快门', 'Shutter', 'シャッター'],
+  'logic.sound.filmBreak': ['断片', 'Film snap', 'フィルム切れ'],
+} as const

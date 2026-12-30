@@ -1,0 +1,90 @@
+<dialog id="logic-dialog" aria-labelledby="logic-title">
+  <div class="logic-header">
+    <div class="logic-heading">
+      <small id="logic-room"></small>
+      <h2 id="logic-title" data-t="logic.title"></h2>
+    </div>
+    <div class="logic-history">
+      <button id="logic-undo" data-hint="undo">
+        <svg viewBox="0 0 20 20"><path d="M7 4 2 9l5 5M2 9h10q5 0 5 6" /></svg>
+      </button>
+      <button id="logic-redo" data-hint="redo">
+        <svg viewBox="0 0 20 20"><path d="m13 4 5 5-5 5m5-5H8q-5 0-5 6" /></svg>
+      </button>
+    </div>
+    <button id="logic-cancel" data-t="talk.cancel"></button>
+    <button id="logic-apply" class="primary" data-t="lens.apply"></button>
+  </div>
+  <div id="logic-work">
+    <div class="logic-sidebar">
+      <div class="logic-directory">
+        <select id="logic-list" data-hint="logic.title"></select>
+        <div class="logic-tools">
+          <button id="logic-add" data-t="logic.new"></button>
+          <button id="logic-copy" data-t="lens.copy"></button>
+          <button id="logic-up" data-hint="lens.left">↑</button>
+          <button id="logic-down" data-hint="lens.right">↓</button>
+          <button id="logic-remove" data-t="lens.delete"></button>
+          <small id="logic-total"></small>
+        </div>
+      </div>
+      <div class="logic-sample">
+        <div class="logic-section">
+          <h3 data-t="logic.preview"></h3>
+          <output id="logic-result" aria-live="polite"></output>
+          <button id="logic-reset" data-t="logic.reset"></button>
+        </div>
+        <canvas id="logic-map" width="768" height="432" data-hint="logic.preview" tabindex="0"></canvas>
+        <div class="logic-tools">
+          <button id="logic-draw" data-t="logic.draw"></button>
+          <button id="logic-stand" data-t="logic.stand"></button>
+          <output id="logic-pos"></output>
+        </div>
+        <div class="logic-tools">
+          <select id="logic-target" data-hint="logic.target"></select>
+          <select id="logic-facing" data-hint="logic.facing"></select>
+        </div>
+        <small id="logic-note"></small>
+        <details id="logic-sim">
+          <summary data-t="logic.probe"></summary>
+          <div id="logic-probe"></div>
+        </details>
+      </div>
+    </div>
+    <div class="logic-body">
+      <div id="logic-empty">
+        <svg viewBox="0 0 116 56" aria-hidden="true">
+          <path d="M14 35H32L48 19H72L88 35H102M52 19H62L78 3H102" />
+          <path class="logic-dot" d="M4 30H14V40H4ZM52 14H62V24H52ZM101 30H111V40H101Z" />
+        </svg>
+        <p data-t="logic.intro"></p>
+        <button class="primary" id="logic-create" data-t="logic.start"></button>
+      </div>
+      <div id="logic-flow">
+        <div id="logic-meta"></div>
+        <div id="logic-lost" role="alert" hidden></div>
+        <details id="logic-timing">
+          <summary>
+            <span data-t="logic.timers"></span>
+            <small id="logic-when"></small>
+          </summary>
+          <div id="logic-time"></div>
+          <small data-t="logic.timing"></small>
+        </details>
+        <div class="logic-section">
+          <h3 data-t="logic.tests"></h3>
+          <select id="logic-match" data-hint="logic.match"></select>
+          <button id="logic-add-test" data-t="logic.testAdd"></button>
+        </div>
+        <div id="logic-tests"></div>
+        <div class="logic-section">
+          <h3 data-t="logic.actions"></h3>
+          <button id="logic-add-action" data-t="logic.actionAdd"></button>
+        </div>
+        <div id="logic-actions"></div>
+        <small data-t="logic.ordered"></small>
+        <small data-t="logic.hint" id="logic-hint"></small>
+      </div>
+    </div>
+  </div>
+</dialog>
