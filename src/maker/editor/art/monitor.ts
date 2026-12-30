@@ -42,6 +42,23 @@ export class Monitor {
     this.tr = tr
     button('art-prev').onclick = () => this.seek(this.frame - 1)
     button('art-next').onclick = () => this.seek(this.frame + 1)
+    // Home 在首帧或 End 在末帧时，浏览器不一定发 input。焦点到达就先停住。
+    this.slider.onfocus = () => this.pauseIfPlaying()
+    this.slider.onkeydown = (e) => {
+      if (
+        [
+          'Home',
+          'End',
+          'ArrowLeft',
+          'ArrowRight',
+          'ArrowUp',
+          'ArrowDown',
+          'PageUp',
+          'PageDown',
+        ].includes(e.key)
+      )
+        this.pauseIfPlaying()
+    }
     this.slider.oninput = () => this.seek(this.slider.valueAsNumber - 1)
     button('art-play').onclick = () => (this.paused ? this.toggle(false) : this.pause())
     button('art-actual').onclick = () => {
