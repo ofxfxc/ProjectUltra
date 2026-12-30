@@ -20,15 +20,27 @@ export class Extensions {
 
   /** @brief 给当前和重开后的正式剧情绑定宿主服务。练习与地图试跑隔离。 */
   forStory(setup: (game: Game, scope: GameScope) => void) {
-    const binding = new Lifetime('player/story')
+    return this.forRole('story', setup)
+  }
+  /** @brief 给指定用途的实例绑定服务。会立即接入已存在的实例，重开时在创建遭遇之前重绑。
+   * @param role 只绑定相同用途的游戏。独立 WaveRun 自有回放沙盒，不纳入播放器的宿主。
+   * @return 解除全部现有和未来绑定的函数。
+   */
+  forRole(role: GameRole, setup: (game: Game, scope: GameScope) => void) {
+    const binding = new Lifetime('player/' + role)
     const attach = (game: Game) => {
-      if (game.role !== 'story' || game.scope.disposed) return
+      if (game.role !== role || game.scope.disposed) return
       const scope = game.scope.fork(binding)
       try {
         synchronous(setup(game, scope))
       } catch (error) {
         scope.dispose()
-        game.diagnostics.fault('service', 'Extensions.forStory', error, game.project.id)
+        game.diagnostics.fault(
+          'service',
+          role === 'story' ? 'Extensions.forStory' : 'Extensions.forRole/' + role,
+          error,
+          game.project.id,
+        )
       }
     }
     this.services.add(attach)

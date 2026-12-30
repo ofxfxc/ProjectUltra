@@ -184,3 +184,26 @@ test('宿主初始化失败不会拖垮剧情，销毁临时作用域并记录�
     assert.equal(ended, 2)
     off()
   }))
+
+test('独立试战的断点在重开时跟随新的战斗实例，不会装到剧情、地图或普通练习中', () =>
+  host((p) => {
+    const active = [],
+      stops = []
+    const off = p.extensions.forRole('trial', (game, scope) => {
+      assert.equal(game.role, 'trial')
+      active.push(game)
+      scope.own(() => stops.push(game))
+    })
+    assert.equal(active.length, 1)
+    p.switchMode('battle')
+    assert.equal(active[0].events, p.battle.events)
+    p.reset()
+    assert.equal(active.length, 2)
+    assert.equal(active[1].events, p.battle.events)
+    assert.equal(stops.length, 1)
+    assert.equal(stops[0], active[0])
+    off()
+    p.reset()
+    assert.equal(stops.length, 2)
+    assert.equal(active.length, 2)
+  }))
