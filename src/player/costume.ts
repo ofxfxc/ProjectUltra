@@ -15,6 +15,25 @@ export interface Costume extends Point {
 const feet = () => ({ x: 0.5, y: 1 }),
   center = () => ({ x: 0.5, y: 0.5 })
 
+/** @brief 自动缩放时锚点与可用区域。编辑器、预览和正式游戏取相同参数。 */
+export function costumeFrame(place: SpriteView['place'] | 'npc' | 'walker') {
+  switch (place) {
+    case 'portrait':
+      return { anchor: center(), fit: { w: 88, h: 88 } }
+    case 'enemy':
+      return { anchor: center(), fit: { w: 232, h: 190 } }
+    case 'card':
+      return { anchor: center(), fit: { w: 47, h: 42 } }
+    case 'bag':
+      return { anchor: feet(), fit: { w: 74, h: 64 } }
+    case 'party':
+    case 'trail':
+      return { anchor: feet(), fit: { w: 86, h: 70 } }
+    default:
+      return { anchor: feet(), fit: { w: 48, h: 52 } }
+  }
+}
+
 /** @brief 带朝向的动作优先。缺少横向单侧动作时尝试镜像另一侧。每个跟随者都用自己的步行时钟。 */
 export function walkingPoses(actor: Readonly<Actor>): SpriteRequest[] {
   const poses: SpriteRequest[] = []
@@ -66,8 +85,7 @@ export function spriteCostume(view: SpriteView): Costume {
       time,
       slots: ['portrait/' + view.key],
       poses,
-      anchor: center(),
-      fit: { w: 88, h: 88 },
+      ...costumeFrame(view.place),
     }
   }
   if (view.place === 'enemy') {
@@ -78,8 +96,7 @@ export function spriteCostume(view: SpriteView): Costume {
       time,
       slots: ['enemy/' + id],
       poses: enemyPoses(view.pose),
-      anchor: center(),
-      fit: { w: 232, h: 190 },
+      ...costumeFrame(view.place),
     }
   }
   const slot = view.place
@@ -104,18 +121,16 @@ export function spriteCostume(view: SpriteView): Costume {
       time,
       slots: ['card/' + id, main],
       poses,
-      anchor: center(),
-      fit: { w: 47, h: 42 },
+      ...costumeFrame(view.place),
     }
   if (slot === 'bag')
-    return { x, y, time, slots: ['bag/' + id, main], poses, anchor: feet(), fit: { w: 74, h: 64 } }
+    return { x, y, time, slots: ['bag/' + id, main], poses, ...costumeFrame(view.place) }
   return {
     x,
     y,
     time,
     slots: slot === 'trail' ? ['trail/' + id, main] : [main],
     poses,
-    anchor: feet(),
-    fit: { w: 86, h: 70 },
+    ...costumeFrame(view.place),
   }
 }

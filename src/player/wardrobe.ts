@@ -1,9 +1,9 @@
 /** @file 按插件作用域安装角色原画。动作筛选与图集解码、物件逻辑和剧情脚本分离。 */
 import type { Actor, GameScope, NPC } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
-import { readArtBook, type ArtBook } from '../author/cast.ts'
+import { readArtBook, type ArtBook, type ArtBinding } from '../author/cast.ts'
 import { drawAsset, prepareSprite } from './sprite-art.ts'
-import { spriteCostume, walkingPoses, type Costume } from './costume.ts'
+import { costumeFrame, spriteCostume, walkingPoses, type Costume } from './costume.ts'
 import { layers, type WorldView, type SpriteView } from './layers.ts'
 
 /** @brief 原始对象和画布上下文。npc 和 walker 使用地图坐标，其他场合与 layers.sprite 相同。 */
@@ -19,9 +19,21 @@ export interface CostumeOptions {
   plan?: (costume: Costume, view: Readonly<CostumeView>) => void | false
 }
 
+/** @brief 把作者使用的整数百分比和自动缩放标记转成采样参数。 */
+export function artStyle(pick: Pick<Costume, 'anchor' | 'fit'>, binding: Readonly<ArtBinding>) {
+  return {
+    anchor: pick.anchor,
+    fit: pick.fit,
+    rate: (binding.rate ?? 100) / 100,
+    scale: binding.scale || undefined,
+    aliases: binding.aliases,
+    flipX: binding.flip,
+  }
+}
+
 function mapCostume(view: Extract<CostumeView, WorldView & { place: 'walker' | 'npc' }>): Costume {
   const { game, time } = view
-  const base = { time, anchor: { x: 0.5, y: 1 }, fit: { w: 48, h: 52 } }
+  const base = { time, ...costumeFrame(view.place) }
   if (view.place === 'walker') {
     const { actor, index } = view
     const hero = game.party[index]
@@ -64,14 +76,7 @@ export function applyArt(scope: GameScope, input: ArtBook, options: CostumeOptio
         pick.y + (binding.dy ?? 0),
         pick.poses,
         pick.time,
-        {
-          anchor: pick.anchor,
-          fit: pick.fit,
-          rate: (binding.rate ?? 100) / 100,
-          scale: binding.scale || undefined,
-          aliases: binding.aliases,
-          flipX: binding.flip,
-        },
+        artStyle(pick, binding),
       )
       return
     }
