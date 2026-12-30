@@ -56,7 +56,8 @@ interface Pair {
   life?: GameScope
 }
 
-function subjects(world: World): Subject[] {
+/** @brief 取得本帧队伍和可见物件的脚底、朝向与稳定标识。世界的可见性决定哪些物件被采样。 */
+export function sceneSubjects(world: World): Subject[] {
   return [
     { id: '$hero', kind: 'hero', ...world.hero },
     ...world.followers.map((actor, i) => ({ id: '$ally' + (i + 1), kind: 'ally' as const, ...actor })),
@@ -112,7 +113,7 @@ export function watch(world: World, sensor: Sensor, owner?: Lifetime): Cancel {
     const observers: Subject[] = [],
       targets: Subject[] = []
     const identities = new Map<Subject, unknown>()
-    for (const actor of subjects(world)) {
+    for (const actor of sceneSubjects(world)) {
       try {
         const a = matches(from, actor, world),
           b = matches(to, actor, world)

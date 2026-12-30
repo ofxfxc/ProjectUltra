@@ -144,6 +144,7 @@ export type { ObjectRequest } from './world/events.ts'
 export type { ObjectLife } from './world/behaviour.ts'
 export {
   watch,
+  sceneSubjects,
   type Subject,
   type SubjectFilter,
   type Sensor,
