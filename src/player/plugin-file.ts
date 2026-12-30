@@ -17,6 +17,7 @@ import { paintHealthNumber } from './battle/numbers.ts'
 import { tensionLevel, tensionLayout, tensionPoint, tensionRange } from './battle/gauge-geometry.ts'
 import { paintTensionLabel } from './battle/gauge-label.ts'
 import { paintTension, paintTensionFill } from './battle/gauge.ts'
+import { BattleLookStack } from './looks/stack.ts'
 import { applyBattleLook } from './looks/bind.ts'
 import { readBattleLook, lookFields } from './looks/model.ts'
 import { styles } from './styles.ts'
@@ -53,6 +54,7 @@ export function pluginKit() {
     layers,
     styles,
     applyBattleLook,
+    BattleLookStack,
     readBattleLook,
     lookFields,
     traceBoundary,

@@ -73,6 +73,76 @@ function restyleStrike(
   return style
 }
 
+export function selectedLook(options: LookOptions) {
+  const { when, priority = 0 } = options
+  if (!Number.isFinite(priority) || (when !== undefined && typeof when !== 'function'))
+    throw new TypeError('look.options')
+  return {
+    priority,
+    matches: (row: LookContext) => {
+      if (!when) return true
+      const result = when(row)
+      synchronous(result)
+      if (typeof result !== 'boolean') throw new TypeError('look.when')
+      return result
+    },
+  }
+}
+
+/** @brief 解析完参与本次绘制的所有字段后，再决定表格列、排版与方向。 */
+export function bindLooks(
+  scope: GameScope,
+  priority: number,
+  get: (ctx: LookContext) => BattleLook | undefined,
+  mask?: BattleLook,
+) {
+  if (!mask || mask.gauge)
+    styles.gauge.patch(
+      scope,
+      (s, row) => {
+        const style = get({ part: 'gauge', ...row })?.gauge
+        return style ? { ...s, ...style } : s
+      },
+      priority,
+    )
+  if (!mask || mask.target)
+    styles.target.patch(
+      scope,
+      (s, row) => {
+        const style = get({ part: 'target', ...row })?.target
+        return style ? restyleTarget(s, row, style) : s
+      },
+      priority,
+    )
+  if (!mask || mask.list)
+    styles.list.patch(
+      scope,
+      (s, row) => {
+        const style = get({ part: 'list', ...row })?.list
+        return style ? { ...s, ...style } : s
+      },
+      priority,
+    )
+  if (!mask || mask.strike)
+    styles.strike.patch(
+      scope,
+      (s, row) => {
+        const style = get({ part: 'strike', ...row })?.strike
+        return style ? restyleStrike(s, row, style) : s
+      },
+      priority,
+    )
+  if (!mask || mask.bubble)
+    styles.bubble.patch(
+      scope,
+      (s, row) => {
+        const style = get({ part: 'bubble', ...row })?.bubble
+        return style ? { ...s, ...style } : s
+      },
+      priority,
+    )
+}
+
 /**
  * @brief 在一个游戏的样式链中叠加局部战斗外观。可从事件监听器临时安装。
  * @param owner 绑定到插件、战斗或单一敌人的生命周期。
@@ -81,48 +151,9 @@ function restyleStrike(
  * @return 立即撤下这层外观。所有者释放时也会自动撤下。
  */
 export function applyBattleLook(owner: GameScope, look: BattleLook, options: LookOptions = {}) {
-  const { when: test, priority = 0 } = options
-  if (!Number.isFinite(priority) || (test !== undefined && typeof test !== 'function'))
-    throw new TypeError('look.options')
-  const { gauge, target, list, strike, bubble } = readBattleLook(look)
-  const when =
-    test &&
-    ((context: LookContext) => {
-      const result = test(context)
-      synchronous(result)
-      if (typeof result !== 'boolean') throw new TypeError('look.when')
-      return result
-    })
+  const { matches, priority } = selectedLook(options)
+  const value = readBattleLook(look)
   const scope = owner.fork()
-  if (gauge)
-    styles.gauge.patch(
-      scope,
-      (s, row) => (!when || when({ part: 'gauge', ...row }) ? { ...s, ...gauge } : s),
-      priority,
-    )
-  if (target)
-    styles.target.patch(
-      scope,
-      (s, row) => (!when || when({ part: 'target', ...row }) ? restyleTarget(s, row, target) : s),
-      priority,
-    )
-  if (list)
-    styles.list.patch(
-      scope,
-      (s, row) => (!when || when({ part: 'list', ...row }) ? { ...s, ...list } : s),
-      priority,
-    )
-  if (strike)
-    styles.strike.patch(
-      scope,
-      (s, row) => (!when || when({ part: 'strike', ...row }) ? restyleStrike(s, row, strike) : s),
-      priority,
-    )
-  if (bubble)
-    styles.bubble.patch(
-      scope,
-      (s, row) => (!when || when({ part: 'bubble', ...row }) ? { ...s, ...bubble } : s),
-      priority,
-    )
+  bindLooks(scope, priority, (row) => (matches(row) ? value : undefined), value)
   return () => scope.dispose()
 }

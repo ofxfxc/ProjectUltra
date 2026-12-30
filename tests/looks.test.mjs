@@ -164,3 +164,67 @@ test('同步条件和所有权隔离错误，坏配置不留下半套规则，�
   scope.dispose()
   assert.equal(read().width, 24)
 })
+test('外观栈先合并再排版。多个来源可以单独揭开内容，离场恢复遮盖和独立的颜色层', () => {
+  const { scope, bus, source, row } = fixture()
+  const host = scope.fork()
+  const { BattleLookStack } = pluginKit()
+  const stack = new BattleLookStack(host, -5)
+  const first = scope.fork(),
+    second = scope.fork()
+  const sample = (selected = true) => styles.target.resolve(bus, source, { ...row, selected })
+  const gauge = () => styles.gauge.resolve(bus, {}, {})
+  const baseline = scope.size
+  stack.add(host, {
+    target: { hp: '#ff5511', columns: 'names', readout: 'conceal' },
+    gauge: { flow: 'up' },
+  })
+  stack.add(
+    second,
+    { target: { columns: 'native', readout: 'hp' }, gauge: { flow: 'left' } },
+    { priority: 20, when: (view) => view.part === 'gauge' || view.selected },
+  )
+  const data = { target: { hp: '#c0ffee', columns: 'vitals' }, gauge: { flow: 'right', ticks: 2 } }
+  stack.add(first, data, { priority: 10 })
+  data.gauge.ticks = 6
+  assert.equal(stack.size, 3)
+  assert.equal(sample().meters[0].text, '14/100')
+  assert.equal(sample().meters[0].fill, '#c0ffee')
+  assert.equal(sample().meters[1].id, 'mercy')
+  assert.equal(sample(false).meters[0].text, '?')
+  assert.deepEqual(gauge(), { flow: 'left', ticks: 2 })
+  const outsider = fixture()
+  assert.throws(() => stack.add(outsider.scope, {}), /look.owner/)
+  assert.throws(() => stack.add(first, { gauge: { ticks: 4000 } }), /ticks/)
+  const bad = stack.add(
+    first,
+    { gauge: { ticks: 7 } },
+    {
+      priority: 40,
+      when() {
+        throw Error('invalid condition')
+      },
+    },
+  )
+  assert.equal(sample().meters[0].text, '14/100')
+  assert.equal(bus.diagnostics.issues.length, 0)
+  assert.equal(gauge().ticks, 2)
+  assert.equal(bus.diagnostics.issues.length, 1)
+  bad()
+  second.dispose()
+  assert.equal(sample().meters[0].text, '?')
+  assert.deepEqual(gauge(), { flow: 'right', ticks: 2 })
+  first.dispose()
+  assert.equal(stack.size, 1)
+  assert.deepEqual(
+    sample().meters.map((m) => m.id),
+    ['focus'],
+  )
+  assert.equal(gauge().flow, 'up')
+  stack.dispose()
+  assert.equal(stack.size, 0)
+  assert.equal(sample(), source)
+  assert.deepEqual(gauge(), {})
+  assert.equal(scope.size, baseline - 2)
+  scope.dispose()
+  outsider.scope.dispose()
+})

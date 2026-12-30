@@ -115,6 +115,7 @@ export {
   type FormationContext,
 } from './battle/formation.ts'
 export { paintStrike, type StrikeStyle, type StrikeContext, type StrikeView } from './battle/timing.ts'
+export { BattleLookStack } from './looks/stack.ts'
 export { applyBattleLook, type LookOptions, type LookContext } from './looks/bind.ts'
 export { lookFields, readBattleLook, type BattleLook, type LookPart } from './looks/model.ts'
 export { paintHealthNumber, type HealthNumberView } from './battle/numbers.ts'
