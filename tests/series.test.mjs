@@ -6,6 +6,7 @@ import { assertProject } from '../src/author/index.ts'
 import { fresh, preset } from '../src/maker/defaults.ts'
 import { enlist } from '../src/maker/casting.ts'
 import { addBattle, assignRole, fixCast } from '../src/maker/battle-book.ts'
+import { expandActs } from '../src/maker/project/act-set.ts'
 import { readDraft } from '../src/maker/project/draft.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { nextRule, changeWave, linked } from '../src/maker/project/tactics.ts'
@@ -171,5 +172,60 @@ test('禁止坏种子、空序列、无效模式、越界和嵌套序列', () =>
   ]) {
     d.tactics = { rules: [], fallback }
     assert.throws(() => readDraft(d), /tactics.fallback/)
+  }
+})
+
+test('个人停手保留自己的序列，搭档根据疲惫人数、可以出招的数量和特定成员的状态改变攻击', () => {
+  const d = draft()
+  enlist(d)
+  const set = (d.actSet = expandActs(d))
+  set.statuses = [
+    {
+      id: 1,
+      name: { 'zh-CN': '遮光罩', en: 'Cover', ja: '遮光板' },
+      turns: 1,
+      awareness: 'tired',
+      pause: true,
+      opening: true,
+    },
+  ]
+  d.tactics = { rules: [], fallback: sequence(2, 1, 0) }
+  const tests = [
+    { fact: 'ready', who: 'enemy-0', op: 'eq', value: 0 },
+    { fact: 'readyCount', op: 'eq', value: 1 },
+    { fact: 'tiredCount', op: 'eq', value: 1 },
+  ]
+  d.foes[0].tactics = { rules: [{ ...nextRule([], 0), tests, wave: 0 }], fallback: sequence(1, 2) }
+  const { g, b, turns, close } = start(d)
+  turn(g, defend, defend)
+  assert.equal(b.combat.agents[0].lastDecision.pausedBy.id, 'state-1')
+  assert.equal(b.combat.agents[0].timesUsed('fallback'), 0)
+  assert.deepEqual(
+    b.combat.agents[1].lastDecision.choices[0].observations.map((row) => row.value),
+    [0, 1, 1],
+  )
+  turn(g, defend, defend)
+  turn(g, defend, defend)
+  assert.deepEqual(turns, [
+    [[1, 0]],
+    [
+      [0, 2],
+      [1, 1],
+    ],
+    [
+      [0, 1],
+      [1, 2],
+    ],
+  ])
+  close()
+  d.conduct = 'solo'
+  const next = start(d)
+  turn(next.g, defend, defend)
+  assert.deepEqual(next.turns, [[[1, 0]]])
+  next.close()
+  for (const change of [{ pause: 'true' }, { awareness: 'pause' }]) {
+    const wrong = structuredClone(d)
+    Object.assign(wrong.actSet.statuses[0], change)
+    assert.throws(() => readDraft(wrong), /actSet.statuses/)
   }
 })

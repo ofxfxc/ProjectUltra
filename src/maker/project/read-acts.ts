@@ -5,6 +5,7 @@ import {
   maxStatuses,
   participants,
   exits,
+  awareness,
   effects,
   actNotes,
   actText,
@@ -46,8 +47,9 @@ export function readActs(value: unknown, who: string): ActSet {
       name: translated(src.name, actText.name, k + 'name'),
       turns: integer(src.turns, statusRanges.turns, k + 'turns'),
     }
+    if (src.awareness !== undefined) item.awareness = pick(awareness, src.awareness, k + 'awareness')
     if (src.seal !== undefined) item.seal = pick(exits, src.seal, k + 'seal')
-    for (const field of ['opening', 'harmful'] as const)
+    for (const field of ['opening', 'harmful', 'pause'] as const)
       if (src[field] !== undefined) item[field] = flag(src[field], k + field)
     for (const field of ['attack', 'defense', 'shield', 'regen'] as const)
       if (src[field] !== undefined) {

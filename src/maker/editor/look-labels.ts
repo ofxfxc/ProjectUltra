@@ -25,6 +25,7 @@ export const lookLabels = {
   'preview.target': ['饶恕进度', 'Mercy', '見逃し'],
   'preview.health': ['剩余 HP', 'HP left', '残り HP'],
   'preview.sealed': ['限制饶恕', 'Lock mercy', '見逃し禁止'],
+  'preview.awake': ['清醒', 'Awake', '覚醒'],
   'preview.tired': ['疲惫', 'Tired', '疲れ'],
   'preview.low': ['自动疲惫', 'Tired (auto)', '疲れ・自動'],
   'preview.fatigue': [

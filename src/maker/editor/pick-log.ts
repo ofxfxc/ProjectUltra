@@ -47,6 +47,17 @@ export class PickLog {
       if (decision?.round !== latest.round) continue
       const role = findRole(draft, agent.id)
       if (!role) continue
+      if (decision.pausedBy) {
+        const line = document.createElement('li')
+        line.className = 'pick-name'
+        line.dataset.reason = 'paused'
+        line.dataset.actor = agent.id
+        const name = role.lines[draft.locale].moth.trim() || agent.id
+        const cause = agent.combat.i18n.resolve(decision.pausedBy.name)
+        setText(line, name + ' → ' + tr('pick.paused') + ' · ' + cause)
+        results.push(line)
+        continue
+      }
       const { chosen, rows } = report(book, agent, role, decision)
       if (agents.length > 1) {
         const name = document.createElement('li')

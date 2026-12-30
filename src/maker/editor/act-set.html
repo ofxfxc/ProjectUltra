@@ -103,10 +103,21 @@
         <input type="checkbox" id="state-harmful" />
         <span data-t="actBook.harmful"></span>
       </label>
-      <label>
-        <span data-t="actBook.seal"></span>
-        <select id="state-seal"></select>
+      <label class="line-check">
+        <input type="checkbox" id="state-pause" />
+        <span data-t="actBook.pause"></span>
       </label>
+      <div class="pair">
+        <label>
+          <span data-t="actBook.awareness"></span>
+          <select id="state-awareness"></select>
+        </label>
+        <label>
+          <span data-t="actBook.seal"></span>
+          <select id="state-seal"></select>
+        </label>
+      </div>
+      <small data-t="actBook.pauseNote"></small>
       <div class="act-values" id="state-amounts"></div>
       <small data-t="actBook.origin"></small>
     </div>

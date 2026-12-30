@@ -4,6 +4,7 @@ import type { Role } from './members.ts'
 
 export const maxActions = 12
 export const maxStatuses = 8
+export const awareness = ['awake', 'tired'] as const
 export const exits = ['spare', 'pacify', 'peace'] as const
 export const participants = ['any', 'lead', 'partner', 'team'] as const
 export const actText = { name: 22, hint: 72, lockedHint: 72, message: 144 } as const
@@ -31,6 +32,8 @@ export interface StatusSpec {
   turns: number
   opening?: true
   harmful?: true
+  awareness?: (typeof awareness)[number]
+  pause?: true
   seal?: (typeof exits)[number]
   attack?: number
   defense?: number

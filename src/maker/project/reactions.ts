@@ -29,6 +29,12 @@ export function readFact(ctx: EnemyTurn, key: Fact, who?: string, ref?: number) 
       return ctx.round + 1
     case 'present':
       return combat.agents.filter((a) => a.active).length
+    case 'readyCount':
+      return combat.agents.filter((a) => a.canAttack).length
+    case 'tiredCount':
+      return combat.agents.filter((a) => a.active && a.state.tired).length
+    case 'ready':
+      return Number(agent.canAttack)
     case 'active':
       return Number(agent.active)
     case 'spared':
@@ -160,7 +166,9 @@ export function remarks(draft: Draft, locale: Locale) {
 
 /** @brief 单独出手时先筛掉候场者的招式，不抽取随机数、不扣可用次数。 */
 export function canAct(draft: Draft, ctx: EnemyTurn) {
-  return draft.conduct !== 'solo' || !ctx.live || ctx.live[ctx.round % ctx.live.length] === ctx.agent
+  if (draft.conduct !== 'solo' || !ctx.live) return true
+  const pool = ctx.live.filter((a) => a.canAttack)
+  return pool.length > 0 && pool[ctx.round % pool.length] === ctx.agent
 }
 
 /** @brief 没有指定波次时，各角色从不同位置开始轮换。举例中的编号不随换位变化。 */

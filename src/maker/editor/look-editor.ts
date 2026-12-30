@@ -1,7 +1,7 @@
 /** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
 import { lookFields, type LookPart } from '../../player/index.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
-import { phaseLimits } from './phase-sample.ts'
+import { phaseLimits, stageAwareness } from './phase-sample.ts'
 import { blockingPanel } from './blocking.ts'
 import { lookField } from './look-field.ts'
 import type { Session } from './state.ts'
@@ -135,12 +135,26 @@ export class LookEditor {
       range.setAttribute('aria-valuetext', caption)
       input('look-sealed').checked = sample.sealed
       const tired = input('look-tired')
-      tired.disabled = locked || hp <= (role.hp * (role.tiredAt ?? 50)) / 100
-      tired.checked = !locked && (tired.disabled || sample.tired)
-      el('look-condition').title = tr(locked ? 'gate.help' : 'preview.fatigue')
+      const override = stageAwareness(role, s.foe, stage)
+      const low = hp <= (role.hp * (role.tiredAt ?? 50)) / 100
+      tired.disabled = locked || !!override || low
+      tired.checked = !locked && (override ? override === 'tired' : low || sample.tired)
+      el('look-condition').title = tr(
+        locked ? 'gate.help' : override ? 'actBook.pauseNote' : 'preview.fatigue',
+      )
       setText(
         el('tired-text'),
-        tr(locked ? 'gate.locked' : tired.disabled ? 'preview.low' : 'preview.tired'),
+        tr(
+          locked
+            ? 'gate.locked'
+            : override === 'awake'
+              ? 'preview.awake'
+              : override === 'tired'
+                ? 'preview.tired'
+                : low
+                  ? 'preview.low'
+                  : 'preview.tired',
+        ),
       )
     }
     const speaker = el('look-speaker')

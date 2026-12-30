@@ -5,6 +5,7 @@ import {
   statusRanges,
   participants,
   exits,
+  awareness,
   effects,
   type ActSpec,
   type StatusSpec,
@@ -69,6 +70,12 @@ function values<T extends NumericField>(
 }
 
 export function statusInputs(s: Session, edit: Modify<StatusSpec>) {
+  const awake = select('state-awareness')
+  awake.onchange = () =>
+    edit((row) => {
+      if (awake.value) row.awareness = awake.value as StatusSpec['awareness']
+      else delete row.awareness
+    })
   const seal = select('state-seal'),
     turns = select('state-turns')
   const title = phrase(s, 'state-name', 'name', edit)
@@ -82,7 +89,7 @@ export function statusInputs(s: Session, edit: Modify<StatusSpec>) {
     edit((row) => {
       row.turns = Number(turns.value)
     })
-  const toggles = (['opening', 'harmful'] as const).map((key) => {
+  const toggles = (['opening', 'harmful', 'pause'] as const).map((key) => {
     const node = input('state-' + key)
     node.onchange = () =>
       edit((row) => {
@@ -97,6 +104,10 @@ export function statusInputs(s: Session, edit: Modify<StatusSpec>) {
     title(item)
     numbers(item)
     toggles.forEach((draw) => draw(item))
+    options(awake, ['', ...awareness], (_, i) =>
+      s.tr(i ? `actBook.${awareness[i - 1]}` : 'actBook.auto'),
+    )
+    awake.value = item.awareness ?? ''
     options(seal, ['', ...exits], (_, i) => s.tr(i ? `actBook.${exits[i - 1]}` : 'actBook.none'))
     options(
       turns,
