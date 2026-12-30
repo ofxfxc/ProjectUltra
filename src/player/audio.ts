@@ -1,6 +1,14 @@
 /** @file 共享的 Web Audio 播放器。用户手势触发前不会创建音频设备。 */
 import { cooldown, effect, voiceBank, type Cue } from './sound/effects.ts'
 import { playStep, tempo, type MusicScene } from './sound/music.ts'
+import { advanceLoop, isScore, playLoop, validateTone } from './sound/program.ts'
+export {
+  composeLoop,
+  arrangeLoop,
+  type SynthScore,
+  type LoopOptions,
+  type WriteTone,
+} from './sound/program.ts'
 import { mixer, type Tone } from './sound/synth.ts'
 import {
   LoopCursor,
@@ -27,21 +35,7 @@ export function playEffect(source: readonly Tone[] | AudioEffect): boolean {
   if ('buffer' in source) validateEffect(source)
   else {
     if (!Array.isArray(source) || !source.length) throw new RangeError('需要至少一层音色')
-    for (const [wave, from, to, length, gain, delay = 0, pan = 0, attack = 0.004] of source) {
-      if (
-        !['noise', 'custom', 'chip', 'sine', 'square', 'sawtooth', 'triangle'].includes(wave) ||
-        ![from, to, length, gain, delay, pan, attack].every(Number.isFinite) ||
-        from <= 0 ||
-        to <= 0 ||
-        length <= 0 ||
-        gain < 0 ||
-        gain > 1 ||
-        delay < 0 ||
-        Math.abs(pan) > 1 ||
-        attack < 0
-      )
-        throw new RangeError('音色的波形、频率、时长、音量、声像或延迟无效')
-    }
+    for (const tone of source) validateTone(tone)
   }
   if (!ready() || !context || !buses || !effectLevel) return false
   const t = context.currentTime
@@ -76,30 +70,36 @@ function stopClock() {
 
 /** 只预约很短的未来时间。页面解冻时跳过积压的音符，避免集中补播。 */
 function schedule() {
-  if (!ready() || !context || !buses || typeof scene !== 'string' || scene === 'off') return
+  if (!ready() || !context || !buses || scene === 'off') return
+  const track = scene
+  if (typeof track !== 'string' && !isScore(track)) return
   const now = context.currentTime
-  const seconds = 15 / tempo[scene]
+  const pattern = typeof track !== 'string'
+  const seconds = pattern ? track.unit : 15 / tempo[track],
+    steps = pattern ? track.steps : 256,
+    repeatFrom = pattern ? track.repeatFrom : 0
   if (next < now) {
-    step = (step + Math.floor((now - next) / seconds)) % 256
+    step = advanceLoop(step, Math.floor((now - next) / seconds), steps, repeatFrom)
     next = now + 0.008
   }
   while (next < now + 0.11) {
-    playStep(buses.score, scene, step, next)
-    step = (step + 1) % 256
+    if (pattern) playLoop(buses.score, track, step, next)
+    else playStep(buses.score, track, step, next)
+    step = advanceLoop(step, 1, steps, repeatFrom)
     next += seconds
   }
 }
 
 function sync() {
   if (!ready()) {
-    if (typeof scene !== 'string' && context) loop.pause(scene, context.currentTime)
+    if (typeof scene !== 'string' && !isScore(scene) && context) loop.pause(scene, context.currentTime)
     stopClock()
     buses?.score.stop()
     buses?.effects.stop()
     buses?.dialogue.stop()
     voiceBank.reset()
     last.clear()
-  } else if (typeof scene !== 'string') {
+  } else if (typeof scene !== 'string' && !isScore(scene)) {
     if (context && buses) loop.start(buses.score, scene, context.currentTime)
   } else if (scene !== 'off' && timer === undefined && context) {
     next = context.currentTime + 0.017
@@ -162,15 +162,21 @@ export function sfx(cue: Cue, voice = 0): void {
 
 /**
  * @brief 选择场景配乐，重复选择同一场景不会重新起奏。
- * @param value 战斗、地图、首领、安静场景、off 或已解码的循环音轨。可在首次手势前预选。
+ * @param value 内置曲名、off、分声部乐谱或已解码的循环音轨。可在首次手势前预选。
  */
 export function music(value: Score): void {
   if (scene === value) return
   if (typeof value === 'string' && value !== 'off' && !Object.hasOwn(tempo, value))
     throw new TypeError('无效的场景音轨')
-  if (typeof value !== 'string') {
+  // 同一时间轴的另一份编配仅影响此后调度的音符，已经起音的尾音自然衰减。
+  if (isScore(value) && isScore(scene) && value.lines === scene.lines) {
+    scene = value
+    return
+  }
+  if (typeof value !== 'string' && !isScore(value)) {
     if (
       typeof scene !== 'string' &&
+      !isScore(scene) &&
       scene.buffer === value.buffer &&
       scene.gain === value.gain &&
       scene.loopStart === value.loopStart &&
@@ -182,12 +188,12 @@ export function music(value: Score): void {
   loop.reset()
   stopClock()
   buses?.score.stop(0.12)
-  scene = typeof value === 'string' ? value : { ...value }
+  scene = typeof value === 'string' || isScore(value) ? value : { ...value }
   step = 0
   sync()
 }
 
-/** @brief 暂停时停止发声并保留乐曲步号。恢复时从下一个十六分音符继续。 */
+/** @brief 暂停时停止发声并保留乐曲步号。恢复时从下一步继续。 */
 export function pauseAudio(value: boolean): void {
   if (value === paused) return
   paused = value

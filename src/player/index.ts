@@ -48,6 +48,11 @@ export { type Theme } from './story.ts'
 export {
   sfx,
   playEffect,
+  composeLoop,
+  arrangeLoop,
+  type SynthScore,
+  type LoopOptions,
+  type WriteTone,
   type Tone,
   unlock,
   music,

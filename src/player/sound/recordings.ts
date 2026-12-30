@@ -1,6 +1,7 @@
 /** @file 自有录音的离线解码、动作音覆盖和含前奏的音乐循环。 */
 import type { Cue } from './effects.ts'
 import type { MusicScene } from './music.ts'
+import type { SynthScore } from './program.ts'
 import type { Bus } from './synth.ts'
 
 /** @brief 已解码的场景音乐。从 0 开始播放，首遍结束后只循环指定区间，时间单位为秒。 */
@@ -14,8 +15,8 @@ export interface AudioTrack {
   readonly loopEnd?: number
 }
 
-/** @brief 预设场景名、静音或一段自有录音。 */
-export type Score = MusicScene | AudioTrack
+/** @brief 预设场景名、静音、分声部乐谱或一段自有录音。 */
+export type Score = MusicScene | AudioTrack | SynthScore
 
 /** @brief 录制的动作音。gain 为 0 至 1 的音量，rate 为 0.125 至 4 的播放倍率。 */
 export type AudioEffect = Readonly<{ buffer: AudioBuffer; gain?: number; rate?: number }>

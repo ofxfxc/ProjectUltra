@@ -27,6 +27,7 @@ import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { Ink } from './paint.ts'
 import type { InventoryCardStyle, InventoryCardContext } from './inventory-cards.ts'
+import { isScore } from './sound/program.ts'
 import { validateTrack, type Score } from './sound/recordings.ts'
 import { tempo, type MusicScene } from './sound/music.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
@@ -216,7 +217,7 @@ export const styles = {
     ({ track }) => {
       if (typeof track === 'string') {
         if (track !== 'off' && !Object.hasOwn(tempo, track)) throw new RangeError('未知曲目')
-      } else validateTrack(track)
+      } else if (!isScore(track)) validateTrack(track)
     },
   ),
   bagCard: new StyleLayer<InventoryCardStyle, InventoryCardContext>('bagCard', (s) => {

@@ -212,6 +212,7 @@ test(
           stop(id)
         }
         window.clockCount = () => intervals.size
+        window.firstClock = () => [...intervals][0]
         audio.music('battle')
         window.addEventListener('pointerdown', audio.unlock, { once: true })
       })
@@ -224,6 +225,17 @@ test(
           audio.sfx('graze')
         }
         state.push(window.clockCount())
+        const passage = audio.composeLoop({ bpm: 172, steps: 5, repeatFrom: 2 }, (at) => {
+          at(0, 'start', ['sine', 410, 400, 0.08, 0.1])
+          at(2, 'drum', ['triangle', 370, 180, 0.115, 0.14])
+          at(3, 'flute', ['chip', 240, 230, 0.115, 0.08])
+        })
+        audio.music(passage)
+        const same = window.firstClock()
+        const solo = audio.arrangeLoop(passage, { flute: 0 })
+        for (let i = 0; i < 100; i++) audio.music(i % 2 ? solo : passage)
+        if (!same || window.firstClock() !== same || window.clockCount() !== 1)
+          throw Error('编配切换重启了音乐时钟')
         audio.music('quiet')
         audio.setMix(0.5, 0.8)
         state.push(window.clockCount())
