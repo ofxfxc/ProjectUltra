@@ -4,10 +4,12 @@ import { scenery, type Atlas, type District } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
 import { wire } from '../project/fixtures.ts'
 import { FloorBrush } from './floor-brush.ts'
+import type { Decision } from '../project/speech.ts'
 import { gateName } from '../project/ground-story.ts'
 import { openFoot, type PatchKey } from '../project/ground.ts'
 import { travelLimits } from '../project/placement.ts'
 import {
+  channels,
   clearStart,
   footprint,
   newPiece,
@@ -18,13 +20,24 @@ import {
 
 export const endings = ['start', 'safe', 'quiet'] as const
 export const listens = (p: Piece) => p.show === 'on' || p.show === 'off'
+function decision(p: Piece, test: (row: Decision) => boolean) {
+  return p.act === 'talk' && !!p.speech?.some((row) => test(row) || row.answers?.some(test))
+}
 export const watches = (p: Piece, key: Channel) =>
-  p.pose === key || (listens(p) && p.watch === key) || (p.act === 'door' && p.route?.require === key)
-export const sends = (p: Piece) => p.act !== 'idle' && p.write !== 'none'
+  p.pose === key ||
+  (listens(p) && p.watch === key) ||
+  (p.act === 'door' && p.route?.require === key) ||
+  decision(p, (d) => !!d.tests?.some((t) => t.key === key))
+/** @brief 未指定通道时只判断物件自身的动作。指定后也检索对白和选项。 */
+export const sends = (p: Piece, key?: Channel) =>
+  (p.act !== 'idle' && p.write !== 'none' && (!key || p.channel === key)) ||
+  (key !== undefined && decision(p, (d) => d.send?.channel === key))
 
-/** @brief 返回两件物件之间传递的通道。A 和 B 可以双向触发。 */
+/** @brief 先显示主信号，再按字母顺序检查对话产生的通道。 */
 export function link(from: Piece, to: Piece) {
-  return from !== to && sends(from) && watches(to, from.channel) ? from.channel : undefined
+  if (from === to) return
+  if (sends(from) && watches(to, from.channel)) return from.channel
+  if (from.speech) return channels.find((key) => sends(from, key) && watches(to, key))
 }
 
 /** @brief 距离原物或玩家最近的空地。优先同一水平线，脚下与实心物件的实际宽度参与计算。 */

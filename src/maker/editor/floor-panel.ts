@@ -207,7 +207,7 @@ export class FloorPanel {
       k !== 'quiet' &&
       k !== 'done' &&
       !districts(draft).some(([, page]) => page.map.ground?.plates.some((p) => p.channel === k)) &&
-      !scenery(draft).some((p) => sends(p) && p.channel === k) &&
+      !scenery(draft).some((p) => sends(p, k)) &&
       !castRules(draft).some((r) => r.send?.channel === k)
     el('floor-link').hidden = !missing
     if (missing) setText(el('floor-link'), k + ' · ' + tr('piece.noWire'))

@@ -1,5 +1,7 @@
 /** @file 地图物件、信号和静态预览。每种外形的名称与离线图册共用。 */
 export const pieceLabels = {
+  'speech.row': ['台词', 'Line', 'セリフ'],
+  'speech.option': ['选项', 'Choice', '選択肢'],
   'trace.title': ['地图记录', 'Field log', 'マップ記録'],
   'trace.room': ['到达', 'Arrived', '到着'],
   'trace.drop': ['掉落物', 'Loot', 'ドロップ'],

@@ -53,9 +53,7 @@ export function spareWire(d: Draft) {
     .reverse()
     .find(
       (c) =>
-        !scenery(d).some(
-          (p) => watches(p, c) || p.route?.require === c || (sends(p) && p.channel === c),
-        ) &&
+        !scenery(d).some((p) => watches(p, c) || p.route?.require === c || sends(p, c)) &&
         !districts(d).some(
           ([, page]) =>
             page.map.ground?.layers[c] || page.map.ground?.plates.some((p) => p.channel === c),

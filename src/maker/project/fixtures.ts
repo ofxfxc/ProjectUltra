@@ -4,6 +4,7 @@ import type { Draft, Locale } from './draft.ts'
 import { integer, object, pick } from './schema.ts'
 import { scenery, nameOfRoom } from './atlas.ts'
 import { gateName } from './ground-story.ts'
+import { conversation, speechText } from './conversation.ts'
 import { lockedLines } from './passage.ts'
 import { wire } from './signals.ts'
 export { wire } from './signals.ts'
@@ -35,6 +36,8 @@ export function fieldText(d: Draft, tag: Locale) {
       const dest = p.act === 'door' && p.route ? nameOfRoom(d, p.route.to, tag) : ''
       text[p.id + '.label'] = p.label?.[tag].trim() || (dest ? '→ ' + dest : labels[acts.indexOf(p.act)])
     }
+    if (p.act === 'talk' && p.speech)
+      Object.assign(text, speechText(p, tag, labels[acts.indexOf(p.act)]))
     text[p.id] = p.text[tag].trim() ? p.text[tag] : fallback
   }
   return text
@@ -66,7 +69,7 @@ export function poseKey(p: Piece) {
   return p.show === 'on' ? wire(p.watch) : ''
 }
 
-export function fixture(p: Piece): NPC {
+export function fixture(p: Piece, hasPortrait = false): NPC {
   const key = p.act !== 'idle' && p.sensor === 'key'
   const signal = poseKey(p)
   return {
@@ -89,7 +92,7 @@ export function fixture(p: Piece): NPC {
     },
     passable: !p.solid,
     body: footprint(p),
-    lines: p.act === 'door' ? lockedLines(p) : p.act === 'talk' ? [{ text: '@' + p.id }] : [],
+    lines: p.act === 'door' ? lockedLines(p) : p.act === 'talk' ? conversation(p, hasPortrait) : [],
     interaction: { enabled: key, reach: p.reach },
     ...(p.act !== 'idle' && p.sensor === 'touch' ? { touch: p.reach } : {}),
   }

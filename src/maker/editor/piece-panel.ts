@@ -106,7 +106,7 @@ export class PiecePanel {
     const related = rules.filter(
       (r) =>
         (r.send && watches(p, r.send.channel)) ||
-        (sends(p) && r.tests.some((t) => t.fact === 'wire' + p.channel)),
+        channels.some((c) => sends(p, c) && r.tests.some((t) => t.fact === 'wire' + c)),
     )
     const uses = el('piece-rules')
     uses.hidden = !related.length
@@ -126,7 +126,7 @@ export class PiecePanel {
     const missing = channels.filter(
       (c) =>
         watches(p, c) &&
-        !scenery(this.book.draft).some((q) => sends(q) && q.channel === c) &&
+        !scenery(this.book.draft).some((q) => sends(q, c)) &&
         !rules.some((r) => r.send?.channel === c) &&
         !districts(this.book.draft).some(([, page]) =>
           page.map.ground?.plates.some((pad) => pad.channel === c),
@@ -148,7 +148,7 @@ export class PiecePanel {
         'data-used',
         !!ground?.layers[key] ||
           !!ground?.plates.some((pad) => pad.channel === key) ||
-          pieces.some((q) => (sends(q) && q.channel === key) || watches(q, key)) ||
+          pieces.some((q) => sends(q, key) || watches(q, key)) ||
           rules.some((r) => r.send?.channel === key || r.tests.some((t) => t.fact === 'wire' + key)),
       )
     }

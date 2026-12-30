@@ -29,7 +29,10 @@ export function geography(d: Draft): Room[] {
     const { spawn, ground, post, delay } = map
     const npcs: NPC[] = []
     if (map.guide !== false) npcs.push({ id: 'guide', name: '@guide', ...post, lines: narrator(d) })
-    npcs.push(...wandering(map), ...(pieces ?? []).map(fixture))
+    npcs.push(
+      ...wandering(map),
+      ...(pieces ?? []).map((piece) => fixture(piece, !!d.art?.bindings['portrait/' + piece.id])),
+    )
     return {
       id,
       spawn,

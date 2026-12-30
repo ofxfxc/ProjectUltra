@@ -77,6 +77,8 @@ export function subjects(d: Draft) {
       undefined,
       p.icon,
     )
+    if (p.act === 'talk')
+      add('portrait', 'portrait', 'object', name + ' · ' + tr('art.portrait'), ['portrait/' + p.id])
     if (p.act === 'drop') {
       const drop = p.gift === 'gold' ? 'coin' : p.gift === 'heal' ? 'heart' : 'tea'
       add(

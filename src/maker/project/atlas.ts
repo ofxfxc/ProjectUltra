@@ -1,5 +1,6 @@
 /** @file 小型连通地图。首张地图保留旧版位置，其余地图与它共用同一套结构和校验。 */
 import type { Draft, Locale } from './draft.ts'
+import { maxSpeech, speechBytes } from './speech.ts'
 import { homeId } from './route.ts'
 import { readPieces, type Piece } from './pieces.ts'
 import { originalMap, readPlacement, type Placement } from './placement.ts'
@@ -82,5 +83,6 @@ export function readAtlas(src: Record<string, unknown>): Atlas {
   })
   const atlas = { ...root, ...(more.length ? { rooms: more } : {}) }
   links(atlas)
+  valid(speechBytes(scenery(atlas)) <= maxSpeech.bytes, 'speech.size')
   return atlas
 }

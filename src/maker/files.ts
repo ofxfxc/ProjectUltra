@@ -4,6 +4,7 @@ import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
 import { foeFields, castRules, verse } from './project/members.ts'
 import { districts, maxRooms, scenery } from './project/atlas.ts'
+import { phrases, maxSpeech, speechBytes } from './project/speech.ts'
 import { ruleLines } from './project/tactics.ts'
 import { starterLines } from './defaults.ts'
 import { readDraft, languages, type Draft, fields, type Field, type Locale } from './project/draft.ts'
@@ -32,9 +33,13 @@ export function importFile(source: string) {
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
   const size = end - at - prefix.length
-  if (end < 0 || size > scriptLimit * maxRooms + extraLimit + artLimits.bytes) throw Error('size')
+  if (end < 0 || size > scriptLimit * maxRooms + extraLimit + maxSpeech.bytes + artLimits.bytes)
+    throw Error('size')
   const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
-  const limit = scriptLimit * (1 + (copy.rooms?.length ?? 0)) + (copy.foes?.length ? extraLimit : 0)
+  const limit =
+    scriptLimit * (1 + (copy.rooms?.length ?? 0)) +
+    (copy.foes?.length ? extraLimit : 0) +
+    speechBytes(scenery(copy))
   if (size > limit && (!copy.art || size > limit + artBytes(copy.art))) throw Error('size')
   return copy
 }
@@ -46,6 +51,9 @@ export function issue(d: Draft):
       foe?: string
       key: Field | 'piece.text' | 'piece.label' | 'room.place'
       room?: string
+      piece?: number
+      line?: number
+      answer?: number
       reason: 'empty' | 'braces'
     }
   | undefined {
@@ -63,6 +71,24 @@ export function issue(d: Draft):
         return { locale, key: 'piece.text', reason: 'braces', ...info }
       if (page.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
         return { locale, key: 'piece.label', reason: 'braces', ...info }
+      for (const [piece, p] of (page.pieces ?? []).entries()) {
+        if (p.act !== 'talk' || !p.speech) continue
+        for (const part of phrases(p.speech)) {
+          const value = part.phrase[locale]
+          const reason =
+            part.needed && !value.trim() ? 'empty' : /[{}]/.test(value) ? 'braces' : undefined
+          if (reason)
+            return {
+              locale,
+              key: 'piece.text',
+              reason,
+              piece,
+              line: part.index,
+              ...('answer' in part ? { answer: part.answer } : {}),
+              ...info,
+            }
+        }
+      }
     }
     for (const foe of d.foes ?? []) {
       for (const key of foeFields) {
@@ -81,6 +107,7 @@ export function issue(d: Draft):
 /** @brief 单语发行时，未勾选的译文可能包含私稿，不能进入分发给玩家的页面。 */
 function publicDraft(d: Draft) {
   const copy = readDraft(d)
+  for (const p of scenery(copy)) if (p.act !== 'talk') delete p.speech
   // 未分配的草图只保留在编辑稿里。
   if (copy.art) {
     const used = new Set(Object.values(copy.art.bindings).map((row) => row.source))
@@ -95,6 +122,7 @@ function publicDraft(d: Draft) {
       for (const piece of scenery(copy)) {
         piece.text[tag] = ''
         if (piece.label) piece.label[tag] = ''
+        if (piece.speech) for (const { phrase } of phrases(piece.speech)) phrase[tag] = ''
       }
       for (const foe of copy.foes ?? []) foe.lines[tag] = verse(copy.lines[tag])
       for (const rule of castRules(copy))

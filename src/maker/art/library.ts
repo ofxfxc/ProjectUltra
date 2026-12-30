@@ -63,11 +63,16 @@ export function removeSource(d: Draft, id: string) {
 export function pieceArt(d: Draft, source: string, copy?: string) {
   const map = d.art?.bindings
   if (!map) return
-  for (const id of [(s: string) => s, prize]) {
-    const key = 'npc/' + id(source)
+  const slots = [
+    (s: string) => 'npc/' + s,
+    (s: string) => 'npc/' + prize(s),
+    (s: string) => 'portrait/' + s,
+  ]
+  for (const slot of slots) {
+    const key = slot(source)
     const existing = map[key]
     if (!existing) continue
-    if (copy) map['npc/' + id(copy)] = copyBinding(existing)
+    if (copy) map[slot(copy)] = copyBinding(existing)
     else delete map[key]
   }
 }

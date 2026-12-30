@@ -3,6 +3,7 @@ import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
+import { readSpeech, type Speech } from './speech.ts'
 import { readRoute, type Route } from './route.ts'
 import { readLanding, type Landing } from './landing.ts'
 import { travelLimits, type Placement } from './placement.ts'
@@ -29,6 +30,8 @@ export interface Piece extends Point {
   show: (typeof showWhen)[number]
   watch: Channel
   act: Operation
+  /** @brief 对话行为可选的事件序列，省略时继续播放旧版单句。 */
+  speech?: Speech[]
   sensor: (typeof sensors)[number]
   reach: number
   gift: (typeof grants)[number]
@@ -110,6 +113,7 @@ export function readPieces(value: unknown, map: Placement) {
       icon: pick(portraits, p.icon, name + '.icon'),
       ...(p.pose === undefined ? {} : { pose: pick(channels, p.pose, name + '.pose') }),
       solid: p.solid,
+      ...(p.speech === undefined ? {} : { speech: readSpeech(p.speech, name + '.speech') }),
       act: pick(acts, p.act, name + '.act'),
       sensor: pick(sensors, p.sensor, name + '.sensor'),
       show: pick(showWhen, p.show, name + '.show'),
