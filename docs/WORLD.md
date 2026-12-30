@@ -187,6 +187,33 @@ world.scene.on('tile:enter', ({ data: { board, cell } }) => {
 - `tile:leave` 与 `tile:enter` 按图层声明顺序在移动中触发，目标为图层名。进入房间、读档和在原地改格不重放踩踏。出生点逻辑请用 `room:enter`。只在直接订阅移动事件时开启逐步取样。
 - 用 `world.grid('lock')` 修改其他房间。存档保留所有房间相对原始图层的差异。读档后重新查询格子板，旧引用不会再接受写入。
 
+### 用几条规则控制同一块地
+
+比如先拉杆开桥，涨水时冲毁一节。把下面的插件装到含 `bridge` 图层的项目，原图在第 2 行、第 4 和第 5 列是深水，图块 3 是木板，8 是深水。用 `solid: [8]` 阻挡通行。
+
+```ts
+import { bindTiles, type Plugin } from 'project-ultra'
+
+export const tide: Plugin = {
+  id: 'sample/bridge', api: 1,
+  setup(api) {
+    api.forRooms(({ room, world }, scope) => {
+      if (room.id !== 'pier') return
+      const plank = (col: number, value: number) => ({ layer: 'bridge', col, row: 2, value })
+      const bridge = bindTiles(scope, world, [
+        { requires: 'cross', edits: [plank(4, 3), plank(5, 3)] },
+        { when: { variable: 'water', min: 4 }, edits: [plank(5, 8)] },
+      ])
+      scope.on('user:repair', () => bridge.refresh(true))
+    })
+  },
+}
+```
+
+`world.record({ set: 'cross' })` 会同时铺两格木板。水位升到 4 时后一条规则覆盖第 5 列，水退后重新露出木板。所有规则失效就恢复原图。规则按当前剧情进度重新计算，只提交目标改变的格子，沿用 `tile:before` 与 `tile:change`。如果插件否决整批，`pending` 会变为真，下一次刷新时再试。运行中可以手动改格，`refresh(true)` 会把规则重新应用到所有受管格。
+
+可以给 `bindTiles` 的第 4 个参数传 `{ on: ['user:tide'] }` 改成自己发信号。一次绑定同时属于传入的作用域和当前房间。卸载只停止下一次更新，已写入的进度还在。[覆盖顺序、取消与读档测试](../tests/terrain-rules.test.mjs)
+
 ## 碰到墙时识别阻挡物
 
 地板能走进去，用 `tile:enter`。整块墙挡住脚底，要用 `world:pressure`。下例给 `wall` 图层中编号为 7 的图块装上机关。玩家压住同一格 0.3 秒就能把它推开。图块有翻转标志也能命中，拆开的缺口跟随存档。
