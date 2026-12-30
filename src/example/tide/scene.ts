@@ -3,10 +3,12 @@ import { PoseTrack, type Game, type GameScope, type Plugin, type World } from '.
 import { playEffect, sfx } from '../../player/audio.ts'
 import { savePoint } from '../../player/save/point.ts'
 import { foldingRoom, selection, type FoldingRoom } from './fold.ts'
+import { flecks } from './spray.ts'
 import { guide } from './messenger.ts'
 import { address } from './room.ts'
 
 export interface TideScene extends FoldingRoom {
+  readonly flecks: ReturnType<typeof flecks>
   readonly works: PoseTrack<'angle' | 'flash' | 'rise'>
   pick?: (x: number, y: number) => string | undefined
 }
@@ -55,6 +57,7 @@ function build(game: Game, scope: GameScope): TideScene {
       return fold.motion
     },
     works,
+    flecks: flecks(w, scope),
   }
   const change = (id: 'page' | 'deep') => {
     if (fold.mode.state !== id) fold.mode.go(id)

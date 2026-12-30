@@ -5,6 +5,7 @@ import { text, type Ink } from '../../player/paint.ts'
 import { fontFace } from '../../player/typography.ts'
 import type { PixelStage } from '../../player/space/stage.ts'
 import { viewOrder, stand } from './layout.ts'
+import { flightLevel } from './messenger.ts'
 import { dial } from './fold.ts'
 import type { TideScene } from './scene.ts'
 import { gold, ink, mint, navy, paper, steel, white } from './figures.ts'
@@ -34,7 +35,7 @@ const anchor: Record<string, number> = {
   bell: 12,
   'tide-star': 85,
   boat: 69,
-  gull: 71,
+  gull: 33,
   keeper: 99,
   postmark: 69,
   letter: 65,
@@ -66,7 +67,7 @@ export function ribbon(
         : 'back'
   if (!scene.rig.moving) {
     if (n && !(on && n.id === 'bell' && w.has('tide.rung'))) {
-      const pos = stage.camera.project(stand(n, fold))
+      const pos = stage.camera.project(stand(n, fold, n.id === 'gull' ? flightLevel(w, fold) : 0))
       if (pos) {
         const x = Math.round(pos.x),
           y = Math.round(

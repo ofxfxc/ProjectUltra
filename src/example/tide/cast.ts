@@ -7,7 +7,7 @@ import { layers } from '../../player/layers.ts'
 import type { PixelStage } from '../../player/space/stage.ts'
 import { gold, gull, ink, mint, navy, orange, paper, pink, red, steel, white } from './figures.ts'
 import { attendant, impression } from './remnants.ts'
-import { posture } from './messenger.ts'
+import { flightLevel, posture } from './messenger.ts'
 import { stand } from './layout.ts'
 import { Mason } from './solid.ts'
 
@@ -113,7 +113,7 @@ function object(stage: PixelStage, game: Game, time: number, npc: NPC, fold: num
       frame = k
       break
     case 'gull':
-      height = 38 + (wing?.lift ?? 0)
+      height = flightLevel(w, fold)
       frame = feathers * 2 + Number(blink)
       break
     case 'keeper':

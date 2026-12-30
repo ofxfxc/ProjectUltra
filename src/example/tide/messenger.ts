@@ -12,6 +12,10 @@ type Senses = {
 const flock = new WeakMap<World, PoseTrack<'wing' | 'lift'>>()
 export const posture = (w: World) => flock.get(w)?.pose
 
+/** @brief 取信后纸鸥飞到队伍上方，绘制与交互标记使用同一高度。 */
+export const flightLevel = (w: World, fold: number) =>
+  38 + (posture(w)?.lift ?? 0) + (w.has('tide.mail') ? 46 * (1 - fold) : 0)
+
 export function guide({ world: w, scope, id }: ObjectLife) {
   const brain = new UtilityAI<Senses>(scope, {
     id,

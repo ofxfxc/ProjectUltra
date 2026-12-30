@@ -149,3 +149,26 @@ test('可中断镜头，收起地图后没有残留的重力或道具行为。�
   assert.deepEqual(game.events.diagnostics.issues, [])
   game.dispose()
 })
+
+test('取信与起落的粒子可以被插件拦截，重进房间后旧粒子不会再触发事件', () => {
+  const { game, w, scene, first, jump } = play()
+  const seen = new Set()
+  const burst = scene().flecks
+  game.scope.on('particle:before', (e) => {
+    if (e.data.group !== burst.name) return
+    seen.add(e.data.seed.kind)
+    if (e.data.seed.kind === 'flurry') e.cancel()
+  })
+  first()
+  jump(0.56)
+  jump(0.64)
+  jump(0.55, 0.78)
+  assert.ok(w.has('tide.mail'))
+  assert.ok(seen.has('star') && seen.has('flurry'))
+  assert.ok(burst.items.length > 0 && burst.items.every((p) => p.kind === 'star'))
+  w.travel('pier')
+  assert.ok(burst.scope.disposed)
+  assert.equal(burst.items.length, 0)
+  assert.deepEqual(game.diagnostics.issues, [])
+  game.dispose()
+})

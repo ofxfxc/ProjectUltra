@@ -4,6 +4,7 @@ import { Pixel, facet } from '../../kit/art/pixel.ts'
 import { PixelStage } from '../../player/space/stage.ts'
 import type { Ink } from '../../player/paint.ts'
 import { folding, clock, stand, stepPlate, board } from './layout.ts'
+import { flurry } from './spray.ts'
 import { actors } from './cast.ts'
 import { horizon } from './horizon.ts'
 import { lighthouse, hands } from './lighthouse.ts'
@@ -130,6 +131,7 @@ export function drawHeadland(c: Ink, game: Game, time: number) {
   const gear = scene.works.pose
   harbor.finish(c, time, lit, gear.angle, gear.flash)
   effects(c, harbor.stage, game, fold, time)
+  flurry(c, harbor.stage, scene, fold)
   ribbon(c, game, scene, harbor.stage, fold, time)
   return true
 }
