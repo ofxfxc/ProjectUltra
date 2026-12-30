@@ -16,6 +16,7 @@ import { sfx, playEffect, voiceBank, decodeAudio } from './audio.ts'
 import { drawTiles } from './tiles.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
+import { PixelFrames } from './space/frames.ts'
 import { PixelStage } from './space/stage.ts'
 import { pixelTexture, bakePixels } from './space/billboard.ts'
 import { SpriteCache } from './cache.ts'
@@ -48,6 +49,7 @@ export function pluginKit() {
     fitLabel,
     label,
     SpriteCache,
+    PixelFrames,
     PixelStage,
     pixelTexture,
     bakePixels,

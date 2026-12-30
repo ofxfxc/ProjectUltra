@@ -16,7 +16,7 @@ export { type Ink, stamp, glint, frame, text, grid, outlined, glow } from '../pl
 export { drawCast, type Prop, type Cast } from './cast.ts'
 export { drawParty } from './party.ts'
 export { drawEnemy } from './moth.ts'
-export { drawWalker, drawPortrait } from './walkers.ts'
+export { walkerFrame, drawWalker, drawPortrait } from './walkers.ts'
 export { keeper, beacon } from './sprites.ts'
 export { Pixel, layer, random, facet } from './art/pixel.ts'
 export { sky, twinkle } from './art/sky.ts'

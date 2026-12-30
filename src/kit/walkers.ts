@@ -173,6 +173,20 @@ function walker(
   return tile
 }
 
+/** @brief 当前行走图的未翻转帧。相同造型复用同一画布，便于作为纹理缓存的键。 */
+export function walkerFrame(i: number, actor: Readonly<Actor>, time: number, down = false) {
+  const side = actor.dir === 'left' || actor.dir === 'right'
+  return walker(
+    i,
+    side,
+    actor.dir === 'up',
+    gait(actor),
+    (time + i * 0.9) % 3.3 < 0.12,
+    !!actor.running,
+    down,
+  )
+}
+
 /** @brief 以脚底为锚点的四向行走图。左右共用镜像，正背面分别绘制。 */
 export function drawWalker(
   c: Canvas,
@@ -182,16 +196,7 @@ export function drawWalker(
   down = false,
   lift = 0,
 ) {
-  const side = actor.dir === 'left' || actor.dir === 'right'
-  const frame = walker(
-    i,
-    side,
-    actor.dir === 'up',
-    gait(actor),
-    (time + i * 0.9) % 3.3 < 0.12,
-    !!actor.running,
-    down,
-  )
+  const frame = walkerFrame(i, actor, time, down)
   c.save()
   c.translate(Math.round(actor.x), Math.round(actor.y))
   c.fillStyle = '#0a102b80'

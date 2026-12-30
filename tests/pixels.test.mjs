@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Projection } from '../src/engine/index.ts'
-import { PixelStage, pixelTexture } from '../src/player/index.ts'
+import { PixelStage, PixelFrames, pixelTexture } from '../src/player/index.ts'
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, a + ' vs ' + b)
 const pose = { x: 40, y: 23, cx: 40, cy: 23 }
 const across = (d) => [
@@ -201,4 +201,51 @@ test('实体盒的背面剔除与手绘六面在正交、透视和近裁剪下�
           JSON.stringify({ yaw, tilt, perspective }),
         )
       }
+})
+
+test('动态装饰绕过缓存，旧帧按访问顺序淘汰，重入或读图失败不影响后续帧', (t) => {
+  const prior = globalThis.document
+  let made = 0,
+    draws = 0
+  globalThis.document = {
+    createElement() {
+      made++
+      const canvas = { width: 300, height: 180 }
+      const c = {
+        canvas,
+        reset() {},
+        getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      }
+      canvas.getContext = () => c
+      return canvas
+    },
+  }
+  t.after(() => {
+    if (prior) globalThis.document = prior
+    else delete globalThis.document
+  })
+  const frames = new PixelFrames(7, 6, 2)
+  const paint = () => {
+    draws++
+  }
+  const first = frames.draw('fly', paint)
+  const second = frames.draw('fall', paint)
+  assert.equal(first.pixels.length, 42)
+  assert.equal(first, frames.draw('fly', paint))
+  frames.draw('bow', paint)
+  assert.equal(draws, 3)
+  assert.equal(first, frames.draw('fly', paint))
+  assert.notEqual(second, frames.draw('fall', paint))
+  assert.notEqual(frames.draw(undefined, paint), frames.draw(undefined, paint))
+  assert.equal(made, 1)
+  assert.equal(frames.size, 2)
+  assert.throws(() => frames.draw('bad', () => frames.draw('nest', paint)))
+  assert.equal(frames.size, 2)
+  frames.draw('bad', paint)
+  assert.equal(made, 2)
+  assert.equal(frames.invalidate('bad'), true)
+  frames.clear()
+  assert.equal(frames.size, 0)
+  assert.throws(() => new PixelFrames(2, 0))
+  assert.throws(() => new PixelFrames(5, 8, -1))
 })
