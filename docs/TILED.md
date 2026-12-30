@@ -1,6 +1,6 @@
 # 导入 Tiled 地图
 
-从 Tiled 的“文件 → 导出为”选择 JSON。创建**有限、正交**地图，图块层的格式选 CSV，使导出的 `data` 是未压缩数字数组。只放对象层也可以，背景和角色可完全由项目绘制。
+在 Tiled 新建正交地图，从「文件 → 导出为」选择 JSON（`.tmj`）。可用固定尺寸，也可用无限地图。初学时图块层选 CSV，便于在文本编辑器里直接看到数字。只放对象层也可以，背景和角色可完全由项目绘制。
 
 ## 建立房间
 
@@ -105,7 +105,77 @@ export function gateRoom(json: unknown) {
 
 上面的 `drawMap` 在前后景都传入 `world.tiles`。省略最后一个参数可以绘制原图。组偏移仍然生效，写进格子里的 GID 可带翻转标志，动画帧由绘制时间选择。视差层与物理空间的相对位置会改变，因此只能作为可变装饰层。若墙原来用单独的 `solid` 对象阻挡，请移除重叠的实体或用条件关掉该实体。另见[按格触发事件并保存](WORLD.md#在脚下切换地板)。
 
+## 无限地图与分块
+
+一盏灯在 Tiled 的第 −3 列、第 2 行。后来作者在左边又画了半个城镇，这盏灯仍在 (−3, 2)。原图、脚下触发、改格和存档都用同一套有符号格号。图层的 `x` 和 `y` 是第 (0, 0) 格左上角的世界像素，已经含有父组的平移。无需再加 `startx` 或 `starty`。
+
+- `map.origin` 表示整张地图的左上角。有限地图省略，默认为 (0, 0)。`cameraFor` 会考虑它。
+- `tileAt(layer, col, row)` 读取原图，`world.tiles.get` 读取可变层。缺块和空格为 0，越界为 `undefined`。无限层由 `layer.chunks` 保存，`layer.data` 为空数组。
+- 读入的是[无限地图](https://doc.mapeditor.org/en/stable/manual/using-infinite-maps/)在导出时的范围。每层可以在最小包围矩形内修改，包括两块之间的空区。空层沿用整张地图的范围。整个地图都没有块时，需放置一个 `bounds` 矩形。运行中不会自动扩容或向服务器索取数据。
+- 缩小地图前请先迁移超出新范围的存档差异。无效改动会使读档整批失败。扩图不改变原有格号，移动整层的像素偏移会带着存档格一起移动。
+
+也可以直接在 TypeScript 中创建分块墙。只有原图中给出的两块占用存储。中间画出的细桥保存在玩家进度中。
+
+```ts
+import { TileChunks, World } from 'project-ultra'
+
+const chunks = new TileChunks([
+  { x: -6, y: -1, width: 2, height: 1, data: [8, 8] },
+  { x: 4, y: -1, width: 2, height: 1, data: [8, 8] },
+])
+const world = new World([{
+  id: 'garden',
+  spawn: { x: 0, y: 32 },
+  bounds: { x: -180, y: -60, w: 360, h: 180 },
+  tiles: [{
+    id: 'edge', cols: chunks.bounds.w, rows: chunks.bounds.h,
+    tileWidth: 24, tileHeight: 24, chunks, solid: [8],
+  }],
+}])
+world.tiles.fill('edge', { x: -4, y: -1, w: 8, h: 1 }, 3)
+```
+
+## 用指针修改一层
+
+这里的 `point` 是相对于游戏画布左上角的逻辑像素。网页客户端坐标需要按显示尺寸换算。用与 `drawTiles` 相同的视口和相机，选择结果会包含各层的透明空格、视差和当前改写。默认只取非空格，从最上方的前景往下找。取样粒度是格子，透明像素不会被自动排除。
+
+```ts
+import { pickTiles, type Point, type TileMap, type World } from 'project-ultra'
+
+export function plant(map: TileMap, world: World, camera: Point, point: Point) {
+  const hit = pickTiles(map, camera, point, {
+    board: world.tiles, includeEmpty: true, width: 768, height: 432,
+  }).find(({ layer }) => layer.name === 'garden' && layer.editable)
+  if (!hit) return false
+  const { layer, col, row, value } = hit
+  return world.tiles.paint([{ layer: layer.name, col, row, value: value ? 0 : 5 }])
+}
+```
+
+`hit.screen` 可直接用于选中描边。只要裁剪范围时用 `tileWindow`，不含 `right` 和 `bottom` 两条边。另见[多层取样与绘制逐像素对照](../tests/tiled-chunks.test.mjs)。
+
 ## 格式范围与验证
+
+| Tiled 导出设置 | 读取方式 |
+| --- | --- |
+| CSV 数组、Base64 无压缩 | `importTiled(data, options)` 或 `await loadTiled(data, options)` |
+| Base64 + gzip、zlib | `await loadTiled`，使用原生 `DecompressionStream` |
+| Base64 + zstd 等 | 给 `loadTiled` 提供可信的 `decompress(codec, input, expected)`，同步或异步返回等长的 `Uint8Array` |
+
+```ts
+import { loadTiled } from 'project-ultra'
+
+export async function loadGarden(data: unknown) {
+  return loadTiled(data, {
+    id: 'garden', maxCells: 1_000_000,
+    editable: { garden: { solid: [8] } },
+  })
+}
+```
+
+原始值为[小端无符号 32 位 GID](https://doc.mapeditor.org/en/stable/reference/tmx-map-format/#data)。`maxCells` 默认按所有可见图层合计 4,194,304 个源格，空白间隔不占额度。自定义解码器接管所有压缩格式，需自行限制输出内存。引擎随后复核长度。解码错误会附上图层名和块坐标。[读取与坏文件测试](../tests/tiled-data.test.mjs)包含 Node.js 使用 zstd 的例子。
+
+这几种格式用 Tiled 1.12.2 实际导出的 TMJ 验证过。两块 16 × 16 的地形分居原点两侧，带一层空图层和一层出生点。五种格式都保留了负格号、组偏移、翻转标志与改动后的碰撞。参考 [JSON 格式](https://doc.mapeditor.org/en/stable/reference/json-map-format/)与[全局编号](https://doc.mapeditor.org/en/stable/reference/global-tile-ids/)。
 
 ## 动画与视差
 
@@ -113,6 +183,6 @@ export function gateRoom(json: unknown) {
 
 在 [图层属性](https://doc.mapeditor.org/en/stable/manual/layers/)里把远景的水平视差设为 0.7，镜头右移 10 像素，远景向左移 7 像素。每层以视口中心和地图的视差原点为基准，父子系数相乘。保持碰撞墙、NPC 和对应的地面在系数 1 的图层上，逻辑对象始终使用世界坐标。用 `drawFieldGeometry(ctx, world, view)` 检查判定区。
 
-不支持无限地图、Base64 或压缩图块、图像集合图集、旋转碰撞体和多边形。图像层、色调叠加和自定义混合模式需自行绘制。
+暂不直接导入 TMX、图像集合图集、旋转碰撞体和多边形。图像层、色调叠加和自定义混合模式需自行绘制。
 
 运行 `node --test tests/tiled.test.mjs` 验证对象映射、房间跳转、摄像机、图层剔除和翻转。完整字段定义见 [Tiled JSON 文档](https://doc.mapeditor.org/en/stable/reference/json-map-format/)。

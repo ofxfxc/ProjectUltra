@@ -181,7 +181,7 @@ world.scene.on('tile:enter', ({ data: { board, cell } }) => {
 }, { target: 'switch' })
 ```
 
-- `at(layer, world.hero)` 用脚底世界坐标取格子。`bounds(layer, col, row)` 反查绘制矩形。坐标从零开始，每层可以有不同原点和尺寸。`get`、`at`、`bounds` 对越界查询返回 `undefined`。
+- `at(layer, world.hero)` 用脚底世界坐标取格子。`bounds(layer, col, row)` 反查绘制矩形。普通图层的格号从零开始。[分块地图](TILED.md#无限地图与分块)保留原图的有符号格号。每层可以有不同原点和尺寸。`get`、`at`、`bounds` 对越界查询返回 `undefined`。
 - `value` 保留翻转标记，`gid` 只含图块编号。写入 0 清空，省略值还原原图。`solid` 中的编号阻挡脚底和视线，`requires`、`unless` 和 `when` 只控制阻挡。动态关闭会避开队员、队列轨迹和移动 NPC。
 - `tile:before` 以房间为目标，可以调整或取消整批。越界、重复和无效编号不会留下半批结果。`tile:change` 在碰撞更新后报告实际差异。一次矩形填充最多 1,048,576 格。避免在同一批的回调内再改同一块板，可改写请求或安排到下一步。
 - `tile:leave` 与 `tile:enter` 按图层声明顺序在移动中触发，目标为图层名。进入房间、读档和在原地改格不重放踩踏。出生点逻辑请用 `room:enter`。只在直接订阅移动事件时开启逐步取样。
