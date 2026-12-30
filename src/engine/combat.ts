@@ -206,12 +206,16 @@ export class Combat {
         const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
         this.rejected = plan
         const row = execute(draft, plan, timing)
-        lines.push(this.i18n.resolve(row.message))
         results.push(row)
         if (immediate(draft, plan)) credit(draft, row)
         if (!draft.foes.some(present)) break
       }
-      for (const row of results) if (!immediate(draft, row.plan)) credit(draft, row)
+      // TP 封顶会重写防御和物品文案。所有收益到账后再翻译，仍在事务内捕获脚本错误。
+      for (const row of results) {
+        this.rejected = row.plan
+        if (!immediate(draft, row.plan)) credit(draft, row)
+        lines.push(this.i18n.resolve(row.message))
+      }
       return results
     })
     this.rejected = undefined

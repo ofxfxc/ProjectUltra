@@ -55,7 +55,7 @@ test('先封顶再扣费，撤销不能套取溢出值，延迟收益可按遭�
   assert.equal(c.availableTP, 97)
   c.plan(guard)
   c.plan(spell)
-  c.resolve()
+  assert.match(c.resolve()[0], /TP \+3$/)
   assert.equal(c.tp, 68)
   assert.equal(c.results[0].gain, 3)
   const old = new Combat([hero, hero], [enemy], [], 22, undefined, { immediateTP: false, defendTP: 14 })
@@ -63,7 +63,7 @@ test('先封顶再扣费，撤销不能套取溢出值，延迟收益可按遭�
   assert.equal(old.availableTP, 22)
   assert.equal(old.plan(spell), false)
   old.plan(guard)
-  old.resolve()
+  for (const line of old.resolve()) assert.match(line, /TP \+14$/)
   assert.equal(old.tp, 50)
 })
 
