@@ -63,7 +63,7 @@ export { practiceArena, practiceCount, practiceName, practiceTop } from './encou
 export { composeWaves, createArena } from './encounter/strategy.ts'
 export type { SpeechFrame } from './encounter/speech.ts'
 import type { Point } from './arena.ts'
-import { type Combat, type Command, type Hero, type Item, type Plan } from './combat.ts'
+import { allyEffect, type Combat, type Command, type Hero, type Item, type Plan } from './combat.ts'
 import { actions, options, type Stage } from './encounter/options.ts'
 import type { EncounterSpec, Option, FeedbackSink } from './encounter/model.ts'
 export type * from './encounter/model.ts'
@@ -181,6 +181,26 @@ export class Encounter {
   /** @brief 正在为哪项行动选人。离开选取页面时返回 undefined。 */
   get targetAction() {
     return this.stage === 'target' ? this.action : undefined
+  }
+  /**
+   * @brief 在选敌或选队友时试算当前目标。传入已显示的选项可以省去重复查询。尚未选择具体行动时没有结果。
+   * @param option 目标行，省略时读取光标所在项。
+   * @param quality 普攻假设的准确度，默认正中。
+   */
+  previewTarget(option?: Option, quality: number | readonly number[] = 1) {
+    const kind = this.targetAction
+    if (!kind || kind === 'defend' || kind === 'act') return
+    const row = option ?? this.options[this.cursor]
+    if (!row?.side || row.disabled) return
+    const party =
+      kind === 'item' ||
+      (kind === 'magic' &&
+        allyEffect(this.combat.party[this.combat.actor]?.skills[this.detail]?.effect ?? {}))
+    if ((row.side === 'party') !== party) return
+    const target = row.id
+    if (kind === 'item' || kind === 'magic')
+      return this.combat.previewTurn({ kind, target, index: this.detail }, quality)
+    return this.combat.previewTurn({ kind, target }, quality)
   }
   private detail = 0
   private target = 0

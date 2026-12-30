@@ -41,6 +41,8 @@ export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { orderedPlans } from './combat/sequence.ts'
 import { protectedTP } from './combat/tension.ts'
+export type { TurnForecast, ForecastStep } from './combat/forecast.ts'
+import { forecast } from './combat/forecast.ts'
 import { resolveQueue } from './combat/resolve.ts'
 export type * from './combat/model.ts'
 
@@ -254,6 +256,16 @@ export class Combat {
   /** @brief 不消耗资源地获取计划，包括需要的队友和 TP。 */
   preview(command: Command) {
     return this.state === 'plan' ? this.orders.preview(command) : undefined
+  }
+
+  /**
+   * @brief 在副本上试算已选队列，按需追加当前队员的一个候选指令。未调用行动条件、行动、拒绝或受击脚本。
+   * @param command 省略时只计算已有队列。无效指令、非选令状态或结果取决于脚本时返回 undefined。
+   * @param quality 本次试算假设的攻击精度。可以传全队单值或按固定队员下标的列表，默认全部正中。
+   */
+  previewTurn(command?: Command, quality: number | readonly number[] = 1) {
+    if (this.state !== 'plan' || this.resolving || this.deploying) return
+    return forecast(this.roster, this.orders, command, quality)
   }
 
   /**
