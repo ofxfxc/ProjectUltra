@@ -12,6 +12,7 @@ export const lookLabels = {
   'look.strike': ['判定', 'Timing', '判定'],
   'look.bubble': ['气泡', 'Speech', '吹き出し'],
   'preview.gauge': ['预览 TP', 'Sample TP', 'TP の例'],
+  'preview.note': ['名牌页', 'Caption page', '補足のページ'],
   'preview.price': ['指令开销', 'Cost', '消費量'],
   'preview.available': ['本回合可用 TP', 'Available this turn', 'このターンに使える TP'],
   'preview.before': ['上一名队员', 'Previous ally', '前の仲間'],

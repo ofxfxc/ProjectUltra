@@ -75,7 +75,30 @@ export async function authorPhases(p, shot = async () => {}) {
   assert.equal(await read('look-health'), '60')
   assert.equal(await p.getAttribute('#look-health', 'min'), '30')
   assert.equal(await p.getAttribute('#look-at', 'max'), '70')
+  await set('look-target-phaseInfo', 'clock')
+  await set('look-target-statusInfo', 'effects')
+  assert.ok(await p.isVisible('#look-note'))
+  assert.equal(await read('look-note'), '1')
+  await p.locator('#look-note').press('End')
+  assert.ok(Number(await read('look-note')) >= 2)
+  assert.equal(await p.textContent('output[for="look-target-captionSeconds"]'), '3 s')
+  for (const width of [375, 1360]) {
+    await p.setViewportSize({ width, height: 950 })
+    const health = await p.locator('label[for="look-health"]').boundingBox()
+    const slider = await p.locator('#look-health').boundingBox()
+    const note = await p.locator('#look-note').boundingBox()
+    assert.ok(
+      health.y >= note.y + note.height &&
+        health.y < slider.y + slider.height &&
+        slider.y < health.y + health.height,
+    )
+    assert.ok(slider.width >= 55)
+  }
   await shot('Target')
+  await set('look-target-statusInfo', 'hidden')
+  assert.ok(!(await p.isVisible('#look-note')))
+  await set('look-target-statusInfo', 'effects')
+  assert.equal(await read('look-note'), '1')
   await set('look-phase', 2)
   assert.ok(await p.isDisabled('#look-tired'))
   assert.ok(await p.isChecked('#look-tired'))

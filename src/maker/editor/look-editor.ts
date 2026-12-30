@@ -73,6 +73,10 @@ export class LookEditor {
       s.sample.phase = Number(select('look-phase').value)
       s.refresh(false)
     }
+    input('look-note').oninput = () => {
+      s.sample.captionPage = input('look-note').valueAsNumber
+      s.refresh(false)
+    }
     input('look-health').oninput = () => {
       s.sample.remaining = input('look-health').valueAsNumber
       s.refresh(false)
@@ -203,6 +207,16 @@ export class LookEditor {
   preview(pages: number) {
     const { sample, tr } = this.session
     const { part } = sample
+    const showNotes = part === 'target' && pages > 1
+    el('look-note-box').hidden = !showNotes
+    if (showNotes) {
+      const note = input('look-note')
+      note.max = String(pages)
+      note.value = String(sample.captionPage)
+      const info = sample.captionPage + ' / ' + pages
+      setText(el('look-note-text'), info)
+      note.setAttribute('aria-valuetext', info)
+    }
     const range = input('look-at')
     const cap = part === 'target' ? phaseLimits(this.session.role(), sample.phase).cap : 100
     const reading = part === 'target' ? Math.min(cap, sample.at[part]) : sample.at[part]

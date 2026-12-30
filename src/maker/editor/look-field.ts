@@ -101,7 +101,14 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
     if (field.kind === 'range')
       setText(
         output,
-        raw + (key === 'goalPercent' ? '%' : key === 'rows' || key === 'ticks' ? '' : ' px'),
+        raw +
+          (key === 'captionSeconds'
+            ? ' s'
+            : key === 'goalPercent'
+              ? '%'
+              : key === 'rows' || key === 'ticks'
+                ? ''
+                : ' px'),
       )
   }
   return { box, draw }

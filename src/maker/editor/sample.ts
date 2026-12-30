@@ -2,6 +2,8 @@
 import { Game, I18n, type Encounter } from '../../engine/index.ts'
 import {
   drawBattle,
+  layers,
+  styles,
   enemySlots,
   enemyPlacement,
   playerMessages,
@@ -32,6 +34,8 @@ export class LookSample {
   speakerRule = 0
   remaining?: number
   phase = 0
+  /** @brief 效果说明审阅页，从 1 开始，仅供静帧预览。 */
+  captionPage = 1
   /** @brief 战斗页的临时取景，与外观页的数值和试战开局彼此隔离。 */
   transition?: { phase: number; hp: number; mercy: number; after: boolean }
   tired = false
@@ -156,8 +160,16 @@ export class LookSample {
         }
         b.step(0, none, ok)
       }
+      if (this.part === 'target') {
+        styles.target.patch(b.scope, (s) => ({ ...s, captionPage: Math.max(0, this.captionPage - 1) }))
+        layers.targetCaption.wrap(b.scope, (v, next) => {
+          pages = Math.max(1, v.pages?.length ?? 0)
+          next()
+        })
+      }
       motion(b, 0)
       drawBattle(c, b, 1.2, theme)
+      if (this.part === 'target') this.captionPage = Math.min(pages, this.captionPage)
       this.anchors.length = 0
       if (this.showAnchors) {
         c.save()

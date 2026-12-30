@@ -269,6 +269,7 @@
     grid-template-columns: minmax(9ch, auto) 1fr;
   }
 }
+#look-note-box,
 #target-preview {
   display: contents;
 }
@@ -282,10 +283,15 @@
 #look-phase-box span {
   margin: 0;
 }
+#target-preview label[for='look-health'] {
+  grid-column: 1;
+}
+#look-note,
 #look-health {
   width: 100%;
   min-width: 0;
 }
+#look-note-text,
 #health-text {
   text-align: right;
   color: var(--a);
