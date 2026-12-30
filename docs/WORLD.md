@@ -357,6 +357,8 @@ export const deliveries: Plugin = {
 
 `game.loot.take` 自身接受远程脚本调用。上例由地图交互控制距离和视线。返回 `'taken'` 才代表成功。最后一个参数限制单种道具和备用装备的堆叠数量，传 `9` 表示最多九件。背包总量、剧情要求等规则可以在 `pickup:before` 取消，或重写 `reward` 与 `limit`。
 
+[创作页](MAKER.md)的持有上限按物件生效。直接拾取在领取时读配置，宝箱掉出的物件会把数量和上限保存到地上物的数据里。编辑器中的 0 代表省略上限。用代码调用 `take` 时数值 0 表示真的不能持有，要省略请传 `undefined`。
+
 `campaign:before` 和 `object:before` 均放行后才同时入账并移除物件。取消、满栈、换场景或同名替换都不会自动发奖。`object:change`、`campaign:after` 和 `pickup:result` 依次收到提交结果。没有可见物件或忙碌时直接返回 `'missing'` 或 `'busy'`。监听成功事件请使用父作用域，物件本身的作用域会在移除时释放。
 
 `world.spawn` 只在指定 ID 空闲时放置，避免意外盖掉剧情角色或已经消失的原始物件。需要主动覆盖时使用 `world.place`。

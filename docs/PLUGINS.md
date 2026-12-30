@@ -146,6 +146,8 @@ export default pace
 
 | 事件 | 何时读取或干预 |
 | --- | --- |
+| `user:pier.message` | 发出一次消息。`data` 是消息名，`target` 是来源编号。例如 `api.emit('user:pier.message', '开场', '$hero')`。在房间条件选择「自定义消息」，名称填「开场」，来源选队长 |
+| `user:pier.heard` | 有直接订阅者时逐项通知。`rule, index, actor, topic, within` 分别表示接收规则、从 0 开始的条件序号、实际来源、主题和有效毫秒数。自定义主题带 `msg.` 前缀。这个通知只说明消息已抵达，不能用来取消前面的记录 |
 | `user:pier.rule` | 看一次规则的 `room, rule, edge, result`。采纳、概率未中、已经用过、一次性记账被拒分别对应 `accepted, miss, spent, denied` |
 | `user:pier.order` | 按 `target` 过滤规则编号，按 `data.index` 区分同一规则中的动作。可以改写 `data.action` 或取消这一项。改写只对本次有效，不能把已入队的动作移到另一相位 |
 | `user:pier.ordered` | `applied` 已执行，`blocked` 被目标拒绝，`cancelled` 被拦截，`fault` 出错。错误的动作参数会记入 `room-action` 诊断 |

@@ -90,6 +90,35 @@ export function light(scope: GameScope) {
 
 [一幕剧场](MAKER.md)在这套机制上实现了区域、视线、同伴状态、镜头停稳、背包、按键等条件。带概率或只限一次的规则在进入时判定，再进入动作队列。用[插件](PLUGINS.md)可以只改一条命中的动作。
 
+### 在两个采样点之间记住一声铃
+
+一次输入、一次碰撞和一次剧情回调可能发生在不同的时钟上。`EventWindow` 只记每个条件最近一次发生的时间。下面允许任意两声不同的钟在三秒内重叠。用 `TriggerSet` 判定进入和离开，避免每步都重复执行开门。
+
+```ts
+import { EventWindow, TriggerSet, type GameScope } from 'project-ultra'
+
+export function bells(scope: GameScope, ring: (open: boolean) => void) {
+  const memory = new EventWindow([
+    { id: 'left', topic: 'bell', target: 'west', duration: 3 },
+    { id: 'right', topic: 'bell', target: 'east', duration: 3 },
+  ])
+  scope.on('user:bell', event => { memory.record('bell', event.target) })
+  const rules = new TriggerSet<ReadonlyMap<string, number>>(scope, {
+    id: 'bells',
+    rules: [{
+      id: 'bridge',
+      test: step => step.has('left') && step.has('right'),
+      run: edge => ring(edge.phase !== 'leave'),
+    }],
+  })
+  return { memory, rules, step: (dt: number) => rules.step(memory.sample(dt), dt) }
+}
+```
+
+在自己的逻辑步里调用返回的 `step(dt)`。`memory.sample(dt)` 会取得每个命中的编号及年龄，传给触发器。第一次读到时年龄为 0，之后按秒累加，达到时限立即失效。省略时限或填 0 表示只读一次。暂停期间不采样，时间也会暂停。未限定 `target` 的条件接受任何目标，传对象时按对象身份判断。
+
+存档同时保存 `memory.save()` 和触发器状态。恢复前用相同编号建立订阅，`memory.restore(data)` 读到重复编号、未知编号或过期年龄会返回 `false`，不破坏当前状态。使用 `clear()` 能保留订阅并清空记忆。重复投递不会让队列膨胀。逐条保存的任务请用事件队列。
+
 ## 顺序、乱序、并行和竞速
 
 这个例子等候一条回信，或让铃响六秒。等待结束时并行通知两个系统，再以带种子的随机顺序检查两条线。`race` 会释放未获胜分支注册的监听和计时器。`shuffle` 是随机次序的串行任务。需要每一项同时等待才用 `parallel`。
