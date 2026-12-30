@@ -4,7 +4,8 @@ import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
 import { balloon, foeAnchor, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
-import { gauges, partyCard } from './battle/hud.ts'
+import { drawGauge, type TensionStyle } from './battle/gauge.ts'
+import { partyCard } from './battle/hud.ts'
 import { commands } from './commands.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { frame, grid, stamp, text, type Ink } from './paint.ts'
@@ -29,6 +30,7 @@ export interface Skin {
   /** @brief 自定义绘制弹体或叠加调试判定。训练与剧情共用。 */
   arena?: ArenaView
   bubbles?: BubbleTheme
+  gauge?: TensionStyle
   drawParty(
     c: Ink,
     i: number,
@@ -258,7 +260,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       c.beginPath()
       c.rect(0, 0, 768, 271)
       c.clip()
-      layers.gauge.draw(b.events, view, () => gauges(c, b, s, time))
+      drawGauge(view, s, skin.gauge)
       const heroes = members(c, b, s, time, skin)
       const foes = enemies(c, b, s, time, skin)
       layers.impact.draw(b.events, { ...view, heroes, foes }, () =>

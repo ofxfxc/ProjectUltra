@@ -111,6 +111,30 @@ export function react(b: Encounter) {
 
 在 `battle:start` 或更早安装监听就能收到初始读数。晚安装可直接读取快照。逻辑读数跟随操作与模拟步提交。绘制和查询没有事件副作用。逐条演出中，画面可滞后于实际结算。[选敌与预算测试](../tests/readout.test.mjs)
 
+### 调整侧边 TP 条
+
+可在 `Skin.gauge` 放一个 `TensionStyle`。`x` 和 `y` 定位槽，`width` 和 `height` 设置宽高，左侧留 36 像素给标题与读数。`enter: 0` 立即出现。`dark`、`fill`、`full`、`cost`、`shortfall` 和 `reserved` 分别设置暗战、正常、满值、消耗预览、不足与预留的颜色。`meterOnly` 可隐藏数字。也可以在对局中替换。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles, layers, paintTension } from 'project-ultra/player'
+
+export function meter(b: Encounter) {
+  const life = b.scope.fork()
+  styles.gauge.patch(life, (s, { readout }) => ({
+    ...s, title: readout.cost > readout.available ? '!' : 'TP', full: '#afffee',
+  }))
+  layers.gauge.wrap(life, (v, next) => {
+    if (v.battle.stage === 'wave') {
+      paintTension({ ...v, style: { ...v.style, meterOnly: true, x: 10 } })
+    } else next()
+  })
+  return () => life.dispose()
+}
+```
+
+`v.amount` 按日志回放，`v.front` 和 `v.trail` 是快慢两条动画进度。可直接用这三个数画自己的能量装置。存档和实际扣费只看战斗模型。
+
 ## 怪物如何一起行动
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。

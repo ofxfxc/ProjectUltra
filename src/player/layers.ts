@@ -18,6 +18,7 @@ import type {
 import { synchronous } from '../engine/events/diagnostics.ts'
 import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
+import type { TensionView } from './battle/gauge.ts'
 import type { BubbleView } from './bubbles.ts'
 import type { Ink } from './paint.ts'
 
@@ -113,7 +114,7 @@ export const layers = {
   inventory: new PaintLayer<WorldView>('inventory'),
   battle: new PaintLayer<BattleView>('battle'),
   background: new PaintLayer<BattleView>('background'),
-  gauge: new PaintLayer<BattleView>('gauge'),
+  gauge: new PaintLayer<TensionView>('gauge'),
   party: new PaintLayer<BattleView & Point & { index: number; pose: PartyPose; action?: ActionPose }>(
     'party',
   ),

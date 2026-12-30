@@ -10,6 +10,7 @@ import {
   type SpeechFrame,
   type Transform,
 } from '../engine/index.ts'
+import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
 import type { BubbleStyle } from './bubbles.ts'
 
@@ -42,6 +43,7 @@ export class StyleLayer<S extends object, C extends object> {
 
 /** @brief 分别调整敌方发言与场景对话。用当前 line 和战斗或世界上下文选择字体、大小、对齐与自定义画笔。 */
 export const styles = {
+  gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>('gauge'),
   bubble: new StyleLayer<BubbleStyle, { battle: Encounter; line: SpeechFrame }>('bubble'),
   dialogue: new StyleLayer<DialogueStyle, { game: Game; line: Dialogue }>('dialogue'),
 }

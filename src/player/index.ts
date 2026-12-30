@@ -63,6 +63,7 @@ import { text, type Ink } from './paint.ts'
 export { VoiceBank, voices, voicePCM, type Voice, type RecordedVoice } from './sound/voice.ts'
 export { SpriteCache } from './cache.ts'
 export { Frames, type FramesOptions, type FrameSource } from './frames.ts'
+export { paintTension, type TensionView, type TensionStyle } from './battle/gauge.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'
 

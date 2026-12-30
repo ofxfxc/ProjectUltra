@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventBus, EventScope, Game, Encounter } from '../src/engine/index.ts'
-import { layers, PaintLayer, drawBattle } from '../src/player/index.ts'
+import { layers, styles, paintTension, PaintLayer, drawBattle } from '../src/player/index.ts'
 import { drawCast } from '../src/kit/cast.ts'
 import { project } from '../src/example/project.ts'
 
@@ -152,4 +152,64 @@ test('真实地图使用混合排序的角色层，NPC 装饰器在房间生命�
   w.scene.dispose()
   assert.equal(layers.npc.active(game.events), false)
   game.dispose()
+})
+
+test('TP 样式与画笔独立撤下，支出前沿快于尾迹，消费提示不修改实际预算', () => {
+  const hero = {
+    name: 'A',
+    attack: 5,
+    hp: 10,
+    skills: [{ name: 'cool', cost: 20, effect: { damage: 1 } }],
+  }
+  const b = new Encounter({ tp: 43, enemies: [{ name: 'F', hp: 15, acts: [] }], waves: [() => ({})] }, [
+    hero,
+    hero,
+  ])
+  const c = canvas(),
+    skin = {
+      gauge: { width: 22 },
+      colors: ['#fff', '#faa'],
+      drawParty() {},
+      drawEnemy() {},
+      background() {},
+    }
+  const draw = (t) => drawBattle(c, b, t, skin)
+  const temp = b.scope.fork()
+  styles.gauge.patch(temp, (s, { readout }) => ({
+    ...s,
+    enter: 0,
+    title: readout.cost ? '!' : 'TP',
+    width: 30,
+  }))
+  const seen = [],
+    fills = []
+  c.fillRect = function (x, y, w, h) {
+    if (this.fillStyle === '#ff8b18') fills.push({ x, y, w, h })
+  }
+  layers.gauge.wrap(b.scope, (v) => {
+    seen.push(v)
+    paintTension(v)
+  })
+  draw(0)
+  b.choose(2)
+  draw(0.1)
+  assert.equal(seen.at(-1).style.title, '!')
+  assert.equal(seen.at(-1).amount, 43)
+  assert.equal(seen.at(-1).readout.cost, 20)
+  assert.equal(seen.at(-1).opening, 1)
+  assert.deepEqual(fills[0], { x: 42, y: 142, w: 22, h: 82 })
+  b.choose(0)
+  b.choose(0)
+  draw(0.2)
+  draw(0.28)
+  const last = seen.at(-1)
+  assert.ok(last.amount === 23 && last.amount < last.front && last.front < last.trail)
+  assert.equal(last.readout.total, 43)
+  temp.dispose()
+  draw(0.8)
+  assert.deepEqual(seen.at(-1).style, { width: 22 })
+  assert.equal(seen.at(-1).trail, 23)
+  assert.equal(c.nesting, 0)
+  assert.equal(b.combat.availableTP, 23)
+  assert.equal(b.events.diagnostics.issues.length, 0)
 })
