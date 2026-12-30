@@ -23,15 +23,19 @@ export function canSupport(h: Readonly<HeroState>, effect: Effect & Pick<Item, '
   return !!(
     (effect.heal && h.hp < h.maxHp) ||
     (h.hp && effect.status) ||
+    ('dispel' in effect && effect.dispel && h.statuses.some((s) => s.id === effect.dispel)) ||
     (effect.cleanse && h.statuses.some((s) => s.harmful))
   )
 }
 
 export function validateStatus(s: Readonly<BattleStatus>) {
+  requireStat(!!s && typeof s === 'object', 'status')
   requireStat(
     typeof s.id === 'string' &&
       s.id.length > 0 &&
-      !!s.name &&
+      typeof s.name === 'string' &&
+      s.name.length > 0 &&
+      (s.seal === undefined || s.seal === 'spare' || s.seal === 'pacify' || s.seal === 'peace') &&
       integer(s.turns, 1) &&
       integer(s.shield ?? 0) &&
       [s.defense, s.attack, s.regen].every((n) => Number.isSafeInteger(n ?? 0)),
@@ -40,7 +44,8 @@ export function validateStatus(s: Readonly<BattleStatus>) {
 }
 export function validateAct(e: ActEffect, name: string) {
   requireStat(
-    [e.mercy, e.damage, e.healParty, e.fatigue].every((n) => integer(n ?? 0)),
+    (e.dispel === undefined || (typeof e.dispel === 'string' && e.dispel.length > 0)) &&
+      [e.mercy, e.damage, e.healParty, e.fatigue].every((n) => integer(n ?? 0)),
     name,
   )
   if (e.status) validateStatus(e.status)
@@ -52,16 +57,18 @@ export function validateEffect(e: Effect, name: string) {
     e.damage !== undefined || e.mercy !== undefined || e.pacify || e.fatigue !== undefined || e.freeze
   if (allyEffect(e)) {
     requireStat(
-      !foe && (e.heal === undefined || integer(e.heal, 1)) && !!(e.heal || e.status || e.cleanse),
+      !foe &&
+        (e.heal === undefined || integer(e.heal, 1)) &&
+        !!(e.heal || e.dispel || e.status || e.cleanse),
       name,
     )
   } else {
     requireStat(
-      !!(e.damage || e.mercy || e.pacify || e.fatigue || e.status) && e.heal === undefined,
+      !!(e.damage || e.mercy || e.pacify || e.fatigue || e.dispel || e.status) && e.heal === undefined,
       name,
     )
     requireStat(
-      !(e.pacify && (e.damage || e.mercy || e.freeze || e.status || e.fatigue)) &&
+      !(e.pacify && (e.damage || e.mercy || e.freeze || e.dispel || e.status || e.fatigue)) &&
         (!e.freeze || !!e.damage),
       name,
     )

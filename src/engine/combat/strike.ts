@@ -3,7 +3,7 @@ import type { Text } from '../i18n.ts'
 import type { BattleChange, Effect, Plan } from './model.ts'
 import type { BattleDraft } from './roster.ts'
 import { integer, present, requireStat } from './rules.ts'
-import { absorb, addStatus, checkTired, modifier } from './status.ts'
+import { absorb, addStatus, checkTired, modifier, departureSeal, removeStatus } from './status.ts'
 
 /** @brief 结算一个敌人，依次判定安眠、闪避、攻防、护盾、阶段锁和疲劳。 */
 export function strike(
@@ -19,7 +19,7 @@ export function strike(
   const log = (kind: BattleChange['kind'], amount = 0) =>
     changes.push({ side: 'enemy', kind, amount, target: index })
   if (effect.pacify) {
-    if (!e.tired) return
+    if (!e.tired || departureSeal(e, 'pacify')) return
     e.outcome = 'pacified'
     e.spared = true
     log('pacified')
@@ -69,9 +69,14 @@ export function strike(
     log('mercy', value - e.mercy)
     e.mercy = value
   }
-  if (effect.status) {
-    addStatus(e, effect.status)
-    log('status')
+  if (effect.status || effect.dispel) {
+    const before = !!departureSeal(e, 'spare')
+    const removed = removeStatus(e, effect.dispel)
+    if (effect.status) addStatus(e, effect.status)
+    if (removed || effect.status) {
+      log('status')
+      if (before !== !!departureSeal(e, 'spare')) changes[changes.length - 1].toggledSpare = true
+    }
   }
   if (effect.fatigue) e.fatigue = Math.min(e.fatigueLimit ?? 100, e.fatigue + effect.fatigue)
   checkTired(e, index, changes)

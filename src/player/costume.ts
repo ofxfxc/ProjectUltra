@@ -66,7 +66,7 @@ export function enemyPoses(pose: Readonly<EnemyPose>): SpriteRequest[] {
     poses.push({ name: state, seconds: local ? (Number.isFinite(age) ? age : 3600) : undefined })
   }
   if (pose.tired && state !== 'tired') poses.push({ name: 'tired' })
-  if (pose.mercy >= 100 && state !== 'ready') poses.push({ name: 'ready' })
+  if (pose.mercy >= 100 && !pose.spareSealed && state !== 'ready') poses.push({ name: 'ready' })
   poses.push({ name: 'idle' })
   return poses
 }

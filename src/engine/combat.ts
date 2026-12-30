@@ -27,12 +27,14 @@ import { integer, present, validateAct } from './combat/rules.ts'
 import {
   modifier,
   addStatus,
+  removeStatus,
   absorb,
   hurtHero,
   healHero,
   finishTurn,
   checkTired,
 } from './combat/status.ts'
+export { departureSeal } from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { orderedPlans } from './combat/sequence.ts'
@@ -270,15 +272,25 @@ export class Combat {
 
   /** @brief 弹幕后果，如诅咒、屏障或下一轮的虚弱。战斗结束或目标离场时返回 false。 */
   affect(side: 'party' | 'enemy', target: number, status: BattleStatus) {
-    if (!integer(target) || this.state === 'won' || this.state === 'lost') return false
-    const unit = side === 'party' ? this.roster.heroes[target] : this.roster.foes[target]
-    if (!unit?.hp || unit.reserve || ('spared' in unit && unit.spared)) return false
+    const unit = this.statusTarget(side, target)
+    if (!unit) return false
     addStatus(unit, status)
     return true
   }
 
+  /** @brief 由解谜、场景事件或插件移除单项状态。与 affect 共用单位索引，结束或离场后返回 false。 */
+  dispel(side: 'party' | 'enemy', target: number, id: string) {
+    const unit = this.statusTarget(side, target)
+    return unit ? removeStatus(unit, id) : false
+  }
+  private statusTarget(side: 'party' | 'enemy', target: number) {
+    if (!integer(target) || this.state === 'won' || this.state === 'lost') return
+    const unit = side === 'party' ? this.roster.heroes[target] : this.roster.foes[target]
+    if (unit?.hp && !unit.reserve && !('spared' in unit && unit.spared)) return unit
+  }
+
   /** @brief 弹反或解谜成功时将伤害、疲劳或饶恕反馈给发射者，同样受阶段锁约束。 */
-  respond(index: number, effect: Pick<ActEffect, 'damage' | 'mercy' | 'fatigue' | 'status'>) {
+  respond(index: number, effect: Pick<ActEffect, 'damage' | 'mercy' | 'fatigue' | 'status' | 'dispel'>) {
     const e = this.roster.foes[index]
     if (this.state !== 'wave' || !integer(index) || !e || !present(e)) return false
     validateAct(effect, e.name)
@@ -287,6 +299,7 @@ export class Combat {
     if (!e.hp) e.outcome = 'defeated'
     e.mercy = Math.min(gate?.mercy ?? 100, e.mercy + (effect.mercy ?? 0))
     e.fatigue = Math.min(e.fatigueLimit ?? 100, e.fatigue + (effect.fatigue ?? 0))
+    removeStatus(e, effect.dispel)
     if (effect.status) addStatus(e, effect.status)
     checkTired(e, index, [])
     return true

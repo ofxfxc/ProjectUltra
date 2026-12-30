@@ -1,7 +1,7 @@
 import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
 import { readSequence } from './sequence.ts'
-import { integer, requireStat, validateEffect } from './rules.ts'
+import { integer, requireStat, validateEffect, validateStatus } from './rules.ts'
 
 export function createHero(hero: Hero): HeroState {
   requireStat(hero.reserve === undefined || typeof hero.reserve === 'boolean', hero.name)
@@ -34,6 +34,14 @@ export function createEnemy(enemy: Enemy): EnemyState {
       (enemy.onRefuse === undefined || typeof enemy.onRefuse === 'function'),
     enemy.name,
   )
+  requireStat(enemy.openingStatuses === undefined || Array.isArray(enemy.openingStatuses), enemy.name)
+  const seen = new Set<string>()
+  const statuses = (enemy.openingStatuses ?? []).map((effect) => {
+    validateStatus(effect)
+    requireStat(!seen.has(effect.id), effect.id)
+    seen.add(effect.id)
+    return { ...effect }
+  })
   const t = enemy.tiredAt ?? 0.5
   requireStat(t === false || (Number.isFinite(t) && t >= 0 && t <= 1), enemy.name)
   let hp = enemy.hp,
@@ -63,7 +71,8 @@ export function createEnemy(enemy: Enemy): EnemyState {
     stageTurns: 0,
     tired: false,
     fatigue: 0,
-    statuses: [],
+    ...(enemy.openingStatuses && { openingStatuses: statuses.map((s) => ({ ...s })) }),
+    statuses,
   }
 }
 

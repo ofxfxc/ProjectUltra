@@ -1,4 +1,4 @@
-import { type Combat, allyEffect } from '../combat.ts'
+import { type Combat, allyEffect, departureSeal } from '../combat.ts'
 import type { Option } from './model.ts'
 export const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
 /** @brief 遭遇的当前阶段，供界面选择合适的指令、弹幕或结算面板。 */
@@ -19,11 +19,14 @@ export type Stage =
 function canSoothe(b: Combat, index: number) {
   const spell = b.party[b.actor]?.skills[index]
   if (!spell?.effect.pacify) return false
-  const target = b.agents.findIndex((agent) => agent.active && agent.state.tired)
+  const target = b.agents.findIndex(
+    (agent) => agent.active && agent.state.tired && !departureSeal(agent.state, 'pacify'),
+  )
   return target !== -1 && b.canPlan({ kind: 'magic', target, index })
 }
 function recommend(b: Combat, action: (typeof actions)[number]) {
-  if (action === 'spare') return b.agents.some((a) => a.active && a.state.mercy === 100)
+  if (action === 'spare')
+    return b.agents.some((a) => a.active && a.state.mercy === 100 && !departureSeal(a.state, 'spare'))
   if (action === 'magic') return !!b.party[b.actor]?.skills.some((_, i) => canSoothe(b, i))
   return false
 }
@@ -69,7 +72,11 @@ export function options(
               text: tr.resolve(e.name),
               hint:
                 tr.t('hint.enemy', { hp: e.hp, max: e.maxHp, mercy: e.mercy }) +
-                (e.tired ? ' · ' + tr.t('hint.tired') : ''),
+                (e.tired ? ' · ' + tr.t('hint.tired') : '') +
+                e.statuses
+                  .filter((s) => s.seal)
+                  .map((s) => ' · ' + tr.t('hint.seal.' + s.seal, { reason: s.name }))
+                  .join(''),
             },
           ]
         : [],

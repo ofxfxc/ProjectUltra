@@ -40,6 +40,8 @@ export interface BattleStatus {
   regen?: number
   /** @brief 净化时移除此状态。 */
   harmful?: boolean
+  /** @brief 暂停饶恕、安眠或两种离场方式。已有进度与疲惫不丢失，同名状态刷新或到期后重算。 */
+  seal?: 'spare' | 'pacify' | 'peace'
 }
 
 /** @brief 法术效果。治疗自动指向友方。纯增益使用 ally 指定友方。 */
@@ -52,6 +54,8 @@ export interface Effect {
   freeze?: boolean
   ally?: boolean
   all?: boolean
+  /** @brief 命中时移除目标上指定编号的状态，先移除再施加本次的新状态。 */
+  dispel?: string
   status?: Readonly<BattleStatus>
   cleanse?: boolean
   element?: string
@@ -62,6 +66,8 @@ export interface ActEffect {
   mercy?: number
   damage?: number
   fatigue?: number
+  /** @brief 命中时移除目标上指定编号的状态，先移除再施加本次的新状态。 */
+  dispel?: string
   status?: Readonly<BattleStatus>
   boostParty?: Readonly<BattleStatus>
   healParty?: number
@@ -139,6 +145,8 @@ export interface Enemy {
   acts: readonly Act[]
   /** @brief 未满时尝试饶恕可获得的进度，默认 0。达到 100 后由下一次饶恕正式离场。 */
   spareGain?: number
+  /** @brief 入场时的增益与限制。候场者只在部署后开始计回合。 */
+  openingStatuses?: readonly Readonly<BattleStatus>[]
   /** @brief 未满时的反应。与行动共享上下文、伤害和阶段规则。返回 mercy 会覆盖固定增量。 */
   onRefuse?: Act['perform']
   /** @brief 受击后进入疲惫的剩余生命比例。默认一半，false 禁用按血量疲惫。 */
@@ -248,6 +256,8 @@ export interface BattleChange {
     | 'phase'
     | Resolution
   amount: number
+  /** @brief 此次状态变更翻转了饶恕许可。用于命中前倒推显示，省略表示不变。 */
+  toggledSpare?: true
 }
 
 /** @brief 一条已结算的指令，包含每个目标的独立表现事件。 */

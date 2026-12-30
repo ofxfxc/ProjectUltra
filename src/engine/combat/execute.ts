@@ -3,7 +3,7 @@ import type { Text } from '../i18n.ts'
 import type { ActionResult, BattleChange, Effect, Plan } from './model.ts'
 import type { BattleDraft } from './roster.ts'
 import { allyEffect, present, validateAct } from './rules.ts'
-import { modifier, support } from './status.ts'
+import { departureSeal, modifier, support } from './status.ts'
 import { strike } from './strike.ts'
 
 /** @brief 在草稿中结算一条指令，记录有序结果，失效目标不扣费。 */
@@ -48,7 +48,8 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
       : []
   if (!targets.length) return report({ key: 'log.gone', values: { enemy: enemy.name } })
   const offering = command.kind === 'spare'
-  if (offering && enemy.mercy >= 100) {
+  const seal = offering ? departureSeal(enemy, 'spare') : undefined
+  if (offering && !seal && enemy.mercy >= 100) {
     enemy.spared = true
     enemy.outcome = 'spared'
     changes.push({ side: 'enemy', target, kind: 'spared', amount: 0 })
@@ -82,6 +83,7 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
       mercy: result.mercy ?? act.mercy,
       damage: result.damage,
       status: result.status,
+      dispel: result.dispel,
       fatigue: result.fatigue,
     }
     if (result.boostParty || result.healParty)
@@ -95,12 +97,23 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     const attack = Math.max(0, hero.attack + modifier(hero, 'attack'))
     effect = { damage: Math.round(attack * quality) }
   }
-  if (effect.pacify && !targets.some((i) => r.foes[i].tired))
-    return report({ key: 'log.awake', values: { enemy: enemy.name } })
+  if (effect.pacify) {
+    const tired = targets.filter((i) => r.foes[i].tired)
+    if (!tired.length) return report({ key: 'log.awake', values: { enemy: enemy.name } })
+    if (tired.every((i) => departureSeal(r.foes[i], 'pacify'))) {
+      const foe = r.foes[tired[0]]
+      return report({
+        key: 'log.sealed',
+        values: { enemy: foe.name, reason: departureSeal(foe, 'pacify')!.name },
+      })
+    }
+  }
   for (const i of targets) {
     const reaction = strike(r, plan, i, quality, effect, changes)
     message ??= reaction
   }
+  if (skill && effect.dispel && !changes.length)
+    return report({ key: 'log.noEffect', values: { name: skill.name } })
   const hits = changes.filter((c) => c.kind === 'damage')
   const gain =
     r.rules.attackTP && command.kind === 'attack' && hits.length
@@ -116,7 +129,9 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     const amount = changes.find((c) => c.kind === 'mercy')?.amount
     message = amount
       ? { key: 'log.consider', values: { enemy: enemy.name, amount } }
-      : { key: 'log.refuse', values: { enemy: enemy.name } }
+      : seal && departureSeal(enemy, 'spare')
+        ? { key: 'log.sealed', values: { enemy: enemy.name, reason: seal.name } }
+        : { key: 'log.refuse', values: { enemy: enemy.name } }
   }
   if (!message) {
     const dealt = hits.reduce((sum, c) => sum + c.amount, 0)

@@ -1,5 +1,5 @@
 import { castPose, type CastPose } from './cast.ts'
-import type { ActionResult, Resolution } from '../combat.ts'
+import { departureSeal, type ActionResult, type Resolution } from '../combat.ts'
 import type { Encounter } from '../encounter.ts'
 import type { ActionCue } from './events.ts'
 import type { FeedbackSink } from './model.ts'
@@ -69,6 +69,8 @@ export interface EnemyPose {
   age: number
   hp: number
   mercy: number
+  /** @brief 只影响饶恕标记。播放命中之前保持旧状态。 */
+  spareSealed?: boolean
   tired: boolean
   amount: number
 }
@@ -90,6 +92,7 @@ export function playback(b: Encounter) {
           : 'idle',
     hp: e.hp,
     mercy: e.mercy,
+    ...(departureSeal(e, 'spare') && { spareSealed: true }),
     tired: e.tired,
     age: 0,
     amount: 0,
@@ -102,7 +105,7 @@ export function playback(b: Encounter) {
       const age = b.elapsed - i * beat - impactTime(row)
       if (age < 0) tp += row.cost - row.gain
       else lines++
-      for (const { side, target, amount, kind } of row.changes) {
+      for (const { side, target, amount, kind, toggledSpare } of row.changes) {
         if (side === 'party') {
           if (age >= 0) continue
           const h = heroes[target]
@@ -115,6 +118,7 @@ export function playback(b: Encounter) {
           if (kind === 'damage') f.hp += amount
           if (kind === 'mercy') f.mercy -= amount
           if (kind === 'tired') f.tired = false
+          if (toggledSpare) f.spareSealed = !f.spareSealed
           continue
         }
         if (kind === 'damage' || kind === 'dodge' || kind === 'shield') {
@@ -138,7 +142,7 @@ export function playback(b: Encounter) {
       f.age = Infinity
     }
     if (!leaving.has(i) && f.state === 'idle')
-      f.state = f.mercy >= 100 ? 'ready' : f.tired ? 'tired' : 'idle'
+      f.state = f.mercy >= 100 && !f.spareSealed ? 'ready' : f.tired ? 'tired' : 'idle'
   })
   // 攻击奖励在扣费后入账，先播放攻击时隐藏还未腾出的点数。
   return { heroes, foes, tp: Math.min(100, tp), lines }

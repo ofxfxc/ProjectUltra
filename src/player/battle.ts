@@ -201,7 +201,7 @@ function enemyLabel(
 ) {
   const e = b.combat.enemies[i]
   const pose = s.pose.foes[i]
-  const ready = pose.mercy >= 100
+  const ready = pose.mercy >= 100 && !pose.spareSealed
   const w = mini ? 31 : 56
   text(
     c,

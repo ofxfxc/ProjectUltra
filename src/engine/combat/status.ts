@@ -16,6 +16,21 @@ export function addStatus(unit: Fighter, status: Readonly<BattleStatus>) {
   unit.statuses = [...unit.statuses.filter((s) => s.id !== status.id), { ...status }]
 }
 
+/** @brief 返回当前拦住这种退场方式的第一项状态。可在菜单、脚本、选招与实际结算中使用同一次判定。 */
+export function departureSeal(
+  unit: { readonly statuses?: readonly Readonly<BattleStatus>[] },
+  way: 'spare' | 'pacify',
+) {
+  return unit.statuses?.find((status) => status.seal === way || status.seal === 'peace')
+}
+
+/** @brief 只移除编号完全相同的一项。不存在时保留旧数组。 */
+export function removeStatus(unit: Fighter, id?: string) {
+  if (!id || !unit.statuses.some((s) => s.id === id)) return false
+  unit.statuses = unit.statuses.filter((s) => s.id !== id)
+  return true
+}
+
 /** @brief 按施加顺序消耗护盾，返回穿透后的伤害。 */
 export function absorb(unit: Fighter, damage: number) {
   if (!damage || !unit.statuses.some((s) => s.shield)) return damage
@@ -26,7 +41,7 @@ export function absorb(unit: Fighter, damage: number) {
       damage -= used
       return { ...s, shield: s.shield - used }
     })
-    .filter((s) => s.shield !== 0 || s.attack || s.defense || s.regen)
+    .filter((s) => s.shield !== 0 || s.attack || s.defense || s.regen || s.seal)
   return damage
 }
 
@@ -60,9 +75,10 @@ export function support(
     const amount = healHero(h, effect.heal)
     if (amount) events.push({ side: 'party', target: index, kind: down ? 'rise' : 'heal', amount })
   }
+  const removed = removeStatus(h, effect.dispel)
   if (effect.cleanse) h.statuses = h.statuses.filter((s) => !s.harmful)
   if (effect.status) addStatus(h, effect.status)
-  if (effect.status || effect.cleanse)
+  if (removed || effect.status || effect.cleanse)
     events.push({ side: 'party', target: index, kind: 'status', amount: 0 })
   return true
 }
