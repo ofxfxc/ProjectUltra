@@ -316,6 +316,22 @@ export function connectLocal(game: Game, prefix: string) {
 
 `checkpoint:before` 可修改 `slot` 和 `overwrite` 或取消，`checkpoint:result` 报告结果，两者都能按存档点 ID 过滤。`inspect(slot)` 只读基本信息，真正载入时由 `Game.restore` 全面校验。自定义播放器使用 `player.restore(game.checkpoints.read(slot))`。只用逻辑引擎时，可在两个模拟步之间调用 `game.checkpoints.load(slot)`。战斗中保存的是战前检查点。
 
+### 把浏览器存储绑定到正式剧情
+
+自带的页面和独立创作模板已经接好。自己写外壳时，可像下面这样为当前和重开后的剧情安装本地存储。`forStory` 的作用域随每次重开释放，地图试跑和练习实例保持隔离。
+
+```ts
+import { localSlots, type Player } from 'project-ultra/player'
+
+export function host(player: Player) {
+  return player.extensions.forStory((game, scope) => {
+    game.checkpoints.connect(localSlots(player.project.id, 3), scope)
+  })
+}
+```
+
+浏览器是否允许本地文件使用持久化存储取决于环境。移动文件、换浏览器或清理站点数据前，请导出 JSON 备份。
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。

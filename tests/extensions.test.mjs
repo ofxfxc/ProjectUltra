@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Player, layers, pluginKit, readPlugin } from '../src/player/index.ts'
+import { Player, localSlots, layers, pluginKit, readPlugin } from '../src/player/index.ts'
 import { project } from '../src/example/project.ts'
 const plugin = (id, setup, requires) => ({ api: 1, id, setup, requires })
 const host = (fn) => {
@@ -125,3 +125,62 @@ test('SDK 与游戏共享类型实例，不能把字符串网址直接交给本�
   await assert.rejects(readPlugin('https://example.org/example.mjs'), /本地/)
   await assert.rejects(readPlugin(new Blob([])), /非空/)
 })
+
+test('同一套本地槽位只接正式剧情，重开可用，试跑不接入，解绑后不再写入', () =>
+  host((p) => {
+    const original = globalThis.localStorage
+    const data = new Map()
+    try {
+      globalThis.localStorage = {
+        getItem: (key) => data.get(key) ?? null,
+        setItem: (k, v) => data.set(k, v),
+      }
+      const visits = [],
+        ends = []
+      const off = p.extensions.forStory((game, scope) => {
+        visits.push(game.role)
+        game.checkpoints.connect(
+          localSlots(game.project.id, 3, () => 2),
+          scope,
+        )
+        scope.own(() => ends.push(game.role))
+      })
+      const first = p.game
+      const key = 'ultra:' + project.id
+      assert.equal(first.checkpoints.save('point', 0), 'saved')
+      assert.equal(first.checkpoints.save('point'), 'saved')
+      assert.equal(JSON.parse(data.get(key)).project, project.id)
+      assert.deepEqual([...data.keys()], [key, key + ':2'])
+      assert.ok(p.playtest(project.rooms[0].id))
+      assert.equal(p.game.checkpoints.count, 0)
+      assert.equal(p.game.checkpoints.save('point', 0, true), 'unavailable')
+      p.endPlaytest()
+      p.reset()
+      assert.equal(first.checkpoints.count, 0)
+      assert.equal(p.game.checkpoints.count, 3)
+      assert.deepEqual(visits, ['story', 'story'])
+      assert.deepEqual(ends, ['story'])
+      assert.ok(p.restore(p.game.checkpoints.read()))
+      off()
+      assert.deepEqual(ends, ['story', 'story'])
+      assert.equal(p.game.checkpoints.count, 0)
+      p.reset()
+      assert.equal(p.game.checkpoints.count, 0)
+    } finally {
+      if (original === undefined) delete globalThis.localStorage
+      else globalThis.localStorage = original
+    }
+  }))
+test('宿主初始化失败不会拖垮剧情，销毁临时作用域并记录服务错误', () =>
+  host((p) => {
+    let ended = 0
+    const off = p.extensions.forStory((game, scope) => {
+      scope.own(() => ended++)
+      throw new Error('unavailable service')
+    })
+    assert.equal(ended, 1)
+    assert.equal(p.game.diagnostics.issues.at(-1).code, 'service')
+    p.reset()
+    assert.equal(ended, 2)
+    off()
+  }))

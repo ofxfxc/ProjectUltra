@@ -1,5 +1,5 @@
 import { language } from './language.ts'
-import { setMix, sfx, type Player, unlock } from './player/index.ts'
+import { localSlots, setMix, sfx, type Player, unlock } from './player/index.ts'
 
 /** @brief 绑定示例站点的混音与三个存档槽。仅操作用户选择的本地 JSON。 */
 export function settings(game: Player, toast: (msg: string) => void, onImport: () => void) {
@@ -7,8 +7,16 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   const field = (id: string) => document.getElementById(id) as HTMLInputElement
   const modal = document.getElementById('settings') as HTMLDialogElement
   const status = field('result')
-  const slot = field('slot')
-  const key = () => 'ultra:' + game.project.id + (slot.value === '0' ? '' : ':' + slot.value)
+  const slot = document.getElementById('slot') as HTMLSelectElement
+  const storage = localSlots(game.project.id, slot.options.length, () => Number(slot.value))
+  game.extensions.forStory((host, scope) => {
+    host.checkpoints.connect(storage, scope)
+    scope.on('checkpoint:result', ({ data }) => {
+      if (data.result !== 'saved' || data.slot >= storage.slots) return
+      slot.value = String(data.slot)
+      showSlot()
+    })
+  })
   let wasPaused = false
   let suspended = false
 
@@ -66,7 +74,7 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
     const data = { slot: Number(slot.value) + 1 }
     field('continue').hidden = true
     try {
-      const saved = localStorage.getItem(key())
+      const saved = storage.read(Number(slot.value))
       field('continue').hidden = !saved
       field('continue').textContent = tr.t('site.resume', data)
       status.textContent = saved
@@ -113,21 +121,17 @@ export function settings(game: Player, toast: (msg: string) => void, onImport: (
   function save() {
     if (game.testing) return toast(tr.t('tools.locked'))
     unlock()
-    try {
-      localStorage.setItem(key(), JSON.stringify(game.game.save()))
-      sfx('save')
-      toast(game.battle ? tr.t('site.checkpoint') : tr.t('site.done'))
-      showSlot()
-    } catch {
-      toast(tr.t('site.denied'))
-    }
+    const result = game.game.checkpoints.save('menu', Number(slot.value), true)
+    if (result !== 'saved') return toast(tr.t(result === 'invalid' ? 'site.invalid' : 'site.denied'))
+    sfx('save')
+    toast(game.battle ? tr.t('site.checkpoint') : tr.t('site.done'))
   }
   function load() {
     if (game.testing) return toast(tr.t('tools.locked'))
     unlock()
     try {
-      const value = localStorage.getItem(key())
-      if (value && game.restore(JSON.parse(value))) {
+      const value = game.game.checkpoints.read(Number(slot.value))
+      if (value && game.restore(value)) {
         toast(tr.t('site.loaded'))
         onImport()
       } else toast(tr.t('site.missing'))

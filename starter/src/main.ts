@@ -1,5 +1,5 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
-import { Player, populateLanguages, startPacked } from 'project-ultra/player'
+import { Player, localSlots, populateLanguages, startPacked } from 'project-ultra/player'
 import { createTheme } from 'project-ultra/kit'
 import { project as original } from './project.ts'
 import type { Project } from 'project-ultra'
@@ -15,7 +15,9 @@ function mount(player: Player) {
   const project = player.project
   const language = document.querySelector('select')!
   const tr = player.i18n
-  const slot = 'ultra:' + project.id
+  player.extensions.forStory((game, scope) => {
+    game.checkpoints.connect(localSlots(project.id, 1), scope)
+  })
   const notice = document.querySelector('output')!
   let hide = 0
 
@@ -43,8 +45,9 @@ function mount(player: Player) {
     button.onclick = () => {
       const save = button.dataset.store === 'save'
       try {
-        if (save) localStorage.setItem(slot, JSON.stringify(player.game.save()))
-        else if (!player.restore(JSON.parse(localStorage.getItem(slot) ?? 'null'))) throw Error()
+        const archive = player.game.checkpoints
+        if (save ? archive.save('menu', 0, true) !== 'saved' : !player.restore(archive.read(0)))
+          throw Error()
         notice.textContent = tr.t(save ? 'saved' : 'loaded')
       } catch {
         notice.textContent = tr.t('error')

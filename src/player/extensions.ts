@@ -1,5 +1,8 @@
 /** @file 协调同一播放器里的剧情、试跑、战斗和普通训练实例。插件源码只在本次页面会话中保留。 */
+import { synchronous } from '../engine/events/diagnostics.ts'
 import {
+  Lifetime,
+  type GameScope,
   Game,
   type GameRole,
   type Plugin,
@@ -13,6 +16,26 @@ export class Extensions {
   private readonly hosts = new Set<Game>()
   private readonly modules = new Map<string, Plugin>()
   private changing = false
+  private readonly services = new Set<(game: Game) => void>()
+
+  /** @brief 给当前和重开后的正式剧情绑定宿主服务。练习与地图试跑隔离。 */
+  forStory(setup: (game: Game, scope: GameScope) => void) {
+    const binding = new Lifetime('player/story')
+    const attach = (game: Game) => {
+      if (game.role !== 'story' || game.scope.disposed) return
+      const scope = game.scope.fork(binding)
+      try {
+        synchronous(setup(game, scope))
+      } catch (error) {
+        scope.dispose()
+        game.diagnostics.fault('service', 'Extensions.forStory', error, game.project.id)
+      }
+    }
+    this.services.add(attach)
+    binding.own(() => this.services.delete(attach))
+    for (const game of this.hosts) attach(game)
+    return () => binding.dispose()
+  }
 
   /** @brief 仅列出通过此接口安装的扩展，项目内置插件由项目作者管理。 */
   get ids() {
@@ -30,6 +53,7 @@ export class Extensions {
   create(project: Project, notify: FeedbackSink, i18n: I18n, role: GameRole) {
     const game = new Game(project, notify, i18n, { role, extensions: [...this.modules.values()] })
     this.hosts.add(game)
+    for (const install of this.services) install(game)
     game.scope.own(() => {
       this.hosts.delete(game)
     })
@@ -104,5 +128,6 @@ export class Extensions {
   dispose() {
     for (const game of this.hosts) game.dispose()
     this.modules.clear()
+    this.services.clear()
   }
 }
