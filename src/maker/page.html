@@ -367,6 +367,58 @@
                 <span data-t="room.facing"></span>
                 <select id="room-facing"></select>
               </label>
+              <details id="climate">
+                <summary>
+                  <span data-t="sky.title"></span>
+                  <b id="sky-count"></b>
+                </summary>
+                <div class="sheet">
+                  <small data-t="sky.intro"></small>
+                  <div class="room-meta">
+                    <select id="sky-list" data-hint="sky.title"></select>
+                    <button id="sky-add" data-t="sky.add"></button>
+                  </div>
+                  <div class="sheet" id="sky-fields">
+                    <div class="room-controls">
+                      <button id="sky-up" data-t="talk.earlier"></button>
+                      <button id="sky-down" data-t="talk.later"></button>
+                      <button id="sky-remove" data-t="remove"></button>
+                    </div>
+                    <div class="sky-pair">
+                      <label>
+                        <span data-t="sky.key"></span>
+                        <select id="sky-gate"></select>
+                      </label>
+                      <label>
+                        <span data-t="sky.unless"></span>
+                        <select id="sky-unless">
+                          <option value="true" data-t="sky.bad"></option>
+                          <option value="false" data-t="sky.good"></option>
+                        </select>
+                      </label>
+                      <label>
+                        <span data-t="sky.kind"></span>
+                        <select id="sky-kind"></select>
+                      </label>
+                      <label>
+                        <span data-t="sky.song"></span>
+                        <select id="sky-song"></select>
+                      </label>
+                      <label id="sky-number-density"><span data-t="sky.density"></span></label>
+                      <label id="sky-number-wind"><span data-t="sky.wind"></span></label>
+                      <label id="sky-number-wash"><span data-t="sky.wash"></span></label>
+                      <label>
+                        <span data-t="sky.tint"></span>
+                        <input type="color" id="sky-tint" />
+                      </label>
+                      <label id="sky-number-fade"><span data-t="sky.fade"></span></label>
+                      <button id="sky-preview" data-t="sky.preview"></button>
+                    </div>
+                    <small id="sky-active"></small>
+                    <small data-t="sky.note"></small>
+                  </div>
+                </div>
+              </details>
               <div class="room-controls">
                 <button id="room-blank" data-t="room.blank"></button>
                 <button id="room-copy" data-t="room.copy"></button>

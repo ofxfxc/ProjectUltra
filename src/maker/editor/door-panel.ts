@@ -5,7 +5,8 @@ import { patchKeys, type PatchKey } from '../project/ground.ts'
 import type { Piece } from '../project/pieces.ts'
 import type { Session } from './state.ts'
 import type { ChangePiece } from './piece-fields.ts'
-import { roomNames, roomOptions } from './room-panel.ts'
+import { roomNames } from './room-panel.ts'
+import { roomOptions } from './room-options.ts'
 import { button, el, select, setText } from './dom.ts'
 
 function label(s: Session, key: PatchKey) {

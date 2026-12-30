@@ -47,6 +47,7 @@ function pair(d: Draft, from: string, origin: District, room: Annex, followers: 
 /** @brief 复制后，内部传送重定向到副本，外部链接保持原目标，不改变外部房间。 */
 function duplicate(d: Draft, from: string, origin: District, room: Annex) {
   room.map = structuredClone(origin.map)
+  if (origin.climate) room.climate = structuredClone(origin.climate)
   if (!origin.pieces?.length) return
   const copied = structuredClone(origin.pieces)
   const ids = new Map<string, string>()

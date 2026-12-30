@@ -56,7 +56,9 @@ export function spareWire(d: Draft) {
         !scenery(d).some((p) => watches(p, c) || p.route?.require === c || sends(p, c)) &&
         !districts(d).some(
           ([, page]) =>
-            page.map.ground?.layers[c] || page.map.ground?.plates.some((p) => p.channel === c),
+            page.climate?.some((row) => row.when === c) ||
+            page.map.ground?.layers[c] ||
+            page.map.ground?.plates.some((p) => p.channel === c),
         ) &&
         !castRules(d).some((r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c)),
     )

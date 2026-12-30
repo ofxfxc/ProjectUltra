@@ -4,6 +4,8 @@ import { districts, maxRooms, nameOfRoom, roomTitleLimit, type District } from '
 import { facings, homeId } from '../project/route.ts'
 import { maxPieces } from '../project/pieces.ts'
 import { addRoom, eraseRoom, network, setGuide, type BuildRoom } from './rooms.ts'
+import { roomOptions } from './room-options.ts'
+import { climatePanel } from './climate-panel.ts'
 import { button, el, input, select, setText } from './dom.ts'
 import type { Session } from './state.ts'
 
@@ -52,16 +54,6 @@ function thumbnail({ map, pieces }: District) {
   return canvas
 }
 
-/** @brief 选项相同就保留原节点，键盘导航与输入法候选不被取景刷新打断。 */
-export function roomOptions(node: HTMLSelectElement, rows: [string, string][], selected: string) {
-  if (
-    node.options.length !== rows.length ||
-    rows.some(([v, t], i) => node.options[i].value !== v || node.options[i].text !== t)
-  ) {
-    node.replaceChildren(...rows.map(([v, t]) => new Option(t, v)))
-  }
-  if (node.value !== selected) node.value = selected
-}
 export function roomNames(s: Session): [string, string][] {
   return districts(s.draft).map(([id], i) => [id, i + 1 + ' · ' + nameOfRoom(s.draft, id)])
 }
@@ -112,6 +104,7 @@ export function roomPanel(s: Session) {
     tools = el('room-tools'),
     more = button('room-more')
   const grid = el('room-grid')
+  const climate = climatePanel(s)
   let last = s.draft,
     lastId = ''
   function message(key: 'room.noSpot' | 'room.failed' | 'room.full') {
@@ -130,6 +123,7 @@ export function roomPanel(s: Session) {
     roomOptions(list, roomNames(s), id)
     if (d !== last || id !== lastId) notice.hidden = true
     if (tools.hidden) return
+    climate()
     setText(el('room-title'), s.tr('room.place') + ' · ' + tag)
     setText(el('room-hint'), count + ' / ' + maxRooms + ' · ' + s.tr(full ? 'room.full' : 'room.hint'))
     if (place.value !== (page.place?.[tag] ?? '')) place.value = page.place?.[tag] ?? ''

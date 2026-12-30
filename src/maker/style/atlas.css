@@ -122,3 +122,43 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#climate summary {
+  cursor: pointer;
+  color: var(--a);
+  padding-block: 6px;
+}
+#sky-count {
+  color: #a9b8d0;
+  font-size: 13px;
+  padding-left: 6px;
+}
+#climate > .sheet,
+#sky-fields {
+  gap: 10px;
+}
+#sky-fields .sky-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+#sky-tint {
+  width: 100%;
+  height: 41px;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+#sky-active,
+#sky-add {
+  color: var(--a);
+}
+#sky-list {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@container atlas (max-width:355px) {
+  #sky-fields .sky-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

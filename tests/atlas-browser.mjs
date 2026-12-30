@@ -24,6 +24,7 @@ export async function authorAtlas(p) {
   await p.fill('#room-place', '西岸 · 回声走廊')
   await p.locator('#room-place').blur()
   await choose('room-facing', 'left')
+  await climate(p, read)
   await click('room-more')
   assert.equal((await read()).rooms[0].map.facing, 'left')
   await choose('door-effect', 'curtain')
@@ -45,6 +46,8 @@ export async function authorAtlas(p) {
   await p.fill('#piece-label', '回声灯')
   await click('room-more')
   await click('room-copy')
+  const clone = await read()
+  assert.deepEqual(clone.rooms[0].climate, clone.rooms[1].climate)
   assert.notEqual((await read()).rooms[0].pieces[1].id, (await read()).rooms[1].pieces[1].id)
   const twin = await value('room-list')
   assert.notEqual(twin, id)
@@ -65,6 +68,7 @@ export async function authorAtlas(p) {
   assert.equal(draft.rooms[0].place['zh-CN'], '西岸 · 回声走廊')
   assert.equal(draft.rooms[0].pieces[0].route.effect, 'curtain')
   assert.equal(draft.rooms[0].pieces[1].act, 'save')
+  assert.deepEqual(draft.rooms[0].climate, clone.rooms[0].climate)
   await roundTrip(p.context().browser(), html, id)
   console.log('PASS 地图册、锁门、撤销复制、发行、独立页面往返与跨房间读档')
 }
@@ -125,4 +129,59 @@ async function roundTrip(browser, html, id) {
   } finally {
     await page.close()
   }
+}
+
+/** @brief 真实输入、重排、试灯与删除保持相同条件，撤销与重新打开仍能选中规则。 */
+async function climate(p, read) {
+  const click = (s) => p.click('#' + s)
+  const choose = (s, v) => p.selectOption('#' + s, v)
+  const match = () => p.textContent('#sky-active')
+  const rows = async () => (await read()).rooms[0].climate
+  await p.click('#climate summary')
+  await click('sky-add')
+  await choose('sky-kind', 'rain')
+  await p.fill('#sky-density', '72')
+  await p.fill('#sky-wind', '-52')
+  await p.fill('#sky-wash', '12')
+  await p.evaluate(() => {
+    const c = document.getElementById('sky-tint')
+    c.value = '#123abc'
+    c.dispatchEvent(new Event('input'))
+  })
+  await choose('sky-song', 'quiet')
+  assert.deepEqual((await rows())[0], {
+    kind: 'rain',
+    density: 72,
+    wind: -52,
+    tint: '#123abc',
+    wash: 12,
+    song: 'quiet',
+    fade: 800,
+  })
+  await click('sky-add')
+  await choose('sky-kind', 'petals')
+  assert.equal((await rows())[1].when, 'safe')
+  assert.match(await match(), /雨/)
+  const snapshot = await read()
+  await click('sky-preview')
+  assert.match(await match(), /花瓣/)
+  assert.deepEqual(await read(), snapshot)
+  await click('sky-up')
+  assert.match(await match(), /雨/)
+  await click('sky-down')
+  await choose('sky-unless', 'true')
+  assert.match(await match(), /雨/)
+  await click('sky-preview')
+  assert.match(await match(), /花瓣/)
+  await choose('sky-gate', '')
+  assert.equal((await rows())[1].unless, undefined)
+  await click('sky-remove')
+  assert.equal((await rows()).length, 1)
+  await click('undo')
+  assert.equal((await rows()).length, 2)
+  await choose('sky-list', '1')
+  await choose('sky-gate', 'H')
+  await click('sky-preview')
+  assert.match(await match(), /花瓣/)
+  await p.click('#climate summary')
 }
