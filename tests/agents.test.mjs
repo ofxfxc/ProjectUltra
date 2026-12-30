@@ -175,6 +175,7 @@ test('事件改写目标、取消一次伤害，弹幕期间保留命中归属�
     })
     data.scope.own(() => log.push('clean'))
   })
+  b.events.diagnostics.trace()
   b.events.on('battle:hurt', (e) => log.push(e.data.index))
   b.choose(5)
   defend(b)
@@ -182,6 +183,12 @@ test('事件改写目标、取消一次伤害，弹幕期间保留命中归属�
   step(b, 0.2)
   assert.ok(lifetime.disposed)
   assert.deepEqual(log, ['echo', 'echo', 1, 'clean'])
+  const trace = b.events.diagnostics
+  const hurt = trace.history().find((r) => r.type === 'battle:hurt')
+  assert.deepEqual(
+    trace.causes(hurt.id).map((r) => r.type),
+    ['wave:contact', 'battle:damage', 'battle:hurt'],
+  )
   assert.deepEqual(b.lastWave.damage, [0, 2])
   assert.equal(b.lastWave.bySource[0].hit, 2)
 })
@@ -280,4 +287,37 @@ test('非法编队与受击目标回退到独立行动、轮换受击，异步�
     b.events.diagnostics.issues.map((d) => d.code),
     ['coordinate', 'arena', 'contact', 'hit-target'],
   )
+})
+
+test('在命中或伤害请求中撤离，不再结算队伍剩余目标和同一物理步里的子弹', () => {
+  for (const key of ['battle:damage', 'wave:contact']) {
+    const wave = () => ({
+      ...safe(),
+      invincibility: 0,
+      pattern(a) {
+        if (!a.time)
+          for (let i = 0; i < 3; i++) a.emit({ x: 50, y: 50, dx: 0, dy: 0, damage: 16, target: 'all' })
+      },
+    })
+    const b = new Encounter({ enemies: [foe], waves: [wave], rules: { transition: {} } }, [hero, hero])
+    let calls = 0
+    let complete = false
+    b.events.on('wave:end', () => {
+      complete = true
+    })
+    b.events.on(key, () => {
+      calls++
+      b.leave({ id: 'interrupt' })
+    })
+    b.choose(5)
+    defend(b)
+    step(b, 0.12)
+    assert.equal(b.stage, 'escaped')
+    assert.equal(calls, 1)
+    assert.equal(complete, false)
+    assert.deepEqual(
+      b.combat.party.map((x) => x.hp),
+      [hero.hp, hero.hp],
+    )
+  }
 })

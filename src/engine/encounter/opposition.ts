@@ -59,23 +59,32 @@ export class Opposition {
     const battle = this.battle
     const agent = event.source === undefined ? undefined : b.agents[event.source]
     if (battle.events.wants('wave:contact')) {
-      const request = battle.events.emit(
+      return battle.events.request(
         'wave:contact',
         { battle, contact: { ...event }, agent },
+        ({ contact: next }) => {
+          if (battle.finished || battle.scope.disposed) return
+          if (
+            next &&
+            Object.hasOwn(this.report.counts, next.kind) &&
+            Number.isFinite(next.amount) &&
+            next.amount >= 0
+          )
+            return this.apply(next, injured)
+          this.life.fault('contact', agent?.id ?? 'wave', new TypeError('无效的接触事件'))
+          this.apply(event, injured)
+        },
         agent?.id,
       )
-      if (request.cancelled) return
-      const next = request.data.contact
-      if (
-        next &&
-        Object.hasOwn(this.report.counts, next.kind) &&
-        Number.isFinite(next.amount) &&
-        next.amount >= 0
-      )
-        event = next
-      else this.life.fault('contact', agent?.id ?? 'wave', new TypeError('无效的接触事件'))
     }
+    this.apply(event, injured)
+  }
+
+  private apply(event: Contact, injured: Set<number>) {
+    const b = this.combat
+    const battle = this.battle
     const { source, kind, target, amount } = event
+    const agent = source === undefined ? undefined : b.agents[source]
     this.report.record(event)
     if (kind === 'graze') return this.notify('graze')
     if (kind === 'heal') {
@@ -113,19 +122,22 @@ export class Opposition {
     const inflict = this.intents.find((intent) => intent.source === source)?.inflict
     let hurt = false
     for (const i of victims) {
-      const request = battle.events.emit(
+      if (battle.finished || battle.scope.disposed) break
+      battle.events.request(
         'battle:damage',
         { battle, index: i, damage: amount, source },
+        ({ damage }) => {
+          if (battle.finished || battle.scope.disposed) return
+          const n = b.hit(i, damage, source)
+          if (!n) return
+          hurt = true
+          injured.add(i)
+          this.report.damage[i] += n
+          battle.events.emit('battle:hurt', { battle, index: i, damage: n, source }, i)
+          if (inflict) b.affect('party', i, inflict)
+        },
         i,
       )
-      if (request.cancelled) continue
-      const n = b.hit(i, request.data.damage, source)
-      if (!n) continue
-      hurt = true
-      injured.add(i)
-      this.report.damage[i] += n
-      battle.events.emit('battle:hurt', { battle, index: i, damage: n, source }, i)
-      if (inflict) b.affect('party', i, inflict)
     }
     this.notify(hurt ? 'hit' : 'defend')
   }
@@ -142,7 +154,7 @@ export class Opposition {
     if (tp) this.combat.graze(tp)
     const injured = new Set<number>()
     for (const event of a.contacts) {
-      if (this.combat.phase === 'lost') break
+      if (this.combat.phase === 'lost' || this.battle.finished || this.battle.scope.disposed) break
       this.resolve(event, injured)
     }
     this.life.refresh()
@@ -160,7 +172,7 @@ export class Opposition {
     )
     this.waveScope?.dispose()
     this.waveScope = undefined
-    if (this.combat.phase === 'wave') {
+    if (this.combat.phase === 'wave' && !this.battle.finished && !this.battle.scope.disposed) {
       for (const intent of this.intents) {
         try {
           const response = intent.respond?.(report, report.bySource[intent.source])

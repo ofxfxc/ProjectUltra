@@ -39,14 +39,16 @@ export class Lifecycle {
   start() {
     const b = this.battle
     if (b.spec.setup) install(b, b.id, b.scope, () => b.spec.setup!(b))
-    b.events.emit('battle:start', { battle: b }, b.id)
-    for (const life of this.members) {
-      const { agent, scope } = life
-      if (agent.state.setup)
-        install(b, agent.id, scope, (local) => agent.state.setup!({ ...life, scope: local }))
-      b.events.emit('enemy:enter', life, agent.id)
-    }
-    b.events.emit('battle:round', { battle: b, round: b.round }, b.id)
+    const start = b.events.emit('battle:start', { battle: b }, b.id)
+    b.events.causedBy(start.id, () => {
+      for (const life of this.members) {
+        const { agent, scope } = life
+        if (agent.state.setup)
+          install(b, agent.id, scope, (local) => agent.state.setup!({ ...life, scope: local }))
+        b.events.emit('enemy:enter', life, agent.id)
+      }
+      b.events.emit('battle:round', { battle: b, round: b.round }, b.id)
+    })
   }
 
   intent(agent: EnemyAgent, intent?: Intent) {
@@ -67,8 +69,10 @@ export class Lifecycle {
   results() {
     const b = this.battle
     b.combat.results.forEach((result, index) => {
-      b.events.emit('action:result', { battle: b, result, index }, result.plan.actor)
-      for (const change of result.changes) this.notify(change, result)
+      const action = b.events.emit('action:result', { battle: b, result, index }, result.plan.actor)
+      b.events.causedBy(action.id, () => {
+        for (const change of result.changes) this.notify(change, result)
+      })
     })
     this.refresh()
   }

@@ -280,7 +280,8 @@ export class MenuTrack {
       const old = switched ? point : (this.seen.get(id) ?? point)
       if (this.immune || !crosses(old, point, radius + 4)) continue
       const request = { battle: this.battle, button, hazard, actor: b.actor, damage, immunity: 0.65 }
-      if (this.battle.events.emit('menu:contact', request, id).cancelled) continue
+      const contact = this.battle.events.emit('menu:contact', request, id)
+      if (contact.cancelled) continue
       if (
         this.battle.finished ||
         this.battle.stage !== stage ||
@@ -292,7 +293,9 @@ export class MenuTrack {
       this.immune = request.immunity
       const hp = b.pressure(b.actor, request.damage)
       loss += hp
-      this.battle.events.emit('menu:hurt', { ...request, damage: hp }, id)
+      this.battle.events.causedBy(contact.id, () =>
+        this.battle.events.emit('menu:hurt', { ...request, damage: hp }, id),
+      )
     }
     this.seen = current
     return loss

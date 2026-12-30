@@ -615,7 +615,7 @@ export class Encounter {
         if (this.combat.phase !== 'lost') this.notify('spinOut')
       },
     )
-    if (this.combat.phase === 'lost' || done) this.endTurn()
+    if (!this.finished && !this.scope.disposed && (this.combat.phase === 'lost' || done)) this.endTurn()
   }
 
   /**
