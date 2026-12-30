@@ -69,6 +69,8 @@ export interface MenuButton extends Point {
   marker?: Point
   opt: Option
   list?: boolean
+  /** @brief 目标表，表头不属于命中区。手动指定 boxes 仍可覆盖每行位置。 */
+  table?: boolean
   w: number
   h: number
 }
@@ -96,6 +98,7 @@ export function layout(
 ): MenuButton[] {
   const start = Math.floor(cursor / 6) * 6
   const { actor, members, list } = position
+  const table = list && options.slice(start, start + 6).every((o) => o.side !== undefined)
   const mid = (actor + 0.5) * (768 / members)
   const pitch = Math.min(46, Math.floor((768 / members - 8) / 6))
   return options.slice(start, start + 6).map((opt, i, arr) => {
@@ -103,13 +106,21 @@ export function layout(
     const offset = frame.offsets?.[index] ?? { x: 0, y: 0 }
     if (!Number.isFinite(offset.x) || !Number.isFinite(offset.y)) throw new RangeError('无效的指令偏移')
     const box = frame.boxes?.[index]
-    const w = box?.w ?? (list ? (arr.length > 3 ? 224 : 452) : pitch - 2)
-    const h = box?.h ?? (list ? 30 : 34)
-    const x = list ? 15 + Math.floor(i / 3) * 228 : mid + pitch * (i - arr.length / 2) + 1
-    const y = list ? 334 + (i % 3) * 30 : 288 - (cursor === index ? 2 : 0)
+    const w =
+      box?.w ?? (table ? (arr.length > 3 ? 368 : 724) : list ? (arr.length > 3 ? 224 : 452) : pitch - 2)
+    const h = box?.h ?? (table ? 26 : list ? 30 : 34)
+    const x = table
+      ? arr.length > 3
+        ? 12 + Math.floor(i / 3) * 376
+        : 22
+      : list
+        ? 15 + Math.floor(i / 3) * 228
+        : mid + pitch * (i - arr.length / 2) + 1
+    const y = table ? 347 + (i % 3) * 26 : list ? 334 + (i % 3) * 30 : 288 - (cursor === index ? 2 : 0)
     return {
       index,
       opt,
+      ...(table && { table: true }),
       x: Math.max(0, Math.min(768 - w, Math.round((box?.x ?? x) + offset.x))),
       y: Math.max(0, Math.min(432 - h, Math.round((box?.y ?? y) + offset.y))),
       ...(box?.marker && { marker: box.marker }),

@@ -18,6 +18,7 @@ import type {
 import { synchronous } from '../engine/events/diagnostics.ts'
 import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
+import type { TargetView, TargetStatView } from './battle/targets.ts'
 import type { TensionView } from './battle/gauge.ts'
 import type { BubbleView } from './bubbles.ts'
 import type { Ink } from './paint.ts'
@@ -114,12 +115,17 @@ export const layers = {
   inventory: new PaintLayer<WorldView>('inventory'),
   battle: new PaintLayer<BattleView>('battle'),
   background: new PaintLayer<BattleView>('background'),
+  target: new PaintLayer<TargetView>('target'),
+  stat: new PaintLayer<TargetStatView>('stat'),
   gauge: new PaintLayer<TensionView>('gauge'),
   party: new PaintLayer<BattleView & Point & { index: number; pose: PartyPose; action?: ActionPose }>(
     'party',
   ),
   enemy: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('enemy'),
-  label: new PaintLayer<BattleView & { index: number; pose: EnemyPose }>('label'),
+  aim: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('aim'),
+  label: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; visible: boolean }>(
+    'label',
+  ),
   impact: new PaintLayer<BattleView & { heroes: readonly Point[]; foes: readonly Point[] }>('impact'),
   bubble: new PaintLayer<BubbleView & { c: Ink }>('bubble'),
   card: new PaintLayer<BattleView & { index: number }>('card'),

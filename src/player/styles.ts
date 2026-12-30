@@ -10,6 +10,7 @@ import {
   type SpeechFrame,
   type Transform,
 } from '../engine/index.ts'
+import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
 import type { BubbleStyle } from './bubbles.ts'
@@ -18,7 +19,9 @@ import type { BubbleStyle } from './bubbles.ts'
 export class StyleLayer<S extends object, C extends object> {
   private readonly channels = new WeakMap<GameBus, Pipeline<S, C>>()
   private readonly name: string
-  constructor(name: string) {
+  private readonly validate?: (style: S) => void
+  constructor(name: string, validate?: (style: S) => void) {
+    this.validate = validate
     this.name = name
   }
   /** @brief 注册变换，作用域结束时恢复原规则。传入完整样式对象，返回新对象。 */
@@ -30,6 +33,7 @@ export class StyleLayer<S extends object, C extends object> {
       channel = new Pipeline<S, C>(new Lifetime(name, bus.diagnostics), name, (style) => {
         if (!style || typeof style !== 'object' || Array.isArray(style))
           throw new TypeError('样式必须是对象')
+        this.validate?.(style)
       })
       this.channels.set(bus, channel)
     }
@@ -41,8 +45,40 @@ export class StyleLayer<S extends object, C extends object> {
   }
 }
 
-/** @brief 分别调整敌方发言与场景对话。用当前 line 和战斗或世界上下文选择字体、大小、对齐与自定义画笔。 */
+function validateTarget(style: TargetStyle) {
+  if (style.name !== undefined && typeof style.name !== 'string') throw new TypeError('目标名必须是文字')
+  if (
+    style.meters !== undefined &&
+    (!Array.isArray(style.meters) ||
+      style.meters.some(
+        (m) =>
+          !m?.id ||
+          !Number.isFinite(m.fraction) ||
+          typeof m.text !== 'string' ||
+          typeof m.title !== 'string' ||
+          typeof m.fill !== 'string' ||
+          typeof m.empty !== 'string',
+      ))
+  )
+    throw new TypeError('无效的目标读数')
+  if (
+    style.badges !== undefined &&
+    (!Array.isArray(style.badges) ||
+      style.badges.some(
+        (m) =>
+          !m?.id ||
+          typeof m.color !== 'string' ||
+          (m.text !== undefined && typeof m.text !== 'string') ||
+          (m.glyph !== undefined &&
+            (!Array.isArray(m.glyph) || m.glyph.some((s: unknown) => typeof s !== 'string'))),
+      ))
+  )
+    throw new TypeError('无效的目标标记')
+}
+
+/** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  target: new StyleLayer<TargetStyle, TargetRow>('target', validateTarget),
   gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>('gauge'),
   bubble: new StyleLayer<BubbleStyle, { battle: Encounter; line: SpeechFrame }>('bubble'),
   dialogue: new StyleLayer<DialogueStyle, { game: Game; line: Dialogue }>('dialogue'),

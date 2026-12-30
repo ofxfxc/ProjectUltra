@@ -1,5 +1,6 @@
 import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
+import { targetMessage, targetRow, type TargetStyle } from './battle/targets.ts'
 import { drawRetry } from './battle/retry.ts'
 import { timing } from './battle/timing.ts'
 import { tell } from './speech.ts'
@@ -155,36 +156,9 @@ function button(c: Ink, b: Encounter, slot: MenuButton) {
   c.clip()
   if (slot.list) {
     const cy = y + Math.floor(h / 2)
-    const details = slot.w > 300 && slot.h >= 20
-    const foe = opt.side === 'enemy' ? b.combat.enemies[opt.id] : undefined
-    const tint =
-      foe?.mercy === 100
-        ? '#ffeb36'
-        : foe?.tired
-          ? '#65bdff'
-          : opt.cost && opt.cost > b.combat.availableTP
-            ? '#b694b8'
-            : white
+    const tint = opt.cost && opt.cost > b.combat.availableTP ? '#b694b8' : white
     const icon = opt.helpers?.length ? (opt.helpers.length > 1 ? '++ ' : '+ ') : ''
-    text(
-      c,
-      icon + opt.text,
-      x + 34,
-      cy,
-      Math.min(h - 4, 24),
-      tint,
-      'left',
-      w - (details && foe ? 235 : 42),
-    )
-    if (foe && details) {
-      text(c, 'HP', x + w - 160, cy, 14, '#fff', 'right')
-      c.fillStyle = '#8a2244'
-      c.fillRect(x + w - 153, cy - 5, 64, 10)
-      c.fillStyle = '#74ef62'
-      c.fillRect(x + w - 153, cy - 5, Math.ceil((64 * foe.hp) / foe.maxHp), 10)
-      stamp(c, icons[4], x + w - 74, cy - 6, 1, '#ffed29')
-      text(c, foe.mercy + '%', x + w - 8, cy, 18, '#ffed29', 'right', 48)
-    }
+    text(c, icon + opt.text, x + 34, cy, Math.min(h - 4, 24), tint, 'left', w - 42)
   } else {
     const edge = focus ? '#ffed3e' : orange
     const cx = x + Math.floor(w / 2)
@@ -303,6 +277,7 @@ export function commands(
   lines: number,
   colors: readonly string[],
   time = b.elapsed,
+  targets?: TargetStyle,
 ) {
   const { stage } = b
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
@@ -348,9 +323,13 @@ export function commands(
     return
   }
   const buttons = b.buttons
+  const view = { c, battle: b, time }
   for (const slot of buttons)
-    layers.button.draw(b.events, { c, battle: b, time, button: slot }, () => button(c, b, slot))
-  footer(c, b)
+    layers.button.draw(b.events, { ...view, button: slot }, () =>
+      slot.table ? targetRow(view, slot, targets) : button(c, b, slot),
+    )
+  if (buttons[0]?.table) targetMessage(view, buttons[0])
+  else footer(c, b)
   const selected = buttons.find((slot) => slot.index === b.cursor)
   if (selected && (selected.list || selected.marker || b.menu.hazards?.length))
     layers.cursor.draw(b.events, { c, battle: b, time, button: selected }, () =>

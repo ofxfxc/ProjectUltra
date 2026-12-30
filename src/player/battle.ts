@@ -4,6 +4,7 @@ import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
 import { balloon, foeAnchor, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
+import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
 import { partyCard } from './battle/hud.ts'
 import { commands } from './commands.ts'
@@ -31,6 +32,9 @@ export interface Skin {
   arena?: ArenaView
   bubbles?: BubbleTheme
   gauge?: TensionStyle
+  targets?: TargetStyle
+  /** @brief 敌人头顶或旁边的额外状态条。默认只在行动结算的数值变化后短暂出现。 */
+  labels?: 'always' | 'changes' | 'never'
   drawParty(
     c: Ink,
     i: number,
@@ -194,6 +198,8 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   const single = foes.length === 1
   const shift = ease(b.waveFrame?.open ?? 0)
   const mini = shift > 0.55
+  const option = b.stage === 'target' ? b.options[b.cursor] : undefined
+  const selecting = option?.side === 'enemy'
   return foes.map((_e, i) => {
     const entrance = Math.max(0, 1 - (time - s.opening) * 4)
     const at = foeAnchor(foes.length, i, shift, entrance)
@@ -204,7 +210,7 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     const rest = single ? 1 : foes.length < 3 ? 0.54 : 0.37
     const scale = rest + ((single ? 0.75 : 0.31) - rest) * shift
     c.save()
-    c.globalAlpha = opacity
+    c.globalAlpha = opacity * (selecting && option.id !== i ? 0.66 : 1)
     c.translate(x + dx, y + dy)
     c.scale(scale, scale)
     layers.enemy.draw(b.events, { c, battle: b, time, index: i, x, y, pose, scale }, () => {
@@ -212,31 +218,28 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
       overprint(c, pose, b.i18n, time)
     })
     c.restore()
-    const option = b.stage === 'target' ? b.options[b.cursor] : undefined
-    if (option?.side === 'enemy' && option.id === i) {
-      const shift = 7 + Math.round(3 * Math.cos(time * 7))
-      const w = Math.round(128 * scale) + shift,
-        h = Math.round(82 * scale)
-      c.fillStyle = '#ffd64c'
-      for (const a of [-1, 1])
-        for (const v of [-1, 1]) {
-          c.fillRect(x + a * w, y + v * h, -a * 13, -v * 3)
-          c.fillRect(x + a * w, y + v * h, -a * 3, -v * 13)
-        }
+    if (selecting && option.id === i) {
+      layers.aim.draw(b.events, { c, battle: b, time, index: i, pose, x, y, scale }, () => {
+        const left = x - Math.round(119 * scale) - 31 + Math.round(3 * Math.sin(time * 7))
+        stamp(c, arrow, left, y - 7, 3, '#160813')
+        stamp(c, arrow, left, y - 9, 3, '#ffdf29')
+      })
     }
-    if (!['defeated', 'spared', 'pacified', 'frozen'].includes(pose.state))
-      layers.label.draw(b.events, { c, battle: b, time, index: i, pose }, () =>
-        enemyLabel(
-          c,
-          b,
-          s,
-          time,
-          i,
-          single ? x : Math.round(647 + 38 * shift),
-          single ? Math.round(211 + 21 * shift) : y - 9,
-          !single && mini,
-        ),
-      )
+    if (!['defeated', 'spared', 'pacified', 'frozen'].includes(pose.state)) {
+      const age = time - Math.max(s.foes[i].start, s.mercy[i].start)
+      const visible =
+        skin.labels === 'always' ||
+        (skin.labels !== 'never' && b.stage === 'log' && age >= 0 && age < 1.25)
+      const lx = single ? x : Math.round(655 + 30 * shift)
+      const ly = single ? Math.round(211 + 21 * shift) : y - 9
+      layers.label.draw(b.events, { c, battle: b, time, index: i, pose, x: lx, y: ly, visible }, () => {
+        if (!visible) return
+        c.save()
+        if (skin.labels !== 'always') c.globalAlpha *= Math.min(1, (1.25 - age) * 5)
+        enemyLabel(c, b, s, time, i, lx, ly, !single && mini)
+        c.restore()
+      })
+    }
     numberPop(c, s.foes[i], time, x + Math.round(85 * scale), Math.max(48, y - 36))
     return at
   })
@@ -288,7 +291,9 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       b.combat.party.forEach((_, i) =>
         layers.card.draw(b.events, { ...view, index: i }, () => partyCard(c, b, s, skin, time, i)),
       )
-      layers.commands.draw(b.events, view, () => commands(c, b, story, s.pose.lines, skin.colors, time))
+      layers.commands.draw(b.events, view, () =>
+        commands(c, b, story, s.pose.lines, skin.colors, time, skin.targets),
+      )
     } finally {
       c.restore()
     }

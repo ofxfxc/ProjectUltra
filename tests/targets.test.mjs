@@ -1,0 +1,156 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Encounter, cursorPoint } from '../src/engine/index.ts'
+import { layers, styles, drawBattle, playerMessages } from '../src/player/index.ts'
+import { I18n } from '../src/engine/index.ts'
+const enemies = ['east', 'west', 'north'].map((id) => ({
+  id,
+  hp: 100,
+  name: '通往车站的临时线路 · 代行巴士第一百三十一号',
+  acts: [],
+}))
+const hero = {
+  name: '旅客',
+  attack: 5,
+  hp: 10,
+  skills: [{ name: '点灯', cost: 17, effect: { heal: 3 } }],
+}
+const skin = { colors: ['#fff'], drawParty() {}, drawEnemy() {}, background() {} }
+function fresh(locale) {
+  const b = new Encounter(
+    { enemies, waves: [() => ({})], tp: 50 },
+    [hero],
+    [],
+    undefined,
+    new I18n(locale, playerMessages),
+  )
+  const printed = [],
+    rows = [],
+    columns = [],
+    aim = []
+  const c = new Proxy(
+    {
+      globalAlpha: 1,
+      font: '12px',
+      measureText(t) {
+        return { width: [...t].length * parseInt(this.font) }
+      },
+      fillText(value, x, y) {
+        printed.push({ value, x, y })
+      },
+    },
+    { get: (t, k) => t[k] ?? (() => {}) },
+  )
+  const draw = () => drawBattle(c, b, 1, skin)
+  layers.target.wrap(b.scope, (view, next) => {
+    rows.push(view)
+    next()
+  })
+  layers.stat.wrap(b.scope, (view, next) => {
+    columns.push(view)
+    next()
+  })
+  layers.aim.wrap(b.scope, (v) => {
+    aim.push(v.index)
+  })
+  return { b, rows, columns, printed, draw, aim }
+}
+test('选敌只显示一份表，字体按实测收缩，7/100 不会显示成 8%，疲惫与可饶恕并存', () => {
+  for (const [locale, heading] of [
+    ['zh-CN', '饶恕'],
+    ['en', 'MERCY'],
+    ['ja', 'みのがす'],
+  ]) {
+    const { b, rows, columns, printed, draw, aim } = fresh(locale)
+    Object.assign(b.combat.enemies[1], { hp: 7, tired: true, mercy: 100 })
+    b.choose(0)
+    b.focus(1)
+    draw()
+    assert.deepEqual(aim, [1])
+    assert.deepEqual(
+      rows.map((v) => v.selected),
+      [false, true, false],
+    )
+    assert.deepEqual(
+      rows[1].style.badges.map((b) => b.id),
+      ['ready', 'tired'],
+    )
+    assert.equal(columns[2].meter.text, '7%')
+    assert.equal(columns[3].meter.text, '100%')
+    assert.deepEqual(
+      columns.filter((c) => c.heading).map((c) => c.meter.title),
+      ['HP', heading],
+    )
+    assert.equal(printed.filter((t) => t.value.includes('通往')).length, 3)
+    assert.ok(printed.some((t) => t.value.endsWith('…')))
+    for (const { rect, button } of columns) {
+      const p = cursorPoint(button)
+      assert.equal(b.pick(p.x, p.y), button.index)
+      assert.equal(b.pick(rect.x + rect.w - 1, rect.y + rect.h - 1), button.index)
+      assert.equal(b.pick(rect.x, 340), undefined)
+    }
+    assert.equal(b.events.diagnostics.issues.length, 0)
+  }
+})
+test('撤销改名、换列和移动行时，目标编号、命中与伤害逻辑保持一致。坏标记有诊断并回退', () => {
+  const { b, rows, columns, draw } = fresh('en')
+  const temp = b.scope.fork()
+  b.choose(4)
+  b.menuEffects.patch((old) => ({ ...old, boxes: [, { x: 17, y: 172, w: 418, h: 40 }] }), temp)
+  styles.target.patch(temp, (s, { target }) =>
+    target.id !== 'west'
+      ? s
+      : {
+          ...s,
+          name: '?',
+          meters: [{ ...s.meters[0], id: 'heat', text: '??', title: 'HEAT', fraction: 0.7 }],
+        },
+  )
+  styles.target.patch(temp, (s, { target }) =>
+    target.id === 'west' ? { ...s, badges: [{ glyph: [undefined] }] } : s,
+  )
+  draw()
+  assert.equal(rows[1].style.name, '?')
+  assert.equal(columns.length, 5)
+  assert.equal(columns[2].meter.id, 'heat')
+  assert.equal(b.pick(columns[2].rect.x, 187), 1)
+  assert.equal(b.events.diagnostics.issues[0].site, 'style.target')
+  assert.equal(b.combat.enemies[1].hp, 100)
+  temp.dispose()
+  draw()
+  assert.equal(rows[4].button.y, 373)
+  assert.equal(rows[4].style.meters.length, 2)
+  assert.equal(b.pick(60, 187), undefined)
+})
+test('选队友使用同一接口，退出重进没有遗留饶恕栏。原标识在退场过滤后不变化', () => {
+  const { b, columns, draw } = fresh('en')
+  b.choose(2)
+  b.choose(0)
+  draw()
+  assert.deepEqual(
+    columns.map((c) => [c.target.side, c.meter.text]),
+    [['party', '10/10']],
+  )
+  b.back()
+  b.back()
+  Object.assign(b.combat.enemies[0], { spared: true })
+  b.choose(0)
+  draw()
+  assert.equal(columns[1].target.id, 'west')
+  assert.equal(columns[1].target.index, 1)
+  assert.equal(columns[1].button.index, 0)
+  assert.equal(columns[1].heading, true)
+})
+
+test('自定义大编队的两列目标与第二页共享每行属性区和触控区', () => {
+  const b = new Encounter({ enemies: [...enemies, ...enemies, ...enemies], waves: [() => ({})] }, [hero])
+  b.choose(0)
+  for (const index of [0, 3, 5, 6, 8]) {
+    b.focus(index)
+    const hit = b.buttons.find((s) => s.index === index)
+    assert.equal(hit.table, true)
+    assert.ok(hit.y + hit.h < 429)
+    assert.equal(b.pick(hit.x + hit.w - 1, hit.y + hit.h - 1), index)
+    assert.equal(hit.w, index > 5 ? 724 : 368)
+  }
+})

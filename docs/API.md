@@ -8,7 +8,7 @@
 
 ## Canvas 播放器　`project-ultra/player`
 
-[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleView`](#player-BattleView) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`Extensions`](#player-Extensions) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`Mode`](#player-Mode) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyPose`](#player-PartyPose) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`StyleLayer`](#player-StyleLayer) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`balloon`](#player-balloon) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`music`](#player-music) · [`paintTension`](#player-paintTension) · [`pauseAudio`](#player-pauseAudio) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`present`](#player-present) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
+[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleView`](#player-BattleView) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`Extensions`](#player-Extensions) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`Mode`](#player-Mode) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyPose`](#player-PartyPose) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`StyleLayer`](#player-StyleLayer) · [`TargetBadge`](#player-TargetBadge) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`balloon`](#player-balloon) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`music`](#player-music) · [`paintTarget`](#player-paintTarget) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`pauseAudio`](#player-pauseAudio) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`present`](#player-present) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
 
 ## 创作校验　`project-ultra/author`
 
@@ -3636,10 +3636,15 @@ export interface MenuButton extends Point {
   marker?: Point;
   opt: Option;
   list?: boolean;
+  table?: boolean;
   w: number;
   h: number;
 }
 ```
+
+#### `table`
+
+目标表，表头不属于命中区。手动指定 boxes 仍可覆盖每行位置。
 
 <a id="engine-MenuPlacement"></a>
 
@@ -9794,6 +9799,8 @@ export interface Skin {
   arena?: ArenaView;
   bubbles?: BubbleTheme;
   gauge?: TensionStyle;
+  targets?: TargetStyle;
+  labels?: 'always' | 'changes' | 'never';
   drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose, action?: ActionPose): void;
   drawEnemy(c: Ink, i: number, x: number, y: number, time: number, mercy: number, encounter: Encounter, pose: EnemyPose): void;
   drawMap(c: Ink, game: Game, time: number): void;
@@ -9804,6 +9811,10 @@ export interface Skin {
 #### `arena`
 
 自定义绘制弹体或叠加调试判定。训练与剧情共用。
+
+#### `labels`
+
+敌人头顶或旁边的额外状态条。默认只在行动结算的数值变化后短暂出现。
 
 <a id="player-drawBattle"></a>
 
@@ -9881,6 +9892,136 @@ export interface TensionView extends BattleView {
 
 ```ts
 export function paintTension(view: Readonly<TensionView>): void;
+```
+
+## [src/player/battle/targets.ts](../src/player/battle/targets.ts)
+
+<a id="player-TargetMeter"></a>
+
+### `TargetMeter`
+
+来自 `project-ultra/player`
+
+一栏读数。fraction 在 0 至 1 之间。文字可用问号或留空，真实数值不会被改变。
+
+```ts
+export interface TargetMeter {
+  id: string;
+  title: string;
+  fraction: number;
+  text: string;
+  fill: string;
+  empty: string;
+  ink?: string;
+}
+```
+
+<a id="player-TargetBadge"></a>
+
+### `TargetBadge`
+
+来自 `project-ultra/player`
+
+跟在名字之后的图标或短标签。图案用 # 表示实心像素。
+
+```ts
+export interface TargetBadge {
+  id: string;
+  color: string;
+  glyph?: readonly string[];
+  text?: string;
+}
+```
+
+<a id="player-TargetStyle"></a>
+
+### `TargetStyle`
+
+来自 `project-ultra/player`
+
+一个目标的名称、图标和读数。默认 HP 向上取整，饶恕值达到 100 时显示星标。
+
+```ts
+export interface TargetStyle extends Typeface {
+  name?: string;
+  color?: string;
+  badges?: readonly TargetBadge[];
+  meters?: readonly TargetMeter[];
+  meterWidth?: number;
+  meterHeight?: number;
+  valueSize?: number;
+  headingSize?: number;
+}
+```
+
+<a id="player-TargetRow"></a>
+
+### `TargetRow`
+
+来自 `project-ultra/player`
+
+目标列表的实际行和当前光标。
+
+```ts
+export interface TargetRow extends BattleView {
+  target: TargetReadout;
+  button: MenuButton;
+  selected: boolean;
+}
+```
+
+<a id="player-TargetView"></a>
+
+### `TargetView`
+
+来自 `project-ultra/player`
+
+样式合并后的单行，可直接交给 paintTarget 重绘。
+
+```ts
+export interface TargetView extends TargetRow {
+  style: TargetStyle;
+}
+```
+
+<a id="player-TargetStatView"></a>
+
+### `TargetStatView`
+
+来自 `project-ultra/player`
+
+一栏在逻辑画布上的位置。第一行另带列标题。
+
+```ts
+export interface TargetStatView extends TargetView {
+  meter: TargetMeter;
+  rect: Rect;
+  heading: boolean;
+}
+```
+
+<a id="player-paintTargetStat"></a>
+
+### `paintTargetStat`
+
+来自 `project-ultra/player`
+
+高对比像素条。文字宽度按实际字体测量，越界读数只裁剪图形。
+
+```ts
+export function paintTargetStat({ c, style, meter, rect, button, heading }: Readonly<TargetStatView>): void;
+```
+
+<a id="player-paintTarget"></a>
+
+### `paintTarget`
+
+来自 `project-ultra/player`
+
+在按钮的实际范围内先分配状态列，再按剩余宽度排版名字和标记。
+
+```ts
+export function paintTarget(view: Readonly<TargetView>): void;
 ```
 
 ## [src/player/bubbles.ts](../src/player/bubbles.ts)
@@ -10834,6 +10975,8 @@ export const layers: {
     inventory: PaintLayer<WorldView>;
     battle: PaintLayer<BattleView>;
     background: PaintLayer<BattleView>;
+    target: PaintLayer<TargetView>;
+    stat: PaintLayer<TargetStatView>;
     gauge: PaintLayer<TensionView>;
     party: PaintLayer<BattleView & Point & {
         index: number;
@@ -10845,9 +10988,15 @@ export const layers: {
         pose: EnemyPose;
         scale: number;
     }>;
-    label: PaintLayer<BattleView & {
+    aim: PaintLayer<BattleView & Point & {
         index: number;
         pose: EnemyPose;
+        scale: number;
+    }>;
+    label: PaintLayer<BattleView & Point & {
+        index: number;
+        pose: EnemyPose;
+        visible: boolean;
     }>;
     impact: PaintLayer<BattleView & {
         heroes: readonly Point[];
@@ -10911,6 +11060,7 @@ export const playerMessages: {
         "soul.rail": string;
         "soul.light": string;
         "ui.slow": string;
+        "ui.mercy": string;
         "ui.ok": string;
         "ui.back": string;
         "ui.next": string;
@@ -10994,6 +11144,7 @@ export const playerMessages: {
         "soul.rail": string;
         "soul.light": string;
         "ui.slow": string;
+        "ui.mercy": string;
         "ui.ok": string;
         "ui.back": string;
         "ui.next": string;
@@ -11077,6 +11228,7 @@ export const playerMessages: {
         "soul.rail": string;
         "soul.light": string;
         "ui.slow": string;
+        "ui.mercy": string;
         "ui.ok": string;
         "ui.back": string;
         "ui.next": string;
@@ -11282,6 +11434,8 @@ export function pluginKit(): Readonly<{
         inventory: PaintLayer<import("./layers.ts").WorldView>;
         battle: PaintLayer<import("./layers.ts").BattleView>;
         background: PaintLayer<import("./layers.ts").BattleView>;
+        target: PaintLayer<import("./index.ts").TargetView>;
+        stat: PaintLayer<import("./index.ts").TargetStatView>;
         gauge: PaintLayer<import("./index.ts").TensionView>;
         party: PaintLayer<import("./layers.ts").BattleView & engine.Point & {
             index: number;
@@ -11293,9 +11447,15 @@ export function pluginKit(): Readonly<{
             pose: engine.EnemyPose;
             scale: number;
         }>;
-        label: PaintLayer<import("./layers.ts").BattleView & {
+        aim: PaintLayer<import("./layers.ts").BattleView & engine.Point & {
             index: number;
             pose: engine.EnemyPose;
+            scale: number;
+        }>;
+        label: PaintLayer<import("./layers.ts").BattleView & engine.Point & {
+            index: number;
+            pose: engine.EnemyPose;
+            visible: boolean;
         }>;
         impact: PaintLayer<import("./layers.ts").BattleView & {
             heroes: readonly engine.Point[];
@@ -11328,6 +11488,7 @@ export function pluginKit(): Readonly<{
         soul: PaintLayer<import("./layers.ts").BoardView>;
     };
     styles: {
+        target: import("./styles.ts").StyleLayer<import("./index.ts").TargetStyle, import("./index.ts").TargetRow>;
         gauge: import("./styles.ts").StyleLayer<import("./index.ts").TensionStyle, Pick<import("./index.ts").TensionView, "battle" | "time" | "readout">>;
         bubble: import("./styles.ts").StyleLayer<import("./bubbles.ts").BubbleStyle, {
             battle: engine.Encounter;
@@ -11339,6 +11500,8 @@ export function pluginKit(): Readonly<{
         }>;
     };
     paintTension: typeof paintTension;
+    paintTarget: typeof paintTarget;
+    paintTargetStat: typeof paintTargetStat;
     PaintLayer: typeof PaintLayer;
     present: typeof present;
     drawParticles: typeof drawParticles;
@@ -11836,7 +11999,7 @@ export type Theme = Skin & {
 
 ```ts
 export class StyleLayer<S extends object, C extends object> {
-  constructor(name: string);
+  constructor(name: string, validate?: (style: S) => void);
   patch(scope: GameScope, transform: Transform<S, C>, priority?: number): import("../engine/index.ts").Cancel;
   resolve(bus: GameBus, style: S, context: C): S;
 }
@@ -11856,10 +12019,11 @@ export class StyleLayer<S extends object, C extends object> {
 
 来自 `project-ultra/player`
 
-分别调整敌方发言与场景对话。用当前 line 和战斗或世界上下文选择字体、大小、对齐与自定义画笔。
+按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。
 
 ```ts
 export const styles: {
+    target: StyleLayer<TargetStyle, TargetRow>;
     gauge: StyleLayer<TensionStyle, Pick<TensionView, "battle" | "time" | "readout">>;
     bubble: StyleLayer<BubbleStyle, {
         battle: Encounter;

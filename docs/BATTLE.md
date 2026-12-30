@@ -135,6 +135,38 @@ export function meter(b: Encounter) {
 
 `v.amount` 按日志回放，`v.front` 和 `v.trail` 是快慢两条动画进度。可直接用这三个数画自己的能量装置。存档和实际扣费只看战斗模型。
 
+### 让每个敌人有自己的状态表
+
+攻击、行动、魔法和饶恕共用 `target` 页面。前三个目标排成一列，更多对象自动分两列，每页六人。原生布局支持每方一到三人的立绘和队员卡。大编队的站位与卡片需要作者安排。`MenuButton.table` 标识目标行，`menuEffects` 中的 `boxes` 与 `offsets` 同时改变光标、触控和绘制位置。标题不参与点击。
+
+下面的敌人隐藏了自己的生命值，把饶恕列换成另一种进度。当它离场时，临时排版随它一起释放。对话、状态、名称和标记可随剧情分别变化。
+
+```ts
+import type { EnemyLife } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function hidden(life: EnemyLife) {
+  styles.target.patch(life.scope, (s, { target, battle }) => {
+    if (target.side !== 'enemy' || target.id !== life.agent.id) return s
+    const n = Math.min(4, battle.round)
+    return {
+      ...s, size: 22,
+      badges: [...(s.badges ?? []), { id: 'mask', color: '#aedbff', text: '?' }],
+      meters: [
+        { id: 'hp', title: 'HP', text: '???', fraction: 0, fill: '#fff', empty: '#5c1b39' },
+        { id: 'phase', title: '月相', text: n + '/4', fraction: n/4, fill: '#817fe8', empty: '#391e69' },
+      ],
+    }
+  })
+}
+```
+
+- `Skin.targets` 提供基础样式，`styles.target.patch` 能按实例改写。数值条从右向左预留宽度，名称先缩小到字号下限，再按字素截短。疲惫和可饶恕的标记可以共存。状态不会仅靠颜色区分。
+- `layers.target` 接管整行，`layers.stat` 接管单个属性，`layers.aim` 只改战场上指向目标的提示。`paintTarget` 和 `paintTargetStat` 可供画笔再次调用。`layers.button` 和 `layers.cursor` 依旧包裹整套菜单。
+- 默认为 `Skin.labels: 'changes'`。角色旁边的额外读数只在结算变化时短暂出现。也可选 `'always'`、`'never'` 或用 `layers.label` 按对象接管显示。
+
+[目标行与命中测试](../tests/targets.test.mjs) · [独立界面组件](../src/player/battle/targets.ts)
+
 ## 怪物如何一起行动
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。
