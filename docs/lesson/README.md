@@ -1,6 +1,6 @@
 # 小灯蛾的假条 · A Night Off · 灯り番の休暇届
 
-[一幕剧场 / Pocket Stage / ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.14.0/ProjectUltra-v0.14.0-maker.html)　·　[01:20 MP4](PocketStage.mp4?raw=1)　·　[Lesson.json](Lesson.json)　·　[NightShift.json](NightShift.json)
+[一幕剧场 / Pocket Stage / ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html)　·　[01:20 MP4](PocketStage.mp4?raw=1)　·　[Lesson.json](Lesson.json)　·　[NightShift.json](NightShift.json)
 
 > 小灯蛾值了七年夜班，头一回请假。它说想坐一趟船，从海上看看回家的灯。
 
@@ -20,7 +20,7 @@
 
 ## Play and edit
 
-Download the [editor](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.14.0/ProjectUltra-v0.14.0-maker.html) and a draft using **Download raw file** on the JSON page. Save your own draft first. Use **Open** in Pocket Stage, pick a JSON file, then select **English** at the top. Both files initially open in Chinese.
+Download the [editor](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html) and a draft using **Download raw file** on the JSON page. Save your own draft first. Use **Open** in Pocket Stage, pick a JSON file, then select **English** at the top. Both files initially open in Chinese.
 
 - [Lesson.json](Lesson.json) is the three-wave exercise at the end of the video. Its English and Japanese fields still have the starter text. Try writing two different endings.
 - [NightShift.json](NightShift.json) is the completed story in three languages. Talk to the guard with Z or wait for Wick to chase you. Use **Learn the signal** while your ally defends, then **Light your palm** while your ally spares Wick. Try an attack run and read the other ending.
@@ -28,7 +28,7 @@ Download the [editor](https://github.com/ofxfxc/ProjectUltra/releases/download/v
 
 ## 遊んでから作ってみよう
 
-[ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.14.0/ProjectUltra-v0.14.0-maker.html)と台本をダウンロードします。GitHub の JSON ページでは **Download raw file** を押してください。今の作品を保存してから、「開く」で JSON を選びます。どちらも初めは中国語で開くので、右上で「日本語」に切り替えてください。
+[ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html)と台本をダウンロードします。GitHub の JSON ページでは **Download raw file** を押してください。今の作品を保存してから、「開く」で JSON を選びます。どちらも初めは中国語で開くので、右上で「日本語」に切り替えてください。
 
 - [Lesson.json](Lesson.json) は動画の最後の練習用データです。全 3 ウェーブで、日本語と英語はまだ初期の文面です。バトル後のセリフを二通り書いてみましょう。
 - [NightShift.json](NightShift.json) は 3 言語に対応した短編です。Z で夜警さんに話しかけるか、あかりガが追いつくまで待ちます。「合図を覚える」と防御、次のターンで「手のひらを灯す」を使い、仲間に逃がしてもらいましょう。倒した場合の結末とも比べてみてください。
