@@ -1,4 +1,5 @@
 /** @file TMJ 图层读取。压缩仅在 loadTiled 路径启用，普通游戏无需解压依赖。 */
+import { inflateExact } from '../compression.ts'
 import { entries, integer, object, type Json } from './format.ts'
 
 /** @brief 单次地图加载的解码选项。 */
@@ -71,26 +72,7 @@ async function standard(codec: string, input: Uint8Array<ArrayBuffer>, expected:
   if (codec !== 'gzip' && codec !== 'zlib') throw Error('请提供 decompress 以读取 ' + codec)
   if (typeof DecompressionStream === 'undefined')
     throw Error('环境不支持 DecompressionStream，请提供 decompress')
-  const stream = new Blob([input])
-    .stream()
-    .pipeThrough(new DecompressionStream(codec === 'gzip' ? 'gzip' : 'deflate'))
-  const cursor = stream.getReader(),
-    out = new Uint8Array(expected)
-  let offset = 0
-  try {
-    while (true) {
-      const { done, value } = await cursor.read()
-      if (done) break
-      if (offset + value.byteLength > expected) throw RangeError('解压长度超过图层声明')
-      out.set(value, offset)
-      offset += value.byteLength
-    }
-    if (offset !== expected) throw RangeError('解压长度不足')
-    return out
-  } finally {
-    await cursor.cancel().catch(() => {})
-    cursor.releaseLock()
-  }
+  return inflateExact(codec, input, expected)
 }
 
 /** @brief 在运行任何脚本和巡逻回调之前，逐块解码可见图层。 */
