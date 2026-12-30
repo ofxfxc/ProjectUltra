@@ -3,22 +3,18 @@ import type { TileLayer } from '../tiled.ts'
 import type { Rect } from '../world/model.ts'
 import { entries, integer, type Json } from './format.ts'
 import { TileChunks } from './chunks.ts'
-
-function gids(layer: Json, source: Json, cols: number, rows: number) {
-  if (!Array.isArray(source.data) || layer.compression || (layer.encoding && layer.encoding !== 'csv'))
-    throw Error('图块层需要未压缩的 JSON 数字数组')
-  if (source.data.length !== cols * rows) throw RangeError('图块层数据长度错误')
-  return source.data.map((value) => {
-    const gid = integer(value, 'GID', 0)
-    if (gid > 0xffffffff) throw RangeError('GID 超出 32 位')
-    return gid
-  })
-}
+import type { TileReader } from './data.ts'
 
 type Layout = Pick<TileLayer, 'width' | 'height' | 'data' | 'chunks'>
 
 /** @brief 读出图层格数和原始图块。无内容的无限层等所有图层解码后再决定可编辑区域。 */
-export function layout(layer: Json, cols: number, rows: number, infinite: boolean): Layout {
+export function layout(
+  layer: Json,
+  cols: number,
+  rows: number,
+  infinite: boolean,
+  gids: TileReader,
+): Layout {
   if (!infinite) {
     if (layer.chunks !== undefined) throw RangeError('只有无限正交地图可以使用分块')
     const w = integer(layer.width ?? cols, '图层宽'),

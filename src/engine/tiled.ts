@@ -1,4 +1,6 @@
 /** @file 正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+import { reader, prepare, type TiledDecoding, type TileReader } from './tiles/data.ts'
+export type { TiledDecoding } from './tiles/data.ts'
 import { layout, mapExtent } from './tiles/layer.ts'
 import type { TileChunks } from './tiles/chunks.ts'
 import { checkBody } from './world/body.ts'
@@ -15,6 +17,8 @@ export type TileProperties = Readonly<Record<string, string | number | boolean>>
 /** @brief 给房间分配稳定标识，并将编辑器的脚本键映射到项目对话。 */
 export interface TiledOptions {
   id: string
+  /** @brief 可见图层的最大源格数，默认合计 4,194,304 格。块与块之间的空白不计。 */
+  maxCells?: number
   script?: (name: string, properties: TileProperties) => readonly Line[]
   /** @brief 用对象名和属性覆盖 NPC 的行走、警觉或冲刺参数。 */
   patrol?: (id: string, properties: TileProperties) => Patrol | undefined
@@ -89,6 +93,19 @@ function properties(raw: Json): TileProperties {
  * @throws Error 不支持的坐标系、压缩层或无效几何数据。
  */
 export function importTiled(data: unknown, options: TiledOptions): TileMap {
+  return parseTiled(data, options, reader(options.maxCells))
+}
+
+/**
+ * @brief 导入 TMJ 数组、Base64、zlib 和 gzip，也可传入自定义解码器。
+ * @details 逐块检查长度后解析，压缩数据始终来自调用者传入的对象。不请求路径或执行地图脚本。
+ * @throws Error 解码器不可用、编码无效、格数超限或地图结构错误。
+ */
+export async function loadTiled(data: unknown, options: TiledOptions & TiledDecoding): Promise<TileMap> {
+  return parseTiled(data, options, await prepare(data, options.maxCells, options))
+}
+
+function parseTiled(data: unknown, options: TiledOptions, read: TileReader): TileMap {
   const map = object(data)
   if (map.orientation !== 'orthogonal') throw Error('仅支持正交地图')
   const infinite = map.infinite === true
@@ -246,7 +263,8 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     }
   }
 
-  function visit(raw: unknown, ox = 0, oy = 0, alpha = 1, front = false, px = 1, py = 1) {
+  function visit(raw: unknown, ox = 0, oy = 0, alpha = 1, front = false, px = 1, py = 1, depth = 0) {
+    if (depth > 128) throw RangeError('图层组嵌套过深')
     for (const layer of entries(raw)) {
       if (layer.visible === false) continue
       const x = ox + number(layer.offsetx ?? 0, 'offsetx') + number(layer.x ?? 0, 'x') * tileWidth
@@ -257,13 +275,14 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         y: number(py * number(layer.parallaxy ?? 1, 'parallaxy'), 'parallaxy'),
       }
       const foreground = front || properties(layer).foreground === true
-      if (layer.type === 'group') visit(layer.layers, x, y, opacity, foreground, parallax.x, parallax.y)
+      if (layer.type === 'group')
+        visit(layer.layers, x, y, opacity, foreground, parallax.x, parallax.y, depth + 1)
       if (layer.type === 'objectgroup') {
         for (const o of entries(layer.objects)) if (o.visible !== false) addObject(o, x, y)
       }
       if (layer.type !== 'tilelayer') continue
       layers.push({
-        ...layout(layer, cols, rows, infinite),
+        ...layout(layer, cols, rows, infinite, read),
         name: string(layer.name) ?? '',
         x,
         y,
