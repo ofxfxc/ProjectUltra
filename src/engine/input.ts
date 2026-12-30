@@ -23,6 +23,7 @@ const actions: Readonly<Record<string, string>> = {
   BracketLeft: 'previous',
   BracketRight: 'next',
   KeyM: 'mute',
+  KeyV: 'view',
 }
 
 /** @brief 将物理按键和多点触控统一为游戏动作，按逻辑步消费。 */

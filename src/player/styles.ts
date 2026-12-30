@@ -19,6 +19,7 @@ import type {
   PartyFormationContext,
   PartyPlacement,
 } from './battle/formation.ts'
+import type { ViewSwitchStyle, ViewSwitchContext } from './space/switch.ts'
 import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { ListStyle, ListRow } from './battle/entries.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
@@ -167,6 +168,10 @@ export type DepthContext = { game: Game; time: number } & (
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  viewSwitch: new StyleLayer<ViewSwitchStyle, ViewSwitchContext>('viewSwitch', (s) => {
+    if (![s.x, s.y, s.w, s.h].every(Number.isFinite) || s.w <= 0 || s.h <= 0)
+      throw new RangeError('视角按钮需要有效的屏幕矩形')
+  }),
   depth: new StyleLayer<DepthStyle, DepthContext>('depth', (s) => {
     if (![s.plane, s.y, s.alpha].every(Number.isFinite) || s.alpha < 0 || s.alpha > 1)
       throw RangeError('地图图层或透明度无效')

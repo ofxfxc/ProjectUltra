@@ -23,6 +23,7 @@ import type { SceneTrackView } from './storyboard.ts'
 import type { StrikeView } from './battle/timing.ts'
 import type { DescriptionView } from './battle/description.ts'
 import type { ListView, HelperView } from './battle/entries.ts'
+import type { ViewSwitchPanel } from './space/switch.ts'
 import type { TargetCaptionView } from './battle/target-caption.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
@@ -141,6 +142,7 @@ export const layers = {
   sceneTrack: new PaintLayer<SceneTrackView>('sceneTrack'),
   world: new PaintLayer<WorldView>('world'),
   map: new PaintLayer<WorldView>('map'),
+  viewSwitch: new PaintLayer<ViewSwitchPanel>('viewSwitch'),
   sprite: new PaintLayer<SpriteView>('sprite'),
   npc: new PaintLayer<WorldView & { npc: NPC }>('npc'),
   walker: new PaintLayer<WorldView & { actor: Actor; index: number }>('walker'),
