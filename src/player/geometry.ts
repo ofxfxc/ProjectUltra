@@ -49,7 +49,8 @@ export function drawFieldGeometry(c: Ink, w: World, camera: Point = { x: 0, y: 0
   c.font = '14px monospace'
   c.textBaseline = 'bottom'
   c.textAlign = 'center'
-  const nearby = w.nearby?.id
+  const focus = w.focus
+  const nearby = focus?.npc.id
   for (const n of w.npcs) {
     const a = w.agent(n.id)
     const chase = n.patrol?.chase
@@ -81,7 +82,7 @@ export function drawFieldGeometry(c: Ink, w: World, camera: Point = { x: 0, y: 0
     c.fillText(label, n.x, n.y - 36)
   }
   path(c, [w.hero, ...w.trail], '#77fcff')
-  ring(c, w.hero, 68, '#48dadb')
+  ring(c, w.hero, focus?.rules.reach ?? 68, '#48dadb')
   for (const p of [w.hero, ...w.followers]) rect(c, { x: p.x - 7, y: p.y - 3, w: 14, h: 6 }, '#2ffefd')
   c.restore()
 }

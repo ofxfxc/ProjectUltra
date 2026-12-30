@@ -168,6 +168,11 @@
               "name": "hiddenBy",
               "type": "string",
               "value": "overture"
+            },
+            {
+              "name": "promptY",
+              "type": "int",
+              "value": -150
             }
           ]
         },

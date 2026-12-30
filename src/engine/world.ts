@@ -5,6 +5,8 @@ import {
   advanceTime,
   EventBus,
   EventScope,
+  Pipeline,
+  type Lifetime,
   Memory,
   type GameBus,
   type GameScope,
@@ -14,6 +16,7 @@ import type { ObjectRequest } from './world/events.ts'
 import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
+import { checkInteraction } from './world/terrain.ts'
 import type { AgentSave, SignalSink } from './world/pursuit.ts'
 export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
 import type { Progress } from './world/progress.ts'
@@ -24,6 +27,7 @@ import type {
   Actor,
   Direction,
   Footprint,
+  Interaction,
   NPC,
   Point,
   Room,
@@ -68,6 +72,7 @@ function validPoint(room: Room, point: Point) {
 
 /** @brief 宿主可共享事件总线、脚本记忆，并推迟首次入场到所有插件装载之后。 */
 export interface WorldContext {
+  owner?: Lifetime
   events?: GameBus
   memory?: Memory
   deferStart?: boolean
@@ -86,6 +91,8 @@ export class World {
   private progress: Progress
   readonly events: GameBus
   readonly memory: Memory
+  /** @brief 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。 */
+  readonly interactions: Pipeline<Interaction, { world: World; npc: NPC; distance: number }>
   private location: GameScope
   private readonly narration: Narration
   private moving = false
@@ -124,6 +131,11 @@ export class World {
     this.events = context.events ?? new EventBus()
     this.memory = context.memory ?? new Memory()
     this.narration = new Narration(this, grant)
+    this.interactions = new Pipeline(
+      context.owner ?? new EventScope(this.events, 'world'),
+      'world.interactions',
+      checkInteraction,
+    )
     this.signal = (cue, npc) => {
       this.events.emit('npc:signal', { world: this, signal: cue, npc }, npc.id)
       signal(cue, npc)
@@ -134,6 +146,7 @@ export class World {
       throw RangeError('队员人数必须为非负整数')
     for (const room of rooms) {
       if (this.rooms.has(room.id)) throw Error('重复的房间 ID ' + room.id)
+      for (const n of room.npcs ?? []) if (n.interaction !== undefined) checkInteraction(n.interaction)
       const ids = room.npcs?.map((n) => n.id) ?? []
       if (new Set(ids).size !== ids.length) throw Error('房间中有重复的 NPC ID ' + room.id)
       if (!validPoint(room, room.spawn)) throw Error('出生点越界或被遮挡 ' + room.id)
@@ -250,9 +263,22 @@ export class World {
     }
   }
 
-  /** @brief 最近的可交互对象，交互距离为 68 像素。 */
+  /** @brief 当前手动交互的对象、最终规则和实际距离。 */
+  get focus() {
+    return nearest(
+      this.room,
+      this.hero,
+      this.npcs,
+      this.interactions.size
+        ? (npc, distance) =>
+            this.interactions.sample({ ...npc.interaction }, { world: this, npc, distance })
+        : undefined,
+    )
+  }
+
+  /** @brief 当前手动交互对象。默认选择 68 像素内最近的可见对象。 */
   get nearby() {
-    return nearest(this.room, this.hero, this.npcs)
+    return this.focus?.npc
   }
 
   /** @brief 正在显示的台词和选项，未显示时返回 undefined。 */

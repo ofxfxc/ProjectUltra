@@ -163,7 +163,7 @@ export function stationProps(c: Ink, n: NPC, w: World, t: number) {
     if (agent?.dir === 'right') c.scale(-1, 1)
     const seen = w.has('relay.seen')
     courier(p, t, agent?.walk ?? -1, seen, day)
-    if (!day && seen) {
+    if (!day && seen && w.nearby?.id !== n.id) {
       p.oval(0, -44, 5, 6, ink)
       p.rect(-1, -48, 3, 5, gold)
       p.rect(-1, -42, 3, 2, white)

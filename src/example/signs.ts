@@ -64,14 +64,18 @@ export function signs(c: Canvas, world: World, time: number, offset: number) {
   c.textBaseline = 'middle'
   const name = (key: string) => world.i18n.t('map.' + key)
   location(c, name(world.room.id))
-  const npc = world.nearby
-  const size =
-    npc?.id === 'guardian' ? 155 : npc?.id === 'conductor' ? 150 : npc?.id === 'rest' ? 116 : 100
-  const hint = npc ? Math.min(npc.y - size, world.hero.y - 92) : 0
+  const target = world.focus
+  const npc = target?.npc
+  const x = target
+    ? Math.max(20, Math.min(748, Math.round(target.npc.x - offset + (target.rules.promptX ?? 0))))
+    : 0
+  const hint = target
+    ? Math.max(23, Math.min(403, target.npc.y + (target.rules.promptY ?? -100), world.hero.y - 92))
+    : 0
   for (const exit of world.room.exits ?? []) {
     if (!world.allows(exit)) continue
     if (exit.x < offset || exit.x > offset + 768) continue
-    exitSign(c, name(exit.to), exit.x - offset > 384 ? 1 : -1, time, (npc?.x ?? 0) - offset, hint)
+    exitSign(c, name(exit.to), exit.x - offset > 384 ? 1 : -1, time, x, hint)
   }
   const title = ending(world)
   if (title) {
@@ -81,7 +85,6 @@ export function signs(c: Canvas, world: World, time: number, offset: number) {
     c.fillText(name(title), 384, 41, 270)
   }
   if (!npc) return
-  const x = Math.round(npc.x - offset)
   const y = Math.round(hint + Math.sin(time * 4) * 3)
   panel(c, x - 15, y - 15, 30, 30)
   c.font = font(19)

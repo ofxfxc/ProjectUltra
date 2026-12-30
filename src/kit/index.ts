@@ -43,10 +43,11 @@ export function drawHarbor(c: Ink, t: number, brightness = 1) {
 
 /** @brief 在可交互对象上方显示本地化姓名。 */
 export function drawPrompt(c: Ink, g: Game) {
-  const n = g.world.nearby
-  if (!n || g.world.dialogue || g.shop) return
-  const x = Math.min(676, Math.max(92, n.x)),
-    y = Math.max(23, Math.min(n.y - 103, g.world.hero.y - 95))
+  const target = g.world.focus
+  if (!target || g.world.dialogue || g.shop) return
+  const { npc: n, rules } = target
+  const x = Math.min(676, Math.max(92, n.x + (rules.promptX ?? 0))),
+    y = Math.max(23, Math.min(409, n.y + (rules.promptY ?? -103), g.world.hero.y - 95))
   frame(c, x - 84, y - 18, 168, 36, '#fff', '#000', 3)
   text(c, 'Z  ' + g.i18n.resolve(n.name), x, y, 19, '#ffdb63', 'center', 154)
 }

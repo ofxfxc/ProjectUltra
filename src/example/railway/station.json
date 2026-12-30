@@ -362,6 +362,11 @@
               "name": "label",
               "type": "string",
               "value": "@station.rest"
+            },
+            {
+              "name": "promptY",
+              "type": "int",
+              "value": -116
             }
           ]
         }

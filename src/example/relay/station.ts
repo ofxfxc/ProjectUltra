@@ -13,6 +13,7 @@ const route = (value: string): Condition => ({
 /** @brief 老地图只需一台电话即可接入。也能从独立短篇返回码头继续原有章节。 */
 export const payphone: NPC = {
   id: 'hotline',
+  interaction: { promptY: -122 },
   name: '@relay.phone',
   x: 552,
   y: 294,
@@ -57,6 +58,7 @@ const ledger: NPC = {
 
 const consoleDesk: NPC = {
   id: 'exchange',
+  interaction: { priority: 1, reach: 60, promptY: -149 },
   name: '@relay.desk',
   x: 447,
   y: 306,
@@ -140,6 +142,7 @@ const delivery: Line[] = [
 
 const post: NPC = {
   id: 'courier',
+  interaction: { promptY: -107 },
   name: '@relay.rider',
   x: 668,
   y: 348,
@@ -149,9 +152,9 @@ const post: NPC = {
     speed: 42,
     pause: 1.2,
     waypoints: [
-      { x: 500, y: 348 },
-      { x: 306, y: 351 },
-      { x: 671, y: 348 },
+      { x: 500, y: 368 },
+      { x: 306, y: 373 },
+      { x: 671, y: 368 },
     ],
   },
   lines: [
@@ -175,6 +178,7 @@ export const relics: Prefabs = {
     const title = data === 'tape' ? '@relay.tape' : data === 'ice' ? '@relay.ice' : '@relay.spring'
     return {
       name: title,
+      interaction: { reach: 54 },
       tags: ['lost-mail'],
       passable: true,
       lines: [
@@ -218,5 +222,9 @@ export const relayStation: Room = {
   bounds: { x: 38, y: 278, w: 692, h: 108 },
   spawn: { x: 128, y: 332 },
   exits: [{ x: 38, y: 278, w: 18, h: 108, to: 'pier', spawn: { x: 515, y: 330 }, facing: 'left' }],
+  solids: [
+    { x: 387, y: 278, w: 120, h: 23 },
+    { x: 204, y: 278, w: 51, h: 10 },
+  ],
   npcs: [arrival, ledger, consoleDesk, post],
 }

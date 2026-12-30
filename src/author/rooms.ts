@@ -1,6 +1,8 @@
 /** @file 脚本及地图引用检查。遍历所有分支，不依赖当前存档的可见性。 */
 import type { Project, Choice, Gate, Rect, Condition, Line } from '../engine/index.ts'
 
+import { checkInteraction } from '../engine/world/terrain.ts'
+
 function rectangle(r: Rect) {
   return [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0
 }
@@ -90,6 +92,13 @@ export function inspectRooms(project: Project, issues: string[], hasScene?: (id:
       const ref = path + '.npcs.' + npc.id
       if (!npc.id || ![npc.x, npc.y].every(Number.isFinite)) issues.push(ref + ' NPC ID 或位置无效')
       if (npc.zone && !rectangle(npc.zone)) issues.push(ref + '.zone 触发区无效')
+      if (npc.interaction !== undefined) {
+        try {
+          checkInteraction(npc.interaction)
+        } catch {
+          issues.push(ref + '.interaction 手动交互规则无效')
+        }
+      }
       gate(npc, ref)
       npc.lines.forEach((line, i) => {
         lines++

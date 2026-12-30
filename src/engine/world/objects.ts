@@ -2,7 +2,7 @@
 import { copyValue, type SaveValue } from '../events/memory.ts'
 import type { NPC, Point, Room } from './model.ts'
 import { permanent } from './field.ts'
-import { walkable } from './terrain.ts'
+import { checkInteraction, walkable } from './terrain.ts'
 
 /** @brief 世界中一个可持久化的实例。房间内 id 唯一，可覆盖作者放置的同名对象。 */
 export interface Entity extends Point {
@@ -71,6 +71,7 @@ export class Objects {
     const blueprint = typeof prefab === 'function' ? prefab(structuredClone(entry)) : prefab
     if (!blueprint || typeof blueprint.name !== 'string' || !Array.isArray(blueprint.lines))
       throw new TypeError('模板必须返回名字和台词数组 ' + raw.prefab)
+    if (blueprint.interaction !== undefined) checkInteraction(blueprint.interaction)
     const actor: NPC = {
       ...blueprint,
       id,

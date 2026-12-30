@@ -142,6 +142,11 @@
               "name": "touch",
               "type": "int",
               "value": 64
+            },
+            {
+              "name": "promptY",
+              "type": "int",
+              "value": -155
             }
           ]
         },

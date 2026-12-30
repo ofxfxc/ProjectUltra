@@ -29,6 +29,7 @@ export type {
   Direction,
   Rect,
   NPC,
+  Interaction,
   Room,
   Choice,
   Line,

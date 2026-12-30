@@ -133,6 +133,16 @@ export interface Patrol {
   chase?: Pursuit
 }
 
+/** @brief 手动交互规则。优先级高的对象优先，同级选最近；提示偏移从脚底起算，向右、向下为正。 */
+export interface Interaction {
+  /** @brief 默认 68 像素。设为 0 时只接受脚底重合。 */
+  reach?: number
+  priority?: number
+  enabled?: boolean
+  promptX?: number
+  promptY?: number
+}
+
 /** @brief 交互对象。touch 为进入时自动触发的半径，passable 表示可穿过。 */
 export interface NPC extends Point, Gate {
   id: string
@@ -146,6 +156,7 @@ export interface NPC extends Point, Gate {
   /** @brief 仅在跨入矩形时执行的事件。此类对象不占据碰撞格，也不响应手动交互。 */
   zone?: Rect
   patrol?: Patrol
+  interaction?: Interaction
   touch?: number
   passable?: boolean
 }

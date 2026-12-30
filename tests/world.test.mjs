@@ -212,3 +212,44 @@ test('错误房间、越界位置、无效剧本游标等存档校验失败时�
   copy.conversation.path[0][0] = 0
   assert.deepEqual(world.save(), before)
 })
+
+test('提示、按键与临时覆盖使用同一个焦点，离场后自动恢复优先级', () => {
+  const book = { ...guard, id: 'book', x: 64, name: '簿', lines: [{ text: '簿' }] }
+  const desk = { ...guard, interaction: { reach: 64, priority: 2, promptY: -150 } }
+  const w = new World([{ ...hall, npcs: [book, desk] }])
+  assert.equal(w.nearby.id, 'guard')
+  assert.equal(w.focus.rules.promptY, -150)
+  assert.equal(w.focus.distance, 64)
+  w.interactions.patch((rules, { npc, world, distance }) => {
+    assert.equal(world, w)
+    return npc.id === 'guard' && distance > 60 ? { ...rules, enabled: false } : rules
+  }, w.scene)
+  assert.equal(w.nearby.id, 'book')
+  press(w)
+  assert.equal(w.dialogue.text, '簿')
+  press(w)
+  assert.ok(w.travel('hall'))
+  assert.equal(w.interactions.size, 0)
+  assert.equal(w.nearby.id, 'guard')
+  assert.equal(guard.interaction, undefined)
+})
+test('手动交互的范围可调整，脚本报错不丢失原有选择，视线与接触区域仍独立', () => {
+  const at = (interaction) => new World([{ ...hall, npcs: [{ ...guard, interaction }] }])
+  assert.throws(() => at({ reach: -1 }), /交互/)
+  const w = at({ reach: 63 })
+  assert.equal(w.nearby, undefined)
+  w.interactions.patch((rules) => ({ ...rules, reach: 64 }))
+  w.interactions.patch(() => ({ reach: Infinity }))
+  assert.equal(w.nearby.id, 'guard')
+  assert.equal(w.events.diagnostics.issues[0].site, 'world.interactions')
+  const blocked = new World([
+    {
+      ...hall,
+      solids: [{ x: 85, y: 70, w: 4, h: 55 }],
+      npcs: [guard, { ...guard, id: 'zone', zone: { x: 54, y: 99, w: 8, h: 4 }, x: 55 }],
+    },
+  ])
+  blocked.interactions.patch(() => ({ priority: 9999, reach: 1000 }))
+  assert.equal(blocked.focus, undefined)
+  assert.equal(blocked.interact('guard'), true)
+})

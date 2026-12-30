@@ -94,7 +94,13 @@ export class Game extends Campaign {
       (cue) => {
         if (cue === 'notice') notify('notice')
       },
-      { events: this.events, memory: this.memory, deferStart: true, prefabs: project.prefabs },
+      {
+        owner: this.scope,
+        events: this.events,
+        memory: this.memory,
+        deferStart: true,
+        prefabs: project.prefabs,
+      },
     )
     for (const room of project.rooms) {
       for (const npc of room.npcs ?? []) this.validateScript(npc.lines)

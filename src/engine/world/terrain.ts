@@ -1,4 +1,4 @@
-import type { Direction, NPC, Point, Rect, Room } from './model.ts'
+import type { Direction, Interaction, NPC, Point, Rect, Room } from './model.ts'
 
 export const screen: Rect = { x: 0, y: 0, w: 768, h: 432 }
 
@@ -49,16 +49,40 @@ export function blocked(a: Point, b: Point, r: Rect) {
   return intersection(a, b, r) !== undefined
 }
 
-/** @brief 选择 68 像素内距离最近且视线未被实体阻挡的交互对象。 */
-export function nearest(room: Room, hero: Point, npcs: readonly NPC[]) {
-  let target: NPC | undefined
-  let best = Infinity
+/** @brief 预检、模板还原和动态覆盖共用同一套范围校验。 */
+export function checkInteraction(rules: Interaction) {
+  if (
+    !rules ||
+    typeof rules !== 'object' ||
+    Array.isArray(rules) ||
+    (rules.enabled !== undefined && typeof rules.enabled !== 'boolean') ||
+    [rules.priority, rules.reach, rules.promptX, rules.promptY].some(
+      (v) => v !== undefined && !Number.isFinite(v),
+    ) ||
+    (rules.reach ?? 68) < 0
+  )
+    throw new RangeError('手动交互范围、优先级或提示偏移无效')
+}
+
+/** @brief 先应用交互覆盖，再做距离与视线检查。相同优先级、相同距离时保留地图顺序。 */
+export function nearest(
+  room: Room,
+  hero: Point,
+  npcs: readonly NPC[],
+  resolve?: (npc: NPC, distance: number) => Interaction,
+) {
+  let target: { npc: NPC; rules: Interaction; distance: number } | undefined
   for (const npc of npcs) {
     if (npc.zone || npc.patrol?.chase || !npc.lines.length) continue
     const d = distance(hero, npc)
-    if (d > 68 || d >= best || room.solids?.some((r) => blocked(hero, npc, r))) continue
-    target = npc
-    best = d
+    const rules = resolve?.(npc, d) ?? npc.interaction ?? {}
+    if (rules.enabled === false || d > (rules.reach ?? 68)) continue
+    if (target) {
+      const rank = (rules.priority ?? 0) - (target.rules.priority ?? 0)
+      if (rank < 0 || (rank === 0 && d >= target.distance)) continue
+    }
+    if (room.solids?.some((r) => blocked(hero, npc, r))) continue
+    target = { npc, rules, distance: d }
   }
   return target
 }

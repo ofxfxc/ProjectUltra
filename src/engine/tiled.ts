@@ -181,7 +181,17 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         hiddenBy: string(p.hiddenBy),
         passable: p.passable === undefined ? !!patrol?.chase : p.passable === true,
         patrol,
-        touch: p.touch === undefined ? undefined : number(p.touch, 'touch'),
+        touch: key('touch'),
+        ...(['interactRange', 'interactPriority', 'promptX', 'promptY'].some((k) => p[k] !== undefined)
+          ? {
+              interaction: {
+                reach: key('interactRange'),
+                priority: key('interactPriority'),
+                promptX: key('promptX'),
+                promptY: key('promptY'),
+              },
+            }
+          : {}),
       })
       return
     }
