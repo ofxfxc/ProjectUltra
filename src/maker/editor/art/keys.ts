@@ -33,8 +33,13 @@ export function keyEditor(monitor: Monitor, change: Change) {
   }
   monitor.onSeek = point
   panel.ontoggle = () => {
-    if (panel.open) monitor.pause()
+    if (panel.open) monitor.pauseIfPlaying()
   }
+  // 快速切换详情、键盘跳转和移动端软键盘都可以让输入先于 toggle 到达。
+  panel.addEventListener('focusin', ({ target }) => {
+    if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement)
+      monitor.pauseIfPlaying()
+  })
   button('art-now').onclick = () => monitor.pause()
   index.onchange = () => monitor.seek(Number(index.value) - 1)
   function edit(timing: Timing) {

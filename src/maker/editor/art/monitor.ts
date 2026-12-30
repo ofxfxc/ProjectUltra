@@ -150,6 +150,10 @@ export class Monitor {
     return this.frame < clip.frames.length ? this.frame : timeline.ends.length - this.frame
   }
   onSeek?: (index: number) => void
+  /** @brief 打开逐帧面板和首次聚焦可能来自同一次操作。已选好帧后迟到的暂停请求不得重填表单。 */
+  pauseIfPlaying() {
+    if (!this.paused) this.pause()
+  }
   pause() {
     this.seek(this.frame)
   }

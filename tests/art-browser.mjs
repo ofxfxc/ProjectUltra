@@ -94,7 +94,11 @@ export async function artBrowser(page) {
   await choose('key-index', '2')
   assert.equal(await get('frame').inputValue(), '2')
   await get('ms').fill('75')
+  // details 的 toggle 作为单独任务到达，可能晚于选帧和首个输入。不能冲掉尚未 blur 的改动。
+  await get('keys').evaluate((panel) => panel.dispatchEvent(new Event('toggle')))
+  assert.equal(await get('ms').inputValue(), '75')
   await get('ms').press('Tab')
+  assert.equal(await get('ms').inputValue(), '75')
   await get('cue').fill('doorbell')
   await get('cue').press('Tab')
   await choose('ease', 'out')
