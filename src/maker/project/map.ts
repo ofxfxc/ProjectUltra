@@ -1,8 +1,11 @@
 /** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
+import { groundLayer } from './ground.ts'
 import { drawReceipts, fixturePose } from './receipt.ts'
 import type { Game } from '../../engine/index.ts'
 import {
   drawHarbor,
+  drawGarden,
+  gardenKind,
   drawFixture,
   fixtureIcons,
   drawCast,
@@ -15,7 +18,12 @@ import {
 
 /** @brief 和怪物战斗后的两种结局改变灯光。威胁标记直接取自当前 NPC 的警觉状态。 */
 export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false) {
-  drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
+  const board = g.world.tiles
+  if (board.get(groundLayer, 0, 0) !== undefined) {
+    c.fillStyle = '#080c21'
+    c.fillRect(0, 0, 768, 432)
+    drawGarden(c, (col, row) => gardenKind(board.get(groundLayer, col, row) ?? 0), t)
+  } else drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
   drawCast(c, g, t, {
     objects(ctx, npc, world, time) {
       if (npc.tags?.includes('pier-piece')) {

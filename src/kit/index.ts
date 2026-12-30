@@ -25,6 +25,7 @@ export {
   gardenSize,
   type GardenTile,
 } from './garden/palette.ts'
+export { drawGardenTile, drawGarden, type GardenPaint, type GardenReader } from './garden/draw.ts'
 export { fixtureIcons, drawFixture, type FixtureIcon, type FixturePose } from './fixtures.ts'
 export { keeper, beacon } from './sprites.ts'
 export { Pixel, layer, random, facet } from './art/pixel.ts'
