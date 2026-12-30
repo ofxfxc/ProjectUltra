@@ -1,6 +1,6 @@
 # 第三课 · 借一碗月亮
 
-[直接试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-MoonBowl.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-maker.html) · [下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-MoonBowl.zip) · [下载 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-MoonBowl-Tiled.zip) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md)
+[直接试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-MoonBowl.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-maker.html) · [下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-MoonBowl.zip) · [下载 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-MoonBowl-Tiled.zip) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md)
 
 小蛾每晚都来汤摊借一只碗，想把月亮端去给井底的朋友看。今天只剩最后一只了。
 
@@ -28,7 +28,7 @@ C 记的是**第一回合做了什么**。最终结局看战斗怎样结束。�
 
 ## 改成只点西灯也有玻璃路
 
-1. 在「剧本」找到《借一碗月亮》，点「拆开范例」。打开的是临时副本。原稿、另一部范例和各自的撤销、附件及试玩录像相互独立。需要保留修改时请在关闭前下载草稿。
+1. 在「剧本」找到《借一碗月亮》，点「拆开范例」。打开的是临时副本。原稿、其他范例和各自的撤销、附件及试玩录像相互独立。需要保留修改时请在关闭前下载草稿。
 2. 打开「地图 → 地面」。青色标记显示当前层改动。选「饶恕后」，展开「叠看下层信号」，点亮 A、B、C。「检查路线」会把出生点到指针所在格的路线画出来。关掉 C，再看中间的水面。
 3. 切到「战斗 → 选招规则」，选第 2 条。保留「第 1 回合」和「A 接通」，删去「B 接通」。保留全部满足和优先级 8。这个改法只需要西灯，不用把桥画两次。
 4. 选「从头试玩」。只踩西边，再托住碗底。第一波应该变成双灯时的倒影。获胜后观察玻璃路。接着只踩东边试一次，验证条件确实生效。

@@ -1,6 +1,6 @@
 # 一幕剧场 · 做出第一场能玩的战斗
 
-[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
+[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
 
 下载后在浏览器中打开。先点「从头试玩」，靠近向导，按 Z 对话，选左边应战。用方向键移动或选择，Z 确认，X 快进或返回，C 打开背包，P 暂停。手机可以用画面下方的按钮。「返回编辑」会结束这次试玩，保留你的改动。
 
@@ -8,7 +8,7 @@
 
 一幕包含一张地图、一位向导、两名队员、一个对手和两种战后结果。地图可加 20 个物件，战斗可选一到四波弹幕，按条件选招或轮换。要增加房间、同屏敌人或新的首领形态，导出源工程后继续写 TypeScript。
 
-**想先拆一部成品**　「剧本」页有两部范例。点[《借一碗月亮》](MOON_BOWL.md)旁的「拆开范例」，就能画一条真正可以走的桥。另一部是[《等到第八声》](EIGHTH_BELL.md)。试着改动一根拉杆，让敌人的发言、下一回合的指令和结局后的场景一起改变。也可以直接[下载游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-EighthBell.html)，拖进浏览器里的创作页。
+**想先拆一部成品**　「剧本」页里点[《寄给长大的我》](RETURN_POST.md)旁的「拆开范例」，可以给举起信封的动作加上铃声。点[《借一碗月亮》](MOON_BOWL.md)旁的「拆开范例」，就能画一条真正可以走的桥。还可以拆开[《等到第八声》](EIGHTH_BELL.md)。试着改动一根拉杆，让敌人的发言、下一回合的指令和结局后的场景一起改变。也可以直接[下载游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-EighthBell.html)，拖进浏览器里的创作页。
 
 ![剧本编辑页与游戏内的第一句话](images/maker-preview.png)
 
@@ -24,6 +24,12 @@
 在「剧本」和「战斗」分别设置向导与敌人的声线。点旁边的「试听」会按当前字速读出六枚音节，再按一次停止。下拉框中的编号与[声库](SOUND.md)和[素材包](RESOURCES.md)一致。导入旧稿时沿用原来的敌人声线，之后调整向导不会再改变敌人。
 
 右上角切换语言时，界面和当前剧本文字一起切换。**每种语言单独写台词**，其他语言未动过的字段仍是示例。位置、敌人属性、声线与波次共用。要给完整示例新增第四种语言，见[翻译手册](I18N.md)。
+
+## 给人物和物件换上自己的画
+
+进入「剧本 → 角色与图集」，选对手，再试用信使。切到「事件反应」，把「攻击选敌」连到 `guard`，把「提前中止条件」设为「移开敌方目标」。点「编辑帧标记」，选原始帧 3，填入 `address`，为这个标记添加「高钟」输出。按「应用并返回」。开战后选攻击，先等一秒再取消。第二次选攻击就立即取消。听听两次有什么不同。
+
+[第四课](RETURN_POST.md)把这个标记连到了邮筒和敌人的记忆。[图集手册](ART.md)介绍如何导入 PNG、Aseprite 标签，或给多个角色安排不同时机的演出。用「保存画册」可带走包括未使用图集在内的所有分配。想把角色交给朋友单独改画，在「图集与署名」中取出角色包。
 
 ## 让玩家先在地图上遇见敌人
 

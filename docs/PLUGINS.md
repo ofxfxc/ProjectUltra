@@ -16,6 +16,28 @@
 
 **只加载自己检查过的代码。** 插件和游戏脚本在同一个页面执行，具备页面脚本权限，能访问本地存储和浏览器提供的网络接口。错误隔离无法阻止恶意代码或死循环。录像、翻译包、地图和存档都不具备安装插件的权限。工作台不跨刷新保存脚本，插件写入的存档数据会保留。分享作品时将必需的插件随工程构建。
 
+## 复用作者已经画好的角色
+
+[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-salute.mjs)适用于画册里有 `greet` 标签或同名别名的 NPC。[《寄给长大的我》](RETURN_POST.md)的地图信使已设置好。点一幕剧场的「导出」，从插件区加入文件。真正打开导出的 HTML 时才会执行这份代码。带插件的游戏用项目 ID 和排序后的插件 ID 清单确定存档地址。
+
+[读源码](../addons/salute.mjs)可以看到，`engine.watch` 负责感知和视线，`lookupArt` 复用已安装的图集，`bindSpriteTrack` 临时接管这一位 NPC 的动作。作用域跟随本次相遇，离开或被同名新对象替换时结束。下面的脚本可作为另一个插件，控制这条新规则。每次相遇都重新判断当前进度。
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+export const quietHours: Plugin = {
+  id: 'town/night',
+  api: 1,
+  setup(api) {
+    api.on('user:salute', event => {
+      if (api.game.world.has('curfew')) event.cancel()
+    })
+  },
+}
+```
+
+创作页提供的事件词表详见[角色与事件](ART.md)。没有这些角色的作品照常工作。
+
 ## 把试装成功的组合发给玩家
 
 工作台开发版和 v0.7 起支持直接导出带插件的成品。只加载已检查、且有权再分发的脚本，保留相应署名和许可。网页中的插件代码可以被读者提取，请不要在文件里放密钥、私有数据或未公开剧本。
@@ -41,7 +63,7 @@
 
 ## 从 TypeScript 项目开始
 
-下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.9.0/ProjectUltra-v0.9.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
+下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.0/ProjectUltra-v0.10.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
 
 也可以在仓库运行 `npm ci` 和 `npm run plugin`。打开 `dist/plugins`，先把 `-recall.mjs` 载入工作台，再将 `-plugin-starter.zip` 解压到仓库外。切到第一波普通练习，擦弹后走远一点，三秒内按 Z。青色菱形表示回去的位置，返程仍会受伤。
 
