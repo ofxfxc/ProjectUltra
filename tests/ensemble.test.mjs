@@ -259,3 +259,91 @@ test('单列设置适用于没有出招表的项目。拒绝无效列数与非�
   rules(d, { listPage: null })
   assert.throws(() => readDraft(d), /listPage/)
 })
+test('两名对手同轮出手各改自己的气泡与选敌行。公共 TP 与判定按优先级逐字段组合，下一轮自动释放', async () => {
+  const { styles } = await import('../src/player/index.ts')
+  const d = duo()
+  d.look = { target: { readout: 'conceal' }, gauge: { flow: 'up' } }
+  d.localLook = { target: { hp: '#121212' } }
+  rules(d, {
+    priority: 3,
+    limit: 1,
+    wave: 0,
+    look: {
+      gauge: { flow: 'right', ticks: 4 },
+      bubble: { color: '#ee8899' },
+      target: { readout: 'hp' },
+      strike: { direction: 'reverse' },
+    },
+  })
+  rules(d.foes[0], {
+    priority: 4,
+    limit: 1,
+    wave: 1,
+    look: { gauge: { flow: 'left' }, bubble: { size: 21 }, target: { hp: '#111122' } },
+  })
+  const { b, g, stop } = match(d)
+  const gauge = () => styles.gauge.resolve(b.events, {}, { battle: b })
+  const speaker = (source) => styles.bubble.resolve(b.events, {}, { battle: b, line: { source } })
+  const hp = (i) =>
+    styles.target.resolve(
+      b.events,
+      { meters: [{ id: 'hp', fraction: 1, text: '100%', title: 'HP', fill: '#aaa', empty: '#000' }] },
+      { battle: b, target: { side: 'enemy', id: 'enemy-' + i, hp: 15, maxHp: 15 } },
+    ).meters[0]
+  const applied = [],
+    ended = []
+  b.scope.on('user:pier.lookApplied', ({ data }) => applied.push(data.actor))
+  b.scope.on('user:pier.lookEnded', ({ data }) => ended.push(data.actor))
+  assert.deepEqual(gauge(), { flow: 'up' })
+  turn(g, defend, defend)
+  assert.deepEqual(applied, ['enemy-0', 'enemy-1'])
+  assert.deepEqual(speaker(0), { color: '#ee8899' })
+  assert.deepEqual(speaker(1), { size: 21 })
+  assert.deepEqual(gauge(), { flow: 'left', ticks: 4 })
+  assert.equal(hp(0).text, '15/15')
+  assert.equal(hp(0).fill, '#121212')
+  assert.equal(hp(1).text, '?')
+  assert.equal(hp(1).fill, '#111122')
+  assert.equal(ended.length, 0)
+  turn(g, defend, defend)
+  assert.deepEqual(ended.sort(), ['enemy-0', 'enemy-1'])
+  assert.deepEqual(gauge(), { flow: 'up' })
+  assert.deepEqual(speaker(0), {})
+  assert.equal(hp(0).text, '?')
+  stop()
+})
+test('每次出手仅请求一次，插件可以取消或改写。当回合退场时也能提前撤下，技能数据保持原值', async () => {
+  const { styles } = await import('../src/player/index.ts')
+  const d = duo()
+  d.look = { gauge: { ticks: 3 } }
+  rules(d, { wave: 'rest', look: { gauge: { ticks: 1, flow: 'left' } } })
+  rules(d.foes[0], { wave: 'rest', look: { gauge: { ticks: 2 } } })
+  const { b, g, stop } = match(d)
+  const gauge = () => styles.gauge.resolve(b.events, {}, { battle: b })
+  const changes = []
+  b.scope.on('user:pier.look', (e) => {
+    changes.push([e.target, e.data.move])
+    if (e.target === 'enemy-1') e.cancel()
+    else e.data.look.gauge.ticks = 8
+  })
+  const erased = []
+  b.scope.on('user:pier.lookEnded', ({ target }) => erased.push(target))
+  turn(g, act(0), defend)
+  assert.deepEqual(gauge(), { ticks: 8, flow: 'left' })
+  assert.deepEqual(gauge(), { ticks: 8, flow: 'left' })
+  assert.deepEqual(changes, [
+    ['enemy-0', 'rule-1'],
+    ['enemy-1', 'rule-1'],
+  ])
+  assert.equal(d.tactics.rules[0].look.gauge.ticks, 1)
+  let beforeNext
+  b.scope.on('team:intents', () => {
+    beforeNext = gauge()
+  })
+  turn(g, act(1), spare)
+  assert.deepEqual(erased, ['enemy-0'])
+  assert.deepEqual(beforeNext, { ticks: 3 })
+  assert.deepEqual(gauge(), { ticks: 3 })
+  assert.equal(changes.length, 3)
+  stop()
+})

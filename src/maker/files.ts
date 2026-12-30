@@ -43,9 +43,19 @@ function chartSpace(d: Draft) {
 }
 
 function castSpace(d: Draft) {
-  if (!d.lineups && !members(d).some((x) => x.role.actSet)) return d.foes?.length ? extraLimit : 0
+  const overlays = d.tactics?.rules.flatMap((r) => (r.look ? [r.look] : []))
+  if (
+    !d.lineups &&
+    !members(d).some(({ role }) => role.actSet || role.tactics?.rules.some((r) => r.look))
+  )
+    return d.foes?.length ? extraLimit : 0
   const bytes = strToU8(
-    JSON.stringify({ lineups: d.lineups, foes: d.foes, actSet: d.actSet }).replaceAll('<', '\\u003c'),
+    JSON.stringify({
+      lineups: d.lineups,
+      foes: d.foes,
+      actSet: d.actSet,
+      overlays: overlays?.length ? overlays : undefined,
+    }).replaceAll('<', '\\u003c'),
   ).length
   if (bytes > libraryLimit) throw Error('size')
   return bytes

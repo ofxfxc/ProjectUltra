@@ -1,4 +1,5 @@
 /** @file 选招规则的交换格式。只存数据，运行时转换成引擎的 EnemyMove。 */
+import { readBattleLook, type BattleLook } from '../../player/index.ts'
 import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
 import { channels, writes, type Channel } from './pieces.ts'
 import { members } from './members.ts'
@@ -143,6 +144,8 @@ export interface Rule {
   /** @brief 下一回合的场景旁白与禁令说明。留空沿用原提示。 */
   menuLine?: Translation
   lockHint?: Translation
+  /** @brief 选招生效后暂时替换界面，直至本角色离场或下次编队重新选招。 */
+  look?: BattleLook
   send?: Transmission
 }
 
@@ -202,6 +205,7 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
     valid(!ruleIds.has(id), name + '.id')
     ruleIds.add(id)
     valid(Array.isArray(r.tests) && r.tests.length <= maxTests, name + '.tests')
+    const look = r.look === undefined ? undefined : readBattleLook(r.look)
     const send = r.send === undefined ? undefined : object(r.send, name + '.send')
     const read = (key: keyof typeof bounds) => integer(r[key], bounds[key], name + '.' + key)
     return {
@@ -227,6 +231,7 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
             translated(r[k], k === 'notice' ? noticeLength : remarkLength, name + '.' + k),
           ]),
       ),
+      ...(look && Object.keys(look).length && { look }),
       ...(send
         ? {
             send: {

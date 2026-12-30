@@ -6,6 +6,7 @@ import { lensPlan } from './lens/binding.ts'
 import { storyboards } from './storyboards.ts'
 import { performances } from './performances.ts'
 import { costumes } from './costumes.ts'
+import type { LookPreview } from './move-look.ts'
 import { appearance } from './appearance.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
@@ -29,7 +30,10 @@ import { remarks } from './reactions.ts'
 const effect = { plain: '', shake: '{shake:1}', wave: '{wave:2}', gold: '{color:#ffcd57}' }
 
 /** @brief 作品、编辑预览、正式单页与独立工程共用的游戏入口。 */
-export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Project {
+export function makeGame(
+  draft: Draft,
+  options: { arrival?: boolean; lookPreview?: LookPreview } = {},
+): Project {
   const { locale } = draft
   const places = districts(draft)
   const pieces = scenery(draft)
@@ -62,7 +66,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
     plugins.push(costumes(draft.art))
     if (draft.waves.some((w) => w.chart)) plugins.push(inkForShots(draft.art))
   }
-  const colors = appearance(draft)
+  const colors = appearance(draft, options.lookPreview)
   if (colors) plugins.push(colors)
   if (places.some(([, page]) => page.map.ground)) plugins.push(groundStory(draft))
   if (pieces.length) plugins.push(scenePieces(draft))
