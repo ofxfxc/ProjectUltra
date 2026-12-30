@@ -26,6 +26,7 @@ function decision(p: Piece, test: (row: Decision) => boolean) {
 }
 export const watches = (p: Piece, key: Channel) =>
   p.pose === key ||
+  !!p.tests?.some((t) => t.key === key) ||
   (listens(p) && p.watch === key) ||
   (p.act === 'door' && p.route?.require === key) ||
   decision(p, (d) => !!d.tests?.some((t) => t.key === key))
@@ -113,7 +114,11 @@ export function makePiece(
     id = 'prop-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
   } while (scenery(atlas).some((p) => p.id === id))
   const item = source ? { ...source, id, text: { ...source.text } } : newPiece(id, d.map.spawn, act)
-  return { ...item, ...freeSpot(d, item, followers) }
+  return {
+    ...item,
+    ...(item.tests && { tests: item.tests.map((t) => ({ ...t })) }),
+    ...freeSpot(d, item, followers),
+  }
 }
 
 /** @brief 重叠时优先选中已经抓住的物件，其次是画在前景的一件。 */

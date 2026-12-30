@@ -2,11 +2,11 @@
 import { layoutControls } from './layout.ts'
 import { battlePicker } from '../lineup-choice.ts'
 import { firstBattle } from '../../project/lineups.ts'
-import { patchKeys, type PatchKey } from '../../project/ground.ts'
+import { flagFields } from '../flag-fields.ts'
 import { ranges } from '../../project/limits.ts'
 import { channels, writes, type Channel, type Write } from '../../project/signals.ts'
 import { emptyWords, manners, maxSpeech, speechLengths, type Speech } from '../../project/speech.ts'
-import { button, el, input, options, select, setText } from '../dom.ts'
+import { el, input, options, select, setText } from '../dom.ts'
 import type { Session } from '../state.ts'
 import { drawFaces } from './faces.ts'
 import type { Book } from './book.ts'
@@ -14,76 +14,6 @@ import type { Book } from './book.ts'
 export type Sync = (quick?: boolean) => void
 const amount = (first: number, end: number) =>
   Array.from({ length: end - first + 1 }, (_, i) => String(first + i))
-function flagName(s: Session, key: PatchKey) {
-  return key === 'safe' || key === 'done' || key === 'quiet' ? s.tr(`spawn.${key}`) : s.channel(key)
-}
-
-/** @brief 不同的条件可以读取相同标记，便于临时比较两条路径。不自动替作者合并或取反。 */
-function tests(s: Session, b: Book, sync: Sync) {
-  const t = s.tr,
-    entry = b.action,
-    list = entry.tests ?? []
-  const rendered = list.map((rule, i) => {
-    const div = document.createElement('div')
-    const variable = document.createElement('select')
-    variable.id = 'talk-key-' + i
-    variable.setAttribute('aria-label', t('talk.when') + ' ' + (i + 1))
-    options(variable, patchKeys, (_, j) => flagName(s, patchKeys[j]))
-    variable.value = rule.key
-    variable.onchange = () => {
-      b.act((d) => {
-        d.tests![i].key = variable.value as PatchKey
-      })
-      sync()
-    }
-    const compare = document.createElement('select')
-    compare.id = 'talk-check-' + i
-    compare.setAttribute('aria-label', t('talk.when') + ' ' + (i + 1))
-    options(compare, ['true', 'false'], (_, j) => t(j ? 'talk.false' : 'talk.true'))
-    compare.value = rule.off ? 'false' : 'true'
-    compare.onchange = () => {
-      b.act((d) => {
-        d.tests![i].off = compare.value === 'false'
-      })
-      sync()
-    }
-    const minus = document.createElement('button')
-    minus.id = 'talk-delete-' + i
-    minus.textContent = '×'
-    minus.setAttribute('aria-label', t('remove') + ' ' + t('talk.when') + ' ' + (i + 1))
-    minus.onclick = () => {
-      b.act((d) => {
-        d.tests!.splice(i, 1)
-        if (!d.tests!.length) delete d.tests
-      })
-      sync()
-    }
-    div.append(variable, compare, minus)
-    return div
-  })
-  el('talk-tests').replaceChildren(...rendered)
-  const match = select('talk-mode')
-  match.hidden = list.length < 2
-  match.value = entry.any ? 'any' : 'all'
-  match.onchange = () => {
-    b.act((d) => {
-      d.any = match.value === 'any'
-    })
-    sync()
-  }
-  const add = button('talk-condition')
-  add.disabled = list.length >= maxSpeech.tests
-  add.onclick = () => {
-    if (add.disabled) return
-    b.act((d) => {
-      const key = channels.find((c) => !d.tests?.some((rule) => rule.key === c)) ?? 'A'
-      ;(d.tests ??= []).push({ key })
-    })
-    sync()
-    select('talk-key-' + list.length).focus({ preventScroll: true })
-  }
-}
-
 export function fields(s: Session, b: Book, sync: Sync) {
   const t = s.tr
   const name = input('talk-name'),
@@ -229,7 +159,10 @@ export function fields(s: Session, b: Book, sync: Sync) {
       manner.value = row.manner ?? 'plain'
     }
     count()
-    tests(s, b, sync)
+    flagFields(s, 'talk', b.action, maxSpeech.tests, (change) => {
+      b.act(change)
+      sync()
+    })
     action.value = b.action.send?.write ?? ''
     wire.value = b.action.send?.channel ?? 'A'
     wire.disabled = !b.action.send

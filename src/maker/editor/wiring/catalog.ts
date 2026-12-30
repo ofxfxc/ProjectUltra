@@ -42,6 +42,7 @@ function piece(add: Emit, room: string, p: Piece) {
   const { id } = p
   if (p.show === 'on' || p.show === 'off')
     add(p.watch, { kind: 'visible', room, id }, { match: p.show === 'on' })
+  for (const t of p.tests ?? []) add(t.key, { kind: 'visible', room, id }, { match: !t.off })
   add(p.pose, { kind: 'pose', room, id })
   if (p.act === 'door') add(p.route?.require, { kind: 'door', room, id }, { match: !p.route?.unless })
   if (p.act !== 'idle' && p.write !== 'none')

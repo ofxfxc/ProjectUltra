@@ -928,6 +928,18 @@
                     <select id="piece-watch"></select>
                   </label>
                 </div>
+                <div id="piece-gates">
+                  <div>
+                    <span data-t="piece.extra"></span>
+                    <select id="piece-mode" data-hint="piece.extra">
+                      <option value="all" data-t="talk.all"></option>
+                      <option value="any" data-t="talk.any"></option>
+                    </select>
+                    <button id="piece-condition" data-t="talk.plus"></button>
+                  </div>
+                  <div id="piece-tests"></div>
+                  <small id="piece-gate-info" data-t="piece.require"></small>
+                </div>
                 <div class="pair" id="piece-pulse">
                   <label>
                     <span data-t="piece.write"></span>

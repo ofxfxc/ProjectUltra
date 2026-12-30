@@ -7,12 +7,14 @@ import { readScroll, type Scroll } from './lens/panorama.ts'
 import { readFold, liftLimits, type Fold } from './lens/mount.ts'
 import { readPin, type Pin } from './pin.ts'
 import { readSpeech, type Speech } from './speech.ts'
+import { readFilter, type FlagFilter } from './flags.ts'
 import { readRoute, type Route } from './route.ts'
 import { readLanding, type Landing } from './landing.ts'
 import { travelLimits, type Placement } from './placement.ts'
 import { integer, object, pick, translated, valid, type Translation } from './schema.ts'
 
 export const maxPieces = 20
+export const pieceTests = 8
 export const messageLength = 220
 export const promptLength = 24
 export { portraits, type Icon }
@@ -31,7 +33,7 @@ export const limits = {
 export type Operation = (typeof acts)[number]
 
 /** @brief id 存在读档记录中。移动、删除相邻对象和改外观都不会改变 id。 */
-export interface Piece extends Point {
+export interface Piece extends Point, FlagFilter {
   id: string
   icon: Icon
   /** @brief 指定控制外形的通道。不指定时跟随自身行为。 */
@@ -167,6 +169,7 @@ export function readPieces(value: unknown, map: Placement) {
       act: pick(acts, p.act, name + '.act'),
       sensor: pick(sensors, p.sensor, name + '.sensor'),
       show: pick(showWhen, p.show, name + '.show'),
+      ...readFilter(p, name, pieceTests),
       watch: pick(channels, p.watch, name + '.watch'),
       gift: pick(grants, p.gift, name + '.gift'),
       amount: integer(p.amount, limits.amount, name + '.amount'),

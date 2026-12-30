@@ -10,6 +10,7 @@ import {
   grants,
   limits,
   messageLength,
+  pieceTests,
   promptLength,
   portraits,
   pulses,
@@ -30,6 +31,7 @@ import { doorPanel } from './door-panel.ts'
 import { landingPanel } from './landing-panel.ts'
 import { numeric } from './numeric.ts'
 import type { Session } from './state.ts'
+import { flagFields } from './flag-fields.ts'
 
 export type PieceEdit = Partial<Omit<Piece, 'id'>>
 export type ChangePiece = (patch: PieceEdit, group?: string) => boolean
@@ -127,6 +129,12 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   return (p: Piece) => {
     const tag = s.draft.locale
     for (const f of sync) f(p)
+    flagFields(s, 'piece', p, pieceTests, (change) => {
+      const next = { tests: p.tests?.map((t) => ({ ...t })), any: p.any }
+      change(next)
+      edit({ tests: next.tests, any: next.any })
+    })
+    el('piece-gate-info').hidden = !p.tests?.length
     solid.checked = p.solid
     const source = sprite(p.id, p.icon)
     el('piece-appearance').hidden = !source && !hasActivePose(p.icon) && !p.pose

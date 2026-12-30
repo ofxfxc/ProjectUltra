@@ -7,6 +7,7 @@ import { gateName } from './ground-story.ts'
 import { conversation, speechText } from './conversation.ts'
 import { lockedLines } from './passage.ts'
 import { wire } from './signals.ts'
+import { flagsFor } from './flags.ts'
 export { wire } from './signals.ts'
 import { acts, grants, limits, footprint, type Piece, type Icon } from './pieces.ts'
 
@@ -45,6 +46,10 @@ export function fieldText(d: Draft, tag: Locale) {
 
 /** @brief 标记由 World 持有，切换可见性时碰撞和交互随之更新。 */
 export function visibility(p: Piece): Gate {
+  return { ...basicVisibility(p), ...flagsFor(p) }
+}
+
+function basicVisibility(p: Piece): Gate {
   switch (p.show) {
     case 'always':
       return {}

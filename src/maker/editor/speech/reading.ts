@@ -47,7 +47,7 @@ function stage(s: Reading) {
       ...p,
       act: 'talk',
       show: preview ? 'always' : p.show,
-      ...(preview ? { write: 'none' } : {}),
+      ...(preview ? { write: 'none', tests: undefined, any: undefined } : {}),
       speech: s.index === undefined ? s.rows : [sample(s.rows[s.index], s.answer)],
     }
   }

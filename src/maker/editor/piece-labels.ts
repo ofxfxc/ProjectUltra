@@ -112,6 +112,12 @@ export const pieceLabels = {
     '判定が操作範囲を覆っています。操作範囲を広げるか矩形を縮めてください。',
   ],
   'piece.solid': ['阻挡通行', 'Solid', '通行不可'],
+  'piece.extra': ['附加条件', 'Extra tests', '追加条件'],
+  'piece.require': [
+    '先满足出现条件，再检查这组条件。隐藏时不占地，也不能交互。',
+    'The visibility rule above must also pass. Hidden objects allow passage and cannot be used.',
+    '上の表示条件も満たす必要があります。非表示中は通り抜けられ、操作できません。',
+  ],
   'piece.show': ['出现条件', 'Show when', '表示条件'],
   'piece.watch': ['监听通道', 'Listen on', '受信先'],
   'piece.sensor': ['触发方式', 'Trigger', 'きっかけ'],

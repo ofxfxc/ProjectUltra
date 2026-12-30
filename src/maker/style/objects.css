@@ -94,6 +94,40 @@
   border-top: 1px solid var(--edge);
   padding-top: 12px;
 }
+#piece-gates,
+#piece-tests {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+#piece-tests:empty {
+  display: none;
+}
+#piece-gates > div:first-child {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#piece-gates > div:first-child span {
+  color: var(--dim);
+  margin-right: auto;
+}
+#piece-mode {
+  max-width: 50%;
+  width: auto;
+}
+#piece-tests > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(70px, 1fr) 34px;
+  gap: 5px;
+}
+#piece-tests select,
+#piece-tests button {
+  min-width: 0;
+  padding-inline: 5px;
+}
 #piece-fields .pair {
   gap: 10px;
 }
