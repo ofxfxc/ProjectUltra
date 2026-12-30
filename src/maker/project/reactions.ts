@@ -1,6 +1,7 @@
 /** @file 把作者的条件与反应编译为引擎的普通招式。没有独立的回合循环或随机源。 */
 import type { EnemyMove, EnemyTurn, Intent } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
+import { actWords } from './acts.ts'
 import { firstId, members, phraseKey, type Role } from './members.ts'
 import { wire } from './fixtures.ts'
 import {
@@ -100,6 +101,7 @@ export function remarks(draft: Draft, locale: Locale) {
   const text: Record<string, string> = {}
   for (const { key, role } of members(draft)) {
     const lines = role.lines[locale]
+    if (role.actSet) Object.assign(text, actWords(role.actSet, key, locale))
     if (key !== firstId)
       for (const [field, value] of Object.entries(lines)) text[phraseKey(key, field)] = value
     for (const r of role.tactics?.rules ?? []) {

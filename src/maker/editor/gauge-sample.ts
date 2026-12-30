@@ -14,7 +14,12 @@ export class GaugeSample {
       i === index
         ? {
             ...e,
-            acts: e.acts.map((a, j) => (j === 1 ? { ...a, cost: this.cost } : a)),
+            // 即使作者只写一项联动或隐藏了第二项，试算仍可连续提交两次标准行动。
+            acts: [e.acts[0], e.acts[1] ?? e.acts[0]].map((a, j) => ({
+              name: a.name,
+              mercy: a.mercy,
+              cost: j ? this.cost : a.cost,
+            })),
           }
         : e,
     )

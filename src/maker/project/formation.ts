@@ -14,6 +14,7 @@ import { maxCast } from './lineups.ts'
 import { readBattleLook } from '../../player/index.ts'
 import { ranges, partBounds, textLimits, blockingBounds } from './limits.ts'
 import { integer, valid, pick, object, languages } from './schema.ts'
+import { readActs } from './read-acts.ts'
 import { readTactics } from './tactics.ts'
 
 function readBlocking(value: unknown): Blocking {
@@ -49,7 +50,7 @@ export function readRoster(src: Record<string, unknown>, count: number) {
     ids.add(id)
     return { raw, id }
   })
-  function options(raw: Record<string, unknown>) {
+  function options(raw: Record<string, unknown>, id = firstId) {
     const local = raw.localLook === undefined ? undefined : readBattleLook(raw.localLook)
     valid(!local?.gauge && !local?.strike, 'localLook')
     return {
@@ -60,6 +61,7 @@ export function readRoster(src: Record<string, unknown>, count: number) {
       ...(local && Object.keys(local).length ? { localLook: local } : {}),
       ...(raw.blocking === undefined ? {} : { blocking: readBlocking(raw.blocking) }),
       ...(raw.part === undefined ? {} : { part: readPart(raw.part) }),
+      ...(raw.actSet === undefined ? {} : { actSet: readActs(raw.actSet, id) }),
       ...(raw.tactics === undefined ? {} : { tactics: readTactics(raw.tactics, count, ids) }),
     }
   }
@@ -84,7 +86,7 @@ export function readRoster(src: Record<string, unknown>, count: number) {
       hp: integer(raw.hp, ranges.hp, id + '.hp'),
       mercy: integer(raw.mercy, ranges.mercy, id + '.mercy'),
       enemyVoice: integer(raw.enemyVoice, ranges.enemyVoice, id + '.enemyVoice'),
-      ...options(raw),
+      ...options(raw, id),
     }
   })
   const roster: Roster = {}

@@ -34,6 +34,7 @@ export function enlist(d: Draft, copy?: string, battle = firstBattle) {
     enemyVoice: source?.enemyVoice ?? (d.enemyVoice + n * 3) % (ranges.enemyVoice[1] + 1),
     ...(source?.spareGain === undefined ? {} : { spareGain: source.spareGain }),
     ...(source?.tiredAt === undefined ? {} : { tiredAt: source.tiredAt }),
+    ...(source?.actSet && { actSet: structuredClone(source.actSet) }),
     ...(source?.tactics ? { tactics: structuredClone(source.tactics) } : {}),
     ...(source?.localLook && { localLook: structuredClone(source.localLook) }),
     ...(source?.blocking && { blocking: { ...source.blocking } }),

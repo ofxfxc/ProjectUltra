@@ -1,0 +1,91 @@
+/** @file 导入行动表。先确认所有可用的效果编号，再检查条件和动作，不允许静默指向替代项。 */
+import { integer, pick, object, valid, translated } from './schema.ts'
+import {
+  maxActions,
+  maxStatuses,
+  participants,
+  exits,
+  effects,
+  actNotes,
+  actText,
+  actRanges,
+  statusRanges,
+  type ActSet,
+  type ActSpec,
+  type StatusSpec,
+} from './act-set.ts'
+
+const integerId = [1, 9999] as const
+function identifier(ids: Set<number>, n: unknown, key: string) {
+  const id = integer(n, integerId, key)
+  valid(!ids.has(id), key)
+  ids.add(id)
+  return id
+}
+function flag(n: unknown, key: string): true {
+  valid(n === true, key)
+  return n
+}
+
+/** @brief 字段、范围与编辑器共用定义。草稿允许暂时空白的名称，发行时才检查各个语种。 */
+export function readActs(value: unknown, who: string): ActSet {
+  const label = who + '.actSet'
+  const set = object(value, label)
+  valid(Array.isArray(set.statuses) && set.statuses.length <= maxStatuses, label + '.statuses')
+  valid(
+    Array.isArray(set.actions) && set.actions.length > 0 && set.actions.length <= maxActions,
+    label + '.actions',
+  )
+  const states = new Set<number>(),
+    ids = new Set<number>()
+  const statuses = set.statuses.map((raw, i): StatusSpec => {
+    const k = label + '.statuses.' + i + '.'
+    const src = object(raw, k)
+    const item: StatusSpec = {
+      id: identifier(states, src.id, k + 'id'),
+      name: translated(src.name, actText.name, k + 'name'),
+      turns: integer(src.turns, statusRanges.turns, k + 'turns'),
+    }
+    if (src.seal !== undefined) item.seal = pick(exits, src.seal, k + 'seal')
+    for (const field of ['opening', 'harmful'] as const)
+      if (src[field] !== undefined) item[field] = flag(src[field], k + field)
+    for (const field of ['attack', 'defense', 'shield', 'regen'] as const)
+      if (src[field] !== undefined) {
+        const v = integer(src[field], statusRanges[field], k + field)
+        if (v) item[field] = v
+      }
+    return item
+  })
+  function reference(value: unknown, path: string) {
+    const id = integer(value, integerId, path)
+    valid(states.has(id), path)
+    return id
+  }
+  const actions = set.actions.map((raw, i): ActSpec => {
+    const k = label + '.actions.' + i + '.'
+    const src = object(raw, k)
+    const item: ActSpec = {
+      id: identifier(ids, src.id, k + 'id'),
+      name: translated(src.name, actText.name, k + 'name'),
+      cost: integer(src.cost, actRanges.cost, k + 'cost'),
+      mercy: integer(src.mercy, actRanges.mercy, k + 'mercy'),
+    }
+    if (src.actor !== undefined) item.actor = pick(participants, src.actor, k + 'actor')
+    for (const field of ['fatigue', 'damage', 'heal'] as const)
+      if (src[field] !== undefined) {
+        const v = integer(src[field], actRanges[field], k + field)
+        if (v) item[field] = v
+      }
+    for (const field of actNotes)
+      if (src[field] !== undefined) item[field] = translated(src[field], actText[field], k + field)
+    for (const field of effects)
+      if (src[field] !== undefined) item[field] = reference(src[field], k + field)
+    if (src.requires !== undefined) {
+      const need = object(src.requires, k + 'requires')
+      item.requires = { status: reference(need.status, k + 'requires.status') }
+      if (need.absent !== undefined) item.requires.absent = flag(need.absent, k + 'requires.absent')
+    }
+    return item
+  })
+  return { statuses, actions }
+}

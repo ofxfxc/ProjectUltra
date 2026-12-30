@@ -1,6 +1,7 @@
 /** @file 同场对手的编辑模型。首位沿用早期草稿结构，其他角色各有稳定 ID。 */
 import type { Draft, Lines, Locale } from './draft.ts'
 import type { BattleLook } from '../../player/index.ts'
+import type { ActSet } from './act-set.ts'
 import type { Tactics } from './tactics.ts'
 
 /** @brief 一幕剧场的可视编队上限。首位在原有剧本里，不另存一份。 */
@@ -28,6 +29,8 @@ export interface Role {
   enemyVoice: number
   spareGain?: number
   tiredAt?: number
+  /** @brief 详细行动与状态。省略时仍使用两项基础行动。 */
+  actSet?: ActSet
   tactics?: Tactics
   part?: Part
   blocking?: Blocking

@@ -110,6 +110,11 @@ export class LookSample {
         break
       case 'target': {
         const c = b.combat
+        // 取景只模拟指定的 HP 和进度。开场状态在这次空回合后恢复，避免扣掉一回合或误触发持续伤害。
+        const opening = c.enemies.map((e) => e.statuses)
+        opening.forEach((list, i) => {
+          for (const s of list) c.dispel('enemy', i, s.id)
+        })
         c.plan(def)
         c.plan(def)
         c.resolve()
@@ -117,6 +122,9 @@ export class LookSample {
         const hp = c.enemies[index].hp
         c.respond(index, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
         c.endWave()
+        opening.forEach((list, i) => {
+          for (const s of list) c.affect('enemy', i, s)
+        })
         if (this.sealed)
           c.affect('enemy', index, { id: 'preview_seal', name: '@ui.tether', turns: 1, seal: 'spare' })
         b.choose(b.options.findIndex((o) => o.id === 0))

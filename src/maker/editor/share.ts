@@ -66,6 +66,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           (why.line === undefined ? '' : t('speech.row') + ' ' + (why.line + 1) + ' · ') +
           (why.answer === undefined ? '' : t('speech.option') + ' ' + (why.answer + 1) + ' · ') +
           prefix +
+          (why.actIndex === undefined ? '' : why.actIndex + 1 + ' · ') +
           (why.line === undefined ? t(why.key) + ' · ' : '') +
           t(why.reason),
       )

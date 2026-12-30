@@ -2,7 +2,8 @@
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
-import { foeFields, castRules, verse } from './project/members.ts'
+import { actPhrases } from './project/act-set.ts'
+import { members, foeFields, castRules, verse } from './project/members.ts'
 import { districts, maxRooms, scenery } from './project/atlas.ts'
 import { phrases, maxSpeech, speechBytes } from './project/speech.ts'
 import { ruleLines } from './project/tactics.ts'
@@ -27,9 +28,9 @@ const extraLimit = 96 * 1024
 const libraryLimit = 3 * 1024 * 1024
 
 function castSpace(d: Draft) {
-  if (!d.lineups) return d.foes?.length ? extraLimit : 0
+  if (!d.lineups && !members(d).some((x) => x.role.actSet)) return d.foes?.length ? extraLimit : 0
   const bytes = strToU8(
-    JSON.stringify({ lineups: d.lineups, foes: d.foes }).replaceAll('<', '\\u003c'),
+    JSON.stringify({ lineups: d.lineups, foes: d.foes, actSet: d.actSet }).replaceAll('<', '\\u003c'),
   ).length
   if (bytes > libraryLimit) throw Error('size')
   return bytes
@@ -58,7 +59,17 @@ export function issue(d: Draft):
       locale: Locale
       foe?: string
       battle?: string
-      key: Field | 'piece.text' | 'piece.label' | 'room.place'
+      actIndex?: number
+      key:
+        | Field
+        | 'actBook.action'
+        | 'actBook.status'
+        | 'actBook.hint'
+        | 'actBook.lockedHint'
+        | 'actBook.message'
+        | 'piece.text'
+        | 'piece.label'
+        | 'room.place'
       room?: string
       piece?: number
       line?: number
@@ -70,7 +81,16 @@ export function issue(d: Draft):
     for (const group of d.lineups ?? [])
       if (/[{}]/.test(group.flavor?.[locale] ?? ''))
         return { locale, battle: group.id, key: 'flavor', reason: 'braces' }
+    for (const { role, key: foe } of members(d)) {
+      if (!role.actSet) continue
+      for (const { words, needed, key, index } of actPhrases(role.actSet)) {
+        const v = words[locale]
+        const reason = needed && !v.trim() ? 'empty' : /[{}]/.test(v) ? 'braces' : undefined
+        if (reason) return { locale, foe, key, actIndex: index, reason }
+      }
+    }
     for (const key of fields) {
+      if (d.actSet && (key === 'dance' || key === 'sing')) continue
       const value = d.lines[locale][key]
       if (!value.trim()) return { locale, key, reason: 'empty' }
       if (/[{}]/.test(value)) return { locale, key, reason: 'braces' }
@@ -104,6 +124,7 @@ export function issue(d: Draft):
     }
     for (const foe of d.foes ?? []) {
       for (const key of foeFields) {
+        if (foe.actSet && (key === 'dance' || key === 'sing')) continue
         const value = foe.lines[locale][key]
         if (!value.trim()) return { locale, key, foe: foe.id, reason: 'empty' }
         if (/[{}]/.test(value)) return { locale, key, foe: foe.id, reason: 'braces' }
@@ -126,6 +147,15 @@ function publicDraft(d: Draft) {
     copy.art.sources = copy.art.sources.filter((row) => used.has(row.id))
     if (!copy.art.sources.length) delete copy.art
   }
+  for (const { role } of members(copy))
+    if (role.actSet) {
+      // 收起的基础编辑区保留在草稿里，发行页只带正在编辑的行动。
+      for (const tag of languages) {
+        const fallback = starterLines(tag)
+        role.lines[tag].dance = fallback.dance
+        role.lines[tag].sing = fallback.sing
+      }
+    }
   if (!copy.multilingual) {
     for (const tag of languages) {
       if (tag === d.locale) continue
@@ -141,6 +171,8 @@ function publicDraft(d: Draft) {
         if (piece.speech) for (const { phrase } of phrases(piece.speech)) phrase[tag] = ''
       }
       for (const foe of copy.foes ?? []) foe.lines[tag] = verse(copy.lines[tag])
+      for (const { role } of members(copy))
+        if (role.actSet) for (const part of actPhrases(role.actSet)) part.words[tag] = ''
       for (const rule of castRules(copy))
         for (const key of ruleLines) {
           const lines = rule[key]

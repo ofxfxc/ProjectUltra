@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { actLabels } from './act-labels.ts'
 import { pinWords } from './pin-words.ts'
 import { climateWords } from './climate-words.ts'
 import { speechLabels } from './speech/words.ts'
@@ -17,6 +18,7 @@ import { lookLabels } from './look-labels.ts'
 import { languages, type Locale } from '../project/draft.ts'
 
 export const labels = {
+  ...actLabels,
   ...castLabels,
   ...lineupLabels,
   ...tuneLabels,
