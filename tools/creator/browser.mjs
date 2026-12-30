@@ -70,6 +70,7 @@ export async function checkReader(files) {
       return y > 50 && y < 114
     })
     await page.goto(base + 'index.html#ja')
+    assert.match(await page.getAttribute('.cover', 'href'), /Tidefold\.html\?lang=ja$/)
     await page.click('.cover')
     await page.waitForSelector('#begin')
     assert.match(await page.textContent('#begin'), /[ぁ-んァ-ン一-龯]/)

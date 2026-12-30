@@ -6,6 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
+Play/Tidefold.html       《折潮岬》。V 切换视角，向上跳跃，向下穿过平台。取信后到灯塔选择「寄往明天」。
 Play/Nightline.html     《夜间回线》。方向键移动，Z 确认，X 取消。先读值班簿，再到接线台打开「仁慈」。
 Play/Nightline-plugins.html  《夜间回线》四插件版。装有行旅手记、攻击余光、对讲机和回潮，存档独立。
 Play/Adventure.html     《借来的明天》。两章冒险与中继站支线，独立存档。
@@ -17,7 +18,7 @@ Manual/README.html       离线手册。按 / 搜索标题、事件、接口和�
 Manual/docs/API.html     TypeScript 类型和函数。可以点击文件名查看带行号的源码。
 Manual/docs/SIGNALS.html 事件索引。检查每项的目标、参数和取消权限。
 
-传给玩家时只需复制 Play 中的一个 HTML。体积较小的 Nightline-small.html 要求现代浏览器支持 gzip 解压。
+传给玩家时只需复制 Play 中的一个 HTML。体积较小的 Tidefold-small.html 和 Nightline-small.html 要求现代浏览器支持 gzip 解压。
 无网络也能游玩、编辑和查阅文档，外部链接除外。浏览器按项目和本地文件地址隔离存档。移动游戏前请导出进度。
 只加载自己信任的插件。它们与网页脚本拥有相同权限。引擎采用 MIT 许可，字体许可见 Engine/src/fonts。
 
@@ -33,6 +34,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/Tidefold.html is an offline adventure. V changes the view. Press Up to jump or Down to drop through a platform. Bring the letter to the lighthouse and choose “Mail it”.
 Play/Nightline-plugins.html ships with four extensions and has its own save slots.
 Play/Nightline.html and Play/Adventure.html each work as a single offline game. Move with arrows, confirm with Z and go back with X. Export your saves before moving a file.
 Start a story in Tools/Maker.html. Press F3 in Tools/Workshop.html for the event reference, plugin loader and battle tests. Only install trusted modules. They have the same privileges as the page.
@@ -42,6 +44,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/Tidefold.html は『潮折り岬』です。V で視点切替、上でジャンプ、下で足場を降ります。手紙を灯台に届けて「明日へ出す」を選んでください。
 Play/Nightline-plugins.html は４種類のプラグインを同梱し、専用のセーブ枠を使います。
 Play/Nightline.html と Play/Adventure.html はそれぞれ単体で動作します。矢印で移動、Z で決定、X で戻ります。移動前にセーブデータを書き出してください。
 Tools/Maker.html で短編を作れます。Tools/Workshop.html の F3 でイベント検索、拡張の読み込み、戦闘テストができます。

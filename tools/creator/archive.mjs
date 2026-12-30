@@ -50,6 +50,8 @@ export async function assemble(stage, version, commit) {
   }
   for (const [suffix, page] of [
     ['', 'Play/Adventure'],
+    ['-tidefold', 'Play/Tidefold'],
+    ['-tidefold-compact', 'Play/Tidefold-small'],
     ['-nightline', 'Play/Nightline'],
     ['-nightline-compact', 'Play/Nightline-small'],
     ['-nightline-plugins', 'Play/Nightline-plugins'],

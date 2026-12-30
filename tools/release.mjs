@@ -28,6 +28,8 @@ const stage = await mkdtemp(join(target, '.prepare-'))
 try {
   for (const [file, suffix] of [
     ['adventure', ''],
+    ['tidefold', '-tidefold'],
+    ['dist/web/tidefold', '-tidefold-compact'],
     ['nightline', '-nightline'],
     ['dist/web/nightline', '-nightline-compact'],
     ['dist/web/nightline-plugins', '-nightline-plugins'],

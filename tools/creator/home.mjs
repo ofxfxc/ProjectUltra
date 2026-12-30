@@ -39,6 +39,7 @@ const tips = [
   ['Z', '确认', 'Confirm', '決定'],
   ['X', '取消 / 跑步', 'Back / Run', '戻る・走る'],
   ['C', '菜单', 'Menu', 'メニュー'],
+  ['V', '折页', 'Switch view', '視点切替'],
   ['F3', '工作台调试', 'Workshop tools', 'ワークショップの設定'],
 ]
 
@@ -58,6 +59,7 @@ export async function home(version, api, events) {
    .map(([path, meta, ...labels]) => {
      const state = [
        'Play/Adventure.html',
+       'Play/Nightline.html',
        'Play/Nightline-plugins.html',
        'MyGame/index.html',
        'Tools/Debug.html',
@@ -81,17 +83,18 @@ export async function home(version, api, events) {
 <title>ProjectUltra · ${version}</title><style>${css}</style></head><body>
 <header><div class="logo"><svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#80e7d3" d="M7 0h2v4h2v2h2v1h3v2h-3v1h-2v2H9v4H7v-4H5v-2H3V9H0V7h3V6h2V4h2z"/><path fill="#fff6c6" d="M7 4h2v3h3v2H9v3H7V9H4V7h3z"/></svg>ProjectUltra</div>
 <div class="ver">v${version}</div><select aria-label="语言 · Language · 言語" id="lang"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select></header>
-<main><div class="deck"><a class="cover" data-localize href="Play/Nightline.html">
-<img src="Engine/docs/images/night-coast.png" alt="">
-<div class="label">03 : 17　 /　${i('来电', 'INCOMING', '着信')}</div>
-<h1>${i('夜间回线', 'The Night Line', '夜間回線')}</h1>
-<div class="start">${i('接听电话', 'Pick up', '電話に出る')}</div></a>
+<main><div class="deck"><a class="cover" data-localize href="Play/Tidefold.html">
+<img src="Engine/docs/images/tidefold.png" alt="">
+<div class="label">${i('末班邮船', 'LAST MAIL BOAT', '最後の郵便船')}</div>
+<h1>${i('折潮岬', 'Tidefold', '潮折り岬')}</h1>
+<div class="start">${i('登船', 'Set sail', '船に乗る')}</div></a>
 <div class="side">${cards}</div></div>
 <div class="port">
 ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/Nightline.html', '03:17', '夜间回线', 'The Night Line', '夜間回線'],
     ['Play/Adventure.html', 'RPG', '借来的明天 · 两章', 'Borrowed Tomorrow', '借りものの明日'],
     [
       'Play/Nightline-plugins.html',
@@ -130,6 +133,7 @@ ${col(
     ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
+    ['Manual/docs/TIDEFOLD.html', 'TS', '折潮岬制作笔记', 'Inside Tidefold', '潮折り岬の制作ノート'],
     ['Manual/docs/PLUGINS.html', 'JS', '试装与导出插件', 'Ship your plugins', 'プラグインの同梱'],
     ['Tools/Debug.html', 'F3', '调试与逐帧检查', 'Frame debugger', 'フレーム単位のデバッグ'],
   ],
@@ -142,6 +146,7 @@ ${col(
     ['Manual/docs/API.html', api, '接口检索', 'API search', 'API 検索'],
     ['Manual/docs/SIGNALS.html', events, '事件索引', 'Event reference', 'イベント索引'],
     ['Manual/docs/BUBBLES.html', 'UI', '排版与气泡', 'Bubbles & layout', '吹き出しと配置'],
+    ['Manual/docs/BEHAVIOUR.html', 'AI', '状态机与效用决策', 'States and utility AI', '状態と効用 AI'],
     ['Manual/docs/EVENTS.html', 'TS', '事件、时钟与存档', 'Events & saves', 'イベントとセーブ'],
   ],
 )}</div>
