@@ -8,7 +8,7 @@
 
 ## Canvas 播放器　`project-ultra/player`
 
-[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleView`](#player-BattleView) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`Mode`](#player-Mode) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyPose`](#player-PartyPose) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`StyleLayer`](#player-StyleLayer) · [`TargetBadge`](#player-TargetBadge) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`balloon`](#player-balloon) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`enemyPlacement`](#player-enemyPlacement) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`music`](#player-music) · [`paintTarget`](#player-paintTarget) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`pauseAudio`](#player-pauseAudio) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`present`](#player-present) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
+[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`Mode`](#player-Mode) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyPose`](#player-PartyPose) · [`PixelHit`](#player-PixelHit) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`StyleLayer`](#player-StyleLayer) · [`TargetBadge`](#player-TargetBadge) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`enemyPlacement`](#player-enemyPlacement) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`music`](#player-music) · [`paintTarget`](#player-paintTarget) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`present`](#player-present) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
 
 ## 创作校验　`project-ultra/author`
 
@@ -12210,6 +12210,9 @@ export function pluginKit(): Readonly<{
     fitLabel: typeof fitLabel;
     label: typeof label;
     SpriteCache: typeof SpriteCache;
+    PixelStage: typeof PixelStage;
+    pixelTexture: typeof pixelTexture;
+    bakePixels: typeof bakePixels;
 }>;
 ```
 
@@ -12662,6 +12665,169 @@ export class VoiceBank {
 #### `play`
 
 播放一个音节。限流期间返回 false，音节相位保持不变。
+
+## [src/player/space/billboard.ts](../src/player/space/billboard.ts)
+
+<a id="player-PixelTexture"></a>
+
+### `PixelTexture`
+
+来自 `project-ultra/player`
+
+纹理按行存放原生 RGBA 字节顺序的像素。可从画布或自定义调色板一次制成。
+
+```ts
+export interface PixelTexture {
+  width: number;
+  height: number;
+  pixels: Uint32Array;
+}
+```
+
+<a id="player-BillboardOptions"></a>
+
+### `BillboardOptions`
+
+来自 `project-ultra/player`
+
+归一化锚点默认在脚底中央。scale 为原始贴图一个像素对应的世界长度。
+
+```ts
+export interface BillboardOptions {
+  scale?: number;
+  anchorX?: number;
+  anchorY?: number;
+  flip?: boolean;
+  cutoff?: number;
+}
+```
+
+#### `cutoff`
+
+透明度低于此值的像素可穿透，范围 1 到 255。
+
+<a id="player-pixelTexture"></a>
+
+### `pixelTexture`
+
+来自 `project-ultra/player`
+
+从离散像素图案生成纹理。没有调色板条目的字符保持透明，0x000000 仍是实心黑色。
+
+```ts
+export function pixelTexture(rows: readonly string[], palette: Readonly<Record<string, number>>): PixelTexture;
+```
+
+<a id="player-bakePixels"></a>
+
+### `bakePixels`
+
+来自 `project-ultra/player`
+
+将一次 Canvas 画笔输出转为可复用的角色帧。建议按动画帧缓存，避免每次绘制都读回像素。
+
+```ts
+export function bakePixels(width: number, height: number, draw: (c: Ink) => void): PixelTexture;
+```
+
+## [src/player/space/stage.ts](../src/player/space/stage.ts)
+
+<a id="player-FaceColors"></a>
+
+### `FaceColors`
+
+来自 `project-ultra/player`
+
+长方体按面设置 0xRRGGBB。顶面 z 最大，front 面的 y 最大，right 面的 x 最大。
+
+```ts
+export interface FaceColors {
+  top: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  front?: number;
+  back?: number;
+}
+```
+
+<a id="player-PixelHit"></a>
+
+### `PixelHit`
+
+来自 `project-ultra/player`
+
+视口内实际显示的像素、命中的对象名和三维交点。无标识的遮挡物也会挡住后面的拾取。
+
+```ts
+export interface PixelHit {
+  id?: string;
+  screen: Point;
+  world: Point3;
+  depth: number;
+}
+```
+
+<a id="player-PixelStage"></a>
+
+### `PixelStage`
+
+来自 `project-ultra/player`
+
+可嵌入 Canvas 的低分辨率三维场景。深度缓冲使同一张贴图能同时出现在栏杆前后。
+
+```ts
+export class PixelStage {
+  readonly width: number;
+  readonly height: number;
+  readonly pixel: number;
+  constructor(width?: number, height?: number, pixel?: number);
+  get pixels(): Uint32Array<ArrayBufferLike>;
+  get camera(): Projection;
+  begin(camera: Projection, background?: number): void;
+  face(points: readonly Position3[], color: number, id?: string): void;
+  box(min: Point3, size: Point3, colors: FaceColors | number, id?: string): void;
+  sprite(at: Position3, texture: PixelTexture, id?: string, options?: BillboardOptions): void;
+  pick(x: number, y: number): PixelHit | undefined;
+  present(c: Ink, x?: number, y?: number): void;
+}
+```
+
+#### `constructor`
+
+宽高为逻辑画布尺寸，pixel 为一个场景像素覆盖的边长。默认分辨率为 384 × 216。
+
+#### `pixels`
+
+原始 RGBA 像素，缓冲在所有帧间复用。
+
+#### `camera`
+
+整帧共用的镜头，拾取也使用这份快照。
+
+#### `begin`
+
+清理上一帧。省略底色即可在场景下方使用其他画笔绘制天空。
+
+#### `face`
+
+绘制凸平面。深度相等时最后绘制的像素优先。
+
+#### `box`
+
+以最小坐标和三个方向的长度绘制长方体，各面共享同一可选对象 ID。
+
+#### `sprite`
+
+面向镜头的透明像素贴图。避开无效深度，按脚底和其他几何体逐像素判遮挡。
+
+#### `pick`
+
+用最后一帧的深度和 ID 返回命中对象，坐标相对当前视口左上角。
+
+#### `present`
+
+把低分辨率缓冲贴入任意画布，遵守调用者的裁剪、缩放与透明度。
 
 ## [src/player/story.ts](../src/player/story.ts)
 

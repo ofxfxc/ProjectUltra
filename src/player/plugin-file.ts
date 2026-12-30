@@ -12,6 +12,8 @@ import { actionPose } from './effects/windup.ts'
 import { sfx, playEffect, voiceBank, decodeAudio } from './audio.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
+import { PixelStage } from './space/stage.ts'
+import { pixelTexture, bakePixels } from './space/billboard.ts'
 import { SpriteCache } from './cache.ts'
 
 /** @brief 与播放器共享的引擎类和画笔。离线插件无需重复打包底层实现。 */
@@ -37,6 +39,9 @@ export function pluginKit() {
     fitLabel,
     label,
     SpriteCache,
+    PixelStage,
+    pixelTexture,
+    bakePixels,
   })
 }
 

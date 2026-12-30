@@ -625,6 +625,8 @@ export class Player {
 }
 export { styles, StyleLayer } from './styles.ts'
 export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
+export { PixelStage, type PixelHit, type FaceColors } from './space/stage.ts'
+export { pixelTexture, bakePixels, type PixelTexture, type BillboardOptions } from './space/billboard.ts'
 export { drawTiles } from './tiles.ts'
 export { drawSprite, loadSprite, type SpriteOptions } from './sheet.ts'
 export { heartShield, type SoulPainter } from './arena/heart.ts'

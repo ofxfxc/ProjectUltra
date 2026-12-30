@@ -57,3 +57,32 @@ export function locate(camera: CameraRig, tap: Point) {
 ```
 
 `project` 的 `scale` 用于面朝屏幕的角色，`depth` 越大越靠近观察者。不可见时返回 `undefined`。`unproject` 默认落在地面，射线与目标面平行时也返回 `undefined`。`ray` 适合自定义相交测试。跨过镜头的三维面需调用 `polygon` 整体裁剪，不能分别移除几个顶点。
+
+## 给像素角色和几何物体做遮挡
+
+`PixelStage` 是一个可选的软件绘制器。它在同一块缓冲里绘制凸面、长方体、像素角色，并记录每个像素的深度与物件。它可以装在 `layers.map`、活动、过场、战斗背景或者自定义菜单中。没有使用它的场景无需分配缓冲。
+
+```ts
+import { Projection } from 'project-ultra'
+import { PixelStage, pixelTexture } from 'project-ultra/player'
+
+const stage = new PixelStage(768, 432, 2)
+const lamp = pixelTexture(['.A.', 'ABA', '.B.', '.B.'], { A: 0xffefa2, B: 0xb05645 })
+
+export function paint(c: CanvasRenderingContext2D) {
+  const view = new Projection({ tilt: 0.68, yaw: 0.25, perspective: 1/750 })
+  stage.begin(view, 0x160e26)
+  stage.box(
+    { x: 270, y: 98, z: -24 }, { x: 216, y: 230, z: 24 },
+    { top: 0x564780, front: 0x312152, right: 0x754169 }, 'dock',
+  )
+  stage.sprite({ x: 380, y: 180, z: 0 }, lamp, 'lamp', { scale: 10 })
+  stage.present(c)
+}
+```
+
+`stage.begin` 每帧调用一次，不给底色可以保留原有天空。`face` 的顶点要沿轮廓绕行，凹面先拆成凸面。颜色使用 `0xRRGGBB`。`sprite` 的纹理可由 `pixelTexture` 或 `bakePixels` 生成。后者只在第一次需要某个角色帧时读回 Canvas，建议由项目按服装和帧号缓存。透明度低于 `cutoff` 的像素不会挡住后面的物体。
+
+`stage.pick(x, y)` 返回该位置可见像素的 ID、深度和交点。传入相对于场景左上角的逻辑像素，第二次绘制前始终使用最后一帧的相机。没有命名的遮挡物也会挡住后面的可点击物。文字和对白可以在 `present` 之后用原分辨率绘制。默认每个场景像素覆盖 2 × 2 个逻辑像素。想提高精度可设为 1。深度、颜色和拾取缓冲占用也会增加到四倍。
+
+[三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
