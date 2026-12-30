@@ -1,4 +1,5 @@
 /** @file 房间内的分队行动。正常队列继续沿主角的足迹前进，离队者另有一份真实站位。 */
+import { restGait } from './gait.ts'
 import type { World } from '../world.ts'
 import type { Actor, Point, Room } from './model.ts'
 import {
@@ -44,8 +45,7 @@ export class Escorts {
   }
   stop() {
     for (const { actor } of this.actors.values()) {
-      actor.walk = -1
-      actor.running = false
+      restGait(actor)
     }
   }
   occupied(test: (p: Point) => boolean) {
@@ -74,7 +74,8 @@ export class Escorts {
       }
       const previous = this.actors.get(index)
       if (order.mode === 'return' && !previous) return true
-      const actor = { ...(previous?.actor ?? this.line[index]), walk: -1, running: false }
+      const actor = { ...(previous?.actor ?? this.line[index]) }
+      restGait(actor)
       if (order.mode === 'stay' && order.facing) actor.dir = order.facing
       const status = initialStatus(order)
       this.actors.set(index, { index, actor, order, status })

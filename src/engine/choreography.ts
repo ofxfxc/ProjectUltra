@@ -1,4 +1,5 @@
 /** @file 按脚底坐标编排地图角色、敌人和道具的位置、姿态及表情，不依赖实际渲染器。 */
+import { restGait } from './world/gait.ts'
 import type { Actor, Direction, Point } from './world/model.ts'
 import { facing } from './world/terrain.ts'
 import { curve, type Keyframe } from './animation.ts'
@@ -77,6 +78,7 @@ export class ActorTrack<Pose = string> {
         throw new RangeError('无效的演出时长或跳跃高度')
       const moving = x !== from.x || y !== from.y
       const walking = moving && pace !== 'slide'
+      const length = Math.hypot(x - from.x, y - from.y)
       const direction = dir ?? (moving ? facing(x - from.x, y - from.y) : from.dir)
       const fixedPose = pose ?? from.pose
       const sample = curve([at, 0, ease], [end, 1])
@@ -89,6 +91,10 @@ export class ActorTrack<Pose = string> {
           dir: direction,
           walk: walking ? Math.max(0, from.walk) + time - at : -1,
           running: walking && pace === 'run',
+          ...(walking && {
+            walkPixels: (from.walkPixels ?? 0) + (pace === 'run' ? 0 : Math.abs(f) * length),
+            runPixels: (from.runPixels ?? 0) + (pace === 'run' ? Math.abs(f) * length : 0),
+          }),
           pose: fixedPose,
           emote,
           opacity: from.opacity + (opacity - from.opacity) * f,
@@ -100,7 +106,8 @@ export class ActorTrack<Pose = string> {
       clock = end
     }
     this.duration = clock
-    this.final = { ...origin, elevation: 0, walk: -1, running: false, emote: undefined }
+    this.final = { ...origin, elevation: 0, emote: undefined }
+    restGait(this.final)
   }
 
   /** @brief 在给定秒数取样，越界时保持首帧或落地的结束姿势。 */

@@ -23,6 +23,10 @@ export type Direction = 'left' | 'up' | 'right' | 'down'
 export interface Actor extends Point {
   dir: Direction
   walk: number
+  /** @brief 自上次停步起实际步行的逻辑像素。未提供时按秒播放动画。 */
+  walkPixels?: number
+  /** @brief 自上次停步起实际奔跑的逻辑像素。切换走跑不会重置。 */
+  runPixels?: number
   /** @brief 由该角色当前所在的历史路段决定。 */
   running?: boolean
 }

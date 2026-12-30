@@ -1,3 +1,4 @@
+import { advanceGait, restGait } from './gait.ts'
 import type { Progress } from './progress.ts'
 import type { Actor, Direction, Exit, NPC, Point, Room, Footprint } from './model.ts'
 import { occupied } from './body.ts'
@@ -46,8 +47,7 @@ export class Party {
   stop(all = true) {
     if (all) this.escorts.stop()
     for (const unit of [this.hero, ...this.followers]) {
-      unit.walk = -1
-      unit.running = false
+      restGait(unit)
     }
   }
 
@@ -83,7 +83,7 @@ export class Party {
       walkable(room, p) && !npcs.some((n) => occupied(p, n) && !occupied(hero, n))
     const previous = { x: 0, y: 0 }
     let touched: NPC | Exit | undefined
-    let moved = false
+    let travel = 0
     for (let i = 0; i < steps; i++) {
       const { x, y } = hero
       const aimX = ox + dx * dt * ((ax + 1) / steps),
@@ -101,7 +101,7 @@ export class Party {
       }
       if (stopped && dy && hero.y !== aimY) stopped(hero, { x: hero.x, y: hero.y !== ny ? ny : aimY })
       if (x === hero.x && y === hero.y) break
-      moved = true
+      travel += Math.hypot(hero.x - x, hero.y - y)
       const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))
       if (this.followers.length) this.route.record(hero)
       if (crossed) {
@@ -123,8 +123,7 @@ export class Party {
       )
       if (touched) break
     }
-    hero.walk = moved ? Math.max(0, hero.walk) + dt : -1
-    if (!moved) hero.running = false
+    advanceGait(hero, dt, travel, hero.running)
     this.route.sample(this.followers, dt)
     return touched
   }

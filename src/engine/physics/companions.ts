@@ -1,4 +1,5 @@
 /** @file 横版队伍。按时间差重放跳跃高度，落地时在同一段支撑面上调整间距。 */
+import { advanceGait, validGait } from '../world/gait.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { Actor, Direction } from '../world/model.ts'
 import { screen } from '../world/terrain.ts'
@@ -209,8 +210,7 @@ export class PlatformParty {
       actor[axis] = a.axis + (riding ? riding[axis] - a.v : (b.axis - a.axis) * t)
       const moving = !near(x, actor[side]) || !near(y, actor[axis])
       actor.dir = a.dir
-      actor.running = moving && a.running
-      actor.walk = moving ? Math.max(0, actor.walk) + dt : -1
+      advanceGait(actor, dt, moving ? Math.hypot(actor[side] - x, actor[axis] - y) : 0, a.running)
     }
     if (cursor > 0) samples.splice(0, cursor)
   }
@@ -240,6 +240,7 @@ export class PlatformParty {
       if (
         !a ||
         ![a.x, a.y, a.walk].every(Number.isFinite) ||
+        !validGait(a) ||
         !valid(a.dir) ||
         (a.running !== undefined && typeof a.running !== 'boolean')
       )

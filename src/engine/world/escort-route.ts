@@ -1,4 +1,5 @@
 /** @file 临时离队时的导航。采用和角色相同的足底；所有离队成员共用同一份静态障碍快照。 */
+import { advanceGait } from './gait.ts'
 import { objectBody } from './body.ts'
 import { Navigation } from './navigation.ts'
 import { distance, facing } from './terrain.ts'
@@ -77,7 +78,6 @@ export function march(actor: Actor, nav: Navigation, goal: Point, speed: number,
   route.x = actor.x
   route.y = actor.y
   const arrived = actor.x === goal.x && actor.y === goal.y
-  actor.running = !!walked && !arrived && speed > 160
-  actor.walk = walked && !arrived ? Math.max(0, actor.walk) + dt : -1
+  advanceGait(actor, dt, arrived ? 0 : walked, speed > 160)
   return arrived ? 'arrived' : walked ? 'moving' : 'blocked'
 }

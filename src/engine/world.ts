@@ -1,4 +1,5 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
+import { validGait } from './world/gait.ts'
 import { buildBoards, type Board, type TileBoard } from './tiles/board.ts'
 import type { TileDelta } from './tiles/surface.ts'
 import { SceneSnapshots, sceneData, type SceneData } from './world/snapshots.ts'
@@ -194,6 +195,7 @@ export class World {
           if (
             !item ||
             ![item.x, item.y, item.walk].every(Number.isFinite) ||
+            !validGait(item) ||
             !['up', 'down', 'left', 'right'].includes(item.dir) ||
             (item.running !== undefined && typeof item.running !== 'boolean')
           )

@@ -1,3 +1,4 @@
+import { advanceGait } from './gait.ts'
 import type { Actor, Direction, Footprint, NPC, Point, Room } from './model.ts'
 import { occupied } from './body.ts'
 import { distance, facing, walkable } from './terrain.ts'
@@ -107,11 +108,10 @@ export class Trail {
       const x = z ? a.x + (z.x - a.x) * ratio : a.x
       const y = z ? a.y + (z.y - a.y) * ratio : a.y
       const f = followers[j]
-      const moved = Math.hypot(f.x - x, f.y - y) > 1e-7
+      const travel = Math.hypot(f.x - x, f.y - y)
       if (z) f.dir = a.dir ?? facing(a.x - z.x, a.y - z.y)
       else if (index > 0) f.dir = this.path[index - 1].dir ?? f.dir
-      f.running = moved && !!a.running
-      f.walk = moved && dt > 0 ? Math.max(0, f.walk) + dt : -1
+      advanceGait(f, dt, travel > 1e-7 ? travel : 0, a.running)
       f.x = x
       f.y = y
     }

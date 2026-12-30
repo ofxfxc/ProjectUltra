@@ -1,3 +1,4 @@
+import { advanceGait, restGait, validGait } from './gait.ts'
 import type { NpcOrder, NpcOutcome, steering } from './steering.ts'
 import { sight, canSee } from './sight.ts'
 import type { Actor, NPC, Patrol, Point, Room } from './model.ts'
@@ -94,6 +95,7 @@ class Agent {
       ![s.speed, s.wait, s.grace].every((v) => Number.isFinite(v) && v >= 0) ||
       !Number.isFinite(s.walk) ||
       s.walk < -1 ||
+      !validGait(s) ||
       typeof s.running !== 'boolean' ||
       typeof s.touching !== 'boolean' ||
       (sees && !s.lastSeen) ||
@@ -121,8 +123,7 @@ class Agent {
   }
 
   private stop() {
-    this.a.walk = -1
-    this.a.running = false
+    restGait(this.a)
   }
 
   private move(nav: Navigation, goal: Point, speed: number, dt: number, running = false) {
@@ -139,7 +140,8 @@ class Agent {
       this.stop()
       return false
     }
-    let budget = dt * speed
+    let budget = dt * speed,
+      travel = 0
     while (budget > 0 && this.steps.length) {
       const { x, y } = a
       const p = this.steps[0],
@@ -154,10 +156,10 @@ class Agent {
         a.y += ((p.y - a.y) * budget) / d
       }
       this.sample?.(x, y, a)
+      travel += Math.min(d, budget)
       budget -= d
     }
-    a.walk = Math.max(0, a.walk) + dt
-    a.running = running
+    advanceGait(a, dt, travel, running)
     Object.assign(this.npc, position(a))
     return distance(a, goal) < 1e-6
   }

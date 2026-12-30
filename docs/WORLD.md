@@ -131,6 +131,26 @@ export function conveyor(room: GameScope) {
 
 碰撞后的 `world:motion` 提供出发位置 `from` 与实际位移 `dx`、`dy`。用它判断撞墙、累计移动距离或触发脚步音。若需要按每个子步处理，直接订阅指定事件，通配跟踪不会额外切分步长。地图仍然处理碰撞、出口、接触剧情和队列轨迹。[驱动测试](../tests/drive.test.mjs)
 
+### 让自定义移动和步行图集同步
+
+队长、跟随者、单独出发的队员和巡逻者都会记录连续移动中的 `walkPixels` 和 `runPixels`。走跑切换不重置。用 `walkingPoses` 提供给图集即可在[走跑周期](ART.md)中使用。如果自行创建角色，可在移动解算后更新时钟。不要给世界已经更新过的角色重复累积。
+
+```ts
+import { advanceGait, restGait, type Actor } from 'project-ultra'
+
+const courier: Actor = { x: 100, y: 110, walk: -1, dir: 'right' }
+export function moveCourier(dt: number, dx: number, dy: number, sprint: boolean) {
+  courier.x += dx
+  courier.y += dy
+  advanceGait(courier, dt, Math.hypot(dx, dy), sprint)
+}
+export function stopCourier() {
+  restGait(courier)
+}
+```
+
+多段路径在每段上分别量距离。瞬移后调用 `restGait`，避免整段位移被当成一步。过场的 `ActorTrack` 直接按轨道位置重建里程，拖动时间轴不会累加上一次的位移。
+
 ## 一座房间切成横版
 
 [镜头的过渡、坐标与拾取](CAMERA.md)

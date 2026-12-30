@@ -1,4 +1,5 @@
 /** @file 脱离足迹队列的行走指令。目标是地图逻辑坐标，返回时重新读取正在移动的队形。 */
+import { validGait } from './gait.ts'
 import type { World } from '../world.ts'
 import type { Actor, Direction, Point, Room } from './model.ts'
 import { inside, screen, walkable } from './terrain.ts'
@@ -70,6 +71,7 @@ export function readFollower(saved: FollowerSave, room: Room, count: number): Fo
     !actor.dir ||
     !facing(actor.dir) ||
     !Number.isFinite(actor.walk) ||
+    !validGait(actor) ||
     (actor.running !== undefined && typeof actor.running !== 'boolean')
   )
     throw RangeError('队员位置无效')
