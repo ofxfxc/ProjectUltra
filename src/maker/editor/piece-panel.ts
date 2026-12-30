@@ -2,7 +2,9 @@
 import { castRules, members } from '../project/members.ts'
 import { pinLimits } from '../project/pin.ts'
 import type { Point } from '../../engine/index.ts'
-import { districts, scenery, nameOfRoom } from '../project/atlas.ts'
+import { versionLinks, activeOutput, occupied } from './wiring/catalog.ts'
+import { channelTitle } from '../project/channel-names.ts'
+import { scenery, nameOfRoom } from '../project/atlas.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
 import { endings, link, watches, makePiece, sends } from './board.ts'
@@ -147,34 +149,23 @@ export class PiecePanel {
             })
             .join(', '),
       )
-    const missing = channels.filter(
-      (c) =>
-        watches(p, c) &&
-        !scenery(this.book.draft).some((q) => sends(q, c)) &&
-        !rules.some((r) => r.send?.channel === c) &&
-        !districts(this.book.draft).some(([, page]) =>
-          page.map.ground?.plates.some((pad) => pad.channel === c),
-        ),
-    )
+    const catalog = versionLinks(d)
+    const missing = channels.filter((c) => watches(p, c) && !activeOutput(catalog[c]))
     const warning = el('piece-unwired')
     warning.hidden = !missing.length
-    if (missing.length) setText(warning, missing.join(', ') + ' · ' + tr('piece.noWire'))
+    if (missing.length)
+      setText(warning, missing.map((c) => channelTitle(d, c)).join(', ') + ' · ' + tr('piece.noWire'))
   }
-  private state(pieces: readonly Piece[]) {
-    const { board, draft } = this.book,
-      ground = this.book.page.map.ground,
-      rules = castRules(draft)
+  private state() {
+    const { board, draft } = this.book
+    const catalog = versionLinks(draft)
     this.ending.value = board.ending
     for (const [i, b] of this.switches.entries()) {
       const key = channels[i]
       b.setAttribute('aria-pressed', String(board.on.has(key)))
-      b.toggleAttribute(
-        'data-used',
-        !!ground?.layers[key] ||
-          !!ground?.plates.some((pad) => pad.channel === key) ||
-          pieces.some((q) => sends(q, key) || watches(q, key)) ||
-          rules.some((r) => r.send?.channel === key || r.tests.some((t) => t.fact === 'wire' + key)),
-      )
+      b.title = channelTitle(draft, key)
+      b.setAttribute('aria-label', b.title)
+      b.toggleAttribute('data-used', occupied(catalog[key]))
     }
   }
 
@@ -211,7 +202,7 @@ export class PiecePanel {
         pieces.length >= maxPieces
     setText(button('piece-add'), tr('piece.add') + ' ' + pieces.length + '/' + maxPieces)
     el('piece-preview').hidden = !chosen && !s.page.map.ground
-    this.state(pieces)
+    this.state()
     if (!chosen) return
     const names = pieces.map(
       (p, i) =>

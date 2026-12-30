@@ -1,6 +1,6 @@
 /** @file 地面面板。编辑条件只影响取景和按条件试玩，落盘时只写入普通地面数据。 */
-import { scenery, districts } from '../project/atlas.ts'
-import { castRules } from '../project/members.ts'
+import { activeOutput, versionLinks } from './wiring/catalog.ts'
+import { channelTitle, isChannel } from '../project/channel-names.ts'
 import { gardenKind, gardenSolids } from '../../kit/index.ts'
 import {
   blankGround,
@@ -20,7 +20,6 @@ import { floorInput } from './floor-input.ts'
 import { FloorBrush, type Tool } from './floor-brush.ts'
 import { moonCourt, spareWire, fitsPier } from './court.ts'
 import { tiledPanel } from './tiled-panel.ts'
-import { sends } from './board.ts'
 import type { Session } from './state.ts'
 
 const layers = ['base', ...patchKeys] as const
@@ -29,7 +28,7 @@ const flags = ['grid', 'zones', 'actors', 'solid', 'routes'] as const
 function title(s: Session, k: Sheet) {
   if (k === 'base') return s.tr('floor.base')
   if (k === 'done' || k === 'quiet' || k === 'safe') return s.tr(`spawn.${k}`)
-  return s.tr('floor.when') + ' ' + k
+  return s.tr('floor.when') + ' ' + channelTitle(s.draft, k)
 }
 
 export class FloorPanel {
@@ -191,7 +190,7 @@ export class FloorPanel {
     layer.value = b.layer
     this.stack()
     options(select('floor-edge'), edges, (_, i) => tr(`floor.${edges[i]}`))
-    options(select('floor-channel'), channels, (v) => v)
+    options(select('floor-channel'), channels, (_, i) => channelTitle(draft, channels[i]))
     options(select('floor-write'), writes, (_, i) => tr(`send.${writes[i]}`))
     setText(
       el('floor-edits'),
@@ -201,22 +200,17 @@ export class FloorPanel {
     )
     setText(el('floor-plates'), tr('floor.plates') + ' · ' + g.plates.length)
     const k = b.layer
-    const missing =
-      k !== 'base' &&
-      k !== 'safe' &&
-      k !== 'quiet' &&
-      k !== 'done' &&
-      !districts(draft).some(([, page]) => page.map.ground?.plates.some((p) => p.channel === k)) &&
-      !scenery(draft).some((p) => sends(p, k)) &&
-      !castRules(draft).some((r) => r.send?.channel === k)
+    const missing = isChannel(k) && !activeOutput(versionLinks(draft)[k])
     el('floor-link').hidden = !missing
-    if (missing) setText(el('floor-link'), k + ' · ' + tr('piece.noWire'))
+    if (missing) setText(el('floor-link'), channelTitle(draft, k) + ' · ' + tr('piece.noWire'))
     this.brush()
   }
 }
 
 export function describePlate(s: Session, p: Plate) {
-  return s.tr(`floor.${p.edge}`) + ' → ' + p.channel + ' ' + s.tr(`send.${p.write}`)
+  return (
+    s.tr(`floor.${p.edge}`) + ' → ' + channelTitle(s.draft, p.channel) + ' ' + s.tr(`send.${p.write}`)
+  )
 }
 
 /** @brief 叠看状态只属于取景器，不进剧本、历史和导出物。 */
@@ -244,6 +238,8 @@ function stackPanel(s: Session) {
     el('floor-stack').hidden = b.layer === 'base' || b.layer === 'A'
     const on = []
     for (const { key, node } of choices) {
+      node.title = channelTitle(s.draft, key)
+      node.setAttribute('aria-label', node.title)
       node.disabled = layers.indexOf(key) >= layers.indexOf(b.layer)
       const show = !node.disabled && active.has(key)
       if (show) on.push(key)

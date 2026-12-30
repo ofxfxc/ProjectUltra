@@ -167,9 +167,9 @@ export const pieceLabels = {
     '条件テストでこの設定を使います。最初からのプレイと書き出した作品は戦闘前、全信号オフで始まります。',
   ],
   'piece.noWire': [
-    '没有物件、踏板或战斗规则向这个通道发送信号。',
-    'No object, plate or battle rule sends this signal yet.',
-    '信号を送る物、床スイッチ、戦闘ルールがありません。',
+    '剧本里没有找到启用的写入来源。插件仍可发送这个信号。',
+    'No enabled writer in the draft. A plugin may still send this signal.',
+    '台本に有効な発信元がありません。プラグインから送ることはできます。',
   ],
   'piece.outputs': ['联动物件', 'Linked objects', '連動する物'],
   'piece.slot': [

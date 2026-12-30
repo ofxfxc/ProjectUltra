@@ -1,12 +1,11 @@
 /** @file 月池庭院是普通的地面数据，删除或改画每一格都不依赖模板身份。 */
-import { scenery, districts, type District } from '../project/atlas.ts'
-import { castRules } from '../project/members.ts'
+import type { District } from '../project/atlas.ts'
+import { wiring, occupied } from './wiring/catalog.ts'
 import { gardenId, gardenSolids, type GardenTile } from '../../kit/index.ts'
 import { blankGround, cols, rows, underFoot, size, type Ground } from '../project/ground.ts'
 import { mapLimits, targets, type Placement } from '../project/placement.ts'
 import type { Draft } from '../project/draft.ts'
 import { channels, type Channel } from '../project/signals.ts'
-import { sends, watches } from './board.ts'
 import { usualWall } from './floor-brush.ts'
 
 const tiles: Record<string, GardenTile> = {
@@ -49,37 +48,9 @@ const court = [
 
 /** @brief 优先使用 H，绝不复用现有物件或战斗规则的通道。保留早期作品的 H 至 A 次序，其次在 P 至 I 中寻找。 */
 export function spareWire(d: Draft) {
-  const assigned = new Set<Channel>()
-  for (const g of d.lineups ?? []) {
-    for (const table of [g.settlement, ...Object.values(g.payouts ?? {})]) {
-      for (const payment of Object.values(table ?? {}))
-        if (payment.signal) assigned.add(payment.signal.channel)
-    }
-  }
-  for (const binding of Object.values(d.art?.bindings ?? {})) {
-    for (const route of binding.routes ?? []) {
-      for (const name of [route.input, route.until, ...(route.outputs ?? []).map((o) => o.signal)]) {
-        if (name?.startsWith('switch/')) assigned.add(name.split('/')[1] as Channel)
-      }
-    }
-  }
+  const catalog = wiring(d)
   return [...channels.slice(0, 8).reverse(), ...channels.slice(8).reverse()].find(
-    (c) =>
-      !assigned.has(c) &&
-      !scenery(d).some((p) => watches(p, c) || p.route?.require === c || sends(p, c)) &&
-      !districts(d).some(
-        ([, page]) =>
-          page.climate?.some((row) => row.when === c) ||
-          page.lens?.shots.some((row) => row.when === c) ||
-          page.logic?.some(
-            (row) =>
-              row.tests.some((t) => t.type === 'gate' && t.key === c) ||
-              row.actions.some((t) => t.type === 'wire' && t.channel === c),
-          ) ||
-          page.map.ground?.layers[c] ||
-          page.map.ground?.plates.some((p) => p.channel === c),
-      ) &&
-      !castRules(d).some((r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c)),
+    (key) => !d.channelNames?.[key] && !occupied(catalog[key]),
   )
 }
 
