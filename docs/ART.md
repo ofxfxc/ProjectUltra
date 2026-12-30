@@ -32,7 +32,7 @@
 | 一幕剧场提供的入口 | 信号 |
 | --- | --- |
 | 进入场景、调查对象、台词与结束、拾取、战后归来 | `arrive`、`interact`、`talkStart`、`talkEnd`、`pickup`、`win` |
-| A 到 H 的开关改变 | `switch/A/on`、`switch/A/off` 等。进入战斗后先在该场战斗记忆里写，剧情胜利才提交 |
+| A 到 P 的开关改变 | `switch/A/on`、`switch/A/off` 等。进入战斗后先在该场战斗记忆里写，剧情胜利才提交 |
 | 战斗开始、子菜单、切换敌方目标 | `start`、`menu`、`targetAttack`、`targetAct`、`targetSpare`、`targetExit` |
 | 我方指令执行到作用点 | `attack`、`act`、`magic`、`defend`、`item`、`spare` |
 | 敌方定招、弹幕、擦弹、伤害、TP 首次达到满值、新回合 | `ready`、`wave`、`graze`、`hit`、`full`、`round` |

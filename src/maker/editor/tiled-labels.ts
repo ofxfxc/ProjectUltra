@@ -67,9 +67,9 @@ export const tiledLabels = {
     '下地を埋め、元のタイルセットのタイルを反転せずに使ってください。',
   ],
   'tmj.plates': [
-    '每格限一个点。名称填 A–H，保留 edge 和 write 属性。',
-    'Use one point per cell named A–H. Keep edge and write.',
-    '各マスに点を一つ、名前を A–H にし、edge と write を残してください。',
+    '每格限一个点。名称填 A–P，保留 edge 和 write 属性。',
+    'Use one point per cell named A–P. Keep edge and write.',
+    '各マスに点を一つ、名前を A–P にし、edge と write を残してください。',
   ],
   'tmj.encoding': [
     '无法读取图层。请改用 CSV，或检查 Base64、zlib、gzip 设置。',
@@ -105,13 +105,13 @@ export const tiledLabels = {
     'ground.tmj と garden.png を同じ場所に置き、Tiled で開きます。上の 2 段は通行可、下の赤い線付きは通行不可です。画像は編集用です。ゲームでは番号から水辺、草木、灯りを描きます。',
   ],
   'tmj.howLayers': [
-    'base 需填满。显示 A–H、done、safe、quiet 中要编辑的层。空格沿用下层。显示开关只影响 Tiled 预览。请保留原始层名、尺寸、内嵌图集和地图的 format 属性。',
-    'Fill base. Show A–H, done, safe or quiet to edit an overlay. Empty cells inherit. Visibility only affects the Tiled preview. Keep names, dimensions, the embedded tileset and the map’s format property.',
-    'base は全面を埋めます。A–H、done、safe、quiet を表示し、変更箇所だけを描きます。表示の切り替えは Tiled 内のみ有効です。元の名前、サイズ、内蔵タイルセット、マップの format を残してください。',
+    'base 需填满。显示 A–P、done、safe、quiet 中要编辑的层。空格沿用下层。显示开关只影响 Tiled 预览。请保留原始层名、尺寸、内嵌图集和地图的 format 属性。',
+    'Fill base. Show A–P, done, safe or quiet to edit an overlay. Empty cells inherit. Visibility only affects the Tiled preview. Keep names, dimensions, the embedded tileset and the map’s format property.',
+    'base は全面を埋めます。A–P、done、safe、quiet を表示し、変更箇所だけを描きます。表示の切り替えは Tiled 内のみ有効です。元の名前、サイズ、内蔵タイルセット、マップの format を残してください。',
   ],
   'tmj.howPlates': [
-    '在 plates 中每格最多放一个点，点名为 A–H，字符串属性 edge 填 enter 或 leave，write 填 on、off 或 toggle。推荐复制已有点。用 CSV 保存 TMJ，回到「地图 → 地面 → 用 Tiled 编辑」读入 ground.tmj。其他内容不变。',
-    'Use up to one point per cell in plates. Name it A–H. Set the string edge to enter or leave, and write to on, off or toggle. Duplicate a point to keep the fields. Save as TMJ with CSV and import ground.tmj from Map → Ground → Edit in Tiled.',
-    'plates に各マス一つまで点を置き、名前に A–H を指定します。文字列属性 edge は enter / leave、write は on / off / toggle です。既存の点を複製すると簡単です。CSV 形式で TMJ を保存し、「マップ → 地形 → Tiled で編集」で ground.tmj を読み込みます。',
+    '在 plates 中每格最多放一个点，点名为 A–P，字符串属性 edge 填 enter 或 leave，write 填 on、off 或 toggle。推荐复制已有点。用 CSV 保存 TMJ，回到「地图 → 地面 → 用 Tiled 编辑」读入 ground.tmj。其他内容不变。',
+    'Use up to one point per cell in plates. Name it A–P. Set the string edge to enter or leave, and write to on, off or toggle. Duplicate a point to keep the fields. Save as TMJ with CSV and import ground.tmj from Map → Ground → Edit in Tiled.',
+    'plates に各マス一つまで点を置き、名前に A–P を指定します。文字列属性 edge は enter / leave、write は on / off / toggle です。既存の点を複製すると簡単です。CSV 形式で TMJ を保存し、「マップ → 地形 → Tiled で編集」で ground.tmj を読み込みます。',
   ],
 } as const satisfies Record<string, readonly [string, string, string]>

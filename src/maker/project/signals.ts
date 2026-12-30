@@ -1,7 +1,24 @@
 /** @file 可跨物件、地图和战斗传递的开关。只通过剧情进度读写。 */
 import type { World } from '../../engine/index.ts'
 
-export const channels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
+export const channels = [
+  'A',
+  'B',
+  'C',
+  'D',
+  'E',
+  'F',
+  'G',
+  'H',
+  'I',
+  'J',
+  'K',
+  'L',
+  'M',
+  'N',
+  'O',
+  'P',
+] as const
 export const writes = ['on', 'off', 'toggle'] as const
 export const pulses = ['none', ...writes] as const
 export type Channel = (typeof channels)[number]

@@ -108,7 +108,7 @@ test('单人或整队拦截都不写回通道、不封锁指令，独立试战�
 })
 test('导入不接受非法通道、操作或信号值', () => {
   for (const [key, bad] of [
-    ['channel', 'I'],
+    ['channel', 'Q'],
     ['write', 'erase'],
   ]) {
     const d = scene()

@@ -194,7 +194,7 @@ test('物件导入逐项校验。出现条件、通道和 ID 只接受声明值�
     id: '__proto__',
     act: 'eval',
     gift: 'url',
-    watch: 'J',
+    watch: 'Q',
     channel: 2,
     show: 'ghost',
     write: 'run',

@@ -47,21 +47,34 @@ const court = [
   '___~~~~~~~~~~~====~~~~~~~~~~~___',
 ]
 
-/** @brief 优先使用 H，绝不复用现有物件或战斗规则的通道。八个都用满时提供已接通的桥。 */
+/** @brief 优先使用 H，绝不复用现有物件或战斗规则的通道。保留早期作品的 H 至 A 次序，其次在 P 至 I 中寻找。 */
 export function spareWire(d: Draft) {
-  return [...channels]
-    .reverse()
-    .find(
-      (c) =>
-        !scenery(d).some((p) => watches(p, c) || p.route?.require === c || sends(p, c)) &&
-        !districts(d).some(
-          ([, page]) =>
-            page.climate?.some((row) => row.when === c) ||
-            page.map.ground?.layers[c] ||
-            page.map.ground?.plates.some((p) => p.channel === c),
-        ) &&
-        !castRules(d).some((r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c)),
-    )
+  const assigned = new Set<Channel>()
+  for (const g of d.lineups ?? []) {
+    for (const table of [g.settlement, ...Object.values(g.payouts ?? {})]) {
+      for (const payment of Object.values(table ?? {}))
+        if (payment.signal) assigned.add(payment.signal.channel)
+    }
+  }
+  for (const binding of Object.values(d.art?.bindings ?? {})) {
+    for (const route of binding.routes ?? []) {
+      for (const name of [route.input, route.until, ...(route.outputs ?? []).map((o) => o.signal)]) {
+        if (name?.startsWith('switch/')) assigned.add(name.split('/')[1] as Channel)
+      }
+    }
+  }
+  return [...channels.slice(0, 8).reverse(), ...channels.slice(8).reverse()].find(
+    (c) =>
+      !assigned.has(c) &&
+      !scenery(d).some((p) => watches(p, c) || p.route?.require === c || sends(p, c)) &&
+      !districts(d).some(
+        ([, page]) =>
+          page.climate?.some((row) => row.when === c) ||
+          page.map.ground?.layers[c] ||
+          page.map.ground?.plates.some((p) => p.channel === c),
+      ) &&
+      !castRules(d).some((r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c)),
+  )
 }
 
 /** @brief 在两处侧岸放入可接通中央木桥的踏板。保护作者原有的出发点和向导。 */

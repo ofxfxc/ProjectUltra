@@ -129,6 +129,20 @@ test('庭院不抢占物件或战斗规则的通道。全部用满仍可通行�
     ...newPiece('prop-' + channel, { x: 282, y: 342 }, 'switch'),
     channel,
   }))
+  const all = d.pieces
+  d.pieces = all.slice(0, 8)
+  assert.equal(spareWire(d), 'P')
+  d.lineups = [
+    {
+      id: 'dusk',
+      actors: ['enemy-0'],
+      payouts: { 'enemy-0': { won: { signal: { channel: 'P', write: 'on' } } } },
+    },
+  ]
+  assert.equal(spareWire(d), 'O')
+  d.art = { bindings: { 'npc/prop-one': { routes: [{ input: 'switch/O/on', clip: 'idle' }] } } }
+  assert.equal(spareWire(d), 'N')
+  d.pieces = all
   assert.equal(spareWire(d), undefined)
   const g = moonCourt(d.map, spareWire(d))
   assert.equal(g.plates.length, 0)

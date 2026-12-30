@@ -83,9 +83,9 @@ export const floorLabels = {
     '条件テストでは選択した層と重ねた信号が有効です。最初からのプレイと公開版は下地で始まります。',
   ],
   'floor.patch': [
-    '左上角青点标出本层改动。擦除后沿用下层。叠加顺序为 A–H、战后、饶恕或击败。',
-    'Mint dots mark edits. Erase to inherit. Layers apply A–H, then after battle, then spare or defeat.',
-    '水色の点は上書きしたマスです。消すと下の絵に戻ります。A–H、戦闘後、逃がすか倒すかの順です。',
+    '左上角青点标出本层改动。擦除后沿用下层。叠加顺序为 A–P、战后、饶恕或击败。',
+    'Mint dots mark edits. Erase to inherit. Layers apply A–P, then after battle, then spare or defeat.',
+    '水色の点は上書きしたマスです。消すと下の絵に戻ります。A–P、戦闘後、逃がすか倒すかの順です。',
   ],
   'floor.baseErase': [
     '擦除基础层会恢复石板。踏板需单独拆除。',

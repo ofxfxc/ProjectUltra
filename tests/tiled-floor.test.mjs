@@ -13,14 +13,14 @@ test('往返 16 种材质与两种通行状态、全部隐藏条件层、踏入�
   g.base = Array.from({ length: size }, (_, i) => gardenId(gardenTiles[i % 16], i % 32 > 15))
   for (const [i, key] of patchKeys.entries()) {
     const plane = (g.layers[key] = Array(size).fill(0))
-    plane[i * 43] = gardenId('wall', i % 2 === 0)
+    plane[i * 29] = gardenId('wall', i % 2 === 0)
   }
   g.plates = [
-    { cell: 0, channel: 'H', edge: 'leave', write: 'toggle' },
+    { cell: 0, channel: 'P', edge: 'leave', write: 'toggle' },
     { cell: size - 1, channel: 'B', edge: 'enter', write: 'off' },
   ]
   const file = toTiled(g)
-  assert.equal(file.layers.length, 13)
+  assert.equal(file.layers.length, 21)
   assert.equal(file.tilesets[0].tilecount, 32)
   assert.deepEqual(
     file.layers[0].data.slice(0, 32),
@@ -30,6 +30,10 @@ test('往返 16 种材质与两种通行状态、全部隐藏条件层、踏入�
   file.tilesets[0].image = 'file:///unresolved/garden.png'
   assert.deepEqual(await fromTiled(file), g)
   assert.deepEqual(await fromTiled(toTiled(blankGround())), blankGround())
+  const old = toTiled(blankGround())
+  old.layers = old.layers.filter((l) => !/^[I-P]$/.test(l.name))
+  assert.equal(old.layers.length, 13)
+  assert.deepEqual(await fromTiled(old), blankGround())
 })
 
 test('支持 Tiled 重新压缩地面数据。缺失的条件层代表空层，覆盖格 0 保持继承', async () => {
