@@ -84,12 +84,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--a);
 }
-#rule-tests select[id^='ref-'],
-#rule-tests select[id^='who-'] {
+:is(#rule-tests, #music-tests) select[id^='ref-'],
+:is(#rule-tests, #music-tests) select[id^='who-'] {
   grid-column: 1/-1;
   color: var(--b);
 }
-#rule-tests > div:has(select[id^='who-']:not([hidden])) {
+:is(#rule-tests, #music-tests) > div:has(select[id^='who-']:not([hidden])) {
   border-left: 2px solid var(--edge);
   padding-left: 6px;
 }

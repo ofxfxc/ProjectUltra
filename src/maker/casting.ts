@@ -1,5 +1,6 @@
 /** @file 创作器里的编队操作。出手顺序、台词和对手 ID 分开管理。 */
 import { copyBinding, readArtBook } from '../author/index.ts'
+import { sections } from './project/mix.ts'
 import { companion } from './defaults.ts'
 import { languages, ranges, textLimits, type Draft } from './project/draft.ts'
 import { maxCast, maxOnstage, lineupFor, firstBattle } from './project/lineups.ts'
@@ -62,10 +63,19 @@ export function usedBy(d: Draft, id: string) {
   }
 }
 
+/** @brief 编配里的明确角色引用不能在移除角色时自动改指编队首位。 */
+export function scoreUse(d: Draft, id: string) {
+  for (const group of d.lineups ?? []) {
+    for (const part of sections) {
+      if (group.mix?.[part]?.tests.some((t) => t.who === id)) return { battle: group.id, part }
+    }
+  }
+}
+
 /** @brief 删除对手只撤下这个使用位置。图像仍留在画册供其他动作使用。 */
 export function releaseRole(d: Draft, id: string) {
   if (d.lineups?.some((a) => a.actors.includes(id))) return false
-  if (id === firstId || !d.foes || !findRole(d, id) || usedBy(d, id)) return false
+  if (id === firstId || !d.foes || !findRole(d, id) || usedBy(d, id) || scoreUse(d, id)) return false
   for (const g of d.lineups ?? []) {
     if (!g.payouts) continue
     delete g.payouts[id]

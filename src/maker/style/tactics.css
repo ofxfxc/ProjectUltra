@@ -71,30 +71,30 @@
   font-size: 13px;
   line-height: 1.55;
 }
-#rule-tests {
+:is(#rule-tests, #music-tests) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
-#rule-tests > div {
+:is(#rule-tests, #music-tests) > div {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr) 54px 77px 34px;
   gap: 6px;
 }
-#rule-tests button {
+:is(#rule-tests, #music-tests) button {
   color: var(--dim);
   font-size: 20px;
   padding: 2px;
 }
-#rule-tests select {
+:is(#rule-tests, #music-tests) select {
   padding-inline: 4px;
 }
-#rule-tests select[id^='op-'] {
+:is(#rule-tests, #music-tests) select[id^='op-'] {
   text-align: center;
   font-size: 16px;
 }
-#rule-tests input,
+:is(#rule-tests, #music-tests) input,
 #rule-weights input {
   color: var(--a);
   font-variant-numeric: tabular-nums;
@@ -172,11 +172,11 @@
   #rule-weights input {
     width: 54px;
   }
-  #rule-tests > div {
+  :is(#rule-tests, #music-tests) > div {
     gap: 4px;
     grid-template-columns: minmax(0, 1fr) 41px 53px 32px;
   }
-  #rule-tests button {
+  :is(#rule-tests, #music-tests) button {
     font-size: 18px;
   }
 }

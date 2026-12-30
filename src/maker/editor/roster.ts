@@ -1,7 +1,8 @@
 /** @file 角色选择是编辑器状态。所有实际编队调整均进入创作器的撤销栈。 */
 import { lineupPanel } from './lineup-panel.ts'
 import { maxCast } from '../project/lineups.ts'
-import { enlist, moveRole, releaseRole, usedBy } from '../casting.ts'
+import { openLineMusic } from './music/panel.ts'
+import { enlist, moveRole, releaseRole, usedBy, scoreUse } from '../casting.ts'
 import { capacity, firstId, members, parts, entrances, staging, type Part } from '../project/members.ts'
 import { partBounds } from '../project/limits.ts'
 import type { Session } from './state.ts'
@@ -42,7 +43,12 @@ export function rosterPanel(s: Session, rules: RulePanel) {
   button('foe-remove').onclick = () => s.edit((d) => releaseRole(d, s.foe))
   button('foe-ref').onclick = () => {
     const ref = usedBy(s.draft, s.foe)
-    if (ref) rules.focus(ref.key, ref.index)
+    if (ref) return rules.focus(ref.key, ref.index)
+    const music = scoreUse(s.draft, s.foe)
+    if (music) {
+      rules.showLineup(music.battle)
+      openLineMusic(s, music.part)
+    }
   }
   conduct.onchange = () =>
     s.edit((d) => {
@@ -84,12 +90,14 @@ export function rosterPanel(s: Session, rules: RulePanel) {
       keys.length >= (d.lineups ? maxCast : capacity)
     button('foe-earlier').disabled = at <= 0
     button('foe-later').disabled = at >= keys.length - 1
-    const ref = usedBy(d, foe)
+    const ref = usedBy(d, foe),
+      music = scoreUse(d, foe)
     button('foe-remove').disabled =
-      foe === firstId || !!ref || !!d.lineups?.some((g) => g.actors.includes(foe))
+      foe === firstId || !!ref || !!music || !!d.lineups?.some((g) => g.actors.includes(foe))
     el('foe-main').hidden = foe !== firstId
     const link = button('foe-ref')
-    link.hidden = !ref
+    link.hidden = !ref && !music
+    if (music) setText(link, tr('music.title') + ' · ' + tr(`music.${music.part}`) + ' →')
     if (ref) setText(link, tr('cast.reference') + ' · ' + names[keys.indexOf(ref.key)] + ' →')
     const mode = d.conduct ?? 'together'
     conduct.value = mode

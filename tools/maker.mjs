@@ -47,6 +47,7 @@ export async function makerPage(kit) {
     write: false,
   })
   const styles = await makerStyles()
+  const music = await readFile('src/maker/editor/music/panel.html', 'utf8')
   const art = await readFile('src/maker/editor/art/panel.html', 'utf8')
   const series = await readFile('src/maker/editor/series.html', 'utf8')
   const phases = await readFile('src/maker/editor/phases.html', 'utf8')
@@ -64,7 +65,7 @@ export async function makerPage(kit) {
     .replace('<!-- PHASES -->', () => phases)
     .replace('<!-- LINEUPS -->', () => lineups)
     .replace('<!-- ART -->', () => art)
-    .replace('<!-- SPEECH -->', () => speech + storyboard + camera + logic + chart)
+    .replace('<!-- SPEECH -->', () => speech + storyboard + camera + logic + chart + music)
   const page = markup
     .replace(
       '<!-- LICENSE -->',

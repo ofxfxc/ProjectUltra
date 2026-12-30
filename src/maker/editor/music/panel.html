@@ -1,0 +1,40 @@
+<dialog id="music-dialog" aria-labelledby="music-caption">
+  <div class="music-line music-head">
+    <h2 id="music-caption" data-t="music.title"></h2>
+    <button id="music-undo" data-t="undo"></button>
+    <button id="music-redo" data-t="redo"></button>
+  </div>
+  <div class="music-line">
+    <select id="music-track" data-hint="music.select"></select>
+    <b id="music-bpm"></b>
+    <button id="music-play"></button>
+  </div>
+  <small id="music-inherit" data-t="music.inherit"></small>
+  <div id="music-sections"></div>
+  <div class="music-line">
+    <h3 id="music-part"></h3>
+    <button id="music-solo"></button>
+    <button id="music-reset" data-t="music.reset"></button>
+  </div>
+  <small id="music-quiet" data-t="music.quiet"></small>
+  <div class="music-levels">
+    <label id="music-level-row"><span id="music-level-title"></span></label>
+    <label id="music-rest-row"><span data-t="music.no"></span></label>
+    <button id="music-toggle"></button>
+  </div>
+  <div id="music-criteria">
+    <div id="music-tests"></div>
+    <div class="music-line">
+      <select id="music-mode" data-hint="music.mode">
+        <option value="all" data-t="rule.all"></option>
+        <option value="any" data-t="rule.any"></option>
+      </select>
+      <button id="music-add" data-t="rule.test"></button>
+    </div>
+  </div>
+  <small id="music-tips"></small>
+  <footer class="music-line">
+    <button id="music-cancel" data-t="music.cancel"></button>
+    <button id="music-apply" class="primary" data-t="music.apply"></button>
+  </footer>
+</dialog>

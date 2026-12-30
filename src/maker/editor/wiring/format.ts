@@ -87,6 +87,8 @@ export function caption(s: Session, port: Port) {
         const route = d.art?.bindings[a.slot]?.routes?.[a.index]
         return a.slot + ' / ' + (route ? route.input + ' → ' + route.clip : '#' + (a.index + 1))
       }
+      case 'mix':
+        return battleTitle(d, a.battle) + ' / ' + tr(`music.${a.part}`)
       case 'payout':
         return (
           battleTitle(d, a.battle) +

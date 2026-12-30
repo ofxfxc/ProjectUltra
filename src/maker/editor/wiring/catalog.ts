@@ -1,4 +1,5 @@
 /** @file 反查全集信号。不模拟剧情，只枚举编辑器能确认的读写位置。 */
+import { sections, type Section } from '../../project/mix.ts'
 import type { Draft } from '../../project/draft.ts'
 import { districts } from '../../project/atlas.ts'
 import { members } from '../../project/members.ts'
@@ -22,6 +23,7 @@ export type Address =
   | { kind: 'climate'; room: string; index: number }
   | { kind: 'lens' | 'logic'; room: string; id: string }
   | { kind: 'tactics'; foe: string; index: number }
+  | { kind: 'mix'; battle: string; part: Section }
   | { kind: 'payout'; battle: string; foe?: string; ending: (typeof endings)[number] }
   | { kind: 'chart'; wave: number; id: string }
   | { kind: 'motion'; slot: string; index: number }
@@ -90,6 +92,20 @@ function battles(d: Draft, add: Emit) {
     }
   }
   for (const group of d.lineups ?? []) {
+    for (const part of sections) {
+      const inactive =
+        !group.song ||
+        group.song === 'auto' ||
+        group.song === 'off' ||
+        (group.song === 'quiet' && part === 'pulse')
+      for (const t of group.mix?.[part]?.tests ?? [])
+        if (signalFact(t.fact))
+          add(
+            factChannel(t.fact),
+            { kind: 'mix', battle: group.id, part },
+            { inactive, match: { op: t.op, value: t.value } },
+          )
+    }
     const publish = (foe?: string) => {
       const table = foe ? group.payouts?.[foe] : group.settlement
       if (!table) return

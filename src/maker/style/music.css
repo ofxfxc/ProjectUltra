@@ -1,0 +1,158 @@
+/* 颜色再加实线和数值区分选中、修改、静音。 */
+#sky-music,
+#lineup-music {
+  color: var(--a);
+}
+#music-dialog {
+  width: min(512px, 95vw);
+  max-width: none;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  overflow: auto;
+  font-size: 14px;
+}
+#music-dialog[open] {
+  display: grid;
+  gap: 14px;
+}
+#music-dialog :is(select, button, input) {
+  min-width: 0;
+  padding: 7px 9px;
+  min-height: 38px;
+  font-size: 14px;
+  margin: 0;
+}
+#music-dialog :is(h2, h3) {
+  margin: 0 auto 0 0;
+  font-size: 17px;
+}
+#music-dialog h2 {
+  font-size: 19px;
+}
+#music-dialog small {
+  color: var(--dim);
+  line-height: 1.5;
+}
+#music-dialog .music-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#music-dialog .music-line select {
+  flex: 1 1 135px;
+  width: auto;
+}
+#music-dialog .music-line b {
+  color: var(--a);
+  font-size: 13px;
+  font-weight: 500;
+}
+#music-dialog footer {
+  justify-content: flex-end;
+}
+#music-dialog #music-sections {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+#music-sections button {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  justify-items: stretch;
+  gap: 6px;
+  text-align: center;
+  color: var(--ink);
+}
+#music-dialog #music-sections b {
+  width: auto;
+  justify-self: center;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#music-sections button i {
+  height: 6px;
+  background: linear-gradient(to right, currentColor var(--level), var(--edge) var(--level));
+  border-radius: 1px;
+}
+#music-sections button.silent {
+  color: var(--dim);
+}
+#music-sections button.assigned b {
+  color: var(--b);
+}
+#music-dialog button[aria-pressed='true'] {
+  border-color: var(--a);
+  box-shadow: inset 0 -2px var(--a);
+  color: var(--a);
+  background: #173233;
+}
+#music-dialog .music-levels {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.music-levels label {
+  flex: 1 0 85px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#music-dialog input {
+  width: 100%;
+  color: var(--a);
+}
+#music-dialog input[aria-invalid='true'] {
+  color: var(--pink);
+}
+#music-dialog input[type='number'] {
+  appearance: textfield;
+}
+#music-dialog #music-tests {
+  margin-bottom: 10px;
+}
+#music-dialog #music-tests :is(input, select) {
+  width: 100%;
+  padding-inline: 4px;
+}
+#music-dialog #music-tests button {
+  padding-inline: 2px;
+}
+@media (max-width: 495px) {
+  #music-dialog {
+    padding: 15px;
+    gap: 11px;
+  }
+  #music-dialog #music-sections {
+    gap: 3px;
+  }
+  #music-dialog #music-sections button {
+    padding: 9px 2px;
+    font-size: clamp(12px, 3.35vw, 14px);
+  }
+  #music-dialog .music-line {
+    gap: 5px;
+  }
+  #music-dialog .music-head h2 {
+    flex-basis: 100%;
+    font-size: 17px;
+  }
+  #music-dialog .music-line:not(.music-head) select {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 800px) {
+  #music-dialog {
+    scroll-padding-block: 10px 80px;
+  }
+  #music-dialog .music-line:is(footer) {
+    position: sticky;
+    bottom: -14px;
+    background: #151523;
+    border-top: 1px solid var(--edge);
+    padding-block: 9px 5px;
+    z-index: 1;
+  }
+}

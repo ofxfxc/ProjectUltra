@@ -1,4 +1,5 @@
 /** @file 天气规则使用地图已有的开关。试用只切换取景，不会改写出生状态和游戏进度。 */
+import { openMusic } from './music/panel.ts'
 import { phenomena } from '../../kit/index.ts'
 import {
   climateLimit,
@@ -121,6 +122,10 @@ export function climatePanel(s: Session) {
   button('sky-up').onclick = () => move(-1)
   button('sky-down').onclick = () => move(1)
   kind.onchange = () => patch({ kind: kind.value as Climate['kind'] })
+  button('sky-music').onclick = () => {
+    const entry = current()
+    if (entry) openMusic(s, entry, (book) => s.editPage((page) => book.save(page.climate![index])))
+  }
   song.onchange = () => patch({ song: song.value as Climate['song'] })
   gate.onchange = () =>
     patch(gate.value ? { when: gate.value as PatchKey } : { when: undefined, unless: undefined })

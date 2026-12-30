@@ -21,19 +21,25 @@ const facts = Object.keys(checks) as Fact[]
 const comparison = { eq: '=', gte: '≥', lte: '≤' }
 
 /** @brief 只创建一次。改变其他行时，保留当前输入框的焦点。 */
-function condition(s: Session, i: number, edit: ChangeRule) {
+export function condition(
+  s: Session,
+  i: number,
+  edit: (fn: (row: Pick<Rule, 'tests'>) => void, group?: string) => void,
+  mix = false,
+) {
+  const suffix = (mix ? 'music-' : '') + i
   const box = document.createElement('div')
   const key = document.createElement('select')
   const op = document.createElement('select')
   const who = document.createElement('select')
   const ref = document.createElement('select')
-  ref.id = 'ref-' + i
+  ref.id = 'ref-' + suffix
   ref.onchange = () =>
     edit((r) => {
       if (ref.value) r.tests[i].ref = Number(ref.value)
       else delete r.tests[i].ref
     })
-  who.id = 'who-' + i
+  who.id = 'who-' + suffix
   who.onchange = () =>
     edit((r) => {
       delete r.tests[i].ref
@@ -41,11 +47,11 @@ function condition(s: Session, i: number, edit: ChangeRule) {
       else delete r.tests[i].who
     })
   const remove = document.createElement('button')
-  key.id = 'fact-' + i
-  op.id = 'op-' + i
-  remove.id = 'drop-test-' + i
+  key.id = 'fact-' + suffix
+  op.id = 'op-' + suffix
+  remove.id = 'drop-test-' + suffix
   remove.textContent = '×'
-  const value = numeric(s, 'value-' + i, (v, group) =>
+  const value = numeric(s, 'value-' + suffix, (v, group) =>
     edit((r) => {
       r.tests[i].value = v
     }, group),
@@ -70,10 +76,10 @@ function condition(s: Session, i: number, edit: ChangeRule) {
     })
   remove.onclick = () => {
     edit((r) => r.tests.splice(i, 1))
-    ;(box.hidden ? el('rule-test') : key).focus({ preventScroll: true })
+    ;(box.hidden ? el(mix ? 'music-add' : 'rule-test') : key).focus({ preventScroll: true })
   }
   options(op, ordering, (_, j) => comparison[ordering[j]])
-  el('rule-tests').append(box)
+  el(mix ? 'music-tests' : 'rule-tests').append(box)
   return (test?: Check) => {
     box.hidden = !test
     if (!test) return
@@ -87,7 +93,7 @@ function condition(s: Session, i: number, edit: ChangeRule) {
     if (!who.hidden) {
       const cast = members(s.draft)
       options(who, ['', ...cast.map((a) => a.key)], (_, j) => {
-        if (!j) return tr('cast.self')
+        if (!j) return tr(mix ? 'music.front' : 'cast.self')
         const row = cast[j - 1]
         return tr('cast.subject') + ' · ' + j + ' · ' + (row.role.lines[s.draft.locale].moth || '—')
       })
@@ -95,7 +101,7 @@ function condition(s: Session, i: number, edit: ChangeRule) {
       hint(who, tr('cast.subject') + number)
     }
     const isStatus = test.fact === 'status'
-    const set = findRole(s.draft, test.who ?? s.foe)?.actSet
+    const set = mix ? undefined : findRole(s.draft, test.who ?? s.foe)?.actSet
     const rows = isStatus ? set?.statuses : test.fact === 'performed' ? set?.actions : undefined
     ref.hidden = !rows?.length
     if (rows?.length) {
