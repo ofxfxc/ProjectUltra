@@ -9,7 +9,7 @@ import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
 import { shelf, type Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
-import { draftText, gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
+import { draftText, gameArchive, gamePage, importFile, issue, readSource, type Kit } from '../files.ts'
 import { jumpChart } from './chart/panel.ts'
 import { button, el, input, setText } from './dom.ts'
 import type { Session } from './state.ts'
@@ -189,15 +189,12 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     const request = ++pending
     const original = s.draft
     try {
-      // 剧本在脚本之前。大附件无需读进编辑器，纯 JSON 也不能被截断后当成完整文件。
-      const limit = 8 * 1024 * 1024
-      const head = await file.slice(0, limit).text()
+      const head = await readSource(file, () => request === pending && s.draft === original)
       if (request !== pending) return
       if (s.draft !== original) {
         toast('draftChanged')
         return
       }
-      if (file.size > limit && head.trimStart().startsWith('{')) throw Error('size')
       const next = importFile(head)
       settle()
       modules.reset()

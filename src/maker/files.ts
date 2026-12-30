@@ -51,6 +51,60 @@ function castSpace(d: Draft) {
   return bytes
 }
 
+// 文本按 UTF-16 计数，换算 UTF-8 最多三倍。图集、对话、阵容和弹幕本身按字节限制。
+const extras = chartsLimit + libraryLimit + maxSpeech.bytes + artLimits.bytes
+const rawLimit = scriptLimit * maxRooms * 3 + extras
+const headerLimit = 2 * 1024 * 1024
+
+/** @brief 每次最多读 128 KiB。先找剧本区，不读取其后的大插件和代码。返回值交给 importFile 校验。 */
+export async function readSource(file: Blob, current = () => true) {
+  const block = 128 * 1024
+  const cap = headerLimit + rawLimit
+  const decoder = new TextDecoder()
+  let html: boolean | undefined,
+    found = false,
+    tail = ''
+  const parts: string[] = []
+  for (let i = 0; i < file.size; i += block) {
+    if (!current()) return ''
+    if (i >= cap || (html && !found && i >= headerLimit)) throw Error('size')
+    const end = Math.min(file.size, i + block, cap)
+    const text = decoder.decode(await file.slice(i, end).arrayBuffer(), { stream: end < file.size })
+    if (!current()) return ''
+    if (html === undefined) {
+      const start = text.trimStart()
+      if (start) {
+        html = !start.startsWith('{')
+        if (!html && file.size > rawLimit) throw Error('size')
+      }
+    }
+    if (!html) {
+      parts.push(text)
+      continue
+    }
+    // 两个标记都可能跨块出现。只保留足够长的前一块尾部用于查找。
+    const sample = tail + text
+    let pos = 0
+    if (!found) {
+      const start = sample.indexOf(prefix)
+      if (start !== -1) {
+        found = true
+        pos = start + prefix.length
+      }
+    }
+    if (found) {
+      const stop = sample.indexOf(suffix, pos)
+      if (stop !== -1) {
+        parts.push(text.slice(0, stop + suffix.length - tail.length))
+        return parts.join('')
+      }
+    }
+    tail = sample.slice(1 - (found ? suffix : prefix).length)
+    parts.push(text)
+  }
+  return parts.join('')
+}
+
 /** @brief 使用纯 JSON 或取出已发布单页中的数据岛，绝不挂载导入的 HTML。 */
 export function importFile(source: string) {
   const start = source.trimStart()
@@ -59,11 +113,7 @@ export function importFile(source: string) {
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
   const size = end - at - prefix.length
-  if (
-    end < 0 ||
-    size > scriptLimit * maxRooms + chartsLimit + libraryLimit + maxSpeech.bytes + artLimits.bytes
-  )
-    throw Error('size')
+  if (end < 0 || size > scriptLimit * maxRooms + extras) throw Error('size')
   const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
   const limit =
     scriptLimit * (1 + (copy.rooms?.length ?? 0)) +
@@ -253,9 +303,7 @@ function bytes(encoded: string) {
 /** @brief 通常保留便于审查的缩进。带大量逐帧标记时，避免缩进使自身导出的文件超过回读窗口。 */
 export function draftText(d: Draft): string {
   const pretty = JSON.stringify(d, null, 2) + '\n'
-  return (d.rooms || d.art || d.lineups) && strToU8(pretty).length > 4 * 1024 * 1024
-    ? JSON.stringify(d) + '\n'
-    : pretty
+  return strToU8(pretty).length > 4 * 1024 * 1024 ? JSON.stringify(d) + '\n' : pretty
 }
 
 /** @brief 独立工程包含所选语言的剧本、实际引擎、离线字库、预制 HTML 和构建脚本。 */
