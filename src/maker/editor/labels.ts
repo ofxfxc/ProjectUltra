@@ -205,6 +205,19 @@ export const labels = {
     'All translations will ship. The game starts in the current language.',
     '全言語を公開します。現在の言語でゲームが始まります。',
   ],
+  modules: ['随游戏发布的插件', 'Plugins to include', 'ゲームに同梱するプラグイン'],
+  moduleHint: [
+    '只选可信且允许分发的独立脚本。HTML 和 ZIP 里的游戏会按顺序加载，脚本拥有页面权限。编辑器不运行脚本，草稿不保存脚本。重新打开作品后需要重选。',
+    'Choose trusted scripts you can redistribute. Games in HTML and ZIP load them in order with page permissions. The editor never runs them. Drafts omit scripts. Select them again after reopening.',
+    '信頼できる再配布可能なスクリプトだけを選んでください。HTML・ZIP のゲームではページ権限で順に読み込みます。編集画面では実行せず、下書きにも残りません。再度開いたら選び直してください。',
+  ],
+  addModule: ['添加 .mjs 或 .js', 'Add .mjs or .js', '.mjs / .js を追加'],
+  removeModule: ['移除', 'Remove', '外す'],
+  moduleInvalid: [
+    '未添加本批文件。请选择非空的 UTF-8 单文件 JS 模块。',
+    'Nothing added. Choose nonempty UTF-8 JavaScript modules.',
+    '追加できません。空でない UTF-8 の JS モジュールを選んでください。',
+  ],
   html: ['单页游戏', 'Playable HTML', 'ゲーム HTML'],
   playerHelp: [
     '给玩家。下载后打开就能玩，可离线运行。',

@@ -257,6 +257,17 @@
         <span data-t="multilingual"></span>
       </label>
       <p id="explain"></p>
+      <details id="modules">
+        <summary>
+          <span data-t="modules"></span>
+          <strong id="modules-count"></strong>
+        </summary>
+        <small data-t="moduleHint"></small>
+        <ol id="modules-list"></ol>
+        <button type="button" id="modules-add" data-t="addModule"></button>
+        <input type="file" multiple hidden accept=".js,.mjs" id="modules-file" />
+        <div id="modules-error" role="alert" hidden></div>
+      </details>
       <div id="invalid" role="alert" hidden></div>
       <button data-download="html">
         <b>HTML</b>

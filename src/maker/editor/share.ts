@@ -1,4 +1,5 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { attachments } from './modules.ts'
 import { fresh } from '../defaults.ts'
 import { gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
 import { button, el, input, setText } from './dom.ts'
@@ -20,6 +21,7 @@ function send(name: string, data: BlobPart, type: string) {
 export function files(s: Session, kit: Kit, settle: () => void) {
   const dialog = document.querySelector('dialog')!
   const picker = input('file')
+  const modules = attachments(s, refresh)
   let notice = 0
   const toast = (key: Label) => {
     clearTimeout(notice)
@@ -37,10 +39,11 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     el('invalid').hidden = !why
     if (why) setText(el('invalid'), why.locale + ' · ' + t(why.key) + ' · ' + t(why.reason))
     for (const node of dialog.querySelectorAll<HTMLButtonElement>('[data-download]')) {
-      node.disabled = node.dataset.download !== 'json' && !!why
+      node.disabled = node.dataset.download !== 'json' && (!!why || modules.busy)
     }
   }
   button('new').onclick = () => {
+    modules.reset()
     s.replace(fresh(s.draft.locale))
     toast('made')
   }
@@ -53,8 +56,12 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     picker.value = ''
     if (!file) return
     try {
-      if (file.size > 4 * 1024 * 1024) throw Error('size')
-      const next = importFile(await file.text())
+      // 剧本在脚本之前。大附件无需读进编辑器，纯 JSON 也不能被截断后当成完整文件。
+      const limit = 4 * 1024 * 1024
+      const head = await file.slice(0, limit).text()
+      if (file.size > limit && head.trimStart().startsWith('{')) throw Error('size')
+      const next = importFile(head)
+      modules.reset()
       s.replace(next)
       toast('opened')
     } catch {
@@ -70,6 +77,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
   }
   button('export').onclick = () => {
     settle()
+    modules.show()
     refresh()
     dialog.showModal()
   }
@@ -79,9 +87,14 @@ export function files(s: Session, kit: Kit, settle: () => void) {
       const d = s.draft
       const kind = node.dataset.download
       try {
-        if (kind === 'html') send(d.id + '.html', gamePage(d, kit), 'text/html;charset=utf-8')
+        if (kind === 'html')
+          send(d.id + '.html', gamePage(d, kit, modules.files), 'text/html;charset=utf-8')
         else if (kind === 'zip')
-          send(d.id + '.zip', new Uint8Array(gameArchive(d, kit)).buffer, 'application/zip')
+          send(
+            d.id + '.zip',
+            new Uint8Array(gameArchive(d, kit, modules.files)).buffer,
+            'application/zip',
+          )
         else send(d.id + '.json', JSON.stringify(d, null, 2) + '\n', 'application/json;charset=utf-8')
         if (dialog.open) dialog.close()
         toast('exported')

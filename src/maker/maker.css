@@ -670,6 +670,42 @@ dialog small {
 #explain {
   margin: 5px 0 7px;
 }
+#modules {
+  padding: 9px 0;
+  border-block: 1px solid #3b354d;
+}
+#modules summary {
+  cursor: pointer;
+  color: var(--a);
+  padding: 4px 0;
+}
+#modules-count {
+  color: var(--b);
+}
+#modules small {
+  margin: 6px 0 10px;
+  line-height: 1.6;
+}
+#modules-list {
+  margin: 0;
+  padding: 0 0 0 26px;
+}
+#modules-list li {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+#modules-list li::marker {
+  color: var(--b);
+}
+#modules-list button {
+  margin: 4px 0 4px 12px;
+}
+#modules button {
+  font-size: 14px;
+  min-height: 35px;
+  padding: 6px 10px;
+}
+#modules-error,
 #invalid {
   color: var(--pink);
 }
