@@ -1,7 +1,8 @@
 /** @file 可编排的地图对白。条件和动作同样适用于整行、某个选项或无声事件。 */
 import { readSpeechStyle, type SpeechStyle } from './speech-style.ts'
 import { readReel, type Reel } from './reel.ts'
-import { patchKeys, type PatchKey } from './ground.ts'
+import { marked, readFilter, type FlagFilter } from './flags.ts'
+export type { TestFlag } from './flags.ts'
 import { ranges } from './limits.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
 import { object, pick, integer, valid, translated, type Translation } from './schema.ts'
@@ -11,14 +12,8 @@ export const speechLengths = { name: 20, text: 420, answer: 26, reply: 420 } as 
 export const manners = ['plain', 'wave', 'shake', 'gold'] as const
 export const speakers = ['none', 'guide', 'hero', 'ally', 'self'] as const
 
-export interface TestFlag {
-  key: PatchKey
-  off?: boolean
-}
 /** @brief 在确认动作后改变场景。存在遭遇时等待胜利，失败不提交本行和所选分支。 */
-export interface Decision {
-  tests?: TestFlag[]
-  any?: boolean
+export interface Decision extends FlagFilter {
   send?: { channel: Channel; write: Write }
   challenge?: boolean
   /** @brief 独立遭遇 ID。省略时使用首场。 */
@@ -66,27 +61,9 @@ export function* phrases(rows: Speech[]) {
   }
 }
 
-function mark(src: Record<string, unknown>, key: string, label: string) {
-  const v = src[key]
-  valid(v === undefined || typeof v === 'boolean', label + '.' + key)
-  return !!v
-}
-function tests(list: unknown, at: string): TestFlag[] {
-  valid(Array.isArray(list) && list.length > 0 && list.length <= maxSpeech.tests, at)
-  return Array.from(list, (entry, i) => {
-    const label = at + '.' + i,
-      t = object(entry, label)
-    return {
-      key: pick(patchKeys, t.key, label + '.key'),
-      ...(mark(t, 'off', label) ? { off: true } : {}),
-    }
-  })
-}
 function decision(row: Record<string, unknown>, label: string): Decision {
-  const out: Decision = {}
-  if (row.tests !== undefined) out.tests = tests(row.tests, label + '.tests')
-  if (mark(row, 'any', label) && out.tests) out.any = true
-  if (mark(row, 'challenge', label)) out.challenge = true
+  const out: Decision = readFilter(row, label, maxSpeech.tests)
+  if (marked(row, 'challenge', label)) out.challenge = true
   if (row.battle !== undefined) {
     valid(
       out.challenge &&
@@ -162,7 +139,7 @@ export function readSpeech(value: unknown, at: string): Speech[] {
     if (row.panel !== undefined) line.panel = readSpeechStyle(row.panel, label + '.panel')
     if (row.reel !== undefined) line.reel = readReel(row.reel, label + '.reel')
     if (row.answers !== undefined) line.answers = answers(row.answers, label + '.answers')
-    if (mark(row, 'auto', label)) {
+    if (marked(row, 'auto', label)) {
       valid(!line.answers && !line.reel, label + '.auto')
       line.auto = true
     }

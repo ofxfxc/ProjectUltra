@@ -1,8 +1,8 @@
 /** @file 将物件对白编译为标准 Line 和 Choice。所有分支都经过对话拦截器和剧情提交流程。 */
-import type { Event, Gate, Line, Condition, Choice } from '../../engine/index.ts'
+import type { Event, Gate, Line, Choice } from '../../engine/index.ts'
 import { challenge } from './lineups.ts'
 import { send } from './signals.ts'
-import { gateName } from './ground-story.ts'
+import { flagsFor } from './flags.ts'
 import type { Decision, Speech } from './speech.ts'
 import type { Locale } from './schema.ts'
 import type { Piece } from './pieces.ts'
@@ -35,14 +35,7 @@ export function speechText(p: Piece, locale: Locale, fallback: string) {
 
 /** @brief 每行在到达时求值。选项单独筛选。编排顺序就是事件顺序。 */
 export function actionFor(d: Decision): Event & Gate {
-  const event: Event & Gate = {}
-  if (d.tests?.length) {
-    const tests = d.tests.map(({ key, off }): Condition => {
-      const flag = { flag: gateName(key) }
-      return off ? { not: flag } : flag
-    })
-    event.when = d.any ? { any: tests } : { all: tests }
-  }
+  const event: Event & Gate = flagsFor(d)
   if (d.challenge) Object.assign(event, challenge(d.battle))
   const step = d.send
   if (step)

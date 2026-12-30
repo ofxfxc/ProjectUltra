@@ -3,8 +3,10 @@ import { district, type Atlas } from './atlas.ts'
 import { bindTiles, type TilePlane, type TileRule, type Plugin } from '../../engine/index.ts'
 import { gardenSolids, gardenSize } from '../../kit/index.ts'
 import { sfx } from '../../player/index.ts'
-import { cols, rows, groundLayer, patchKeys, type Ground, type PatchKey } from './ground.ts'
+import { cols, rows, groundLayer, patchKeys, type Ground } from './ground.ts'
 import { wire, send } from './signals.ts'
+import { gateName } from './flags.ts'
+export { gateName } from './flags.ts'
 
 /** @brief 入口地图、试玩副本和独立工程使用同一套地形定义。 */
 export function plane(ground: Ground): TilePlane {
@@ -17,10 +19,6 @@ export function plane(ground: Ground): TilePlane {
     solid: gardenSolids,
     data: ground.base,
   }
-}
-
-export function gateName(key: PatchKey) {
-  return key === 'done' || key === 'safe' || key === 'quiet' ? key : wire(key)
 }
 
 export function terrainRules(ground: Ground) {
