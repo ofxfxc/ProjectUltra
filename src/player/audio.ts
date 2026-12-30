@@ -1,6 +1,6 @@
 /** @file 共享的 Web Audio 播放器。用户手势触发前不会创建音频设备。 */
 import { cooldown, effect, voiceBank, type Cue } from './sound/effects.ts'
-import { playStep, tempo, type MusicScene } from './sound/music.ts'
+import { playStep, tempo, isBand, sceneLoop, type MusicScene } from './sound/music.ts'
 import { advanceLoop, isScore, playLoop, validateTone } from './sound/program.ts'
 export {
   composeLoop,
@@ -165,6 +165,7 @@ export function sfx(cue: Cue, voice = 0): void {
  * @param value 内置曲名、off、分声部乐谱或已解码的循环音轨。可在首次手势前预选。
  */
 export function music(value: Score): void {
+  if (typeof value === 'string' && value !== 'off' && isBand(value)) value = sceneLoop(value)
   if (scene === value) return
   if (typeof value === 'string' && value !== 'off' && !Object.hasOwn(tempo, value))
     throw new TypeError('无效的场景音轨')

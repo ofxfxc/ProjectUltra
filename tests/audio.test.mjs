@@ -41,7 +41,7 @@ test('自定义合成片段和录音整组校验，未解锁不会提前创建�
   }
 })
 
-test('四首完整乐曲循环及全部对话声线的音色参数有效', () => {
+test('全部乐曲循环及全部对话声线的音色参数有效', () => {
   let tones = []
   const bus = {
     play(time, tone) {
@@ -182,7 +182,7 @@ test(
         return { stats, silent }
       })
       const entries = Object.entries(result.stats)
-      assert.equal(entries.length, cues.length + 5 + profiles.length + 1)
+      assert.equal(entries.length, cues.length + Object.keys(tempo).length + profiles.length + 2)
       for (const [name, { rms, peak }] of entries) {
         assert.ok(rms > 0.0004 && peak < 1, name + ': rms=' + rms + ' peak=' + peak)
       }

@@ -86,6 +86,9 @@ const labels: Record<string, [string, string, string]> = {
   'track-world': ['风向标', 'Weather Vane', '風見鶏'],
   'track-battle': ['逆流齿轮', 'Countercurrent', '逆回転の歯車'],
   'track-boss': ['黑潮警报', 'Black Tide Warning', '黒潮警報'],
+  'track-fair': ['把月光称两份', 'Two Measures of Moonlight', '月明かりを二人分'],
+  'track-clatter': ['蒸笼打拍子', 'Steam & Rim', 'せいろの手拍子'],
+  'track-ascent': ['绳结以上', 'Above the Knot', '結び目の向こう'],
   'track-quiet': ['熄灯之后', 'After Lights Out', '消灯後'],
 }
 

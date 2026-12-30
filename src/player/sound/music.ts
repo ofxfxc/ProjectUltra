@@ -1,13 +1,28 @@
-/** @file 四首原创芯片乐。每拍分为四步，16 小节一循环。 */
+/** @file 七首原创芯片乐。每拍分为四步，16 小节一循环。 */
 import type { Bus, Tone } from './synth.ts'
+import { composeLoop, playLoop, type SynthScore } from './program.ts'
+import { fair } from './fair.ts'
+import { clatter } from './clatter.ts'
+import { ascent } from './ascent.ts'
+const band = { fair, clatter, ascent }
 
 /** @brief 场景名和每分钟四分音符数。 */
-export const tempo = { world: 99, battle: 146, boss: 168, quiet: 76 }
+export const tempo = Object.freeze({
+  world: 99,
+  battle: 146,
+  boss: 168,
+  quiet: 76,
+  fair: 108,
+  clatter: 174,
+  ascent: 138,
+})
 
 /** @brief off 停止配乐，保留界面与战斗音效。 */
 export type MusicScene = keyof typeof tempo | 'off'
 
 type Track = keyof typeof tempo
+type Group = keyof typeof band
+type Classic = Exclude<Track, Group>
 type Chord = readonly [number, number, number, number]
 const minor = (n: number): Chord => [n, n + 3, n + 7, n + 10]
 const major = (n: number): Chord => [n, n + 4, n + 7, n + 11]
@@ -15,7 +30,7 @@ const suspended = (n: number): Chord => [n, n + 5, n + 7, n + 10]
 const sharp = (n: number): Chord => [n, n + 3, n + 6, n + 10]
 
 // 两段乐句交接处改变和声，结尾留下衔接下一循环的弱起。
-const harmony: Record<Track, Chord[]> = {
+const harmony: Record<Classic, Chord[]> = {
   world: [
     major(41),
     minor(45),
@@ -92,7 +107,7 @@ const harmony: Record<Track, Chord[]> = {
 
 // 每个数字选择当前和弦中的级数，4 至 7 为高八度。留白让战斗提示保持清晰。
 type Motif = readonly [offset: number, degree: number, gate: number][]
-const lead: Record<Track, Motif[]> = {
+const lead: Record<Classic, Motif[]> = {
   world: [
     [
       [2, 1, 3],
@@ -279,7 +294,7 @@ const lead: Record<Track, Motif[]> = {
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 
 /** @brief 根据强拍和小节位置切换底鼓、军鼓、踩镲与过门。 */
-function drums(bus: Pick<Bus, 'play'>, t: number, beat: number, bar: number, track: Track) {
+function drums(bus: Pick<Bus, 'play'>, t: number, beat: number, bar: number, track: Classic) {
   const boss = track === 'boss'
   const world = track === 'world'
   if (beat === 0 || beat === 8 || (boss && [3, 6, 10, 14].includes(beat)) || (!world && beat === 11)) {
@@ -311,6 +326,7 @@ function drums(bus: Pick<Bus, 'play'>, t: number, beat: number, bar: number, tra
  * @param time Web Audio 上下文的绝对起音时刻。
  */
 export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, time: number) {
+  if (isBand(track)) return playLoop(bus, sceneLoop(track), step % 256, time)
   const beat = step % 16,
     bar = Math.floor(step / 16) % 16
   const chord = harmony[track][bar]
@@ -368,4 +384,26 @@ export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, tim
     if (bar >= 8 && offset === phrase[0][0])
       note('triangle', pitch((degree + 2) % 4) + 24, gate * 2, 0.045, -0.47, 1)
   }
+}
+
+export function isBand(track: Track): track is Group {
+  return Object.hasOwn(band, track)
+}
+const compiled = new Map<Track, SynthScore>()
+
+/** @brief 按需取得一份内置乐谱，供 arrangeLoop 按乐器编配。同曲复用同一份只读时间轴。 */
+export function sceneLoop(track: Track): SynthScore {
+  if (!Object.hasOwn(tempo, track)) throw RangeError('无效的场景音轨')
+  const old = compiled.get(track)
+  if (old) return old
+  const bpm = tempo[track]
+  const song = isBand(track)
+    ? band[track](bpm)
+    : composeLoop({ bpm, steps: 256 }, (at) => {
+        for (let i = 0; i < 256; i++) {
+          playStep({ play: (_, tone) => at(i, tone[0], tone) }, track, i, 0)
+        }
+      })
+  compiled.set(track, song)
+  return song
 }

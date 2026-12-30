@@ -29,6 +29,7 @@ import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
 import { actionPose } from './effects/windup.ts'
 import { sfx, playEffect, composeLoop, arrangeLoop, voiceBank, decodeAudio } from './audio.ts'
+import { sceneLoop, tempo } from './sound/music.ts'
 import { voicePCM, voices } from './sound/voice.ts'
 import { drawTiles } from './tiles.ts'
 import { readSpriteAsset, reviseSprite, createSpriteAsset, spritePixels } from '../author/art.ts'
@@ -98,6 +99,8 @@ export function pluginKit() {
     playEffect,
     composeLoop,
     arrangeLoop,
+    sceneLoop,
+    tempo,
     voiceBank,
     voicePCM,
     voices,

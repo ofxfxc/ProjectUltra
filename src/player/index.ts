@@ -44,6 +44,7 @@ import {
 } from '../engine/index.ts'
 import { sfx, unlock, toggleAudio, music, pauseAudio } from './audio.ts'
 import { StoryUI, type Theme } from './story.ts'
+export { sceneLoop, tempo } from './sound/music.ts'
 export { type Theme } from './story.ts'
 export {
   sfx,
