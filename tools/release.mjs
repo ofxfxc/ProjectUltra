@@ -8,6 +8,7 @@ import { withResources } from './resources.mjs'
 import { packTo } from './npm.mjs'
 import { buildMaker } from './maker.mjs'
 import { checkStarter } from './check-starter.mjs'
+import { packPlugin } from './pack-plugin.mjs'
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tag = 'v' + version
@@ -40,6 +41,7 @@ try {
   // 已通过浏览器验收的页面必须恰好包含本次发行的库包，不能在上传前静默换包。
   if ((await buildMaker(tgz)) !== (await readFile(join(stage, name + '-maker.html'), 'utf8')))
     throw Error('创作页和当前发行包不一致，请重新构建')
+  await packPlugin(stage, tgz)
   const starter = join(stage, name + '-starter.zip')
   await checkStarter(tgz, async (cwd) => {
     execFileSync(

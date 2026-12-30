@@ -65,6 +65,10 @@ git diff --check
 
 `npm run test:addons` 验证本地模块、工作台气泡编辑与诊断导出。`npm run test:nightline` 和 `npm run test:compact` 分别验证短篇与压缩版。已安装 Playwright 的 Firefox 时可设置 `USE_FIREFOX=1` 对这三项复测。压缩和优化都是构建工具的选项，见[构建方式](BUILD.md)。
 
+### 验证第三方 TypeScript 插件
+
+单独运行 `npm run plugin`，或使用完整的 `npm run verify`。打包器把[回潮](../addons/recall/README.md)和引擎库装入独立目录，编译为单个 ES 模块，封装带锁文件的 ZIP。接着在新的空目录解压，执行 `npm ci` 和 `npm test`，比较生成文件。成功后产物在 `dist/plugins/`。主分支的调试附件同时保留样例和工程。标签发布流程使用即将分发的同一份引擎包做这项检查。
+
 ## GitHub 工作流
 
 | 事件 | 工作流 | 结果 |
