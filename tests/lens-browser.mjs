@@ -127,10 +127,36 @@ export async function authorLens(p) {
   await hit('lens-delete')
   await hit('lens-cancel')
   await p.setViewportSize({ width: 1360, height: 876 })
+  await hit('objects-tab')
+  await set('piece-list', 'prop-waiting')
+  await p.click('#piece-depth summary')
+  await hit('piece-pan')
+  await p.fill('#pan-width', '128')
+  await p.fill('#pan-height', '136')
+  await p.fill('#pan-driftX', '-19')
+  await p.fill('#pan-turn', '640')
+  await p.press('#pan-turn', 'Tab')
+  await set('piece-plane', 'front')
+  await set('piece-list', 'prop-heron')
+  assert.equal(await p.isEnabled('#piece-pan'), false)
+  await set('piece-list', 'prop-waiting')
+  assert.equal(await val('pan-driftX'), '-19')
   await hit('export')
   const [file] = await Promise.all([p.waitForEvent('download'), p.click('dialog [data-download=html]')])
   const html = await readFile(await file.path(), 'utf8')
   const d = importFile(html)
+  const ad = d.pieces.find((p) => p.id === 'prop-waiting')
+  assert.equal(ad.plane, 'front')
+  assert.deepEqual(ad.scroll, {
+    x: 25,
+    y: 10,
+    driftX: -19,
+    driftY: 0,
+    width: 128,
+    height: 136,
+    turn: 640,
+    tilt: 0,
+  })
   const lens = d.lens
   assert.equal(lens.shots.length, 4)
   assert.deepEqual(lens.cutout, ['deep'])

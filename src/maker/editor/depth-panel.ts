@@ -2,11 +2,13 @@
 import { paintRange, planes, type Piece } from '../project/pieces.ts'
 import { frontWall, hingeKeys, liftLimits, panelLimits, type Fold } from '../project/lens/mount.ts'
 import { el, input, select, options } from './dom.ts'
+import { panoramaPanel } from './panorama-panel.ts'
 import { numeric } from './numeric.ts'
 import type { ChangePiece } from './piece-fields.ts'
 import type { Session } from './state.ts'
 
 export function depthPanel(s: Session, edit: ChangePiece) {
+  const scroll = panoramaPanel(s, edit)
   const plane = select('piece-plane'),
     dim = select('piece-dim')
   const offset = numeric(s, 'piece-offset', (n, key) => edit({ offset: n || undefined }, key))
@@ -42,6 +44,7 @@ export function depthPanel(s: Session, edit: ChangePiece) {
     plane.value = p.plane ?? 'feet'
     dim.value = p.dim === undefined ? 'autoDim' : p.dim ? 'dimYes' : 'dimNo'
     lift.draw(p.lift ?? 0, liftLimits)
+    scroll(p)
     current = p.fold
     enabled.checked = !!current
     el('piece-hinge').hidden = !current

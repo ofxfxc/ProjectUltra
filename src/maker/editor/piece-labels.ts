@@ -1,5 +1,29 @@
 /** @file 地图物件、信号和静态预览。每种外形的名称与离线图册共用。 */
 export const pieceLabels = {
+  'piece.pan': ['视差滚动', 'Parallax scrolling', '視差スクロール'],
+  'piece.panHint': [
+    '远景先画。选前景可盖在场景上方。循环宽高填 0 不重复。镜头模式下优先使用视差，暂停立体布景和离地高度。',
+    'Draws behind the floor. Choose Foreground to draw over it. Zero disables tiling on that axis. Parallax takes priority over folding and lift.',
+    '床の奥に描きます。前景にすると手前に表示します。繰り返さない軸は 0。視差を使うと立体背景と高さは一時停止します。',
+  ],
+  'piece.panDisabled': [
+    '适用于不阻挡通行且未挂接的摆设。其他用途会暂停视差。',
+    'Available on passable, unattached scenery. Other uses pause scrolling.',
+    '通行できる単独の飾りで有効です。他の用途ではスクロールを止めます。',
+  ],
+  'piece.panRoom': [
+    '先到地图册为房间添加镜头，视差设置才会生效。',
+    'Enable a room camera in the atlas for scrolling to take effect.',
+    'マップ帳で部屋にカメラを追加すると有効になります。',
+  ],
+  'pan.x': ['横向视差 %', 'Scroll X %', '横の視差 %'],
+  'pan.y': ['纵向视差 %', 'Scroll Y %', '縦の視差 %'],
+  'pan.driftX': ['横移 px/s', 'Drift X · px/s', '横移動 px/秒'],
+  'pan.driftY': ['纵移 px/s', 'Drift Y · px/s', '縦移動 px/秒'],
+  'pan.width': ['循环宽 px', 'Repeat X · px', '繰り返し幅 px'],
+  'pan.height': ['循环高 px', 'Repeat Y · px', '繰り返し高 px'],
+  'pan.turn': ['转一圈 px', 'Per turn · px', '一回転 px'],
+  'pan.tilt': ['仰角 90° px', 'Per 90° tilt · px', '傾き 90° px'],
   'piece.depth': ['图层与遮挡', 'Layers & occlusion', 'レイヤーと重なり'],
   'piece.plane': ['绘制层', 'Layer', 'レイヤー'],
   'piece.floor': ['地面', 'Ground', '地面'],
