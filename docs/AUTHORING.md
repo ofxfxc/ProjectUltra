@@ -2,6 +2,10 @@
 
 想先在浏览器里做一段可以玩的剧情，可以从[一幕剧场](MAKER.md)开始。下文使用[独立 TypeScript 模板](../starter/README.md)。两名角色在渡口碰到了一只抢走航灯的蝴蝶。玩家能和它交朋友，也能击败它。两种结果会改变场景亮度和向导接下来的话。这条路线经过了从安装到浏览器通关的[独立验收](../tests/starter.mjs)。
 
+## 选择维护边界
+
+用数据表达房间、台词、物件模板和条件。共享行为放在 TypeScript 模块，通过 `Project.plugins` 装配。可以独立发给其他创作者的扩展用[单文件插件](PLUGINS.md)。[事件手册](EVENTS.md)介绍触发、时序和存档，[夜间回线](NIGHTLINE.md)把这些接口组成一场完整的遭遇和后续故事。发布方式可参考[构建选项](BUILD.md)。
+
 ## 改掉第一个房间
 
 ```sh
@@ -22,7 +26,7 @@ npm run dev
 
 ## 在已有网站里嵌入
 
-把发布包 `project-ultra-0.5.0.tgz` 放在自己项目里，运行 `npm install ./project-ultra-0.5.0.tgz`。需要支持 ESM 与 JSON 模块的构建工具。页面放一个 `<canvas>`，构建入口调用下列 `mount`。返回的清理函数用于路由切换或页面组件卸载。
+把发布包 `project-ultra-0.6.0.tgz` 放在自己项目里，运行 `npm install ./project-ultra-0.6.0.tgz`。需要支持 ESM 与 JSON 模块的构建工具。页面放一个 `<canvas>`，构建入口调用下列 `mount`。返回的清理函数用于路由切换或页面组件卸载。
 
 ```ts
 import { type Project } from 'project-ultra'

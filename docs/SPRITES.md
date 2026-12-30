@@ -36,6 +36,10 @@ export const beetle: Skin['drawEnemy'] = (c, i, x, y, time, mercy, battle, pose)
 - `drawSprite` 默认锚点在原始帧底边中央，适合地图脚底坐标。战斗敌人以中心定位，可使用上例的锚点。`flipX` 和 `flipY` 围绕锚点镜像。透明边缘被裁去后仍按原始尺寸定位。
 - JSON 中的 `meta.image` 不会被加载。`frameTags` 支持正播、倒播、往返和反向往返。没有标签时生成 `default` 循环。导入器保留每一帧的毫秒时长。它只支持单张图集，不能直接解析 `.aseprite` 二进制文件。
 
+### 角色、NPC 与粒子分层
+
+通过 `layers.party`、`layers.enemy`、`layers.walker` 或 `layers.npc` 为角色添加动效。每次安装传入自己的作用域，用 `next()` 绘制下一层。通过 `action:cue` 对准实际出手时刻，敌方发射用 `arena:volley` 和 `EnemyPose.cast`。动画和受击反应只消费状态。需要按秒运行的火花用 `Particles`，通过 `drawParticles` 或自定义画笔输出。可直接参考[敌人姿势](../src/example/relay/pose.ts)和[场景粒子](../src/example/relay/night-stage.ts)。
+
 ## 普通网格图
 
 ```ts

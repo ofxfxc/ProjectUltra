@@ -48,6 +48,14 @@ export const quay: Room = {
 
 绘制队伍时读取 `world.hero` 和 `world.followers`。移动动画用各自的 `walk`、`running` 与 `dir`。画巡逻员要读 `world.npcs` 的实时坐标。按脚底 y 排序，头顶提示最后画。可将队员、地面物件放在同一次排序里，参考 [kit](../src/kit/index.ts)。
 
+## 让地图在剧情中变化
+
+`world.focus` 同时提供当前的 NPC、命中规则和距离。默认交互距离为 68，优先级为 0。可在 `NPC.interaction` 修改 `reach`、`priority`、`promptX` 与 `promptY`，或注册 `world.interactions.patch` 查询当前进度后返回新规则。主动触发使用 `world.interact(id)`。进行中的对白不会被覆盖。
+
+用 `Project.prefabs` 声明模板，再以 `world.place` 创建实例。模板可以生成对白、标签、巡逻行为和接触规则。ID 在房间内唯一，允许替换原对象。`world.remove` 写入离场标记，`world.resetObject` 恢复原配置。自定义地图要为新物件提供绘图逻辑。
+
+场景变化先发出 `room:before`。离开和进入分别使用 `room:leave` 与 `room:enter`。局部监听和动效挂在 `world.scene` 或 `api.forRooms` 传给你的作用域上。路人的视线、范围、持续停留和离开用 `watch` 描述。[可跨存档的投递例子](EVENTS.md) · [真实地图中的接线台](../src/example/relay/station.ts)。
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。

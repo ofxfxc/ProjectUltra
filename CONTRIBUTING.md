@@ -17,6 +17,9 @@
 | 一幕剧场、草稿或导出工程 | [创作页手册](docs/MAKER.md) | `npm run maker` 和 `npm run test:maker`。保留旧稿导入测试，确认单语导出不含作者未发布的译文 |
 | 战斗、弹幕、擦弹或回放 | [战斗手册](docs/BATTLE.md) | `npm run validate` 和 `npm test`。改动示例的可玩路径时复查[连战输入](tests/live-waves.test.mjs) |
 | 剧本、追逐、地图或新动画 | [世界](docs/WORLD.md)、[过场](docs/SCENES.md)、[动画](docs/SPRITES.md) | 试走触发区、跳过、读档与失败重试。检查旧进度需要的迁移 |
+| 插件和事件 | [生命周期、计时和存档](docs/EVENTS.md) · [插件协议](docs/PLUGINS.md) | `npm run test:addons`，覆盖中途安装、资源清理、异常、读档和重试 |
+| 气泡与排版 | [气泡工作台](docs/BUBBLES.md) | 核对三语、最大队伍、长词、分页、手动换行和触控命中 |
+| 夜间回线 | [玩法与源文件对应表](docs/NIGHTLINE.md) | `npm run test:nightline` 和 `npm run test:compact` |
 | 新增语言或修订三语词典 | [翻译说明](docs/I18N.md) | `npm run validate`，在窄屏上检查最长选项与战报 |
 | 公共 API | [引擎入口](src/engine/index.ts) | 补上 Doxygen 风格的 `@brief` 与相关参数说明。保持核心可在无浏览器环境运行 |
 

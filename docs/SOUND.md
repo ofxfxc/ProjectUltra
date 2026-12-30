@@ -75,6 +75,10 @@ voiceBank.set(8, {
 
 现在可以给地图台词或敌方发言设置 `voice: 8`，或在文中使用 `{voice:8}`。`{voice:off}` 让某一段安静，`{reset}` 恢复台词的默认声线。`voiceBank.remove(8)` 删除覆盖。详见[对白与过场](SCENES.md)。
 
+## 自定义事件声
+
+插件和场景可以直接调用 `playEffect` 叠加短包络或播放已解码的音频。它走音效音量，不占用全局事件名。[夜间回线的电话](../src/example/relay/receiver.ts)用几个错开的短音层分别模拟金属铃、机壳、拨片和拔线时的杂音。[接线互动](../src/example/relay/switchboard.ts)用模拟时钟安排提示，并在相同的模拟时刻判定按键。外部单文件插件可从 `PluginKit` 取得这些接口。
+
 ## 接入自己的录音
 
 把获得使用许可的 WAV 或 Ogg 放进模板 `src`。下面的异步函数解码自有音乐、脚步和两枚短音节。将返回的函数传给 `createTheme({ score })`。请根据录音长度修改 `loopStart`、`loopEnd`，它们以秒为单位，前奏仅播放一次。

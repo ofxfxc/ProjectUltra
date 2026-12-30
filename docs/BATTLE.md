@@ -88,11 +88,21 @@ export const beacon: EncounterSpec = {
 
 ## 怪物如何一起行动
 
-不配置策略时，遭遇按 `waves` 循环。配置 `strategy` 后，每个仍在场的敌人在玩家结算后各运行一次。可使用上次的 `previous`、当前状态和回合选择攻击、目标和发言。只返回 `lines` 可单独说话，返回 `undefined` 可以休息。
+0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。
+
+每个 `EnemyAgent` 有自己的状态、记忆与随机流。在 `Enemy.setup` 里给这一名角色安装效果。用 `agent.active` 和 `live` 判断同伴还在不在，用 `enemy:leave` 区分离场原因。对单人意图监听 `enemy:intent`。编队规则 `coordinate` 在所有活跃个体选招之后运行，可以把两个意图合为一招、调整延迟或替换目标。最后由 `team:intents` 接收整份计划。参看[双人夜班](NIGHTLINE.md)和[策略实现](../src/engine/encounter/strategy.ts)。
 
 同一回合的波次共享战斗框与灵魂。第一层提供基础控制和场地，持续时间取最长的一层。请统一初始边界、旋转、模式、盾方向数和冲刺控制，避免两名敌人同时接管同一属性。退场的敌人下轮不会出手。子弹与分裂弹继承来源，`respond(report, contacts)` 的第一项是整波报告，第二项仅统计这个来源。`inflict` 只在实际伤害穿透护盾时附加状态。
 
-敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，防御始终可用，菜单伤害至少留下 1 HP。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
+敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，原生 `locked` 不锁防御，菜单伤害至少留下 1 HP。自定义指令树可以自行安排防御。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
+
+## 从打开菜单到效果落地
+
+`EncounterSpec.commands` 支持多级节点、原生命令、动态可见性、子页和自定义执行函数。用键名识别选项。打开子页的路径为 `menu:before`、`menu:open`、实际切页、`menu:after`。要在上级入口拦截，监听 `menu:open`。要知道新按钮的坐标，等 `menu:after` 再查 `battle.buttons`。用 `commands.patch` 改树，用 `menuEffects.patch` 改命中框、标记点、导航和危险物。
+
+`plan:before` 可以取消提交或替换命令。临时互动结束后把结果放到 `Command.data`，通过 `battle.submit` 再次检查目标、队员、TP 和库存。重新提交时用数据标记区分两次请求，避免重复弹出互动。自制命令要明确自己是打开新流程、正式提交，还是调用 `battle.leave` 离开。[节奏接线示例](../src/example/relay/switchboard.ts) 使用 `present`，同时支持确认键、触屏和取消。只有栈顶活动消费输入。
+
+结算和演出在不同时刻。修改逻辑状态请看 `action:result`、`action:change`。让粒子、声音与画面对齐请看 `action:cue` 的 `start`、`impact`、`end`、`skip`。失败的结算会发出 `action:reject`，检查 `issue` 和失败计划。战斗内部的计划与资源可以回退，插件写出的外部数据请由作者自行管理。
 
 ## 七种灵魂和特殊弹体
 
@@ -108,7 +118,11 @@ export const beacon: EncounterSpec = {
 
 `a.setMode` 可以在同一波里切换形态。`sequence` 按时间调度，`repeat` 包含第一次。`ring`、`spread`、`beam`、`drop` 可生成圆环、扇形、预警光束与拾取物。`warning` 期间弹体仍在运动，`lifetime` 从生成时开始计时。`rule: 'moving'` 只伤害移动者，`'still'` 只伤害静止者。`tick` 在运动前执行，`onEvent` 可处理接触并发射下一步才开始移动的子弹。
 
+内置模式可以再叠加控制规则。`ArenaOptions.controls` 和 `arena.controls.patch` 接收屏幕输入。`ArenaOptions.motion` 和 `arena.motion.patch` 在每个物理步修改局部坐标，之后仍会限制边界并做连续碰撞。见[风场例子](PLUGINS.md)。要处理每个物体，按需订阅 `bullet:before`、`bullet:spawn`、`bullet:tick`、`bullet:overlap`、`bullet:contact` 与 `bullet:remove`。只有全场风力或统计需求时，按场遍历通常更快。[性能数据](PERFORMANCE.md)
+
 ## 擦弹与暗战
+
+普通画面显示短暂的空心心形，先画余辉再画弹体和灵魂。精确半径只在调试显示。可以通过 `layers.graze` 包装或替换，效果层不会改变近擦判定。
 
 `radius` 控制受击核心，`grazeRadius` 默认在它外面再扩 10 像素。使用 `continuousGraze` 后，第一次近擦默认得到 2 TP、缩短 1/30 秒，持续贴边每秒继续累计同样的量。小数保存在波次内，只有整点进入战斗 TP。前者点亮轮廓并触发音效，持续贴边维持较暗的轮廓。无敌时不刷分，最后 1/3 秒受到保护。单发可设 `graze: false` 禁用，或用 `graze` 与 `bonus` 改写点数和时间。
 
@@ -140,6 +154,8 @@ export function secondTurn(project: Project, id: string) {
 - [双敌检票](../src/example/railway/inspection.ts) 使用相同的两套波次，按回合交换发射者。[守夜人](../src/example/chapter.ts) 前两轮全员攻击，随后防御，进入第 5 回合时剩 72/286 HP，再次使出的钟摆会加速。两者都沿用正式战斗的工厂。
 
 ## 录制与验证
+
+训练、录制和定位都会加载项目内置插件。工作台开始录制时还会锁定已安装的扩展。文件中只保留按键、指针和结果摘要。要在别的设备复现自定义运动，先在宿主安装同版本扩展。新录制以 60 Hz 采集输入，活动中的确认键也会保留按下边沿。回放定位会重建整段进度，程序化创建的 `WaveRun` 用完后调用 `dispose()`。
 
 ```ts
 import { WaveRun, type Project } from 'project-ultra'

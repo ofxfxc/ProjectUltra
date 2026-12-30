@@ -77,9 +77,13 @@ const game = new Game(story)
 - 通过 `choices[i].lines` 嵌入子剧情，结束后接回原对话。确认后先执行本行事件，再执行选项事件，最后检查下一行条件。对话可选 `portrait`、`voice`、`speed`，由宿主决定表现。
 - `touch` 是自动触发距离，以脚底中心的像素距离计算。跨入范围时触发一次，再次进入可重复触发。普通 NPC 推荐至少 20 像素，地面机关可加 `passable: true`。出生时已在范围内不会自动触发。
 
+通过 `when.test` 可在数据条件之外编写自定义谓词。它应当只读，因为显示、按键与确认会多次检查。提交时使用 `run` 或 `emit`，后者接受 `user:` 开头的事件名。调用顺序与传入类型见[事件手册](EVENTS.md)和[剧情适配器](../src/engine/world/narration.ts)。
+
 ## 奖励与战斗
 
 `reward` 支持 `gold`、`item`、`gear`、`count` 和 `heal: true`。物品和装备使用各自的目录下标，`count` 默认各一件，金币不乘数量。治疗会恢复全队。商店事件在调用 `game.closeShop()` 后执行。遭遇事件在玩家确认胜利后执行，战败不会消耗背包物品、提交奖励或写入本次标记。全部敌人被饶恕时写入 `onSpare`，至少一个敌人被击倒的胜利写入 `onDefeat`。
+
+战斗胜利与剧情撤离默认提交可用的剩余生命、消耗品和脚本记忆。撤离使用 `battle.leave({ id, keepHP, keepItems, keepMemory })`，三个布尔开关分别允许丢弃对应变化。撤离不会触发胜利奖励。失败和重试恢复战前脚本记忆、剧情延迟信号与事件随机位置。`battle:result` 在提交之前，`battle:closed` 在地图恢复后。后续对白若要区分多种撤离路线，可读 `battle.departure?.id`，然后决定要和谁互动。
 
 ## 菜单接口
 
@@ -98,6 +102,12 @@ const game = new Game(story)
 界面从 `game.gold`、`game.bag`、`game.gear` 和 `game.equipped` 获取余额、道具、未穿戴数量和各角色槽位。换装会按配置重新计算 `game.party` 的攻击与防御。装备攻击作用于普通攻击。防御先抵消伤害，剩余至少一点，再应用回合防御。
 
 开启 `armorSlots: 2` 后，角色可同时穿戴 `weapon`、`armor`、`armor2`。两个防具槽使用同一类目录。给单件装备加 `wearers: ['loy']` 可以限制使用者。`game.fits(0, 1, 'armor2')` 只检查适用性。`game.outfit(0, 'armor2', 1)` 预览穿戴结果，省略末项预览卸下。用 `game.equip(0, 1, 'armor2')` 消耗一件库存。装备的 `grazeBonus` 会与全队和本波的设置合并。
+
+### 交易、报价和子页
+
+`game.quote` 和 `game.prices.patch` 共用同一套报价，展示价格和最终扣费应从相同上下文计算。使用 `campaign:before` 取消一项交易或奖励，成功后才会发出 `campaign:after`。手动授予资源使用 `game.award`。不要在同一结算回调中递归发起另一笔交易。
+
+`game.panels.patch` 可以插入条目，指定 `key`、`label`、`meta`、`hint` 与 `accept`。用 `open('user:…')`、`back()`、`close()` 和 `notice()` 导航，监听 `panel:before`、`panel:focus` 等事件。见[行旅手记源码](../addons/field-notes.mjs)和[插件手册](PLUGINS.md)。
 
 ## 招募、隐藏事件与重试
 

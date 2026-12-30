@@ -9,9 +9,10 @@
 | [一幕剧场](http://127.0.0.1:5173/maker.html) | 离线可用的[冒险创作页](MAKER.md)，带剧本、地图、战斗和弹幕编辑 |
 | [工作台](http://127.0.0.1:5173/) | 剧情、独立战斗和弹幕练习。加 `?debug=1` 自动打开 F3 |
 | [剧情版](http://127.0.0.1:5173/adventure.html) | 从标题开始，去掉调试面板，适合发给试玩玩家 |
+| [夜间回线](http://127.0.0.1:5173/nightline.html) | 直达中继站，使用独立的标题画面和本地进度 |
 | [调试版](http://127.0.0.1:5173/debug.html) | 未压缩并内联源码映射，F3 默认展开。可在开发者工具给原始 TS 下断点 |
 
-工作台、剧情版和调试版在收到请求时打包。修改文件后刷新即可。一幕剧场需要把独立模板与实际的引擎 TGZ 封在一起，开发服务器启动前生成一次。更新引擎、编辑器或模板后，在另一个终端运行 `npm run maker`，完成后刷新创作页。可设置 `PORT` 更换端口。开发模式不执行完整内容校验。准备分享前先运行 `npm run build`。工作台和剧情版保存在 Git 中，`debug.html`、`maker.html`、`dist/`、`artifacts/` 由构建生成。调试源码映射可能包含整个剧本，发出前请考虑剧透。
+工作台、两种剧情版和调试版在收到请求时打包。修改文件后刷新即可。一幕剧场需要把独立模板与实际的引擎 TGZ 封在一起，开发服务器启动前生成一次。更新引擎、编辑器或模板后，在另一个终端运行 `npm run maker`，完成后刷新创作页。可设置 `PORT` 更换端口。开发模式不执行完整内容校验。准备分享前先运行 `npm run build`。工作台和剧情版保存在 Git 中，`debug.html`、`nightline.html`、`maker.html`、`dist/`、`artifacts/` 由构建生成。调试源码映射可能包含整个剧本，发出前请考虑剧透。
 
 ## 复现一次失败
 
@@ -20,6 +21,12 @@
 3. 展开输入录制，开始录制后从波次起点操作。播放或导出 JSON，再用相同版本导入复查。记录仅包含当前练习波次，剧情状态和音视频不在里面。脚本变动后如果摘要不同，面板会报告差异。
 4. 对地图问题，选择房间跳转，在临时剧情里设置或移除标记。打开几何显示检查障碍物、跟随轨迹、巡逻视野和事件区。在测试副本中保存、读取和导入会禁用。点恢复或关闭面板返回原有进度。
 5. 提交问题时附上版本号、操作系统、浏览器、房间或波次、输入方式、复现步骤、预期与实际结果。如果是弹幕判定问题，最好附上最短的录制文件。若是存档问题，请先检查文件中是否有不希望公开的内容。
+
+### 扩展与故障
+
+按 F3 打开事件与错误诊断。打开跟踪后再执行一次按键，选择合适的目标、事件名或插件名筛选。导出的 JSON 保存有界事件链、取消原因和重复异常。涉及单弹时才开启高频记录。分享前检查调用栈和消息。宿主最后一层保护会在帧错误后暂停，定位错误、撤掉出错扩展后可以尝试单步或按 P 继续。逻辑回调不支持 Promise。离线插件的信任边界见[插件指南](PLUGINS.md)。
+
+录制在创建时锁定本地扩展列表。分享录像时注明引擎、项目和扩展版本。播放文件不会从中读取任何插件脚本。核对画面以外，也要确认命中次数和结束摘要。
 
 ## 把一次成功操作交给其他创作者
 
@@ -56,6 +63,8 @@ git diff --check
 
 浏览器测试使用 Playwright Core，支持手动指定 `CHROME_PATH`。找不到浏览器时可以用 `node node_modules/playwright-core/cli.js install chromium`。首次安装开发依赖需要联网。单页运行时无需联网。性能测试单独运行，详见[测量方法](PERFORMANCE.md)。
 
+`npm run test:addons` 验证本地模块、工作台气泡编辑与诊断导出。`npm run test:nightline` 和 `npm run test:compact` 分别验证短篇与压缩版。已安装 Playwright 的 Firefox 时可设置 `USE_FIREFOX=1` 对这三项复测。压缩和优化都是构建工具的选项，见[构建方式](BUILD.md)。
+
 ## GitHub 工作流
 
 | 事件 | 工作流 | 结果 |
@@ -71,6 +80,6 @@ git diff --check
 2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html` 和 `docs/API.md` 已提交。工作区应当干净，包括未跟踪文件。
 3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.6.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
 4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.6.0 -m "ProjectUltra v0.6.0"` 标记已验证的提交，再运行 `git push origin v0.6.0`。标签和包版本不一致时打包会停止。
-5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对四个 HTML、源码 ZIP、模板 ZIP、素材 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
+5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对六个 HTML、三个示例插件、源码 ZIP、模板 ZIP、素材 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)
