@@ -2,10 +2,26 @@
 import { readFile } from 'node:fs/promises'
 import { zipSync, unzipSync, strToU8 } from 'fflate'
 import { readArtBook } from '../../src/author/index.ts'
+import { holidayArt } from '../../src/maker/examples/holiday-art.ts'
 import { filmArt } from '../../src/maker/examples/film-art.ts'
 import { depthArt } from '../../src/maker/examples/depth-art.ts'
 import { theatreArt } from '../../src/maker/examples/duet-art.ts'
 import { spriteArchive } from '../../src/maker/art/package.ts'
+
+const roofNotes = `影子放假那天
+请先另存自己的剧本。打开同名范例，在「原画」中导入 Rooftop.art.json 可以替换全套图集和分配。要借用一张图，在对应角色或物件处导入子目录里的 Sprite.sprite.json。
+tang、mica 是地图角色，umbrella、scarf 是战斗动作。风向鱼和打卡钟各有独立的出招、受击和同伴反应。天光、云、远楼、近楼和缆车分开滚动。结尾车厢的透明窗在 tram 中。
+
+A Day Off
+Save a copy first. Import Rooftop.art.json under Art to replace all sprites and assignments in this story. To use a single actor, import Sprite.sprite.json from its folder.
+Use tang and mica for walking, umbrella and scarf for combat. Windfin and Punchclock react to each other. Sky, clouds, city, rooftops and cable cars move on separate layers. The tram has transparent windows.
+
+影の休日
+先に台本を保存してください。作例の「原画」で Rooftop.art.json を開くと、画像と割り当てがすべて置き換わります。単体の画像なら、対象を選んで各フォルダーの Sprite.sprite.json を開きます。
+歩行は tang と mica、戦闘は umbrella と scarf です。敵のふたりは相方に反応します。空、雲、遠景、ビル、ゴンドラは別レイヤーです。最後のゴンドラ（tram）の窓は透けています。
+
+MIT · ProjectUltra contributors · See LICENSE
+`
 
 const filmNotes = `散场以后
 先另存自己的剧本。在「一幕剧场」的同名副本中选择「原画」，导入 Cinema.art.json 可替换整套绑定。单个图集在各自目录的 Sprite.sprite.json 中。
@@ -50,6 +66,7 @@ MIT · ProjectUltra contributors · See LICENSE
 `
 /** @brief 与创作页导出同格式。固定画册和单张图的来源，避免维护两套动画定义。 */
 export const theatreArchive = () => artArchive('Theatre', theatreArt('zh-CN'), instructions)
+export const rooftopArchive = () => artArchive('Rooftop', holidayArt('zh-CN'), roofNotes)
 export const cinemaArchive = () => artArchive('Cinema', filmArt('zh-CN'), filmNotes)
 export const weatherArchive = () => artArchive('Weather', depthArt('zh-CN'), weatherNotes)
 

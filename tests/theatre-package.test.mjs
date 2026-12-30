@@ -2,7 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
-import { theatreArchive, weatherArchive } from '../tools/maker/theatre.mjs'
+import { theatreArchive, weatherArchive, rooftopArchive } from '../tools/maker/theatre.mjs'
+import { holidayArt } from '../src/maker/examples/holiday-art.ts'
 import { depthArt } from '../src/maker/examples/depth-art.ts'
 import { theatreArt } from '../src/maker/examples/duet-art.ts'
 import { readArtBook } from '../src/author/index.ts'
@@ -10,6 +11,7 @@ import { readArtwork } from '../src/maker/art/files.ts'
 
 for (const [name, archive, create, count] of [
   ['Theatre', theatreArchive, theatreArt, 5],
+  ['Rooftop', rooftopArchive, holidayArt, 22],
   ['Weather', weatherArchive, depthArt, 13],
 ])
   test(name + ' 画册完整往返，PNG 和标签、独立角色包分别还原同一对象', async () => {
