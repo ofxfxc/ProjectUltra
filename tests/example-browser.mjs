@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { importFile } from '../src/maker/files.ts'
 import { bowlOfMoonlight } from '../src/maker/examples/moon.ts'
+import { applauseForTwo } from '../src/maker/examples/duet.ts'
 import { returnPost } from '../src/maker/examples/post.ts'
 import { eighthBell } from '../src/maker/examples/bell.ts'
 
@@ -25,6 +26,19 @@ export async function exampleCopy(page) {
   await page.waitForSelector('#modules-list code')
   await hit('close')
 
+  await hit('duet-open')
+  await state('edit/story')
+  const show = applauseForTwo()
+  assert.equal(await title(), show.lines['zh-CN'].title)
+  await tab('battle')
+  await hit('rule-base')
+  await page.selectOption('#foe', 'enemy-1')
+  assert.equal(await page.inputValue('#edit-moth'), show.foes[0].lines['zh-CN'].moth)
+  await hit('rule-tab')
+  assert.equal(await page.inputValue('#who-0'), 'enemy-0')
+  await tab('story')
+  await hit('sample-back')
+  assert.deepEqual(await cache(), main)
   await hit('post-open')
   await state('edit/story')
   assert.equal(await title(), returnPost().lines['zh-CN'].title)
