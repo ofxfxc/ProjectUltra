@@ -71,6 +71,11 @@ export function spareWire(d: Draft) {
         ([, page]) =>
           page.climate?.some((row) => row.when === c) ||
           page.lens?.shots.some((row) => row.when === c) ||
+          page.logic?.some(
+            (row) =>
+              row.tests.some((t) => t.type === 'gate' && t.key === c) ||
+              row.actions.some((t) => t.type === 'wire' && t.channel === c),
+          ) ||
           page.map.ground?.layers[c] ||
           page.map.ground?.plates.some((p) => p.channel === c),
       ) &&

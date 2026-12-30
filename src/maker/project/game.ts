@@ -1,5 +1,6 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
+import { roomLogic } from './logic/runtime.ts'
 import { lensPlan } from './lens/binding.ts'
 import { storyboards } from './storyboards.ts'
 import { performances } from './performances.ts'
@@ -61,6 +62,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (places.some(([, page]) => page.map.ground)) plugins.push(groundStory(draft))
   if (pieces.length) plugins.push(scenePieces(draft))
   if (places.some(([, page]) => page.lens)) plugins.push(lensPlan(draft))
+  if (places.some(([, page]) => page.logic?.length)) plugins.push(roomLogic(draft))
   const scenes = storyboards(pieces, draft.art)
   if (scenes) plugins.push(scenes)
   if (pieces.some(pinned)) plugins.push(attachments(draft))

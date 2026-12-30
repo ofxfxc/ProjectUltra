@@ -1,4 +1,6 @@
 /** @file 小型连通地图。首张地图保留旧版位置，其余地图与它共用同一套结构和校验。 */
+import type { RoomRule } from './logic/model.ts'
+import { readRules } from './logic/read.ts'
 import { readLens } from './lens/read.ts'
 import type { LensPlan } from './lens/model.ts'
 import type { Draft, Locale } from './draft.ts'
@@ -20,6 +22,7 @@ export interface District {
   map: Placement
   climate?: Climate[]
   lens?: LensPlan
+  logic?: RoomRule[]
   pieces?: Piece[]
 }
 export interface Annex extends District {
@@ -70,6 +73,7 @@ function readPage(src: Record<string, unknown>): District {
   return {
     map,
     ...(climate ? { climate } : {}),
+    ...(src.logic === undefined ? {} : { logic: readRules(src.logic) }),
     ...(src.lens === undefined ? {} : { lens: readLens(src.lens) }),
     ...(place ? { place } : {}),
     ...(pieces.length ? { pieces } : {}),

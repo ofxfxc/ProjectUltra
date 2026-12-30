@@ -1,0 +1,159 @@
+/** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
+import { gardenTiles } from '../../../kit/index.ts'
+import { object, valid, pick, integer } from '../schema.ts'
+import { channels, writes } from '../signals.ts'
+import { patchKeys } from '../ground.ts'
+import { facings } from '../route.ts'
+import {
+  checks,
+  orders,
+  states,
+  stocks,
+  sounds,
+  keys,
+  comparisons,
+  phases,
+  limits,
+  type RoomRule,
+  type Fact,
+  type Order,
+} from './model.ts'
+
+function list(value: unknown, n: number, path: string) {
+  valid(Array.isArray(value) && value.length >= 1 && value.length <= n, path)
+  return value
+}
+function bool(value: unknown, path: string) {
+  valid(typeof value === 'boolean', path)
+  return value
+}
+function id(value: unknown, path: string) {
+  valid(typeof value === 'string' && /^[a-z][a-z0-9_-]{0,39}$/.test(value), path)
+  return value
+}
+function actor(value: unknown, path: string, target = false) {
+  const call = typeof value === 'string' && /^(guide|stray|prop-[a-z0-9]{1,24}(-prize)?)$/.test(value)
+  valid(
+    typeof value === 'string' && (call || (!target && (value === '$hero' || value === '$ally1'))),
+    path,
+  )
+  return value
+}
+function box(raw: unknown, at: string) {
+  const r = object(raw, at)
+  const x = integer(r.x, [0, 767], at + '.x')
+  const y = integer(r.y, [0, 431], at + '.y')
+  return { x, y, w: integer(r.w, [1, 768 - x], at + '.w'), h: integer(r.h, [1, 432 - y], at + '.h') }
+}
+function fact(raw: unknown, path: string): Fact {
+  const r = object(raw, path)
+  const type = pick(checks, r.type, path + '.type')
+  const inverse = r.not === undefined ? {} : { not: bool(r.not, path + '.not') }
+  switch (type) {
+    case 'always':
+      return { type, ...inverse }
+    case 'shot':
+      return {
+        type,
+        ...inverse,
+        shot: id(r.shot, path + '.shot'),
+        settled: bool(r.settled, path + '.settled'),
+      }
+    case 'gate':
+      return { type, ...inverse, key: pick(patchKeys, r.key, path + '.key') }
+    case 'key':
+      return {
+        type,
+        ...inverse,
+        key: pick(keys, r.key, path + '.key'),
+        held: bool(r.held, path + '.held'),
+      }
+    case 'stock':
+      return {
+        type,
+        ...inverse,
+        stock: pick(stocks, r.stock, path + '.stock'),
+        min: integer(r.min, [0, limits.count], path + '.min'),
+      }
+  }
+  const base = { ...inverse, actor: actor(r.actor, path + '.actor') }
+  switch (type) {
+    case 'area':
+      return { type, ...base, box: box(r.box, path + '.box') }
+    case 'tile':
+      return { type, ...base, tile: pick(gardenTiles, r.tile, path + '.tile') }
+    case 'patrol':
+      return { type, ...base, state: pick(states, r.state, path + '.state') }
+    case 'facing':
+      return { type, ...base, dir: pick(facings, r.dir, path + '.dir') }
+    case 'present':
+      return { type, ...base }
+    case 'distance':
+    case 'sight': {
+      const other = actor(r.other, path + '.other')
+      const radius = integer(r.radius, [0, limits.radius], path + '.radius')
+      return type === 'distance'
+        ? { type, ...base, other, radius }
+        : { type, ...base, other, radius, angle: integer(r.angle, [1, 360], path + '.angle') }
+    }
+  }
+}
+function order(raw: unknown, path: string): Order {
+  const r = object(raw, path)
+  const phase = pick(phases, r.phase, path + '.phase')
+  const type = pick(orders, r.type, path + '.type')
+  switch (type) {
+    case 'wire':
+      return {
+        type,
+        phase,
+        channel: pick(channels, r.channel, path + '.channel'),
+        write: pick(writes, r.write, path + '.write'),
+      }
+    case 'call':
+      return { type, phase, actor: actor(r.actor, path + '.actor', true) }
+    case 'focus':
+      return { type, phase, shot: id(r.shot, path + '.shot'), snap: bool(r.snap, path + '.snap') }
+    case 'sound':
+      return { type, phase, sound: pick(sounds, r.sound, path + '.sound') }
+  }
+}
+export function readRules(value: unknown): RoomRule[] {
+  const used = new Set<string>()
+  return Array.from(list(value, limits.rules, 'logic'), (raw, n) => {
+    const path = 'logic.' + n,
+      r = object(raw, path)
+    const key = id(r.id, path + '.id')
+    valid(!used.has(key), path + '.id')
+    used.add(key)
+    const title = r.title
+    valid(
+      typeof title === 'string' && title.length <= limits.title && !/[\r\n]/.test(title),
+      path + '.title',
+    )
+    const ms = (field: string) => integer(r[field], [0, limits.ms], path + '.' + field)
+    const period = ms('period')
+    const actions = Array.from(list(r.actions, limits.orders, path + '.actions'), (o, i) =>
+      order(o, path + '.actions.' + i),
+    )
+    valid(
+      period >= limits.period || (!period && actions.every((a) => a.phase !== 'pulse')),
+      path + '.period',
+    )
+    return {
+      id: key,
+      title,
+      enabled: bool(r.enabled, path + '.enabled'),
+      match: pick(comparisons, r.match, path + '.match'),
+      rise: ms('rise'),
+      fall: ms('fall'),
+      period,
+      chance: integer(r.chance, [0, 100], path + '.chance'),
+      once: bool(r.once, path + '.once'),
+      tests: Array.from(list(r.tests, limits.checks, path + '.tests'), (t, i) =>
+        fact(t, path + '.tests.' + i),
+      ),
+      actions,
+    }
+  })
+}

@@ -1,0 +1,43 @@
+/** @file 物件按标识连线。所引用的镜头或布景暂时拆掉时保留原始定义，便于撤销和修复。 */
+import type { District } from '../atlas.ts'
+import { pinned } from '../pin.ts'
+import type { RoomRule } from './model.ts'
+
+/** @brief 隐藏的物件仍可成为条件。随身挂件只有画面，不是可交互对象。 */
+export function actors(page: District, interactive = false) {
+  const ids: string[] = interactive ? [] : ['$hero', '$ally1']
+  if (page.map.guide !== false) ids.push('guide')
+  if (page.map.behavior !== 'absent') ids.push('stray')
+  for (const p of page.pieces ?? []) {
+    if (pinned(p) || (interactive && p.act === 'idle')) continue
+    ids.push(p.id)
+    if (p.act === 'drop') ids.push(p.id + '-prize')
+  }
+  return ids
+}
+
+/** @brief 找出缺失的连接。整条停用，防止对象删除后反向条件误触发。 */
+export function missing(page: District, rule: RoomRule) {
+  const all = actors(page)
+  const canCall = actors(page, true)
+  const absent = new Set<string>()
+  for (const part of [...rule.tests, ...rule.actions]) {
+    if ('actor' in part && !(part.type === 'call' ? canCall : all).includes(part.actor))
+      absent.add(part.actor)
+    if ('other' in part && !all.includes(part.other)) absent.add(part.other)
+    if ('shot' in part && !page.lens?.shots.some((s) => s.id === part.shot)) absent.add(part.shot)
+    if (part.type === 'tile' && !page.map.ground) absent.add('ground')
+  }
+  return [...absent]
+}
+
+/** @brief 复制房间时，条件和动作都跟随新物件，包括箱中生成的奖励。 */
+export function remapRules(rules: RoomRule[], ids: ReadonlyMap<string, string>) {
+  const swaps = new Map(ids)
+  for (const [a, b] of ids) swaps.set(a + '-prize', b + '-prize')
+  for (const rule of rules)
+    for (const item of [...rule.tests, ...rule.actions]) {
+      if ('actor' in item) item.actor = swaps.get(item.actor) ?? item.actor
+      if ('other' in item) item.other = swaps.get(item.other) ?? item.other
+    }
+}

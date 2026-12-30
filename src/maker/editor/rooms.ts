@@ -6,6 +6,7 @@ import type { Draft } from '../project/draft.ts'
 import { clearFloor, originalMap, separated } from '../project/placement.ts'
 import { gallery } from './bridge.ts'
 import { blankGround } from '../project/ground.ts'
+import { remapRules } from '../project/logic/references.ts'
 import { newPiece, clearStart, maxPieces, type Piece } from '../project/pieces.ts'
 import { homeId, type Route } from '../project/route.ts'
 import { freeSpot, makePiece } from './board.ts'
@@ -49,6 +50,7 @@ function duplicate(d: Draft, from: string, origin: District, room: Annex) {
   room.map = structuredClone(origin.map)
   if (origin.climate) room.climate = structuredClone(origin.climate)
   if (origin.lens) room.lens = structuredClone(origin.lens)
+  if (origin.logic) room.logic = structuredClone(origin.logic)
   if (!origin.pieces?.length) return
   // 跨房间挂件在副本里本来就会跟随。只复制本地定义，避免两个图层完全重叠。
   const copied = structuredClone(origin.pieces.filter((p) => !p.pin?.across))
@@ -71,6 +73,7 @@ function duplicate(d: Draft, from: string, origin: District, room: Annex) {
     route.to = room.id
     if (route.anchor) route.anchor = ids.get(route.anchor)
   }
+  if (room.logic) remapRules(room.logic, ids)
   room.pieces = copied
 }
 export type BuildRoom = 'pair' | 'blank' | 'copy'
