@@ -1,4 +1,5 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
+import { Exclusive } from './events/exclusive.ts'
 import { advanceTime, EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
 import { controllers } from './arena/motion.ts'
 export type { ArenaInput, SoulMotion } from './arena/motion.ts'
@@ -35,6 +36,7 @@ const eps = 1e-10
 
 /** @brief 固定时间步的单轮模拟。重复运行同一脚本可使用同一个 seed。 */
 export class Arena {
+  private readonly stepping = new Exclusive()
   /** @brief 变换按键和屏幕指针，先于内置技能的按键边沿检测。 */
   readonly controls: ReturnType<typeof controllers>['controls']
   /** @brief 在内置运动后、连续碰撞前，按物理步变换局部位置。可支持传送带、风场与自定义控制器。 */
@@ -261,6 +263,13 @@ export class Arena {
    * @return 本次更新新增的总伤害和 TP。逐次命中、回血和擦弹请读取 contacts。
    */
   update(dt: number, held: ReadonlySet<string>, target?: Point): { damage: number; tp: number } {
+    if (this.scope.disposed) return { damage: 0, tp: 0 }
+    return this.stepping.run(this.events, 'Arena.update', { damage: 0, tp: 0 }, () =>
+      this.tick(dt, held, target),
+    )
+  }
+
+  private tick(dt: number, held: ReadonlySet<string>, target?: Point): { damage: number; tp: number } {
     if (!Number.isFinite(dt) || dt < 0 || (target && ![target.x, target.y].every(Number.isFinite)))
       throw RangeError('时间增量或指针目标无效')
     this.contacts.length = 0

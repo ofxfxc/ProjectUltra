@@ -1,3 +1,4 @@
+import { Exclusive } from './events/exclusive.ts'
 import { Lifecycle } from './encounter/lifecycle.ts'
 import { CommandTree, type Row } from './encounter/tree.ts'
 import type { BattleInput, Departure, MenuSelection } from './encounter/events.ts'
@@ -68,6 +69,7 @@ export interface EncounterContext {
  * @details 每个实例只拥有一场遭遇的状态。可自定义界面或直接使用底层 Combat。
  */
 export class Encounter {
+  private readonly stepping = new Exclusive()
   readonly combat: Combat
   readonly events: GameBus
   readonly scope: GameScope
@@ -574,6 +576,12 @@ export class Encounter {
    * @param pointer 可选的闪避目标，使用弹幕场坐标。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    return this.stepping.run(this.events, 'Encounter.step', undefined, () =>
+      this.tick(dt, held, pressed, pointer),
+    )
+  }
+
+  private tick(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的战斗步长')
     if (this.scope.disposed) return
     if (routeActivity(this.events, dt, held, pressed, pointer)) return

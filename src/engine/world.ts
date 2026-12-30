@@ -1,4 +1,5 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
+import { Exclusive } from './events/exclusive.ts'
 import {
   routeActivity,
   topActivity,
@@ -81,6 +82,7 @@ export interface WorldContext {
 
 /** @brief 在房间中移动队伍、推进对话、请求遭遇。关卡数据由调用者提供。 */
 export class World {
+  private readonly stepping = new Exclusive()
   readonly i18n: I18n
   private readonly rooms = new Map<string, Room>()
   private field: Field
@@ -349,6 +351,10 @@ export class World {
    * @param pressed 新按下的动作，ok 交互或确认，方向选择分支。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
+    return this.stepping.run(this.events, 'World.step', undefined, () => this.tick(dt, held, pressed))
+  }
+
+  private tick(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
     if (!Number.isFinite(dt) || dt < 0 || this.location.disposed) return
     if (routeActivity(this.events, dt, held, pressed)) return
     const scene = this.scene,

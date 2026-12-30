@@ -123,12 +123,16 @@ export const delivery: Plugin = {
 | 生命周期与资源 | `game:start`、`game:restore`、`simulation:step`、`memory:change`、`locale:change`、`plugin:load` | [通用事件](../src/engine/events/game-events.ts) |
 | 地图、交互、对白和演出 | `room:before/leave/enter`、`world:input/motion`、`npc:before/interact/signal`、`dialogue:line/before/commit/end`、`script:before/after`、`scene:start/end`、`object:change` | [地图事件](../src/engine/world/events.ts) |
 | 购物、装备、背包 | `campaign:before/after`、`shop:open/close`、`panel:open/focus/before/after/close` | [资源结算](../src/engine/transactions.ts) · [自定义页面](../src/engine/panels.ts) |
-| 命令与行动 | `menu:before/open/after/back`、`plan:before/after`、`action:result/change/cue/reject`、`battle:beforeExit/exit/result` | [战斗事件](../src/engine/encounter/events.ts) |
+| 命令与行动 | `menu:before/open/after/back`、`plan:before/after`、`action:result/change/cue/reject`、`battle:beforeExit/exit/result/closed` | [战斗事件](../src/engine/encounter/events.ts) |
 | 个体与协作 | `enemy:enter/phase/intent/leave`、`team:intents`、`wave:start/contact/end`、`battle:damage/hurt` | [选择与合成](../src/engine/encounter/strategy.ts) |
 | 弹幕与灵魂 | `arena:create/step/reshape/mode/volley/dispose`、`bullet:before/spawn/tick/overlap/contact/remove` | [战场事件](../src/engine/arena/events.ts) |
 | 互动与粒子 | `activity:before/enter/input/leave`、`particle:before/born/tick/end` | [临时活动](../src/engine/events/activity.ts) · [粒子](../src/engine/particles.ts) |
 
 表中 `room:before/leave/enter` 表示三个独立的事件名，分别为 `room:before`、`room:leave` 和 `room:enter`。查看每个事件的载荷、目标和调用处，确认它是否支持取消。希望改变引擎尚未暴露的内部步骤时，可以在自己的模块使用 `Topic` 或扩展宿主。没有对每次属性赋值进行反射拦截。
+
+## 战斗与地图如何交接
+
+在 `battle:result` 中读取当前战斗并写入将要提交的草稿。`battle:closed` 在剧情资源已处理、旧战斗释放、地图对白恢复以后通知游戏级监听器。后者适合调用 `game.world.interact(id)`，有对白尚未结束时先等 `dialogue:end`。同一个实例的逻辑步不能嵌套，递归推进会产生 `reentry` 诊断。不同游戏的时钟仍可独立运行。[回归测试](../tests/reentry.test.mjs)
 
 ## 追一次因果链
 

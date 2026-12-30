@@ -57,6 +57,8 @@ export interface GameEvents
   'battle:start': { battle: Encounter }
   'battle:retry': { battle: Encounter; attempt: number; assisted: boolean }
   'battle:result': { battle: Encounter; result: 'won' | 'lost' | 'escaped' }
+  /** @brief 剧情结果已提交，旧战斗已释放，地图恢复了对白或自由移动。可在此衔接后续事件。 */
+  'battle:closed': { game: Game; battle: Encounter; result: 'won' | 'lost' | 'escaped' }
   'battle:dispose': { battle: Encounter }
   /** @brief 给纯数据剧本或跨插件约定的开放通道。 */
   [key: `user:${string}`]: unknown

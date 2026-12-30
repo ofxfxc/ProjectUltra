@@ -1,3 +1,4 @@
+import { Exclusive } from './events/exclusive.ts'
 import type { Arena } from './arena.ts'
 import { panelPipeline } from './panels.ts'
 import { PluginHost, type Plugin } from './plugins.ts'
@@ -53,6 +54,7 @@ export interface GameOptions {
 
 /** @brief 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。 */
 export class Game extends Campaign {
+  private readonly stepping = new Exclusive()
   readonly role: GameRole
   private readonly fields = new Set<Arena>()
   /** @brief 当前实例拥有的战场，包括训练和手动创建的局部战场。已撤销的作用域不会返回。 */
@@ -76,6 +78,7 @@ export class Game extends Campaign {
   private checkpointTimers?: DelayedSignal[]
   private checkpointSeed?: number
   private closing = false
+  private readonly retrying = new Exclusive()
   readonly project: Project
   readonly i18n: I18n
   battle?: Encounter
@@ -245,11 +248,17 @@ export class Game extends Campaign {
    * @param assisted 是否请求作者定义的援助。未开放时返回 false，保留战败界面。
    */
   retry(assisted = false) {
+    if (this.closing || this.restoring) return false
+    return this.retrying.run(this.events, 'Game.retry', false, () => this.restartBattle(assisted))
+  }
+
+  private restartBattle(assisted: boolean) {
     const battle = this.battle,
       id = this.world.encounter
     if (!id || !battle || battle.stage !== 'lost' || (assisted && !battle.aid)) return false
     const attempt = battle.attempt + 1
     if (this.events.emit('battle:retry', { battle, attempt, assisted }, id).cancelled) return false
+    if (this.closing || this.battle !== battle || battle.scope.disposed) return false
     const next = this.startBattle(id, this.party, this.bag, { losses: battle.attempt, assisted }, true)
     battle.dispose()
     if (this.checkpointTimers) this.timers.restore(this.checkpointTimers)
@@ -265,6 +274,13 @@ export class Game extends Campaign {
    * @return 回到地图时报告战斗结果。
    */
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
+    if (this.restoring || this.closing) return
+    return this.stepping.run(this.events, 'Game.step', undefined, () =>
+      this.tick(dt, held, pressed, pointer),
+    )
+  }
+
+  private tick(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point) {
     if (this.closing || !Number.isFinite(dt) || dt < 0) return
     if (routeActivity(this.events, dt, held, pressed, pointer)) return
     if (!this.battle) {
@@ -283,6 +299,7 @@ export class Game extends Campaign {
       advanceTime(this.events, dt, 'result')
       if (this.battle !== battle || battle.scope.disposed) return
       this.events.emit('battle:result', { battle, result: stage }, battle.id)
+      if (this.closing || this.battle !== battle || battle.scope.disposed) return
       const exit = battle.departure
       if (stage === 'won' || stage === 'escaped') {
         if (exit?.keepMemory !== false) this.memory.replace(battle.memory)
@@ -304,6 +321,8 @@ export class Game extends Campaign {
         combat.enemies.every((enemy) => enemy.spared),
         stage === 'won' ? victory(this.world, combat.enemies, this.project.recruits) : {},
       )
+      if (!this.closing)
+        this.events.emit('battle:closed', { game: this, battle, result: stage }, battle.id)
       return stage
     }
     this.battle.step(dt, held, pressed, pointer)
@@ -333,6 +352,8 @@ export class Game extends Campaign {
   restore(data: unknown): boolean {
     if (
       this.restoring ||
+      this.stepping.running ||
+      this.retrying.running ||
       this.closing ||
       this.events.current !== undefined ||
       this.events.clock.advancing
