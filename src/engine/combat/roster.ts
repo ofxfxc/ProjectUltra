@@ -2,7 +2,8 @@ import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
 import { integer, requireStat, validateEffect } from './rules.ts'
 
-function createHero(hero: Hero): HeroState {
+export function createHero(hero: Hero): HeroState {
+  requireStat(hero.reserve === undefined || typeof hero.reserve === 'boolean', hero.name)
   const maxHp = hero.maxHp ?? hero.hp
   requireStat(
     integer(maxHp, 1) &&
@@ -20,6 +21,47 @@ function createHero(hero: Hero): HeroState {
   })
   if (hero.grazeBonus !== undefined) hero = { ...hero, grazeBonus: combineGraze(hero.grazeBonus) }
   return { ...hero, skills, maxHp, defending: false, down: 0, statuses: [] }
+}
+
+export function createEnemy(enemy: Enemy): EnemyState {
+  requireStat(enemy.reserve === undefined || typeof enemy.reserve === 'boolean', enemy.name)
+  requireStat(
+    integer(enemy.hp, 1) &&
+      Number.isSafeInteger(enemy.defense ?? 0) &&
+      integer(enemy.fatigueLimit ?? 100, 1),
+    enemy.name,
+  )
+  const t = enemy.tiredAt ?? 0.5
+  requireStat(t === false || (Number.isFinite(t) && t >= 0 && t <= 1), enemy.name)
+  let hp = enemy.hp,
+    mercy = 0
+  const gates = enemy.gates?.map((g) => {
+    requireStat(
+      integer(g.hp, 1, hp - 1) && integer(g.mercy, mercy + 1, 99) && integer(g.rounds ?? 1, 1),
+      enemy.name,
+    )
+    hp = g.hp
+    mercy = g.mercy
+    return { ...g }
+  })
+  const acts = enemy.acts.map((act) => {
+    requireStat(integer(act.mercy), act.name)
+    requireStat(integer(act.cost ?? 0, 0, 100), act.name)
+    return { ...act, helpers: act.helpers && act.helpers !== 'all' ? [...act.helpers] : act.helpers }
+  })
+  return {
+    ...enemy,
+    gates,
+    acts,
+    maxHp: enemy.hp,
+    mercy: 0,
+    spared: false,
+    stage: 0,
+    stageTurns: 0,
+    tired: false,
+    fatigue: 0,
+    statuses: [],
+  }
 }
 
 type ResolvedRules = Readonly<BattleRules & Required<Pick<BattleRules, 'defendTP' | 'hitTP'>>>
@@ -71,45 +113,15 @@ export class Roster {
     }
     this.heroes = party.map(createHero)
     for (const h of this.heroes) if (!h.hp) h.down = rules.downTurns ?? 0
-    this.foes = enemies.map((enemy) => {
-      requireStat(
-        integer(enemy.hp, 1) &&
-          Number.isSafeInteger(enemy.defense ?? 0) &&
-          integer(enemy.fatigueLimit ?? 100, 1),
-        enemy.name,
-      )
-      const t = enemy.tiredAt ?? 0.5
-      requireStat(t === false || (Number.isFinite(t) && t >= 0 && t <= 1), enemy.name)
-      let hp = enemy.hp,
-        mercy = 0
-      const gates = enemy.gates?.map((g) => {
-        requireStat(
-          integer(g.hp, 1, hp - 1) && integer(g.mercy, mercy + 1, 99) && integer(g.rounds ?? 1, 1),
-          enemy.name,
-        )
-        hp = g.hp
-        mercy = g.mercy
-        return { ...g }
-      })
-      const acts = enemy.acts.map((act) => {
-        requireStat(integer(act.mercy), act.name)
-        requireStat(integer(act.cost ?? 0, 0, 100), act.name)
-        return { ...act, helpers: act.helpers && act.helpers !== 'all' ? [...act.helpers] : act.helpers }
-      })
-      return {
-        ...enemy,
-        gates,
-        acts,
-        maxHp: enemy.hp,
-        mercy: 0,
-        spared: false,
-        stage: 0,
-        stageTurns: 0,
-        tired: false,
-        fatigue: 0,
-        statuses: [],
-      }
-    })
+    this.foes = enemies.map(createEnemy)
+    requireStat(
+      this.foes.some((e) => !e.reserve),
+      '至少一位敌人上场',
+    )
+    requireStat(
+      this.heroes.some((h) => !h.reserve),
+      '至少一名队员上场',
+    )
     this.bag = items.map((item) => {
       requireStat(
         integer(item.count) &&

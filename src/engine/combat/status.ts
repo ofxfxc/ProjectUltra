@@ -88,6 +88,7 @@ export function finishTurn(r: BattleDraft) {
   const changes: Changes = []
   r.heroes.forEach((h, i) => {
     h.defending = false
+    if (h.reserve) return
     if (!h.hp) {
       if (h.down > 0 && --h.down === 0) {
         const amount = healHero(h, Math.ceil(h.maxHp / 6))

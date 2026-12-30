@@ -35,15 +35,18 @@ export function options(
       action === 'item' ||
       (action === 'magic' && allyEffect(b.party[b.actor].skills[detail]?.effect ?? {}))
     )
-      return b.party.map((h, id) => ({
-        id,
-        side: 'party' as const,
-        cost: action === 'magic' ? b.party[b.actor].skills[detail]?.cost : undefined,
-        text: tr.resolve(h.name),
-        hint: 'HP ' + h.hp + '/' + h.maxHp,
-      }))
+      return b.fielded.map((id) => {
+        const h = b.party[id]
+        return {
+          id,
+          side: 'party' as const,
+          cost: action === 'magic' ? b.party[b.actor].skills[detail]?.cost : undefined,
+          text: tr.resolve(h.name),
+          hint: 'HP ' + h.hp + '/' + h.maxHp,
+        }
+      })
     return b.enemies.flatMap((e, id) =>
-      e.hp && !e.spared
+      b.agents[id].active
         ? [
             {
               id,

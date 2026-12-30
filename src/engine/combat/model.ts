@@ -71,6 +71,8 @@ export type Skill = { name: string; cost: number; effect: Readonly<Effect>; hint
 
 /** @brief 队员配置。hp 为当前生命，省略 maxHp 时视为满血。 */
 export type Hero = {
+  /** @brief 暂在后备席。保留生命与状态，不参与选令、受击和回合计时。 */
+  reserve?: boolean
   /** @brief 加法叠加至全队的擦弹范围、TP、时间奖励。 */
   grazeBonus?: import('../arena/bonuses.ts').GrazeBonus
   /** @brief 稳定 ID，合同行动引用它，不依赖名字或译文。 */
@@ -117,6 +119,8 @@ export interface Act {
 
 /** @brief 敌人配置。每名敌人拥有独立的交互列表及饶恕增量。 */
 export interface Enemy {
+  /** @brief 候场中的敌人不选招、不占用屏幕位置，不计算胜负和招募。 */
+  reserve?: boolean
   id?: string
   tags?: readonly string[]
   seed?: number

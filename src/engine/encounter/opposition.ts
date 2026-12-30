@@ -88,12 +88,12 @@ export class Opposition {
     this.report.record(event)
     if (kind === 'graze') return this.notify('graze')
     if (kind === 'heal') {
+      const slots = b.fielded
+      const ratio = (index: number) => b.party[index].hp / b.party[index].maxHp
       const i =
-        target ??
-        b.party.reduce(
-          (best, h, j) => (h.hp / h.maxHp < b.party[best].hp / b.party[best].maxHp ? j : best),
-          0,
-        )
+        target === 'all' || (target !== undefined && slots.includes(target))
+          ? target
+          : slots.reduce((best, j) => (ratio(j) < ratio(best) ? j : best))
       if (i === 'all') b.party.forEach((_, j) => b.recover(j, amount))
       else b.recover(i, amount)
       return this.notify('heal')
@@ -104,13 +104,14 @@ export class Opposition {
         kind === 'perfect' || kind === 'parry' ? 'critical' : kind === 'guard' ? 'defend' : 'pulse',
       )
     if (!amount) return
-    const live = b.party.flatMap((h, i) => (h.hp ? [i] : []))
+    const live = b.living
     let choice = target
     if (choice === undefined && this.spec.hitTarget) {
       try {
         const requested = this.spec.hitTarget(b, this.hits)
         synchronous(requested)
-        if (!Number.isSafeInteger(requested) || !b.party[requested]) throw new RangeError('无效受击目标')
+        if (!Number.isSafeInteger(requested) || !b.party[requested] || b.party[requested].reserve)
+          throw new RangeError('无效受击目标')
         choice = requested
       } catch (error) {
         this.life.fault('hit-target', agent?.id ?? 'wave', error)

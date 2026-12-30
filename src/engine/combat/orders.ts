@@ -16,7 +16,7 @@ export class Orders {
     return this.queue.some((p) => p.actor === i || p.helpers.includes(i))
   }
   get actor() {
-    return this.roster.heroes.findIndex((h, i) => h.hp > 0 && !this.busy(i))
+    return this.roster.heroes.findIndex((h, i) => !h.reserve && h.hp > 0 && !this.busy(i))
   }
   get availableTP() {
     return budget(this.roster, this.queue)
@@ -33,11 +33,13 @@ export class Orders {
     if (!this.accepts(act, actor)) return
     const r = this.roster
     const ids =
-      act.helpers === 'all' ? r.heroes.map((_, i) => i) : (act.helpers ?? []).map((ref) => r.member(ref))
+      act.helpers === 'all'
+        ? r.heroes.flatMap((h, i) => (h.reserve ? [] : [i]))
+        : (act.helpers ?? []).map((ref) => r.member(ref))
     const out = new Set<number>()
     for (const i of ids) {
       if (i === actor) continue
-      if (!r.heroes[i]?.hp || this.busy(i)) return
+      if (!r.heroes[i]?.hp || r.heroes[i].reserve || this.busy(i)) return
       out.add(i)
     }
     return [...out]
@@ -71,7 +73,8 @@ export class Orders {
         break
       }
       case 'item':
-        if (this.availableItem(command.index) < 1 || !r.heroes[target]) return
+        if (this.availableItem(command.index) < 1 || !r.heroes[target] || r.heroes[target].reserve)
+          return
         if (
           !(r.bag[command.index].tp && !r.bag[command.index].reviveOnly && this.availableTP < 100) &&
           !r.heroes.some(
@@ -87,6 +90,7 @@ export class Orders {
         if (allyEffect(skill.effect)) {
           if (
             !r.heroes[target] ||
+            r.heroes[target].reserve ||
             !r.heroes.some((h, i) => (skill.effect.all || i === target) && canSupport(h, skill.effect))
           )
             return

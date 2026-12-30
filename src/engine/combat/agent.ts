@@ -1,6 +1,7 @@
 /** @file 每个敌方实例有自己的局部记忆、确定性随机流、冷却与选招规则。 */
 import { Dice } from '../events/dice.ts'
 import { Memory } from '../events/memory.ts'
+import { present } from './rules.ts'
 import type { Combat } from '../combat.ts'
 import type { EnemyTurn, Intent } from '../encounter/model.ts'
 
@@ -22,13 +23,13 @@ export class EnemyAgent {
   readonly dice: Dice
   private readonly ready = new Map<string, number>()
   private previous?: string
-  constructor(combat: Combat, index: number, id: string) {
+  constructor(combat: Combat, index: number, id: string, initial = combat.enemies[index]) {
     this.combat = combat
     this.index = index
     this.id = id
-    this.dice = new Dice(this.state.seed ?? ((index + 1) * 2654435761) >>> 0)
+    this.dice = new Dice(initial.seed ?? ((index + 1) * 2654435761) >>> 0)
     const used = new Set<string>()
-    for (const move of this.state.moves ?? []) {
+    for (const move of initial.moves ?? []) {
       const wait = move.cooldown ?? 0
       if (
         !move.id ||
@@ -45,7 +46,7 @@ export class EnemyAgent {
     return this.combat.enemies[this.index]
   }
   get active() {
-    return !!this.state.hp && !this.state.spared
+    return present(this.state)
   }
   get lastMove() {
     return this.previous

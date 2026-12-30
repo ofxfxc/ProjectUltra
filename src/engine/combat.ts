@@ -20,6 +20,8 @@ import type {
 import { EnemyAgent } from './combat/agent.ts'
 export { EnemyAgent, type EnemyMove } from './combat/agent.ts'
 import { Roster } from './combat/roster.ts'
+import { rearrange, type Deployment, type DeploymentResult } from './combat/deployment.ts'
+export type { Rotation, Deployment, DeploymentResult, RosterDelta } from './combat/deployment.ts'
 import { integer, present, validateAct } from './combat/rules.ts'
 import {
   modifier,
@@ -45,8 +47,12 @@ export class Combat {
   private readonly orders: Orders
   private state: CombatPhase = 'plan'
   readonly i18n: I18n
-  /** @brief 原始索引不变的敌方实例。 */
-  readonly agents: readonly EnemyAgent[]
+  private readonly instances: EnemyAgent[]
+  private deploying = false
+  /** @brief 原始索引不变的敌方实例，增援只在末尾追加。 */
+  get agents(): readonly EnemyAgent[] {
+    return this.instances
+  }
   /** @brief 运行时解析的上轮消息，切换语言无需重新结算。 */
   lastReport: readonly Text[] = []
   /** @brief 每条指令的实际结果，供演出和脚本读取。 */
@@ -76,13 +82,45 @@ export class Combat {
     this.roster = new Roster(party, enemies, items, tp, rules)
     this.orders = new Orders(this.roster)
     const used = new Set<string>()
-    this.agents = this.enemies.map((enemy, index) => {
+    this.instances = this.enemies.map((enemy, index) => {
       let id = enemy.id || 'enemy-' + index
       while (used.has(id)) id += '-' + index
       used.add(id)
       return new EnemyAgent(this, index, id)
     })
-    if (this.roster.heroes.every((hero) => !hero.hp)) this.state = 'lost'
+    if (!this.living.length) this.state = 'lost'
+  }
+
+  /** @brief 上场队员的稳定索引，包括可复苏的倒下者。 */
+  get fielded() {
+    return this.roster.heroes.flatMap((h, i) => (h.reserve ? [] : [i]))
+  }
+  /** @brief 能行动和受击的在场队员索引。 */
+  get living() {
+    return this.roster.heroes.flatMap((h, i) => (!h.reserve && h.hp ? [i] : []))
+  }
+
+  /**
+   * @brief 纯结算模式下调整阵容。运行中的 Encounter 应使用 battle.lineup.request 协调事件与演出。
+   * @param resume 最后一名敌人刚离场时，可显式指定接替后的回合位置。
+   * @return 有计划未结算、已经战败或已落幕时返回 undefined。无效请求抛错，原阵容不变。
+   */
+  deploy(changes: Deployment, resume?: 'wave' | 'plan'): DeploymentResult | undefined {
+    if (
+      this.deploying ||
+      this.orders.queue.length ||
+      this.state === 'lost' ||
+      (this.state === 'won' && resume !== 'wave' && resume !== 'plan')
+    )
+      return
+    this.deploying = true
+    try {
+      const delta = rearrange(this, this.roster, this.instances, changes)
+      if (this.state === 'won' && resume) this.state = resume
+      return delta
+    } finally {
+      this.deploying = false
+    }
   }
 
   /** @brief 当前战斗阶段。 */
@@ -156,10 +194,8 @@ export class Combat {
   /** @brief 解析需要配合的队友列表，未加入队伍的引用不会指向其他角色。 */
   assistants(act: Act) {
     const refs =
-      act.helpers === 'all'
-        ? this.party.map((_, i) => i)
-        : (act.helpers ?? []).map((ref) => this.roster.member(ref))
-    return [...new Set(refs)].filter((i) => i >= 0 && i !== this.actor)
+      act.helpers === 'all' ? this.fielded : (act.helpers ?? []).map((ref) => this.roster.member(ref))
+    return [...new Set(refs)].filter((i) => i >= 0 && i !== this.actor && !this.party[i].reserve)
   }
 
   /** @brief 不消耗资源地获取计划，包括需要的队友和 TP。 */
@@ -229,7 +265,7 @@ export class Combat {
   affect(side: 'party' | 'enemy', target: number, status: BattleStatus) {
     if (!integer(target) || this.state === 'won' || this.state === 'lost') return false
     const unit = side === 'party' ? this.roster.heroes[target] : this.roster.foes[target]
-    if (!unit?.hp || ('spared' in unit && unit.spared)) return false
+    if (!unit?.hp || unit.reserve || ('spared' in unit && unit.spared)) return false
     addStatus(unit, status)
     return true
   }
@@ -253,7 +289,7 @@ export class Combat {
   pressure(index: number, amount: number) {
     if (this.state !== 'plan' || !integer(index) || !integer(amount, 1)) return 0
     const hero = this.roster.heroes[index]
-    if (!hero?.hp) return 0
+    if (!hero?.hp || hero.reserve) return 0
     return hurtHero(hero, Math.min(hero.hp - 1, absorb(hero, amount)))
   }
 
@@ -280,7 +316,7 @@ export class Combat {
     )
       return 0
     const hero = this.roster.heroes[index]
-    if (!hero.hp) return 0
+    if (!hero.hp || hero.reserve) return 0
     const owner = source === undefined ? undefined : this.roster.foes[source]
     const power = damage + (owner ? modifier(owner, 'attack') : 0)
     const incoming = Math.max(1, power - (hero.defense ?? 0) - modifier(hero, 'defense'))
@@ -290,7 +326,7 @@ export class Combat {
       this.roster.rules.downTurns,
     )
     if (dealt) this.graze(this.roster.rules.hitTP)
-    if (this.roster.heroes.every((member) => !member.hp)) this.state = 'lost'
+    if (!this.living.length) this.state = 'lost'
     return dealt
   }
 
@@ -303,7 +339,7 @@ export class Combat {
     )
       return 0
     const hero = this.roster.heroes[index]
-    return healHero(hero, amount)
+    return hero.reserve ? 0 : healHero(hero, amount)
   }
 
   /** @brief 结束弹幕并取消防御状态，胜负已定时不会开启新回合。 */
@@ -311,10 +347,6 @@ export class Combat {
     if (this.state !== 'wave') return
     this.aftermath = finishTurn(this.roster)
     this.roster.round++
-    this.state = this.roster.heroes.every((h) => !h.hp)
-      ? 'lost'
-      : this.roster.foes.some(present)
-        ? 'plan'
-        : 'won'
+    this.state = !this.living.length ? 'lost' : this.roster.foes.some(present) ? 'plan' : 'won'
   }
 }

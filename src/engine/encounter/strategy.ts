@@ -8,7 +8,7 @@ import type { Intent, AttackIntent, EncounterSpec, WaveReport } from './model.ts
 
 function targetOf(rule: Intent['target'], b: Combat, offset: number) {
   if (rule === undefined || rule === 'all') return rule
-  const living = b.party.flatMap((h, i) => (h.hp ? [i] : []))
+  const living = b.living
   const fallback = living[offset % living.length]
   if (typeof rule === 'number') return living.includes(rule) ? rule : fallback
   if (rule === 'rotate') return fallback
@@ -80,7 +80,9 @@ export function decide(
       if (
         intent.target !== undefined &&
         intent.target !== 'all' &&
-        (!Number.isSafeInteger(intent.target) || !b.party[intent.target])
+        (!Number.isSafeInteger(intent.target) ||
+          !b.party[intent.target] ||
+          b.party[intent.target].reserve)
       )
         throw new RangeError('无效攻击目标')
       if (intent.inflict) validateStatus(intent.inflict)
@@ -114,7 +116,7 @@ export function decide(
 
 /** @brief 在普通、协同与练习波次中使用相同的全队加成。不会改写作者的配置。 */
 export function createArena(options: ArenaOptions, b: Combat, parent?: GameScope) {
-  const grazeBonus = combineGraze(options.grazeBonus, ...b.party.map((h) => h.grazeBonus))
+  const grazeBonus = combineGraze(options.grazeBonus, ...b.fielded.map((i) => b.party[i].grazeBonus))
   if (!b.darkness) return new Arena({ ...options, grazeBonus }, parent)
   // 仅修改波次默认值。特殊弹体仍可显式指定 graze 或 bonus。
   return new Arena(

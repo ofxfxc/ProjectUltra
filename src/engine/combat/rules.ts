@@ -8,7 +8,7 @@ export function requireStat(valid: boolean, field: string) {
 }
 
 export function present(enemy: Readonly<EnemyState>) {
-  return enemy.hp > 0 && !enemy.spared
+  return !enemy.reserve && enemy.hp > 0 && !enemy.spared
 }
 
 /** @brief 判断法术菜单应该列出哪一方的目标。 */
@@ -18,6 +18,7 @@ export function allyEffect(effect: Effect) {
 
 /** @brief 支援指令是否有实际目标。倒下成员可以通过恢复复活。 */
 export function canSupport(h: Readonly<HeroState>, effect: Effect & Pick<Item, 'reviveOnly'>) {
+  if (h.reserve) return false
   if (effect.reviveOnly && h.hp) return false
   return !!(
     (effect.heal && h.hp < h.maxHp) ||
