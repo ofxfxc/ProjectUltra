@@ -67,6 +67,46 @@ export function conveyor(room: GameScope) {
 
 碰撞后的 `world:motion` 提供出发位置 `from` 与实际位移 `dx`、`dy`。用它判断撞墙、累计移动距离或触发脚步音。若需要按每个子步处理，直接订阅指定事件，通配跟踪不会额外切分步长。地图仍然处理碰撞、出口、接触剧情和队列轨迹。[驱动测试](../tests/drive.test.mjs)
 
+## 一座房间切成横版
+
+相机和玩法可以单独变化。让当前房间的地面是一块 `{ x: 0, y: 340, w: 768, h: 16 }` 的实体，在 y = 337 出生。这个插件收到 `user:side` 时挂接重力控制，收到 `user:walk` 就交还自由行走。场景内的对话、接触、视野、物品和队伍轨迹继续运行。
+
+```ts
+import { PlatformMotion, type Plugin } from 'project-ultra'
+
+export const crossing: Plugin = {
+  id: 'harbour/crossing', api: 1,
+  setup(api) {
+    api.forRooms(({ world }, room) => {
+      let motor: PlatformMotion | undefined
+      room.on('user:side', () => {
+        if (motor) return
+        motor = new PlatformMotion(world, {
+          height: 34, gravity: 920, jumpSpeed: 380, jumpWindow: 0.10,
+          platforms: [{
+            id: 'lift', x: 290, y: 290, length: 110,
+            offset: seconds => ({ x: 55 * Math.sin(seconds), y: 0 }),
+          }],
+        }, room)
+        motor.scope.on('platform:contact', ({ data }) => {
+          if (data.kind === 'land' && data.surface === 'lift')
+            room.emit('user:bell', null, 'lift')
+        })
+      })
+      room.on('user:walk', () => {
+        motor?.dispose()
+        motor = undefined
+      })
+    })
+  },
+}
+```
+
+- 横版默认左右移动，按上或 `jump` 起跳，松手提早下落，向下穿过单向平台。`drop: false` 防止下穿。`jumpWindow` 同时定义提前输入和离开平台后的补跳时间。用 `platform:jump` 改起跳速度或取消，`motor.redirect('down', -440)` 实现向上的弹射。
+- 画移动平台时读 `motor.gravity.surfaces` 的 `active`、`x`、`y` 和 `length`。平台中心指表面中心。`offset` 是相对初始位置的位移，返回 `undefined` 就暂时隐藏。重力向下时脚底中心距离落脚面 3 像素，沿水平方向的脚底半宽为 7 像素。实体地形还检查 `height` 对应的头部空间。
+- 用 `motor.controls.patch` 改切向速度、跳跃按下沿、长按和穿透。`motor.redirect` 支持四个方向的重力。`world.interactions` 可暂停某类物件的常规交互。切换按键、物理、对话、镜头各自有独立作用域，避免一段小游戏结束后留下旧控制。
+- 同一时间只给队长装一个主动控制器。离开或重新读取房间会释放旧控制。跨房间保存哪些玩法由作者决定。参见[横版测试](../tests/sideview.test.mjs)和[弹幕平台测试](../tests/platforms.test.mjs)。
+
 ## 让地图在剧情中变化
 
 `world.focus` 同时提供当前的 NPC、命中规则和距离。默认交互距离为 68，优先级为 0。可在 `NPC.interaction` 修改 `reach`、`priority`、`promptX` 与 `promptY`，或注册 `world.interactions.patch` 查询当前进度后返回新规则。主动触发使用 `world.interact(id)`。进行中的对白不会被覆盖。

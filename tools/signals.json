@@ -446,6 +446,18 @@
     "en": "Edit command before queuing. Target and resource checks still apply.",
     "ja": "行動登録の直前。command の変更後も対象とコストを確認します。"
   },
+  "platform:contact": {
+    "target": "surface / controller.id",
+    "cancel": false,
+    "en": "Landed on or left a platform, solid or boundary.",
+    "ja": "足場、地形、境界への着地または離脱です。"
+  },
+  "platform:jump": {
+    "target": "controller.id",
+    "cancel": true,
+    "en": "Before a platform jump. Change speed or cancel it.",
+    "ja": "ジャンプ直前に初速を変更したり取り消したりできます。"
+  },
   "plugin:load": {
     "target": "id",
     "cancel": false,

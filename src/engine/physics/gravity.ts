@@ -1,10 +1,25 @@
-import type { ArenaOptions, Box, Platform, Point, Pull } from './model.ts'
+/** @file 弹幕和地图共用的四向重力与移动平台连续判定。 */
+import { synchronous } from '../events/diagnostics.ts'
+import type { ArenaOptions, Box, Platform, Point, Pull } from '../arena/model.ts'
+
+/** @brief 弹幕与地图共享的物理参数，坐标为逻辑像素。 */
+export type GravityOptions = Pick<
+  ArenaOptions,
+  'box' | 'platforms' | 'pull' | 'jumpWindow' | 'gravity' | 'jumpSpeed' | 'shortHop'
+>
+
+/** @brief 将单向平台与宿主的实体地形合并。side 是沿平台方向的坐标，lo 和 hi 是沿重力轴的合法中心范围。 */
+export interface GravityContact {
+  reach?: number
+  limits?: (next: Readonly<Point>) => { side: number; lo: number; hi: number }
+  jump?: (speed: number) => number | false
+}
 
 type Surface = Platform & { previous: Point; active: boolean }
 const direction = { down: 'up', up: 'down', left: 'right', right: 'left' } as const
 const eps = 1e-7
 
-/** @brief 单向平台和四向跳跃的连续判定。所有计算在战斗框局部坐标中完成。 */
+/** @brief 单向平台和四向跳跃的连续判定。坐标相对于提供的运动区域。 */
 export class Gravity {
   private readonly platforms: readonly Platform[]
   private readonly frames: Surface[]
@@ -22,7 +37,7 @@ export class Gravity {
   private touching = false
   jumps = 0
 
-  constructor(options: ArenaOptions) {
+  constructor(options: ArenaOptions | GravityOptions) {
     this.accel = options.gravity ?? 810
     this.speed = options.jumpSpeed ?? 342
     this.grace = options.jumpWindow ?? 0
@@ -90,8 +105,18 @@ export class Gravity {
   /** @brief 输入可以在不足一个物理步时到达，按下沿保留到下一物理步。 */
   input(held: ReadonlySet<string>, active: boolean) {
     const pressed = held.has('ok') || held.has(direction[this.facing])
-    if (active && pressed && !this.held) this.queue = this.grace
-    this.held = pressed
+    this.command(pressed, active && pressed && !this.held)
+  }
+
+  /** @brief 外部控制器可独立提供持续与新按下的跳跃键，支持短按、触控与回放。 */
+  command(held: boolean, pressed: boolean) {
+    if (pressed) this.queue = this.grace
+    this.held = held
+  }
+
+  /** @brief 当前沿重力正向的速度。起跳时为负数。 */
+  get speedAlongPull() {
+    return this.velocity
   }
 
   private sample(time: number, box: Box) {
@@ -99,6 +124,7 @@ export class Gravity {
       const p = this.platforms[i],
         f = this.frames[i]
       const delta = p.offset?.(time, box)
+      if (p.offset) synchronous(delta)
       if (p.offset && !delta) {
         f.active = false
         continue
@@ -114,15 +140,22 @@ export class Gravity {
     }
   }
 
-  /** @brief 横移已经由 Soul 完成。先继承平台位移，再按相对运动找最早的落点。 */
-  move(p: Point, previousSide: number, box: Box, r: number, dt: number, time: number, drop: boolean) {
+  /** @brief 横移由宿主提供。先继承平台位移，再按相对运动找最早的落点。 */
+  move(
+    p: Point,
+    previousSide: number,
+    box: Box,
+    r: number,
+    dt: number,
+    time: number,
+    drop: boolean,
+    contact?: GravityContact,
+  ) {
     this.sample(time, box)
     const axis = this.horizontal ? 'x' : 'y'
     const side = this.horizontal ? 'y' : 'x'
     const sign = this.pull === 'left' || this.pull === 'up' ? -1 : 1
-    const lo = (this.horizontal ? box.left : box.top) + r
-    const hi = (this.horizontal ? box.right : box.bottom) - r
-    const atEdge = Math.abs(p[axis] - (sign === 1 ? hi : lo)) <= eps
+    const reach = contact?.reach ?? r * 0.6
     const base =
       this.floor ??
       (this.velocity >= 0
@@ -131,18 +164,31 @@ export class Gravity {
               f.active &&
               f.pull === this.pull &&
               Math.abs(f.previous[axis] - sign * r - p[axis]) < eps &&
-              Math.abs(f.previous[side] - previousSide) <= f.length / 2 + r * 0.6,
+              Math.abs(f.previous[side] - previousSide) <= f.length / 2 + reach,
           )
         : undefined)
     const riding =
       base?.active && base.pull === this.pull && Math.abs(base.previous[axis] - sign * r - p[axis]) < eps
+    if (riding) p[side] += base[side] - base.previous[side]
+    const span = contact?.limits?.(p)
+    const lo = span?.lo ?? (this.horizontal ? box.left : box.top) + r
+    const hi = span?.hi ?? (this.horizontal ? box.right : box.bottom) - r
+    if (span) {
+      if (![span.side, lo, hi].every(Number.isFinite) || lo > hi)
+        throw new RangeError('重力碰撞范围无效')
+      p[side] = span.side
+    }
+    const atEdge = Math.abs(p[axis] - (sign === 1 ? hi : lo)) <= eps
     if (riding && drop && base.drop !== false) this.edge = -1
     else if (atEdge || riding) this.edge = this.grace
-    if (riding) p[side] += base[side] - base.previous[side]
     const start = p[axis]
-    const jump = this.edge >= -eps && this.queue >= -eps
+    const requested = this.edge >= -eps && this.queue >= -eps
+    const power = requested ? (contact?.jump?.(this.speed) ?? this.speed) : false
+    const jump = power !== false
+    if (requested) this.queue = -1
     if (jump) {
-      this.velocity = -this.speed
+      if (!Number.isFinite(power) || power < 0) throw new RangeError('起跳速度无效')
+      this.velocity = -power
       this.rising = true
       this.jumps++
       this.queue = this.edge = -1
@@ -166,10 +212,7 @@ export class Gravity {
       const ratio = gap + over > eps ? Math.max(0, gap) / (gap + over) : 0
       if (ratio >= earliest) continue
       const lateral = (previousSide - f.previous[side]) * (1 - ratio) + (p[side] - f[side]) * ratio
-      if (
-        Math.abs(lateral) > f.length / 2 + r * 0.6 ||
-        Math.abs(p[side] - f[side]) > f.length / 2 + r * 0.6
-      )
+      if (Math.abs(lateral) > f.length / 2 + reach || Math.abs(p[side] - f[side]) > f.length / 2 + reach)
         continue
       const surface = f[axis] - sign * r
       if (surface < lo || surface > hi) continue
@@ -179,5 +222,6 @@ export class Gravity {
     if (this.floor) p[axis] = this.floor[axis] - sign * r
     this.touching = !!this.floor || (sign === 1 ? p[axis] >= hi : p[axis] <= lo)
     if (this.floor || p[axis] >= hi || p[axis] <= lo) this.velocity = 0
+    if (span) p[axis] = Math.min(hi, Math.max(lo, p[axis]))
   }
 }

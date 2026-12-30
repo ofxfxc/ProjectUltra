@@ -59,7 +59,11 @@ export class Party {
     hero.running = motion.running ?? false
     const length = dt * magnitude
     const steps = Math.ceil(length)
-    const step = length / steps / magnitude
+    // 按各轴已成功通过的小步数从原点求值，末步准确抵达目标面。累加误差可能使贴地的最后一步误入地形。
+    const ox = hero.x,
+      oy = hero.y
+    let ax = 0,
+      ay = 0
     const b = room.bounds ?? screen
     const overlaps = (p: Point, n: NPC) => Math.abs(p.x - n.x) < 16 && Math.abs(p.y - n.y) < 9
     const free = (p: Point) =>
@@ -69,10 +73,16 @@ export class Party {
     let moved = false
     for (let i = 0; i < steps; i++) {
       const { x, y } = hero
-      const nx = Math.max(b.x, Math.min(b.x + b.w, x + dx * step))
-      const ny = Math.max(b.y, Math.min(b.y + b.h, y + dy * step))
-      if (dx && free({ x: nx, y })) hero.x = nx
-      if (dy && free({ x: hero.x, y: ny })) hero.y = ny
+      const nx = Math.max(b.x, Math.min(b.x + b.w, ox + dx * dt * ((ax + 1) / steps)))
+      const ny = Math.max(b.y, Math.min(b.y + b.h, oy + dy * dt * ((ay + 1) / steps)))
+      if (dx && free({ x: nx, y })) {
+        hero.x = nx
+        ax++
+      }
+      if (dy && free({ x: hero.x, y: ny })) {
+        hero.y = ny
+        ay++
+      }
       if (x === hero.x && y === hero.y) break
       moved = true
       const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))

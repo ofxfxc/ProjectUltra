@@ -1,4 +1,5 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
+import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
 import type { Drive, Movement } from './drive.ts'
 import type { Detection } from './sensors.ts'
 import type { Entity } from './objects.ts'
@@ -67,6 +68,10 @@ export interface RoomVisit {
 
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
+  /** @brief 可修改横版起跳力度或取消跳跃。 */
+  'platform:jump': PlatformJump
+  /** @brief 立足或离开平台、实体地形和边界。 */
+  'platform:contact': PlatformContact
   /** @brief 放置、移除或还原对象之前。放置时可修改 instance，保留原目标。 */
   'object:before': ObjectRequest
   /** @brief 地图对象变更已生效。before 和 after 给出变更前后的定义。 */

@@ -1,7 +1,7 @@
 import type { ArenaOptions, Box, Point, Pull, SoulMode } from './model.ts'
 import { clamp } from './geometry.ts'
 import { Powers } from './powers.ts'
-import { Gravity } from './gravity.ts'
+import { Gravity } from '../physics/gravity.ts'
 import { Rails } from './rail.ts'
 
 /** @brief 灵魂运动控制器。输入边沿在短于一个物理步的帧之间仍会保留。 */
