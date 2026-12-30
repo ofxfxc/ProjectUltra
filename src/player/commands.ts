@@ -1,5 +1,6 @@
 import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
+import { drawTargetCaption } from './battle/target-caption.ts'
 import { targetMessage, targetRow, type TargetStyle } from './battle/targets.ts'
 import { drawRetry } from './battle/retry.ts'
 import { timing, type StrikeStyle } from './battle/timing.ts'
@@ -362,12 +363,22 @@ export function commands(
   }
   const buttons = b.buttons
   const view = { c, battle: b, time }
+  let headingRight: number | undefined
+  let focused: ReturnType<typeof targetRow>
+  let header: ReturnType<typeof targetRow>
   for (const slot of buttons)
-    layers.button.draw(b.events, { ...view, button: slot }, () =>
-      slot.table ? targetRow(view, slot, targets) : button(c, b, slot, time),
-    )
-  if (buttons[0]?.table) targetMessage(view, buttons[0])
-  else footer(c, b, time)
+    layers.button.draw(b.events, { ...view, button: slot }, () => {
+      if (!slot.table) return button(c, b, slot, time)
+      const result = targetRow(view, slot, targets, header?.header)
+      if (slot.index % 3 === 0) header = result
+      if (slot === buttons[0]) headingRight = result?.headingRight
+      if (result?.view.selected) focused = result
+    })
+  if (buttons[0]?.table) {
+    const notice = targetMessage(view, buttons[0], headingRight)
+    if (focused && focused.clipped !== undefined)
+      drawTargetCaption(focused.view, buttons, focused.clipped, notice)
+  } else footer(c, b, time)
   const selected = buttons.find((slot) => slot.index === b.cursor)
   if (selected && (selected.list || selected.marker || b.menu.hazards?.length))
     layers.cursor.draw(b.events, { c, battle: b, time, button: selected }, () =>

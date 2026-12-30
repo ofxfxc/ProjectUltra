@@ -24,6 +24,9 @@ export interface TargetReadout {
   readonly maxHp: number
   readonly mercy?: number
   readonly tired?: boolean
+  /** @brief 当前阶段最低生命和最高饶恕值。无阶段限制时省略。 */
+  readonly hpFloor?: number
+  readonly mercyCap?: number
   /** @brief 当前状态快照。无临时效果时省略。 */
   readonly statuses?: readonly Readonly<BattleStatus>[]
 }
@@ -52,6 +55,7 @@ export function targetReadout(battle: Encounter, option?: Option): TargetReadout
   const unit = side === 'party' ? party[index] : enemy
   if (!unit) return
   const { hp, maxHp } = unit
+  const gate = enemy?.gates?.[enemy.stage]
   const id = enemy ? agents[index].id : String(index)
   return Object.freeze({
     side,
@@ -62,6 +66,7 @@ export function targetReadout(battle: Encounter, option?: Option): TargetReadout
     hp,
     maxHp,
     ...(unit.statuses.length && { statuses: freezeStatuses(unit.statuses) }),
+    ...(gate && { hpFloor: gate.hp, mercyCap: gate.mercy }),
     ...(enemy && { mercy: enemy.mercy, tired: enemy.tired }),
   })
 }

@@ -20,6 +20,7 @@ import type { InventoryCardView } from './inventory-cards.ts'
 import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
 import type { StrikeView } from './battle/timing.ts'
+import type { TargetCaptionView } from './battle/target-caption.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
 import type { HealthNumberView } from './battle/numbers.ts'
@@ -147,6 +148,7 @@ export const layers = {
   background: new PaintLayer<BattleView>('background'),
   strike: new PaintLayer<StrikeView>('strike'),
   target: new PaintLayer<TargetView>('target'),
+  targetCaption: new PaintLayer<TargetCaptionView>('targetCaption'),
   badge: new PaintLayer<TargetBadgeView>('badge'),
   stat: new PaintLayer<TargetStatView>('stat'),
   gauge: new PaintLayer<TensionView>('gauge'),

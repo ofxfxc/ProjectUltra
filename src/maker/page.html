@@ -108,9 +108,13 @@
             <label for="look-health" data-t="preview.health"></label>
             <input type="range" id="look-health" min="1" />
             <output for="look-health" id="health-text"></output>
-            <label id="look-condition">
+            <label id="look-condition" class="look-check">
               <input type="checkbox" id="look-tired" />
               <span id="tired-text"></span>
+            </label>
+            <label class="look-check" id="look-bind">
+              <input type="checkbox" id="look-sealed" />
+              <span data-t="preview.sealed"></span>
             </label>
           </div>
         </div>

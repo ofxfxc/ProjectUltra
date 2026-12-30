@@ -60,6 +60,10 @@ export class LookEditor {
       s.sample.remaining = input('look-health').valueAsNumber
       s.refresh(false)
     }
+    input('look-sealed').onchange = () => {
+      s.sample.sealed = input('look-sealed').checked
+      s.refresh(false)
+    }
     input('look-tired').onchange = () => {
       s.sample.tired = input('look-tired').checked
       s.refresh(false)
@@ -92,6 +96,7 @@ export class LookEditor {
       const caption = hp + ' / ' + role.hp
       setText(el('health-text'), caption)
       range.setAttribute('aria-valuetext', caption)
+      input('look-sealed').checked = sample.sealed
       const tired = input('look-tired')
       tired.disabled = hp <= (role.hp * (role.tiredAt ?? 50)) / 100
       tired.checked = tired.disabled || sample.tired

@@ -1,5 +1,8 @@
 /** @file 目标选择表。每行、每项属性与状态标记可独立替换。 */
-import { targetReadout, type MenuButton, type TargetReadout, type Rect } from '../../engine/index.ts'
+import { targetLayout, type TargetColumn } from './target-geometry.ts'
+import { departureSeal, targetReadout, type MenuButton, type TargetReadout } from '../../engine/index.ts'
+import { paintTargetStat } from './target-stat.ts'
+export { paintTargetStat } from './target-stat.ts'
 import { targetTools } from './hit.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
@@ -16,6 +19,10 @@ export interface TargetMeter {
   fill: string
   empty: string
   ink?: string
+  /** @brief 当前阶段的阈值，单位比例。省略时没有刻度。 */
+  limit?: number
+  /** @brief 暂不可用时的文字说明。标记和进度分别保留。 */
+  locked?: string
 }
 
 /** @brief 一个目标的名称、图标和读数。默认 HP 向上取整，饶恕值达到 100 时显示星标。 */
@@ -30,6 +37,13 @@ export interface TargetStyle extends Typeface {
   meterHeight?: number
   valueSize?: number
   headingSize?: number
+  /** @brief 行动限制标记的颜色。 */
+  lockColor?: string
+  /** @brief 页头的列名与状态标记可单独显示或隐藏。 */
+  headings?: 'native' | 'hidden'
+  /** @brief 默认在名称截断或属性受限时补充目标名牌。战斗错误提示不受此项影响。 */
+  caption?: 'auto' | 'always' | 'hidden'
+  badgesMode?: 'native' | 'focused' | 'symbols' | 'hidden'
 }
 
 /** @brief 目标列表的实际行和当前光标。 */
@@ -43,11 +57,7 @@ export interface TargetView extends TargetRow {
   style: TargetStyle
 }
 /** @brief 一栏在逻辑画布上的位置。第一行另带列标题。 */
-export interface TargetStatView extends TargetView {
-  meter: TargetMeter
-  rect: Rect
-  heading: boolean
-}
+export interface TargetStatView extends TargetView, TargetColumn {}
 
 const star = [
   '....#....',
@@ -74,14 +84,16 @@ const gold = '#fff036',
   blue = '#62bdff'
 
 function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
-  const ready = t.mercy === 100
+  const locked = departureSeal(t, 'spare')
+  const restless = departureSeal(t, 'pacify')
+  const ready = !locked && t.mercy === 100
   const badges: TargetBadge[] = []
   if (ready) badges.push({ id: 'ready', color: gold, glyph: star })
-  if (t.tired) badges.push({ id: 'tired', color: blue, glyph: sleep })
+  if (t.tired) badges.push({ id: 'tired', color: restless ? '#938baa' : blue, glyph: sleep })
   for (const status of t.statuses ?? [])
     badges.push({
       id: status.id,
-      color: status.harmful ? '#ff8294' : '#a6ffcd',
+      color: status.seal ? '#ffbc78' : status.harmful ? '#ff8294' : '#a6ffcd',
       text: b.i18n.resolve(status.name),
     })
   const hp = Math.max(0, t.hp) / t.maxHp
@@ -90,6 +102,7 @@ function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
       id: 'hp',
       title: 'HP',
       fraction: hp,
+      ...(t.hpFloor !== undefined && { limit: t.hpFloor / t.maxHp }),
       text:
         t.side === 'party' ? t.hp + '/' + t.maxHp : Math.ceil((100 * Math.max(0, t.hp)) / t.maxHp) + '%',
       fill: '#18cf42',
@@ -102,6 +115,8 @@ function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
       id: 'mercy',
       title: title === 'ui.mercy' ? 'MERCY' : title,
       fraction: t.mercy / 100,
+      ...(locked && { locked: b.i18n.resolve(locked.name) }),
+      ...(t.mercyCap !== undefined && { limit: t.mercyCap / 100 }),
       text: t.mercy + '%',
       fill: '#ffdb22',
       empty: '#79421d',
@@ -109,47 +124,11 @@ function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
   }
   return {
     name: button.opt.text,
-    color: ready ? gold : t.tired ? blue : t.hp ? '#fff' : '#ff6571',
-    accent: ready && t.tired ? blue : false,
+    color: ready ? gold : t.tired && !restless ? blue : t.hp ? '#fff' : '#ff6571',
+    accent: ready && t.tired && !restless ? blue : false,
     meters,
     badges,
   }
-}
-
-/** @brief 高对比像素条。文字宽度按实际字体测量，越界读数只裁剪图形。 */
-export function paintTargetStat({ c, style, meter, rect, button, heading }: Readonly<TargetStatView>) {
-  const { x, y, w, h } = rect
-  const f = Number.isFinite(meter.fraction) ? Math.min(1, Math.max(0, meter.fraction)) : 0
-  if (heading)
-    label(
-      c,
-      meter.title,
-      x + 2,
-      button.y - 8,
-      w - 4,
-      limit(style.headingSize, 16, 10, 16),
-      '#fff',
-      style.font,
-    )
-  c.fillStyle = meter.empty
-  c.fillRect(x, y, w, h)
-  c.fillStyle = meter.fill
-  c.fillRect(x, y, Math.ceil(f * w), h)
-  if (!meter.text || h < 12) return
-  const size = limit(style.valueSize, 18, 10, h + 2)
-  const cy = y + Math.floor(h / 2)
-  const fit = fitLabel(c, meter.text, w - 8, size, 10, style.font)
-  if (!fit.value) return
-  const left = x + 5
-  for (const [dx, dy] of [
-    [0, 1],
-    [1, 0],
-    [0, -1],
-    [-1, 0],
-    [1, 1],
-  ])
-    label(c, fit.value, left + dx, cy + dy, w - 6, fit.size, '#140709', style.font)
-  label(c, fit.value, left, cy, w - 6, fit.size, meter.ink ?? '#fff', style.font)
 }
 
 function nameInk({ style, c, time }: TargetView, cy: number, size: number) {
@@ -169,32 +148,17 @@ function nameInk({ style, c, time }: TargetView, cy: number, size: number) {
 
 /** @brief 在按钮的实际范围内先分配状态列，再按剩余宽度排版名字和标记。 */
 export function paintTarget(view: Readonly<TargetView>) {
+  drawRow(view, targetLayout(view.button, view.style))
+}
+function drawRow(view: Readonly<TargetView>, layout: ReturnType<typeof targetLayout>) {
   const { c, battle, button, style } = view
   const { x, y, w, h } = button
-  const cy = y + Math.floor(h / 2),
-    gap = 18
-  const meters = Array.isArray(style.meters)
-    ? style.meters.slice(0, Math.max(0, Math.floor((w - 160) / 76)))
-    : []
-  const count = meters.length
-  const width = limit(
-    style.meterWidth,
-    124,
-    48,
-    Math.max(48, Math.floor((w - 160) / Math.max(count, 1)) - gap),
-  )
-  const height = limit(style.meterHeight, 18, 4, Math.max(4, h - 2))
-  const right = x + w - 12
-  const start = count ? right + gap - count * (gap + width) : right + gap
-  const heading = button.index % 3 === 0 && y >= 18
-  meters.forEach((meter: TargetMeter, i: number) => {
-    const rect = { x: start + i * (gap + width), y: cy - Math.floor(height / 2), w: width, h: height }
-    const stat = { ...view, meter, rect, heading }
+  const { left, center: cy, space, columns } = layout
+  for (const column of columns) {
+    const stat = { ...view, ...column }
     layers.stat.draw(battle.events, stat, () => paintTargetStat(stat))
-  })
-  const left = x + Math.min(46, Math.max(20, Math.floor(w * 0.16)))
-  const space = start - gap - left
-  if (space < 10) return
+  }
+  if (space < 10) return true
   const { marks, reserve } = layoutBadges(view, space)
   const size = limit(style.size, 24, 10, h)
   c.save()
@@ -213,15 +177,22 @@ export function paintTarget(view: Readonly<TargetView>) {
   )
   drawBadges(view, marks, left + Math.ceil(fit.width))
   c.restore()
+  return fit.value !== (style.name ?? button.opt.text)
 }
 
-export function targetRow(v: BattleView, button: MenuButton, theme?: TargetStyle) {
+export function targetRow(
+  v: BattleView,
+  button: MenuButton,
+  theme?: TargetStyle,
+  header?: readonly TargetColumn[],
+) {
   const { battle: b, c } = v
   const target = targetReadout(b, button.opt)
   if (!target) return
   const row = { ...v, target, button, selected: button.index === b.cursor }
   const style = styles.target.resolve(b.events, { ...defaults(row), ...theme }, row)
   const view = { ...row, style }
+  const layout = targetLayout(button, style, header)
   c.save()
   c.beginPath()
   c.rect(
@@ -231,25 +202,35 @@ export function targetRow(v: BattleView, button: MenuButton, theme?: TargetStyle
     button.h + (button.index % 3 === 0 ? 17 : 0),
   )
   c.clip()
-  layers.target.draw(b.events, view, () => paintTarget(view))
-  c.restore()
+  let clipped: boolean | undefined
+  try {
+    layers.target.draw(b.events, view, () => {
+      clipped = drawRow(view, layout)
+    })
+  } finally {
+    c.restore()
+  }
+  return {
+    headingRight: layout.headingRight,
+    view,
+    clipped,
+    header: style.headings === 'hidden' ? [] : layout.columns,
+  }
 }
 
-export function targetMessage({ c, battle: b }: BattleView, button: MenuButton) {
+export function targetMessage(
+  { c, battle: b }: BattleView,
+  button: MenuButton,
+  right = button.x + button.w - 295,
+) {
   const controls = targetTools(b, button)
   for (const t of controls)
     text(c, t.label, t.x + 1, t.y + 9, 15, t.action === 'back' ? '#b7acc7' : '#ffcd6e', 'left', t.w - 2)
+  const offset = controls.length > 1 ? 170 : 82
+  const available = right - button.x - offset
+  if (b.message && fitLabel(c, b.message, available, 16).value !== b.message) return b.message
   if (b.message) {
-    const offset = controls.length > 1 ? 170 : 82
-    text(
-      c,
-      b.message,
-      button.x + offset,
-      button.y - 8,
-      16,
-      '#ff746e',
-      'left',
-      Math.max(0, button.w - 295 - offset),
-    )
+    text(c, b.message, button.x + offset, button.y - 8, 16, '#ff746e', 'left', available)
   }
+  return ''
 }

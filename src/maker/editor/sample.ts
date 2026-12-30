@@ -27,6 +27,7 @@ export class LookSample {
   speakerRule = 0
   remaining?: number
   tired = false
+  sealed = false
   alone = false
   showAnchors = false
   readonly anchors: { id: string; x: number; y: number; scale: number }[] = []
@@ -106,6 +107,8 @@ export class LookSample {
         const hp = c.enemies[index].hp
         c.respond(index, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
         c.endWave()
+        if (this.sealed)
+          c.affect('enemy', index, { id: 'preview_seal', name: '@ui.tether', turns: 1, seal: 'spare' })
         b.choose(0)
         b.focus(b.options.findIndex((o) => o.id === index && o.side === 'enemy'))
         break

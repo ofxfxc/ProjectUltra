@@ -159,7 +159,10 @@ export function layout(
 export function cursorPoint(button: MenuButton): Point {
   if (button.marker) return { x: button.x + button.marker.x, y: button.y + button.marker.y }
   return button.list
-    ? { x: button.x + 15, y: button.y + Math.floor(button.h / 2) }
+    ? {
+        x: button.x + (button.table && button.w >= 560 ? 39 : Math.min(15, Math.floor(button.w / 2))),
+        y: button.y + Math.floor(button.h / 2),
+      }
     : { x: button.x + Math.floor(button.w / 2), y: button.y + button.h - 4 }
 }
 

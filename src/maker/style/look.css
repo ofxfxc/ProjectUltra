@@ -240,7 +240,11 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-#look-condition {
+#look-bind {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.look-check {
   display: flex;
   gap: 6px;
   align-items: center;
@@ -248,25 +252,25 @@
   cursor: pointer;
   min-height: 34px;
 }
-#look-condition input,
-#look-condition span {
+.look-check input,
+.look-check span {
   margin: 0;
 }
-#look-condition span {
+.look-check span {
   font-size: inherit;
   white-space: nowrap;
 }
-#look-condition input:checked + span {
+.look-check input:checked + span {
   color: #77cffd;
 }
-#look-condition input:disabled {
+.look-check input:disabled {
   cursor: default;
 }
 @media (max-width: 365px) {
-  #look-condition {
+  .look-check {
     gap: 3px;
   }
-  #look-condition span {
+  .look-check span {
     font-size: 12px;
   }
   #health-text {

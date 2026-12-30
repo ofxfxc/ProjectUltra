@@ -66,6 +66,8 @@ function validateTarget(style: TargetStyle) {
         (m) =>
           !m?.id ||
           !Number.isFinite(m.fraction) ||
+          (m.limit !== undefined && (!Number.isFinite(m.limit) || m.limit < 0 || m.limit > 1)) ||
+          (m.locked !== undefined && typeof m.locked !== 'string') ||
           typeof m.text !== 'string' ||
           typeof m.title !== 'string' ||
           typeof m.fill !== 'string' ||

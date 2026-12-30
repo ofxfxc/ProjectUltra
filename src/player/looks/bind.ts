@@ -25,22 +25,32 @@ function restyleTarget(
   row: Readonly<TargetRow>,
   look: NonNullable<BattleLook['target']>,
 ) {
-  const { hp, mercy, selected, readout, ...dimensions } = look
+  const { hp, mercy, selected, readout, columns, ...dimensions } = look
   const style = { ...base, ...dimensions }
   if (selected && row.selected) style.color = selected
+  if (base.meters && columns && columns !== 'native')
+    style.meters = base.meters.filter(
+      (m) =>
+        (m.id !== 'hp' && m.id !== 'mercy') ||
+        (columns === 'vitals' && m.id === 'hp') ||
+        (columns === 'mercyOnly' && m.id === 'mercy'),
+    )
   if (!hp && !mercy && (!readout || readout === 'native')) return style
   const format = (meter: TargetMeter) => {
     if (meter.id !== 'hp' && meter.id !== 'mercy') return meter
     const fill = (meter.id === 'hp' ? hp : mercy) ?? meter.fill
-    if (readout === 'conceal') return { ...meter, fill, fraction: 0, text: '?' }
+    if (readout === 'conceal') {
+      const { limit, ...rest } = meter
+      return { ...rest, fill, fraction: 0, text: '?' }
+    }
     let text = meter.text
-    if (readout === 'bars') text = ''
+    if (readout === 'bars' || (readout === 'focusNumbers' && !row.selected)) text = ''
     else if (meter.id === 'hp' && readout === 'hp') text = row.target.hp + '/' + row.target.maxHp
     else if (meter.id === 'hp' && readout === 'percent')
       text = Math.ceil((100 * Math.max(0, row.target.hp)) / row.target.maxHp) + '%'
     return { ...meter, fill, text }
   }
-  if (base.meters) style.meters = base.meters.map(format)
+  if (style.meters) style.meters = style.meters.map(format)
   return style
 }
 

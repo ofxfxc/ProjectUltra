@@ -149,3 +149,30 @@ test('站位跟随稳定编号。单独出场预览仍使用正确的说话人�
   }
   assert.equal(copy, 'enemy-2')
 })
+
+test('名牌的限制与生命读数独立，三种语言切换后不会把预演状态留在角色身上', () => {
+  const d = fresh()
+  const view = new LookSample()
+  view.part = 'target'
+  view.at.target = 100
+  view.tired = true
+  for (const [locale, title] of [
+    ['zh-CN', '缠线'],
+    ['en', 'Tangled'],
+    ['ja', '糸の縛り'],
+  ]) {
+    d.locale = locale
+    const before = structuredClone(d)
+    view.sealed = true
+    view.inspect(d, (b) => {
+      const t = targetReadout(b)
+      assert.equal(t.mercy, 100)
+      assert.equal(t.tired, true)
+      assert.equal(t.statuses[0].seal, 'spare')
+      assert.equal(b.i18n.resolve(t.statuses[0].name), title)
+    })
+    view.sealed = false
+    view.inspect(d, (b) => assert.equal(targetReadout(b).statuses, undefined))
+    assert.deepEqual(d, before)
+  }
+})

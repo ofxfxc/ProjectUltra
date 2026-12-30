@@ -24,9 +24,9 @@ const hero = {
   skills: [{ name: '点灯', cost: 17, effect: { heal: 3 } }],
 }
 const skin = { colors: ['#fff'], drawParty() {}, drawEnemy() {}, background() {} }
-function fresh(locale) {
+function fresh(locale, foes = enemies) {
   const b = new Encounter(
-    { enemies, waves: [() => ({})], tp: 50 },
+    { enemies: foes, waves: [() => ({})], tp: 50 },
     [hero],
     [],
     undefined,
@@ -89,7 +89,7 @@ test('选敌只显示一份表，字体按实测收缩，7/100 不会显示成 8
       columns.filter((c) => c.heading).map((c) => c.meter.title),
       ['HP', heading],
     )
-    assert.equal(printed.filter((t) => t.value.includes('通往')).length, 3)
+    assert.equal(printed.filter((t) => t.y > 330 && t.value.includes('通往')).length, 3)
     assert.ok(printed.some((t) => t.value.endsWith('…')))
     for (const { rect, button } of columns) {
       const p = cursorPoint(button)
@@ -297,4 +297,141 @@ test('多个目标的跳字避让右侧血条，可按阵营自绘，重复渲�
   assert.ok(printed.some((p) => p.value === '+4'))
   assert.equal(b.combat.enemies[0].hp, 77)
   assert.equal(trace.length, 4)
+})
+
+test('进度仍在，限制时收起星标。解除后无需移动光标即可换回当前目标的标记', () => {
+  const { b, rows, columns, draw } = fresh('en')
+  const foe = b.combat.enemies[0]
+  Object.assign(foe, { mercy: 100, tired: true })
+  const status = { id: 'anchor', name: 'Chain', seal: 'spare', turns: 2 }
+  b.combat.affect('enemy', 0, status)
+  b.choose(0)
+  draw()
+  assert.equal(columns[1].meter.locked, status.name)
+  assert.equal(columns[1].meter.text, '100%')
+  assert.deepEqual(
+    rows[0].style.badges.map((x) => x.id),
+    ['tired', 'anchor'],
+  )
+  assert.ok(b.combat.dispel('enemy', 0, 'anchor'))
+  draw()
+  assert.equal(columns[7].meter.locked, undefined)
+  assert.deepEqual(
+    rows[3].style.badges.map((x) => x.id),
+    ['ready', 'tired'],
+  )
+})
+test('阶段刻度、单栏和焦点数字互不影响。隐藏进度时刻度也隐藏', async () => {
+  const { applyBattleLook } = await import('../src/player/index.ts')
+  const { b, columns, draw } = fresh('ja')
+  Object.assign(b.combat.enemies[0], { hp: 79, mercy: 25, gates: [{ hp: 47, mercy: 60 }] })
+  b.choose(0)
+  draw()
+  assert.equal(columns[0].meter.limit, 0.47)
+  assert.equal(columns[1].meter.limit, 0.6)
+  let stop = applyBattleLook(b.scope, { target: { columns: 'vitals', readout: 'focusNumbers' } })
+  draw()
+  assert.equal(columns.length, 9)
+  assert.deepEqual(
+    columns.slice(6).map((x) => x.meter.text),
+    ['79%', '', ''],
+  )
+  stop()
+  stop = applyBattleLook(b.scope, { target: { columns: 'mercyOnly', readout: 'conceal' } })
+  draw()
+  assert.equal(columns.length, 12)
+  assert.ok(
+    columns
+      .slice(9)
+      .every((x) => x.meter.id === 'mercy' && x.meter.fraction === 0 && x.meter.limit === undefined),
+  )
+  stop()
+  applyBattleLook(b.scope, { target: { columns: 'names' } })
+  draw()
+  assert.equal(columns.length, 12)
+})
+test('1 至 8 个读数任意宽度、两页长名单。保留点击区域和翻页空间，宽度收缩不重叠', async () => {
+  const { targetLayout } = await import('../src/player/index.ts')
+  const { b } = fresh('zh-CN')
+  b.choose(0)
+  for (const w of [64, 93, 127, 187, 261, 314, 315, 368, 540, 559, 560, 724, 768]) {
+    for (let n = 0; n < 9; n++) {
+      const slot = { ...b.buttons[0], x: 0, w, h: 26 }
+      const meters = Array.from({ length: n }, (_, i) => ({ id: String(i) }))
+      const a = targetLayout(slot, { meters, meterWidth: 168 })
+      let right = a.left + a.space
+      for (const { rect, heading } of a.columns) {
+        assert.ok(
+          rect.x >= right && rect.w >= 48 && rect.y >= slot.y && rect.y + rect.h <= slot.y + slot.h,
+        )
+        assert.equal(heading, true)
+        right = rect.x + rect.w
+      }
+      assert.ok(right <= w)
+      if (w >= 315) assert.ok(a.headingRight >= 168)
+      assert.deepEqual(
+        a.columns.map((c) => c.rect.x),
+        targetLayout({ ...slot, index: 7 }, { meters, meterWidth: 168 }).columns.map((c) => c.rect.x),
+      )
+    }
+  }
+})
+
+test('双栏的名牌只显示公开名，说明栏太短时错误优先。可按目标接管或隐藏', () => {
+  const { b, draw, printed } = fresh('en', [...enemies, ...enemies])
+  const frames = []
+  layers.targetCaption.wrap(b.scope, (v, next) => {
+    frames.push(v)
+    next()
+  })
+  b.choose(0)
+  b.focus(4)
+  const publicName = '一只身份不明的候鸟'
+  styles.target.patch(b.scope, (s, v) => (v.selected ? { ...s, name: publicName } : s))
+  draw()
+  assert.equal(frames.length, 1)
+  assert.equal(frames[0].name, publicName)
+  assert.equal(frames[0].button.index, 4)
+  assert.ok(printed.some((row) => row.value === publicName && row.y < 260))
+  assert.ok(frames[0].rect.x >= 76)
+  assert.ok(frames[0].rect.y + frames[0].rect.h <= 254)
+  b.combat.affect('enemy', 4, { id: 'ivy', name: '藤蔓', turns: 1, seal: 'spare' })
+  draw()
+  assert.equal(frames.length, 2)
+  assert.match(frames.at(-1).note, /藤蔓/u)
+  const hide = styles.target.patch(b.scope, (s) => ({ ...s, caption: 'hidden' }))
+  draw()
+  assert.equal(frames.length, 2)
+  b.message = '银哨还在树梢上，先把它取回来。'
+  draw()
+  assert.equal(frames.at(-1).warning, true)
+  assert.equal(frames.at(-1).note, b.message)
+  hide()
+  b.message = ''
+  b.focus(0)
+  draw()
+  assert.equal(frames.at(-1).note, '')
+  assert.equal(b.events.diagnostics.issues.length, 0)
+  b.dispose()
+})
+
+test('每名敌人独立隐藏读数，生命始终对准生命。新加的属性可以在行内自报标题', () => {
+  const { b, columns, draw } = fresh('en')
+  b.choose(0)
+  styles.target.patch(b.scope, (s, { target }) =>
+    target.index === 0
+      ? s
+      : {
+          ...s,
+          meters: target.index === 1 ? [s.meters[0]] : [{ ...s.meters[0], id: 'heat', title: 'HEAT' }],
+        },
+  )
+  draw()
+  assert.equal(columns.length, 4)
+  assert.equal(columns[2].meter.id, 'hp')
+  assert.equal(columns[2].rect.x, columns[0].rect.x)
+  assert.ok(!columns[2].inline)
+  assert.equal(columns[3].inline, true)
+  assert.equal(b.events.diagnostics.issues.length, 0)
+  b.dispose()
 })

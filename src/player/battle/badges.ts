@@ -56,7 +56,13 @@ function measure(
 
 /** @internal 优先保留靠前标记，名称最少占 48% 可用宽度。 */
 export function layoutBadges(view: TargetView, space: number) {
-  const badges = view.style.badges
+  const mode = view.style.badgesMode
+  const badges =
+    mode === 'hidden' || (mode === 'focused' && !view.selected)
+      ? undefined
+      : mode === 'symbols'
+        ? view.style.badges?.filter((b) => b.glyph)
+        : view.style.badges
   const marks: Mark[] = []
   let reserve = 0
   if (!Array.isArray(badges)) return { reserve, marks }

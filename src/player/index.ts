@@ -80,6 +80,8 @@ export {
   type TargetMeter,
   type TargetStatView,
 } from './battle/targets.ts'
+export { paintTargetCaption, captionSpace, type TargetCaptionView } from './battle/target-caption.ts'
+export { targetLayout, type TargetColumn } from './battle/target-geometry.ts'
 export { paintTargetBadge, type TargetBadge, type TargetBadgeView } from './battle/badges.ts'
 export { traceBoundary } from './arena/border.ts'
 export { partyCards } from './battle/hud.ts'
