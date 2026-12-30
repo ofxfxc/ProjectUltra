@@ -1,7 +1,7 @@
 /** @file 把物件的信号与美术请求对接。只改变绘制，不更改碰撞、状态或掉落。 */
 import type { ArtBook } from '../../author/index.ts'
 import { walkerFrame, type CastItem, type LocalStamp } from '../../kit/index.ts'
-import type { Encounter, World, Plugin, GameBus, GameScope } from '../../engine/index.ts'
+import type { Encounter, World, Plugin, GameBus, GameScope, NPC } from '../../engine/index.ts'
 import {
   applyArt,
   layers,
@@ -29,11 +29,14 @@ export function assignDirector(stage: World | Encounter, director: SpriteDirecto
 /** @brief 上一次切换后 400 毫秒内按进度播放过渡，没有相应标签则回退到稳定状态。 */
 export function fixtureArt(pick: Costume, view: Readonly<CostumeView>) {
   if (view.place !== 'npc') return
-  const { active, changed } = fixturePose(view.game.world, view.npc)
+  fixturePoses(pick.poses, view.game.world, view.npc)
+}
+function fixturePoses(poses: Costume['poses'], world: World, npc: NPC) {
+  const { active, changed } = fixturePose(world, npc)
   if (active === undefined) return
-  pick.poses.unshift({ name: active ? 'on' : 'off' })
+  poses.unshift({ name: active ? 'on' : 'off' })
   if (changed !== undefined)
-    pick.poses.unshift({ name: active ? 'turnOn' : 'turnOff', progress: changed / 0.4 })
+    poses.unshift({ name: active ? 'turnOn' : 'turnOff', progress: changed / 0.4 })
 }
 
 const painters = new WeakMap<GameBus, GameScope>()
@@ -46,7 +49,7 @@ function identity(obj: object) {
 
 /**
  * @brief 只缓存当前房间可确定像素完全相同的独立物件。
- * @details 必须是剧本唯一的地图造型层。动画轨、挂件、插件、追击、交谈或开关接管后逐帧绘制。
+ * @details 必须是剧本唯一的地图造型层。动画轨、挂件、插件、追击、交谈接管后逐帧绘制。开关使用与画笔一致的过渡帧。
  */
 export function artStamp({ who }: CastItem) {
   if (who.kind !== 'npc') return
@@ -54,18 +57,15 @@ export function artStamp({ who }: CastItem) {
   const painter = painters.get(game.events)
   if (!painter || !layers.npc.sole(painter) || !npc.tags?.includes('pier-piece')) return
   const world = game.world
-  if (
-    world.agent(npc.id) ||
-    world.interlocutor === npc.id ||
-    fixturePose(world, npc).active !== undefined
-  )
-    return
+  if (world.agent(npc.id) || world.interlocutor === npc.id) return
   const slot = 'npc/' + npc.id
   if (directions.get(world)?.stance(slot)) return
   const art = lookupArt(game.events, slot)
   if (!art || art.binding.routes?.length) return
   const style = artStyle(costumeFrame('npc'), art.binding)
-  const { frame } = sampleSprite(art.source.asset, [{ name: 'idle' }], time, style)
+  const poses: Costume['poses'] = [{ name: 'idle' }]
+  fixturePoses(poses, world, npc)
+  const { frame } = sampleSprite(art.source.asset, poses, time, style)
   return JSON.stringify([identity(painter), slot, identity(frame), npc.x, npc.y])
 }
 
