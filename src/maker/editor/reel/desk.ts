@@ -95,7 +95,7 @@ export class Desk {
       kind === 'cue'
         ? { kind, at, duration, sound: 'bellHigh' }
         : kind === 'caption'
-          ? { kind, at, duration, text: emptyWords(), size: 28, fadeIn: 160, fadeOut: 160 }
+          ? { kind, at, duration, text: emptyWords(), size: 28, fadeOut: 160 }
           : kind === 'plate'
             ? { kind, at, duration, w: 512, h: 88, color: '#302343' }
             : { kind, at, duration, ...sprite! }

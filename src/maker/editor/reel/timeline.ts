@@ -1,4 +1,5 @@
 /** @file 画面轨道与时间条。显示顺序和合成顺序一致，键盘切换时保留焦点。 */
+import { slideBar } from './range.ts'
 import { el, button, setText, hint, input } from '../dom.ts'
 import type { Desk } from './desk.ts'
 import type { Session } from '../state.ts'
@@ -59,7 +60,26 @@ export function timeline(
         const nodes = makeRow()
         rows.push(nodes)
         stage.append(nodes.row)
+        const moved = slideBar(
+          nodes.bar,
+          () => ({
+            track: d.tracks[i],
+            duration: d.duration,
+            marks: [
+              0,
+              ...d.tracks.flatMap((item, index) =>
+                index === i ? [] : [item.at, item.at + item.duration],
+              ),
+            ],
+          }),
+          (range) => {
+            d.select(i)
+            d.update((row) => Object.assign(row, range))
+            select(i)
+          },
+        )
         nodes.row.onclick = (e) => {
+          if (moved() && e.detail) return
           const rect = nodes.bar.getBoundingClientRect()
           const time =
             e.detail && e.clientX >= rect.left && e.clientX <= rect.right

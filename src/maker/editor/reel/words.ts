@@ -24,9 +24,9 @@ export const reelLabels = {
   ],
   'reel.none': ['选择一轨进行编辑', 'Select a track to edit', '編集するトラックを選択'],
   'reel.tip': [
-    '重叠时，列表靠后的轨道盖住前面的。拖动时间轴静默预览。',
-    'Later rows draw on top. Scrub to preview in silence.',
-    '下の行ほど手前に表示。時間を動かすと無音で確認できます。',
+    '下方轨道盖住上方。拖动色条移动片段，拖两端裁切。按住 Alt 可关闭吸附。',
+    'Later rows draw on top. Drag bars to move, edges to trim. Hold Alt to ignore snapping.',
+    '下の行ほど手前に表示。バーをドラッグして移動、両端で長さを調整。Altで吸着を解除。',
   ],
   'reel.backdrop': ['底色', 'Backdrop', '背景色'],
   'reel.at': ['起点 · 毫秒', 'Start · ms', '開始 · ms'],

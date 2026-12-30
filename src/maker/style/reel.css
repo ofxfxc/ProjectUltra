@@ -431,3 +431,38 @@
     position: static;
   }
 }
+
+.reel-meter {
+  overflow: hidden;
+}
+.reel-meter > span {
+  cursor: grab;
+  touch-action: none;
+  border-inline: 3px solid #ffffff85;
+}
+.reel-meter > span:is(:hover, :active) {
+  opacity: 1;
+}
+.reel-meter > span:active {
+  cursor: grabbing;
+}
+.reel-meter::after {
+  pointer-events: none;
+}
+.reel-meter[data-preview]::before {
+  content: attr(data-preview);
+  color: white;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #10111ea8;
+  font: 600 13px/1.2 monospace;
+  z-index: 1;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .reel-meter > span {
+    height: 21px;
+  }
+}
