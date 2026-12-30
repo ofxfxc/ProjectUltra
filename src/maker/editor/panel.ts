@@ -13,6 +13,7 @@ import {
 } from '../project/draft.ts'
 import { button, el, options, select, setText, translate } from './dom.ts'
 import { PlacementUI } from './placement.ts'
+import { LookEditor } from './look-editor.ts'
 import { Matrix } from './matrix.ts'
 import type { Session } from './state.ts'
 import type { Pane } from './stage.ts'
@@ -117,6 +118,7 @@ function message(box: HTMLElement, key: Field, book: Session) {
 
 /** @brief 页面布局由模板决定，所有文案按语言即时替换。 */
 export class Panel {
+  readonly look: LookEditor
   readonly matrix: Matrix
   private readonly placement: PlacementUI
   private readonly book: Session
@@ -124,6 +126,7 @@ export class Panel {
   private readonly numbers: (() => void)[] = []
   constructor(s: Session) {
     this.book = s
+    this.look = new LookEditor(s)
     this.matrix = new Matrix(s)
     this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
@@ -135,6 +138,7 @@ export class Panel {
     for (const tab of document.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
       tab.onclick = () => {
         s.pane = tab.dataset.tab as Pane
+        s.sample.plain = false
         s.history.split()
         s.refresh(true)
       }
@@ -206,6 +210,7 @@ export class Panel {
       t = s.tr
     const n = d.waves.length
     if (full) {
+      el('look-issue').hidden = true
       document.documentElement.lang = d.locale
       document.title = t('maker') + ' · ProjectUltra'
       select('lang').value = d.locale
@@ -226,6 +231,7 @@ export class Panel {
       button('remove').disabled = n <= 1
     }
     for (const fn of this.numbers) fn()
+    if (s.pane === 'look') this.look.draw()
     if (s.pane === 'waves') this.matrix.draw()
     if (s.pane === 'map') this.placement.draw(full)
     setText(el('name'), d.lines[d.locale].title)

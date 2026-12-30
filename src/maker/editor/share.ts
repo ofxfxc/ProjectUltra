@@ -1,5 +1,6 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
 import { attachments } from './modules.ts'
+import { lookFile, lookModule, importLook } from '../look-files.ts'
 import { fresh } from '../defaults.ts'
 import { gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
 import { button, el, input, setText } from './dom.ts'
@@ -41,6 +42,46 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     for (const node of dialog.querySelectorAll<HTMLButtonElement>('[data-download]')) {
       node.disabled = node.dataset.download !== 'json' && (!!why || modules.busy)
     }
+  }
+  const lookPicker = input('look-file')
+  const issueBox = el('look-issue')
+  button('look-import').onclick = () => {
+    settle()
+    issueBox.hidden = true
+    lookPicker.click()
+  }
+  lookPicker.onchange = async () => {
+    const file = lookPicker.files?.[0]
+    lookPicker.value = ''
+    if (!file) return
+    issueBox.hidden = true
+    const original = s.draft
+    try {
+      if (file.size > 32768) throw Error('look.size')
+      const look = importLook(await file.text())
+      if (s.draft !== original) {
+        toast('lookChanged')
+        return
+      }
+      s.edit((d) => {
+        d.look = look
+      })
+      toast('lookRead')
+    } catch (error) {
+      if (s.draft !== original) return
+      const which =
+        error instanceof Error && /^look\b/.test(error.message) ? ' · ' + error.message.slice(0, 80) : ''
+      setText(issueBox, s.tr('lookBad') + which)
+      issueBox.hidden = false
+    }
+  }
+  button('look-export').onclick = () => {
+    const { look, id } = s.draft
+    if (look) send(id + '-look.json', lookFile(look), 'application/json;charset=utf-8')
+  }
+  button('look-plugin').onclick = () => {
+    if (s.draft.look)
+      send(s.draft.id + '-look.mjs', lookModule(s.draft), 'text/javascript;charset=utf-8')
   }
   button('new').onclick = () => {
     modules.reset()

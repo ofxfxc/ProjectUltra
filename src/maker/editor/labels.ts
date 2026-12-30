@@ -1,7 +1,9 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { lookLabels } from './look-labels.ts'
 import { languages, type Locale } from '../project/draft.ts'
 
 export const labels = {
+  ...lookLabels,
   maker: ['一幕剧场', 'Pocket Stage', 'ひと幕シアター'],
   create: ['新建', 'New', '新規'],
   open: ['打开', 'Open', '開く'],

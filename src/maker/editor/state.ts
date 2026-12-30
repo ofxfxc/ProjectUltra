@@ -4,6 +4,7 @@ import { importFile } from '../files.ts'
 import type { Draft } from '../project/draft.ts'
 import type { Target } from '../project/placement.ts'
 import type { Pane, Line } from './stage.ts'
+import { LookSample } from './sample.ts'
 import { History } from './history.ts'
 import { translator } from './labels.ts'
 
@@ -26,6 +27,7 @@ function initial() {
 
 /** @brief 编辑状态与当前显示的取景点。选中哪个格子不计作剧本修改。 */
 export class Session {
+  readonly sample = new LookSample()
   readonly history = new History(initial())
   pane: Pane = 'story'
   target: Target = 'spawn'
@@ -53,6 +55,7 @@ export class Session {
     }
   }
   private change(full: boolean) {
+    this.sample.plain = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)
     this.persist()
     this.refresh(full)

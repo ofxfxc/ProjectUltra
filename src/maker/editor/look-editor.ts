@@ -1,0 +1,95 @@
+/** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
+import { lookFields, type LookPart } from '../../player/index.ts'
+import { button, el, input, setText } from './dom.ts'
+import { lookField } from './look-field.ts'
+import type { Session } from './state.ts'
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function legible(fg: string, bg: string) {
+  const a = luminance(fg),
+    b = luminance(bg)
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5
+}
+
+/** @brief 运行完整试战之前，可以在同一画布上调整开销、目标、攻击位置和对白页。 */
+export class LookEditor {
+  private readonly session: Session
+  private part?: LookPart
+  private controls: ReturnType<typeof lookField>[] = []
+  private readonly tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-look]'))
+
+  constructor(s: Session) {
+    this.session = s
+    for (const tab of this.tabs)
+      tab.onclick = () => {
+        s.sample.part = tab.dataset.look as LookPart
+        s.history.split()
+        s.refresh(false)
+      }
+    button('look-clear').onclick = () => {
+      s.edit((d) => {
+        if (d.look) delete d.look[s.sample.part]
+      })
+    }
+    input('look-at').oninput = (e) => {
+      s.sample.at[s.sample.part] = (e.target as HTMLInputElement).valueAsNumber
+      s.refresh(false)
+    }
+    button('look-compare').onclick = () => {
+      s.sample.plain = !s.sample.plain
+      s.refresh(false)
+    }
+  }
+
+  draw() {
+    const { draft, sample, tr } = this.session
+    const { part } = sample
+    if (part !== this.part) {
+      this.part = part
+      this.controls = Object.entries(lookFields[part]).map(([key, field]) =>
+        lookField(this.session, part, key, field),
+      )
+      el('look-fields').replaceChildren(...this.controls.map((c) => c.box))
+    }
+    for (const field of this.controls) field.draw()
+    for (const tab of this.tabs) {
+      const id = tab.dataset.look as LookPart
+      tab.setAttribute('aria-pressed', String(id === part))
+      tab.toggleAttribute('data-edited', !!draft.look?.[id])
+    }
+    button('look-clear').disabled = !draft.look?.[part]
+    button('look-export').disabled = button('look-plugin').disabled = !draft.look
+    const compare = button('look-compare')
+    compare.disabled = !draft.look
+    compare.setAttribute('aria-pressed', String(sample.plain))
+    setText(compare, tr(sample.plain ? 'lookEdited' : 'lookDefault'))
+    const { color, background } = lookFields.bubble
+    const style = draft.look?.bubble
+    el('look-alert').hidden =
+      part !== 'bubble' ||
+      legible(style?.color ?? color.initial, style?.background ?? background.initial)
+  }
+
+  preview(pages: number) {
+    const { sample, tr } = this.session
+    const { part } = sample
+    const range = input('look-at')
+    const reading = sample.at[part]
+    const speech = part === 'bubble'
+    range.min = speech ? '1' : '0'
+    range.max = speech ? String(pages) : '100'
+    range.value = String(reading)
+    range.disabled = speech && pages === 1
+    const number = speech ? reading + ' / ' + pages : reading + '%'
+    range.setAttribute('aria-valuetext', number)
+    setText(el('at-caption'), tr(`preview.${part}`))
+    setText(el('at-result'), number)
+  }
+}

@@ -7,12 +7,14 @@ import { makeGame } from '../project/game.ts'
 import type { Target } from '../project/placement.ts'
 import { drawPaths } from './paths.ts'
 import type { Draft } from '../project/draft.ts'
+import type { LookSample } from './sample.ts'
+import { motion } from '../../player/effects/motion.ts'
 import { demonstration } from '../example.ts'
 
-export type Pane = 'story' | 'map' | 'battle' | 'waves'
+export type Pane = 'story' | 'map' | 'battle' | 'waves' | 'look'
 export type Line = 'hello' | 'safe' | 'quiet'
-export type Mode = Pane | 'world' | 'demo'
-export type Shot = { draft: Draft; index: number; line: Line; target: Target }
+export type Mode = Exclude<Pane, 'look'> | 'world' | 'demo'
+export type Shot = { draft: Draft; index: number; line: Line; target: Target; sample: LookSample }
 const theme = createTheme({ drawMap })
 function skin(draft: Draft, mode: Mode, target?: Target) {
   if (mode !== 'map') return theme
@@ -76,10 +78,18 @@ export class Stage {
   still(view: Shot, pane: Pane, col: number) {
     this.stop()
     const { draft, index, line } = view
+    if (pane === 'look') {
+      const pages = view.sample.draw(this.canvas, theme, draft)
+      this.canvas.dataset.state = 'edit/look/' + view.sample.part
+      return pages
+    }
     const p = new Player(this.canvas, project(draft, pane), skin(draft, pane, view.target))
     p.pauseOverlay = false
     if (pane === 'story') dialogue(p, line, true)
-    if (pane === 'battle') p.mode = 'battle'
+    if (pane === 'battle') {
+      p.mode = 'battle'
+      motion(p.battle!, -1)
+    }
     if (pane === 'waves') {
       const w = draft.waves[index]
       const run = new WaveRun(p.project, 'dusk', index)

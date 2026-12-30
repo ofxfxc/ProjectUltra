@@ -1,6 +1,6 @@
 /** @file 一幕剧场。可选的浏览器创作页，玩家版不引入编辑器和 ZIP 依赖。 */
 import { drawEnemy } from '../kit/index.ts'
-import type { Player } from '../player/index.ts'
+import { fitPixels, type Player } from '../player/index.ts'
 import { matchLocale } from '../engine/index.ts'
 import { languages } from './project/draft.ts'
 import { original } from './example.ts'
@@ -30,6 +30,7 @@ if (lang) {
 const panel = new Panel(book)
 const stopSample = audition(book)
 const frame = input('frame')
+fitPixels(el('game'))
 const stage = new Stage(
   el('game'),
   Array.from(document.querySelectorAll<HTMLElement>('[data-key]')),
@@ -59,12 +60,16 @@ const preview = {
   story: ['listen', 'storyHelp'],
   map: ['mapTest', 'mapHelp'],
   battle: ['fight', 'combo'],
+  look: ['fight', 'lookHelp'],
   waves: ['dodge', 'waveHelp'],
 } as const
 
 function view(live: boolean) {
   document.body.toggleAttribute('data-live', live)
   document.body.toggleAttribute('data-map', book.pane === 'map')
+  const previewLook = !live && book.pane === 'look'
+  document.body.toggleAttribute('data-look', previewLook)
+  el('look-preview').hidden = !previewLook
   el('static').hidden = live
   el('live').hidden = !live
   el('touch').hidden = !live
@@ -89,7 +94,10 @@ book.refresh = (full) => {
   cancelAnimationFrame(painting)
   panel.draw(full)
   view(false)
-  painting = requestAnimationFrame(() => stage.still(book, book.pane, book.column))
+  painting = requestAnimationFrame(() => {
+    const pages = stage.still(book, book.pane, book.column)
+    if (pages !== undefined) panel.look.preview(pages)
+  })
 }
 function run(mode: Mode) {
   stopSample()
@@ -101,7 +109,7 @@ function run(mode: Mode) {
   if (rect.top < 0 || rect.bottom > innerHeight) screen.scrollIntoView({ block: 'start' })
 }
 button('play').onclick = () => run('world')
-button('try').onclick = () => run(book.pane)
+button('try').onclick = () => run(book.pane === 'look' ? 'battle' : book.pane)
 button('demo').onclick = () => run('demo')
 button('stop').onclick = () => book.refresh(false)
 button('pause').onclick = () => stage.pause()

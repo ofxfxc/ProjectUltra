@@ -1,0 +1,140 @@
+/** @file 用离线创作页真实编辑，取样游戏画布和下载内容。 */
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { importLook } from '../src/maker/look-files.ts'
+import { pluginKit } from '../src/player/index.ts'
+
+/** @brief 在调用方的剧本上保留少量编辑，供后续导出、重编译和游玩验收。 */
+export async function editLook(page) {
+  const button = (key) => page.click('#look-' + key)
+  const value = (key) => page.inputValue('#look-' + key)
+  const fill = (key, text) => page.fill('#look-' + key, String(text))
+  const select = (key, id) => page.selectOption('#look-' + key, id)
+  const swatch = async (key, text) => {
+    await fill(key + '-hex', text)
+    await page.press('#look-' + key + '-hex', 'Enter')
+  }
+  const part = async (id) => {
+    await page.click('[data-look="' + id + '"]')
+    await page.waitForSelector('#game[data-state="edit/look/' + id + '"]')
+  }
+  const save = async (key, suffix) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), button(key)])
+    assert.ok(file.suggestedFilename().endsWith(suffix))
+    return readFile(await file.path(), 'utf8')
+  }
+  const load = async (raw) => {
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), button('import')])
+    await picker.setFiles({ name: 'style.json', mimeType: 'application/json', buffer: Buffer.from(raw) })
+  }
+  const ink = async (hex) => {
+    // 取样逻辑像素，断言预览已重绘，避免仅验证表单里的数值。
+    return page.evaluate(async (hex) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const canvas = document.querySelector('#game')
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+      const color = Number.parseInt(hex, 16)
+      let n = 0
+      for (let i = 0; i < data.length; i += 4)
+        if (((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]) === color) n++
+      return n
+    }, hex)
+  }
+
+  await page.click('[data-tab=battle]')
+  const before = await page.inputValue('#edit-taunt')
+  await page.fill('#edit-taunt', '风暴已经停了。别怕，沿着这道光，就能看见海岸。'.repeat(3))
+  await page.click('[data-tab=look]')
+  await part('gauge')
+  assert.ok(await page.isDisabled('#look-plugin'))
+  await swatch('gauge-fill', '286fe3')
+  assert.equal(await value('gauge-fill'), '#286fe3')
+  assert.ok((await ink('286fe3')) > 900)
+  await button('compare')
+  assert.equal(await ink('286fe3'), 0)
+  await button('compare')
+  await fill('gauge-width', 34)
+  assert.ok((await ink('286fe3')) > 1450)
+  await fill('at', 100)
+  assert.equal(await ink('286fe3'), 0)
+  await fill('at', 0)
+  assert.ok((await ink('fc294b')) > 0)
+  await fill('at', 62)
+  await page.click('#undo')
+  assert.equal(await value('gauge-width'), '26')
+  await page.click('#redo')
+  assert.equal(await value('gauge-width'), '34')
+  await page.locator('.look-field:has(#look-gauge-width) .revert').click()
+  assert.equal(await value('gauge-width'), '26')
+  assert.ok(await page.isDisabled('.look-field:has(#look-gauge-width) .revert'))
+  await fill('gauge-fill-hex', 'invalid')
+  assert.equal(await page.getAttribute('#look-gauge-fill-hex', 'aria-invalid'), 'true')
+  await page.press('#look-gauge-fill-hex', 'Escape')
+  assert.equal(await value('gauge-fill-hex'), '#286fe3')
+  await part('target')
+  await select('target-readout', 'hp')
+  await swatch('target-hp', '84f4cc')
+  assert.ok((await ink('84f4cc')) > 100)
+  await select('target-readout', 'conceal')
+  assert.equal(await ink('84f4cc'), 0)
+  await select('target-readout', 'hp')
+  await part('strike')
+  await select('strike-direction', 'odd')
+  await fill('strike-goalPercent', 37)
+  await fill('at', 100)
+  await part('bubble')
+  await swatch('bubble-color', 'fffefa')
+  assert.ok(await page.isVisible('#look-alert'))
+  await button('clear')
+  assert.ok(await page.isHidden('#look-alert'))
+  await fill('bubble-width', 136)
+  await fill('bubble-rows', 2)
+  await swatch('bubble-background', 'ebf0fe')
+  assert.ok((await ink('ebf0fe')) > 500)
+  const pages = Number(await page.getAttribute('#look-at', 'max'))
+  assert.ok(pages > 2)
+  await page.press('#look-at', 'End')
+  await page.waitForFunction(
+    (n) => document.querySelector('#at-result').textContent === n + ' / ' + n,
+    pages,
+  )
+  assert.ok((await ink('ebf0fe')) > 100)
+  await button('clear')
+  assert.ok(await page.isDisabled('#look-clear'))
+  await page.click('#undo')
+  await button('compare')
+  await button('compare')
+  await page.click('#try')
+  await page.waitForSelector('#game[data-state="battle/command/false"]')
+  assert.ok(await page.isHidden('#look-preview'))
+  await page.click('#stop')
+  await part('bubble')
+  const data = await save('export', '-look.json')
+  const style = importLook(data)
+  assert.deepEqual(style, {
+    gauge: { fill: '#286fe3' },
+    target: { readout: 'hp', hp: '#84f4cc' },
+    strike: { direction: 'odd', goalPercent: 37 },
+    bubble: { width: 136, rows: 2, background: '#ebf0fe' },
+  })
+  const plugin = await save('plugin', '-look.mjs')
+  assert.ok(!plugin.includes('风暴') && !plugin.includes('十点的船'))
+  const factory = (await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(plugin)))
+    .default
+  assert.match(factory(pluginKit()).id, /^look\/pier-/)
+  await load('{"format":"ultra.look/1","look":{"gauge":{"width":-1}}}')
+  await page.locator('#look-issue').filter({ hasText: 'look.gauge.width' }).waitFor()
+  assert.equal(await value('bubble-width'), '136')
+  await button('clear')
+  await load(data)
+  await page.waitForFunction(() => document.querySelector('#look-bubble-width').value === '136')
+  assert.ok(await page.isHidden('#look-issue'))
+  await page.click('#undo')
+  assert.equal(await value('bubble-width'), '222')
+  await page.click('#redo')
+  assert.equal(await value('bubble-width'), '136')
+  await page.click('[data-tab=battle]')
+  await page.fill('#edit-taunt', before)
+  console.log('PASS TP 消耗、选敌读数、判定方向、气泡分页、颜色对照、外观文件和插件导出')
+  return style
+}

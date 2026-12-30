@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { targetReadout, tensionReadout } from '../src/engine/index.ts'
+import { styles } from '../src/player/index.ts'
+import { fresh } from '../src/maker/defaults.ts'
+import { LookSample } from '../src/maker/editor/sample.ts'
+
+test('四个取景点使用独立试战，预览与对照均不改变剧本', () => {
+  const d = fresh()
+  d.look = { gauge: { width: 36 } }
+  const before = structuredClone(d)
+  const view = new LookSample()
+  for (const tp of [0, 16, 77, 100]) {
+    view.at.gauge = tp
+    const b = view.inspect(d, (b) => {
+      assert.equal(b.stage, 'detail')
+      const v = tensionReadout(b)
+      assert.equal(v.total, tp)
+      assert.equal(v.cost, 16)
+      assert.equal(styles.gauge.resolve(b.events, { width: 26 }, { battle: b }).width, 36)
+      return b
+    })
+    assert.ok(b.scope.disposed)
+  }
+  view.part = 'target'
+  for (const mercy of [0, 49, 80, 100]) {
+    view.at.target = mercy
+    view.inspect(d, (b) => {
+      const info = targetReadout(b)
+      assert.equal(info.mercy, mercy)
+      assert.ok(info.hp > 0)
+      assert.equal(info.tired, mercy >= 50)
+    })
+  }
+  view.part = 'strike'
+  view.at.strike = 100
+  view.inspect(d, (b) => {
+    assert.equal(b.stage, 'timing')
+    assert.equal(b.timing.time, b.timing.lead)
+    assert.equal(b.timing.lanes.length, 2)
+  })
+  view.part = 'bubble'
+  view.plain = true
+  view.inspect(d, (b) => {
+    assert.equal(b.stage, 'speech')
+    assert.equal(b.speech.full, d.lines[d.locale].taunt)
+    assert.equal(styles.gauge.resolve(b.events, { width: 26 }, { battle: b }).width, 26)
+  })
+  assert.deepEqual(before, d)
+})

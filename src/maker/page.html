@@ -27,6 +27,9 @@
       <symbol id="i-map" viewBox="0 0 20 20">
         <path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12m6-10v12" />
       </symbol>
+      <symbol id="i-look" viewBox="0 0 20 20">
+        <path d="m3 12 8-9 5 5-9 9H3zM11 3l1-1 5 5-1 1M4 12l4 4M12 17h5" />
+      </symbol>
       <symbol id="i-heart" viewBox="0 0 20 20">
         <path
           d="M3 4h5v2h4V4h5v2h2v4h-2v2h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-2H1V6h2z"
@@ -96,6 +99,12 @@
         <div class="screen">
           <canvas tabindex="0" aria-label="Game" id="game" width="768" height="432"></canvas>
         </div>
+        <div id="look-preview" hidden>
+          <label for="look-at" id="at-caption"></label>
+          <input id="look-at" type="range" min="0" max="100" step="1" />
+          <output id="at-result" for="look-at"></output>
+          <button id="look-compare" aria-pressed="false" data-t="lookDefault"></button>
+        </div>
         <div id="seeker" hidden>
           <input type="range" id="frame" data-hint="scrub" value="0" min="0" max="1" />
           <output id="counter" for="frame"></output>
@@ -156,7 +165,32 @@
             <svg><use href="#i-dots" /></svg>
             <span data-t="waves"></span>
           </button>
+          <button data-tab="look">
+            <svg><use href="#i-look" /></svg>
+            <span data-t="look"></span>
+          </button>
         </nav>
+        <div class="pane" id="look" hidden>
+          <div id="look-parts" role="group" data-hint="lookParts">
+            <button data-look="gauge" data-t="look.gauge"></button>
+            <button data-look="target" data-t="look.target"></button>
+            <button data-look="strike" data-t="look.strike"></button>
+            <button data-look="bubble" data-t="look.bubble"></button>
+          </div>
+          <div id="look-fields"></div>
+          <div id="look-alert" hidden role="status" data-t="lookContrast"></div>
+          <div class="look-foot">
+            <small data-t="lookTip"></small>
+            <button id="look-clear" data-t="lookClear"></button>
+          </div>
+          <div class="look-files">
+            <input id="look-file" type="file" accept=".json,application/json" hidden />
+            <button id="look-import" data-t="lookImport"></button>
+            <button id="look-export" data-t="lookExport"></button>
+            <button id="look-plugin" data-t="lookPlugin"></button>
+          </div>
+          <p id="look-issue" role="alert" hidden></p>
+        </div>
         <div class="pane" id="story">
           <label data-field="title"></label>
           <div class="pair trio">

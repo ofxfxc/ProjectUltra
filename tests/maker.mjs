@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { editLook } from './look-browser.mjs'
 import { playStarter } from './starter.mjs'
 import { nextInputStep } from './input-step.mjs'
 import { importFile } from '../src/maker/files.ts'
@@ -17,28 +18,46 @@ async function layouts(page) {
     await page.setViewportSize({ width, height: 760 })
     for (const lang of ['en', 'ja', 'zh-CN']) {
       await page.selectOption('#lang', lang)
-      const issues = await page.evaluate(() => {
+      const issues = await page.evaluate(async () => {
         const errors = []
-        for (const tab of document.querySelectorAll('[data-tab]')) {
+        const buttons = document.querySelectorAll('[data-tab], [data-look]')
+        for (const tab of buttons) {
           tab.click()
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+          const name = tab.dataset.tab || tab.dataset.look
+          const canvas = document.querySelector('#game')
+          const fits =
+            Math.round(canvas.getBoundingClientRect().width * devicePixelRatio) >= canvas.width
+          if (getComputedStyle(canvas).imageRendering !== (fits ? 'pixelated' : 'auto'))
+            errors.push([name, 'scale', canvas.style.imageRendering])
           const pane = document.querySelector('.desk').getBoundingClientRect()
           for (const e of document.querySelectorAll(
-            'button, label, .pair, #matrix, select, #game, #frame, summary',
+            'button, label, .pair, #matrix, select, #game, #frame, summary, .look-field input, #look-preview output, .look-field output',
           )) {
             if (!e.offsetWidth) continue
             const r = e.getBoundingClientRect()
             const left = e.closest('.desk') ? pane.left : 0
             const right = e.closest('.desk') ? pane.right : innerWidth
             if (r.left < left - 1 || r.right > right + 1)
-              errors.push([tab.dataset.tab, e.id || e.dataset.cell || e.tagName, r.left, r.right])
+              errors.push([name, e.id || e.dataset.cell || e.tagName, r.left, r.right])
+            if (e.closest('#look') && e.tagName !== 'INPUT' && e.scrollWidth > e.clientWidth + 1)
+              errors.push([name, e.id || e.htmlFor || e.tagName, e.scrollWidth, e.clientWidth])
           }
+        }
+        if (innerWidth <= 550) {
+          scrollTo(0, document.documentElement.scrollHeight)
+          const canvas = document.querySelector('#game').getBoundingClientRect()
+          const border = document.querySelector('#look-bubble-border-hex').getBoundingClientRect()
+          if (canvas.top < 0 || border.top < canvas.bottom || border.bottom > innerHeight)
+            errors.push(['bubble', 'sticky', canvas.top, canvas.bottom, border.top, border.bottom])
+          scrollTo(0, 0)
         }
         return errors
       })
       assert.deepEqual(issues, [], lang + ' / ' + width + ' / ' + JSON.stringify(issues.slice(0, 4)))
     }
   }
-  console.log('PASS 创作页三语各 5 个宽度，剧本、地图、战斗和弹幕操作区没有被裁切')
+  console.log('PASS 创作页三语各 5 个宽度，剧本、地图、战斗、弹幕和四个外观面板没有被裁切')
 }
 
 async function studio(page, html, root) {
@@ -236,8 +255,10 @@ async function studio(page, html, root) {
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Space')
   assert.equal(await page.getAttribute('[data-cell="1"]', 'data-ink'), '.')
+  const look = await editLook(page)
   const draft = await download('json')
   const saved = importFile(draft.toString('utf8'))
+  assert.deepEqual(saved.look, look)
   assert.equal(saved.voice, 2)
   assert.equal(saved.enemyVoice, 15)
   assert.equal(saved.map.behavior, 'patrol')
