@@ -46,3 +46,27 @@ test('省略节奏时每个成员有独立起跑时间，异常参数立即报�
     /时序/,
   )
 })
+
+test('早按过滤支持同拍、迟到和大步长，省略 early 保持旧行为', () => {
+  const a = new AttackTrack([2, 0, 1], { early: 0.4, lead: 1, late: 0.2, spacing: [0, 0.9] })
+  assert.equal(a.advance(0.59, true).length, 0)
+  assert.ok(a.premature && !a.ready)
+  assert.deepEqual(
+    a.advance(0.01, true).map((x) => x.actor),
+    [2, 0],
+  )
+  assert.equal(a.premature, false)
+  assert.equal(a.advance(0.8, true).length, 0)
+  assert.ok(a.premature)
+  assert.equal(a.advance(0.5, true)[0].quality, 1)
+  assert.equal(a.ready, false)
+  const big = new AttackTrack([2, 1], { early: 0.2, lead: 1, spacing: 1 })
+  assert.deepEqual(
+    big.advance(1.35, true).map((l) => l.quality),
+    [0],
+  )
+  assert.ok(big.premature)
+  assert.equal(big.next.actor, 1)
+  assert.equal(new AttackTrack([0], { lead: 2 }).advance(0, true).length, 1)
+  for (const early of [NaN, 0, -1, 0.02]) assert.throws(() => new AttackTrack([0], { early }), /时序/)
+})

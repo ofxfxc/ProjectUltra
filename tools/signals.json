@@ -739,6 +739,36 @@
     "ja": "先頭のキャラクターがマスから出ました。",
     "direct": true
   },
+  "timing:chart": {
+    "target": "battle.id",
+    "cancel": true,
+    "en": "Reorder the current attackers or replace this round's rhythm. Cancel to keep the original chart.",
+    "ja": "攻撃者の順や間隔を変更。取り消すと既定の譜面を使う。"
+  },
+  "timing:early": {
+    "target": "hero.id",
+    "cancel": false,
+    "en": "The input arrived before the window. The next strike remains available.",
+    "ja": "早すぎる入力。次の攻撃は消費しない。"
+  },
+  "timing:input": {
+    "target": "battle.id",
+    "cancel": true,
+    "en": "Adjust the timing step and confirmation flag. Cancel to hold the track for one step.",
+    "ja": "判定時間と決定入力を変更。取り消すとこのステップを停止。"
+  },
+  "timing:judge": {
+    "target": "hero.id",
+    "cancel": true,
+    "en": "Set the grade from 0 to 1. Cancel to keep the original score.",
+    "ja": "評価を 0～1 に変更。取り消すと元の値を使う。"
+  },
+  "timing:result": {
+    "target": "hero.id",
+    "cancel": false,
+    "en": "One attacker's timing score is final. Damage will be resolved later.",
+    "ja": "各攻撃者の評価が確定。ダメージ計算は後に行う。"
+  },
   "wave:contact": {
     "target": "agent.id?",
     "cancel": true,

@@ -6,6 +6,8 @@ export interface AttackPattern {
   spacing?: number | readonly number[]
   /** @brief 靶心两侧的满伤窗口，默认各 0.04 秒。 */
   perfect?: number
+  /** @brief 最早允许确认的提前量。更早按下不消耗本击，省略时允许立即确认。 */
+  early?: number
   /** @brief 晚于靶心多久算失误，默认 0.2 秒。 */
   late?: number
 }
@@ -20,22 +22,26 @@ export interface StrikeLane {
 
 /** @brief 校验并复制节奏设置。错误配置在进入战斗前报出。 */
 export function attackPattern(pattern?: AttackPattern) {
+  if (pattern !== undefined && (!pattern || typeof pattern !== 'object' || Array.isArray(pattern)))
+    throw new TypeError('攻击判定需要节奏配置')
   const lead = pattern?.lead ?? 0.975
   const perfect = pattern?.perfect ?? (pattern ? 0.04 : 0)
+  const early = pattern?.early ?? Number.MAX_VALUE
   const late = pattern?.late ?? (pattern ? 0.2 : 0.325)
   const gap = pattern?.spacing ?? 0.4
   const spacing = typeof gap === 'number' ? [gap] : Array.from(gap)
   if (
-    ![lead, perfect, late, ...spacing].every(Number.isFinite) ||
+    ![lead, early, perfect, late, ...spacing].every(Number.isFinite) ||
     !spacing.length ||
     spacing.some((t) => t < 0) ||
     lead <= 0 ||
     late <= 0 ||
     perfect < 0 ||
-    perfect > Math.min(lead, late)
+    early <= 0 ||
+    perfect > Math.min(lead, early, late)
   )
     throw new RangeError('无效的攻击判定时序')
-  return { lead, perfect, late, spacing, shared: !!pattern }
+  return { lead, perfect, early, late, spacing, shared: !!pattern }
 }
 
 const epsilon = 1e-8
@@ -47,6 +53,7 @@ export class AttackTrack {
   private head = 0
   private clock = 0
   private readonly results: number[] = []
+  private blocked = false
 
   /** @brief 以队伍下标索引成绩，跳过未参与的成员。 */
   get scores(): readonly number[] {
@@ -76,6 +83,18 @@ export class AttackTrack {
   get lead() {
     return this.config.lead
   }
+  /** @brief 靶心之前可确认的秒数。 */
+  get early() {
+    return this.config.early
+  }
+  /** @brief 本次输入是否落在有效区间之前。 */
+  get premature() {
+    return this.blocked
+  }
+  /** @brief 当前该行是否已经进入可确认区间。 */
+  get ready() {
+    return !!this.next && this.time + epsilon >= this.next.at - this.early
+  }
   /** @brief 满伤判定半宽。 */
   get perfect() {
     return this.config.perfect
@@ -104,6 +123,14 @@ export class AttackTrack {
     this.head++
   }
 
+  /** @internal 遭遇脚本只可改写本轮已判定的同一实例，过期引用无效。 */
+  applyGrade(row: Readonly<StrikeLane>, quality: number) {
+    const lane = this.lanes.find((l) => l === row)
+    if (!lane || lane.judged === undefined || !Number.isFinite(quality) || quality < 0 || quality > 1)
+      throw RangeError('攻击成绩必须属于当前已判定队员且在 0 到 1 之间')
+    this.results[lane.actor] = lane.quality = quality
+  }
+
   /** @brief 按时间依次处理超时和确认，返回本步刚完成的各行。 */
   advance(dt: number, pressed: boolean): readonly Readonly<StrikeLane>[] {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的攻击判定步长')
@@ -114,7 +141,8 @@ export class AttackTrack {
       this.record(this.lanes[this.head], 0)
       if (!shared) break
     }
-    if (pressed && this.next && (shared || this.head === first)) {
+    this.blocked = pressed && !!this.next && !this.ready && (shared || this.head === first)
+    if (pressed && this.next && this.ready && (shared || this.head === first)) {
       const at = this.next.at
       const distance = Math.abs(this.time - at)
       const score = shared

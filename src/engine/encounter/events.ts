@@ -1,4 +1,5 @@
 /** @file 战斗各阶段的拦截点与通知。 */
+import type { TimingChart, StrikeGrade } from './strikes.ts'
 import type { TensionReadout, TargetReadout } from './readout.ts'
 import type { LineupRequest } from './lineup.ts'
 import type { DeploymentResult } from '../combat.ts'
@@ -73,6 +74,16 @@ export interface EnemyLife {
 
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
+  /** @brief 计划收齐后、本轮计时前，改变队员顺序或间隔。取消时使用原始配置。 */
+  'timing:chart': TimingChart
+  /** @brief 调整本步判定时间 dt 或确认标志 confirm。取消会暂停本步判定条。 */
+  'timing:input': BattleInput & { confirm: boolean }
+  /** @brief 过早按下未消耗当前行。remaining 为距开始接受输入的秒数。 */
+  'timing:early': { battle: Encounter; actor: number; remaining: number }
+  /** @brief 以 0 到 1 覆盖本次判定的 quality。取消使用原始成绩。 */
+  'timing:judge': StrikeGrade
+  /** @brief 当前队员的判定已生效，伤害尚未结算。 */
+  'timing:result': Readonly<StrikeGrade>
   /** @brief 换阵提交前可修改 changes 或取消整批调动。 */
   'lineup:before': LineupRequest
   /** @brief 双方阵容已变，临时离场作用域已释放，新上场个体已装配。 */

@@ -24,7 +24,9 @@ import { WaveClock } from './encounter/transition.ts'
 export type { WaveTransition, WaveFrame } from './encounter/transition.ts'
 import { prepareBattle, type Retry } from './encounter/retry.ts'
 export type { Retry, RetryAid } from './encounter/retry.ts'
-import { AttackTrack, attackPattern } from './encounter/timing.ts'
+import { prepareStrikes, stepStrikes } from './encounter/strikes.ts'
+export type { TimingChart, StrikeGrade } from './encounter/strikes.ts'
+import { type AttackTrack, attackPattern } from './encounter/timing.ts'
 export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/timing.ts'
 import { beat, cues, cuePoints } from './encounter/playback.ts'
 export {
@@ -432,7 +434,15 @@ export class Encounter {
       return true
     }
     const actors = this.combat.plans.filter((p) => p.command.kind === 'attack').map((p) => p.actor)
-    this.timing = actors.length ? new AttackTrack(actors, this.spec.rules?.timing) : undefined
+    const track = actors.length ? prepareStrikes(this, actors) : undefined
+    if (
+      this.finished ||
+      this.scope.disposed ||
+      this.combat.plans.length !== accepted ||
+      this.combat.phase !== 'plan'
+    )
+      return true
+    this.timing = track
     if (!this.timing) return this.resolve()
     this.enter('timing')
     return true
@@ -652,9 +662,10 @@ export class Encounter {
     this.readouts.publish(this)
   }
 
-  private judge(dt: number, confirmed: boolean) {
+  private judge(input: BattleInput) {
     const timing = this.timing!
-    const changes = timing.advance(dt, confirmed)
+    const changes = stepStrikes(input)
+    if (!changes || this.finished || this.scope.disposed) return
     if (changes.length) {
       const score = changes.at(-1)!.quality!
       this.notify(!score ? 'error' : score > 0.94 ? 'critical' : 'attack')
@@ -733,7 +744,7 @@ export class Encounter {
       track.advance(dt, pressed, held, this.notify)
       if (!track.active) this.beginWave()
     } else if (this.stage === 'timing') {
-      this.judge(dt, pressed.has('ok'))
+      this.judge({ battle: this, dt, held, pressed, pointer })
     } else if (this.stage === 'log') {
       const rows = this.combat.results
       const skip = pressed.has('ok')
