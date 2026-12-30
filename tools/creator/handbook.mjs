@@ -2,6 +2,7 @@
 import { marked, Renderer } from 'marked'
 import { posix as path } from 'node:path'
 import { readFile } from 'node:fs/promises'
+import { works } from '../maker/works.mjs'
 import { signals } from '../signals.mjs'
 import { escape, relative, codeView } from './code.mjs'
 import { layout } from './layout.mjs'
@@ -132,7 +133,7 @@ export async function handbook(files, options) {
       pages.set(src, 'Manual/' + src.slice('Engine/'.length, -3) + '.html')
     }
   }
-  for (const name of ['Assets', 'MyGame', 'MyPlugin', 'EighthBell'])
+  for (const name of ['Assets', 'MyGame', 'MyPlugin', ...works.map((w) => w.title)])
     pages.set(name + '/README.md', 'Manual/' + name + '.html')
   const read = (file) => {
     if (!files.has(file)) throw Error('套件内缺少 ' + file)

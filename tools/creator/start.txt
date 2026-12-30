@@ -6,6 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
+Play/MoonBowl.html      《借一碗月亮》。踩下两侧的踏板，去对岸帮小蛾端碗。用 Tiled 打开 Maps/MoonBowl/ground.tmj，地面修改后可在 Tools/Maker.html 导回。独立工程在 MoonBowl/。
 Play/EighthBell.html     《等到第八声》。左侧拉杆会改变守钟人的第一回合。用 Tools/Maker.html 打开这个单页或 EighthBell/src/draft.json 即可改写。
 Play/Tidefold.html       《折潮岬》。V 切换视角，向上跳跃，向下穿过平台。取信后到灯塔选择「寄往明天」。
 Play/Nightline.html     《夜间回线》。方向键移动，Z 确认，X 取消。先读值班簿，再到接线台打开「仁慈」。
@@ -35,6 +36,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/MoonBowl.html       A Bowl of Moonlight. Step on the tiles at both ends and cross the water. Open Maps/MoonBowl/ground.tmj in Tiled. Import it in Tools/Maker.html. The project is in MoonBowl/.
 Play/EighthBell.html     Pull the lever on the left before you meet the bellkeeper. Edit this HTML or EighthBell/src/draft.json in Tools/Maker.html.
 Play/Tidefold.html is an offline adventure. V changes the view. Press Up to jump or Down to drop through a platform. Bring the letter to the lighthouse and choose “Mail it”.
 Play/Nightline-plugins.html ships with four extensions and has its own save slots.
@@ -46,6 +48,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/MoonBowl.html は『お月さまをひと椀』です。両端の床スイッチを踏んでから橋を渡ります。Maps/MoonBowl/ground.tmj を Tiled で編集し、Tools/Maker.html に読み込めます。プロジェクトは MoonBowl/ にあります。
 Play/EighthBell.html は『八つ目の鐘を待って』です。左のレバーで最初のターンが変わります。Tools/Maker.html でこの HTML または EighthBell/src/draft.json を開いて編集できます。
 Play/Tidefold.html は『潮折り岬』です。V で視点切替、上でジャンプ、下で足場を降ります。手紙を灯台に届けて「明日へ出す」を選んでください。
 Play/Nightline-plugins.html は４種類のプラグインを同梱し、専用のセーブ枠を使います。

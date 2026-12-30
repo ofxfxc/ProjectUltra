@@ -21,6 +21,7 @@ npm run dev
 - `src/project.ts` 是引擎读取的入口。`src/game.ts` 负责把剧本组织为房间、角色、遭遇和选令干扰。`src/wave.ts` 负责弹幕。`src/messages.ts` 提供界面文案，剧本文字以 JSON 中的 `lines` 为准。
 - `src/main.ts` 负责游戏主机与存档。`src/map.ts` 绘制场景，`src/placement.ts` 把站位和追击设置转成巡逻角色。`src/page.html` 是游戏壳。单页存档按项目 ID 隔离。另开作品请在创作页新建。
 - 场景物件由 `src/pieces.ts` 定义。`src/fixtures.ts` 负责出现条件和外形，`src/use-piece.ts` 处理领取、掉落、告示和存档灯。试跑时点亮的通道和试跑档不会打包。
+- 可选的 `map.ground` 数据由 `src/ground.ts` 验证，`src/ground-story.ts` 把条件图层和踏板接到普通地图事件。地形以 24 像素为一格。基础层不可留空，叠加层中 0 表示继承。用创作页的「地图 → 地面」就能改画或交换 Tiled 文件。
 - `src/tactics.ts` 读取选招规则，`src/reactions.ts` 负责检查条件并生成招式。`src/circuit.ts` 只在实际采用招式后触发信号，剧情胜利后把改动写回地图。开包时可从 `src/draft.json` 找到 `pieces`、`tactics` 和 `look`。未修改的可选字段可以省略。
 - 手工修改的 TypeScript 不会写回创作页。再次从页面导出时请解压到新目录，按需合并 `src/draft.json`，保留手写代码。
 
@@ -34,6 +35,8 @@ npm run dev
 
 ## English
 
+Paint the ground under Map → Ground in Pocket Stage, or edit the exported TMJ file in Tiled. See `src/ground-story.ts` for the plate events and conditional tile changes.
+
 Use `src/draft.json` to edit the data. Check `src/use-piece.ts` for object actions, `src/reactions.ts` for enemy decisions and `src/circuit.ts` for signals between the map and a battle. Test saves and input recordings stay in the editor.
 
 Extract the ZIP and open `index.html`. Move with the arrows. Z confirms, X skips or cancels and C opens the bag. For a peaceful ending, use the first ACT and defend on turn one. Use the second ACT and spare on turn two. Import `src/draft.json` in the same version of the editor. A single-language export resets unselected translations to the sample. Keep a separate draft to save all your writing.
@@ -43,6 +46,8 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+「マップ → 地形」で床を描いたり、Tiled 用の TMJ を書き出したりできます。床スイッチと地形の変化は `src/ground-story.ts` を参照してください。
 
 `src/draft.json` で作品のデータを変更できます。マップの仕掛けは `src/use-piece.ts`、技の条件は `src/reactions.ts`、戦闘とマップをつなぐ信号は `src/circuit.ts` を参照してください。テスト用セーブと操作記録はゲームに含まれません。
 

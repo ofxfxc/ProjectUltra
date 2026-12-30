@@ -1,0 +1,5 @@
+/** @brief 发行目录沿用已经公开的文件名，存档编号、入口和可见标题互不依赖。 */
+export const works = [
+  { title: 'EighthBell', key: 'sample', save: 'pier-0800000000000008' },
+  { title: 'MoonBowl', key: 'moon', save: 'pier-0900000000000009', map: true },
+]

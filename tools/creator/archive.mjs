@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import { unzipSync, zipSync } from 'fflate'
 import { starterScripts } from '../scaffold.mjs'
+import { works } from '../maker/works.mjs'
 import { handbook } from './handbook.mjs'
 
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -50,7 +51,7 @@ export async function assemble(stage, version, commit) {
   }
   for (const [suffix, page] of [
     ['', 'Play/Adventure'],
-    ['-EighthBell', 'Play/EighthBell'],
+    ...works.map(({ title }) => ['-' + title, 'Play/' + title]),
     ['-tidefold', 'Play/Tidefold'],
     ['-tidefold-compact', 'Play/Tidefold-small'],
     ['-nightline', 'Play/Nightline'],
@@ -61,8 +62,16 @@ export async function assemble(stage, version, commit) {
     ['-maker', 'Tools/Maker'],
   ])
     await include(suffix + '.html', page + '.html')
-  unpack(files, await read('-EighthBell.zip'), 'EighthBell/')
-  links.set(name + '-EighthBell.zip', 'Manual/EighthBell.html')
+  for (const { title, map } of works) {
+    const suffix = '-' + title + '.zip'
+    unpack(files, await read(suffix), title + '/')
+    links.set(name + suffix, 'Manual/' + title + '.html')
+    if (map) {
+      const file = '-' + title + '-Tiled.zip'
+      await include(file, 'Maps/' + title + '-Tiled.zip')
+      unpack(files, await read(file), 'Maps/' + title + '/')
+    }
+  }
   for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow'])
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
   const bundled = Buffer.from(files.get('Play/Nightline-plugins.html')).toString()
@@ -87,8 +96,10 @@ export async function assemble(stage, version, commit) {
   const tarball = 'vendor/project-ultra-' + version + '.tgz'
   for (const [a, b] of [
     ['MyGame/' + tarball, 'MyPlugin/' + tarball],
-    ['MyGame/' + tarball, 'EighthBell/' + tarball],
-    ['Play/EighthBell.html', 'EighthBell/index.html'],
+    ...works.flatMap(({ title }) => [
+      ['MyGame/' + tarball, title + '/' + tarball],
+      ['Play/' + title + '.html', title + '/index.html'],
+    ]),
     ['MyPlugin/dist/recall.mjs', 'Plugins/recall.mjs'],
   ])
     if (digest(files.get(a)) !== digest(files.get(b))) throw Error('示例与配套附件不一致 ' + a)

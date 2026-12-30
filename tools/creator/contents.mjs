@@ -24,6 +24,13 @@ const groups = [
         'Second lesson · The Eighth Bell',
         '第2課 · 八つ目の鐘を待って',
       ],
+      [
+        'docs/MOON_BOWL',
+        '第三课 · 借一碗月亮',
+        'Third lesson · A Bowl of Moonlight',
+        '第3課 · お月さまをひと椀',
+      ],
+      ['MoonBowl', '编辑夜市地图与剧情', 'Edit the night market', '夜店の地図と物語'],
       ['EighthBell', '修改创作页工程', 'Edit a Pocket Stage export', 'ひと幕シアターの出力を編集'],
       ['MyGame', '修改示例工程', 'Edit the starter', 'ひな形を改造する'],
       ['docs/AUTHORING', '创建完整项目', 'Start a project', 'プロジェクトの作成'],

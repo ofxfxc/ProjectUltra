@@ -60,6 +60,7 @@ export async function home(version, api, events) {
      const state = [
        'Play/Adventure.html',
        'Play/EighthBell.html',
+       'Play/MoonBowl.html',
        'Play/Nightline.html',
        'Play/Nightline-plugins.html',
        'MyGame/index.html',
@@ -95,6 +96,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/MoonBowl.html', 'Map', '借一碗月亮', 'A Bowl of Moonlight', 'お月さまをひと椀'],
     ['Play/EighthBell.html', 'Maker', '等到第八声', 'The Eighth Bell', '八つ目の鐘を待って'],
     ['Play/Nightline.html', '03:17', '夜间回线', 'The Night Line', '夜間回線'],
     ['Play/Adventure.html', 'RPG', '借来的明天 · 两章', 'Borrowed Tomorrow', '借りものの明日'],
@@ -139,6 +141,13 @@ ${col(
       '第二课 · 等到第八声',
       'Lesson · The Eighth Bell',
       '八つ目の鐘を待って・制作',
+    ],
+    [
+      'Manual/docs/MOON_BOWL.html',
+      'TMJ',
+      '第三课 · 借一碗月亮',
+      'Lesson · A Bowl of Moonlight',
+      'お月さまをひと椀・制作',
     ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],

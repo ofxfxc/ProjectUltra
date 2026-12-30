@@ -47,6 +47,23 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Play/MoonBowl.html"]')
+    await page.waitForSelector('canvas[data-state=map]')
+    assert.equal(await page.title(), 'A Bowl of Moonlight')
+    await page.keyboard.press('z')
+    await page.waitForSelector('canvas[data-state=dialogue]')
+    await page.goto(base + 'index.html#ja')
+    await page.click('a[href^="Manual/docs/MOON_BOWL.html"]')
+    await page
+      .locator('article a[href*="MoonBowl.html"]')
+      .filter({ hasText: 'TypeScript' })
+      .first()
+      .click()
+    await page.waitForURL('**/Manual/MoonBowl.html*')
+    await page.click('article a[href*="MoonBowl/src/ground-story.ts.html"]')
+    await page.waitForURL('**/MoonBowl/src/ground-story.ts.html*')
+    assert.match(await page.textContent('article'), /bindTiles/)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Manual/docs/EIGHTH_BELL.html"]')
     await page
       .locator('article a[href*="EighthBell.html"]')
