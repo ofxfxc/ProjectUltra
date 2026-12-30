@@ -8,7 +8,7 @@ import { sign, t } from './holiday-lines.ts'
 import { camera, roofMap } from './holiday-cuts.ts'
 import { skies } from './holiday-art.ts'
 import { events } from './holiday-logic.ts'
-import { ring, manual, shift, book } from './holiday-story.ts'
+import { ring, manual, shift, offDuty, book } from './holiday-story.ts'
 
 const prop = (id: string, x: number, y: number, act: Operation, details: Partial<Piece>): Piece => ({
   ...newPiece('prop-' + id, { x, y }, act),
@@ -105,7 +105,26 @@ function walkway(locale: Locale) {
     prop('manual', 236, 248, 'talk', { reach: 80, label: sign.map, speech: manual() }),
     mill(1, 90, 246),
     prop('wind', 548, 254, 'talk', { reach: 80, label: sign.windsock, show: 'before', speech: shift() }),
-    prop('clock', 650, 253, 'idle', { ...still, plane: 'feet', show: 'before', label: sign.clock }),
+    prop('clock', 650, 253, 'talk', {
+      reach: 70,
+      show: 'before',
+      label: sign.clock,
+      speech: shift(true),
+    }),
+    prop('windoff', 548, 254, 'talk', {
+      reach: 80,
+      label: sign.windsock,
+      show: 'on',
+      watch: 'J',
+      speech: offDuty(false),
+    }),
+    prop('clockoff', 650, 253, 'talk', {
+      reach: 70,
+      label: sign.clock,
+      show: 'on',
+      watch: 'K',
+      speech: offDuty(true),
+    }),
     prop('east1', 673, 350, 'door', {
       reach: 65,
       label: sign.forth,

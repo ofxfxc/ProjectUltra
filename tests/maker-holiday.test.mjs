@@ -241,6 +241,16 @@ for (const [fin, clock] of [
       round(g, strike(id), strike(id))
     }
     outcome(g, fin, clock)
+    const present = (id) => g.world.npcs.some((n) => n.id === 'prop-' + id)
+    assert.ok(!present('wind') && !present('clock'))
+    assert.equal(present('windoff'), fin)
+    assert.equal(present('clockoff'), clock)
+    if (fin) assert.match(use(g, 'windoff')[0], clock ? /转过身/ : /几点/)
+    if (clock) {
+      move(g, 649)
+      move(g, 285, 'y')
+      assert.match(use(g, 'clockoff')[0], fin ? /一秒/ : /尾巴/)
+    }
     g.dispose()
   })
 }

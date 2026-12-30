@@ -8,6 +8,7 @@ export const is = (key: PatchKey, off = false) => ({ key, off })
 export const bubble = (row: Speech): Speech => {
   const panel: SpeechStyle = {
     dock: 'top',
+    height: row.answers ? 182 : 150,
     ...(row.face === 'ally' ? { portraitSide: 'right', speakerColor: '#a2ffe5' as const } : {}),
   }
   return { ...row, panel: { ...panel, ...row.panel } }
@@ -95,17 +96,97 @@ export function manual(): Speech[] {
     },
   ].map((row) => bubble(row))
 }
-export function shift(): Speech[] {
+/** @brief 找谁说话，谁先开口。两位同事都可以把队伍带进同一场遭遇。 */
+export function shift(clockFirst = false): Speech[] {
+  const clock: Speech = {
+    ...desk.clock,
+    text: t(
+      '下一位！\n……这里怎么有一张卡，打了三百六十五个上班孔？',
+      'Next!\n…Who punched in 365 times on the same card?',
+      '次の方！\n……このカード、出勤の穴が三百六十五個もあるぞ。',
+    ),
+  }
+  const fish: Speech = {
+    ...desk.fin,
+    text: t(
+      '影子要请假？\n那谁替它上班？',
+      'Your shadow wants a day off?\nWho’s covering the shift?',
+      '影が休むって？\nじゃあ、だれが代わりに働くの？',
+    ),
+  }
+  const rows: Speech[] = [
+    ...(clockFirst ? [clock, fish] : [fish, clock]),
+    {
+      name: sign.mica,
+      face: 'ally',
+      voice: 7,
+      expression: 'shock',
+      text: t(
+        '原来……还可以打下班孔？',
+        'Wait… there’s a hole for going home?',
+        '……帰るときにも、穴をあけるの？',
+      ),
+    },
+    {
+      ...desk.clock,
+      text: t(
+        '有的！就在这……\n麻烦拉一下。我卡住了。',
+        'Of course! Right he—\nCould you give that a tug? I’m stuck.',
+        'もちろん！　ほら、ここ……\n引っぱってくれる？　つまっちゃった。',
+      ),
+    },
+    {
+      ...desk.fin,
+      text: t(
+        '等一下！那头拴着我的——',
+        'Wait! The other end’s tied to my—',
+        '待って！　その先は、ぼくの——',
+      ),
+      manner: 'shake',
+      challenge: true,
+    },
+  ]
+  return rows.map(bubble)
+}
+const desk = {
+  clock: {
+    name: sign.clock,
+    voice: 5,
+    face: 'portrait/prop-clock',
+    panel: { portraitSide: 'right', speakerColor: '#97f3ff' },
+  },
+  fin: { name: sign.windsock, voice: 2, face: 'portrait/prop-wind', panel: { speakerColor: '#ffd185' } },
+} as const
+
+/** @brief 只根据两张独立的出勤记录选句，搭档不在时，留在这里的人会记得。 */
+export function offDuty(clock: boolean): Speech[] {
+  const mate = clock ? 'J' : 'K'
   return [
     bubble({
-      name: sign.windsock,
-      voice: 2,
-      text: t(
-        '你的影子要放假？\n那，谁替它上班？',
-        'Your shadow wants a day off?\nWho’s covering the shift?',
-        'きみの影が休むって？\nじゃあ、だれが代わりに働くの？',
-      ),
-      challenge: true,
+      ...(clock ? desk.clock : desk.fin),
+      tests: [is(mate)],
+      text: clock
+        ? t(
+            '下班了。我试着不走。\n……滴。啊，又走了一秒。',
+            'Off duty. I’ll stop ticking.\n…Tick. Oh. There goes a second.',
+            '退勤だ。針を止めてみよう。\n……カチ。あっ、一秒進んだ。',
+          )
+        : t(
+            '我以前以为风只往左吹。\n刚才，转过身看了看。',
+            'I thought the wind only blew left.\nThen I turned around.',
+            '風は左にしか吹かないと思ってた。\nさっき、振り向いてみたんだ。',
+          ),
+    }),
+    bubble({
+      ...(clock ? desk.clock : desk.fin),
+      tests: [is(mate, true)],
+      text: clock
+        ? t(
+            '以前每到整点，就有条尾巴帮我敲铃。\n今天，能帮我敲一下吗？',
+            'A little tail used to ring my bell on the hour.\nCould you ring it today?',
+            '時報はいつも、あのしっぽが鳴らしてた。\n今日は、きみが鳴らしてくれる？',
+          )
+        : t('……现在，几点了？', '…What time is it?', '……いま、何時？'),
     }),
   ]
 }
