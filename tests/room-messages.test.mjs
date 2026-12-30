@@ -239,3 +239,84 @@ test('输入法与自定义事件使用相同的规范形式，保留文字附�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('打开真实存档点和对白，记录在界面关闭后参与判断，写盘不含写入成功之后的动作', () => {
+  const d = script(),
+    ok = new Set(['ok'])
+  const tap = (g) => g.step(1 / 60, off, ok)
+  const lamp = newPiece('prop-lamp', { x: 124, y: 320 }, 'save')
+  const board = newPiece('prop-bell', { x: 444, y: 320 }, 'talk')
+  board.text['zh-CN'] = '灯亮了。'
+  d.pieces = [lamp, board]
+  d.logic = [
+    event('line', [heard('dialogue.line', board.id)], [turn('F')]),
+    event('commit', [heard('dialogue.commit', board.id)], [turn('G')]),
+    event('end', [heard('dialogue.end', board.id)], [turn('H')]),
+    event('save', [heard('save.saved', lamp.id)], [turn('I')]),
+  ]
+  const g = load(d)
+  let slot = null
+  g.checkpoints.connect({
+    slots: 1,
+    read: () => slot,
+    write: (_, data) => {
+      slot = data
+    },
+  })
+  assert.ok(g.world.interact(board.id))
+  step(g, 90)
+  assert.ok(!on(g, 'F'))
+  tap(g)
+  step(g, 2)
+  assert.deepEqual(
+    ['F', 'G', 'H'].map((c) => on(g, c)),
+    [true, true, true],
+  )
+  assert.ok(g.world.interact(lamp.id))
+  tap(g)
+  assert.equal(g.checkpoints.inspect(0).state, 'ready')
+  tap(g)
+  step(g, 2)
+  assert.ok(on(g, 'I'))
+  const next = load(d)
+  assert.ok(next.restore(JSON.parse(slot)))
+  step(next, 5)
+  assert.deepEqual(
+    ['F', 'G', 'H', 'I'].map((c) => on(next, c)),
+    [true, true, true, false],
+  )
+  assert.deepEqual(g.diagnostics.issues, [])
+  assert.deepEqual(next.diagnostics.issues, [])
+  g.dispose()
+  next.dispose()
+})
+
+test('在实际追击、接触、战斗、结局对白中保留瞬时事件，结束后再触发下一组动作', async () => {
+  const { ok, act, defend, spare, turn: round } = await import('./one-act.mjs')
+  const d = script()
+  d.map.behavior = 'chase'
+  d.map.rover = { x: 390, y: 334 }
+  d.map.turn = { x: 240, y: 334 }
+  d.logic = [
+    event('saw', [heard('pursuit.notice', 'stray')], [turn('I')]),
+    event('ran', [heard('pursuit.contact', 'stray')], [turn('J')]),
+    event('won', [heard('battle.won', '$hero')], [turn('K')]),
+    event('wrong', [heard('battle.won', 'stray')], [turn('L')]),
+  ]
+  const g = load(d)
+  for (let i = 0; i < 240 && !g.battle; i++) step(g)
+  assert.ok(on(g, 'I'))
+  assert.ok(g.battle?.story)
+  assert.ok(!on(g, 'K'))
+  round(g, act(0), defend)
+  round(g, act(1), spare)
+  assert.equal(g.battle.stage, 'won')
+  for (let i = 0; i < 10 && (g.battle || g.world.dialogue); i++) g.step(1 / 60, off, ok)
+  step(g, 2)
+  assert.deepEqual(
+    ['I', 'J', 'K', 'L'].map((c) => on(g, c)),
+    [true, true, true, false],
+  )
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

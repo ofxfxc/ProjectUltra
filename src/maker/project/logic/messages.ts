@@ -1,7 +1,7 @@
 /** @file 将引擎实际发出的消息转成房间内的近期事件。监听随房间释放，不重放旧地图的交互。 */
 import { EventWindow, type EventWatch, type GameScope, type World } from '../../../engine/index.ts'
 import type { RoomRule } from './model.ts'
-import { messageName, watchId, type Topic } from './topics.ts'
+import { isTopic, messageName, watchId, type Topic } from './topics.ts'
 
 /** @brief 供调试器定位接收方。记录到达并不等于整条规则已经成立。 */
 export interface MessageReceipt {
@@ -42,7 +42,9 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
     },
     scope,
   )
-  const see = (topic: Topic, source: string) => {
+  const see = (topic: string, source: string) => {
+    // busy 和找不到物件等直接返回值没有结果事件，编辑器只列出真正可监听的主题。
+    if (!isTopic(topic)) return
     if (!recent.record(topic, source) || !scope.events.listening('user:pier.heard')) return
     for (const info of routes.get(topic) ?? []) {
       if (scope.disposed) break
