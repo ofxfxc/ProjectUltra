@@ -1,4 +1,4 @@
-/** @file 八组原创节拍。每个八字符列是一拍，组合站位只改变射入方向、起拍与循环移位。 */
+/** @file 九组原创节拍。每个八字符列是一拍，组合站位只改变射入方向、起拍与循环移位。 */
 import type { Score } from '../project/draft.ts'
 
 function roll(

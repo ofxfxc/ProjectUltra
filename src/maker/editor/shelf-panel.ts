@@ -1,4 +1,5 @@
 /** @file 剧本页的示例书架。缩略图由游戏物件绘制，不读取工程文件。 */
+import { operatorFace } from '../art/film/staff.ts'
 import { phone } from '../art/depth/phone.ts'
 import { ticket } from '../art/duet/props.ts'
 import { box } from '../art/post/letter.ts'
@@ -19,7 +20,9 @@ export function shelfPanel(s: Session) {
     icon.height = 56
     icon.setAttribute('aria-hidden', 'true')
     const c = icon.getContext('2d')!
-    if (item.art === 'phone')
+    if (item.art === 'film')
+      drawAsset(c, operatorFace(), 32, 50, [{ name: 'idle' }], 0, { anchor: { x: 0.5, y: 1 }, scale: 1 })
+    else if (item.art === 'phone')
       drawAsset(c, phone(), 32, 52, [{ name: 'idle' }], 0.12, { anchor: { x: 0.5, y: 1 }, scale: 0.78 })
     else if (item.art === 'ticket')
       drawAsset(c, ticket(), 32, 55, [{ name: 'talk' }], 0.22, { anchor: { x: 0.5, y: 1 }, scale: 0.85 })

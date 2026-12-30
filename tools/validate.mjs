@@ -2,8 +2,7 @@
 import { sep } from 'node:path'
 import { labels } from '../src/maker/editor/labels.ts'
 import { acts, newPiece } from '../src/maker/project/pieces.ts'
-import { bowlOfMoonlight } from '../src/maker/examples/moon.ts'
-import { eighthBell } from '../src/maker/examples/bell.ts'
+import { shelf } from '../src/maker/examples/shelf.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { languages as makerLanguages } from '../src/maker/project/draft.ts'
@@ -46,7 +45,7 @@ const keys = new Set(
 const clean = { ...fresh(), multilingual: true }
 const pieces = acts.map((act, n) => newPiece('prop-' + n, { x: 100 + 64 * n, y: 289 }, act))
 const short = makeGame({ ...clean, pieces })
-for (const script of [makeGame(clean), short, makeGame(eighthBell()), makeGame(bowlOfMoonlight())])
+for (const script of [makeGame(clean), short, ...shelf.map((example) => makeGame(example.create()))])
   assertProject(script, {
     languages: makerLanguages,
     catalogs: { player: playerMessages },
@@ -54,13 +53,22 @@ for (const script of [makeGame(clean), short, makeGame(eighthBell()), makeGame(b
     simulate: 16,
     hasVoice: (id) => bank.has(id),
   })
+// 运行时 I18n 总是加载核心词典。创作页的战斗预览和正式播放器还会注册 playerMessages。
 const makerKeys = new Set([
+  ...Object.keys(engineMessages['zh-CN']),
+  ...Object.keys(playerMessages['zh-CN']),
   ...Object.keys(short.locales['zh-CN']),
   ...Object.keys(labels).map((name) => 'maker.' + name),
   ...[...keys].filter((key) => key.startsWith('pad.')),
 ])
 const refs = await checkReferences((file) => (file.startsWith('maker' + sep) ? makerKeys : keys))
-console.log('创作页校验通过，共 ' + Object.keys(labels).length + ' 个三语界面词条。')
+console.log(
+  '创作页校验通过，共 ' +
+    Object.keys(labels).length +
+    ' 个三语界面词条，' +
+    shelf.length +
+    ' 部可编辑示例。',
+)
 console.log(
   '已校验 ' +
     keys.size +
