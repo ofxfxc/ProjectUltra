@@ -92,7 +92,7 @@ export const deliver: EnemyStrategy = (ctx) => {
   }
 }
 
-export const stamp: EnemyStrategy = ({ agent, enemy, live }) => {
+export const stamp: EnemyStrategy = ({ agent, enemy, live, round }) => {
   const angry = upset(agent)
   const solo = live.length === 1
   const ready = enemy.mercy >= 100
@@ -100,9 +100,13 @@ export const stamp: EnemyStrategy = ({ agent, enemy, live }) => {
     ? '@tide.approved'
     : angry
       ? '@tide.inkAngry'
-      : solo
-        ? '@tide.noSender'
-        : '@tide.deny'
+      : agent.memory.get('exact') === round
+        ? '@tide.exact'
+        : agent.memory.get('dry') === round
+          ? '@tide.dry'
+          : solo
+            ? '@tide.noSender'
+            : '@tide.deny'
   return {
     lines: talk(line, true),
     ...(ready ? {} : { wave: 2 }),

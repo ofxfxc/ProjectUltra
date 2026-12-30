@@ -1,5 +1,5 @@
 /** @file 邮局的战斗表演只占用本次遭遇的作用域。 */
-import { Particles, type Encounter } from '../../engine/index.ts'
+import { Particles, type Encounter, type EnemyLife } from '../../engine/index.ts'
 import { enemyPlacement } from '../../player/battle/formation.ts'
 import { layers } from '../../player/layers.ts'
 import { drawParticles } from '../../player/effects/particles.ts'
@@ -7,6 +7,35 @@ import { styles } from '../../player/styles.ts'
 import { lanternRoom } from './window.ts'
 import { Pixel } from '../../kit/art/pixel.ts'
 import { gold, sky, pink, mint } from './figures.ts'
+
+/** @brief 退件戳在场时，把奇数封信退回寄件人。退场会自动撤销整组规则。 */
+export function returnToSender({ agent, battle: b, scope }: EnemyLife) {
+  let flash = -1
+  scope.on('timing:chart', ({ data }) => {
+    if (data.battle !== b || agent.state.mercy >= 100) return
+    data.pattern = { ...data.pattern, early: 0.53, spacing: [0.42, 0.36] }
+    flash = -1
+  })
+  scope.on('timing:early', ({ data }) => {
+    if (data.battle !== b || agent.state.mercy >= 100) return
+    flash = (b.timing?.time ?? 0) + 0.11
+    agent.memory.set('dry', b.round)
+  })
+  scope.on('timing:result', ({ data }) => {
+    if (data.battle === b && data.quality === 1 && data.target === agent.index)
+      agent.memory.set('exact', b.round)
+  })
+  styles.strike.patch(scope, (s, row) => {
+    if (row.battle !== b || agent.state.mercy >= 100) return s
+    const reverse = row.index % 2 === 0
+    return {
+      ...s,
+      reverse,
+      perfect: reverse ? pink : gold,
+      ...(row.active && row.time < flash ? { empty: '#6e1533', muted: '#ff8da4' } : {}),
+    }
+  })
+}
 
 export function stagePost(b: Encounter) {
   const scope = b.scope
