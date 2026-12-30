@@ -65,11 +65,11 @@ test(
           brushCount++
         })
         const one = a.bullets[411]
-        Object.assign(one, { kind: 'seal', x: 130, y: 76 })
+        Object.assign(one, { brush: 'seal', x: 130, y: 76 })
         const mixed = rasterize(c, a, () => {}, undefined, window.ultra.brushes(a.events))
         const blended = difference()
         stop()
-        one.kind = 'normal'
+        delete one.brush
         const rect = a.emit({
           x: 42,
           y: 218,

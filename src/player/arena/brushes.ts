@@ -9,7 +9,7 @@ const library = new WeakMap<GameBus, Registry>()
 
 /** @brief 只为指定 kind 的弹体包一层画笔。该作用域结束或调用返回函数后自动撤销。
  * @param scope 当前游戏、战斗或插件的作用域。
- * @param kind 对应 Shot.kind，按原字符串精确匹配。
+ * @param kind 精确匹配 Shot.brush，缺省时匹配 Shot.kind。
  * @param paint 在战斗框局部坐标中绘制，调用 next() 继续下一层或默认图形。
  * @param priority 同类画笔中数值高者先执行。全局 layers.projectile 在最外层。
  * @return 解除本次绑定的函数，可反复调用。

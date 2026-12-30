@@ -159,7 +159,7 @@ export function rasterize(
       b.shape?.type === 'capsule' ||
       (b.shape ? b.extent > 48 || b.shape.width % 2 !== 0 || b.shape.height % 2 !== 0 : b.radius > 16) ||
       customKinds?.includes(b.kind) ||
-      brushes?.has(b.kind)
+      brushes?.has(b.brush ?? b.kind)
     ) {
       flush(i)
       single(b)

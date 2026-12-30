@@ -58,6 +58,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
       (!Number.isSafeInteger(shot.blocks) || shot.blocks < 1)) ||
     (shot.exposure !== undefined && (!Number.isFinite(shot.exposure) || shot.exposure <= 0)) ||
     !(lifetime > 0) ||
+    (shot.brush !== undefined && (typeof shot.brush !== 'string' || !shot.brush)) ||
     (trace !== undefined && typeof trace !== 'string') ||
     (source !== undefined && (!Number.isSafeInteger(source) || source < 0)) ||
     (target !== undefined && target !== 'all' && (!Number.isSafeInteger(target) || target < 0)) ||
@@ -86,6 +87,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
     radius,
     damage,
     kind,
+    ...(shot.brush !== undefined && { brush: shot.brush }),
     age: 0,
     grazed: false,
     alive: true,

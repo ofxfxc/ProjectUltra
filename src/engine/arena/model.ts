@@ -51,6 +51,8 @@ export type Shot = Point &
     /** @brief 拾取或主动防御成功时的固定 TP，可设为 0 让玩家另行拾取。省略时按机制结算。 */
     reward?: number
     kind?: string
+    /** @brief 可选的画笔名。只覆盖定向画笔的查询键，保留原 kind 对应的默认图形与颜色。 */
+    brush?: string
     shape?: HitShape
     /** @brief 形状初始朝向。局部 x 轴从向右开始，正值顺时针。 */
     angle?: number

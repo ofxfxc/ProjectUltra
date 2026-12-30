@@ -205,7 +205,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
         if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
       }
       const styled = (b: Bullet) => {
-        const brush = kinds?.get(b.kind)
+        const brush = kinds?.get(b.brush ?? b.kind)
         if (brush) brush.draw(a.events, { ...view, bullet: b }, () => sprite(b))
         else sprite(b)
       }
