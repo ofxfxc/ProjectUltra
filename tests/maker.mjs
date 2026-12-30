@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { authorPieces } from './pieces-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
 import { editLook } from './look-browser.mjs'
 import { playStarter } from './starter.mjs'
@@ -22,7 +23,11 @@ async function layouts(page) {
       const issues = await page.evaluate(async () => {
         const errors = []
         const buttons = Array.from(document.querySelectorAll('[data-tab], [data-look]')).flatMap((b) =>
-          b.dataset.tab === 'battle' ? [b, document.querySelector('#rule-tab')] : [b],
+          b.dataset.tab === 'battle'
+            ? [b, document.querySelector('#rule-tab')]
+            : b.dataset.tab === 'map'
+              ? [b, document.querySelector('#route-tab'), document.querySelector('#objects-tab')]
+              : [b],
         )
         for (const tab of buttons) {
           tab.click()
@@ -39,12 +44,23 @@ async function layouts(page) {
           )) {
             if (!e.offsetWidth) continue
             const r = e.getBoundingClientRect()
+            if (e.matches('#object-sheet select')) {
+              const style = getComputedStyle(e)
+              const ctx = document.createElement('canvas').getContext('2d')
+              ctx.font = style.fontSize + ' ' + style.fontFamily
+              const space =
+                e.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 17
+              for (const option of e.options) {
+                const w = ctx.measureText(option.text).width
+                if (w > space + 1) errors.push([e.id, option.text, Math.ceil(w), space])
+              }
+            }
             const left = e.closest('.desk') ? pane.left : 0
             const right = e.closest('.desk') ? pane.right : innerWidth
             if (r.left < left - 1 || r.right > right + 1)
               errors.push([name, e.id || e.dataset.cell || e.tagName, r.left, r.right])
             if (
-              e.closest('#look, #rule-sheet') &&
+              e.closest('#look, #rule-sheet, #object-sheet') &&
               e.tagName !== 'INPUT' &&
               e.scrollWidth > e.clientWidth + 1
             )
@@ -112,6 +128,7 @@ async function studio(page, html, root) {
   await waitView('edit/story')
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('18px UltraPixel')))
+  await authorPieces(page)
   const title = '明天启航 $&'
   await set('edit-title', title)
   await set('edit-hello', '十点的船。')
@@ -180,6 +197,14 @@ async function studio(page, html, root) {
   await choose('behavior', 'patrol')
   assert.ok(await page.isHidden('#pursuit'))
   console.log('PASS 地图拖动、键盘微调、触控落点、重叠保护、追击后进入战斗')
+  // 带一个战后物件一起导出，确保 ZIP 内的脚本也注册了物件插件。
+  await hit('objects-tab')
+  await choose('piece-template', 'drop')
+  await hit('piece-add')
+  await set('piece-x', 138)
+  await set('piece-y', 327)
+  await choose('piece-show', 'done')
+  await choose('piece-write', 'on')
   await tab('battle')
   await choose('edit-enemyVoice', '15')
   await hit('hearEnemy')
@@ -266,6 +291,9 @@ async function studio(page, html, root) {
   const look = await editLook(page)
   const draft = await download('json')
   const saved = importFile(draft.toString('utf8'))
+  assert.equal(saved.pieces.length, 1)
+  assert.equal(saved.pieces[0].act, 'drop')
+  assert.equal(saved.pieces[0].show, 'done')
   assert.equal(saved.tactics.rules.length, 2)
   assert.equal(saved.tactics.rules[0].wave, 1)
   assert.equal(saved.tactics.rules[0].cooldown, 1)
