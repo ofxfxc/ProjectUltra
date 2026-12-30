@@ -1,4 +1,5 @@
 /** @file 地面面板。编辑条件只影响取景和按条件试玩，落盘时只写入普通地面数据。 */
+import { scenery, districts } from '../project/atlas.ts'
 import { castRules } from '../project/members.ts'
 import { gardenKind, gardenSolids } from '../../kit/index.ts'
 import {
@@ -91,15 +92,15 @@ export class FloorPanel {
   }
   private start(id: 'moon' | 'blank' | 'pier') {
     const s = this.book
-    if (id === 'pier' && !fitsPier(s.draft)) return
+    if (id === 'pier' && !fitsPier(s.page)) return
     const b = (s.board.floor = new FloorBrush())
     b.editing = true
     const channel = spareWire(s.draft)
-    b.cursor = cellAt(s.draft.map.spawn)
+    b.cursor = cellAt(s.page.map.spawn)
     if (channel && id === 'moon') b.plate = { channel, write: 'on', edge: 'enter' }
     el<HTMLDetailsElement>('floor-replace').open = false
     const before = s.draft
-    s.edit((d) => {
+    s.editPage((d) => {
       if (id === 'pier') delete d.map.ground
       else d.map.ground = id === 'moon' ? moonCourt(d.map, channel) : blankGround()
     })
@@ -107,10 +108,10 @@ export class FloorPanel {
   }
 
   private probe() {
-    const { tr, board, draft } = this.book,
+    const { tr, board, page } = this.book,
       b = board.floor,
       cell = b.cursor,
-      g = b.stroke?.preview ?? draft.map.ground
+      g = b.stroke?.preview ?? page.map.ground
     if (!g) return
     const id = composite(g, cell, b.active)
     const p = g.plates.find((p) => p.cell === cell)
@@ -156,12 +157,12 @@ export class FloorPanel {
     const s = this.book,
       { tr, draft } = s,
       b = s.board.floor
-    const g = draft.map.ground
+    const g = s.page.map.ground
     el('floor-sheet').hidden = !b.editing
     button('floor-tab').setAttribute('aria-pressed', String(b.editing))
     if (!b.editing) return
     this.tiled()
-    if (b.stroke && b.stroke.source !== draft.map) b.stroke = undefined
+    if (b.stroke && b.stroke.source !== s.page.map) b.stroke = undefined
     el('floor-intro').hidden = !!g
     el('floor-studio').hidden = !g
     const wire = spareWire(draft)
@@ -177,9 +178,9 @@ export class FloorPanel {
       }
       return
     }
-    button('floor-pier').disabled = !fitsPier(draft)
-    el('floor-outside').hidden = fitsPier(draft)
-    if (!fitsPier(draft)) setText(el('floor-outside'), tr('floor.outside') + ' X 48–720 · Y 278–380')
+    button('floor-pier').disabled = !fitsPier(s.page)
+    el('floor-outside').hidden = fitsPier(s.page)
+    if (!fitsPier(s.page)) setText(el('floor-outside'), tr('floor.outside') + ' X 48–720 · Y 278–380')
     setText(el('floor-message'), tr('floor.skipped'))
     const layer = select('floor-layer')
     options(layer, layers, (_, i) => {
@@ -205,8 +206,8 @@ export class FloorPanel {
       k !== 'safe' &&
       k !== 'quiet' &&
       k !== 'done' &&
-      !g.plates.some((p) => p.channel === k) &&
-      !draft.pieces?.some((p) => sends(p) && p.channel === k) &&
+      !districts(draft).some(([, page]) => page.map.ground?.plates.some((p) => p.channel === k)) &&
+      !scenery(draft).some((p) => sends(p) && p.channel === k) &&
       !castRules(draft).some((r) => r.send?.channel === k)
     el('floor-link').hidden = !missing
     if (missing) setText(el('floor-link'), k + ' · ' + tr('piece.noWire'))

@@ -16,7 +16,7 @@ export function landingPanel(s: Session, edit: ChangePiece) {
     if (s.pane === 'map' && s.board.editing && !document.body.hasAttribute('data-live')) s.refresh(false)
   }
   const patch = (data: Partial<Landing>, group?: string) => {
-    const p = s.board.selected(s.draft)
+    const p = s.board.selected(s.page)
     if (p) return edit({ landing: { ...(p.landing ?? standardLanding(p)), ...data } }, group)
   }
   const numbers = (['dx', 'dy', 'radius'] as const).map((key) => {

@@ -1,4 +1,5 @@
 /** @file 观察真实试玩会话里的进度、交互和结算。观察器只读取事件，最多保留最近六条。 */
+import { districts, scenery, nameOfRoom } from '../project/atlas.ts'
 import { cols, groundLayer } from '../project/ground.ts'
 import type { Player } from '../../player/index.ts'
 import { channels } from '../project/pieces.ts'
@@ -33,11 +34,17 @@ export class FieldLog {
     this.source = draft
     this.root.hidden = false
     const labels = new Map<string, string>()
-    for (const [index, p] of (draft.pieces ?? []).entries()) {
-      const label = '#' + (index + 1) + ' ' + (p.label?.[s.draft.locale].trim() || iconName(s, p.icon))
-      labels.set(p.id, label)
-      labels.set(prize(p.id), label + ' · ' + tr('trace.drop'))
-    }
+    for (const [id, page] of districts(draft))
+      for (const [index, p] of (page.pieces ?? []).entries()) {
+        const label =
+          (draft.rooms ? nameOfRoom(draft, id) + ' · ' : '') +
+          '#' +
+          (index + 1) +
+          ' ' +
+          (p.label?.[s.draft.locale].trim() || iconName(s, p.icon))
+        labels.set(p.id, label)
+        labels.set(prize(p.id), label + ' · ' + tr('trace.drop'))
+      }
     const record = (id: string, key: Label, signal: string, result?: string, description?: string) => {
       const name = description ?? labels.get(id)
       if (!name) return
@@ -52,15 +59,21 @@ export class FieldLog {
       if (this.rows.childElementCount >= 6) this.rows.firstElementChild!.remove()
       this.rows.append(li)
     }
-    player.extensions.forStory((_, scope) => {
-      const ground = draft.map.ground
-      if (ground) {
+    player.extensions.forStory((game, scope) => {
+      scope.on('room:enter', ({ data, type }) => {
+        if (draft.rooms)
+          record(data.room.id, 'trace.room', type, data.reason, nameOfRoom(draft, data.room.id))
+      })
+      for (const [id, page] of districts(draft)) {
+        const ground = page.map.ground
+        if (!ground) continue
         const pads = new Map(ground.plates.map((p) => [p.cell, p]))
         for (const edge of ['enter', 'leave'] as const) {
           if (!ground.plates.some((p) => p.edge === edge)) continue
           scope.on(
             edge === 'enter' ? 'tile:enter' : 'tile:leave',
             ({ data: { cell }, type }) => {
+              if (game.world.room.id !== id) return
               const index = cell.row * cols + cell.col
               const pad = pads.get(index)
               if (pad?.edge !== edge) return
@@ -101,7 +114,7 @@ export class FieldLog {
   }
 
   update(s: Session, player: Player) {
-    if (!s.draft.pieces?.length && !s.draft.map.ground) return
+    if (!s.draft.rooms?.length && !scenery(s.draft).length && !s.draft.map.ground) return
     if (this.source !== s.draft) this.start(s, player)
     const g = player.game
     let mask = 0

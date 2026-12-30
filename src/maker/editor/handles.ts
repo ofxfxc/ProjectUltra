@@ -1,6 +1,7 @@
 /** @file 仅在地图编辑层显示物件的编号、激活范围、脚下碰撞和信号连接。 */
 import type { World } from '../../engine/index.ts'
 import { drawFixture, frame, text, type Ink } from '../../kit/index.ts'
+import { district } from '../project/atlas.ts'
 import type { Draft } from '../project/draft.ts'
 import { travelArea } from '../project/placement.ts'
 import { footprint, type Piece } from '../project/pieces.ts'
@@ -60,14 +61,15 @@ function bounds(c: Ink, p: Piece) {
 
 /** @brief 隐藏物以半透明轮廓留在编辑层，试玩时不起作用。信号线只展开当前选择。 */
 export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
-  const pieces = d.pieces ?? []
+  const page = district(d, board.room) ?? d
+  const pieces = page.pieces ?? []
   const visible = new Set(w.npcs.map((n) => n.id))
-  const chosen = board.selected(d)
+  const chosen = board.selected(page)
   c.save()
   c.strokeStyle = '#edf0ff88'
   c.lineWidth = 2
   c.setLineDash([4, 6])
-  const area = travelArea(d.map)
+  const area = travelArea(page.map)
   c.strokeRect(area.x, area.y, area.w, area.h)
   c.setLineDash([])
   for (const p of pieces)

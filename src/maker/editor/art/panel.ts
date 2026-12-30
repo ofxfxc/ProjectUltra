@@ -96,7 +96,7 @@ export function artPanel(session: Session, settle: () => void) {
   function open(piece: boolean) {
     if (modal.open) return
     settle()
-    const p = piece ? session.board.selected(session.draft) : undefined
+    const p = piece ? session.board.selected(session.page) : undefined
     w = new Workspace(session.draft, p ? 'npc/' + p.id : 'enemy/' + session.foe)
     lock(false)
     el<HTMLDetailsElement>('art-keys').open = false

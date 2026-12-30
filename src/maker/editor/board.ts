@@ -1,6 +1,7 @@
 /** @file 地图编辑选区与试灯状态属于作者视图，不写入剧本或游戏存档。 */
 import type { Point, Game } from '../../engine/index.ts'
-import type { Draft } from '../project/draft.ts'
+import { scenery, type Atlas, type District } from '../project/atlas.ts'
+import { homeId } from '../project/route.ts'
 import { wire } from '../project/fixtures.ts'
 import { FloorBrush } from './floor-brush.ts'
 import { gateName } from '../project/ground-story.ts'
@@ -17,7 +18,8 @@ import {
 
 export const endings = ['start', 'safe', 'quiet'] as const
 export const listens = (p: Piece) => p.show === 'on' || p.show === 'off'
-export const watches = (p: Piece, key: Channel) => p.pose === key || (listens(p) && p.watch === key)
+export const watches = (p: Piece, key: Channel) =>
+  p.pose === key || (listens(p) && p.watch === key) || (p.act === 'door' && p.route?.require === key)
 export const sends = (p: Piece) => p.act !== 'idle' && p.write !== 'none'
 
 /** @brief 返回两件物件之间传递的通道。A 和 B 可以双向触发。 */
@@ -26,12 +28,12 @@ export function link(from: Piece, to: Piece) {
 }
 
 /** @brief 距离原物或玩家最近的空地。优先同一水平线，脚下与实心物件的实际宽度参与计算。 */
-export function freeSpot(d: Draft, item: Piece, followers: readonly Point[] = []) {
+export function freeSpot(d: District, item: Piece, followers: readonly Point[] = []) {
   const mapLimits = travelLimits(d.map)
   const [x0, x1] = mapLimits.x,
     [y0, y1] = mapLimits.y
   const half = footprint(item).w / 2
-  const people = [d.map.spawn, d.map.post, ...followers]
+  const people = [d.map.spawn, ...(d.map.guide === false ? [] : [d.map.post]), ...followers]
   if (d.map.behavior !== 'absent') people.push(d.map.rover)
   const busy = [
     ...people.map(({ x, y }) => ({ x, y, half: 17, height: 68 })),
@@ -72,12 +74,18 @@ export function freeSpot(d: Draft, item: Piece, followers: readonly Point[] = []
 }
 
 /** @brief 复制时分配新身份，持久剧情与掉落归属不会互相覆盖。 */
-export function makePiece(d: Draft, act: Operation, source?: Piece, followers?: readonly Point[]) {
+export function makePiece(
+  d: District,
+  act: Operation,
+  source?: Piece,
+  followers?: readonly Point[],
+  atlas: Atlas = d,
+) {
   let id = ''
   do {
     const bytes = crypto.getRandomValues(new Uint8Array(8))
     id = 'prop-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
-  } while (d.pieces?.some((p) => p.id === id))
+  } while (scenery(atlas).some((p) => p.id === id))
   const item = source ? { ...source, id, text: { ...source.text } } : newPiece(id, d.map.spawn, act)
   return { ...item, ...freeSpot(d, item, followers) }
 }
@@ -96,6 +104,7 @@ export function pickPiece(pieces: readonly Piece[], at: Point, selected?: Piece)
 }
 
 export class Board {
+  room = homeId
   floor = new FloorBrush()
   /** @brief undefined 表示当前编辑路线，空字符串表示暂时没有物件。 */
   id?: string
@@ -106,7 +115,8 @@ export class Board {
     return !this.floor.editing && this.id !== undefined
   }
 
-  reset() {
+  reset(room = homeId) {
+    this.room = room
     this.floor = new FloorBrush()
     this.id = undefined
     this.ending = 'start'
@@ -114,7 +124,7 @@ export class Board {
     this.followers = []
   }
 
-  selected(d: Draft) {
+  selected(d: District) {
     if (!this.editing) return
     return d.pieces?.find((p) => p.id === this.id) ?? d.pieces?.[0]
   }

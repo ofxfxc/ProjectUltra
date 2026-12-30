@@ -1,6 +1,8 @@
 /** @file 编辑选区、历史与保存。不会把输入框、播放器等 DOM 对象序列化。 */
 import type { BattleLook, LookPart } from '../../player/index.ts'
 import type { Example } from '../examples/shelf.ts'
+import { district, type District } from '../project/atlas.ts'
+import { homeId } from '../project/route.ts'
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
 import { firstId, findRole } from '../project/members.ts'
@@ -55,6 +57,33 @@ export class Session {
   get draft() {
     return this.history.draft
   }
+  /** @brief 当前地图的读取入口。草稿始终指向整部作品。 */
+  get page(): District {
+    return district(this.draft, this.board.room) ?? this.draft
+  }
+
+  /** @brief 在历史副本上只修改选中地图，可同时重接指向此处的引用。 */
+  editPage(change: (page: District, draft: Draft) => void, group?: string) {
+    const room = this.board.room
+    this.edit((d) => {
+      const page = district(d, room)
+      if (page) change(page, d)
+    }, group)
+  }
+
+  /** @brief 切图是浏览操作。结束旧笔画和选择，保留编辑页签。 */
+  focusRoom(id: string) {
+    if (!district(this.draft, id)) return false
+    this.history.split()
+    const { floor, editing } = this.board
+    this.board.reset(id)
+    this.board.floor.editing = floor.editing
+    if (editing) this.board.id = this.page.pieces?.[0]?.id ?? ''
+    this.target = 'spawn'
+    this.refresh(true)
+    return true
+  }
+
   /** @brief 只保留选中的编号，撤销、重做或换位后重新取得对应的角色实例。 */
   foe = firstId
   personal = false
@@ -101,6 +130,10 @@ export class Session {
     }
   }
   private change(full: boolean) {
+    if (!district(this.draft, this.board.room)) {
+      this.board.reset(homeId)
+      this.target = 'spawn'
+    }
     if (!findRole(this.draft, this.foe)) this.focusFoe(firstId)
     this.sample.plain = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)

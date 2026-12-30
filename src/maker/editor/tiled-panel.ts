@@ -61,26 +61,30 @@ export function tiledPanel(s: Session) {
     load = button('tmj-import'),
     status = el('tmj-result')
   let busy = false
-  let source = s.draft
+  let source = s.page
   function notice(key: Label, location = '', error = false) {
-    source = s.draft
+    source = s.page
     status.hidden = false
     status.toggleAttribute('data-error', error)
     setText(status, s.tr(key) + (location ? ' · ' + location : ''))
   }
   function sync() {
-    save.disabled = busy || !s.draft.map.ground
+    save.disabled = busy || !s.page.map.ground
     load.disabled = busy
-    if (source !== s.draft && !busy) status.hidden = true
+    if (source !== s.page && !busy) status.hidden = true
   }
   save.onclick = async () => {
-    const d = s.draft
+    const d = s.page
     if (!d.map.ground || busy) return
     busy = true
     sync()
     notice('tmj.saving')
     try {
-      send(d.id + '-Tiled.zip', await pack(d.map.ground), 'application/zip')
+      send(
+        s.draft.id + (s.board.room === 'pier' ? '' : '-' + s.board.room) + '-Tiled.zip',
+        await pack(d.map.ground),
+        'application/zip',
+      )
       status.hidden = true
     } catch {
       notice('tmj.failed', '', true)
@@ -97,14 +101,14 @@ export function tiledPanel(s: Session) {
     const file = picker.files?.[0]
     if (!file || busy) return
     if (file.size >= 512 * 1024) return notice('tmj.size', '', true)
-    const draft = s.draft
+    const draft = s.page
     busy = true
     sync()
     notice('tmj.loading')
     try {
       const ground = await fromTiled(JSON.parse(await file.text()))
       if (
-        s.draft !== draft ||
+        s.page !== draft ||
         s.pane !== 'map' ||
         !s.board.floor.editing ||
         document.body.hasAttribute('data-live')
@@ -114,10 +118,10 @@ export function tiledPanel(s: Session) {
       const brush = (s.board.floor = new FloorBrush())
       brush.editing = true
       brush.cursor = cellAt(draft.map.spawn)
-      s.edit((d) => {
+      s.editPage((d) => {
         d.map.ground = ground
       })
-      if (s.draft === draft) s.refresh(false)
+      if (s.page === draft) s.refresh(false)
       notice('tmj.done')
     } catch (e) {
       if (e instanceof FloorFormatError) notice(`tmj.${e.key}`, e.location, true)

@@ -1,4 +1,5 @@
 /** @file 月池庭院是普通的地面数据，删除或改画每一格都不依赖模板身份。 */
+import { scenery, districts, type District } from '../project/atlas.ts'
 import { castRules } from '../project/members.ts'
 import { gardenId, gardenSolids, type GardenTile } from '../../kit/index.ts'
 import { blankGround, cols, rows, underFoot, size, type Ground } from '../project/ground.ts'
@@ -52,7 +53,13 @@ export function spareWire(d: Draft) {
     .reverse()
     .find(
       (c) =>
-        !d.pieces?.some((p) => watches(p, c) || (sends(p) && p.channel === c)) &&
+        !scenery(d).some(
+          (p) => watches(p, c) || p.route?.require === c || (sends(p) && p.channel === c),
+        ) &&
+        !districts(d).some(
+          ([, page]) =>
+            page.map.ground?.layers[c] || page.map.ground?.plates.some((p) => p.channel === c),
+        ) &&
         !castRules(d).some((r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c)),
     )
 }
@@ -69,7 +76,10 @@ export function moonCourt(map: Placement, channel?: Channel): Ground {
     const tile = tiles[court[row][col]]
     const bridge = channel && row >= 8 && row <= 9 && col >= 14 && col <= 17
     let id = bridge ? gardenId('pool', true) : gardenId(tile, usualWall(tile))
-    if (gardenSolids.includes(id) && (underFoot(cell, map.spawn) || underFoot(cell, map.post)))
+    if (
+      gardenSolids.includes(id) &&
+      (underFoot(cell, map.spawn) || (map.guide !== false && underFoot(cell, map.post)))
+    )
       id = gardenId('slate')
     g.base[cell] = id
     if (bridge) lit[cell] = gardenId('wood')
@@ -83,7 +93,7 @@ export function moonCourt(map: Placement, channel?: Channel): Ground {
 }
 
 /** @brief 回到旧码头前先检查范围，绝不自动挪动已有角色和隐藏物。 */
-export function fitsPier(d: Draft) {
+export function fitsPier(d: District) {
   return [...targets.map((k) => d.map[k]), ...(d.pieces ?? [])].every(
     ({ x, y }) =>
       x >= mapLimits.x[0] && x <= mapLimits.x[1] && y >= mapLimits.y[0] && y <= mapLimits.y[1],

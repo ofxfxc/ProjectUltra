@@ -1,6 +1,7 @@
 /** @file 地图物件、信号和静态预览。每种外形的名称与离线图册共用。 */
 export const pieceLabels = {
   'trace.title': ['地图记录', 'Field log', 'マップ記録'],
+  'trace.room': ['到达', 'Arrived', '到着'],
   'trace.drop': ['掉落物', 'Loot', 'ドロップ'],
   'trace.key': ['按键触发', 'Key pressed', 'キー操作'],
   'trace.contact': ['进入范围', 'Entered range', '範囲に入った'],

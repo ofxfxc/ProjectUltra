@@ -6,6 +6,8 @@ import { createTheme } from '../../kit/index.ts'
 import { floorScene } from './floor-scene.ts'
 import { drawMap } from '../project/map.ts'
 import { makeGame } from '../project/game.ts'
+import { district, districts } from '../project/atlas.ts'
+import { homeId } from '../project/route.ts'
 import type { Target } from '../project/placement.ts'
 import type { Board } from './board.ts'
 import { drawBoard } from './handles.ts'
@@ -33,7 +35,7 @@ function skin(draft: Draft, mode: Mode, target?: Target, board?: Board) {
     drawMap(c, g, t) {
       drawMap(c, g, t, board?.editing)
       if (board?.editing) drawBoard(c, g.world, draft, board, t)
-      else drawPaths(c, g.world, draft.map, target)
+      else drawPaths(c, g.world, district(draft, g.world.room.id)?.map ?? draft.map, target)
     },
   })
 }
@@ -41,9 +43,30 @@ const none = new Set<string>(),
   back = new Set(['back'])
 
 // 独立试听时让巡逻员休息。保留布景、物件与开关的可见状态。
-function project(draft: Draft, mode: Mode) {
-  if (mode !== 'story') return makeGame(draft)
-  return makeGame({ ...draft, map: { ...draft.map, behavior: 'absent' } }, { arrival: false })
+function project(draft: Draft, mode: Mode, room = homeId) {
+  if (mode === 'story') {
+    const [id, selected] = districts(draft).find(([, r]) => r.map.guide !== false) ?? [homeId, draft]
+    const isolated = { ...selected.map, behavior: 'absent' as const, guide: true }
+    const story = makeGame(
+      id === homeId
+        ? { ...draft, map: isolated }
+        : {
+            ...draft,
+            rooms: draft.rooms?.map((page) => (page.id === id ? { ...page, map: isolated } : page)),
+          },
+      { arrival: false },
+    )
+    return firstRoom(story, id)
+  }
+  const game = makeGame(draft)
+  return mode === 'map' ? firstRoom(game, room) : game
+}
+
+/** @brief 调整预览出发地图时不经过虚假的离场与旅行。原稿的首张地图不受影响。 */
+function firstRoom(game: ReturnType<typeof makeGame>, id: string) {
+  const selected = game.rooms.find((r) => r.id === id)
+  if (!selected || selected === game.rooms[0]) return game
+  return { ...game, rooms: [selected, ...game.rooms.filter((r) => r !== selected)] }
 }
 
 function dialogue(p: Player, line: Line, instant: boolean) {
@@ -55,7 +78,11 @@ function dialogue(p: Player, line: Line, instant: boolean) {
   const post = p.game.world.npcs.find((n) => n.id === 'guide')!
   if (p.game.world.nearby?.id !== 'guide') {
     const right = post.x < 390
-    p.game.world.travel('pier', { x: post.x + (right ? 52 : -52), y: post.y }, right ? 'left' : 'right')
+    p.game.world.travel(
+      p.game.world.room.id,
+      { x: post.x + (right ? 52 : -52), y: post.y },
+      right ? 'left' : 'right',
+    )
   }
   // 定向触发，身边的拾取物、门与自动机关不抢对白。即使向导被临时封在墙内也可试听。
   p.game.world.interact('guide')
@@ -98,7 +125,11 @@ export class Stage {
       this.canvas.dataset.state = 'edit/look/' + view.sample.part
       return pages
     }
-    const p = new Player(this.canvas, project(draft, pane), skin(draft, pane, view.target, view.board))
+    const p = new Player(
+      this.canvas,
+      project(draft, pane, view.board.room),
+      skin(draft, pane, view.target, view.board),
+    )
     if (pane === 'map') view.board.preview(p.game)
     p.pauseOverlay = false
     if (pane === 'story') dialogue(p, line, true)
@@ -113,8 +144,9 @@ export class Stage {
       while (!run.done && run.arena.time < at) run.step(none)
       p.runWave(run, true)
     }
-    if (pane === 'map' && view.board.floor.editing && draft.map.ground)
-      floorScene(this.canvas, p.game, draft, view.board.floor)
+    const page = district(draft, view.board.room) ?? draft
+    if (pane === 'map' && view.board.floor.editing && page.map.ground)
+      floorScene(this.canvas, p.game, draft, view.board.floor, page)
     else p.draw()
     p.dispose()
     this.canvas.dataset.state = 'edit/' + pane
@@ -125,7 +157,11 @@ export class Stage {
     this.stop()
     if (mode === 'record' && !recording) return false
     const fieldTest = mode === 'map' && (board.editing || board.floor.editing)
-    const p = new Player(this.canvas, project(draft, mode), fieldTest ? theme : skin(draft, mode))
+    const p = new Player(
+      this.canvas,
+      project(draft, mode, board.room),
+      fieldTest ? theme : skin(draft, mode),
+    )
     this.mode = mode
     this.live = p
     if (mode === 'world' || mode === 'map') {

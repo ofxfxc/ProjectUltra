@@ -15,15 +15,22 @@ import { translator } from './labels.ts'
 import { drawPeople } from '../project/map.ts'
 import { cols, rows, size, composite, type Ground } from '../project/ground.ts'
 import { travelArea } from '../project/placement.ts'
+import type { District } from '../project/atlas.ts'
 import type { Draft } from '../project/draft.ts'
 import type { FloorBrush } from './floor-brush.ts'
 
-type Surface = { routes?: FloorRoutes; draft: Draft; cast: HTMLCanvasElement; floor: FloorBrush }
+type Surface = {
+  routes?: FloorRoutes
+  draft: Draft
+  page: District
+  cast: HTMLCanvasElement
+  floor: FloorBrush
+}
 const scenes = new WeakMap<HTMLCanvasElement, Surface>()
 const xAt = (i: number) => (i % cols) * unit
 const yAt = (i: number) => Math.floor(i / cols) * unit
 
-function markers(c: Ink, g: Ground, d: Draft, b: FloorBrush, values: readonly number[]) {
+function markers(c: Ink, g: Ground, d: District, b: FloorBrush, values: readonly number[]) {
   if (b.zones || b.tool === 'block') {
     for (let i = 0; i < size; i++)
       if (gardenSolids.includes(values[i])) {
@@ -88,7 +95,7 @@ function markers(c: Ink, g: Ground, d: Draft, b: FloorBrush, values: readonly nu
 export function repaintFloor(canvas: HTMLCanvasElement, draft: Draft, b: FloorBrush) {
   const view = scenes.get(canvas)
   if (!view || view.draft !== draft || view.floor !== b) return
-  const g = b.stroke?.preview ?? draft.map.ground
+  const g = b.stroke?.preview ?? view.page.map.ground
   if (!g) return
   const c = canvas.getContext('2d')!
   c.save()
@@ -119,14 +126,20 @@ export function repaintFloor(canvas: HTMLCanvasElement, draft: Draft, b: FloorBr
         tr(`floor.${state}`) + (state === 'path' ? ' · ' + Math.round(preview.length) + ' px' : ''),
       )
     }
-    markers(c, g, draft, b, values)
+    markers(c, g, view.page, b, values)
   } finally {
     c.restore()
   }
 }
 
 /** @brief 只缓存像素和当前草稿，不持有播放器、场景订阅或存档对象。 */
-export function floorScene(canvas: HTMLCanvasElement, game: Game, draft: Draft, floor: FloorBrush) {
+export function floorScene(
+  canvas: HTMLCanvasElement,
+  game: Game,
+  draft: Draft,
+  floor: FloorBrush,
+  page: District = draft,
+) {
   let cast = scenes.get(canvas)?.cast
   if (!cast) {
     cast = document.createElement('canvas')
@@ -144,6 +157,7 @@ export function floorScene(canvas: HTMLCanvasElement, game: Game, draft: Draft, 
   }
   scenes.set(canvas, {
     draft,
+    page,
     cast,
     floor,
     routes: floor.routes ? new FloorRoutes(game.world) : undefined,

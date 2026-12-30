@@ -97,7 +97,7 @@ function view(live: boolean) {
   button('demo').hidden = !sample
   button('test-load').hidden = !stage.trials.has(book.draft)
   const objects = book.pane === 'map' && book.board.editing
-  const painting = book.pane === 'map' && book.board.floor.editing && book.draft.map.ground
+  const painting = book.pane === 'map' && book.board.floor.editing && book.page.map.ground
   const [action, help] = painting
     ? (['floor.test', 'floor.help'] as const)
     : objects

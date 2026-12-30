@@ -1,5 +1,6 @@
 /** @file 按剧本生成可编辑的目标。界面使用译名，存档中的键只依赖对象身份。 */
 import type { CostumeView } from '../../../player/index.ts'
+import { scenery } from '../../project/atlas.ts'
 import { members } from '../../project/members.ts'
 import type { Draft } from '../../project/draft.ts'
 import { fixtureNames } from '../../../kit/objects/names.ts'
@@ -65,7 +66,7 @@ export function subjects(d: Draft) {
     'portrait/guide',
   ])
   add('npc', 'hunter', 'map', (text.moth || tr('moth')) + ' · ' + tr('art.hunter'), ['npc/stray'])
-  for (const [i, p] of (d.pieces ?? []).entries()) {
+  for (const [i, p] of scenery(d).entries()) {
     const name = i + 1 + ' · ' + (p.label?.[tag].trim() || icon(p.icon))
     add(
       'npc',

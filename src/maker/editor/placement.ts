@@ -48,7 +48,7 @@ export class PlacementUI {
     this.objects = new PiecePanel(s)
     const behavior = select('behavior')
     behavior.onchange = () =>
-      s.edit(({ map }) => {
+      s.editPage(({ map }) => {
         map.behavior = behavior.value as Placement['behavior']
         // 隐藏巡逻员期间，作者可能把队伍起点挪到了它的旧位置。
         if (!separated(map)) map.rover.x = map.spawn.x + (map.spawn.x > 384 ? -140 : 140)
@@ -78,16 +78,16 @@ export class PlacementUI {
   private place(point: Point, group: string) {
     const s = this.book,
       k = s.target
-    const at = { x: constrain(s.draft.map, point.x, 'x'), y: constrain(s.draft.map, point.y, 'y') }
+    const at = { x: constrain(s.page.map, point.x, 'x'), y: constrain(s.page.map, point.y, 'y') }
     if (s.board.editing) return this.objects.move(at, group)
-    const next = { ...s.draft.map, [k]: at }
-    const blocked = s.draft.pieces?.some((p) => !clearStart(next, p))
+    const next = { ...s.page.map, [k]: at }
+    const blocked = s.page.pieces?.some((p) => !clearStart(next, p))
     const wall = !clearFloor(next)
     const valid = !wall && !blocked && separated(next)
     setText(el('overlap'), s.tr(wall ? 'piece.wall' : blocked ? 'piece.blocked' : 'overlap'))
     el('overlap').hidden = valid
     if (!valid) return false
-    s.edit((d) => {
+    s.editPage((d) => {
       d.map[k] = at
     }, group)
     return true
@@ -105,20 +105,20 @@ export class PlacementUI {
     output.htmlFor.add(range.id)
     caption.append(label, output)
     box.append(caption, range)
-    const value = () => (key === 'x' || key === 'y' ? s.draft.map[s.target][key] : s.draft.map[key])
+    const value = () => (key === 'x' || key === 'y' ? s.page.map[s.target][key] : s.page.map[key])
     range.oninput = () => {
       const n = range.valueAsNumber
       const group = 'place-' + key
       if (key === 'x' || key === 'y') {
-        if (!this.place({ ...s.draft.map[s.target], [key]: n }, group)) range.value = String(value())
+        if (!this.place({ ...s.page.map[s.target], [key]: n }, group)) range.value = String(value())
       } else
-        s.edit((d) => {
+        s.editPage((d) => {
           d.map[key] = n
         }, group)
     }
     range.onchange = () => s.history.split()
     this.knobs.push(() => {
-      const [min, max] = travelLimits(s.draft.map)[key]
+      const [min, max] = travelLimits(s.page.map)[key]
       range.min = String(min)
       range.max = String(max)
       const v = value()
@@ -147,13 +147,13 @@ export class PlacementUI {
       begin: (e) => {
         if (!allowed()) return false
         const p = local(e),
-          map = s.draft.map,
+          map = s.page.map,
           name = s.board.editing ? undefined : hit(map, p, s.target),
           piece = s.board.editing
-            ? pickPiece(s.draft.pieces ?? [], p, s.board.selected(s.draft))
+            ? pickPiece(s.page.pieces ?? [], p, s.board.selected(s.page))
             : undefined,
           target = name ? map[name] : piece
-        if (s.board.editing && !s.draft.pieces?.length) return false
+        if (s.board.editing && !s.page.pieces?.length) return false
         const mapLimits = travelLimits(map)
         if (!target && (p.y < mapLimits.y[0] - 10 || p.y > mapLimits.y[1] + 10)) return false
         s.history.split()
@@ -184,7 +184,7 @@ export class PlacementUI {
         !Object.hasOwn(arrows, e.key)
       )
         return
-      const p = s.board.editing ? s.board.selected(s.draft) : s.draft.map[s.target]
+      const p = s.board.editing ? s.board.selected(s.page) : s.page.map[s.target]
       if (!p) return
       const [dx, dy] = arrows[e.key],
         step = e.shiftKey ? 8 : 1
@@ -197,7 +197,7 @@ export class PlacementUI {
     this.objects.draw()
     this.floor.draw()
     const s = this.book,
-      map = s.draft.map,
+      map = s.page.map,
       active = markers(map)
     if (!active.includes(s.target)) s.target = 'spawn'
     if (full) {

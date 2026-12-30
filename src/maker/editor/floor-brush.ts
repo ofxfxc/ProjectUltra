@@ -159,7 +159,11 @@ export class FloorStroke {
       this.values[cell] = layer === 'base' ? gardenId('slate') : 0
       return
     }
-    if (solid && (underFoot(cell, this.source.spawn) || underFoot(cell, this.source.post))) {
+    if (
+      solid &&
+      (underFoot(cell, this.source.spawn) ||
+        (this.source.guide !== false && underFoot(cell, this.source.post)))
+    ) {
       this.skipped.add(cell)
       return
     }

@@ -20,7 +20,7 @@ export function floorInput(s: Session, ui: Controls) {
   const allowed = () =>
     s.board.floor.editing &&
     s.pane === 'map' &&
-    s.draft.map.ground &&
+    s.page.map.ground &&
     !document.body.hasAttribute('data-live')
   const local = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect()
@@ -85,17 +85,17 @@ export function floorInput(s: Session, ui: Controls) {
     ui.notice(false)
     b.cursor = cell
     if (sample || b.tool === 'sample') {
-      b.sample(s.draft.map.ground!, cell)
+      b.sample(s.page.map.ground!, cell)
       ui.select()
-    } else b.stroke = new FloorStroke(s.draft.map, b, cell)
+    } else b.stroke = new FloorStroke(s.page.map, b, cell)
     repaint()
   }
   function finish(keep: boolean) {
     const b = s.board.floor,
       ink = b.stroke
     b.stroke = undefined
-    if (keep && ink && allowed() && s.draft.map === ink.source) {
-      s.edit((d) => {
+    if (keep && ink && allowed() && s.page.map === ink.source) {
+      s.editPage((d) => {
         d.map.ground = ink.preview
       })
       ui.notice(ink.skipped.size > 0)

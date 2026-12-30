@@ -42,7 +42,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   const name = input('piece-label')
   name.maxLength = promptLength
   name.oninput = () => {
-    const p = s.board.selected(s.draft)
+    const p = s.board.selected(s.page)
     if (!p) return
     const label = { 'zh-CN': '', en: '', ja: '', ...p.label, [s.draft.locale]: name.value }
     edit({ label: Object.values(label).some(Boolean) ? label : undefined }, 'piece-label')
@@ -51,7 +51,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   const text = el<HTMLTextAreaElement>('piece-text')
   text.maxLength = messageLength
   text.oninput = () => {
-    const p = s.board.selected(s.draft)
+    const p = s.board.selected(s.page)
     if (p) edit({ text: { ...p.text, [s.draft.locale]: text.value } }, 'piece-text')
   }
   text.onblur = () => s.history.split()
@@ -63,7 +63,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     const field = numeric(s, 'piece-' + key, (n, group) => edit({ [key]: n }, group))
     el(container).append(field.node)
     sync.push((p) =>
-      field.draw(p[key], key === 'x' || key === 'y' ? travelLimits(s.draft.map)[key] : limits[key]),
+      field.draw(p[key], key === 'x' || key === 'y' ? travelLimits(s.page.map)[key] : limits[key]),
     )
   }
   number('x', 'coord-x')
@@ -84,10 +84,10 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     const node = select('piece-' + key)
     node.onchange = () => {
       const patch: Partial<Piece> = { [key]: node.value }
-      if (patch.icon && !hasActivePose(patch.icon) && !sprite(s.board.selected(s.draft)?.id, patch.icon))
+      if (patch.icon && !hasActivePose(patch.icon) && !sprite(s.board.selected(s.page)?.id, patch.icon))
         patch.pose = undefined
-      if (patch.act === 'switch' && s.board.selected(s.draft)?.write === 'none') patch.write = 'toggle'
-      if (!edit(patch)) node.value = s.board.selected(s.draft)?.[key] ?? ''
+      if (patch.act === 'switch' && s.board.selected(s.page)?.write === 'none') patch.write = 'toggle'
+      if (!edit(patch)) node.value = s.board.selected(s.page)?.[key] ?? ''
     }
     let locale = ''
     sync.push((p) => {

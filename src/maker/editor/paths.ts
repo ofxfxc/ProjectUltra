@@ -10,7 +10,8 @@ export const pinColors = {
   turn: '#ffdb64',
 }
 export function markers(map: Placement) {
-  return map.behavior === 'absent' ? targets.slice(0, 2) : targets
+  const list = map.behavior === 'absent' ? targets.slice(0, 2) : targets
+  return map.guide === false ? list.filter((k) => k !== 'post') : list
 }
 
 function trace(c: Ink, points: readonly Point[], color: string, shade = false) {

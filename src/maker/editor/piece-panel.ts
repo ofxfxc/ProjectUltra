@@ -1,6 +1,7 @@
 /** @file 管理地图物件的新增、选择、撤销回显与八个信号的取景。 */
 import { castRules, members } from '../project/members.ts'
 import type { Point } from '../../engine/index.ts'
+import { districts, scenery } from '../project/atlas.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
 import { endings, link, watches, makePiece, sends } from './board.ts'
@@ -22,7 +23,7 @@ export class PiecePanel {
     button('route-tab').onclick = () => this.choose()
     button('objects-tab').onclick = () => this.choose(s.board.id ?? '')
     button('piece-add').onclick = () => this.add()
-    button('piece-copy').onclick = () => this.add(s.board.selected(s.draft))
+    button('piece-copy').onclick = () => this.add(s.board.selected(s.page))
     button('piece-delete').onclick = () => this.remove()
     this.list.onchange = () => this.choose(this.list.value)
     this.ending.onchange = () => {
@@ -54,24 +55,26 @@ export class PiecePanel {
   }
   private add(source?: Piece) {
     const s = this.book
-    if ((s.draft.pieces?.length ?? 0) >= maxPieces) return
-    const p = makePiece(s.draft, this.template.value as Operation, source, s.board.followers)
+    if ((s.page.pieces?.length ?? 0) >= maxPieces) return
+    const p = makePiece(s.page, this.template.value as Operation, source, s.board.followers, s.draft)
     s.board.id = p.id
-    s.edit((d) => {
+    s.editPage((d, root) => {
       ;(d.pieces ??= []).push(p)
-      if (source) pieceArt(d, source.id, p.id)
+      if (source) pieceArt(root, source.id, p.id)
     })
   }
 
   private remove() {
     const s = this.book,
-      list = s.draft.pieces
+      list = s.page.pieces
     if (!list) return
     const at = list.findIndex((p) => p.id === s.board.id)
     if (at < 0) return
     s.board.id = (list[at + 1] ?? list[at - 1])?.id ?? ''
-    s.edit((d) => {
-      pieceArt(d, list[at].id)
+    s.editPage((d, root) => {
+      pieceArt(root, list[at].id)
+      for (const other of scenery(root))
+        if (other.route?.anchor === list[at].id) delete other.route.anchor
       d.pieces!.splice(at, 1)
       if (!d.pieces!.length) delete d.pieces
     })
@@ -79,13 +82,13 @@ export class PiecePanel {
 
   private change(patch: PieceEdit, group?: string) {
     const s = this.book,
-      p = s.board.selected(s.draft)
+      p = s.board.selected(s.page)
     if (!p) return false
-    const valid = clearStart(s.draft.map, { ...p, ...patch })
+    const valid = clearStart(s.page.map, { ...p, ...patch })
     el('piece-blocked').hidden = valid
     if (!valid) return false
-    const i = s.draft.pieces!.indexOf(p)
-    s.edit((d) => Object.assign(d.pieces![i], patch), group)
+    const i = s.page.pieces!.indexOf(p)
+    s.editPage((d) => Object.assign(d.pieces![i], patch), group)
     return true
   }
   move({ x, y }: Point, group: string) {
@@ -120,13 +123,14 @@ export class PiecePanel {
             })
             .join(', '),
       )
-    const ground = this.book.draft.map.ground
     const missing = channels.filter(
       (c) =>
         watches(p, c) &&
-        !pieces.some((q) => sends(q) && q.channel === c) &&
+        !scenery(this.book.draft).some((q) => sends(q) && q.channel === c) &&
         !rules.some((r) => r.send?.channel === c) &&
-        !ground?.plates.some((pad) => pad.channel === c),
+        !districts(this.book.draft).some(([, page]) =>
+          page.map.ground?.plates.some((pad) => pad.channel === c),
+        ),
     )
     const warning = el('piece-unwired')
     warning.hidden = !missing.length
@@ -134,7 +138,7 @@ export class PiecePanel {
   }
   private state(pieces: readonly Piece[]) {
     const { board, draft } = this.book,
-      ground = draft.map.ground,
+      ground = this.book.page.map.ground,
       rules = castRules(draft)
     this.ending.value = board.ending
     for (const [i, b] of this.switches.entries()) {
@@ -153,7 +157,7 @@ export class PiecePanel {
   draw() {
     const s = this.book,
       { tr, board, draft } = s,
-      pieces = draft.pieces ?? []
+      pieces = s.page.pieces ?? []
     const open = board.editing
     el('route-sheet').hidden = open || board.floor.editing
     el('object-sheet').hidden = !open
@@ -172,7 +176,7 @@ export class PiecePanel {
       )
       this.locale = draft.locale
     }
-    const chosen = board.selected(draft)
+    const chosen = board.selected(s.page)
     board.id = chosen?.id ?? ''
     el('piece-blocked').hidden = true
     el('piece-fields').hidden = !chosen
@@ -182,7 +186,7 @@ export class PiecePanel {
       this.template.disabled =
         pieces.length >= maxPieces
     setText(button('piece-add'), tr('piece.add') + ' ' + pieces.length + '/' + maxPieces)
-    el('piece-preview').hidden = !chosen && !draft.map.ground
+    el('piece-preview').hidden = !chosen && !s.page.map.ground
     this.state(pieces)
     if (!chosen) return
     const names = pieces.map(
