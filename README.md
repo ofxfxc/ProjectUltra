@@ -8,7 +8,7 @@
 
 [![芦和栗站在海边的团子铺和售票口之间，天边的月亮正在升起](docs/images/whale-pier.png)](docs/WHALELIGHT.md)
 
-两个人，一张票。向右走到蓝色售票口，按 **Z** 领票。选「留个座」或「折张船票」，再到左边的团子铺盖章。试试让芦接团子、栗回一拍。过桥以后，拿这张票去找去年的鲸灯。
+两个人，三张票。向右走到蓝色售票口，按 **Z** 领票。在多出来的票上写下「给你留座」，或把它折成小船寄出去，再到左边的团子铺盖章。试试让芦接团子、栗回一拍。过桥以后，拿这张票去找去年的鲸灯。
 
 **[下载游戏，离线打开](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.html)** · **[下载一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html)** · **[下载完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-CreatorKit.zip)** · [中英日 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.zip)
 

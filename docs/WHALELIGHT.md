@@ -2,11 +2,11 @@
 
 [下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.zip) · [夜市原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-NightMarket.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight-Tiled.zip)
 
-芦和栗只领到一张票。摊主却要他们盖两枚章。回声桥那头，一盏鲸形的灯已经在戏台等了一年。
+芦和栗领到了三张票。多出来的那张上写着「想从下面看一次烟花。」回声桥那头，一盏鲸形的灯已经在戏台等了一年。
 
 ![海边的最后一场夜市。左边是团子铺和热茶机，右边是取票口和存档猫](images/whale-pier.png)
 
-方向键移动，Z 交谈或确认，X 加快文字或返回。向右走到蓝色售票口，按 Z。第一遍选「留个座」，再去左边的团子铺。招财猫可以存档。再次游玩时，试试把票折成小船。
+方向键移动，Z 交谈或确认，X 加快文字或返回。向右走到蓝色售票口，按 Z。第一遍选“写上「给你留座」”，再去左边的团子铺。招财猫可以存档。再次游玩时，试试把票折成小船。
 
 要改这部游戏，在一幕剧场的「剧本」中打开《鲸灯夜市》。也能打开下载的游戏单页，或在创作页点「打开」并选择独立工程的 `src/draft.json`。改之前，先保存一份自己的草稿。
 

@@ -14,9 +14,9 @@ In the workshop, press F3 and open **Event reference**. Look up `menu:open`, cli
 
 [Play Whalelight Fair](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.html) · [Open Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html) · [Editable project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.zip) · [Sprites, patterns and no-hit routes](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-NightMarket.zip) · [Lesson 9 with screenshots](WHALELIGHT.md)
 
-Walk right and press Z at the blue ticket booth. Try **Save a seat** first. Turn back to the dumpling stall. Have Reed **Catch three** from Puff while Kit answers Clack with **Tap once**. On the next turn use **Share** and **Play along**. Spare both. Listen for the missing part if one performer leaves first.
+Walk right and press Z at the blue ticket booth. Try **Save them a seat** first. Turn back to the dumpling stall. Have Reed **Catch three** from Puff while Kit answers Clack with **Tap once**. On the next turn use **Share** and **Play along**. Spare both. Listen for the missing part if one performer leaves first.
 
-Stand on the clogs and wait for Kit to cross to the paw prints. On stage, **Trace the cord**, **Free the tail**, then **Offer ticket** while Kit defends. Graze a paper fish on the first wave. Listen to Kit after the show. Folding a boat instead changes gravity and reverses the menu controls for a turn.
+Stand on the clogs and wait for Kit to cross to the paw prints. On stage, **Trace the cord**, **Free the tail**, then **Offer ticket** while Kit defends. Graze a paper fish on the first wave. Listen to Kit after the show. Choosing **Fold a paper boat** instead changes gravity and reverses the menu controls for a turn.
 
 In Pocket Stage, open Whalelight Fair and select **Arrange & listen** in the first lineup. Select **Reply**, set **Otherwise** to 18%, audition it solo and apply. To reuse the fish, open the timeline and load `Patterns/07-estuary.chart.json`. Choose **Replace entire wave**, apply it, then use **Load run** with the matching `.route.json`. Switch writes start disconnected when you import. Pick a switch that fits your own story.
 
