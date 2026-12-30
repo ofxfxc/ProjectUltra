@@ -1,4 +1,5 @@
 /** @file 剧本页的示例书架。缩略图由游戏物件绘制，不读取工程文件。 */
+import { pocket } from '../art/market/pocket.ts'
 import { tangFace } from '../art/holiday/portrait.ts'
 import { operatorFace } from '../art/film/staff.ts'
 import { phone } from '../art/depth/phone.ts'
@@ -21,7 +22,9 @@ export function shelfPanel(s: Session) {
     icon.height = 56
     icon.setAttribute('aria-hidden', 'true')
     const c = icon.getContext('2d')!
-    if (item.art === 'tang')
+    if (item.art === 'whale')
+      drawAsset(c, pocket(), 32, 55, [{ name: 'ready' }], 0.2, { anchor: { x: 0.5, y: 1 }, scale: 1 })
+    else if (item.art === 'tang')
       drawAsset(c, tangFace(), 32, 50, [{ name: 'face.smile' }], 0, { anchor: { x: 0.5, y: 1 } })
     else if (item.art === 'film')
       drawAsset(c, operatorFace(), 32, 50, [{ name: 'idle' }], 0, { anchor: { x: 0.5, y: 1 }, scale: 1 })
