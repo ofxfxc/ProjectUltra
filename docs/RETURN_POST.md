@@ -1,6 +1,6 @@
 # 第四课 · 寄给长大的我
 
-[直接试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-ReturnPost.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-maker.html) · [下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-ReturnPost.zip) · [Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-ReturnPost-Tiled.zip) · [信使图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-Iris.zip) · [角色与事件手册](ART.md)
+[直接试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-ReturnPost.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-maker.html) · [下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-ReturnPost.zip) · [Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-ReturnPost-Tiled.zip) · [信使图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-Iris.zip) · [角色与事件手册](ART.md)
 
 去年，澜还差一点就够高了。今年，夜班信使愿意把那封信交给澜吗？
 
@@ -49,7 +49,7 @@
 
 ## 给信使加一个招呼
 
-可选的[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-salute.mjs)是单文件 ES 模块。先[查看源码](../addons/salute.mjs)。在一幕剧场里打开本作的副本，从「导出」添加这份可信的插件，导出 HTML 并打开。向上走一小步，停一停，先别按 Z。走远再回来试试。插件在导出的游戏里执行，编辑器内的试玩不会执行附件。重新导入一份 HTML 也不会自动加载里面的脚本。
+可选的[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.12.0/ProjectUltra-v0.12.0-salute.mjs)是单文件 ES 模块。先[查看源码](../addons/salute.mjs)。在一幕剧场里打开本作的副本，从「导出」添加这份可信的插件，导出 HTML 并打开。向上走一小步，停一停，先别按 Z。走远再回来试试。插件在导出的游戏里执行，编辑器内的试玩不会执行附件。重新导入一份 HTML 也不会自动加载里面的脚本。
 
 只要地图角色的图集含 `greet` 标签，或别名表指定了 `greet`，这份插件也能用于自己的角色。鸢尾把它映射到 `victory`。作者还能监听 `user:salute` 改选别的片段，或在紧急场景用 `cancel()` 取消。看[插件与作用域](PLUGINS.md)了解卸载行为。
 

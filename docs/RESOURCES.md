@@ -19,7 +19,7 @@
 
 | 文件夹 | 内容 | 在项目中使用 |
 | --- | --- | --- |
-| `sprites` | 55 张透明 PNG 与配套 JSON，共 228 段动作、2298 帧。27 张地图角色与物件、3 张队员战斗图、15 张头像、10 张敌人图 | [动画手册](SPRITES.md)里的 `importAseprite` 读取 JSON。把 `meta.anchor` 传给 `drawSprite`。头像、敌人以中心定位，地图角色以脚下定位 |
+| `sprites` | 56 张透明 PNG 与配套 JSON，共 232 段动作、2341 帧。28 张地图角色与物件、3 张队员战斗图、15 张头像、10 张敌人图 | [动画手册](SPRITES.md)里的 `importAseprite` 读取 JSON。把 `meta.anchor` 传给 `drawSprite`。头像、敌人以中心定位，地图角色以脚下定位 |
 | `voices` | 16 种声线，每种 6 枚音节，24 kHz 单声道 | `4-0.wav` 表示 4 号声线的第 0 个音节。用 `voiceBank.set` 登记整组，最小起音间隔见 `manifest.json` 中的 `interval` |
 | `effects` | 34 个事件音，44.1 kHz 立体声 | 文件名对应 `sfx` 的事件名。用 `decodeAudio` 和 `setEffect` 替换，见[声音手册](SOUND.md) |
 | `tracks` | 4 首原创场景曲，44.1 kHz 立体声 | 16 小节为一轮，跨边界的延音叠入开头。整段播放即可循环。打包时只引入实际需要的曲目 |
