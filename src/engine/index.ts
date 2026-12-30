@@ -73,6 +73,7 @@ export type {
 } from './world/events.ts'
 export type { Entity, ObjectChange, Prefab, Prefabs } from './world/objects.ts'
 export type { ObjectRequest } from './world/events.ts'
+export type { ObjectLife } from './world/behaviour.ts'
 export {
   watch,
   type Subject,

@@ -104,6 +104,7 @@ export async function loadTrusted(player: Player, file: File) {
 | 入口 | 安装时间与范围 |
 | --- | --- |
 | `api.forRooms((visit, scope) => …)` | 当前和未来的房间。`visit.reason` 区分首次进入、传送、读档或中途安装 |
+| `api.forObjects(life => …)` | 每个有效的 NPC、区域或物件一份行为。隐藏、替换或离场时释放，[示例](WORLD.md) |
 | `api.forBattles((battle, scope) => …)` | 每场遭遇一次，结束时清理。使用 `battle.story`、`battle.id` 限定剧情内容 |
 | `api.forEnemies(({ agent, battle, scope }) => …)` | 每个活跃敌人一份。把临时封锁挂到具体敌人上，离场时自动解除 |
 | `api.forWaves(({ arena, battle, scope }) => …)` | 正式遭遇正在运行的敌方波次，可访问完整战斗上下文 |

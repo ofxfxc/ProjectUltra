@@ -56,6 +56,35 @@ export const quay: Room = {
 
 场景变化先发出 `room:before`。离开和进入分别使用 `room:leave` 与 `room:enter`。局部监听和动效挂在 `world.scene` 或 `api.forRooms` 传给你的作用域上。路人的视线、范围、持续停留和离开用 `watch` 描述。[可跨存档的投递例子](EVENTS.md) · [真实地图中的接线台](../src/example/relay/station.ts)。
 
+## 让每个物件拥有自己的行为
+
+`api.forObjects` 按可见实例安装行为。手工放置的角色、触发区、动态生成的物品都用同一入口。给两盏灯都打上 `beacon` 标签，下面的插件会给它们各自一座钟。拿走其中一盏，另一盏的节奏不变。
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+export const beacons: Plugin = {
+  id: 'harbour/beacons', api: 1,
+  setup(api) {
+    api.forObjects(life => {
+      if (!life.definition.tags?.includes('beacon')) return
+      life.scope.every(1.5, () => {
+        const { x, y } = life.npc
+        life.scope.emit('user:flash', { room: life.room, x, y }, life.id)
+      })
+      life.scope.on('npc:interact', () => {
+        api.memory.set(JSON.stringify([life.room, life.id]), true)
+      }, { target: life.id })
+    })
+  },
+}
+```
+
+- `life.definition` 是当前房间中这一份定义。移动或旁边出现新物件都不会换身份。`world.place` 覆盖同一 ID 是一次替换。隐藏、撤下、替换、离开房间、读档和卸载插件都会释放相应行为。
+- 要跟踪巡逻位置，在触发的那一刻读 `life.npc`。不要在安装时把坐标复制到一个永远不变的常量里。`world.selectObjects((npc, definition) => …)` 可获得同样的实时对象和定义。
+- 默认在实例变化、剧情提交、记忆变化和战斗结束时重新检查可见性。条件还依赖自定义系统时，给 `api.forObjects` 的第二个参数传 `{ on: ['user:power'] }`，让开关变化主动发出信号。默认优先级 100，早于普通房间入场脚本。
+- 相同 ID 的不同摆放也可以共享记录。这里的记忆键使用房间与 ID。想让两个实例分别记忆，给实例数据分配自己的持久标识。需要跨物件共同生效时，用[条件与查询](EVENTS.md)。
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。

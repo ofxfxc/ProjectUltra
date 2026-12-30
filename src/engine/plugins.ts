@@ -2,6 +2,8 @@
 import type { Arena } from './arena.ts'
 import type { Catalog } from './i18n.ts'
 import { bindEach } from './events/bind.ts'
+import { bindObjects, type ObjectLife } from './world/behaviour.ts'
+import type { QueryTriggers } from './events/query.ts'
 import type { RoomVisit } from './world/events.ts'
 import type { EnemyLife, BattleEvents } from './encounter/events.ts'
 import type { Encounter } from './encounter.ts'
@@ -49,15 +51,30 @@ export class PluginContext extends EventScope<GameEvents> {
   }
 
   /** @brief 立即接管当前和后续房间。首次激活前安装的插件只收到一次 start。 */
-  forRooms(install: (visit: RoomVisit, scope: GameScope) => void | Cancel): Cancel {
+  forRooms(install: (visit: RoomVisit, scope: GameScope) => void | Cancel, priority = 0): Cancel {
     return bindEach<GameEvents, RoomVisit>(
       this,
       (watch, visit) => {
-        watch.on('room:enter', ({ data }) => visit(data, data.world.scene))
+        watch.on('room:enter', ({ data }) => visit(data, data.world.scene), { priority })
         const { world } = this.game
         if (world.active) visit({ world, room: world.room, reason: 'attach' }, world.scene)
       },
       install,
+    )
+  }
+
+  /**
+   * @brief 给当前和后续房间的每个有效对象安装行为。隐藏、替换、撤下、离场和卸载都会释放旧行为。
+   * @param install 收到带作用域的对象。延迟操作请在执行时读取 life.npc 的最新坐标。
+   * @param options 可额外指定刷新事件和优先级。默认早于普通房间入场脚本执行。
+   */
+  forObjects(
+    install: (life: ObjectLife) => void | Cancel,
+    options: QueryTriggers<GameEvents> = {},
+  ): Cancel {
+    return this.forRooms(
+      ({ world }, scope) => bindObjects(world, scope, install, options),
+      options.priority ?? 100,
     )
   }
 

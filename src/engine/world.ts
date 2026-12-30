@@ -204,11 +204,20 @@ export class World {
 
   /** @brief 当前可见的交互对象，也参与移动碰撞。 */
   get npcs(): readonly NPC[] {
-    return (
-      this.room.npcs
-        ?.filter((n) => this.progress.allows(n) && (!n.hiddenBy || !this.has(n.hiddenBy)))
-        .map((n) => this.patrols.resolve(n)) ?? []
-    )
+    return this.selectObjects((npc) => npc)
+  }
+
+  /**
+   * @brief 遍历当前有效的 NPC、区域与物件。坐标取运行中角色，身份使用房间定义。
+   * @param map 只读投影。第二个参数在巡逻、增减无关物件时不变，同 ID 替换时改变。
+   */
+  selectObjects<T>(map: (npc: NPC, definition: Readonly<NPC>) => T): T[] {
+    const out: T[] = []
+    for (const n of this.room.npcs ?? []) {
+      if (this.progress.allows(n) && (!n.hiddenBy || !this.has(n.hiddenBy)))
+        out.push(map(this.patrols.resolve(n), n))
+    }
+    return out
   }
 
   /** @brief 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。 */
