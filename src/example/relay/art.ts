@@ -6,7 +6,7 @@ import { SpriteCache } from '../../player/cache.ts'
 import type { BubbleTheme } from '../../player/bubbles.ts'
 import { cloche } from './cloche.ts'
 import { reel } from './reel.ts'
-import { motion, white, mint, cyan, cream, gold, brass, rust, navy, ink } from './pose.ts'
+import { type Movement, motion, white, mint, cyan, cream, gold, brass, rust, navy, ink } from './pose.ts'
 
 const actors = new SpriteCache(80, 64, 152)
 /** @brief 命令阶段每个源像素占两格，弹幕展开时和角色一起退到侧面。 */
@@ -20,14 +20,52 @@ export function drawOperator(
   b: Encounter,
   pose: EnemyPose,
 ) {
-  const m = motion(b, i, t, pose)
-  const key = [i, m.frame, m.cast, +m.hurt, +m.speak, +m.blink, +m.friendly, +m.alone, +m.angry].join(
-    '/',
-  )
+  operator(c, i, x, y, 100 / 27, motion(b, i, t, pose))
+}
+
+/** @brief 复用战斗姿势缓存来画地图值班员和会说话的近景。 */
+export function attendant(
+  c: Ink,
+  i: number,
+  x: number,
+  y: number,
+  t: number,
+  scale: number,
+  speak = false,
+) {
+  const frame = Math.floor(t * 12) % 36
+  operator(c, i, x, y, scale, {
+    frame,
+    float: 0,
+    sway: Math.round(2 * Math.sin(frame * 0.35)),
+    cast: 0,
+    hurt: false,
+    speak: speak && frame % 3 !== 0,
+    blink: frame === 7,
+    friendly: false,
+    alone: false,
+    angry: false,
+  })
+}
+
+function operator(c: Ink, i: number, x: number, y: number, scale: number, m: Movement) {
+  const key = [
+    i,
+    m.frame,
+    m.float,
+    m.sway,
+    m.cast,
+    +m.hurt,
+    +m.speak,
+    +m.blink,
+    +m.friendly,
+    +m.alone,
+    +m.angry,
+  ].join('/')
   c.save()
   c.translate(x, y)
   c.imageSmoothingEnabled = false
-  c.scale(100 / 27, 100 / 27)
+  c.scale(scale, scale)
   actors.draw(c, key, -40, -32, (ctx) => {
     ctx.translate(40, 32)
     const p = new Pixel(ctx)

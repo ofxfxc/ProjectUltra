@@ -1,6 +1,6 @@
 /** @file 三段可快进的表演。音色只由入轨触发，过场重绘不写剧情。 */
 import { Cutscene, type Game } from '../../engine/index.ts'
-import { Pixel } from '../../kit/art/pixel.ts'
+import { Pixel, random } from '../../kit/art/pixel.ts'
 import { text, type Ink } from '../../player/paint.ts'
 import { playEffect } from '../../player/audio.ts'
 import { cassette, tideClock } from './instruments.ts'
@@ -114,13 +114,51 @@ function daybreak(g: Game) {
           p.rect(0, 19, 384, 113, g)
           p.glow(192, 131, 152, '#ff9652', 0.46)
           p.oval(192, 130 - sun * 11, 19, 18, cream)
-          for (let i = 0; i < 54; i++)
-            p.rect((i * 115 + t * 5) % 384, 53 + ((i * 29) % 71), 4 + (i % 18), 2, '#e17d8c5c')
-          p.rect(0, 132, 384, 35, navy)
-          for (let i = 0; i < 180; i++) {
-            const x = (i * 79 + t * 5) % 384
-            p.rect(x, 133 + ((i * 7) % 34), 3 + (i % 11), 1, Math.abs(x - 188) < 17 ? gold : '#69427b')
+          const r = random(731)
+          for (let i = 0; i < 42; i++) {
+            const x = ((r() * 414 + t * 3) % 414) - 25,
+              y = 41 + r() * 74
+            p.rect(x, y, 7 + r() * 24, 1 + r() * 2, '#e17d8c5c')
+            p.rect(x + 9, y - 2, 5 + r() * 19, 2, '#ffc2a23a')
           }
+          for (const side of [-1, 1]) {
+            for (let i = 0; i < 31; i++) {
+              const x = r() * 136
+              p.oval(
+                side < 0 ? x : 384 - x,
+                133,
+                17,
+                Math.round((142 - x) * 0.085 * (r() + 0.1)),
+                '#6a3861',
+              )
+            }
+          }
+          c.restore()
+          p.rect(0, 132, 384, 35, navy)
+          c.save()
+          c.globalAlpha *= 0.18 + sun * 0.82
+          for (let i = 0; i < 296; i++) {
+            const y = 132 + r() * 34,
+              x = ((r() * 400 + t * (1 + r() * 3)) % 400) - 14
+            p.rect(
+              x,
+              y,
+              2 + r() * 12,
+              1,
+              Math.abs(x - 188) < r() * 17 + 5 ? gold : r() > 0.3 ? '#4a3467' : '#8b4a73',
+            )
+          }
+          for (let i = 0; i < 35; i++) {
+            p.rect(
+              181 + r() * 15 + Math.sin(i + t * 4) * 4,
+              132 + r() * 29,
+              3 + r() * 11,
+              1,
+              i % 3 ? gold : cream,
+            )
+          }
+          p.rect(0, 131, 384, 1, '#ffc899')
+          p.glow(192, 132, 54, '#ff7062', 0.45)
           c.restore()
           for (let i = 0; i < 5; i++) {
             const x = 80 + i * 21 + 104 * f,

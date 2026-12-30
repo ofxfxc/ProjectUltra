@@ -9,6 +9,8 @@ import {
   drawPortrait,
   drawHarbor,
 } from '../kit/index.ts'
+import { drawExchange } from './relay/dock.ts'
+import { stationProps, operatorPortrait } from './relay/props.ts'
 import { drawWarden } from './warden.ts'
 import { market } from './art/market.ts'
 import { drawAngler } from './angler/art.ts'
@@ -35,6 +37,7 @@ export function drawCover(c: Canvas, time: number) {
 }
 
 function backdrop(c: Canvas, world: World | undefined, time: number, offset = 0) {
+  if (world?.room.id === 'relay') return drawExchange(c, time, world.has('relay.final'))
   if (world?.room.id === 'station')
     return platform(c, offset, time, world.has('boarding'), world.has('frost'))
   if (world?.room.id === 'coach')
@@ -77,6 +80,8 @@ function vendor(c: Canvas, x: number, y: number, t: number) {
 function objects(c: Canvas, npc: NPC, world: World, time: number) {
   const { id, x, y } = npc
   const p = new Pixel(c)
+  if (world.room.id === 'relay' || id === 'hotline' || id === 'letter')
+    return stationProps(c, npc, world, time)
   if (id === 'prismfriend') return butterflies(c, npc, time)
   if (world.room.id === 'station' || world.room.id === 'coach') return railwayActor(c, npc, world, time)
   if (id === 'guide') return keeper(c, x, y, time)
@@ -117,6 +122,7 @@ export function portrait(c: Canvas, id: string, t: number, speaking: boolean, ex
   c.rect(-46, -46, 92, 92)
   c.clip()
   c.translate(0, speaking ? Math.round(Math.sin(t * 23) * 2) : 0)
+  if (operatorPortrait(c, id, t, speaking)) return
   if (id === 'guide') {
     c.scale(1.9, 1.9)
     keeper(c, 0, 30, t)
