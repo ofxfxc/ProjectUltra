@@ -271,3 +271,46 @@ test('连续提交三角形、四边形与跨越近面的面片，与强制裁�
       for (let j = 0; j < 80; j += 2) assert.deepEqual(fast.pick(j, i), clipped.pick(j, i))
   }
 })
+
+test('扫描线穿过凸面顶点或平边时，左右边界的半像素仍只由一面覆盖，顶点顺序无关', () => {
+  const sheet = (x1, y1, x2, y2) => [
+    { x: x1, y: y1 },
+    { x: x1, y: y2 },
+    { x: x2, y: y2 },
+    { x: x2, y: y1 },
+  ]
+  for (const reverse of [false, true]) {
+    const stage = new PixelStage(8, 8, 1)
+    stage.begin(new Projection())
+    const paint = (points, id) => stage.face(reverse ? points.reverse() : points, 0x441155, id)
+    paint(sheet(-12, -4, 0.5, 20), 'out-left')
+    paint(sheet(7.51, -4, 12, 20), 'out-right')
+    assert.ok(stage.pixels.every((n) => n === 0))
+    paint(sheet(-12, 0.5, 0.51, 7.5), 'left')
+    paint(sheet(7.5, 0.5, 12, 7.5), 'right')
+    paint(
+      [
+        { x: 3.5, y: 0.5 },
+        { x: 5.5, y: 2.5 },
+        { x: 6.5, y: 3.5 },
+        { x: 4.5, y: 5.5 },
+        { x: 2.5, y: 5.5 },
+        { x: 0.5, y: 3.5 },
+      ],
+      'gem',
+    )
+    const rows = Array.from({ length: 8 }, (_, y) =>
+      Array.from({ length: 8 }, (_, x) => stage.pick(x, y)?.id?.[0] ?? '.').join(''),
+    )
+    assert.deepEqual(rows, [
+      'l......r',
+      'l.gg...r',
+      'lgggg..r',
+      'gggggg.r',
+      'lgggg..r',
+      'l......r',
+      'l......r',
+      '........',
+    ])
+  }
+})
