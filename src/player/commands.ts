@@ -1,5 +1,6 @@
 import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
+import { notePage } from './battle/note-pages.ts'
 import { drawTargetCaption } from './battle/target-caption.ts'
 import { targetMessage, targetRow, type TargetStyle } from './battle/targets.ts'
 import { drawRetry } from './battle/retry.ts'
@@ -289,7 +290,8 @@ function footer(c: Ink, b: Encounter, time: number) {
     c.fillRect(475, 338, 2, 80)
     const hint = fault || locked || opt?.hint || ''
     const pages = measureHint(c, hint)
-    const lines = pages[Math.floor(b.elapsed / 2.4) % pages.length]
+    const { page } = notePage(c, b, hint, pages.length, 2.4)
+    const lines = pages[page]
     for (let i = 0; i < 3; i++)
       text(c, lines[i], 492, 345 + i * 20, 18, fault ? '#ff786a' : white, 'left', 252)
     if (totalPages > 1)

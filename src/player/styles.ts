@@ -97,6 +97,13 @@ function validateTension(style: TensionStyle) {
 function validateTarget(style: TargetStyle) {
   if (
     (style.caption !== undefined && !['auto', 'always', 'hidden'].includes(style.caption)) ||
+    (style.statusInfo !== undefined && !['hidden', 'turns', 'effects'].includes(style.statusInfo)) ||
+    (style.phaseInfo !== undefined && !['hidden', 'stage', 'clock'].includes(style.phaseInfo)) ||
+    (style.captionPage !== undefined &&
+      (!Number.isSafeInteger(style.captionPage) || style.captionPage < 0)) ||
+    [style.captionX, style.captionY, style.badgeSize, style.captionSeconds].some(
+      (v) => v !== undefined && !Number.isFinite(v),
+    ) ||
     (style.headings !== undefined && !['native', 'hidden'].includes(style.headings)) ||
     (style.badgesMode !== undefined &&
       !['native', 'focused', 'symbols', 'hidden'].includes(style.badgesMode))
@@ -131,6 +138,8 @@ function validateTarget(style: TargetStyle) {
           (m.width !== undefined && (!Number.isFinite(m.width) || m.width < 1)) ||
           (m.maxWidth !== undefined && (!Number.isFinite(m.maxWidth) || m.maxWidth < 1)) ||
           (m.text !== undefined && typeof m.text !== 'string') ||
+          (m.detail !== undefined && typeof m.detail !== 'string') ||
+          (m.duration !== undefined && typeof m.duration !== 'string') ||
           (m.glyph !== undefined &&
             (!Array.isArray(m.glyph) || m.glyph.some((s: unknown) => typeof s !== 'string'))),
       ))

@@ -56,5 +56,33 @@
   "hint.revive": "Downed allies only",
   "log.restoreTP": "{result} · TP +{amount}",
   "log.onlyTP": "{name} · TP +{amount}",
-  "error.action": "That turn failed. Your resources are back. Choose again."
+  "error.action": "That turn failed. Your resources are back. Choose again.",
+  "hint.phase": "Phase {n}/{total}",
+  "hint.phaseWait": {
+    "one": "At least {count} turn left",
+    "other": "At least {count} turns left"
+  },
+  "hint.phaseLimit": {
+    "one": "Up to {count} turn left",
+    "other": "Up to {count} turns left"
+  },
+  "hint.duration": {
+    "one": "{count} turn",
+    "other": "{count} turns"
+  },
+  "hint.sustain": "Until cleared",
+  "hint.shield": "Shield {n}",
+  "hint.regen": "HP {n} per turn",
+  "hint.power": "ATK {n}",
+  "hint.defense": "DEF {n}",
+  "hint.awake": "Awake",
+  "hint.pause": "Skips attacks",
+  "hint.limit.spare": "No sparing",
+  "hint.limit.pacify": "No pacifying",
+  "hint.limit.peace": "No sparing or pacifying",
+  "hint.phaseRange": "{min}–{max} turns left",
+  "hint.phaseAfter": {
+    "one": "Changes in {count} turn",
+    "other": "Changes in {count} turns"
+  }
 }

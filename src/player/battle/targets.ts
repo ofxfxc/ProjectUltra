@@ -7,6 +7,7 @@ import { targetTools } from './hit.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
 import { layoutBadges, drawBadges, type TargetBadge } from './badges.ts'
+import { describeStatus } from './target-notes.ts'
 import { text } from '../paint.ts'
 import { fitLabel, label, limit, type Typeface } from '../typography.ts'
 
@@ -43,6 +44,16 @@ export interface TargetStyle extends Typeface {
   headings?: 'native' | 'hidden'
   /** @brief 默认在名称截断或属性受限时补充目标名牌。战斗错误提示不受此项影响。 */
   caption?: 'auto' | 'always' | 'hidden'
+  /** @brief 聚焦后的补充行。多阶段情报和状态详情可以分别开放。 */
+  phaseInfo?: 'hidden' | 'stage' | 'clock'
+  statusInfo?: 'hidden' | 'turns' | 'effects'
+  /** @brief 名牌期望中心、每页停留秒数及行内状态字号。 */
+  captionX?: number
+  captionY?: number
+  captionSeconds?: number
+  /** @brief 固定第几页（从 0 开始）。省略则按间隔轮换，可用作单步审阅或自定义翻页。 */
+  captionPage?: number
+  badgeSize?: number
   badgesMode?: 'native' | 'focused' | 'symbols' | 'hidden'
 }
 
@@ -83,7 +94,7 @@ const sleep = [
 const gold = '#fff036',
   blue = '#62bdff'
 
-function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
+function defaults({ battle: b, button, target: t, selected }: TargetRow): TargetStyle {
   const locked = departureSeal(t, 'spare')
   const restless = departureSeal(t, 'pacify')
   const ready = !locked && t.mercy === 100
@@ -95,6 +106,7 @@ function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
       id: status.id,
       color: status.seal ? '#ffbc78' : status.harmful ? '#ff8294' : '#a6ffcd',
       text: b.i18n.resolve(status.name),
+      ...(selected && describeStatus(b.i18n, status, t.side)),
     })
   const hp = Math.max(0, t.hp) / t.maxHp
   const meters: TargetMeter[] = [

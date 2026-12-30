@@ -506,3 +506,87 @@ test('名牌沿用实际阵型和TP侧标，本帧样式函数只运行一次', 
   assert.equal(b.events.diagnostics.issues.length, 0)
   b.dispose()
 })
+
+test('状态文本和阶段钟使用本地化，整项分页，停留计时在转向、回放和翻译变化时重置', () => {
+  for (const [locale, range, effect, until, timer] of [
+    ['zh-CN', '2 至 4 回合', '暂停出招', '持续', '1 回合'],
+    ['en', '2–4 turns', 'Skips attacks', 'Until cleared', '1 turn'],
+    ['ja', '2～4ターン', '攻撃休止', '解除まで', '1ターン'],
+  ]) {
+    const { b, draw } = fresh(locale, [
+      { ...enemies[0], name: 'A', gates: [{ hp: 25, mercy: 60, rounds: 2, timeout: 4 }] },
+      { ...enemies[1], name: 'B' },
+    ])
+    const read = []
+    layers.targetCaption.wrap(b.scope, (v, next) => {
+      read.push(v)
+      next()
+    })
+    styles.target.patch(b.scope, (s) => ({
+      ...s,
+      captionSeconds: 1,
+      phaseInfo: 'clock',
+      statusInfo: 'effects',
+    }))
+    b.combat.affect('enemy', 0, { id: 'fog', name: 'Fog', turns: 1, pause: true, shield: 20, regen: -3 })
+    b.combat.affect('enemy', 0, { id: 'veil', name: 'Veil', turns: 1, sustain: true, attack: 2 })
+    b.choose(0)
+    draw()
+    const first = read.at(-1)
+    assert.equal(first.page, 0)
+    assert.ok(first.pages.some((text) => text.includes(range)))
+    assert.ok(first.pages.some((text) => text.includes(effect)))
+    assert.ok(first.pages.some((text) => text.includes(timer)))
+    assert.ok(first.pages.some((text) => text.includes(until)))
+    assert.ok(Object.isFrozen(first.pages))
+    b.elapsed = 1.25
+    draw()
+    assert.equal(read.at(-1).page, 1)
+    assert.equal(read.at(-1).progress, 0.25)
+    assert.deepEqual(read.at(-1).rect, first.rect)
+    b.focus(1)
+    draw()
+    b.focus(0)
+    draw()
+    assert.equal(read.at(-1).page, 0)
+    b.elapsed = 3
+    draw()
+    b.elapsed = 2.9
+    draw()
+    assert.equal(read.at(-1).page, 0)
+    b.elapsed = 4.1
+    draw()
+    assert.equal(read.at(-1).page, 1)
+    const pin = styles.target.patch(b.scope, (s) => ({ ...s, captionPage: 100 }))
+    draw()
+    assert.equal(read.at(-1).page, first.pages.length - 1)
+    pin()
+    b.combat.enemies[0].stageTurns = 3
+    draw()
+    assert.equal(read.at(-1).page, 0)
+    assert.ok(read.at(-1).pages.join(' ').includes(timer))
+    assert.equal(b.events.diagnostics.issues.length, 0)
+    b.dispose()
+  }
+})
+test('隐藏的状态和阶段不会出现在说明；插件可以给自己的标记写说明', () => {
+  const { b, draw } = fresh('en', [{ ...enemies[0], name: 'C', gates: [{ hp: 50, mercy: 25 }] }])
+  b.combat.affect('enemy', 0, { id: 'ink', name: 'Blackout', turns: 2 })
+  const frames = []
+  layers.targetCaption.wrap(b.scope, (v) => frames.push(v))
+  styles.target.patch(b.scope, (s) => ({ ...s, caption: 'always', statusInfo: 'effects' }))
+  b.choose(0)
+  const hide = styles.target.patch(b.scope, (s) => ({ ...s, badgesMode: 'symbols' }))
+  draw()
+  assert.deepEqual(frames.at(-1).pages, [])
+  hide()
+  styles.target.patch(b.scope, (s) => ({
+    ...s,
+    badges: [{ id: 'a', text: '? ', color: '#fff', detail: 'Try again' }],
+  }))
+  draw()
+  assert.ok(frames.at(-1).note.includes('Try again'))
+  assert.ok(!frames.at(-1).note.includes('Blackout'))
+  assert.equal(b.events.diagnostics.issues.length, 0)
+  b.dispose()
+})

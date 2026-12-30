@@ -56,5 +56,21 @@
   "hint.revive": "ダウン時のみ",
   "log.restoreTP": "{result} ・ TP +{amount}",
   "log.onlyTP": "{name} ・ TP +{amount}",
-  "error.action": "行動を取り消しました。消費はありません。もう一度選んでください。"
+  "error.action": "行動を取り消しました。消費はありません。もう一度選んでください。",
+  "hint.phase": "段階 {n}/{total}",
+  "hint.phaseWait": "最短であと{count}ターン",
+  "hint.phaseLimit": "最長であと{count}ターン",
+  "hint.duration": "{count}ターン",
+  "hint.sustain": "解除まで",
+  "hint.shield": "シールド {n}",
+  "hint.regen": "毎ターン HP {n}",
+  "hint.power": "攻撃 {n}",
+  "hint.defense": "防御 {n}",
+  "hint.awake": "覚醒",
+  "hint.pause": "攻撃休止",
+  "hint.limit.spare": "逃がせない",
+  "hint.limit.pacify": "眠らない",
+  "hint.limit.peace": "逃がせない・眠らない",
+  "hint.phaseRange": "あと{min}～{max}ターン",
+  "hint.phaseAfter": "あと{count}ターンで移行"
 }
