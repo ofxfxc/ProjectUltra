@@ -1,7 +1,7 @@
 import { Exclusive } from './events/exclusive.ts'
 import { Lifecycle } from './encounter/lifecycle.ts'
 import { CommandTree, type Row } from './encounter/tree.ts'
-import type { BattleInput, Departure, MenuSelection } from './encounter/events.ts'
+import type { BattleInput, Departure, MenuSelection, PlanRequest } from './encounter/events.ts'
 import { synchronous } from './events/diagnostics.ts'
 import {
   routeActivity,
@@ -317,12 +317,20 @@ export class Encounter {
     if (this.finished || this.leaving || this.scope.disposed || !exit.id) return false
     this.leaving = true
     try {
-      const request = this.events.emit('battle:beforeExit', { battle: this, exit: { ...exit } }, exit.id)
-      if (request.cancelled || !request.data.exit?.id) return false
-      this.exitData = request.data.exit
-      this.enter('escaped')
-      this.events.emit('battle:exit', { battle: this, exit: this.exitData }, this.exitData.id)
-      return true
+      return (
+        this.events.request(
+          'battle:beforeExit',
+          { battle: this, exit: { ...exit } },
+          ({ exit }) => {
+            if (!exit?.id || this.scope.disposed || this.finished) return false
+            this.exitData = exit
+            this.enter('escaped')
+            this.events.emit('battle:exit', { battle: this, exit }, exit.id)
+            return true
+          },
+          exit.id,
+        ) ?? false
+      )
     } finally {
       this.leaving = false
     }
@@ -333,20 +341,36 @@ export class Encounter {
     if (this.scope.disposed || !['command', 'branch', 'detail', 'target'].includes(this.stage))
       return false
     const actor = this.combat.actor
-    const req = this.events.emit(
-      'plan:before',
-      { battle: this, actor, command: { ...command } },
-      command.kind,
+    return (
+      this.events.request(
+        'plan:before',
+        { battle: this, actor, command: { ...command } },
+        (request) => {
+          if (this.finished || this.scope.disposed || this.combat.actor !== actor) return false
+          return this.acceptPlan(request)
+        },
+        command.kind,
+      ) ?? false
     )
-    if (req.cancelled || this.finished || this.combat.actor !== actor) return false
-    if (!this.combat.plan(req.data.command)) {
+  }
+
+  private acceptPlan(request: PlanRequest) {
+    if (!this.combat.plan(request.command)) {
       this.warning = '@error.plan'
       this.notify('error')
       return false
     }
     this.history = []
-    this.events.emit('plan:after', req.data, req.data.command.kind)
-    if (this.finished) return true
+    const accepted = this.combat.plans.length
+    this.events.emit('plan:after', request, request.command.kind)
+    // 插件可以在确认后接管后续队员。最内层操作若已进入下一阶段，外层不重复结算。
+    if (
+      this.finished ||
+      this.scope.disposed ||
+      this.combat.plans.length !== accepted ||
+      this.combat.phase !== 'plan'
+    )
+      return true
     if (this.combat.actor >= 0) {
       this.enter('command')
       return true
@@ -447,57 +471,75 @@ export class Encounter {
   /** @brief 按显示顺序选择，键盘、指针、脚本共用一条事件路径。 */
   choose(index: number) {
     if (this.scope.disposed) return
-    let row = this.tree?.[index]
-    let opt = row?.option ?? this.options[index]
-    if (!opt) return
-    const event = this.selection(index, opt)
-    const before = this.events.emit('menu:before', event, event.key)
+    const option = this.options[index]
+    if (!option) return
+    const event = this.selection(index, option)
+    const { key, stage, path, actor } = event
+    // 前置事件可能使入口移位或失效，原本的编号不能用于提交另一条命令。
     const current = () => {
       if (
         this.scope.disposed ||
-        this.stage !== event.stage ||
-        this.path !== event.path ||
-        event.actor !== this.combat.actor
+        this.stage !== stage ||
+        this.path !== path ||
+        actor !== this.combat.actor
       )
-        return false
-      row = this.tree?.[index]
-      const latest = row?.option ?? this.options[index]
-      if (!latest || this.selection(index, latest).key !== event.key) return false
-      opt = latest
-      return true
+        return
+      const row = this.tree?.[index]
+      const opt = row?.option ?? this.options[index]
+      if (!opt || this.selection(index, opt).key !== key) return
+      return { row, opt }
     }
-    if (before.cancelled || !current()) return
-    if (opt.disabled) {
-      this.warning =
-        this.stage === 'command' || this.stage === 'branch' ? '@error.locked' : '@error.team'
-      this.notify('error')
-      return
-    }
-    this.notify('ok')
-    this.cursor = index
-    if (row) {
-      let { node } = row
-      if (node.children || (node.command && node.command !== 'defend')) {
-        if (
-          this.events.emit('menu:open', event, node.key).cancelled ||
-          !current() ||
-          opt.disabled ||
-          !row
-        )
+    this.events.request(
+      'menu:before',
+      event,
+      (_, before) => {
+        const candidate = current()
+        if (!candidate) return
+        const { row, opt } = candidate
+        if (opt.disabled) {
+          this.warning = stage === 'command' || stage === 'branch' ? '@error.locked' : '@error.team'
+          this.notify('error')
           return
-        node = row.node
-      }
+        }
+        this.notify('ok')
+        this.cursor = index
+        const node = row?.node
+        if (node && (node.children || (node.command && node.command !== 'defend'))) {
+          this.events.request(
+            'menu:open',
+            event,
+            (_, opening) => {
+              const next = current()
+              if (next?.row && !next.opt.disabled)
+                this.applyChoice(event, next.opt, next.row, opening.id)
+            },
+            key,
+          )
+        } else this.applyChoice(event, opt, row, before.id)
+      },
+      key,
+    )
+  }
+
+  private applyChoice(event: MenuSelection, opt: Option, row: Row | undefined, cause: number) {
+    if (row) {
+      const { node } = row
       if (node.run) {
         try {
           synchronous(node.run(event))
         } catch (error) {
-          this.events.diagnostics.fault('command', node.key, error, this.id, before.id)
+          this.events.diagnostics.fault('command', node.key, error, this.id, cause)
           this.warning = '@error.plan'
           this.notify('error')
           return
         }
       }
-      if (this.stage === event.stage && event.actor === this.combat.actor) {
+      if (
+        !this.scope.disposed &&
+        this.stage === event.stage &&
+        this.path === event.path &&
+        event.actor === this.combat.actor
+      ) {
         if (node.children) this.next('branch', [...this.path, node.key])
         else if (node.command) {
           this.action = node.command
@@ -523,19 +565,27 @@ export class Encounter {
   back() {
     if (!['branch', 'command', 'detail', 'target'].includes(this.stage) || this.scope.disposed) return
     const path = this.path
-    if (
-      this.events.emit(
-        'menu:back',
-        { battle: this, path, stage: this.stage, actor: this.combat.actor },
-        path.at(-1) ?? this.stage,
-      ).cancelled ||
-      this.finished
+    const { stage } = this
+    const actor = this.combat.actor
+    this.events.request(
+      'menu:back',
+      { battle: this, path, stage, actor },
+      () => {
+        if (
+          this.scope.disposed ||
+          this.finished ||
+          this.stage !== stage ||
+          this.path !== path ||
+          actor !== this.combat.actor
+        )
+          return
+        const previous = this.history.pop()
+        if (previous) this.enter(previous.stage, previous.cursor, previous.path)
+        else if (this.combat.undo()) this.enter('command')
+        this.notify('back')
+      },
+      path.at(-1) ?? stage,
     )
-      return
-    const previous = this.history.pop()
-    if (previous) this.enter(previous.stage, previous.cursor, previous.path)
-    else if (this.combat.undo()) this.enter('command')
-    this.notify('back')
   }
 
   private judge(dt: number, confirmed: boolean) {

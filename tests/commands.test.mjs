@@ -185,3 +185,38 @@ test('输入过滤器和菜单焦点共用稳定键，支持七项以上翻页',
   assert.deepEqual(log, ['k1', 'k7'])
   assert.equal(b.buttons.length, 3)
 })
+
+test('追踪沿默认菜单动作回溯，打开下级、调用离场与撤回分别记录自己的因果链', () => {
+  const b = new Encounter({ ...base, commands: root }, [hero])
+  const diag = b.events.diagnostics
+  diag.trace()
+  const causes = (name) =>
+    diag.causes(diag.history().findLast((row) => row.type === name).id).map((row) => row.type)
+  choose(b, 'mercy')
+  assert.deepEqual(causes('battle:stage'), ['menu:before', 'menu:open', 'battle:stage'])
+  b.back()
+  assert.deepEqual(causes('battle:stage'), ['menu:back', 'battle:stage'])
+  choose(b, 'mercy')
+  choose(b, 'flee')
+  assert.deepEqual(causes('battle:exit'), ['menu:before', 'battle:beforeExit', 'battle:exit'])
+  assert.deepEqual(causes('menu:after'), ['menu:before', 'menu:after'])
+  assert.equal(b.events.current, undefined)
+})
+test('插件从提交后自动操作下一名队员时，每个行动只结算一次', () => {
+  const b = new Encounter(base, [hero, { ...hero, name: 'C' }])
+  const diag = b.events.diagnostics
+  diag.trace()
+  b.events.on('plan:after', ({ data }) => {
+    if (data.actor === 0) b.submit({ kind: 'defend', target: 0 })
+  })
+  choose(b, 'defend')
+  assert.equal(b.stage, 'log')
+  assert.equal(b.combat.results.length, 2)
+  const rows = diag.history().filter((row) => row.type === 'action:result')
+  assert.equal(rows.length, 2)
+  assert.deepEqual(
+    diag.causes(rows[0].id).map((row) => row.type),
+    ['menu:before', 'plan:before', 'plan:after', 'plan:before', 'action:result'],
+  )
+  assert.equal(diag.issues.length, 0)
+})
