@@ -9,11 +9,75 @@ export interface TextArea {
   lineHeight: number
   rows: number
   measure: (value: string) => number
+  /** @brief 仅对无手动断行的单页短句均衡行宽，优先在句末换行。保留原页数和行数。 */
+  balance?: boolean
 }
 
 const word = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}'’_-]/u
 const open = /^[（「『【“‘(《〈]$/u
 const close = /^[，。？！、；：」』）】”》〉.,!?…:;%)」]$/u
+
+const space = /^\s+$/u
+const endMark = /^[。？！.!?]$/u
+const pauseMark = /^[，、,；;：:]$/u
+const join = (prev: string, next: string) =>
+  open.test(prev) || close.test(next) || (word.test(prev) && word.test(next))
+
+/**
+ * 在普通排版确定的行数内最小化行宽方差。句末可容许少量不等宽。
+ * 只处理小气泡，正文、整段旁白、超长词与手动断句沿用原有换行。
+ */
+function balance(glyphs: readonly Glyph[], sizes: number[], lines: number, area: TextArea) {
+  const n = glyphs.length
+  if (lines < 2 || lines > 6 || n > 128 || glyphs.some((g) => g.value === '\n')) return
+  const cuts = [0]
+  const total = [0]
+  for (let i = 0; i < n; i++) {
+    total.push(total[i] + sizes[i])
+    if (i && !space.test(glyphs[i].value) && !join(glyphs[i - 1].value, glyphs[i].value)) cuts.push(i)
+  }
+  cuts.push(n)
+  const ideal = total[n] / lines
+  const unit = total[n] / n || 1
+  const scores = Array.from({ length: lines + 1 }, () => Array<number>(n + 1).fill(Infinity))
+  const previous = Array.from({ length: lines + 1 }, () => Array<number>(n + 1).fill(-1))
+  scores[0][0] = 0
+  for (let k = 1; k <= lines; k++) {
+    for (const to of cuts) {
+      if (!to || (k === lines) !== (to === n)) continue
+      let end = to
+      while (end && space.test(glyphs[end - 1].value)) end--
+      if (!end) continue
+      const mark = glyphs[end - 1].value
+      const bonus = endMark.test(mark) ? 6 : pauseMark.test(mark) ? 2 : 0
+      for (const from of cuts) {
+        if (from >= end) break
+        const width = total[end] - total[from]
+        if (width > area.width) continue
+        const score = scores[k - 1][from] + ((width - ideal) / unit) ** 2 - bonus
+        if (score < scores[k][to]) {
+          scores[k][to] = score
+          previous[k][to] = from
+        }
+      }
+    }
+  }
+  if (previous[lines][n] < 0) return
+  const starts = [n]
+  for (let k = lines; k > 0; k--) starts.unshift(previous[k][starts[0]])
+  const page: Letter[] = []
+  for (let row = 0; row < lines; row++) {
+    let x = 0
+    let end = starts[row + 1]
+    while (end > starts[row] && space.test(glyphs[end - 1].value)) end--
+    for (let i = starts[row]; i < end; i++) {
+      if (!x && space.test(glyphs[i].value)) continue
+      page.push({ ...glyphs[i], x, y: row * area.lineHeight, index: i })
+      x += sizes[i]
+    }
+  }
+  return page
+}
 
 /**
  * @brief 自动换行和分页，不改变字素样式、时间或声线。
@@ -53,7 +117,7 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
       i++
       continue
     }
-    if (/^\s+$/u.test(g.value) && (!x || x + sizes[i] > width)) {
+    if (space.test(g.value) && (!x || x + sizes[i] > width)) {
       i++
       continue
     }
@@ -62,11 +126,7 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
     while (end < glyphs.length) {
       const prev = glyphs[end - 1].value,
         next = glyphs[end].value
-      if (
-        next === '\n' ||
-        !(open.test(prev) || close.test(next) || (word.test(prev) && word.test(next)))
-      )
-        break
+      if (next === '\n' || !join(prev, next)) break
       size += sizes[end++]
     }
     if (x && x + size > width && size <= width) newline()
@@ -77,5 +137,6 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
     }
   }
   if (pages.length > 1 && !pages.at(-1)!.length) pages.pop()
+  if (area.balance && pages.length === 1) pages[0] = balance(glyphs, sizes, row + 1, area) ?? pages[0]
   return pages
 }

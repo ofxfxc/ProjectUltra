@@ -174,5 +174,6 @@
   "bubble.export": "プラグイン出力",
   "bubble.note": "仲間を避けて自動で配置。全体の場合は敵２人で表示。プラグインに台詞やフォントは含まれません。",
   "bubble.contrast": "文字と背景の明暗差が小さめです（{ratio}∶1）。",
-  "bubble.font": "端末フォント"
+  "bubble.font": "端末フォント",
+  "bubble.balance": "短文の改行を調整"
 }

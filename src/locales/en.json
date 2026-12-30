@@ -174,5 +174,6 @@
   "bubble.export": "Export plugin",
   "bubble.note": "Bubbles avoid the party. The all-enemy preview shows two foes. The plugin includes styles only, without dialogue or font files.",
   "bubble.contrast": "Low contrast ({ratio}∶1). Try a darker text color or a lighter fill.",
-  "bubble.font": "Local font"
+  "bubble.font": "Local font",
+  "bubble.balance": "Balance short lines"
 }

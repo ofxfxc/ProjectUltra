@@ -24,6 +24,8 @@ export interface BubbleStyle extends Typeface {
   maxWidth?: number
   padding?: number
   rows?: number
+  /** @brief 默认均衡单页短句，显式换行时始终尊重原稿。 */
+  balance?: boolean
   align?: 'left' | 'center' | 'right'
   offset?: Partial<Point>
   tail?: number
@@ -100,15 +102,16 @@ function compose(
   leading: number,
   font: string,
   align: string,
+  balance: boolean,
 ) {
-  const key = [width, rows, leading, font, align].join('|')
+  const key = [width, rows, leading, font, align, balance].join('|')
   const old = cache.get(c)
   if (old?.glyphs === glyphs && old.key === key) return old
   c.save()
   try {
     c.font = font
     const measure = (v: string) => Math.round(c.measureText(v).width)
-    const raw = paginate(glyphs, { width, rows, lineHeight: leading, measure })
+    const raw = paginate(glyphs, { width, rows, lineHeight: leading, measure, balance })
     // 连续换行可以生成纯空白页。保留行距，跳过无字可读的停顿页。
     const pages = raw.filter((p) => p.length)
     if (!pages.length) pages.push([])
@@ -184,6 +187,7 @@ export function layoutBubble(
     lineHeight,
     fontFace(size, style.font),
     style.align ?? 'left',
+    style.balance ?? true,
   )
   const w = style.width !== undefined ? width : Math.min(width, Math.max(76, block.width + 2 * padding))
   const h =

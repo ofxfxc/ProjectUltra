@@ -71,6 +71,7 @@ export function bubbleTools(p: Player) {
       size,
       lineHeight: num('leading'),
       rows: num('rows'),
+      balance: input('balance').checked,
       padding: num('padding'),
       tail: num('tail'),
       maxWidth: num('width'),
@@ -180,6 +181,7 @@ export function bubbleTools(p: Player) {
     input('leading').min = '10'
     for (const f of fields) f.value = f.defaultValue
     select.selectedIndex = align.selectedIndex = page = 0
+    input('balance').checked = true
     line.value = ''
     if (live.checked) live.click()
     paint()

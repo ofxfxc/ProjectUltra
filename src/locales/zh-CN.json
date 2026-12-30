@@ -174,5 +174,6 @@
   "bubble.export": "导出插件",
   "bubble.note": "气泡会自动避开队伍。全体模式预览双敌。插件只含样式，不附带台词或字体文件。",
   "bubble.contrast": "文字对比度偏低（{ratio}∶1），可试试更深的文字或更浅的底色。",
-  "bubble.font": "本地字体"
+  "bubble.font": "本地字体",
+  "bubble.balance": "均衡短句换行"
 }

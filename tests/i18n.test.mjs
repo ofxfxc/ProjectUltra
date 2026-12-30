@@ -231,3 +231,37 @@ test('插件 setup 中断时自动撤回临时语言，外部失败的语言观�
   assert.equal(game.diagnostics.issues.at(-1).code, 'i18n')
   assert.deepEqual(sibling.diagnostics.issues, [])
 })
+
+test('短句均衡只移动合法断点，保留标点、字素、声线、显式换行和既有页界', () => {
+  const area = { width: 8, lineHeight: 12, rows: 3, balance: true, measure: () => 1 }
+  const split = (line, extra = {}) => {
+    const [page] = paginate(typeset(line), { ...area, ...extra })
+    return [...new Set(page.map((g) => g.y))].map((y) =>
+      page
+        .filter((g) => g.y === y)
+        .map((g) => g.value)
+        .join(''),
+    )
+  }
+  assert.deepEqual(split('别挂。就再听七秒。'), ['别挂。', '就再听七秒。'])
+  assert.deepEqual(split('别挂。就再听七秒。', { balance: false }), ['别挂。就再听七', '秒。'])
+  assert.deepEqual(split('别挂。就再听七\n秒。'), ['别挂。就再听七', '秒。'])
+  assert.deepEqual(split('Hold on for me.', { width: 12 }), ['Hold on', 'for me.'])
+  assert.deepEqual(split('つないで。あと七秒。'), ['つないで。', 'あと七秒。'])
+  for (const value of [
+    '超長い一行👩‍🚀。まだ続く。',
+    'éA     BC XYZ',
+    'ABCDEFGHILKLMNO',
+    '一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十',
+  ]) {
+    const glyphs = typeset(value)
+    const pages = paginate(glyphs, area)
+    const original = paginate(glyphs, { ...area, balance: false })
+    assert.equal(pages.length, original.length)
+    if (pages.length > 1) assert.deepEqual(pages, original)
+    for (const g of pages.flat()) {
+      assert.equal(g.value, glyphs[g.index].value)
+      assert.ok(g.x < area.width)
+    }
+  }
+})
