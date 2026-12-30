@@ -1,0 +1,45 @@
+/** @file 一场战斗的资源规则、队友魔法与结算次序。 */
+export const tuneLabels = {
+  'tune.title': ['结算顺序与 TP', 'Actions & TP', '行動順と TP'],
+  'tune.individual': ['对手的反应', 'Enemy response', '敵の反応'],
+  'tune.spareGain': ['饶恕未满时 +%', 'Early Spare +%', '見逃し失敗時 +%'],
+  'tune.tiredAt': ['疲惫 HP %', 'Tired at HP %', '疲れる HP %'],
+  'tune.note': [
+    '只改当前对手。填 0 可关闭相应效果。',
+    'Only this enemy. Use 0 to disable either effect.',
+    '選択した敵のみ。各効果は 0 で無効。',
+  ],
+  'tune.shared': ['整场战斗', 'Whole battle', 'バトル全体'],
+  'tune.tp': ['开场 TP', 'Initial TP', '開始 TP'],
+  'tune.defendTP': ['防御 +TP', 'Guard +TP', '防御 +TP'],
+  'tune.attackTP': ['命中 +TP', 'Hit +TP', '命中 +TP'],
+  'tune.hitTP': ['受伤 +TP', 'Hurt +TP', '被弾 +TP'],
+  'tune.downTurns': ['起身回合', 'Revive turns', '復帰ターン'],
+  'tune.cost': ['安眠耗费', 'Cost in TP', '消費 TP'],
+  'tune.darkness': ['低收益战', 'Reduced TP', 'TP 減少戦'],
+  'tune.immediateTP': [
+    '当回合可预支防御和补给',
+    'Use guard and item TP this turn',
+    '防御やアイテムの TP を即時使用',
+  ],
+  'tune.fixed': ['普攻给固定 TP', 'Fixed TP for attacks', '攻撃の TP は固定'],
+  'tune.pacify': [
+    '第二位队员会安眠魔法',
+    'Teach Soothe to the second hero',
+    '二人目に子守歌を覚えさせる',
+  ],
+  'tune.help': [
+    '低收益战默认防御 +2、普通擦弹无 TP。手填的防御值优先。起身回合为 0 时只能治疗。',
+    'Reduced TP gives 2 on guard and none on a regular graze. A custom guard value takes priority. Set revive turns to 0 for healing only.',
+    '減少戦では防御 +2、通常かすり +0。防御の指定値が優先。復帰ターン 0 なら回復のみで復帰。',
+  ],
+  'tune.order': ['结算批次', 'Resolution order', '処理順'],
+  'tune.orderHint': [
+    '按 0 到 6 的顺序执行，同批按选令顺序。试试把饶恕和安眠设为 1，攻击设为 2。',
+    'Lower numbers go first (0–6). Ties keep input order. Try 1 for Spare and Soothe, 2 for Fight.',
+    '0 から 6 の順に実行。同じ値なら入力順。例として見逃すと子守歌を 1、攻撃を 2 に。',
+  ],
+  'tune.defend': ['防御', 'Guard', '防御'],
+  'tune.soothe': ['安眠', 'Soothe', '子守歌'],
+  'tune.reset': ['重置全场规则', 'Reset battle rules', '全体ルールをリセット'],
+} as const

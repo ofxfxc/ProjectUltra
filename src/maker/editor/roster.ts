@@ -5,10 +5,12 @@ import { partBounds } from '../project/limits.ts'
 import type { Session } from './state.ts'
 import type { RulePanel } from './rules.ts'
 import { button, el, select, options, setText } from './dom.ts'
+import { tuningPanel } from './tune.ts'
 import { numeric } from './numeric.ts'
 
 /** @brief 同名角色也能通过当前位置区分。切换面板时仍用固定 ID 跟踪对象。 */
 export function rosterPanel(s: Session, rules: RulePanel) {
+  const tune = tuningPanel(s)
   const selectors = [select('foe'), select('look-foe')]
   const direction = select('foe-direction'),
     conduct = select('conduct')
@@ -58,6 +60,7 @@ export function rosterPanel(s: Session, rules: RulePanel) {
   })
   let prior = ''
   return () => {
+    tune()
     const { draft: d, tr, foe } = s
     const cast = members(d)
     const keys = cast.map((a) => a.key)

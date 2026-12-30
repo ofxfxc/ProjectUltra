@@ -17,9 +17,9 @@ export const lookLabels = {
   'preview.tired': ['疲惫', 'Tired', '疲れ'],
   'preview.low': ['自动疲惫', 'Tired (auto)', '疲れ・自動'],
   'preview.fatigue': [
-    '生命在一半或以下时会自动疲惫。',
-    'At half HP or lower, tiredness applies automatically.',
-    'HP が半分以下のとき自動で疲れます。',
+    '生命降到角色设定的阈值时会自动疲惫。',
+    'Automatic tiredness follows this enemy’s HP threshold.',
+    '設定した HP 以下で自動的に疲れます。',
   ],
   'preview.strike': ['出手时机', 'Swing', 'タイミング'],
   'preview.bubble': ['气泡页', 'Page', 'ページ'],

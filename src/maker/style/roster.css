@@ -44,12 +44,14 @@
 .cast [aria-invalid='true'] {
   color: var(--pink);
 }
+#tuning > summary,
 #blocking > summary,
 #formation > summary {
   font-size: 14px;
   color: var(--dim);
   cursor: pointer;
 }
+#tuning[open] > summary,
 #blocking[open] > summary,
 #formation[open] > summary {
   margin-bottom: 10px;
@@ -139,4 +141,34 @@ body[data-look]:has(#blocking[open]) #game {
 }
 body[data-look]:has(#blocking[open]) #game:active {
   cursor: grabbing;
+}
+
+#tuning .sheet b {
+  font-size: 14px;
+  color: var(--b);
+}
+#tuning .sheet b:not(:first-child) {
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+#tune-switches label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  min-height: 32px;
+  gap: 8px;
+}
+#tune-switches label span {
+  font-size: 14px;
+}
+#tune-switches input {
+  flex: none;
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  accent-color: var(--a);
+}
+#tuning .foe-part input:disabled {
+  color: var(--dim);
+  opacity: 0.66;
 }
