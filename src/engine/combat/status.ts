@@ -95,7 +95,9 @@ export function checkTired(e: EnemyState, index: number, events: Changes) {
 
 function tick(unit: Fighter) {
   const regen = modifier(unit, 'regen')
-  unit.statuses = unit.statuses.filter((s) => s.turns > 1).map((s) => ({ ...s, turns: s.turns - 1 }))
+  unit.statuses = unit.statuses
+    .filter((s) => s.sustain || s.turns > 1)
+    .map((s) => (s.sustain ? s : { ...s, turns: s.turns - 1 }))
   return regen
 }
 

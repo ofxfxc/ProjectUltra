@@ -37,6 +37,7 @@ export function validateStatus(s: Readonly<BattleStatus>) {
       s.name.length > 0 &&
       (s.seal === undefined || s.seal === 'spare' || s.seal === 'pacify' || s.seal === 'peace') &&
       integer(s.turns, 1) &&
+      (s.sustain === undefined || typeof s.sustain === 'boolean') &&
       integer(s.shield ?? 0) &&
       [s.defense, s.attack, s.regen].every((n) => Number.isSafeInteger(n ?? 0)),
     s.id,

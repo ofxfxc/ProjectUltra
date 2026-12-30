@@ -63,7 +63,7 @@ export function partyCard(
   const label = !hero.hp
     ? b.i18n.t('ui.down') + (hero.down ? ' ' + hero.down : '')
     : status
-      ? b.i18n.resolve(status.name) + ' ' + (status.shield ?? status.turns)
+      ? b.i18n.resolve(status.name) + ' ' + (status.shield || (status.sustain ? '∞' : status.turns))
       : ''
   const hp = hero.hp === 0 ? '#ff4158' : hero.hp * 4 <= hero.maxHp ? '#fff200' : '#fff'
   const life = hero.hp + '/' + hero.maxHp

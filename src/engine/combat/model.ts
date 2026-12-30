@@ -33,6 +33,8 @@ export interface BattleStatus {
   id: string
   name: string
   turns: number
+  /** @brief 暂停持续时间的倒数，直至刷新或解除。每波恢复、持续伤害和护盾吸收仍然生效。 */
+  sustain?: boolean
   attack?: number
   defense?: number
   shield?: number

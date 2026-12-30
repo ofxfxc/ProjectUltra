@@ -188,3 +188,31 @@ test('单独解除时若目标已经自行解开，不消耗任何 TP', () => {
   assert.equal(c.tp, 26)
   assert.equal(c.results[1].cost, 0)
 })
+
+test('持续状态只暂停倒数，护盾仍吸收、每波仍结算，换为限时后按新期限到期', () => {
+  const b = scene()
+  const c = b.combat,
+    events = []
+  b.scope.on('battle:status', ({ data }) => {
+    if (data.index === 0 && data.id === 'thread') events.push(data)
+  })
+  assert.throws(() => c.affect('enemy', 0, { ...thread, sustain: 1 }), RangeError)
+  c.affect('enemy', 0, { ...thread, sustain: true })
+  b.step(0.016, new Set(), new Set())
+  assert.equal(events.at(-1).kind, 'update')
+  assert.equal(events.at(-1).current.sustain, true)
+  c.affect('enemy', 0, { ...thread, turns: 1, sustain: true, regen: -1, shield: 2 })
+  for (let i = 0; i < 5; i++) {
+    round(c, defend)
+    if (i === 0) c.respond(0, { damage: 2 })
+    c.endWave()
+  }
+  assert.equal(c.enemies[0].hp, foe.hp - 5)
+  assert.equal(departureSeal(c.enemies[0], 'spare').turns, 1)
+  assert.equal(departureSeal(c.enemies[0], 'spare').shield, 0)
+  c.affect('enemy', 0, { ...thread, turns: 1 })
+  round(c, defend)
+  c.endWave()
+  assert.equal(departureSeal(c.enemies[0], 'spare'), undefined)
+  b.dispose()
+})

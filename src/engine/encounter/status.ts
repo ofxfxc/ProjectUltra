@@ -23,6 +23,7 @@ function same(a: Readonly<BattleStatus>, b: Readonly<BattleStatus>) {
     a.id === b.id &&
     a.name === b.name &&
     a.turns === b.turns &&
+    a.sustain === b.sustain &&
     a.attack === b.attack &&
     a.defense === b.defense &&
     a.regen === b.regen &&
