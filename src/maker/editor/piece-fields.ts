@@ -1,5 +1,5 @@
 /** @file 物件检查器。选择项与数值范围直接读取剧本格式，打字中间态留在输入框。 */
-import { fixtureNames } from '../../kit/objects/names.ts'
+import { hasActivePose, fixtureNames } from '../../kit/objects/names.ts'
 import { drawFixture } from '../../kit/index.ts'
 import {
   acts,
@@ -64,6 +64,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     const node = select('piece-' + key)
     node.onchange = () => {
       const patch: Partial<Piece> = { [key]: node.value }
+      if (patch.icon && !hasActivePose(patch.icon)) patch.pose = undefined
       if (patch.act === 'switch' && s.board.selected(s.draft)?.write === 'none') patch.write = 'toggle'
       if (!edit(patch)) node.value = s.board.selected(s.draft)?.[key] ?? ''
     }
@@ -85,12 +86,17 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   list('write', pulses, (v) => s.tr(`send.${v}`))
   list('channel', channels, (v) => v)
 
+  const pose = select('piece-pose')
+  pose.onchange = () => edit({ pose: channels[pose.selectedIndex - 1] })
   return (p: Piece) => {
     const tag = s.draft.locale
     for (const f of sync) f(p)
     solid.checked = p.solid
+    el('piece-appearance').hidden = !hasActivePose(p.icon)
+    options(pose, ['', ...channels], (v) => v || s.tr('piece.self'))
+    pose.value = p.pose ?? ''
     ctx.clearRect(0, 0, art.width, art.height)
-    drawFixture(ctx, p.icon, 36, 52, 0.24)
+    drawFixture(ctx, p.icon, 36, 52, 0.24, { active: p.pose && s.board.on.has(p.pose) })
     const message = p.act === 'talk' || p.act === 'save'
     el('piece-message').hidden = !message
     if (message) {

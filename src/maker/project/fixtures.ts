@@ -47,18 +47,18 @@ export function visibility(p: Piece): Gate {
   }
 }
 
+/** @brief 仅返回外形跟随的进度键，碰撞、交互与可见性各自判断。 */
+export function poseKey(p: Piece) {
+  if (p.pose) return wire(p.pose)
+  if (p.act === 'drop') return opened(p.id)
+  if (p.act !== 'idle' && p.write !== 'none') return wire(p.channel)
+  if (p.act === 'save') return activeLight(p.id)
+  return p.show === 'on' ? wire(p.watch) : ''
+}
+
 export function fixture(p: Piece): NPC {
   const key = p.act !== 'idle' && p.sensor === 'key'
-  const signal =
-    p.act === 'drop'
-      ? opened(p.id)
-      : p.act !== 'idle' && p.write !== 'none'
-        ? wire(p.channel)
-        : p.act === 'save'
-          ? activeLight(p.id)
-          : p.show === 'on'
-            ? wire(p.watch)
-            : ''
+  const signal = poseKey(p)
   return {
     id: p.id,
     x: p.x,

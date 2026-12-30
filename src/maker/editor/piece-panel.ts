@@ -2,7 +2,7 @@
 import type { Point } from '../../engine/index.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
-import { endings, link, listens, makePiece, sends } from './board.ts'
+import { endings, link, watches, makePiece, sends } from './board.ts'
 import { iconName, pieceFields, type PieceEdit } from './piece-fields.ts'
 import type { Session } from './state.ts'
 
@@ -96,23 +96,28 @@ export class PiecePanel {
     const rules = this.book.draft.tactics?.rules ?? []
     const related = rules.filter(
       (r) =>
-        (listens(p) && r.send?.channel === p.watch) ||
+        (r.send && watches(p, r.send.channel)) ||
         (sends(p) && r.tests.some((t) => t.fact === 'wire' + p.channel)),
     )
     const uses = el('piece-rules')
     uses.hidden = !related.length
     if (related.length) setText(uses, tr('rule.links') + ' · ' + related.map((r) => r.id).join(', '))
-    el('piece-unwired').hidden =
-      !listens(p) ||
-      pieces.some((q) => sends(q) && q.channel === p.watch) ||
-      rules.some((r) => r.send?.channel === p.watch)
+    const missing = channels.filter(
+      (c) =>
+        watches(p, c) &&
+        !pieces.some((q) => sends(q) && q.channel === c) &&
+        !rules.some((r) => r.send?.channel === c),
+    )
+    const warning = el('piece-unwired')
+    warning.hidden = !missing.length
+    if (missing.length) setText(warning, missing.join(', ') + ' · ' + tr('piece.noWire'))
     this.ending.value = board.ending
     for (const [i, b] of this.switches.entries()) {
       const key = channels[i]
       b.setAttribute('aria-pressed', String(board.on.has(key)))
       b.toggleAttribute(
         'data-used',
-        pieces.some((q) => (sends(q) && q.channel === key) || (listens(q) && q.watch === key)) ||
+        pieces.some((q) => (sends(q) && q.channel === key) || watches(q, key)) ||
           rules.some((r) => r.send?.channel === key || r.tests.some((t) => t.fact === 'wire' + key)),
       )
     }

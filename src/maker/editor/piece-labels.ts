@@ -36,6 +36,8 @@ export const pieceLabels = {
     'レバーと柵を置いてみましょう。レバーを引くと A がオンになり、柵が消えます。',
   ],
   'piece.icon': ['外形', 'Appearance', '見た目'],
+  'piece.pose': ['外形跟随', 'Animate from', '見た目の連動'],
+  'piece.self': ['自动', 'Automatic', '自動'],
   'piece.act': ['用途', 'Action', '機能'],
   'piece.solid': ['阻挡通行', 'Solid', '通行不可'],
   'piece.show': ['出现条件', 'Show when', '表示条件'],

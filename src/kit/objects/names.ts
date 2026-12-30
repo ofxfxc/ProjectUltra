@@ -12,3 +12,8 @@ export const fixtureNames = {
   fence: ['防波栏', 'Barrier', '防波柵'],
   flower: ['灯盏花', 'Starflower', '星の花'],
 } satisfies Record<FixtureIcon, [string, string, string]>
+
+/** @brief 同一图案有两套稳定姿势时，图集和地图检查器同时提供状态切换。 */
+export function hasActivePose(icon: FixtureIcon) {
+  return ['lamp', 'chest', 'lever', 'fence', 'flower'].includes(icon)
+}

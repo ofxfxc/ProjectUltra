@@ -14,13 +14,12 @@ import {
 
 export const endings = ['start', 'safe', 'quiet'] as const
 export const listens = (p: Piece) => p.show === 'on' || p.show === 'off'
+export const watches = (p: Piece, key: Channel) => p.pose === key || (listens(p) && p.watch === key)
 export const sends = (p: Piece) => p.act !== 'idle' && p.write !== 'none'
 
 /** @brief 返回两件物件之间传递的通道。A 和 B 可以双向触发。 */
 export function link(from: Piece, to: Piece) {
-  return from !== to && sends(from) && listens(to) && from.channel === to.watch
-    ? from.channel
-    : undefined
+  return from !== to && sends(from) && watches(to, from.channel) ? from.channel : undefined
 }
 
 /** @brief 距离原物或玩家最近的空地。优先同一水平线，脚下与实心物件的实际宽度参与计算。 */

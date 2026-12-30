@@ -22,6 +22,8 @@ export type Channel = (typeof channels)[number]
 export interface Piece extends Point {
   id: string
   icon: Icon
+  /** @brief 指定控制外形的通道。不指定时跟随自身行为。 */
+  pose?: Channel
   solid: boolean
   show: (typeof showWhen)[number]
   watch: Channel
@@ -98,6 +100,7 @@ export function readPieces(value: unknown, map: Placement) {
       x: integer(p.x, mapLimits.x, name + '.x'),
       y: integer(p.y, mapLimits.y, name + '.y'),
       icon: pick(portraits, p.icon, name + '.icon'),
+      ...(p.pose === undefined ? {} : { pose: pick(channels, p.pose, name + '.pose') }),
       solid: p.solid,
       act: pick(acts, p.act, name + '.act'),
       sensor: pick(sensors, p.sensor, name + '.sensor'),

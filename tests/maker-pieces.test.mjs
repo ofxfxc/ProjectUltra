@@ -289,3 +289,31 @@ test('试玩档随撤销和重做恢复，不跨越版本或同名草稿，不�
   assert.equal(trials.store(h.draft).read(0), null)
   game.dispose()
 })
+
+test('外形和可见性分别读取通道。替换外形时保留原来的碰撞与互动目标', () => {
+  const sign = prop('talk', 411, {
+    icon: 'flower',
+    pose: 'H',
+    show: 'off',
+    watch: 'C',
+    write: 'on',
+    channel: 'B',
+  })
+  const lever = prop('switch', 510, { channel: 'H' })
+  const g = setup(lever, sign)
+  const current = () => g.world.npcs.find((p) => p.id === sign.id)
+  assert.ok(!current().passable)
+  assert.equal(fixturePose(g.world, current()).active, false)
+  g.world.interact(lever.id)
+  assert.equal(fixturePose(g.world, current()).active, true)
+  assert.ok(g.world.interact(sign.id))
+  assert.ok(g.world.dialogue)
+  tap(g)
+  assert.equal(g.world.has(wire('B')), true)
+  g.world.record({ set: wire('C') })
+  assert.ok(!current())
+  g.world.record({ clear: wire('C') })
+  assert.equal(fixturePose(g.world, current()).active, true)
+  assert.throws(() => setup({ ...sign, pose: 'Z' }), /pieces.0.pose/)
+  g.dispose()
+})
