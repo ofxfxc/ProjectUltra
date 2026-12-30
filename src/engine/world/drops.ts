@@ -1,9 +1,9 @@
 /** @file 只负责选择、定位和投放模板，不绑定奖励种类。 */
 import type { Game } from '../game.ts'
-import type { Gate, Point } from './model.ts'
+import type { Gate, Point, Rect } from './model.ts'
 import type { Entity } from './objects.ts'
 import { copyValue, type SaveValue } from '../events/memory.ts'
-import { openGround } from './ground.ts'
+import { openGround, type GroundSearch } from './ground.ts'
 
 /** @brief 一项相对权重。未填 prefab 代表有效的空结果。 */
 export interface DropEntry extends Gate {
@@ -19,6 +19,8 @@ export interface DropRequest {
   readonly id: string
   at: Point
   radius: number
+  from?: Point
+  avoid?: Rect[]
   entries: DropEntry[]
 }
 
@@ -33,11 +35,11 @@ export interface DropEvents {
   'drop:result': { game: Game; id: string; room: string; result: DropResult; instance?: Entity }
 }
 
-function choose({ game, room, id, entries, at, radius }: DropRequest): DropResult {
+function choose({ game, room, id, entries, at, radius, from, avoid }: DropRequest): DropResult {
   const { world, events } = game
   if (!id || typeof id !== 'string' || id.length > 256) throw RangeError('掉落物标识无效')
   if (world.room.npcs?.some((n) => n.id === id)) return 'blocked'
-  const pos = openGround(world.room, at, radius, world.npcs)
+  const pos = openGround(world.room, at, { radius, from, avoid }, world.npcs)
   if (!pos) return 'blocked'
   const allowed = entries.filter((entry) => world.allows(entry))
   const chosen = events.dice.pick(allowed, (e) => e.weight ?? 1)
@@ -51,7 +53,7 @@ export function resolveDrop(
   id: string,
   at: Point,
   pool: readonly DropEntry[],
-  radius: number,
+  search: number | GroundSearch,
 ): DropResult {
   const { world, events } = game
   const room = world.room.id,
@@ -60,12 +62,15 @@ export function resolveDrop(
   if (busy()) return 'busy'
   let request: DropRequest
   try {
+    const { radius = 48, from, avoid } = typeof search === 'number' ? { radius: search } : search
     request = {
       game,
       id,
       room,
       at: { x: at.x, y: at.y },
       radius,
+      ...(from !== undefined ? { from: { x: from.x, y: from.y } } : {}),
+      ...(avoid !== undefined ? { avoid: avoid.map(({ x, y, w, h }) => ({ x, y, w, h })) } : {}),
       entries: pool.map((row) => ({
         ...row,
         ...(row.data === undefined ? {} : { data: copyValue(row.data) }),

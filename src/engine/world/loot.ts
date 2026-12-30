@@ -2,6 +2,7 @@
 import type { Reward } from '../campaign.ts'
 import { Exclusive } from '../events/exclusive.ts'
 import type { Game } from '../game.ts'
+import type { GroundSearch } from './ground.ts'
 import { resolveDrop, type DropEntry, type DropResult, type DropEvents } from './drops.ts'
 import type { NPC, Point } from './model.ts'
 
@@ -48,9 +49,14 @@ export class Loot {
   }
 
   /** @brief 由游戏随机流按条件和权重投放一个物件，寻找附近可行走的落点。 */
-  drop(id: string, at: Point, entries: readonly DropEntry[], radius = 48): DropResult {
+  drop(
+    id: string,
+    at: Point,
+    entries: readonly DropEntry[],
+    search: number | GroundSearch = 48,
+  ): DropResult {
     return this.dropping.run<DropResult>(this.game.events, 'Loot.drop', 'busy', () =>
-      resolveDrop(this.game, id, at, entries, radius),
+      resolveDrop(this.game, id, at, entries, search),
     )
   }
 

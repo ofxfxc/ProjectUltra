@@ -394,7 +394,25 @@ export const salvage: Plugin = {
 }
 ```
 
-`drop:before` 可修改 `entries`、`at` 和 `radius`。默认在中心 48 像素内找最近可站立的点，传 0 表示原地。舞台事件也能单独调用 `openGround(room, point, radius, world.npcs)`。这是几何距离，封闭房间中的连通性需要另外检查。
+默认在中心 48 像素内寻找最近的可站立点，传 0 表示原地。想让奖励和玩家在同一侧，可以用 `from` 指定出发点，另给道具的展示位置留白。半径限制落点到目标的直线距离，允许玩家绕路。禁区只排除落点中心，沿边和穿过禁区都可以走。
+
+```ts
+import { openGround, type Game, type GroundSearch } from 'project-ultra'
+
+export function leaveParcel(game: Game) {
+  const w = game.world
+  const point = { x: 264, y: 326 }
+  const search: GroundSearch = {
+    radius: 72,
+    from: w.hero,
+    avoid: [{ x: 240, y: 300, w: 52, h: 36 }],
+  }
+  const preview = openGround(w.room, point, search, w.npcs)
+  if (preview) return game.loot.drop('parcel-2', point, [{ prefab: 'parcel' }], search)
+}
+```
+
+`openGround` 只查询，不改地图，不抽随机数。直接调用时默认半径为 0。传入实时 NPC 后，以此刻不能穿过的物件作为障碍。留空 `from` 则只按几何距离选择。多个点等距时先取上面、再取左边。`drop:before` 可改写 `entries`、`at`、`radius`、`from` 或 `avoid`，所以实际位置以结算为准。
 
 `drop:result` 会报告 `spawned`、`empty`、`blocked`、`cancelled` 或 `invalid`。战斗未结束或重复调用时直接返回 `busy`。不同模板可代表包裹、会移动的对象、临时机关等。相同 ID 已占用时不会覆盖。需要限制整个章节只抽一次时，在自己的剧情标记里记录机会已用，连同空抽结果一并保存。
 
