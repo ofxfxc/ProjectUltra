@@ -9,7 +9,7 @@ import { pinned } from '../pin.ts'
 
 /** @brief 留出随角色转向的挂件、脚底阴影和警觉标志。较大背景应使用地表层。 */
 export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[]) {
-  const sizes = new Map<string, { w: number; h: number }>()
+  const sizes = new Map<string, { w: number; h: number; dx: number; dy: number }>()
   for (const [slot, style] of Object.entries(art?.bindings ?? {})) {
     if (!/^(walker|npc|prefab|tag)\//.test(slot)) continue
     const source = art?.sources.find((v) => v.id === style.source)
@@ -23,7 +23,12 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
           w = Math.max(w, frame.w * style.scale)
           h = Math.max(h, frame.h * style.scale)
         }
-    sizes.set(slot, { w: w + Math.abs(style.dx ?? 0) * 2, h: h + Math.abs(style.dy ?? 0) * 2 })
+    sizes.set(slot, {
+      w: w + Math.abs(style.dx ?? 0) * 2,
+      h: h + Math.abs(style.dy ?? 0) * 2,
+      dx: style.dx ?? 0,
+      dy: style.dy ?? 0,
+    })
   }
   const hangers = pieces.flatMap((p) => {
     const pin = pinned(p)
@@ -59,13 +64,17 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
     const amount = unfolding(camera)
     const panel = p?.fold ? mounted(p.fold, amount) : undefined
     const lift = p?.lift ? p.lift * amount : undefined
+    const parallax = layers.get(owner)
+    // 循环轴由作者指定周期，另一个轴要容纳整张贴图。满屏时优先保留美术锚点，不能再预留脚下 16 像素。
+    const x = -w / 2 + (parallax && w === 768 ? (area?.dx ?? 0) : 0)
+    const y = parallax && h === 432 ? (area?.dy ?? 0) - h : -Math.min(up, h - 16)
     return {
-      parallax: layers.get(owner),
+      parallax,
       panel,
       upright: true,
       lift,
       kind: lift && p?.plane === 'floor' && !panel ? 'actor' : undefined,
-      bounds: { x: -w / 2, y: -Math.min(up, h - 16), w, h },
+      bounds: { x, y, w, h },
     }
   }
 }

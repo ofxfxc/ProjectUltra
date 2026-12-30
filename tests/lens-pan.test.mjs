@@ -60,3 +60,17 @@ test('视差图层的边界值可以随草稿保存。越界输入分别定位',
     s[k] = 0
   }
 })
+
+test('单轴循环时另一轴保留整张画幅，包括低于脚底的背景和带侧边偏移的前景', () => {
+  const p = plan().pieces[0]
+  const slot = 'npc/' + p.id
+  const art = {
+    bindings: { [slot]: { source: 'dusk', dx: -32, dy: 40, scale: 2 } },
+    sources: [{ id: 'dusk', asset: { clips: { idle: { frames: [{ value: { w: 384, h: 216 } }] } } } }],
+  }
+  const item = { who: { kind: 'npc', npc: { id: p.id } } }
+  const bounds = () => wardrobeBounds(art, [p])(item, new Projection()).bounds
+  assert.deepEqual(bounds(), { x: -416, y: -392, w: 768, h: 432 })
+  p.solid = true
+  assert.equal(bounds().x, -384)
+})
