@@ -1,5 +1,5 @@
 /** @file 两场天光。太阳、远山和星空在同一张底片，云和楼群各有自己的滚动速度。 */
-import { type Pixel, random, sheet, single, wrap, disc, white, lamp, gold, peach, pink } from './ink.ts'
+import { type Pixel, random, sheet, wrap, disc, white, lamp, gold, peach, pink } from './ink.ts'
 
 /** @brief 在天空色带交界处交错一行像素。保留 2 倍放大后的台阶感。 */
 function sky(p: Pixel, night: boolean) {
@@ -104,27 +104,56 @@ export const horizon = () =>
   sheet({ w: 384, h: 216, count: 2, paint: (p, i) => sky(p, !!i) }, { idle: [[0], 1], night: [[1], 1] })
 /** @brief 像素云的边缘在 384 列循环，长短不同的亮线为物件运动留出节奏。 */
 export const cirrus = () =>
-  single(384, 90, (p) => {
-    const r = random(872)
-    for (const [x, y, w] of [
-      [19, 22, 42],
-      [116, 35, 24],
-      [289, 44, 24],
-      [358, 26, 40],
-      [203, 52, 17],
-      [48, 66, 48],
-      [140, 56, 18],
-      [365, 71, 72],
-    ]) {
-      const h = ~~(w * 0.26)
-      for (let k = -w; k < w; k++) {
-        const a = Math.abs(k / w)
-        const wave = Math.sin((x + k) * 0.2) + Math.sin((x + k) * 0.53) * 0.39
-        const t = Math.max(1, ~~((1 - a) * (h + wave * 3)) + ~~(r() * 2))
-        wrap(p, x + k, y - t, 1, t, y > 45 ? '#f78d85' : '#c26996')
-        wrap(p, x + k, y, 1, 1, y > 45 ? '#ffd685' : '#ff947b')
-      }
-      for (let i = 0; i < 8; i++)
-        wrap(p, x + ~~((r() - 0.55) * w * 2), y + ~~(r() * 5), r() * w + 3, 1, i % 3 ? peach : pink)
-    }
-  })
+  sheet(
+    {
+      w: 384,
+      h: 90,
+      count: 2,
+      paint(p, night) {
+        const r = random(872)
+        for (const [x, y, w] of [
+          [19, 22, 42],
+          [116, 35, 24],
+          [289, 44, 24],
+          [358, 26, 40],
+          [203, 52, 17],
+          [48, 66, 48],
+          [140, 56, 18],
+          [365, 71, 72],
+        ]) {
+          const h = ~~(w * 0.26)
+          for (let k = -w; k < w; k++) {
+            const a = Math.abs(k / w)
+            const wave = Math.sin((x + k) * 0.2) + Math.sin((x + k) * 0.53) * 0.39
+            const t = Math.max(1, ~~((1 - a) * (h + wave * 3)) + ~~(r() * 2))
+            wrap(
+              p,
+              x + k,
+              y - t,
+              1,
+              t,
+              night ? (y > 45 ? '#4887bb' : '#314b8d') : y > 45 ? '#f78d85' : '#c26996',
+            )
+            wrap(
+              p,
+              x + k,
+              y,
+              1,
+              1,
+              night ? (y > 45 ? '#a0e8da' : '#638cc6') : y > 45 ? '#ffd685' : '#ff947b',
+            )
+          }
+          for (let i = 0; i < 8; i++)
+            wrap(
+              p,
+              x + ~~((r() - 0.55) * w * 2),
+              y + ~~(r() * 5),
+              r() * w + 3,
+              1,
+              night ? (i % 3 ? '#73b0ce' : '#5588bf') : i % 3 ? peach : pink,
+            )
+        }
+      },
+    },
+    { idle: [[0], 1], night: [[1], 1] },
+  )

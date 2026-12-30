@@ -3,6 +3,7 @@ import {
   type Pixel,
   random,
   single,
+  sheet,
   at,
   wrap,
   tile,
@@ -18,13 +19,21 @@ import {
   gold,
 } from './ink.ts'
 
-function district(p: Pixel, kind: number) {
+function district(p: Pixel, kind: number, night: number) {
   const r = random(9005 + kind * 100)
-  const [face, edge, shine] = [
-    ['#a85171', '#cc6975', '#f8967b'],
-    ['#7d4169', '#a55171', '#ea806e'],
-    ['#583560', '#853f67', '#f97868'],
-  ][kind]
+  const [face, edge, shine] = (
+    night
+      ? [
+          ['#3566a1', '#3e7db2', '#7dc6d2'],
+          ['#304788', '#3360a2', '#68bdd8'],
+          ['#252e62', '#2e4184', '#60a5ca'],
+        ]
+      : [
+          ['#a85171', '#cc6975', '#f8967b'],
+          ['#7d4169', '#a55171', '#ea806e'],
+          ['#583560', '#853f67', '#f97868'],
+        ]
+  )[kind]
   for (let x = -3; x < 384; ) {
     const w = 5 + kind * 2 + ~~(r() * 9)
     const y =
@@ -73,20 +82,28 @@ function needle(p: Pixel, x: number, y: number, a: string, b: string, c: string)
   })
 }
 export const skyline = () =>
-  single(384, 216, (p) => {
-    district(p, 0)
-    needle(p, 175, 71, '#964b71', '#d05e75', '#ffaa74')
-    district(p, 1)
-    needle(p, 84, 64, '#653a68', '#964778', '#ffc77d')
-    needle(p, 335, 57, '#593565', '#aa5377', '#ffbd80')
-    district(p, 2)
-    for (let x = 0; x < 384; x++) {
-      const n = Math.sin((x * Math.PI) / 192)
-      const y = ~~(131 + 18 * n)
-      p.rect(x, y, 1, 216 - y, '#49315b')
-      if (x % 6 < 3) p.rect(x, y + 1, 1, 4, '#784567')
-    }
-  })
+  sheet(
+    {
+      w: 384,
+      h: 216,
+      count: 2,
+      paint(p, night) {
+        district(p, 0, night)
+        needle(p, 175, 71, night ? '#315694' : '#964b71', night ? '#3774a6' : '#d05e75', '#ffaa74')
+        district(p, 1, night)
+        needle(p, 84, 64, night ? '#272f67' : '#653a68', night ? '#4273aa' : '#964778', '#ffc77d')
+        needle(p, 335, 57, night ? '#253066' : '#593565', night ? '#3c6f99' : '#aa5377', '#ffbd80')
+        district(p, 2, night)
+        for (let x = 0; x < 384; x++) {
+          const n = Math.sin((x * Math.PI) / 192)
+          const y = ~~(131 + 18 * n)
+          p.rect(x, y, 1, 216 - y, night ? '#242656' : '#49315b')
+          if (x % 6 < 3) p.rect(x, y + 1, 1, 4, night ? '#384880' : '#784567')
+        }
+      },
+    },
+    { idle: [[0], 1], night: [[1], 1] },
+  )
 
 function tower(p: Pixel, x: number, y: number, w: number, r: () => number) {
   const h = 216 - y

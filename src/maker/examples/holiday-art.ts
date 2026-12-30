@@ -50,7 +50,9 @@ export function holidayArt(locale: Locale): ArtBook {
     for (const key of skies)
       put(key + i, key, {
         dy: key === 'cirrus' || key === 'cable' ? 0 : 40,
-        ...(key === 'horizon' && i === 2 ? { aliases: { idle: 'night' } } : {}),
+        ...((key === 'horizon' || key === 'cirrus' || key === 'skyline') && i === 2
+          ? { aliases: { idle: 'night' } }
+          : {}),
       })
     put(
       'roof' + i,
