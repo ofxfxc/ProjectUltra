@@ -49,6 +49,27 @@ export function blocked(a: Point, b: Point, r: Rect) {
   return intersection(a, b, r) !== undefined
 }
 
+/** @brief 在一段实际经过的路径上取最近点检测圆形接触，避免高速对象跨过窄触发区。 */
+export function touchesAlong(
+  x: number,
+  y: number,
+  end: Point,
+  center: Point,
+  radius: number,
+  room: Room,
+) {
+  const dx = end.x - x,
+    dy = end.y - y
+  const length = dx * dx + dy * dy
+  const u =
+    length === 0 ? 0 : Math.max(0, Math.min(1, ((center.x - x) * dx + (center.y - y) * dy) / length))
+  const px = x + u * dx,
+    py = y + u * dy
+  if ((px - center.x) ** 2 + (py - center.y) ** 2 > radius * radius) return false
+  const contact = { x: px, y: py }
+  return !room.solids?.some((r) => blocked(center, contact, r))
+}
+
 /** @brief 预检、模板还原和动态覆盖共用同一套范围校验。 */
 export function checkInteraction(rules: Interaction) {
   if (

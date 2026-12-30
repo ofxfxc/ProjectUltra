@@ -1,6 +1,7 @@
+import type { NpcOrder, NpcOutcome, steering } from './steering.ts'
 import { sight, canSee } from './sight.ts'
 import type { Actor, NPC, Patrol, Point, Room } from './model.ts'
-import { blocked, distance, facing, walkable } from './terrain.ts'
+import { touchesAlong, distance, facing, walkable } from './terrain.ts'
 import { Navigation } from './navigation.ts'
 
 /** @brief 当前动作。search 是失去视线后的搜索，return 是脱离追击后回到巡逻路线。 */
@@ -53,7 +54,9 @@ class Agent {
   private readonly route: readonly Point[]
   private target?: Point
   private steps: Point[] = []
+  private sample?: (x: number, y: number, p: Point) => void
   a: AgentSave
+  outcome: NpcOutcome = 'default'
 
   constructor(n: NPC, room: Room) {
     this.spec = n.patrol!
@@ -138,6 +141,7 @@ class Agent {
     }
     let budget = dt * speed
     while (budget > 0 && this.steps.length) {
+      const { x, y } = a
       const p = this.steps[0],
         d = distance(a, p)
       if (d > 0) a.dir = facing(p.x - a.x, p.y - a.y)
@@ -149,6 +153,7 @@ class Agent {
         a.x += ((p.x - a.x) * budget) / d
         a.y += ((p.y - a.y) * budget) / d
       }
+      this.sample?.(x, y, a)
       budget -= d
     }
     a.walk = Math.max(0, a.walk) + dt
@@ -210,14 +215,57 @@ class Agent {
     }
   }
 
-  step(dt: number, hero: Point, nav: Navigation, room: Room, signal: SignalSink) {
+  private direct(order: NpcOrder, dt: number, nav: Navigation, room: Room): NpcOutcome {
+    const goal = order.goal
+    this.a.grace = Math.max(0, this.a.grace - dt)
+    if (!goal) {
+      this.stop()
+      return 'holding'
+    }
+    if (!walkable(room, goal)) {
+      this.stop()
+      return 'blocked'
+    }
+    if (this.move(nav, goal, order.speed ?? this.spec.speed ?? 54, dt, order.running)) return 'arrived'
+    return this.steps.length ? 'moving' : 'blocked'
+  }
+
+  step(
+    dt: number,
+    hero: Point,
+    nav: Navigation,
+    room: Room,
+    signal: SignalSink,
+    order?: NpcOrder | false,
+  ) {
     const { a, spec, npc } = this
     const { chase } = spec
-    const d = distance(a, hero)
-    const clear = () => !room.solids?.some((r) => blocked(hero, a, r))
-    this.advance(dt, hero, nav, !!chase && canSee(a, chase, hero, room), signal)
     const radius = npc.touch ?? (chase ? 22 : 0)
-    const touch = radius > 0 && Math.min(d, distance(a, hero)) <= radius && clear()
+    let touch = false
+    if (order === false) {
+      this.stop()
+      this.outcome = 'paused'
+      return false
+    }
+    this.sample =
+      radius > 0 && order?.contact !== false
+        ? (x, y, p) => {
+            touch ||= touchesAlong(x, y, p, hero, radius, room)
+          }
+        : undefined
+    if (order) {
+      this.outcome = this.direct(order, dt, nav, room)
+      if (order.facing) a.dir = order.facing
+      if (order.contact === false) {
+        a.touching = false
+        return false
+      }
+    } else {
+      this.outcome = 'default'
+      this.advance(dt, hero, nav, !!chase && canSee(a, chase, hero, room), signal)
+    }
+    this.sample?.(a.x, a.y, a)
+    this.sample = undefined
     const hit = touch && !a.touching && !a.grace
     a.touching = touch && a.grace === 0
     if (hit) signal('contact', npc)
@@ -257,10 +305,28 @@ export class Patrols {
   resolve(n: NPC) {
     return this.agents.get(n.id)?.npc ?? n
   }
-  step(dt: number, hero: Point, npcs: readonly NPC[], signal: SignalSink) {
+  step(
+    dt: number,
+    hero: Point,
+    npcs: readonly NPC[],
+    signal: SignalSink,
+    pilot?: ReturnType<typeof steering>,
+  ) {
     for (const n of npcs) {
       const unit = this.agents.get(n.id)
-      if (unit?.step(dt, hero, this.nav, this.room, signal)) return n
+      if (!unit) continue
+      if (!pilot) {
+        if (unit.step(dt, hero, this.nav, this.room, signal)) return n
+        continue
+      }
+      const from = position(unit.a)
+      const order = pilot.drive(n, unit.a, dt)
+      if (pilot.interrupted()) return
+      const hit = unit.step(dt, hero, this.nav, this.room, signal, order)
+      if (pilot.interrupted()) return
+      pilot.done(n, unit.a, dt, order, from, unit.outcome, hit)
+      if (pilot.interrupted()) return
+      if (hit) return n
     }
   }
   reset() {

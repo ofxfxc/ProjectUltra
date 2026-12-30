@@ -294,6 +294,35 @@ export function beacon(world: World, life: GameScope) {
 
 [快照异常与兼容测试](../tests/scene-save.test.mjs)
 
+## 临时接管 NPC
+
+给角色添加 `patrol: {}` 就能启用移动代理。这个例子让标有 `guide` 的角色借用现有导航走向灯塔。玩家熄灯后，原本的巡逻或追击继续执行。
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+export const guide: Plugin = {
+  id: 'harbour/guide', api: 1,
+  setup(api) {
+    api.forObjects(life => {
+      if (!life.definition.tags?.includes('guide')) return
+      const target = life.id
+      life.scope.on('npc:drive', ({ data }) => {
+        if (!life.world.has('lit')) return
+        data.order = { goal: { x: 344, y: 288 }, speed: 92, running: true }
+      }, { target })
+      life.scope.on('npc:motion', ({ data }) => {
+        if (data.result === 'arrived' && !life.world.has('moored')) {
+          life.world.record({ set: 'moored' })
+        }
+      }, { target })
+    })
+  },
+}
+```
+
+`order = {}` 表示待命，`facing` 可覆盖朝向，`contact: false` 可忽略这一步的接触触发。取消 `npc:drive` 会同时暂停移动和接触。移动反馈的 `result` 包含 `moving`、`arrived`、`blocked`、`holding`、`paused` 或 `default`。这里的抵达是当前状态，持续要求角色停在目的地时仍会报告抵达。需要只触发一次时记录前一状态或移除目标。巡逻者路径按当前地形重算，不在存档中保存过期路径。
+
 ## 用存档点写入进度
 
 `game.save()` 只拍摄快照。`game.checkpoints.save(point, slot, overwrite)` 把快照交给宿主写入，`point` 是这次动作的来源。槽位从零开始。默认只写空位。覆盖必须由作者选择，作品或版本不匹配时仍然拒绝。

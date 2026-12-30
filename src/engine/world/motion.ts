@@ -1,6 +1,6 @@
 import type { Progress } from './progress.ts'
 import type { Actor, Direction, Exit, NPC, Point, Room, Footprint } from './model.ts'
-import { inside, facing, distance, screen, blocked, walkable } from './terrain.ts'
+import { inside, facing, distance, screen, touchesAlong, walkable } from './terrain.ts'
 import type { Velocity } from './drive.ts'
 import { Trail } from './trail.ts'
 export { nearest, walkable } from './terrain.ts'
@@ -103,9 +103,8 @@ export class Party {
           ? inside(hero, n.zone) && !inside({ x, y }, n.zone)
           : !n.patrol &&
             n.touch !== undefined &&
-            distance(hero, n) <= n.touch &&
             distance({ x, y }, n) > n.touch &&
-            !room.solids?.some((r) => blocked(hero, n, r)),
+            touchesAlong(x, y, hero, n, n.touch, room),
       )
       if (touched) break
     }

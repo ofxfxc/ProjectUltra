@@ -26,6 +26,7 @@ export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/purs
 import type { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
+import { steering } from './world/steering.ts'
 import { walking, drive } from './world/drive.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
 import type {
@@ -470,6 +471,8 @@ export class World {
     let npcs = this.npcs
     const scene = this.scene
     const interrupted = () => scene.disposed || !!this.script?.active || !!topActivity(this.events)
+    let roster = this.patrols
+    const pilot = steering(this, () => interrupted() || roster !== this.patrols)
     for (let i = 0; i < steps; i++) {
       const { x, y } = this.hero
       const v = control ? drive(this, delta, held, i ? idle : pressed, base) : base
@@ -489,7 +492,9 @@ export class World {
         if (interrupted()) return
         npcs = this.npcs
       }
-      const exit = touched ?? this.patrols.step(delta, this.hero, npcs, this.signal)
+      roster = this.patrols
+      const exit = touched ?? roster.step(delta, this.hero, npcs, this.signal, pilot)
+      if (pilot) npcs = this.npcs
       if (scene.disposed || this.script?.active || topActivity(this.events)) return
       if (sample) {
         this.events.emit(

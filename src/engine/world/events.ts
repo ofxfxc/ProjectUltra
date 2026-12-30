@@ -1,6 +1,7 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
 import type { TileBoard, TileChange, TileRequest, TileCrossing } from '../tiles/board.ts'
 import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
+import type { NpcDrive, NpcMotion } from './steering.ts'
 import type { Drive, Movement } from './drive.ts'
 import type { Detection } from './sensors.ts'
 import type { Entity } from './objects.ts'
@@ -69,6 +70,10 @@ export interface RoomVisit {
 
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
+  /** @brief 逐个可见移动角色设定临时目标或暂停本步。 */
+  'npc:drive': NpcDrive
+  /** @brief 移动角色完成子步。可以检查抵达、受阻与接触。 */
+  'npc:motion': NpcMotion
   /** @brief 整批改格前可重写 edits 或取消。目标为房间。 */
   'tile:before': TileRequest
   /** @brief 格子、地形与巡逻路径已同步更新。目标为房间。 */

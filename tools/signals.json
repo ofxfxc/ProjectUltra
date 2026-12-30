@@ -403,11 +403,25 @@
     "en": "Before interaction from a key, contact or script.",
     "ja": "キー、接触、スクリプトによる会話の直前です。"
   },
+  "npc:drive": {
+    "target": "npc.id",
+    "cancel": true,
+    "en": "Set a temporary destination or pause a mobile NPC before navigation.",
+    "ja": "移動する NPC に一時的な目的地を指定、または今の移動を停止します。",
+    "direct": true
+  },
   "npc:interact": {
     "target": "npc.id",
     "cancel": false,
     "en": "Interaction accepted, before the first line and automatic events.",
     "ja": "会話開始が決まり、最初の台詞や自動処理に進みます。"
+  },
+  "npc:motion": {
+    "target": "npc.id",
+    "cancel": false,
+    "en": "Sample actual movement, arrival, blockage and contact after navigation.",
+    "ja": "移動した距離、到着、通行不可、接触の結果が届きます。",
+    "direct": true
   },
   "npc:signal": {
     "target": "npc.id",
