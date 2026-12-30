@@ -141,6 +141,7 @@ class Agent {
   private move(nav: Navigation, goal: Point, speed: number, dt: number, running = false) {
     const a = this.a
     if (distance(a, goal) < 1e-6) {
+      this.locate(goal)
       this.stop()
       return true
     }
@@ -172,8 +173,17 @@ class Agent {
       budget -= d
     }
     advanceGait(a, dt, travel, running)
-    Object.assign(this.npc, position(a))
-    return distance(a, goal) < 1e-6
+    const arrived = distance(a, goal) < 1e-6
+    if (arrived) this.locate(goal)
+    else Object.assign(this.npc, position(a))
+    return arrived
+  }
+
+  /** @brief 判为到达后恢复目标本身的坐标。避免落点正好在格边时被浮点累积推到相邻格。 */
+  private locate(goal: Point) {
+    this.npc.x = this.a.x = goal.x
+    this.npc.y = this.a.y = goal.y
+    if (this.steps.length) this.reroute()
   }
 
   /** @brief 只允许主动开启警戒的计划暂借追击。等待、暂停与单步接管不会跳过路点。 */

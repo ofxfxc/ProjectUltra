@@ -374,3 +374,15 @@ test('显式配置的接触半径优先于追兵默认接触，临时接触禁�
   run(w, 1)
   assert.equal(w.dialogue.text, '停一停。')
 })
+
+test('路点正好在格线时，累计非整数步后对象、移动记录与地面格拥有同一个精确落点', () => {
+  const w = new World(rooms)
+  w.orderNpc('a', path(step(240, { speed: 100 })))
+  run(w, 239)
+  assert.ok(!Number.isInteger(w.agent('a').x))
+  run(w, 1)
+  assert.equal(w.npcStatus('a'), 'arrived')
+  assert.equal(w.agent('a').x, 240)
+  assert.equal(w.npcs.find((n) => n.id === 'a').x, 240)
+  assert.equal(w.save().agents[0].x, 240)
+})
