@@ -2,6 +2,7 @@
 import { projectionLimit, type Point3, type Projection } from '../../engine/view/projection.ts'
 import type { Rect } from '../../engine/world/model.ts'
 import type { PixelTexture } from './billboard.ts'
+import { extent } from './extent.ts'
 import { cover } from './compose.ts'
 import { area, type Buffers } from './raster.ts'
 
@@ -36,12 +37,13 @@ const finite = (p: Point3) => [p.x, p.y, p.z].every(Number.isFinite)
 function basis(camera: Projection, corners: Point3[]) {
   const { perspective: k, zoom } = camera.pose
   const o = camera.local(corners[0])
-  function edge(p: Point3) {
-    const b = camera.local(p)
+  const side = camera.local(corners[1]),
+    lower = camera.local(corners[3])
+  function edge(b: Point3) {
     return { x: zoom * (b.x - o.x), y: zoom * (b.y - o.y), z: -k * (b.z - o.z) }
   }
-  const x = edge(corners[1]),
-    y = edge(corners[3]),
+  const x = edge(side),
+    y = edge(lower),
     base = { x: zoom * o.x, y: zoom * o.y, z: 1 - k * o.z }
   const v = cross(base, x),
     u = cross(y, base),
@@ -56,8 +58,8 @@ function basis(camera: Projection, corners: Point3[]) {
   function normalize(p: Point3) {
     return { x: p.x / det, y: p.y / det, z: p.z / det }
   }
-  const dz = zoom * (camera.local(corners[1]).z - o.z),
-    ez = zoom * (camera.local(corners[3]).z - o.z)
+  const dz = zoom * (side.z - o.z),
+    ez = zoom * (lower.z - o.z)
   const depth = (i: keyof Point3) => (dz * u[i] + ez * v[i] + zoom * o.z * w[i]) / det
   return {
     u: normalize(u),
@@ -133,17 +135,12 @@ export function surface(
     opacity === undefined
       ? undefined
       : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength)
-  const poly = camera.polygon(corners, { x: 0, y: 0, w: width * pixel, h: height * pixel })
-  if (!poly.length) return
+  const bounds = extent(camera, corners, width, height, pixel)
+  if (!bounds) return
   const inv = basis(camera, corners)
   if (!inv) return
   const { u, v, w, z } = inv
-  const xs = poly.map((p) => p.x / pixel),
-    ys = poly.map((p) => p.y / pixel)
-  const start = Math.max(0, Math.floor(Math.min(...ys))),
-    end = Math.min(height, Math.ceil(Math.max(...ys)))
-  const left = Math.max(0, Math.floor(Math.min(...xs))),
-    rightEdge = Math.min(width, Math.ceil(Math.max(...xs)))
+  const { start, end, left, rightEdge } = bounds
   const bytes = new Uint8Array(
     texture.pixels.buffer,
     texture.pixels.byteOffset,
