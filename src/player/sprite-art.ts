@@ -81,7 +81,7 @@ export function spriteSurface(asset: SpriteAsset) {
   const image = document.createElement('canvas')
   image.width = raster.width
   image.height = raster.height
-  const ctx = image.getContext('2d')
+  const ctx = image.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new Error('sprite.canvas')
   const pixels = ctx.createImageData(raster.width, raster.height)
   pixels.data.set(raster.data)

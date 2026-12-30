@@ -115,7 +115,7 @@ function walker(
   const tile = document.createElement('canvas')
   tile.width = 40
   tile.height = 40
-  const c = tile.getContext('2d')!
+  const c = tile.getContext('2d', { willReadFrequently: true })!
   const palette = partyPalette(i)
   const draw: Stamp = (x, y, rows) => {
     rows.forEach((row, j) => {

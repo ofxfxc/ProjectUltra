@@ -88,7 +88,7 @@ export function drawGardenTile(c: Ink, id: GardenTile, x: number, y: number, sty
   if (!atlas) {
     const page = document.createElement('canvas')
     page.width = page.height = columns * tile
-    atlas = page.getContext('2d')!
+    atlas = page.getContext('2d', { willReadFrequently: true })!
   }
   if (slot === undefined) {
     slot = nextSlot

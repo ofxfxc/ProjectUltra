@@ -66,7 +66,7 @@ export function layer(draw: (p: Pixel) => void, width = 768, height = 432) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const c = canvas.getContext('2d')!
+  const c = canvas.getContext('2d', { willReadFrequently: true })!
   c.scale(2, 2)
   draw(new Pixel(c))
   return canvas

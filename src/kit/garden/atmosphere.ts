@@ -60,7 +60,13 @@ export function illuminate(
   if (!halo) {
     halo = document.createElement('canvas')
     halo.width = halo.height = radius * 2
-    new Pixel(halo.getContext('2d')!).glow(radius, radius, radius, '#ffa748', 1)
+    new Pixel(halo.getContext('2d', { willReadFrequently: true })!).glow(
+      radius,
+      radius,
+      radius,
+      '#ffa748',
+      1,
+    )
     halos.set(radius, halo)
   }
   const k = 0.5 + 0.5 * Math.sin(time * 3.7 + (x + cameraX) * 0.12 + (y + cameraY) * 0.3)
