@@ -242,4 +242,20 @@ export const chartWords = {
   'chart.detach': ['还原为八拍格', 'Use grid only', '8拍だけに戻す'],
   'chart.waiting': ['正在重算…', 'Recalculating…', '再計算中…'],
   'chart.nameWave': ['波次', 'Wave', 'ウェーブ'],
+  'chart.fit': ['适配', 'Fit', '自動'],
+  'chart.noSource': [
+    '上游未启用或概率为零。',
+    'A source is disabled or has zero chance.',
+    '発生元が無効、または確率が 0 です。',
+  ],
+  'chart.expired': [
+    '触发时间已超过母弹的寿命。',
+    'The parent expires before this timer.',
+    '元の弾の寿命を過ぎています。',
+  ],
+  'chart.guideWave': [
+    '拖动条块移时，点击轨道名定位。',
+    'Drag a bar to retime. Select a track to jump.',
+    '帯で時刻を移動。トラック名でジャンプ。',
+  ],
 } as const

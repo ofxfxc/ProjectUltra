@@ -50,7 +50,12 @@ export function preview(
     const guide = input('chart-guides').checked && !dodge
     const event = c && sim.events.get(c.id)
     overlay = guide ? guides(c, a, event?.impact) : undefined
-    paint(canvas, a, zoom(), input('chart-debug').checked, overlay)
+    const height = Math.max(
+      320,
+      Math.min(576, Math.ceil((204 * canvas.width) / Math.max(canvas.clientWidth, 320))),
+    )
+    if (height !== canvas.height) canvas.height = height
+    paint(canvas, a, zoom(canvas), input('chart-debug').checked, overlay)
     const waiting = goal !== sim.frame && !sim.done
     const shown = waiting ? Math.min(sim.length, (goal * 1000) / 60) : sim.time
     seekBar.max = String(Math.ceil(sim.length * 0.06))
@@ -175,6 +180,7 @@ export function preview(
   input('chart-control').checked = false
   for (const key of ['debug', 'guides', 'control']) input('chart-' + key).onchange = schedule
   select('chart-zoom').onchange = schedule
+  window.addEventListener('resize', schedule, { signal })
   window.addEventListener('blur', pause, { signal })
   document.addEventListener(
     'visibilitychange',

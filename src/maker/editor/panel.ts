@@ -22,6 +22,7 @@ import { PlacementUI } from './placement.ts'
 import { LookEditor } from './look-editor.ts'
 import { changeWave } from '../project/tactics.ts'
 import { RulePanel } from './rules.ts'
+import { openChart, waveSummary } from './chart/panel.ts'
 import { Matrix } from './matrix.ts'
 import type { Session } from './state.ts'
 import type { Pane } from './stage.ts'
@@ -186,9 +187,11 @@ export class Panel {
       s.history.split()
       s.refresh(true)
     }
+    button('chart-open').onclick = () => openChart(s)
     button('restore').onclick = () =>
       s.edit((d) => {
-        d.waves[s.index] = preset(s.score.mode)
+        // 重置八拍格不会抹掉另一个编辑器编写的时间轴。
+        Object.assign(d.waves[s.index], preset(s.score.mode))
       })
     button('clear').onclick = () =>
       s.edit((d) => {
@@ -267,7 +270,10 @@ export class Panel {
     this.phases()
     for (const fn of this.numbers) fn()
     if (s.pane === 'look') this.look.draw()
-    if (s.pane === 'waves') this.matrix.draw()
+    if (s.pane === 'waves') {
+      this.matrix.draw()
+      waveSummary(s)
+    }
     if (s.pane === 'map') this.placement.draw(full)
     const title = d.lines[d.locale].title
     setText(el('name'), title)

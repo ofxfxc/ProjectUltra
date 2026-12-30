@@ -1,7 +1,6 @@
 /** @file 时间轴的视图契约。标签按词典校验，任意输入只显示为文本。 */
 import type { Cue } from '../../project/chart/model.ts'
 import type { Session } from '../state.ts'
-import type { ChartBook } from './book.ts'
 import type { chartWords } from './words.ts'
 
 export type Tab = 'fire' | 'motion' | 'body' | 'effects' | 'timing'
@@ -10,7 +9,7 @@ export type Translate = (key: Setting) => string
 export interface ChartUI {
   tr: Translate
   /** @brief 数值和拖动在原控件上更新。条件改变后才重建依赖这些条件的字段。 */
-  change(ok: boolean, rebuild?: boolean): void
+  change(ok: boolean, rebuild?: boolean, preserve?: boolean): void
   tab(next: Tab): void
 }
 
@@ -21,10 +20,6 @@ export function title(tr: Translate, c: Cue) {
   return c.title.trim() || tr(c.kind) + ' ' + c.id.replace(/^cue-/, '')
 }
 
-export function selected(b: ChartBook) {
-  const c = b.row
-  return c ? b.chart.cues.find((t) => c.when?.from === t.id) : undefined
-}
 export const millis = (ms: number) => (ms / 1000).toFixed(3)
 export const bound = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 export type Bounds = readonly [number, number]

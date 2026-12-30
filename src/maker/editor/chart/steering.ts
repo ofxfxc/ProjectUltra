@@ -15,7 +15,8 @@ const mapping = new Map([
   ['KeyZ', 'ok'],
   ['KeyX', 'back'],
 ])
-export const zoom = () => Number(select('chart-zoom').value)
+export const zoom = (canvas: HTMLCanvasElement) =>
+  Number(select('chart-zoom').value) || canvas.height / 320
 
 /** @brief 拖动手柄以抓取时的参考系为准。预演重复建场不会导致拖动中断。 */
 export function steering(
@@ -32,7 +33,11 @@ export function steering(
   let target: Point | undefined
   let drag: Drag | undefined
   const find = (p: Point, touch: boolean) =>
-    nearest(handles()?.grips ?? [], p, ((touch ? 22 : 14) * canvas.width) / canvas.clientWidth / zoom())
+    nearest(
+      handles()?.grips ?? [],
+      p,
+      ((touch ? 22 : 14) * canvas.width) / canvas.clientWidth / zoom(canvas),
+    )
   const release = () => {
     if (drag) b.split()
     drag = undefined
@@ -76,7 +81,7 @@ export function steering(
     'pointerdown',
     (e) => {
       if (e.button !== 0 || !e.isPrimary) return
-      const start = pointer(canvas, e, zoom())
+      const start = pointer(canvas, e, zoom(canvas))
       if (enabled()) target = start
       else {
         const grip = find(start, e.pointerType !== 'mouse')
@@ -95,7 +100,7 @@ export function steering(
     'pointermove',
     (e) => {
       if (!e.isPrimary) return
-      const p = pointer(canvas, e, zoom())
+      const p = pointer(canvas, e, zoom(canvas))
       if (enabled()) {
         canvas.style.cursor = 'crosshair'
         if (canvas.hasPointerCapture(e.pointerId)) target = p

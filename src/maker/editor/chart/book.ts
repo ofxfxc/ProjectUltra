@@ -37,6 +37,26 @@ export function earliest(rows: readonly Cue[], cue: Cue): number {
   }
   return ms
 }
+/** @brief 导航和提示共用的静态排查。只标出确定无法启动的链，接触概率仍由实战决定。 */
+export function unreachable(chart: Chart, c: Cue) {
+  let row = c
+  let at = 0
+  for (let depth = 0; depth <= chart.cues.length; depth++) {
+    if (!row.enabled || !row.chance) return 'noSource' as const
+    at += row.at
+    if (at >= chart.duration) return 'over' as const
+    const src = row.when
+    if (!src) return
+    const parent = chart.cues.find((item) => item.id === src.from)
+    if (parent?.kind !== 'fire') return 'noSource' as const
+    if (src.on === 'age') {
+      if (src.age > parent.life) return 'expired' as const
+      at += src.age
+    }
+    row = parent
+  }
+  return 'noSource' as const
+}
 export function lastStart(c: Cue) {
   return c.kind === 'fire' ? c.interval * (c.repeat - 1) : 0
 }
@@ -133,7 +153,16 @@ export class ChartBook extends Journal<Frame> {
     const index = this.index + Number(!!this.row)
     const seed = newCue(kind === 'copy' ? 'fire' : kind, rows, Math.min(at, this.chart.duration - 1))
     const cue = kind === 'copy' && this.row ? { ...this.row, id: seed.id } : seed
-    if (when) cue.when = when
+    if (when) {
+      cue.when = when
+      if (cue.kind === 'fire' && kind !== 'copy') {
+        cue.anchor = 'contact'
+        cue.y = 50
+        cue.repeat = 1
+        cue.angle = 0
+        cue.spread = 360
+      }
+    }
     rows.splice(index, 0, cue)
     return this.save({ ...this.chart, cues: rows }, index)
   }

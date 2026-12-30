@@ -176,6 +176,8 @@ export function inspect(s: Session, b: ChartBook, ui: ChartUI, tab: Tab) {
       b.update((c) => {
         c.title = name.value
       }, 'title'),
+      false,
+      true,
     )
   name.onblur = () => b.split()
   const enabled = input('chart-enabled')
@@ -195,7 +197,7 @@ export function inspect(s: Session, b: ChartBook, ui: ChartUI, tab: Tab) {
   button('chart-chain').disabled = b.full
   const tabs: Tab[] = c.kind === 'fire' ? ['fire', 'motion', 'body', 'timing'] : ['effects', 'timing']
   for (const item of el('chart-tabs').querySelectorAll<HTMLButtonElement>('button')) {
-    const key = item.dataset.tab as Tab
+    const key = item.dataset.ctab as Tab
     item.hidden = !tabs.includes(key)
     item.setAttribute('aria-pressed', String(tab === key))
     item.onclick = () => ui.tab(key)
