@@ -93,7 +93,11 @@ try {
     sums.push(digest + '  ' + file)
   }
   await writeFile(join(stage, 'SHA256SUMS'), sums.join('\n') + '\n')
-  const notes = await readFile('docs/releases/' + version + '.md', 'utf8')
+  // 手册和历史版本使用仓库内相对路径。只有 GitHub 发布页需要带版本的图片地址。
+  const notes = (await readFile('docs/releases/' + version + '.md', 'utf8')).replaceAll(
+    '](../images/',
+    '](https://raw.githubusercontent.com/ofxfxc/ProjectUltra/' + tag + '/docs/images/',
+  )
   await writeFile(join(stage, 'ReleaseNotes.md'), notes.trim() + '\n\nGit commit `' + commit + '`\n')
   const out = join(target, tag)
   await mkdir(out, { recursive: true })
