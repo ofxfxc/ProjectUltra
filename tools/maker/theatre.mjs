@@ -70,7 +70,7 @@ export const rooftopArchive = () => artArchive('Rooftop', holidayArt('zh-CN'), r
 export const cinemaArchive = () => artArchive('Cinema', filmArt('zh-CN'), filmNotes)
 export const weatherArchive = () => artArchive('Weather', depthArt('zh-CN'), weatherNotes)
 
-async function artArchive(name, data, notes) {
+export async function artArchive(name, data, notes, extra = {}) {
   const book = readArtBook(data)
   const entries = Object.create(null)
   entries['README.txt'] = strToU8(notes)
@@ -79,6 +79,10 @@ async function artArchive(name, data, notes) {
   for (const row of book.sources) {
     for (const [name, data] of Object.entries(unzipSync(await spriteArchive(row.asset))))
       entries[row.id + '/' + name] = data
+  }
+  for (const [key, data] of Object.entries(extra)) {
+    if (Object.hasOwn(entries, key)) throw new Error('Duplicate entry ' + key)
+    entries[key] = data
   }
   return zipSync(entries, { level: 6, mtime: new Date(2000, 0, 1) })
 }

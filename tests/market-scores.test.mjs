@@ -5,27 +5,7 @@ import { WaveRun } from '../src/engine/index.ts'
 import { whalelight } from '../src/maker/examples/market.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 
-const scripts = [
-  [[0, 36, 'down']],
-  [[0, 36, 'up']],
-  [[0, 36, 'down']],
-  [
-    [0, 36, 'up'],
-    [68, 136, 'down'],
-    [151, 221, 'up'],
-    [230, 298, 'down'],
-  ],
-  [[0, 36, 'down']],
-  ['up', 'right', 'down', 'left', 'right', 'left'].map((k, i) => [i * 41, (i + 1) * 41, k]),
-  [[0, 36, 'down']],
-  [[0, 36, 'down', 'left']],
-  [[0, 36, 'up']],
-  [[0, 36, 'left']],
-  [
-    [51, 81, 'ok'],
-    [223, 253, 'ok'],
-  ],
-]
+import { scripts } from '../tools/maker/market-input.mjs'
 
 test('独练十一张夜市谱，每张都能无伤重放。鼓阵能挡六次，翻船能从两侧起跳', () => {
   const draft = whalelight(),
