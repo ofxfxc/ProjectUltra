@@ -248,6 +248,11 @@ export class World {
     return this.field.room
   }
 
+  /** @brief 当前地形的寻路快照，与巡逻员共用。改格、开门、换房间或读档后请再次取值。 */
+  get navigation() {
+    return this.field.patrols.navigation
+  }
+
   /** @brief 主角的脚底坐标、朝向和动画时间。 */
   get hero(): Readonly<Actor> {
     return this.party.hero

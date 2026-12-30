@@ -29,6 +29,7 @@ export type {
 export * from './choreography.ts'
 export * from './combat.ts'
 export * from './campaign.ts'
+export { Navigation } from './world/navigation.ts'
 export { objectBody } from './world/body.ts'
 export { openGround } from './world/ground.ts'
 export type { DropEntry, DropEvents, DropRequest, DropResult } from './world/drops.ts'

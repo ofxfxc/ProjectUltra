@@ -296,6 +296,9 @@ export class Patrols {
     for (const unit of this.agents.values()) unit.reroute()
   }
 
+  get navigation() {
+    return this.nav
+  }
   get active() {
     return this.agents.size > 0
   }
