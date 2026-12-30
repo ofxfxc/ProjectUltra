@@ -29,9 +29,20 @@ export function labelRow(s: Session, r: RecordRow) {
   const label = tr(`log.${r.kind}`)
   const room = nameOfRoom(d, r.room)
   const name = (id: string) => district(d, r.room)?.logic?.find((row) => row.id === id)?.title || id
-  const warn = 'result' in r && ['blocked', 'fault', 'miss', 'denied', 'cancelled'].includes(r.result)
+  const warn =
+    'result' in r && ['blocked', 'partial', 'fault', 'miss', 'denied', 'cancelled'].includes(r.result)
   function describe(r: RecordRow) {
     switch (r.kind) {
+      case 'cue': {
+        const row = d.waves[r.wave]?.chart?.cues.find((c) => c.id === r.cue)
+        return [
+          tr('pattern') + ' ' + (r.wave + 1),
+          row?.title.trim() || r.cue,
+          tr(`chart.${r.effect}`),
+          Math.round(r.at) + ' ms',
+          tr(`log.${r.result}`),
+        ].join(' · ')
+      }
       case 'room':
         return room
       case 'map':

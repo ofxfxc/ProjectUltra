@@ -49,9 +49,10 @@ export class Journal {
       this.rows.push(row)
       this.version++
       if (
-        (note.kind === 'map' || note.kind === 'stage') &&
-        note.before !== note.after &&
-        (this.watch === '*' || this.watch === note.channel)
+        (note.kind === 'cue' && note.effect === 'mark' && this.watch === 'mark') ||
+        ((note.kind === 'map' || note.kind === 'stage') &&
+          note.before !== note.after &&
+          (this.watch === '*' || this.watch === note.channel))
       ) {
         if (this.stopped?.frame !== frame) {
           this.stopped = row

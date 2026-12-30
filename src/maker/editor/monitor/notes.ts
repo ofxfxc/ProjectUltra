@@ -1,4 +1,6 @@
 /** @file 试玩调试记录。只保留模拟帧、短标识和经过检查的动作，不保留游戏和插件对象。 */
+import type { ChartEvent, Played } from '../../project/chart/events.ts'
+import { kinds, type CueKind } from '../../project/chart/model.ts'
 import type { GameScope, Signal, FollowerStatus } from '../../../engine/index.ts'
 import { isChannel } from '../../project/channel-names.ts'
 import type { Channel } from '../../project/signals.ts'
@@ -8,6 +10,15 @@ import type { Order } from '../../project/logic/model.ts'
 import { readOrder } from '../../project/logic/read.ts'
 
 export type Note =
+  | {
+      kind: 'cue'
+      wave: number
+      cue: string
+      effect: CueKind
+      source?: number
+      at: number
+      result: Played
+    }
   | { kind: 'map' | 'stage'; channel: Channel; before: boolean; after: boolean; by?: string }
   | { kind: 'rule'; rule: string; phase: Order['phase']; result: Activation; count: number }
   | { kind: 'order'; rule: string; index: number; action: Order; result: OrderResult }
@@ -17,11 +28,40 @@ export type Note =
   | { kind: 'battle'; battle: string; result: 'start' | 'won' | 'lost' | 'escaped' }
   | { kind: 'enemy'; battle: string; foe: string; result: 'spared' | 'pacified' | 'frozen' | 'defeated' }
 export type RecordRow = Note & { frame: number; room: string; chain: string[]; id: number }
-export type BreakOn = '' | '*' | Channel
+export type BreakOn = '' | '*' | 'mark' | Channel
 export const limit = 256
 
 /** @brief 项目插件同样可以向开放通道派发事件。检查记录所需字段，不执行传进来的动作。 */
 export function observeNotes(scope: GameScope, record: (e: Signal<unknown>, note: Note) => void) {
+  // 常规发射的后续组沿用同一条起拍记录，避免密集射击挤掉前因。每次反应仍有独立记录。
+  scope.on('user:pier.cued', (e) => {
+    const v = e.data as ChartEvent | undefined
+    const cue = v?.cue
+    if (
+      !v ||
+      !cue ||
+      v.part !== 0 ||
+      v.wave === undefined ||
+      !Number.isSafeInteger(v.wave) ||
+      v.wave < 0 ||
+      !Number.isFinite(v.arena?.globalTime) ||
+      !kinds.includes(cue.kind) ||
+      !v.result ||
+      !['applied', 'blocked', 'partial'].includes(v.result) ||
+      typeof cue.id !== 'string' ||
+      !/^[a-z][a-z0-9_-]{0,31}$/.test(cue.id)
+    )
+      return
+    record(e, {
+      kind: 'cue',
+      wave: v.wave,
+      cue: cue.id,
+      effect: cue.kind,
+      result: v.result,
+      at: Math.round(v.arena.globalTime * 1000),
+      ...(Number.isSafeInteger(v.source) && { source: v.source }),
+    })
+  })
   scope.on('user:pier.staged', (e) => {
     const r = e.data as StageRecord | undefined
     if (!r || !isChannel(r.channel) || typeof r.after !== 'boolean' || typeof r.before !== 'boolean')

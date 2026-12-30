@@ -6,6 +6,7 @@ import { hasLineup } from '../../project/lineups.ts'
 import { button, el, select, setText } from '../dom.ts'
 import type { RulePanel } from '../rules.ts'
 import type { Session } from '../state.ts'
+import { jumpChart } from '../chart/panel.ts'
 import { openLogic } from '../logic/panel.ts'
 import { openLens } from '../lens/panel.ts'
 import { Journal } from './journal.ts'
@@ -25,6 +26,7 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
   let draft: Session['draft'] | undefined
   let state = ''
   function visit(r: RecordRow) {
+    if (r.kind === 'cue' && jumpChart(s, r.wave, r.cue)) return
     if (current) s.refresh(false)
     if (r.kind === 'stage' || r.kind === 'map') return signals(r.channel)
     if ('battle' in r && hasLineup(s.draft, r.battle)) {
@@ -117,6 +119,7 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
           new Option(s.tr('log.off'), 'off'),
           new Option(s.tr('log.record'), ''),
           new Option(s.tr('log.any'), '*'),
+          new Option(s.tr('log.mark'), 'mark'),
           group,
         )
         watch.value = key

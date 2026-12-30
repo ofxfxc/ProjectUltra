@@ -96,3 +96,46 @@ test('有界追踪不覆盖外部诊断，卸载不改变模拟结果，导出�
   g.dispose()
   original.dispose()
 })
+
+test('断点能在真实弹幕标记处停帧，同帧多个事件都保留，后续发射组不占额外行', async () => {
+  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { newPiece } = await import('../src/maker/project/pieces.ts')
+  const { turn, defend, ok } = await import('./one-act.mjs')
+  const d = fresh()
+  const p = newPiece('prop-bell', { x: 566, y: 334 }, 'talk')
+  p.speech = [{ text: { 'zh-CN': '', ja: '', en: '' }, auto: true, challenge: true }]
+  d.pieces = [p]
+  const fire = { ...newCue('fire', []), interval: 75, repeat: 8, rule: 'decoration' }
+  const a = { ...newCue('mark', [fire], 250), send: { channel: 'B', write: 'on' } }
+  const b = newCue('mark', [fire, a], 250)
+  d.waves[0].chart = { duration: 980, grid: false, cues: [fire, a, b] }
+  const g = new Game(makeGame(d))
+  const log = new Journal()
+  const times = []
+  log.watch = 'mark'
+  log.attach(
+    g,
+    g.scope.fork(),
+    () => 14,
+    () => times.push(log.stopped.cue),
+  )
+  assert.ok(g.world.interact('prop-bell'))
+  for (let i = 0; i < 6 && !g.battle; i++) g.step(1 / 60, off, ok)
+  turn(g, defend, defend)
+  const cues = log.recent.filter((r) => r.kind === 'cue')
+  assert.deepEqual(
+    cues.map((r) => [r.cue, r.wave, r.effect, r.at]),
+    [
+      [fire.id, 0, 'fire', 0],
+      [a.id, 0, 'mark', 250],
+      [b.id, 0, 'mark', 250],
+    ],
+  )
+  assert.deepEqual(times, [a.id])
+  assert.ok(log.recent.find((r) => r.kind === 'stage' && r.channel === 'B'))
+  assert.doesNotThrow(() => JSON.stringify(cues))
+  g.events.emit('user:pier.cued', { wave: 0, cue: { id: '<unsafe>' }, result: 'partial' })
+  assert.equal(log.recent.filter((r) => r.kind === 'cue').length, 3)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
