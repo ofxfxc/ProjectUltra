@@ -23,7 +23,7 @@ export function preview(
   const playButton = button('chart-play')
   const seekBar = input('chart-time')
   const sim = new Simulator(
-    s.draft,
+    ui.palette.preview,
     s.index,
     b.chart,
     (m) => {

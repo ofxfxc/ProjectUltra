@@ -24,6 +24,7 @@ import { channels, writes } from '../../project/signals.ts'
 import type { Session } from '../state.ts'
 import { button, el, input, setText } from '../dom.ts'
 import type { ChartBook } from './book.ts'
+import { imageForm } from './images.ts'
 import { cause } from './sketch.ts'
 import { choose, fields, info, toggle } from './fields.ts'
 import { title, type ChartUI, type Tab } from './ui.ts'
@@ -195,7 +196,8 @@ export function inspect(s: Session, b: ChartBook, ui: ChartUI, tab: Tab) {
   button('chart-copy').disabled = b.full
   button('chart-chain').hidden = c.kind !== 'fire'
   button('chart-chain').disabled = b.full
-  const tabs: Tab[] = c.kind === 'fire' ? ['fire', 'motion', 'body', 'timing'] : ['effects', 'timing']
+  const tabs: Tab[] =
+    c.kind === 'fire' ? ['fire', 'motion', 'body', 'image', 'timing'] : ['effects', 'timing']
   for (const item of el('chart-tabs').querySelectorAll<HTMLButtonElement>('button')) {
     const key = item.dataset.ctab as Tab
     item.hidden = !tabs.includes(key)
@@ -203,6 +205,7 @@ export function inspect(s: Session, b: ChartBook, ui: ChartUI, tab: Tab) {
     item.onclick = () => ui.tab(key)
   }
   if (tab === 'timing') timing(root, s, b, ui, c)
+  else if (c.kind === 'fire' && tab === 'image') imageForm(root, s, b, ui, c)
   else if (c.kind === 'fire') emitter(root, b, ui, c, tab)
   else effect(root, s, b, ui, c)
 }

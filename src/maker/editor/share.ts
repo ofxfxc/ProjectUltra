@@ -10,6 +10,7 @@ import { lookFile, lookModule, importLook } from '../look-files.ts'
 import { shelf, type Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
 import { draftText, gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
+import { jumpChart } from './chart/panel.ts'
 import { button, el, input, setText } from './dom.ts'
 import type { Session } from './state.ts'
 import type { Label } from './labels.ts'
@@ -40,6 +41,15 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     repair.hidden = true
     repair.onclick = null
     if (why) {
+      const cue = why.cue
+      setText(repair, t(cue ? 'chart.fix' : 'talk.fix'))
+      if (cue) {
+        repair.hidden = false
+        repair.onclick = () => {
+          dialog.close()
+          jumpChart(s, cue.wave, cue.id, 'image')
+        }
+      }
       if (why.line !== undefined && why.piece !== undefined) {
         const key = why.room ?? homeId
         const p = district(d, key)?.pieces?.[why.piece]
@@ -55,7 +65,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
         }
       }
       const cast = members(d)
-      const i = cast.findIndex((a) => a.key === why.foe)
+      const i = cue ? -1 : cast.findIndex((a) => a.key === why.foe)
       const prefix = i < 0 ? '' : i + 1 + ' · ' + (cast[i].role.lines[why.locale].moth || '—') + ' · '
       setText(
         el('invalid'),
@@ -69,7 +79,8 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           (why.answer === undefined ? '' : t('speech.option') + ' ' + (why.answer + 1) + ' · ') +
           prefix +
           (why.actIndex === undefined ? '' : why.actIndex + 1 + ' · ') +
-          (why.line === undefined ? t(why.key) + ' · ' : '') +
+          (cue ? t('pattern') + ' ' + (cue.wave + 1) + ' / ' + cue.id + ' · ' : '') +
+          (!cue && why.line === undefined ? t(why.key) + ' · ' : '') +
           t(why.reason),
       )
     }

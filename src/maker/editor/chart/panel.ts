@@ -6,6 +6,7 @@ import { button, el, input, options, select, setText } from '../dom.ts'
 import type { Session } from '../state.ts'
 import { ChartBook, earliest, snap } from './book.ts'
 import { inspect } from './inspector.ts'
+import { Palette } from './palette.ts'
 import { preview } from './preview.ts'
 import { ruler } from './ruler.ts'
 import { status } from './status.ts'
@@ -24,7 +25,12 @@ function release(dialog: HTMLDialogElement) {
 const section = (book: ChartBook) => (book.row?.kind === 'fire' ? 'fire' : 'effects')
 
 /** @brief 可从波次、信号表或试跑接触直接进入指定轨。录像只读取已验证的按键。 */
-export function openChart(s: Session, id?: string, contact?: { frame: number; tape: WaveTape }) {
+export function openChart(
+  s: Session,
+  id?: string,
+  contact?: { frame: number; tape: WaveTape },
+  initial?: Tab,
+) {
   const dialog = el<HTMLDialogElement>('chart-dialog')
   if (dialog.open) return
   mounted.get(dialog)?.abort()
@@ -38,9 +44,11 @@ export function openChart(s: Session, id?: string, contact?: { frame: number; ta
   const menu = select('chart-sketch')
   const snapMenu = select('chart-snap')
   s.history.split()
-  let tab: Tab = section(b)
+  let tab: Tab = initial ?? section(b)
   const ui: ChartUI = {
     tr,
+    palette: new Palette(s.draft),
+    signal: life.signal,
     change,
     tab(next) {
       tab = next
@@ -141,8 +149,10 @@ export function openChart(s: Session, id?: string, contact?: { frame: number; ta
     life.abort()
     dialog.close()
     s.edit((d) => {
-      if (result) d.waves[index].chart = result
-      else delete d.waves[index].chart
+      if (result) {
+        ui.palette.commit(d, result)
+        d.waves[index].chart = result
+      } else delete d.waves[index].chart
     })
   }
   options(menu, ['', ...sketches], (_, i) => (i ? tr(sketches[i - 1]) : tr('choose')))
@@ -206,7 +216,7 @@ export function openChart(s: Session, id?: string, contact?: { frame: number; ta
     if (!dialog.open) life.abort()
   }
   refresh()
-  form(true)
+  form()
   scale.refresh()
   dialog.showModal()
   scale.reveal()
@@ -214,18 +224,22 @@ export function openChart(s: Session, id?: string, contact?: { frame: number; ta
   if (contact) stage.seek((contact.frame * 1000) / 60)
   else if (id) locate()
   else stage.seek(b.row ? Math.min(1150, b.chart.duration / 3) : 0)
-  button('chart-play').focus({ preventScroll: true })
+  const start = initial === 'image' ? document.getElementById('chart-image-source') : null
+  if (start) {
+    start.scrollIntoView({ block: 'nearest' })
+    start.focus({ preventScroll: true })
+  } else button('chart-play').focus({ preventScroll: true })
 }
 
 /** @brief 按波次和稳定的轨道编号定位，供信号检查和断点列表共用。 */
-export function jumpChart(s: Session, wave: number, id: string) {
+export function jumpChart(s: Session, wave: number, id: string, tab?: Tab) {
   const chart = s.draft.waves[wave]?.chart
   if (!chart?.cues.some((c) => c.id === id)) return false
   s.pane = 'waves'
   s.index = wave
   s.history.split()
   s.refresh(true)
-  openChart(s, id)
+  openChart(s, id, undefined, tab)
   return true
 }
 export function waveSummary(s: Session) {

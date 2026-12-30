@@ -5,6 +5,9 @@ import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
 import { actPhrases } from './project/act-set.ts'
 import { members, foeFields, castRules, verse } from './project/members.ts'
 import { districts, maxRooms, scenery } from './project/atlas.ts'
+import { cuesLimit } from './project/chart/model.ts'
+import { maxWaves } from './project/limits.ts'
+import { projectiles, hasPicture } from './project/chart/image.ts'
 import { reelSprites } from './project/reel.ts'
 import { phrases, maxSpeech, speechBytes } from './project/speech.ts'
 import { ruleLines } from './project/tactics.ts'
@@ -29,7 +32,8 @@ const extraLimit = 96 * 1024
 const libraryLimit = 3 * 1024 * 1024
 
 // 只按校验后能保留的内容增加导入额度。隐藏的冗余字段不能借时间轴突破旧剧本的限制。
-const chartsLimit = 768 * 1024
+// 每轨 2 KiB 包括长达 80 字的动画标签和 36 字的标题，均按 HTML 转义后的最大长度计算。
+const chartsLimit = 2048 * maxWaves * cuesLimit
 function chartSpace(d: Draft) {
   const charts = d.waves.flatMap((w) => (w.chart ? [w.chart] : []))
   if (!charts.length) return 0
@@ -92,9 +96,19 @@ export function issue(d: Draft):
       line?: number
       answer?: number
       track?: number
-      reason: 'empty' | 'braces' | 'reel.missing'
+      cue?: { wave: number; id: string }
+      reason: 'empty' | 'braces' | 'reel.missing' | 'chart.missing'
     }
   | undefined {
+  for (const pic of projectiles(d.waves)) {
+    if (!hasPicture(d.art, pic))
+      return {
+        locale: d.locale,
+        key: 'rain',
+        cue: { wave: pic.wave, id: pic.id },
+        reason: 'chart.missing',
+      }
+  }
   for (const locale of d.multilingual ? languages : [d.locale]) {
     for (const group of d.lineups ?? [])
       if (/[{}]/.test(group.flavor?.[locale] ?? ''))
@@ -169,6 +183,7 @@ function publicDraft(d: Draft) {
   if (copy.art) {
     const used = new Set(Object.values(copy.art.bindings).map((row) => row.source))
     for (const { source } of reelSprites(scenery(copy), true)) used.add(source)
+    for (const { source } of projectiles(copy.waves)) used.add(source)
     copy.art.sources = copy.art.sources.filter((row) => used.has(row.id))
     if (!copy.art.sources.length) delete copy.art
   }

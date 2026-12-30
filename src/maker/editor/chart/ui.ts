@@ -1,13 +1,16 @@
 /** @file 时间轴的视图契约。标签按词典校验，任意输入只显示为文本。 */
 import type { Cue } from '../../project/chart/model.ts'
 import type { Session } from '../state.ts'
+import type { Palette } from './palette.ts'
 import type { chartWords } from './words.ts'
 
-export type Tab = 'fire' | 'motion' | 'body' | 'effects' | 'timing'
+export type Tab = 'fire' | 'motion' | 'body' | 'image' | 'effects' | 'timing'
 export type Setting = keyof typeof chartWords extends `chart.${infer Name}` ? Name : never
 export type Translate = (key: Setting) => string
 export interface ChartUI {
   tr: Translate
+  palette: Palette
+  signal: AbortSignal
   /** @brief 数值和拖动在原控件上更新。条件改变后才重建依赖这些条件的字段。 */
   change(ok: boolean, rebuild?: boolean, preserve?: boolean): void
   tab(next: Tab): void
