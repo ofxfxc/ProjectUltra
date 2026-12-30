@@ -172,3 +172,4 @@ export {
   TranslationIssue,
   type TranslationFile,
 } from './translation.ts'
+export { encodeQoi, decodeQoi, type Raster } from './qoi.ts'
