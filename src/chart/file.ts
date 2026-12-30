@@ -10,14 +10,17 @@ import {
 import { hasPicture, projectiles } from './image.ts'
 import { cuesLimit, spanRange, type Chart } from './model.ts'
 import { readChart } from './read.ts'
+import { readBacking, type WaveBacking } from './backing.ts'
 
 /** @brief 不包含剧本其他部分的独立时间轴。保留所用图集的全部标签、帧注记和署名。 */
 export interface ChartFile {
   format: 'ultra.chart/1'
   chart: Chart
   sources: ArtSource[]
+  /** @brief 可选择随轨道附上初始模式和格子。只拼接轨道时不改变目标波次的设置。 */
+  backing?: WaveBacking
 }
-function collect(chart: Chart, sources: unknown, strict: boolean): ChartFile {
+function collect(chart: Chart, sources: unknown, strict: boolean, backing?: unknown): ChartFile {
   const book = readArtBook({ format: 'ultra.art/1', bindings: {}, sources })
   const used = new Set<string>()
   for (const p of projectiles([{ chart }])) {
@@ -25,17 +28,22 @@ function collect(chart: Chart, sources: unknown, strict: boolean): ChartFile {
     used.add(p.source)
   }
   if (strict) assertInput(used.size === book.sources.length, 'chart.sources')
-  return { format: 'ultra.chart/1', chart, sources: book.sources.filter((s) => used.has(s.id)) }
+  return {
+    format: 'ultra.chart/1',
+    chart,
+    sources: book.sources.filter((s) => used.has(s.id)),
+    ...(backing === undefined ? {} : { backing: readBacking(backing) }),
+  }
 }
-/** @brief 校验时间轴并收集引用到的资源。没有使用图集时可以不提供原画库。 */
-export function shareChart(chart: Chart, art?: ArtBook) {
-  return collect(readChart(chart), art?.sources ?? [], false)
+/** @brief 校验时间轴并收集引用到的资源。没有使用图集时可以不提供原画库。第三个参数用于另存整波。 */
+export function shareChart(chart: Chart, art?: ArtBook, backing?: WaveBacking) {
+  return collect(readChart(chart), art?.sources ?? [], false, backing)
 }
 /** @brief 读取 JSON.parse 的结果，检查版本、触发链、预算、资源与动作。拒绝多余的图集。 */
 export function readChartFile(raw: unknown) {
   const v = inputObject(raw, 'chartFile')
   assertInput(v.format === 'ultra.chart/1', 'chartFile.format')
-  return collect(readChart(v.chart), v.sources, true)
+  return collect(readChart(v.chart), v.sources, true, v.backing)
 }
 /** @brief 合并时间轴。子轨仍相对各自的触发时刻，重名的轨道与引用一起改名。保留目标的节拍开关。
  * @param base 目标时间轴，轨道次序保持不变。

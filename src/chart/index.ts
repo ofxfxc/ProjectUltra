@@ -14,6 +14,7 @@ export {
   type Heart,
   type Mark,
 } from './model.ts'
+export { readBacking, brushes, backingBounds, type WaveBacking } from './backing.ts'
 export { channels, writes, type Channel, type Write } from './signals.ts'
 export { readChart, budget } from './read.ts'
 export { chartPattern, type ChartOptions } from './runtime.ts'

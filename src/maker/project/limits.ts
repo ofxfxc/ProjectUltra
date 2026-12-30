@@ -1,4 +1,5 @@
 /** @file 角色、台词和谱面编辑共用的输入边界。 */
+import { backingBounds } from '../../chart/index.ts'
 import { voices } from '../../player/index.ts'
 
 /** @brief 这里的上限按浏览器输入框的 UTF-16 码元计。对白由播放器分页。 */
@@ -26,10 +27,7 @@ export const ranges = {
   rate: [8, 60],
   hp: [30, 300],
   mercy: [15, 85],
-  speed: [80, 300],
-  beat: [300, 1250],
-  damage: [1, 25],
-  tilt: [0, 15],
+  ...backingBounds,
 } as const
 
 export const blockingBounds = {

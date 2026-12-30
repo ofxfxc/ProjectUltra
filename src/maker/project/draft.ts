@@ -5,8 +5,14 @@ import type { Lineup } from './lineups.ts'
 import { readLineups } from './read-lineups.ts'
 import { readAtlas, type Atlas } from './atlas.ts'
 import { readBattleLook, type BattleLook } from '../../player/index.ts'
-import { controls, readChart, type Chart } from '../../chart/index.ts'
-import type { SoulMode } from '../../engine/index.ts'
+import {
+  controls,
+  readChart,
+  type Chart,
+  brushes,
+  readBacking,
+  type WaveBacking,
+} from '../../chart/index.ts'
 import { integer, valid, pick, object, languages, menus, type Locale } from './schema.ts'
 export { languages, menus, type Locale } from './schema.ts'
 
@@ -21,17 +27,11 @@ export type Lines = Record<Field, string>
 export const fields = Object.keys(textLimits) as Field[]
 export const modes = controls
 export const delivery = ['plain', 'wave', 'shake', 'gold'] as const
-export const brushes = ['o', 'b', 'a', '+', '*', '.'] as const
+export { brushes }
 export type Brush = (typeof brushes)[number]
 
 /** @brief 八列依时间播放。每个字符串从上到下记录八条入射道，举盾时为从上顺时针的八个方位。 */
-export interface Score {
-  mode: SoulMode
-  speed: number
-  beat: number
-  damage: number
-  tilt: number
-  columns: string[]
+export interface Score extends WaveBacking {
   /** @brief 可选的发射、变框、能力与信号时间轴。未设置时只读八拍。 */
   chart?: Chart
 }
@@ -65,24 +65,9 @@ function number(source: Record<string, unknown>, key: keyof typeof ranges) {
 
 function readScore(value: unknown, index: number): Score {
   const w = object(value, 'wave')
-  const columns = w.columns
-  valid(Array.isArray(columns) && columns.length === 8, 'columns')
   return {
     ...(w.chart === undefined ? {} : { chart: readChart(w.chart, 'waves[' + index + '].chart') }),
-    mode: pick(modes, w.mode, 'mode'),
-    speed: number(w, 'speed'),
-    beat: number(w, 'beat'),
-    damage: number(w, 'damage'),
-    tilt: number(w, 'tilt'),
-    columns: columns.map((col) => {
-      valid(
-        typeof col === 'string' &&
-          col.length === 8 &&
-          Array.from(col).every((ch) => brushes.includes(ch as Brush)),
-        'column',
-      )
-      return col
-    }),
+    ...readBacking(w),
   }
 }
 

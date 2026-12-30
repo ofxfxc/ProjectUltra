@@ -119,3 +119,33 @@ test('导入先重映射图集再合谱。复用相同像素，不覆盖不同�
   pal.commit(d, combined)
   assert.equal(d.art.sources.length, 2)
 })
+
+test('可选的整波文件带初始能力与八拍格。旧文件默认只含轨道，附加数据逐字段检查', () => {
+  const chart = createChart()
+  const base = preset('guard')
+  const score = { ...structuredClone(base), chart, secret: 'private' }
+  const clip = shareChart(chart),
+    file = shareChart(chart, undefined, score)
+  assert.equal('backing' in clip, false)
+  assert.deepEqual(file.backing, base)
+  score.columns[0] = '........'
+  assert.notEqual(file.backing.columns[0], score.columns[0])
+  const saved = readChartFile(JSON.parse(JSON.stringify(file)))
+  assert.deepEqual(saved, file)
+  assert.equal(saved.backing.mode, 'guard')
+  assert.equal(JSON.stringify(file).includes('private'), false)
+  for (const [key, value] of [
+    ['mode', 'fly'],
+    ['speed', 99999],
+    ['damage', NaN],
+    ['beat', 1],
+    ['tilt', 22],
+    ['columns', new Array(8)],
+    ['columns', ['00000000', ...base.columns.slice(1)]],
+  ]) {
+    assert.throws(
+      () => readChartFile({ ...file, backing: { ...base, [key]: value } }),
+      new RegExp(key === 'columns' ? 'column' : key),
+    )
+  }
+})
