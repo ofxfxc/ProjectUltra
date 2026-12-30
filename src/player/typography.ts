@@ -81,7 +81,7 @@ export function label(
   y: number,
   width: number,
   size: number,
-  color: string,
+  color: Ink['fillStyle'],
   font?: string,
   align: CanvasTextAlign = 'left',
 ) {

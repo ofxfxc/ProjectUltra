@@ -2,6 +2,7 @@
 import * as engine from '../engine/index.ts'
 import * as paint from './paint.ts'
 import { paintStrike } from './battle/timing.ts'
+import { paintTargetBadge } from './battle/badges.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
 import { traceBoundary } from './arena/border.ts'
 import { partyCards } from './battle/hud.ts'
@@ -41,6 +42,7 @@ export function pluginKit() {
     paintStrike,
     paintTarget,
     paintTargetStat,
+    paintTargetBadge,
     PaintLayer,
     present,
     savePoint,

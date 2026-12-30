@@ -196,6 +196,45 @@ export function hidden(life: EnemyLife) {
 
 指针使用 `menuHit(battle, { x, y })`，可得到选项索引、`'previous'`、`'next'`、`'back'` 或 `undefined`。表头里的返回和翻页跟着表格移动。作者改过坐标的选项优先命中，点在状态条上也能选中同一行。
 
+### 追踪一个护盾
+
+![三名敌人分别疲惫、可饶恕和同时处于两种状态](images/targets-dual.png)
+
+`battle:status` 报告队员与敌人身上的临时效果。`target` 是效果 ID，`data.unit` 是单位实例 ID，`data.index` 是对应阵营的原下标。同名单位可以分别处理。读数比较的是**一次提交前后**，所以事务回滚、重复绘制、同一步内没有净变化的刷新都不会发出新通知。晚安装用 `statusReadout(b, 'enemy', 0)` 读取现状。`menu:target` 在当前行的临时状态变化时也会更新，`statuses` 为空时省略。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles, layers } from 'project-ultra/player'
+
+export function shell(b: Encounter) {
+  b.scope.on('battle:status', ({ data: d }) => {
+    if (d.battle !== b || d.id !== 'shell' || d.side !== 'enemy') return
+    if (d.previous?.shield && !d.current?.shield)
+      b.scope.emit('user:shellGone', { who: d.index }, d.unit)
+  })
+  styles.target.patch(b.scope, (s, { target }) => {
+    const shield = target.statuses?.find((v) => v.id === 'shell')?.shield
+    if (!shield) return s
+    return {
+      ...s,
+      badges: s.badges?.map((v) => (v.id === 'shell' ? { ...v, text: String(shield), width: 38 } : v)),
+    }
+  })
+  layers.badge.wrap(b.scope, ({ c, rect, badge }, paint) => {
+    if (badge.id === 'shell') {
+      c.fillStyle = '#315590'
+      c.fillRect(rect.x, rect.y + 2, rect.w, rect.h - 4)
+    }
+    paint()
+  })
+  b.combat.affect('enemy', 0, { id: 'shell', name: '护盾', shield: 16, turns: 3 })
+}
+```
+
+`accent` 是目标名下半部的颜色。设为 `false` 保持纯色。双状态默认用黄蓝两色和两个独立标记。标记超过可用宽度时，`layers.badge` 会收到一格 `overflow` 和 `hidden` 列表。自定义画笔可以调用 `paintTargetBadge`，也可以完全接管该格。
+
+[状态提交测试](../tests/status-events.test.mjs) · [字体、标记与命中测试](../tests/targets.test.mjs)
+
 ### 改变站位时对齐气泡和攻击
 
 `enemyPlacement(battle, index, shift, entrance)` 给出当前敌人的中心、缩放和气泡留白。`shift` 从站定时的 0 变到闪避期间的 1。`entrance` 从入场的 1 变到站稳时的 0。只给某个人加位移时，可以使用它自己的作用域。在下例中，部署的敌人每一轮交替前进、后退。进入闪避框时平滑回到预留位置。

@@ -76,9 +76,9 @@ export {
   type TargetView,
   type TargetStyle,
   type TargetMeter,
-  type TargetBadge,
   type TargetStatView,
 } from './battle/targets.ts'
+export { paintTargetBadge, type TargetBadge, type TargetBadgeView } from './battle/badges.ts'
 export { traceBoundary } from './arena/border.ts'
 export { partyCards } from './battle/hud.ts'
 export {

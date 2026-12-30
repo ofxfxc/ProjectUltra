@@ -53,6 +53,8 @@ export class StyleLayer<S extends object, C extends object> {
 }
 
 function validateTarget(style: TargetStyle) {
+  if (style.accent !== undefined && style.accent !== false && typeof style.accent !== 'string')
+    throw new TypeError('目标名渐变色无效')
   if (style.name !== undefined && typeof style.name !== 'string') throw new TypeError('目标名必须是文字')
   if (
     style.meters !== undefined &&
@@ -75,6 +77,7 @@ function validateTarget(style: TargetStyle) {
         (m) =>
           !m?.id ||
           typeof m.color !== 'string' ||
+          (m.width !== undefined && (!Number.isFinite(m.width) || m.width < 1)) ||
           (m.text !== undefined && typeof m.text !== 'string') ||
           (m.glyph !== undefined &&
             (!Array.isArray(m.glyph) || m.glyph.some((s: unknown) => typeof s !== 'string'))),

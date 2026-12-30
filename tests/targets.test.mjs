@@ -213,3 +213,45 @@ test('触摸多页选敌时末行优先于原说明栏，返回和翻页只占�
   assert.equal(menuHit(b, { x: 112, y: 162 }), 'back')
   assert.equal(menuHit(b, { x: 32, y: 339 }), undefined)
 })
+
+test('疲惫加可饶恕使用双色提示。状态过多时保留重要标记和剩余计数，单格画笔可以替换', () => {
+  const { b, rows, columns, draw, printed } = fresh('zh-CN')
+  b.choose(0)
+  Object.assign(b.combat.enemies[0], { tired: true, mercy: 100 })
+  for (let i = 0; i < 8; i++)
+    b.combat.affect('enemy', 0, { id: 'coat-' + i, name: '冗长状态名称', turns: i + 1 })
+  const seen = []
+  const child = b.scope.fork()
+  layers.badge.wrap(child, (v, next) => {
+    seen.push(v)
+    if (v.badge.id !== 'ready') next()
+  })
+  draw()
+  assert.equal(rows[0].style.accent, '#62bdff')
+  assert.deepEqual(
+    seen.slice(0, 2).map((v) => v.badge.id),
+    ['ready', 'tired'],
+  )
+  const last = seen.at(-1)
+  assert.equal(last.badge.id, 'overflow')
+  assert.equal(last.hidden.length, 10 - (seen.length - 1))
+  assert.ok(printed.some((w) => w.value === '+' + last.hidden.length))
+  for (const { rect } of seen) assert.ok(rect.x + rect.w < columns[0].rect.x)
+  const amount = seen.length
+  child.dispose()
+  const custom = []
+  layers.badge.wrap(b.scope, (v) => custom.push(v))
+  styles.target.patch(b.scope, (s) => ({
+    ...s,
+    accent: false,
+    badges: [{ id: 'cost', color: '#fff', width: 32 }],
+  }))
+  draw()
+  assert.equal(seen.length, amount)
+  assert.equal(custom[0].style.accent, false)
+  assert.deepEqual(
+    custom.map((v) => v.rect.w),
+    [32, 32, 32],
+  )
+  assert.deepEqual(b.events.diagnostics.issues, [])
+})

@@ -3,7 +3,8 @@ import { targetReadout, type MenuButton, type TargetReadout, type Rect } from '.
 import { targetTools } from './hit.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
-import { stamp, text } from '../paint.ts'
+import { layoutBadges, drawBadges, type TargetBadge } from './badges.ts'
+import { text } from '../paint.ts'
 import { fitLabel, label, limit, type Typeface } from '../typography.ts'
 
 /** @brief 一栏读数。fraction 在 0 至 1 之间。文字可用问号或留空，真实数值不会被改变。 */
@@ -17,18 +18,12 @@ export interface TargetMeter {
   ink?: string
 }
 
-/** @brief 跟在名字之后的图标或短标签。图案用 # 表示实心像素。 */
-export interface TargetBadge {
-  id: string
-  color: string
-  glyph?: readonly string[]
-  text?: string
-}
-
 /** @brief 一个目标的名称、图标和读数。默认 HP 向上取整，饶恕值达到 100 时显示星标。 */
 export interface TargetStyle extends Typeface {
   name?: string
   color?: string
+  /** @brief 名字底部的第二种颜色。false 保持纯色。 */
+  accent?: string | false
   badges?: readonly TargetBadge[]
   meters?: readonly TargetMeter[]
   meterWidth?: number
@@ -83,8 +78,7 @@ function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
   const badges: TargetBadge[] = []
   if (ready) badges.push({ id: 'ready', color: gold, glyph: star })
   if (t.tired) badges.push({ id: 'tired', color: blue, glyph: sleep })
-  const unit = t.side === 'enemy' ? b.combat.enemies[t.index] : b.combat.party[t.index]
-  for (const status of unit.statuses)
+  for (const status of t.statuses ?? [])
     badges.push({
       id: status.id,
       color: status.harmful ? '#ff8294' : '#a6ffcd',
@@ -116,6 +110,7 @@ function defaults({ battle: b, button, target: t }: TargetRow): TargetStyle {
   return {
     name: button.opt.text,
     color: ready ? gold : t.tired ? blue : t.hp ? '#fff' : '#ff6571',
+    accent: ready && t.tired ? blue : false,
     meters,
     badges,
   }
@@ -157,6 +152,21 @@ export function paintTargetStat({ c, style, meter, rect, button, heading }: Read
   label(c, fit.value, left, cy, w - 6, fit.size, meter.ink ?? '#fff', style.font)
 }
 
+function nameInk({ style, c, time }: TargetView, cy: number, size: number) {
+  const base = style.color ?? '#fff'
+  if (!style.accent) return base
+  const paint = c.createLinearGradient?.(0, cy - size * 0.45, 0, cy + size * 0.45)
+  if (!paint) return base
+  // 先交给画布解析 CSS 颜色。非法值沿用之前的有效色，不让整行因 addColorStop 失败而消失。
+  c.fillStyle = '#fff'
+  c.fillStyle = base
+  const middle = 0.5 + 0.09 * Math.sin(time * 3)
+  paint.addColorStop(middle - 0.22, c.fillStyle)
+  c.fillStyle = style.accent
+  paint.addColorStop(middle + 0.22, c.fillStyle)
+  return paint
+}
+
 /** @brief 在按钮的实际范围内先分配状态列，再按剩余宽度排版名字和标记。 */
 export function paintTarget(view: Readonly<TargetView>) {
   const { c, battle, button, style } = view
@@ -185,19 +195,8 @@ export function paintTarget(view: Readonly<TargetView>) {
   const left = x + Math.min(46, Math.max(20, Math.floor(w * 0.16)))
   const space = start - gap - left
   if (space < 10) return
-  const marks: Array<{ badge: TargetBadge; width: number; scale: number }> = []
-  let reserve = 0
-  if (Array.isArray(style.badges))
-    for (const badge of style.badges) {
-      const cols = badge.glyph?.reduce((n: number, row: string) => Math.max(n, row.length), 0) ?? 0
-      const scale = cols ? Math.min(2, Math.floor((h - 3) / badge.glyph.length)) : 1
-      const width = cols
-        ? cols * scale
-        : Math.ceil(fitLabel(c, badge.text ?? '', 72, 16, 14, style.font).width)
-      if (!width || width + 12 + reserve > space * 0.52) continue
-      reserve += width + 12
-      marks.push({ badge, width, scale })
-    }
+  const { marks, reserve } = layoutBadges(view, space)
+  const size = limit(style.size, 24, 10, h)
   c.save()
   c.beginPath()
   c.rect(x, y, w, h)
@@ -208,25 +207,11 @@ export function paintTarget(view: Readonly<TargetView>) {
     left,
     cy,
     space - reserve,
-    limit(style.size, 24, 10, h),
-    style.color ?? '#fff',
+    size,
+    nameInk(view, cy, size),
     style.font,
   )
-  let cursor = left + Math.ceil(fit.width)
-  for (const { badge, width, scale } of marks) {
-    cursor += 12
-    if (badge.glyph)
-      stamp(
-        c,
-        badge.glyph,
-        cursor,
-        cy - Math.floor((badge.glyph.length * scale) / 2),
-        scale,
-        badge.color,
-      )
-    else label(c, badge.text ?? '', cursor, cy, width, 16, badge.color, style.font)
-    cursor += width
-  }
+  drawBadges(view, marks, left + Math.ceil(fit.width))
   c.restore()
 }
 
