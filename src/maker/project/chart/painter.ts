@@ -1,0 +1,63 @@
+/** @file 给试跑和正式游戏装载相同的图集。没有画笔时引擎仍使用原判定和颜色。 */
+import type { ArtBook } from '../../../author/index.ts'
+import type { Bullet, Plugin } from '../../../engine/index.ts'
+import { drawAsset, wrapProjectile } from '../../../player/index.ts'
+import { inkScale, invisible } from './ink.ts'
+import { pictureKind, pictureOf, type Picture } from './image.ts'
+
+/** @brief 仅计算造型绘制的角度。改变图像朝向不使碰撞体或轨迹跟着转向。 */
+export function tilt(b: Bullet, mode: Picture['turn']) {
+  if (mode === 'upright') return 0
+  if (mode === 'flight' && (b.dx || b.dy)) return Math.atan2(b.dy, b.dx)
+  return b.angle
+}
+export function inkForShots(book: ArtBook): Plugin {
+  const catalog = new Map(book.sources.map((s) => [s.id, s.asset]))
+  const anchor = { x: 0.5, y: 0.5 }
+  return {
+    id: 'pier/art-shots',
+    api: 1,
+    setup(api) {
+      wrapProjectile(
+        api,
+        pictureKind,
+        ({ c, bullet: b }, next) => {
+          const style = pictureOf(b)
+          const sheet = style && catalog.get(style.source)
+          if (!style || !sheet || !Object.hasOwn(sheet.clips, style.clip) || b.age < b.warning)
+            return next()
+          const h = b.shape?.type === 'rect' ? b.shape.height : b.radius * 2
+          const w =
+            b.shape?.type === 'rect'
+              ? b.shape.width
+              : b.shape?.type === 'capsule'
+                ? b.shape.length + 2 * b.radius
+                : h
+          if (!(w && h)) return next()
+          if (style.draw === 'over') next()
+          c.save()
+          let hidden = false
+          try {
+            c.translate(Math.round(b.x), Math.round(b.y))
+            c.rotate(tilt(b, style.turn))
+            const scale = (inkScale(sheet, style.clip, w, h) * style.scale) / 100
+            const sample = drawAsset(c, sheet, 0, 0, [{ name: style.clip }], b.age - b.warning, {
+              anchor,
+              rate: style.rate / 100,
+              scale,
+            })
+            hidden = invisible(sample.frame, scale)
+          } finally {
+            c.restore()
+          }
+          if (
+            style.draw === 'beneath' ||
+            (hidden && style.draw === 'instead' && b.rule !== 'decoration')
+          )
+            next()
+        },
+        -10,
+      )
+    },
+  }
+}

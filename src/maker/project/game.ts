@@ -1,5 +1,6 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
+import { inkForShots } from './chart/painter.ts'
 import { roomLogic } from './logic/runtime.ts'
 import { lensPlan } from './lens/binding.ts'
 import { storyboards } from './storyboards.ts'
@@ -57,7 +58,10 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   const plugins: Plugin[] = []
   const blocking = stageBlocking(draft)
   if (blocking) plugins.push(blocking)
-  if (draft.art) plugins.push(costumes(draft.art))
+  if (draft.art) {
+    plugins.push(costumes(draft.art))
+    if (draft.waves.some((w) => w.chart)) plugins.push(inkForShots(draft.art))
+  }
   const colors = appearance(draft)
   if (colors) plugins.push(colors)
   if (places.some(([, page]) => page.map.ground)) plugins.push(groundStory(draft))

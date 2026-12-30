@@ -11,7 +11,10 @@ export function notation(w: Score) {
   if (w.chart) {
     const data = readChart(w.chart)
     // 只保留会影响物理和触发顺序的数据。轨道改名不作废录像，也不把作者备注写进按键文件。
-    for (const row of data.cues) row.title = ''
+    for (const row of data.cues) {
+      row.title = ''
+      if (row.kind === 'fire') delete row.image
+    }
     base.push(data)
   }
   return JSON.stringify(base)

@@ -1,5 +1,6 @@
 /** @file 弹幕时间轴的交换格式。位置按框内百分比，时间按毫秒，角度按顺时针度数。 */
 import type { Contact, HitRule, Pull, SoulMode } from '../../../engine/index.ts'
+import type { Picture } from './image.ts'
 import type { Channel, Write } from '../signals.ts'
 
 export const kinds = ['fire', 'frame', 'heart', 'mark'] as const
@@ -121,6 +122,7 @@ export interface Fire extends Schedule, Params<typeof fireKeys> {
   shape: (typeof shapes)[number]
   rule: HitRule
   paint: (typeof paints)[number]
+  image?: Picture
   /** @brief 保留穿透的弹体，供激光与旋转障碍物使用。 */
   persistent: boolean
   outside: boolean

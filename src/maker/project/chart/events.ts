@@ -22,6 +22,7 @@ export interface ChartEvent {
 function copy(c: Cue): Cue {
   const out = { ...c }
   if (c.when) out.when = { ...c.when }
+  if (out.kind === 'fire' && out.image) out.image = { ...out.image }
   if (out.kind === 'mark' && out.send) out.send = { ...out.send }
   if (out.kind === 'fire' && out.end) out.end = { ...out.end }
   return out

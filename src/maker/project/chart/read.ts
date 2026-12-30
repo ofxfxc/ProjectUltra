@@ -1,5 +1,6 @@
 /** @file 从不可信剧本恢复弹幕时间轴。先断开引用，后检查图结构、时间与最坏情况下的开销。 */
 import { integer, object, pick, valid } from '../schema.ts'
+import { readPicture } from './image.ts'
 import { channels, writes } from '../signals.ts'
 import {
   aims,
@@ -88,6 +89,7 @@ export function readCue(v: unknown, path = 'cue'): Cue {
         shape: pick(shapes, c.shape, path + '.shape'),
         rule: pick(rules, c.rule, path + '.rule'),
         paint: pick(paints, c.paint, path + '.paint'),
+        ...(c.image === undefined ? {} : { image: readPicture(c.image, path + '.image') }),
         persistent: flag(c.persistent, path + '.persistent'),
         outside: flag(c.outside, path + '.outside'),
         graze: flag(c.graze, path + '.graze'),
