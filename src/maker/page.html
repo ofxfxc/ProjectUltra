@@ -441,6 +441,10 @@
                 <span data-t="logic.title"></span>
                 <small id="logic-count"></small>
               </button>
+              <button id="wire-open" class="art-entry" aria-haspopup="dialog">
+                <span data-t="wire.title"></span>
+                <small id="wire-count"></small>
+              </button>
               <details id="climate">
                 <summary>
                   <span data-t="sky.title"></span>
@@ -1139,6 +1143,67 @@
       </div>
     </div>
     <output id="note" role="status" hidden></output>
+    <dialog id="wire-dialog" aria-labelledby="wire-title">
+      <div class="wire-head">
+        <h2 id="wire-title" data-t="wire.title"></h2>
+        <small id="wire-usage"></small>
+        <button id="wire-cancel" data-t="talk.cancel"></button>
+        <button class="primary" id="wire-apply" data-t="wire.apply"></button>
+      </div>
+      <div class="wire-body">
+        <div class="wire-book">
+          <input id="wire-search" type="search" autocomplete="off" data-hint="wire.find" />
+          <div id="wire-index" data-hint="wire.title" role="group"></div>
+        </div>
+        <div class="wire-detail">
+          <div class="wire-heading">
+            <span id="wire-letter"></span>
+            <div>
+              <h3 data-t="wire.label"></h3>
+              <small data-t="wire.page"></small>
+            </div>
+          </div>
+          <div id="wire-names">
+            <label lang="zh-CN">
+              <span>简体中文</span>
+              <input id="wire-zh-CN" />
+            </label>
+            <label lang="en">
+              <span>English</span>
+              <input id="wire-en" />
+            </label>
+            <label lang="ja">
+              <span>日本語</span>
+              <input id="wire-ja" />
+            </label>
+          </div>
+          <div id="wire-near">
+            <small data-t="wire.neighbors"></small>
+            <div id="wire-neighbors"></div>
+          </div>
+          <div class="wire-guide">
+            <small data-t="wire.visit"></small>
+            <small data-t="wire.commit" id="wire-dirty" hidden></small>
+          </div>
+          <div class="wire-pair">
+            <section>
+              <h3>
+                <span data-t="wire.sources"></span>
+                <span id="wire-source-n"></span>
+              </h3>
+              <div id="wire-sources" class="wire-list"></div>
+            </section>
+            <section>
+              <h3>
+                <span data-t="wire.readers"></span>
+                <span id="wire-reader-n"></span>
+              </h3>
+              <div id="wire-readers" class="wire-list"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <dialog id="share-dialog" aria-labelledby="publish">
       <div class="bar">
         <h2 data-t="publish" id="publish"></h2>

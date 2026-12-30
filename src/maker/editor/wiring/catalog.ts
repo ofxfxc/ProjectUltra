@@ -2,7 +2,8 @@
 import type { Draft } from '../../project/draft.ts'
 import { districts } from '../../project/atlas.ts'
 import { members } from '../../project/members.ts'
-import { signalFact, factChannel } from '../../project/tactics.ts'
+import type { Order } from '../../project/logic/model.ts'
+import { signalFact, factChannel, type Check } from '../../project/tactics.ts'
 import { missing } from '../../project/logic/references.ts'
 import { effectOf } from '../../project/motion-events.ts'
 import { channels, type Channel, type Write } from '../../project/signals.ts'
@@ -29,21 +30,26 @@ export interface Port {
   inactive: boolean
   /** @brief 未设置表示条件或事件订阅。 */
   write?: Write
+  /** @brief 只说明这一个条件的取值，最终结果仍由整组条件决定。 */
+  match?: boolean | Pick<Check, 'op' | 'value'>
+  phase?: Order['phase']
 }
 export type Circuit = { inputs: Port[]; outputs: Port[] }
-type Emit = (key: string | undefined, at: Address, write?: Write, inactive?: boolean) => void
+type Emit = (key: string | undefined, at: Address, info?: Partial<Omit<Port, 'key' | 'at'>>) => void
 function piece(add: Emit, room: string, p: Piece) {
   const { id } = p
-  if (p.show === 'on' || p.show === 'off') add(p.watch, { kind: 'visible', room, id })
+  if (p.show === 'on' || p.show === 'off')
+    add(p.watch, { kind: 'visible', room, id }, { match: p.show === 'on' })
   add(p.pose, { kind: 'pose', room, id })
-  if (p.act === 'door') add(p.route?.require, { kind: 'door', room, id })
-  if (p.act !== 'idle' && p.write !== 'none') add(p.channel, { kind: 'piece', room, id }, p.write)
+  if (p.act === 'door') add(p.route?.require, { kind: 'door', room, id }, { match: !p.route?.unless })
+  if (p.act !== 'idle' && p.write !== 'none')
+    add(p.channel, { kind: 'piece', room, id }, { write: p.write })
   if (p.act !== 'talk') return
   for (const [line, row] of (p.speech ?? []).entries()) {
     const record = (d: Decision, answer?: number) => {
       const at: Address = { kind: 'speech', room, id, line, ...(answer === undefined ? {} : { answer }) }
-      for (const t of d.tests ?? []) add(t.key, at)
-      if (d.send) add(d.send.channel, at, d.send.write)
+      for (const t of d.tests ?? []) add(t.key, at, { match: !t.off })
+      if (d.send) add(d.send.channel, at, { write: d.send.write })
     }
     record(row)
     row.answers?.forEach(record)
@@ -55,16 +61,19 @@ function rooms(d: Draft, add: Emit) {
     const floor = page.map.ground
     if (floor) {
       for (const key of Object.keys(floor.layers)) add(key, { kind: 'floor', room })
-      for (const t of floor.plates) add(t.channel, { kind: 'plate', room, cell: t.cell }, t.write)
+      for (const t of floor.plates)
+        add(t.channel, { kind: 'plate', room, cell: t.cell }, { write: t.write, phase: t.edge })
     }
     for (const [index, t] of (page.climate ?? []).entries())
-      add(t.when, { kind: 'climate', room, index })
-    for (const s of page.lens?.shots ?? []) add(s.when, { kind: 'lens', room, id: s.id })
+      add(t.when, { kind: 'climate', room, index }, { match: !t.unless })
+    for (const s of page.lens?.shots ?? [])
+      add(s.when, { kind: 'lens', room, id: s.id }, { match: !s.unless })
     for (const r of page.logic ?? []) {
       const at: Address = { kind: 'logic', room, id: r.id }
       const inactive = !r.enabled || missing(page, r).length > 0
-      for (const t of r.tests) if (t.type === 'gate') add(t.key, at, undefined, inactive)
-      for (const t of r.actions) if (t.type === 'wire') add(t.channel, at, t.write, inactive)
+      for (const t of r.tests) if (t.type === 'gate') add(t.key, at, { inactive, match: !t.not })
+      for (const t of r.actions)
+        if (t.type === 'wire') add(t.channel, at, { write: t.write, inactive, phase: t.phase })
     }
   }
 }
@@ -72,8 +81,9 @@ function battles(d: Draft, add: Emit) {
   for (const { key: foe, role } of members(d)) {
     for (const r of role.tactics?.rules ?? []) {
       const at: Address = { kind: 'tactics', foe, index: r.id }
-      for (const t of r.tests) if (signalFact(t.fact)) add(factChannel(t.fact), at)
-      if (r.send) add(r.send.channel, at, r.send.write)
+      for (const t of r.tests)
+        if (signalFact(t.fact)) add(factChannel(t.fact), at, { match: { op: t.op, value: t.value } })
+      if (r.send) add(r.send.channel, at, { write: r.send.write })
     }
   }
   for (const group of d.lineups ?? []) {
@@ -86,8 +96,7 @@ function battles(d: Draft, add: Emit) {
           add(
             s.channel,
             { kind: 'payout', battle: group.id, foe, ending },
-            s.write,
-            !!foe && !group.actors.includes(foe),
+            { write: s.write, inactive: !!foe && !group.actors.includes(foe) },
           )
       }
     }
@@ -105,7 +114,7 @@ function art(d: Draft, add: Emit) {
       }
       for (const o of r.outputs ?? []) {
         const a = effectOf(o.signal)
-        if (a && 'channel' in a) add(a.channel, at, a.write)
+        if (a && 'channel' in a) add(a.channel, at, { write: a.write })
       }
     }
   }
@@ -115,10 +124,10 @@ function art(d: Draft, add: Emit) {
 export function wiring(d: Draft) {
   const result = {} as Record<Channel, Circuit>
   for (const c of channels) result[c] = { inputs: [], outputs: [] }
-  const add: Emit = (key, at, write, inactive = false) => {
+  const add: Emit = (key, at, info) => {
     if (!key || !isChannel(key)) return
-    const target = write ? result[key].outputs : result[key].inputs
-    target.push({ key, at, inactive, ...(write && { write }) })
+    const target = info?.write ? result[key].outputs : result[key].inputs
+    target.push({ key, at, inactive: false, ...info })
   }
   rooms(d, add)
   battles(d, add)

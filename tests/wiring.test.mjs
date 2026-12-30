@@ -29,6 +29,12 @@ test('同一份索引看见机关、对话、楼层、机位、战果和物件�
   assert.ok(w.F.inputs.some((p) => p.at.kind === 'lens' && p.at.id === 'shadow'))
   assert.ok(w.E.inputs.some((p) => p.at.kind === 'pose'))
   assert.ok(w.E.inputs.some((p) => p.at.kind === 'floor'))
+  assert.equal(w.E.inputs.find((p) => p.at.kind === 'logic').match, false)
+  assert.deepEqual(
+    w.C.outputs.map((p) => p.phase),
+    ['enter', 'leave'],
+  )
+  assert.equal(w.D.inputs.find((p) => p.at.kind === 'visible' && p.at.id === 'prop-up').match, true)
   assert.ok(w.E.outputs.some((p) => p.at.kind === 'logic' && p.at.room === 'room-span'))
   for (const [key, row] of Object.entries(w)) {
     if (key === 'O') assert.ok(!occupied(row))
@@ -54,7 +60,7 @@ test('没有接线或被停用时仍保留编辑位置，启用后才算作写�
 test('美术输出、选招、跨场次结算和地面编辑均能反查，保留重复操作', () => {
   const d = fresh()
   const test = nextRule([], 0)
-  test.tests = [{ fact: 'wireD', op: '=', value: 1 }]
+  test.tests = [{ fact: 'wireD', op: 'eq', value: 1 }]
   test.send = { channel: 'B', write: 'toggle' }
   d.tactics = { rules: [test], fallback: 0 }
   const signal = { channel: 'D', write: 'on' }
@@ -94,6 +100,7 @@ test('美术输出、选招、跨场次结算和地面编辑均能反查，保�
   assert.equal(w.C.outputs.length, 2)
   assert.equal(w.C.inputs[0].at.kind, 'climate')
   assert.equal(w.D.inputs[0].at.kind, 'tactics')
+  assert.deepEqual(w.D.inputs[0].match, { op: 'eq', value: 1 })
   assert.ok(activeOutput(w.D))
   assert.ok(!activeOutput(w.E) && occupied(w.E))
 })

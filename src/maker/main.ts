@@ -6,6 +6,8 @@ import { languages } from './project/draft.ts'
 import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
+import { wirePanel } from './editor/wiring/panel.ts'
+import { wireNavigator } from './editor/wiring/visit.ts'
 import { artPanel } from './editor/art/panel.ts'
 import { audition } from './editor/audition.ts'
 import { FieldLog } from './editor/field-log.ts'
@@ -185,7 +187,8 @@ function settle() {
   if (stage.mode) book.refresh(false)
 }
 files(book, kit, settle)
-artPanel(book, settle)
+const openArt = artPanel(book, settle)
+wirePanel(book, wireNavigator(book, panel.rules, openArt), settle)
 setText(el('version'), 'ProjectUltra ' + kit.version)
 book.persist()
 book.refresh(true)

@@ -27,7 +27,7 @@ function release(dialog: HTMLDialogElement) {
 }
 
 /** @brief 独立管理结构刷新和预演刷新。输入、拖动只更新当前读数。 */
-function open(s: Session) {
+export function openLogic(s: Session, id?: string) {
   const dialog = el<HTMLDialogElement>('logic-dialog')
   if (dialog.open) return
   mounted.get(dialog)?.abort()
@@ -37,6 +37,7 @@ function open(s: Session) {
   const { tr, page } = s
   s.history.split()
   const b = new RuleBook(page.logic)
+  if (id) b.select(b.rows.findIndex((r) => r.id === id))
   const list = select('logic-list')
   const ui: Refresh = {
     preview: paint,
@@ -156,7 +157,7 @@ function open(s: Session) {
 }
 
 export function logicPanel(s: Session) {
-  button('logic-open').onclick = () => open(s)
+  button('logic-open').onclick = () => openLogic(s)
   return () => {
     const count = s.page.logic?.length ?? 0
     const lost = s.page.logic?.filter((r) => missing(s.page, r).length).length ?? 0

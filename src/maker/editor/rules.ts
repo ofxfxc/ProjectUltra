@@ -233,6 +233,11 @@ export class RulePanel {
     this.open(true)
   }
 
+  /** @brief 打开指定编队的基础设置，保留当前角色。 */
+  showLineup(id: string) {
+    this.book.battle = id
+    this.open(false)
+  }
   private open(value: boolean) {
     this.opened = value
     this.book.pane = 'battle'

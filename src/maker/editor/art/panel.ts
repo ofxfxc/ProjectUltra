@@ -94,11 +94,12 @@ export function artPanel(session: Session, settle: () => void) {
     button('art-apply').disabled = flag
     for (const k of ['art-undo', 'art-redo', 'art-save']) button(k).inert = flag
   }
-  function open(piece: boolean) {
+  function open(piece: boolean, slot?: string, index?: number) {
     if (modal.open) return
     settle()
     const p = piece ? session.board.selected(session.page) : undefined
-    w = new Workspace(session.draft, p ? 'npc/' + p.id : 'enemy/' + session.foe)
+    w = new Workspace(session.draft, slot ?? (p ? 'npc/' + p.id : 'enemy/' + session.foe))
+    if (w.key === slot && index !== undefined) w.input = w.current?.binding.routes?.[index]?.input ?? ''
     lock(false)
     el<HTMLDetailsElement>('art-keys').open = false
     el<HTMLDetailsElement>('art-cut').open = false
@@ -228,4 +229,5 @@ export function artPanel(session: Session, settle: () => void) {
   button('art-json').onclick = () => void exportSheet('json')
   button('art-png').onclick = () => void exportSheet('png')
   button('art-package').onclick = () => void exportSheet('zip')
+  return (slot: string, index: number) => open(false, slot, index)
 }

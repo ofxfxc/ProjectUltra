@@ -22,13 +22,14 @@ function release(dialog: HTMLDialogElement) {
 
 const cleanup = new WeakMap<HTMLDialogElement, () => void>()
 
-function open(s: Session) {
+export function openLens(s: Session, id?: string) {
   const modal = el<HTMLDialogElement>('lens-dialog')
   if (modal.open) return
   // 关闭事件可延至下一帧。再次打开前先释放上一次的世界和输入，避免旧订阅残留。
   cleanup.get(modal)?.()
   s.history.split()
   const b = new LensBook(s.page.lens)
+  if (id) b.select(b.shots.findIndex((row) => row.id === id))
   const scene = new LensPreview(s, b)
   const clicks = new AbortController()
   const player = transport(s, b, scene)
@@ -75,7 +76,7 @@ function open(s: Session) {
 
 export function lensPanel(s: Session) {
   const remove = button('lens-remove')
-  button('lens-open').onclick = () => open(s)
+  button('lens-open').onclick = () => openLens(s)
   remove.onclick = () =>
     s.editPage((page) => {
       delete page.lens

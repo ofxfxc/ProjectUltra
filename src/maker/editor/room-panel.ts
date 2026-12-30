@@ -1,4 +1,5 @@
 /** @file 通过稳定编号选择地图。缩略图不创建虚拟世界，不会触发剧情、拾取或存档。 */
+import { wireCount } from './wiring/panel.ts'
 import { gardenKind, gardenSolids } from '../../kit/index.ts'
 import { districts, maxRooms, nameOfRoom, roomTitleLimit, type District } from '../project/atlas.ts'
 import { facings, homeId } from '../project/route.ts'
@@ -130,6 +131,7 @@ export function roomPanel(s: Session) {
     climate()
     lens()
     logic()
+    wireCount(s)
     setText(el('room-title'), s.tr('room.place') + ' · ' + tag)
     setText(el('room-hint'), count + ' / ' + maxRooms + ' · ' + s.tr(full ? 'room.full' : 'room.hint'))
     if (place.value !== (page.place?.[tag] ?? '')) place.value = page.place?.[tag] ?? ''
