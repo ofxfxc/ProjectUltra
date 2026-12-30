@@ -1,6 +1,7 @@
 /** @file 把远景、立体几何、角色、光效和游戏界面组合。静态层只随镜头或场景状态刷新。 */
 import { Projection, type Game, type Point3 } from '../../engine/index.ts'
 import { Pixel, facet } from '../../kit/art/pixel.ts'
+import { PixelModel } from '../../player/space/model.ts'
 import { PixelStage } from '../../player/space/stage.ts'
 import type { Ink } from '../../player/paint.ts'
 import { folding, clock, stand, stepPlate, board } from './layout.ts'
@@ -16,6 +17,8 @@ import { headlandScene, type TideScene } from './scene.ts'
 export class Harbor {
   readonly stage = new PixelStage()
   private readonly base = new PixelStage()
+  private readonly pier = new PixelModel(jetty)
+  private tower?: { lit: boolean; model: PixelModel }
   private last = ''
   begin(c: Ink, lens: Projection, time: number, lit: boolean, rung: boolean, open: boolean) {
     const fold = folding(lens.pose.tilt)
@@ -23,8 +26,9 @@ export class Harbor {
     const key = Object.values(lens.pose).join('/') + '!' + [lit, rung, open].join()
     if (this.last !== key) {
       this.base.begin(lens)
-      jetty(this.base)
-      lighthouse(this.base, lit)
+      if (this.tower?.lit !== lit) this.tower = { lit, model: new PixelModel((s) => lighthouse(s, lit)) }
+      this.pier.draw(this.base)
+      this.tower.model.draw(this.base)
       bridge(this.base, fold, rung, open)
       this.last = key
     }

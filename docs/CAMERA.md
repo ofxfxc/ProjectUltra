@@ -118,7 +118,9 @@ export function drawDoor(stage: PixelStage, angle: number, lit: boolean) {
 
 先 `stage.begin(camera)`，再画场景，在绘制完所有遮挡物之后调用返回的拾取函数。`angle` 可以接[姿势轨道](BEHAVIOUR.md#关键姿势命中帧和动画中断)。`pivot` 允许把轴放在模型任意一点，`scale` 使用统一正缩放。`rotation` 依次绕 x、y、z 转动，单位是弧度。`apply` 把挂点转到世界空间，`rotate` 只改变方向。`color` 可按部件名重着色，返回 `null` 跳过当前面。已有造型函数只依赖 `PixelGeometry` 时，可以直接画到舞台，也可以作为模型构造回调。
 
-[变换测试](../tests/transform3.test.mjs) · [模型与展开面逐像素比对](../tests/model.test.mjs)
+在[折潮岬](../src/example/tide/landscape.ts)中，码头模型在进入房间时建立，点灯后只重建塔楼模型。镜头变化时会重新投影，镜头静止时还可以复用深度缓冲。[塔楼的两根指针](../src/example/tide/lighthouse.ts)共用一个局部旋转中心，前后保留半个单位的间距。要给这座塔加飞行物的发射口，可以用 §axle.child(...).apply(...)§ 得到任意挂点的世界位置。
+
+[章节几何测试](../tests/tide-geometry.test.mjs) · [变换测试](../tests/transform3.test.mjs) · [模型与展开面逐像素比对](../tests/model.test.mjs)
 
 ### 缓存行走与动作帧
 

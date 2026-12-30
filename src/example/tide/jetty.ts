@@ -1,5 +1,5 @@
 /** @file 落日下的栈桥。木板、门闸与纸页的包边都由同一份地图坐标生成。 */
-import type { PixelStage } from '../../player/space/stage.ts'
+import type { PixelGeometry } from '../../player/space/model.ts'
 import { board, foot, stepPlate, planks, seal } from './layout.ts'
 import {
   Mason,
@@ -44,7 +44,7 @@ function lightPost(m: Mason, x: number, y: number, h: number, bulb: boolean) {
 }
 
 const wood = [0x433555, 0x493352, 0x4b3657, 0x523758, 0x493459, 0x443155]
-export function jetty(stage: PixelStage) {
+export function jetty(stage: PixelGeometry) {
   const m = new Mason(stage, 'jetty')
   const { x, y, end, front } = board,
     w = end - x,
@@ -142,7 +142,7 @@ export function jetty(stage: PixelStage) {
 }
 
 /** @brief 跨过踏板后，横向的金属路标在折页时沿高度展开。 */
-export function bridge(stage: PixelStage, fold: number, rung: boolean, open: boolean) {
+export function bridge(stage: PixelGeometry, fold: number, rung: boolean, open: boolean) {
   const m = new Mason(stage, 'bell')
   const { x, y } = stepPlate
   for (const [r, col] of [

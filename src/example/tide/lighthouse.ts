@@ -1,4 +1,6 @@
 /** @file 航标钟楼。塔顶透镜、表盘和指针各自占据真实的深度。 */
+import { Transform3 } from '../../engine/view/transform.ts'
+import { PixelModel, type PixelGeometry } from '../../player/space/model.ts'
 import type { PixelStage } from '../../player/space/stage.ts'
 import { clock } from './layout.ts'
 import {
@@ -25,7 +27,7 @@ const shine = [pale, gold, brass, copper, 0x713553]
 const dialZ = 93,
   radius = 32
 
-export function lighthouse(stage: PixelStage, lit: boolean) {
+export function lighthouse(stage: PixelGeometry, lit: boolean) {
   const m = new Mason(stage, 'tower')
   const { x, y } = clock
   // 石砌底座和镶边。不同高度的建筑与栈桥共用深度测试。
@@ -121,15 +123,25 @@ export function lighthouse(stage: PixelStage, lit: boolean) {
   }
 }
 
+function pointer(length: number, width: number, ink: number) {
+  const r = width / 2
+  return new PixelModel((s) =>
+    new Mason(s, 'tower').quad(ink, [r, 0, 0], [r, 0, length], [-r, 0, length], [-r, 0, 0]),
+  )
+}
+const axle = new Transform3({ x: clock.x, y: clock.y + 62, z: dialZ })
+const minute = pointer(21, 3, brass),
+  hour = pointer(15, 5, pale)
+
 export function hands(stage: PixelStage, angle: number, lit: boolean, time: number) {
   const m = new Mason(stage, 'tower'),
     { x, y } = clock
-  for (const [a, r, w, c] of [
-    [angle, 21, 3, lit ? jade : brass],
-    [angle / 12 + 2.5, 15, 5, pale],
-  ]) {
-    m.beam(x, y + 62, dialZ, x + Math.sin(a) * r, dialZ + Math.cos(a) * r, w, c)
-  }
+  // 长针在短针前半个单位。两针重合时也保留稳定的遮挡次序。
+  minute.draw(stage, {
+    transform: axle.child({ y: 0.5, rotation: { y: angle } }),
+    color: lit ? () => jade : undefined,
+  })
+  hour.draw(stage, { transform: axle.child({ rotation: { y: angle / 12 + 2.5 } }) })
   m.facade(x - 3, y + 63, dialZ - 3, 6, 6, lit ? light : gold)
   const v = Math.sin(time * 5.4) * 3
   m.quad(

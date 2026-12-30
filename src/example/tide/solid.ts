@@ -1,5 +1,6 @@
 /** @file 码头几何画笔。平面的细节由四个角定义，不需要为一条线生成六个面。 */
-import type { PixelStage, FaceColors } from '../../player/space/stage.ts'
+import type { PixelGeometry } from '../../player/space/model.ts'
+import type { FaceColors } from '../../player/space/stage.ts'
 import type { Point3 } from '../../engine/index.ts'
 
 export type Pigment = number | FaceColors
@@ -21,9 +22,9 @@ export const gilt = { top: gold, left: pale, front: brass, right: copper }
 
 /** @brief 相同的拾取名可以由若干个实体和装饰面共同组成。 */
 export class Mason {
-  readonly stage: PixelStage
+  readonly stage: PixelGeometry
   readonly id?: string
-  constructor(stage: PixelStage, id?: string) {
+  constructor(stage: PixelGeometry, id?: string) {
     this.stage = stage
     this.id = id
   }
