@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { signs } from '../src/example/signs.ts'
 import { project } from '../src/example/project.ts'
-import { I18n } from '../src/engine/index.ts'
+import { I18n, World } from '../src/engine/index.ts'
 
 /** @brief 记录实际绘制的位置和宽度，模拟全角字和半角拉丁字形。 */
 function render(i18n, hint) {
@@ -27,20 +27,36 @@ function render(i18n, hint) {
       labels.push({ text, x, y, max, natural, left: x - width / 2, right: x + width / 2 })
     },
   }
-  const world = {
+  const world = new World(
+    [
+      {
+        id: 'pier',
+        spawn: { x: 354, y: 350 },
+        bounds: { x: 0, y: 0, w: 960, h: 432 },
+        exits: [
+          { x: 220, y: 0, w: 5, h: 5, to: 'pier' },
+          { x: 940, y: 0, w: 5, h: 5, to: 'pier' },
+        ],
+        npcs:
+          hint !== undefined
+            ? [
+                {
+                  id: 'helper',
+                  name: 'Helper',
+                  x: 324,
+                  y: 330,
+                  lines: [{ text: '...' }],
+                  interaction: { promptY: hint - 330, promptX: 30 },
+                },
+              ]
+            : [],
+      },
+    ],
+    0,
+    undefined,
     i18n,
-    room: {
-      id: 'pier',
-      exits: [
-        { x: 220, to: 'pier' },
-        { x: 940, to: 'pier' },
-      ],
-    },
-    has: (key) => key === 'depart',
-    allows: () => true,
-    hero: { y: 350 },
-    nearby: hint && { id: 'helper', x: 354, y: hint + 100 },
-  }
+  )
+  world.record({ set: 'depart' })
   signs(c, world, 0, 200)
   return { boxes, labels }
 }
