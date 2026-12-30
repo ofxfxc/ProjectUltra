@@ -1,5 +1,6 @@
 /** @file 每个输入只绑定一次。打字或拖动期间保留浏览器焦点、光标和输入法。 */
 import { foeFields, type FoeField } from '../project/members.ts'
+import { cacheStatus } from './cache-panel.ts'
 import { phasePanel } from './phase-panel.ts'
 import { actPanel } from './act-panel.ts'
 import { rosterPanel } from './roster.ts'
@@ -281,7 +282,6 @@ export class Panel {
     button('undo').disabled = !s.history.canUndo
     button('redo').disabled = !s.history.canRedo
     this.shelf()
-    el('cache').parentElement!.classList.toggle('warning', !s.saved && !s.temporary)
-    setText(el('cache'), t(s.temporary ? 'copy.temp' : s.saved ? 'saveOk' : 'noSave'))
+    cacheStatus(s)
   }
 }

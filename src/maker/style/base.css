@@ -367,6 +367,35 @@ button.square {
 .status small {
   font-size: 12px;
 }
+.status.warning {
+  align-items: flex-start;
+}
+.status.warning #version {
+  display: none;
+}
+#cache-rescue,
+#cache-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+}
+#cache-rescue button {
+  font-size: 13px;
+  padding-inline: 10px;
+  white-space: normal;
+}
+#cache-choice {
+  flex-basis: 100%;
+  margin-top: 4px;
+}
+#cache-choice small {
+  width: 100%;
+}
+#cache-yes {
+  color: var(--pink);
+}
 #version {
   letter-spacing: 0.06em;
   font-family: ui-monospace, monospace;

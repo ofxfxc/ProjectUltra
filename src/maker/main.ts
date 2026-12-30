@@ -6,6 +6,7 @@ import { languages } from './project/draft.ts'
 import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
+import { cacheActions } from './editor/cache-panel.ts'
 import { monitor } from './editor/monitor/panel.ts'
 import { wirePanel } from './editor/wiring/panel.ts'
 import { wireNavigator } from './editor/wiring/visit.ts'
@@ -195,6 +196,7 @@ const openArt = artPanel(book, settle)
 const signals = wirePanel(book, wireNavigator(book, panel.rules, openArt), settle)
 const trace = monitor(book, panel.rules, signals)
 setText(el('version'), 'ProjectUltra ' + kit.version)
+cacheActions(book)
 book.persist()
 book.refresh(true)
 void font

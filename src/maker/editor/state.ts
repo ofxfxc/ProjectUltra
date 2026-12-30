@@ -4,8 +4,7 @@ import type { BattleLook, LookPart } from '../../player/index.ts'
 import type { Example } from '../examples/shelf.ts'
 import { district, type District } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
-import { fresh } from '../defaults.ts'
-import { importFile } from '../files.ts'
+import { DraftCache, type CacheIssue } from './draft-cache.ts'
 import { firstBattle, hasLineup } from '../project/lineups.ts'
 import { firstId, findRole } from '../project/members.ts'
 import type { Draft } from '../project/draft.ts'
@@ -16,30 +15,14 @@ import { Board } from './board.ts'
 import { History } from './history.ts'
 import { translator } from './labels.ts'
 
-const store = 'ultra:maker:pier:1'
-function initial() {
-  let raw: string | null = null
-  try {
-    raw = localStorage.getItem(store)
-  } catch {
-    return fresh()
-  }
-  if (raw)
-    try {
-      return importFile(raw)
-    } catch {
-      return fresh()
-    }
-  return fresh()
-}
-
 /** @brief 编辑状态与当前显示的取景点。选中哪个格子不计作剧本修改。 */
 export class Session {
   /** @brief 选项的值保持字母，只改可见标题。可直接用作 options 的回调。 */
   channel = (key: string) => (isChannel(key) ? channelTitle(this.draft, key) : key)
   readonly board = new Board()
   readonly sample = new LookSample()
-  private readonly primary = new History(initial())
+  readonly cache = new DraftCache()
+  private readonly primary = new History(this.cache.initial())
   readonly copies = new Map<Example, History>()
   private selected?: Example
   get example() {
@@ -56,7 +39,6 @@ export class Session {
   line: Line = 'hello'
   index = 0
   column = 2
-  saved = false
   refresh: (full: boolean) => void = () => {}
   get draft() {
     return this.history.draft
@@ -145,17 +127,8 @@ export class Session {
     return translator(this.draft.locale)
   }
 
-  persist() {
-    if (this.temporary) {
-      this.saved = false
-      return
-    }
-    try {
-      localStorage.setItem(store, JSON.stringify(this.draft))
-      this.saved = true
-    } catch {
-      this.saved = false
-    }
+  persist(confirmed?: CacheIssue) {
+    if (!this.temporary) this.cache.write(this.draft, confirmed)
   }
   private change(full: boolean) {
     if (!district(this.draft, this.board.room)) {

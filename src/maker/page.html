@@ -276,8 +276,19 @@
           <ol id="pick-list"></ol>
         </details>
         <div class="status">
-          <small id="cache"></small>
+          <small id="cache" role="status"></small>
           <small id="version"></small>
+        </div>
+        <div id="cache-rescue" hidden aria-describedby="cache">
+          <button id="cache-current" data-t="cache.current"></button>
+          <button id="cache-raw" data-t="cache.raw"></button>
+          <button id="cache-retry" data-t="cache.retry"></button>
+          <button id="cache-ask" data-t="cache.ask"></button>
+          <div id="cache-choice" hidden>
+            <small id="cache-warning" data-t="cache.confirm"></small>
+            <button id="cache-no" data-t="cache.no"></button>
+            <button id="cache-yes" data-t="cache.yes" aria-describedby="cache-warning"></button>
+          </div>
         </div>
       </section>
 
