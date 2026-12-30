@@ -130,3 +130,11 @@ const layers = [
 运行 `node --test tests/audio.test.mjs tests/recordings.test.mjs`。若 Chromium 不在系统常见位置，可通过 `CHROME_PATH` 指定浏览器可执行文件。浏览器不可用时会明确跳过离线渲染测试。
 
 测试遍历四首乐曲全部 256 步，并通过浏览器的 `OfflineAudioContext` 渲染全部事件音、四首曲目的循环交界和多音叠加片段，检查均方根、峰值和停止后的静音。实时上下文测试还验证用户手势、重复选曲、暂停、静音及资源释放。
+
+## 导出声音，检查合成结果
+
+`npm run resources -- "../Sound exports"` 输出完整素材库。单个音效的每一层使用[实时节点](../src/player/sound/synth.ts)与[导出工具](../tools/resources/pcm.ts)共用的音色、初频、滑音、包络与声像。对话声线直接复用原来的 PCM 生成器。配乐按 256 个十六分音符算出整段帧数，越过切点的延音折回开头。
+
+导出工具使用[带限波表](../tools/resources/oscillator.ts)、指数滑音、带通噪声和立体声相加。正弦级数和滤波器系数可参照 [W3C Web Audio](https://www.w3.org/TR/webaudio-1.1/)。实时节点会先设好初频，再预约起音。这样从音频块中间开始的滑音不会借用振荡器的默认音高。浏览器实时混音还经过总线音量和压缩器，素材包提供未经过这一级处理的文件。
+
+验证采样边界、声像、带限和延迟时运行 `node --test tests/pcm.test.mjs tests/audio.test.mjs`。

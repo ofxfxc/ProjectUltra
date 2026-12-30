@@ -1,6 +1,6 @@
 # 角色、关键帧与事件
 
-[打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-maker.html) · [下载原画](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-Iris.zip) · [跟做一次](RETURN_POST.md) · [直接编写画笔](SPRITES.md) · [运行时扩展](PLUGINS.md)
+[打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-maker.html) · [下载原画](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-Iris.zip) · [跟做一次](RETURN_POST.md) · [直接编写画笔](SPRITES.md) · [运行时扩展](PLUGINS.md)
 
 地图上的信使会走路，台词旁的信使会说话。战斗时她收起翅膀保护信封。三处使用同一张图，每一处的动作、大小和反应都可以分开改。
 
@@ -126,6 +126,16 @@ export function knock(room: GameScope, sheet: SpriteAsset) {
 ```
 
 图集中需有 `guard` 和 `knock`。`finish: 'release'` 只交还绘制权，适合重复播放的轨道。上例对一次性轨道同时释放了监听。支持 `queue`、速率、过渡、快照和 `effects`。如果不指定 `phases`，由调用者在自己的模拟步骤中调用 `track.step(dt)`。逻辑时间单位为秒。
+
+### 从惊讶转到独舞
+
+[剧场图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-Theatre.zip)中每个人偶可以单独导入。想复原整场的绑定，请先打开[双人剧场范例](APPLAUSE.md)，再导入 `Theatre.art.json`。这会替换画册。只需要一张画时，先选角色再导入 `day/Sprite.sprite.json` 或 `night/Sprite.sprite.json`。
+
+在「事件反应」里给搭档战败的输入选 `startle`，把「之后的常态」设为 `alone`。短促的受惊动作结束后，人物继续按独舞姿态等待。下一次攻击仍能打断等待，攻击结束又回到独舞。把输入换成搭档被饶恕，播放 `smile` 再回到 `wait`，效果就不同了。
+
+![独舞前的反应、全队受击预告和当前说话者](images/duet-loss.png)
+
+写 TypeScript 时，在 `ArtRoute` 上省略 `stance` 会保留原来的常态，写标签名能换姿态，`null` 恢复默认。每个绑定独立保留自己的状态，允许两个角色共用一张图。[原始绑定](../src/maker/examples/duet-art.ts) · [事件到动作](../src/maker/project/performances.ts)
 
 ### 自己定义事件词表
 

@@ -1,6 +1,6 @@
 # 03:17 · 夜间回线
 
-[下载离线单页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.10.1/ProjectUltra-v0.10.1-nightline.html) · [事件手册](EVENTS.md) · [插件](PLUGINS.md) · [演示工程](../src/example/relay)
+[下载离线单页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.11.0/ProjectUltra-v0.11.0-nightline.html) · [事件手册](EVENTS.md) · [插件](PLUGINS.md) · [演示工程](../src/example/relay)
 
 白鸥号已经停航很久了。凌晨三点十七分，中继站接到了它的最后一通电话。接线员守着七秒钟的录音，等一个从来没有来取件的人。
 

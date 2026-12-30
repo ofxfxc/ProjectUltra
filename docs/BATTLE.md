@@ -128,6 +128,52 @@ export function react(b: Encounter) {
 
 在 `battle:start` 或更早安装监听就能收到初始读数。晚安装可直接读取快照。逻辑读数跟随操作与模拟步提交。绘制和查询没有事件副作用。逐条演出中，画面可滞后于实际结算。[选敌与预算测试](../tests/readout.test.mjs)
 
+### 避免伤害数字盖住敌人名字
+
+![伤害数字落到左侧，右侧保留名字、生命和饶恕读数](images/duet-hit.png)
+
+`layers.number` 在斩击和光效之后绘制。它从结算动画里的相邻 HP 值计算变化量，给同批次的其他读数、立绘与姓名留位置。`from` 和 `value` 保留实际数值，`message` 可单独换成另一种写法。要改变真实伤害请在行动层处理。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { layers, paintHealthNumber } from 'project-ultra/player'
+
+export function stageNumbers(battle: Encounter) {
+  const life = battle.scope.fork()
+  layers.number.wrap(life, (v, next) => {
+    if (v.side !== 'enemy' || v.amount >= 0) return next()
+    const color = v.amount <= -20 ? '#ffe777' : '#ffd1cb'
+    paintHealthNumber({ ...v, color, y: v.y - 3 })
+  })
+  return () => life.dispose()
+}
+```
+
+### 让队友先行动，再尝试饶恕
+
+`BattleRules.defer` 按批次延迟结算。未列出的种类最先执行，随后从第一组依次处理。同一批按选令顺序。`pacify` 单独出现时从普通魔法中分出来。`combat.plans` 是玩家输入顺序，`combat.sequence` 是结算顺序。撤销退回最后一个输入。需要 TP 的指令在计划时就按实际结算次序检查预算。[顺序和回退测试](../tests/sequence.test.mjs)
+
+```ts
+import type { BattleRules, Enemy } from 'project-ultra'
+
+export const timing: BattleRules = {
+  defer: [['spare', 'pacify'], ['attack']],
+  immediateTP: true,
+  defendTP: 16,
+}
+
+export const usher: Enemy = {
+  id: 'usher',
+  name: '引座员',
+  hp: 80,
+  tiredAt: 0.4,
+  spareGain: 10,
+  acts: [{ name: '帮忙带路', mercy: 60 }],
+}
+```
+
+没配置 `spareGain` 的老项目保持原来的失败结果。设了数值后，每次过早饶恕都会尝试增加相应的百分比，仍受阶段门槛限制。到达 100% 后等下一次饶恕。需要依据当事人或关系作答时，添加 `Enemy.onRefuse`，它使用行动回调的参数和返回值。[拒绝与反应测试](../tests/appeal.test.mjs)
+
 ### 调整侧边 TP 条
 
 可在 `Skin.gauge` 放一个 `TensionStyle`。`x` 和 `y` 定位槽，`width` 和 `height` 设置宽高，左侧留 36 像素给标题与读数。`enter: 0` 立即出现。`dark`、`fill`、`full`、`cost`、`shortfall` 和 `reserved` 分别设置暗战、正常、满值、消耗预览、不足与预留的颜色。`meterOnly` 可隐藏数字。也可以在对局中替换。
@@ -373,6 +419,28 @@ export function watchButtons(b: Encounter, lift: (old: MenuEntryState) => void) 
 ```
 
 此信号需要直接订阅，供引擎在逻辑边界采样。首次通知建立基线，离开菜单后 `current` 为空。`entries` 也包含翻到下一页才可见的选项。只改顺序、文字、说明、锁定或 TP 费用时，用同一项的 `before` 与 `after` 比较。光标变化独立走 `menu:focus`，位置浮动由 `menuEffects` 和 `layers.button` 处理。如果要在第一次打开时抓走一个从未对玩家显示过的按钮，可在 `menu:after` 中先取 `battle.buttons` 的坐标，再移除按钮，参见[抢线](../src/example/relay/intercept.ts)。
+
+### 提示玩家何时可以用一条指令
+
+饶恕会检查是否有人已可饶恕。安眠提示会检查疲惫目标、当前角色的技能与预算。自定义树的 `CommandNode.highlight` 可以是布尔值或读取上下文的同步函数。用 `false` 关闭默认提示。被禁用的节点不亮。插件看 `menu:change` 里的 `highlight`，无需采样动画。
+
+给一条入口写 `lockHint`，或在 `MenuFrame.lockHints` 里按指令给出理由。可以用词典键。移开光标不解除禁令，释放作用域才移除这段规则。
+
+```ts
+import type { Encounter } from 'project-ultra'
+
+export function hush(battle: Encounter) {
+  const life = battle.scope.fork()
+  battle.menuEffects.patch((base, ctx) => ctx.stage === 'command' ? {
+    ...base,
+    locked: [...(base.locked ?? []), 'attack'],
+    lockHints: { ...base.lockHints, attack: '请让最后一拍过去。' },
+  } : base, life)
+  return () => life.dispose()
+}
+```
+
+[查看木偶的反应](APPLAUSE.md) · [菜单变化测试](../tests/menu-change.test.mjs)
 
 ### 暂时收起菜单
 
