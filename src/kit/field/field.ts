@@ -6,6 +6,7 @@ import type { PixelTexture } from '../../player/space/billboard.ts'
 import { collectCast, paintCastItem, type Cast, type CastItem } from '../cast.ts'
 import { fieldCards, type FieldAppearance } from './cards.ts'
 import { floorVersion, type StampKey } from './stamp.ts'
+import { backdrop } from './backdrop.ts'
 import { Scenery } from './scenery.ts'
 import { image, InkSheet, paper } from './sheet.ts'
 
@@ -61,18 +62,26 @@ export class ProjectedField {
       }
       return image(base)
     })
-    this.scenery.project(stage, camera, paint.background, floor, paint.buildKey, () =>
-      paint.build?.(stage, floor),
-    )
-    try {
-      for (const { item, bounds, id, face } of panels) {
+    const scene = backdrop(paint.buildKey, panels, paint.stampKey)
+    const walls = () => {
+      for (const [i, { item, bounds, id, face }] of panels.entries()) {
         batch.add(
           bounds,
           item.draw,
           (atlas, source) => stage.surface(face, atlas, id, { source, cutoff: 1, opacity: item.alpha }),
-          paint.stampKey?.(item),
+          scene.versions[i],
         )
       }
+    }
+    try {
+      this.scenery.project(stage, camera, paint.background, floor, scene.key, () => {
+        paint.build?.(stage, floor)
+        if (scene.bake) {
+          walls()
+          batch.flush()
+        }
+      })
+      if (!scene.bake) walls()
       for (const { point, screen, id, bounds, order, front, item, appearance } of cards) {
         const { x, y, w: sw, h: sh } = bounds
         const { scale = 1, flip } = appearance
