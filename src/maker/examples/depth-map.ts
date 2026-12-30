@@ -1,5 +1,6 @@
 /** @file 楼层、门、补给、地图对白和可回看的结尾。没有按房间名称分派的脚本。 */
 import { defaultPin } from '../project/pin.ts'
+import { frontWall } from '../project/lens/mount.ts'
 import { newPiece, type Piece, type Operation } from '../project/pieces.ts'
 import { homeId, type Route } from '../project/route.ts'
 import type { District, Atlas } from '../project/atlas.ts'
@@ -18,7 +19,12 @@ const ids = [homeId, 'room-gallery', 'room-balloons', 'room-laundry']
 function stage(i: number, items: Piece[]): District {
   const name = names[i]
   const place = l[name]
-  const background = piece(name, 384, 216, 'idle', { solid: false, show: 'always', label: place })
+  const background = piece(name, 384, 216, 'idle', {
+    solid: false,
+    show: 'always',
+    label: place,
+    fold: frontWall(),
+  })
   return { place, map: level(i), climate: forecast(i), pieces: [background, ...items] }
 }
 function door(

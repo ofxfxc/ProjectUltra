@@ -3,6 +3,7 @@ import { newPiece, type Operation, type Piece } from '../project/pieces.ts'
 import { homeId, type Route } from '../project/route.ts'
 import type { District, Atlas } from '../project/atlas.ts'
 import type { Translation } from '../project/schema.ts'
+import { frontWall } from '../project/lens/mount.ts'
 import { floor, lights } from './film-path.ts'
 import { label as l, t } from './film-lines.ts'
 import { tickets, matinee, recording, atExit, cracked } from './film-story.ts'
@@ -18,7 +19,7 @@ function stage(i: number, items: Piece[]): District {
     place = l[area]
   const parts = { solid: false, show: 'always' as const, plane: 'floor' as const }
   const ground = piece('aisle' + i, 384, 392, 'idle', { ...parts, label: i ? l.carpet : l.pavement })
-  const backdrop = piece(area, 384, 216, 'idle', { ...parts, label: place })
+  const backdrop = piece(area, 384, 216, 'idle', { ...parts, label: place, fold: frontWall() })
   return { place, climate: lights(i), map: floor(i), pieces: [backdrop, ground, ...items] }
 }
 function door(
