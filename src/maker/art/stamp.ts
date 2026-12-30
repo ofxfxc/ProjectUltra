@@ -54,19 +54,23 @@ export class Stamp {
   }
 
   /** @brief 写入图集的指定区域，清空帧缓冲。色彩按 RGBA 字节写入，与主机字节序无关。 */
-  print(target: Raster, left: number, top: number, rim = false) {
+  print(target: Raster, left: number, top: number, rim = false, rows = this.size) {
     if (
       this.stack.length ||
       left < 0 ||
       top < 0 ||
       left + this.size > target.width ||
-      top + this.size > target.height
+      !Number.isSafeInteger(rows) ||
+      rows < 1 ||
+      rows > this.size ||
+      top + rows > target.height
     )
       throw Error('stamp.frame')
     const data = target.data
     const s = this.size,
       src = this.image
-    for (let y = 0; y < s; y++)
+    const skip = s - rows
+    for (let y = skip; y < s; y++)
       for (let x = 0; x < s; x++) {
         const i = y * s + x
         let n = src[i]
@@ -75,7 +79,7 @@ export class Stamp {
           else if (src[i - s] || (x && src[i - 1])) n = 0x353452
         }
         if (!n) continue
-        const j = ((top + y) * target.width + left + x) * 4
+        const j = ((top + y - skip) * target.width + left + x) * 4
         data[j] = (n >>> 16) & 255
         data[j + 1] = (n >>> 8) & 255
         data[j + 2] = n & 255
