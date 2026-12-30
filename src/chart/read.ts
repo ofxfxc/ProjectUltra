@@ -173,5 +173,11 @@ export function readChart(raw: unknown, path = 'chart'): Chart {
   const { shots, events } = budget(cues)
   valid(shots <= projectileLimit, path + '.projectiles')
   valid(events <= eventLimit, path + '.events')
-  return { grid: flag(data.grid, path + '.grid'), duration, cues }
+  const credit = data.credit
+  valid(
+    credit === undefined ||
+      (typeof credit === 'string' && credit.length <= 1024 && !/[\r\0]/.test(credit)),
+    path + '.credit',
+  )
+  return { grid: flag(data.grid, path + '.grid'), duration, cues, ...(credit && { credit }) }
 }

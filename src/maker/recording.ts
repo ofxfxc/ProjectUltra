@@ -10,6 +10,7 @@ export function notation(w: Score) {
   const base: unknown[] = [w.mode, w.beat, w.speed, w.damage, w.tilt, ...w.columns]
   if (w.chart) {
     const data = readChart(w.chart)
+    delete data.credit
     // 只保留会影响物理和触发顺序的数据。轨道改名不作废录像，也不把作者备注写进按键文件。
     for (const row of data.cues) {
       row.title = ''

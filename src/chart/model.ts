@@ -154,6 +154,8 @@ export type Cue = Fire | Frame | Heart | Mark
 export type CueKind = Cue['kind']
 /** @brief 时间轴的可交换表示。duration 用毫秒。多个敌人可以共用一份数据，执行状态相互独立。 */
 export interface Chart {
+  /** @brief 可选署名或许可。跟随时间轴分享，不参与回放输入的匹配。 */
+  credit?: string
   /** @brief 可选的八拍格与时间轴并行。开启时，整波时长取两者较长者。 */
   grid: boolean
   duration: number
