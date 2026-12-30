@@ -1,4 +1,5 @@
 /** @file 完全从空稿搭建会随另一名对手状态和实际命令变化的选招，使用真实按键核对。 */
+import { readyLook } from './look-ready.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { importFile } from '../src/maker/files.ts'
@@ -70,7 +71,10 @@ export async function authorActs(p, shot = async () => {}) {
   )
   await p.click('[data-tab="look"]')
   await p.click('[data-look="list"]')
-  const listed = () => p.waitForSelector('#list-preview[aria-busy="false"] #list-entry:enabled')
+  const listed = async () => {
+    await readyLook(p, 'list')
+    assert.ok(await p.isEnabled('#list-entry'))
+  }
   await listed()
   assert.equal(await p.locator('#list-entry option').count(), 3)
   assert.match(await p.textContent('#list-entry option:last-child'), /两人看夜场/)

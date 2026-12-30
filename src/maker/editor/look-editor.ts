@@ -99,6 +99,8 @@ export class LookEditor {
   }
 
   draw() {
+    // 控件同步更新，页数和文本测量在下一帧的绘制结束后就绪。
+    el('look-preview').setAttribute('aria-busy', 'true')
     this.blocking()
     this.list.draw()
     const { draft, sample, tr } = this.session
@@ -242,5 +244,6 @@ export class LookEditor {
       total.setAttribute('aria-label', tr('preview.available') + ' ' + available)
       total.classList.toggle('shortfall', cost > available)
     }
+    el('look-preview').setAttribute('aria-busy', 'false')
   }
 }

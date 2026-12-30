@@ -1,10 +1,14 @@
 /** @file 从空白剧本配置三段，核对预览、数值约束、状态引用、AI 触发与下载。 */
+import { readyLook } from './look-ready.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { importFile } from '../src/maker/files.ts'
 export async function authorPhases(p, shot = async () => {}) {
   const click = (id) => p.click('#' + id)
-  const set = (id, v) => p.selectOption('#' + id, String(v))
+  const set = async (id, v) => {
+    await p.selectOption('#' + id, String(v))
+    if (id.startsWith('look-')) await readyLook(p, 'target')
+  }
   const fill = (id, v) => p.fill('#' + id, String(v))
   const read = (id) => p.inputValue('#' + id)
   const open = async (id) => {
@@ -66,6 +70,7 @@ export async function authorPhases(p, shot = async () => {}) {
   await shot('Book')
   await click('gate-after')
   await click('gate-preview')
+  await readyLook(p, 'target')
   assert.equal(await read('look-phase'), '0')
   assert.equal(await read('look-health'), '60')
   assert.equal(await read('look-at'), '40')
@@ -80,6 +85,7 @@ export async function authorPhases(p, shot = async () => {}) {
   assert.ok(await p.isVisible('#look-note'))
   assert.equal(await read('look-note'), '1')
   await p.locator('#look-note').press('End')
+  await readyLook(p, 'target')
   assert.ok(Number(await read('look-note')) >= 2)
   assert.equal(await p.textContent('output[for="look-target-captionSeconds"]'), '3 s')
   for (const width of [375, 1360]) {
@@ -103,6 +109,7 @@ export async function authorPhases(p, shot = async () => {}) {
   assert.ok(await p.isDisabled('#look-tired'))
   assert.ok(await p.isChecked('#look-tired'))
   await p.locator('#look-at').press('End')
+  await readyLook(p, 'target')
   assert.equal(await read('look-at'), '100')
   await set('look-phase', 0)
   assert.equal(await read('look-at'), '40')

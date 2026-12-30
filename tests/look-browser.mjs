@@ -1,4 +1,5 @@
 /** @file 用离线创作页真实编辑，取样游戏画布和下载内容。 */
+import { readyLook } from './look-ready.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { importLook } from '../src/maker/look-files.ts'
@@ -16,7 +17,7 @@ export async function editLook(page) {
   }
   const part = async (id) => {
     await page.click('[data-look="' + id + '"]')
-    await page.waitForSelector('#game[data-state="edit/look/' + id + '"]')
+    await readyLook(page, id)
   }
   const save = async (key, suffix) => {
     const [file] = await Promise.all([page.waitForEvent('download'), button(key)])
