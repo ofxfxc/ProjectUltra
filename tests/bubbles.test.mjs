@@ -126,7 +126,8 @@ test('主题按组件名路由，按战况覆盖。作者可换画外壳并复�
   assert.equal(view.body.h, 80)
   assert.equal(view.tip.x, view.body.x + 120)
   assert.equal(view.size, 20)
-  assert.equal(view.anchor.y, 195)
+  assert.equal(view.anchor.y, foeAnchor(2, 1).y)
+  assert.equal(view.anchor.y, 180) // 下方敌人留出选令时抬高的角色面板
   assert.equal(c.fillStyle, 'orange')
   assert.match(c.font, /20px Custom/)
   assert.equal(view.line.page, 0)
