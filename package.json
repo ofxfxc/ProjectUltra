@@ -28,6 +28,7 @@
     "smoke": "node tests/browser.mjs",
     "test:compact": "node tools/build.mjs --edition=nightline --inline=auto --precompress=both --outdir=dist/web --report && node tests/nightline.mjs --compact",
     "test:nightline": "node tests/nightline.mjs",
+    "test:shipping": "node tests/ship-demo.mjs && node tests/nightline.mjs --plugins",
     "test:addons": "node tests/addons.mjs && node tests/signal-browser.mjs && node tests/workshop-ship.mjs",
     "test:maker": "node tests/maker.mjs && node tests/ship.mjs",
     "test:starter": "npm run lib && node tools/test-starter.mjs",
@@ -36,7 +37,7 @@
     "release:pack": "npm run verify:core && node tools/release.mjs",
     "format": "prettier --write src tools tests starter addons",
     "format:check": "prettier --check src tools tests starter addons",
-    "verify:core": "npm run format:check && npm run build && npm run docs && npm run check:guides && npm test && npm run smoke && npm run test:addons && npm run test:nightline && npm run test:compact && npm run test:maker",
+    "verify:core": "npm run format:check && npm run build && npm run docs && npm run check:guides && npm test && npm run smoke && npm run test:addons && npm run test:nightline && npm run test:compact && npm run test:shipping && npm run test:maker",
     "verify": "npm run verify:core && node tools/test-starter.mjs --resources && node tools/pack-plugin.mjs"
   },
   "devDependencies": {

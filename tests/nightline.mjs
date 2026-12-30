@@ -7,6 +7,9 @@ import { readFile } from 'node:fs/promises'
 const browser = process.env.USE_FIREFOX ? await firefox.launch() : await openChrome()
 const page = await browser.newPage({ viewport: { width: 1240, height: 844 }, hasTouch: true })
 page.setDefaultTimeout(12000)
+const packed = process.argv.includes('--plugins')
+const pluginIds = ['example/recall', 'ultra/afterglow', 'ultra/field-notes', 'ultra/intercom']
+const slotKey = 'ultra:ultra-nightline-1' + (packed ? '+plugins' + JSON.stringify(pluginIds) : '')
 const requests = []
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
@@ -52,11 +55,15 @@ async function talk() {
 }
 async function slot() {
   await press('1')
-  return page.evaluate(() => JSON.parse(localStorage.getItem('ultra:ultra-nightline-1')))
+  return page.evaluate((key) => JSON.parse(localStorage.getItem(key)), slotKey)
 }
 try {
   const url = new URL(
-    process.argv.includes('--compact') ? '../dist/web/nightline.html' : '../nightline.html',
+    packed
+      ? '../dist/web/nightline-plugins.html'
+      : process.argv.includes('--compact')
+        ? '../dist/web/nightline.html'
+        : '../nightline.html',
     import.meta.url,
   )
   url.searchParams.set('lang', 'zh-CN')
@@ -160,6 +167,11 @@ try {
   await walk('ArrowLeft', 3320)
   assert.equal((await slot()).world.room, 'pier')
   assert.equal(await page.evaluate(() => localStorage.getItem('ultra:ultra-demo-1')), null)
+  if (packed) {
+    assert.equal(await page.evaluate(() => localStorage.getItem('ultra:ultra-nightline-1')), null)
+    assert.equal(final.project, slotKey.slice('ultra:'.length))
+    console.log('PASS 四个独立插件共用成品页，原版存档未被改写')
+  }
   assert.deepEqual(errors, [])
   assert.deepEqual(requests, [])
   console.log(
