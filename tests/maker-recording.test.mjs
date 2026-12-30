@@ -7,7 +7,7 @@ import { fresh } from '../src/maker/defaults.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { eighthBell } from '../src/maker/examples/bell.ts'
 import { demonstration } from '../src/maker/example.ts'
-import { recordingFile, recordingLimit, Takes, inspectTake } from '../src/maker/recording.ts'
+import { routeFile, recordingFile, recordingLimit, Takes, inspectTake } from '../src/maker/recording.ts'
 
 test('无伤录像、带命中录像、未完成片段均可往返。用官方工具复核作者导出的原生按键', () => {
   const d = eighthBell()
@@ -132,4 +132,40 @@ test('一分钟时间轴可完整录制。擦弹保留轨道来源，重命名�
   f.count++
   assert.equal(inspectTake(d, 0, JSON.parse(raw)), 'record.changed')
   run.dispose()
+})
+
+test('跨作品路线必须带相同弹谱、有效的按键和可复现的结果。保存后重新绑定本地作品', () => {
+  const d = fresh(),
+    p = makeGame(d)
+  const take = inspectTake(d, 0, demonstration(p, 0, d.waves[0]))
+  const json = routeFile(d.waves[0], take)
+  assert.ok(!json.includes(d.id))
+  const shared = JSON.parse(json)
+  assert.equal(shared.format, 'ultra.route/1')
+  for (const k of ['project', 'encounter', 'wave']) assert.equal(k in shared, false)
+  const local = fresh('en')
+  local.waves.push(structuredClone(d.waves[0]))
+  const copy = inspectTake(local, 1, shared)
+  assert.equal(copy.status, take.status)
+  assert.deepEqual(copy.cues, take.cues)
+  assert.equal(copy.tape.project, local.id)
+  assert.equal(copy.tape.wave, 1)
+  assert.deepEqual(inspectTake(local, 1, JSON.parse(recordingFile(copy))), copy)
+  assert.equal(inspectTake(d, 0, JSON.parse(recordingFile(copy))), 'record.foreign')
+  for (const change of [
+    { notation: null },
+    { runs: [] },
+    { frames: Infinity },
+    { frames: 3601 },
+    { result: null },
+  ]) {
+    assert.equal(inspectTake(local, 1, { ...shared, ...change }), 'record.invalid')
+  }
+  assert.equal(
+    inspectTake(local, 1, { ...shared, result: { ...shared.result, hits: 999 } }),
+    'record.drift',
+  )
+  local.waves[1].damage++
+  assert.equal(inspectTake(local, 1, shared), 'record.changed')
+  assert.throws(() => routeFile(local.waves[1], take), /changed/)
 })

@@ -1,6 +1,6 @@
 /** @file 波次录像的保存、读回和定位。只在暂停或结束后校验，游戏逐帧运行时不反复模拟。 */
 import type { WaveRun, WaveTape } from '../../engine/index.ts'
-import { inspectTake, recordingFile, recordingLimit, Takes, type Take } from '../recording.ts'
+import { inspectTake, recordingFile, routeFile, recordingLimit, Takes, type Take } from '../recording.ts'
 import { openChart } from './chart/panel.ts'
 import { title, translator } from './chart/ui.ts'
 import type { Matrix } from './matrix.ts'
@@ -56,6 +56,19 @@ export class RunPanel {
           recordingFile(take),
           'application/json;charset=utf-8',
         )
+    }
+    button('run-route').onclick = () => {
+      const take = this.active ?? this.stored
+      if (!take) return
+      try {
+        send(
+          'wave-' + String(book.index + 1).padStart(2, '0') + '.route.json',
+          routeFile(book.score, take),
+          'application/json;charset=utf-8',
+        )
+      } catch {
+        this.error('record.changed')
+      }
     }
     const jump = (lead: number) => {
       const event = (this.active ?? this.stored)?.cues[this.cue.selectedIndex]
@@ -127,7 +140,7 @@ export class RunPanel {
     setText(keep, t(pinned ? 'record.saved' : saved ? 'record.replace' : 'record.use'))
     button('run-replay').hidden = button('run-remove').hidden = live || !take
     button('run-open').hidden = live
-    button('run-save').hidden = !take
+    button('run-route').hidden = button('run-save').hidden = !take
     setText(el('run-help'), t(take ? 'record.private' : 'record.empty'))
     if (take) {
       const { frames, result } = take.tape

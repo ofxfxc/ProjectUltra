@@ -7,6 +7,9 @@ import { makeGame } from './project/game.ts'
 
 /** @brief 使用固定字段顺序，保证修改文本、切换界面语言或重新导出后仍能找回同一张谱。 */
 export function notation(w: Score) {
+  return signature(w, false)
+}
+function signature(w: Score, portable: boolean) {
   const base: unknown[] = [w.mode, w.beat, w.speed, w.damage, w.tilt, ...w.columns]
   if (w.chart) {
     const data = readChart(w.chart)
@@ -15,6 +18,8 @@ export function notation(w: Score) {
     for (const row of data.cues) {
       row.title = ''
       if (row.kind === 'fire') delete row.image
+      // 外来弹谱通常断开剧本开关。独立试躲不读写剧情，跨作品只允许忽略这项连线。
+      if (portable && row.kind === 'mark') delete row.send
     }
     base.push(data)
   }
@@ -42,6 +47,29 @@ export const recordingLimit = 384 * 1024
 
 /** @brief 导入原生 ultra.wave/1 的扩展字段仅用于识别图样。得分、接触位置与完成状态在本地重算。 */
 export function inspectTake(draft: Draft, index: number, input: unknown) {
+  const shared = input as {
+    format?: unknown
+    notation?: unknown
+    frames?: unknown
+    runs?: unknown
+    result?: unknown
+  } | null
+  const portable = shared?.format === 'ultra.route/1'
+  if (portable) {
+    const wave = draft.waves[index]
+    if (!wave || typeof shared.notation !== 'string') return 'record.invalid' as const
+    if (signature(wave, true) !== shared.notation) return 'record.changed' as const
+    // 只重新绑定练习位置。把按键、帧数和摘要原样交给 readTape 和本地物理场。
+    input = {
+      format: 'ultra.wave/1',
+      project: draft.id,
+      encounter: 'dusk',
+      wave: index,
+      frames: shared.frames,
+      runs: shared.runs,
+      result: shared.result,
+    }
+  }
   const src = input as Partial<WaveTape> & { notation?: unknown }
   if (!src || src.format !== 'ultra.wave/1' || !Number.isSafeInteger(src.frames) || src.frames! > 3600)
     return 'record.invalid' as const
@@ -82,6 +110,16 @@ export function inspectTake(draft: Draft, index: number, input: unknown) {
 /** @brief 仅导出清理后的按键文件和图样信息，不含脚本、台词或存档。 */
 export function recordingFile(take: Take) {
   return JSON.stringify({ ...take.tape, notation: take.score }) + '\n'
+}
+
+/** @brief 供其他作品的同一张谱复核。去掉原作编号和原波次，仍需逐帧跑完且摘要吻合。 */
+export function routeFile(wave: Score, take: Take) {
+  if (notation(wave) !== take.score) throw new RangeError('record.changed')
+  const { frames, runs, result } = take.tape
+  return (
+    JSON.stringify({ format: 'ultra.route/1', notation: signature(wave, true), frames, runs, result }) +
+    '\n'
+  )
 }
 
 const address = (id: string, index: number, key: string) => JSON.stringify([id, index, key])
