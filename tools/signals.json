@@ -277,6 +277,12 @@
     "ja": "直接購読すると各弾の更新直前に届きます。",
     "direct": true
   },
+  "camera:aim": {
+    "target": "camera.id",
+    "cancel": true,
+    "en": "Adjust the tracked point in world space, or cancel to hold the current focus for one step.",
+    "ja": "カメラの追従先をワールド座標で調整します。取消時はそのステップの焦点を維持します。"
+  },
   "camera:before": {
     "target": "camera.id",
     "cancel": true,

@@ -2,7 +2,7 @@
 import type { CameraInput, WorldCamera } from './world-camera.ts'
 import type { World } from '../world.ts'
 import type { Keyframe } from '../animation.ts'
-import type { CameraPose } from './projection.ts'
+import type { CameraPose, Point3 } from './projection.ts'
 import type { CameraRig } from './rig.ts'
 
 /** @brief 可以改写的镜头请求。未给出的属性沿用发起时的状态。 */
@@ -28,6 +28,8 @@ export interface CameraEvents {
   'camera:bind': { world: World; view: WorldCamera }
   /** @brief 手动切换视角之前，可改写方向或取消。 */
   'camera:input': CameraInput
+  /** @brief 跟随器取样前可改写目标的三维坐标，取消则这一次保持焦点。 */
+  'camera:aim': { camera: CameraRig; subject: string; point: Point3 }
   /** @brief 转场开始前。可改写目标、时长或缓动，也可取消并保留已有过渡。 */
   'camera:before': CameraMove
   /** @brief 已接收一次新的相机动作。 */

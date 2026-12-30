@@ -1,4 +1,6 @@
 /** @file 可中断、可续接的镜头轨道。位姿由模拟时钟推进，跟随和抖动作为非破坏性变换叠加。 */
+import { focusPoint } from './follow.ts'
+import type { Position3 } from './projection.ts'
 import { curve } from '../animation.ts'
 import type { GameScope, SimulationPhase } from '../events/game-events.ts'
 import { Pipeline } from '../events/pipeline.ts'
@@ -91,6 +93,31 @@ export class CameraRig {
   }
   get progress() {
     return this.motion?.duration ? this.motion.elapsed / this.motion.duration : 1
+  }
+
+  /** @brief 拷贝目标坐标并交给事件拦截。跟随脚本应在逻辑步内调用，绘制不发起取样。 */
+  aim(subject: string, at: Position3) {
+    if (this.scope.disposed) return
+    const point = focusPoint(at)
+    if (!this.scope.events.wants('camera:aim')) return point
+    return this.scope.request(
+      'camera:aim',
+      { camera: this, subject, point },
+      (data) => {
+        try {
+          return focusPoint(data.point)
+        } catch (error) {
+          this.scope.diagnostics.fault(
+            'camera',
+            this.id + '/aim',
+            error,
+            this.scope.owner,
+            this.scope.events.current,
+          )
+        }
+      },
+      this.id,
+    )
   }
 
   /** @brief 在同一帧重用返回值，使画面与拾取使用完全一致的投影。 */

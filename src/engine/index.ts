@@ -9,6 +9,7 @@ export {
   type WorldPick,
 } from './view/world-camera.ts'
 export { CameraDirector, type CameraShot } from './view/director.ts'
+export { CameraFollow, type FollowOptions } from './view/follow.ts'
 export { CameraRig, type CameraOptions } from './view/rig.ts'
 export type { CameraMove, CameraFrame, CameraEvents } from './view/events.ts'
 export * from './arena.ts'
