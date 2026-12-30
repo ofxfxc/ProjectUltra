@@ -1,14 +1,15 @@
+import { outputOptions, optimization, inlineScript, emitPage } from '../starter/output.mjs'
 import { embedFont } from './notices.mjs'
 import { build } from 'esbuild'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 
 /** @brief 内联入口脚本、授权、字体和样式。游戏剔除开发工具，调试版额外嵌入源码映射。 */
-async function bundle(minify, edition = 'workshop') {
+async function bundle(edition = 'workshop') {
   const night = edition === 'nightline'
   const adventure = edition === 'game' || night,
     debug = edition === 'debug'
-  const { outputFiles } = await build({
+  const { outputFiles, metafile } = await build({
     entryPoints: ['src/main.ts'],
     bundle: true,
     write: false,
@@ -23,7 +24,7 @@ async function bundle(minify, edition = 'workshop') {
     },
     target: 'es2020',
     charset: 'utf8',
-    minify: minify && !debug,
+    ...optimization(profile, debug || profile.serve),
     define: { __WORKSHOP__: String(!adventure) },
     sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
@@ -57,10 +58,12 @@ async function bundle(minify, edition = 'workshop') {
         ? ''
         : '<button id="inspect" aria-controls="inspector" aria-expanded="false" title="F3">F3</button>',
     )
-  return page.replace(
-    '<!-- SCRIPT -->',
-    () => '<script>' + outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script>',
-  )
+  return {
+    html: page.replace('<!-- SCRIPT -->', () =>
+      inlineScript(outputFiles[0].text, debug ? 'plain' : profile.inline),
+    ),
+    metafile,
+  }
 }
 
 const pages = {
@@ -70,7 +73,9 @@ const pages = {
   '/debug.html': 'debug',
   '/nightline.html': 'nightline',
 }
-if (process.argv.includes('--serve')) {
+const profile = outputOptions(process.argv.slice(2), ['workshop', 'game', 'debug', 'nightline'])
+if (profile.validate) throw Error('校验根项目请使用 npm run validate')
+if (profile.serve) {
   const port = Number(process.env.PORT ?? 5173)
   createServer(async (req, res) => {
     const url = req.url.split('?')[0]
@@ -80,7 +85,7 @@ if (process.argv.includes('--serve')) {
     }
     try {
       // 创作页含有整份发布库，需要 npm run maker 同步更新代码和模板。
-      const html = url === '/maker.html' ? await readFile('maker.html') : await bundle(false, pages[url])
+      const html = url === '/maker.html' ? await readFile('maker.html') : (await bundle(pages[url])).html
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
       res.end(html)
     } catch (error) {
@@ -89,9 +94,8 @@ if (process.argv.includes('--serve')) {
   }).listen(port, '0.0.0.0', () => console.log('ProjectUltra listening on port ' + port))
 } else {
   for (const [path, edition] of Object.entries(pages)) {
-    if (path === '/') continue
-    const html = await bundle(true, edition)
-    await writeFile(path.slice(1), html)
-    console.log('Built ' + path.slice(1) + ' (' + Buffer.byteLength(html) + ' bytes)')
+    if (path === '/' || (profile.edition && profile.edition !== edition)) continue
+    const { html, metafile } = await bundle(edition)
+    await emitPage(path.slice(1), html, profile, metafile)
   }
 }

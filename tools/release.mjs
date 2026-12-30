@@ -47,6 +47,7 @@ try {
         'README.md',
         '.gitignore',
         'build.mjs',
+        'output.mjs',
         'index.html',
         'package.json',
         'package-lock.json',

@@ -30,13 +30,21 @@ npm run dev
 
 `npm run check` 检查 TypeScript。`npm run validate` 检查引用、语言和波次。运行 `npm run build` 会执行这两项检查并覆盖本目录的 `index.html`。发布时只需分发这份 HTML。浏览器可能限制本地文件存储，跨设备游玩请在固定域名托管。
 
+## 发布体积
+
+`npm run build -- --outdir=dist/web --inline=auto --report` 输出独立网页和模块体积报告。只需分发 `dist/web/index.html`。自动内嵌压缩仅在加上解码器后文件仍然更小时启用，需要浏览器支持 `DecompressionStream`。兼容老浏览器请保留默认的 `--inline=plain`。调试可用 `--minify=off --shaking=off`。依赖类名和函数名的插件可选 `--minify=safe`。所有开关见 [构建指南](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/BUILD.md)。
+
 ## English
 
 Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm install` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/map.ts` for map rendering. Run `npm run build` to bundle the offline page.
 
+To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
+
 ## 日本語
 
 ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm install`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、マップの描画は `src/map.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
+
+単一ページのサイズを調べて必要に応じて圧縮するには `npm run build -- --outdir=dist/web --inline=auto --report` を実行します。古いブラウザーには標準版を使います。関数名に依存する拡張を使う場合は `--minify=safe` を指定してください。
 
 ## 许可
 

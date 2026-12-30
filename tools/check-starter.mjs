@@ -17,6 +17,15 @@ export async function checkStarter(tarball, onReady) {
     npm(['install', '--package-lock', '--prefer-offline', '--no-audit', '--no-fund'], target)
     npm(['run', 'build'], target)
     await playStarter(join(target, 'index.html'))
+    npm(
+      ['run', 'build', '--', '--outdir=dist/web', '--minify=safe', '--inline=auto', '--report'],
+      target,
+    )
+    const packed = join(target, 'dist/web/index.html')
+    const report = JSON.parse(await readFile(packed + '.report.json', 'utf8'))
+    assert.equal(report.inline, 'gzip')
+    assert.ok(Object.keys(report.included).some((k) => k.endsWith('src/main.ts')))
+    await playStarter(packed)
     if (onReady) await onReady(target)
   } finally {
     await rm(temp, { recursive: true, force: true })

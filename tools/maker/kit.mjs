@@ -53,6 +53,7 @@ export async function createKit(tarball) {
       'tsconfig.json',
       '.gitignore',
       'build.mjs',
+      'output.mjs',
       'package.json',
     ]) {
       files[path] = await readFile(join(folder, path), 'utf8')

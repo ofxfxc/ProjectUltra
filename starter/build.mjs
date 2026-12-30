@@ -1,7 +1,8 @@
+import { outputOptions, optimization, inlineScript, emitPage } from './output.mjs'
 /** @file 独立小游戏构建器。只输出自包含的 index.html。 */
 import { build } from 'esbuild'
 import { createServer } from 'node:http'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { assertProject } from 'project-ultra/author'
 import { playerMessages } from 'project-ultra/player'
 
@@ -19,7 +20,8 @@ const options = {
     '.tsj': 'json',
   },
 }
-const dev = process.argv.includes('--serve')
+const profile = outputOptions(process.argv.slice(2))
+const dev = !!profile.serve
 
 async function validate() {
   const result = await build({
@@ -46,24 +48,25 @@ async function bundle() {
     ...options,
     entryPoints: ['src/main.ts'],
     format: 'iife',
-    minify: !dev,
+    ...optimization(profile, dev),
     sourcemap: dev ? 'inline' : false,
   })
-  const code = source.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
+  const script = inlineScript(source.outputFiles[0].text, profile.inline)
   const template = await readFile('src/page.html', 'utf8')
   const font = await readFile('vendor/pixel.woff2', 'base64')
   const notices = await readFile('vendor/NOTICES.txt', 'utf8')
-  return template
+  const html = template
     .replace('ULTRA_FONT', () => font)
     .replace('<!-- NOTICES -->', () => '<!--\n' + notices + '\n-->')
-    .replace('<!-- SCRIPT -->', () => '<script>' + code + '</script>')
+    .replace('<!-- SCRIPT -->', () => script)
+  return { html, metafile: source.metafile }
 }
 if (dev) {
   const port = Number(process.env.PORT ?? 5174)
   createServer(async (request, response) => {
     if (!['/', '/index.html'].includes(request.url.split('?')[0])) return response.writeHead(404).end()
     try {
-      const html = await bundle()
+      const { html } = await bundle()
       response
         .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
         .end(html)
@@ -73,5 +76,8 @@ if (dev) {
   }).listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
 } else {
   await validate()
-  if (!process.argv.includes('--validate')) await writeFile('index.html', await bundle())
+  if (!profile.validate) {
+    const { html, metafile } = await bundle()
+    await emitPage('index.html', html, profile, metafile)
+  }
 }

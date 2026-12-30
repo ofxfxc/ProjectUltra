@@ -22,14 +22,14 @@ export async function scaffold(target, tarball) {
   await mkdir(vendor)
   const archive = tarball ?? (await packTo(vendor))
   if (tarball) await copyFile(tarball, join(vendor, basename(tarball)))
-  for (const file of ['src', 'tsconfig.json', 'build.mjs', 'README.md'])
+  for (const file of ['src', 'tsconfig.json', 'build.mjs', 'output.mjs', 'README.md'])
     await cp(join('starter', file), join(root, file), { recursive: true })
   const file = join(root, 'src', 'project.ts')
   const source = await readFile(file, 'utf8')
   await writeFile(file, source.replace("'ultra-starter'", "'ultra-" + name + "'"))
   await copyFile(fontPath, join(vendor, 'pixel.woff2'))
   await writeFile(join(vendor, 'NOTICES.txt'), await notices())
-  await writeFile(join(root, '.gitignore'), 'node_modules/\n*.log\n')
+  await writeFile(join(root, '.gitignore'), 'node_modules/\n*.log\n/dist/\n')
   const config = {
     name: 'game-' + name,
     version: '0.1.0',

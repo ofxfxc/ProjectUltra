@@ -55,7 +55,11 @@ async function slot() {
   return page.evaluate(() => JSON.parse(localStorage.getItem('ultra:ultra-nightline-1')))
 }
 try {
-  const url = new URL('../nightline.html?lang=zh-CN', import.meta.url)
+  const url = new URL(
+    process.argv.includes('--compact') ? '../dist/web/nightline.html' : '../nightline.html',
+    import.meta.url,
+  )
+  url.searchParams.set('lang', 'zh-CN')
   if (!process.env.USE_FIREFOX) {
     const body = await readFile(url)
     url.href = 'http://127.0.0.1/nightline?lang=zh-CN'
@@ -69,6 +73,7 @@ try {
   await page.clock.pauseAt(new Date(+start + 1000))
   await page.goto(url.href)
   await page.context().setOffline(true)
+  await page.locator('#title').waitFor({ state: 'visible' })
   await advance(100)
   assert.equal(await page.title(), '夜间回线')
   await press()

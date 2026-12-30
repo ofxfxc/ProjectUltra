@@ -22,16 +22,24 @@ npm run dev
 - `src/main.ts` 负责游戏主机与存档。`src/map.ts` 绘制场景，`src/placement.ts` 把站位和追击设置转成巡逻角色。`src/page.html` 是游戏壳。单页存档按项目 ID 隔离。另开作品请在创作页新建。
 - 手工修改的 TypeScript 不会写回创作页。再次从页面导出时请解压到新目录，按需合并 `src/draft.json`，保留手写代码。
 
+## 发布体积
+
+`npm run build -- --outdir=dist/web --inline=auto --report` 输出独立网页和模块体积报告。只需分发 `dist/web/index.html`。自动内嵌压缩仅在加上解码器后文件仍然更小时启用，需要浏览器支持 `DecompressionStream`。兼容老浏览器请保留默认的 `--inline=plain`。调试可用 `--minify=off --shaking=off`。依赖类名和函数名的插件可选 `--minify=safe`。所有开关见 [构建指南](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/BUILD.md)。
+
 ## English
 
 Extract the ZIP and open `index.html`. Move with the arrows. Z confirms, X skips or cancels and C opens the bag. For a peaceful ending, use the first ACT and defend on turn one. Use the second ACT and spare on turn two. Import `src/draft.json` in the same version of the editor. A single-language export resets unselected translations to the sample. Keep a separate draft to save all your writing.
 
 For TypeScript, install Node.js 24 and run `npm install` followed by `npm run dev`. Visit [the local game](http://127.0.0.1:5174/). Edit the scene in `src/map.ts`, patrols in `src/placement.ts` and battles in `src/game.ts` and `src/wave.ts`, then run `npm run build`. Only the JSON is editable in the browser. Keep your manual code changes separate.
 
+To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
+
 ## 日本語
 
 ZIP を展開して `index.html` を開きます。矢印で移動、Z で決定、X で早送りやキャンセル、C で持ち物を確認します。最初のターンで行動の一つ目と防御、次のターンで行動の二つ目と「にがす」を選ぶと平和に終わります。同じバージョンのエディターで `src/draft.json` を開けます。単一言語での書き出しでは、他の言語は見本に戻ります。全訳を残すには下書きも保存してください。
 
 TypeScript を使う場合は Node.js 24 を用意し、`npm install` と `npm run dev` を順に実行します。[ローカル版](http://127.0.0.1:5174/)で動作確認をして、マップの描画は `src/map.ts`、巡回は `src/placement.ts`、バトルは `src/game.ts` と `src/wave.ts` で編集し、`npm run build` で配布用のファイルを作ります。手書きのコードは下書きに含まれません。
+
+単一ページのサイズを調べて必要に応じて圧縮するには `npm run build -- --outdir=dist/web --inline=auto --report` を実行します。古いブラウザーには標準版を使います。関数名に依存する拡張を使う場合は `--minify=safe` を指定してください。
 
 [ProjectUltra](https://github.com/ofxfxc/ProjectUltra) · [API](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/API.md)
