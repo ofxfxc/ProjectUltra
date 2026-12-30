@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { chartWords } from './chart/words.ts'
 import { phaseLabels } from './phase-labels.ts'
 import { actLabels } from './act-labels.ts'
 import { pinWords } from './pin-words.ts'
@@ -26,6 +27,7 @@ import { languages, type Locale } from '../project/draft.ts'
 
 export const labels = {
   ...actLabels,
+  ...chartWords,
   ...phaseLabels,
   ...castLabels,
   ...lineupLabels,
