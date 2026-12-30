@@ -51,7 +51,7 @@ export class Inventory {
       if (shop.heal !== undefined)
         rows.push({
           label: tr.t('bag.rest'),
-          meta: shop.heal + ' G',
+          meta: g.quote('heal') + ' G',
           accept: () => this.result(g.heal(), '@bag.well', 'heal'),
         })
       rows.push({ label: tr.t('bag.exit'), meta: '', accept: () => this.back(g) })
@@ -60,13 +60,14 @@ export class Inventory {
     if ((this.page === 'buy' || this.page === 'sell') && shop) {
       const buy = this.page === 'buy'
       return shop.stock.map((p, i) => {
+        const price = g.quote(buy ? 'buy' : 'sell', i)!
         const thing = 'item' in p ? g.bag[p.item] : gear[p.gear]
         const count = 'item' in p ? g.bag[p.item].count : g.gear[p.gear]
         return {
           label: tr.resolve(thing.name) + ' ×' + count,
           hint: 'gear' in p ? gear[p.gear].hint : undefined,
-          muted: buy ? g.gold < p.price : !count,
-          meta: (buy ? p.price : Math.floor(p.price / 2)) + ' G',
+          muted: buy ? g.gold < price : !count,
+          meta: price + ' G',
           accept: () =>
             this.result(
               buy ? g.buy(i) : g.sell(i),

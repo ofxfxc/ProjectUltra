@@ -1,4 +1,6 @@
 /** @file 跨房间的队伍、物品、装备与交易。所有公开索引从零开始。 */
+import type { GameScope } from './events/game-events.ts'
+import { Transactions } from './transactions.ts'
 import type { Hero, Item } from './combat.ts'
 
 import {
@@ -60,12 +62,22 @@ export abstract class Campaign {
   private readonly options: CampaignOptions & { heroes: Hero[] }
   private readonly catalog: readonly Gear[]
   private account: CampaignSave
+  private readonly transactions: Transactions
+
+  /** @brief 注册动态报价。商店显示与玩家结算共用，回调应为纯函数。 */
+  get prices() {
+    return this.transactions.prices
+  }
 
   /** @brief 当前可交易的商店，探索和战斗时为空。 */
   abstract get shop(): Shop | undefined
   protected abstract get locked(): boolean
 
-  protected constructor(options: CampaignOptions & { heroes: Hero[]; items: Item[] }) {
+  protected constructor(
+    options: CampaignOptions & { heroes: Hero[]; items: Item[] },
+    scope?: GameScope,
+  ) {
+    this.transactions = new Transactions(scope)
     this.options = options
     this.slots = gearSlots(options.armorSlots ?? 1)
     this.catalog = options.gear ?? []
@@ -194,14 +206,28 @@ export abstract class Campaign {
     if (previous === id || (previous !== undefined && !valid(this.gear[previous] + 1))) return false
     const stats = this.outfit(hero, slot, id)
     if (!stats || (id !== undefined && !this.gear[id])) return false
-    if (previous !== undefined) this.account.gear[previous]++
-    if (id === undefined) delete this.account.equipped[hero][slot]
-    else {
-      this.account.gear[id]--
-      this.account.equipped[hero][slot] = id
-    }
-    Object.assign(this.party[hero], stats)
-    return true
+    const gear = id ?? previous!
+    return this.transactions.apply(
+      this,
+      { kind: id === undefined ? 'unequip' : 'equip', hero, gear, slot, previous },
+      () => {
+        if (
+          this.locked ||
+          this.equipped[hero][slot] !== previous ||
+          (id !== undefined && !this.gear[id]) ||
+          (previous !== undefined && !valid(this.gear[previous] + 1))
+        )
+          return false
+        if (previous !== undefined) this.account.gear[previous]++
+        if (id === undefined) delete this.account.equipped[hero][slot]
+        else {
+          this.account.gear[id]--
+          this.account.equipped[hero][slot] = id
+        }
+        Object.assign(this.party[hero], stats)
+        return true
+      },
+    )
   }
 
   /** @brief 选择可用的空槽。都已占用时默认替换首槽，显式传入槽位可改穿第二件。 */
@@ -224,29 +250,58 @@ export abstract class Campaign {
     const h = this.party[hero]
     const i = this.bag[item]
     if (!i.count || !i.heal) return false
-    const targets = (i.all ? this.party : [h]).filter((m) => m.hp < m.maxHp! && (!i.reviveOnly || !m.hp))
-    if (!targets.length) return false
-    for (const member of targets) member.hp = Math.min(member.maxHp!, member.hp + i.heal)
-    i.count--
-    return true
+    return this.transactions.apply(this, { kind: 'use', item, hero }, () => {
+      if (this.locked || !i.count || !i.heal) return false
+      const targets = (i.all ? this.party : [h]).filter(
+        (m) => m.hp < m.maxHp! && (!i.reviveOnly || !m.hp),
+      )
+      if (!targets.length) return false
+      for (const member of targets) member.hp = Math.min(member.maxHp!, member.hp + i.heal)
+      i.count--
+      return true
+    })
+  }
+
+  /** @brief 获取当前店铺的最终买价、回收价或恢复费用。无此商品或服务时返回 undefined。 */
+  quote(kind: 'buy' | 'sell' | 'heal', stock?: number): number | undefined {
+    const shop = this.shop
+    if (!shop) return
+    if (kind === 'heal')
+      return shop.heal === undefined
+        ? undefined
+        : this.prices.sample(shop.heal, { campaign: this, shop, kind, original: shop.heal })
+    if ((kind !== 'buy' && kind !== 'sell') || stock === undefined || !index(stock, shop.stock)) return
+    const product = shop.stock[stock]
+    const original = kind === 'buy' ? product.price : Math.floor(product.price / 2)
+    return this.prices.sample(original, { campaign: this, kind, shop, stock, original, product })
   }
 
   private trade(stockIndex: number, change: 1 | -1) {
     const shop = this.shop
     if (this.locked || !shop || !index(stockIndex, shop.stock)) return false
     const p = shop.stock[stockIndex]
-    const next = this.gold + (change === 1 ? -p.price : Math.floor(p.price / 2))
-    if (!valid(next)) return false
-    if ('item' in p) {
-      const item = this.bag[p.item]
-      if (!valid(item.count + change)) return false
-      item.count += change
-    } else {
-      if (!valid(this.gear[p.gear] + change)) return false
-      this.account.gear[p.gear] += change
-    }
-    this.account.gold = next
-    return true
+    const kind = change === 1 ? 'buy' : 'sell'
+    const price = this.quote(kind, stockIndex)
+    if (price === undefined) return false
+    return this.transactions.apply(
+      this,
+      { kind, stock: stockIndex, price, product: Object.freeze({ ...p }) },
+      () => {
+        if (this.locked || this.shop !== shop || shop.stock[stockIndex] !== p) return false
+        const next = this.gold + (change === 1 ? -price : price)
+        if (!valid(next)) return false
+        if ('item' in p) {
+          const item = this.bag[p.item]
+          if (!valid(item.count + change)) return false
+          item.count += change
+        } else {
+          if (!valid(this.gear[p.gear] + change)) return false
+          this.account.gear[p.gear] += change
+        }
+        this.account.gold = next
+        return true
+      },
+    )
   }
 
   /** @brief 按当前商店的商品序号购买一件物品。 */
@@ -261,7 +316,8 @@ export abstract class Campaign {
 
   /** @brief 使用当前商店的全队恢复服务。全员满血时不收费。 */
   heal(): boolean {
-    const price = this.shop?.heal
+    const shop = this.shop
+    const price = this.quote('heal')
     if (
       this.locked ||
       price === undefined ||
@@ -269,9 +325,18 @@ export abstract class Campaign {
       this.party.every((h) => h.hp === h.maxHp)
     )
       return false
-    this.account.gold -= price
-    this.recover()
-    return true
+    return this.transactions.apply(this, { kind: 'heal', price }, () => {
+      if (
+        this.locked ||
+        this.shop !== shop ||
+        this.gold < price ||
+        this.party.every((h) => h.hp === h.maxHp)
+      )
+        return false
+      this.account.gold -= price
+      this.recover()
+      return true
+    })
   }
 
   private recover() {
@@ -289,11 +354,22 @@ export abstract class Campaign {
       throw new RangeError('剧情奖励无效')
   }
 
-  protected grant(r: Reward) {
-    const count = r.count ?? 1
-    this.account.gold = credit(this.gold, r.gold ?? 0)
-    if (r.item !== undefined) this.bag[r.item].count = credit(this.bag[r.item].count, count)
-    if (r.gear !== undefined) this.account.gear[r.gear] = credit(this.gear[r.gear], count)
-    if (r.heal) this.recover()
+  /** @brief 向当前队伍发放一份奖励。战斗中应在获胜剧本或返回世界后结算。 */
+  award(reward: Reward) {
+    if (this.locked) return false
+    return this.grant(reward)
+  }
+
+  protected grant(value: Reward) {
+    const r = Object.freeze({ ...value })
+    this.validateReward(r)
+    return this.transactions.apply(this, { kind: 'reward', reward: r }, () => {
+      const count = r.count ?? 1
+      this.account.gold = credit(this.gold, r.gold ?? 0)
+      if (r.item !== undefined) this.bag[r.item].count = credit(this.bag[r.item].count, count)
+      if (r.gear !== undefined) this.account.gear[r.gear] = credit(this.gear[r.gear], count)
+      if (r.heal) this.recover()
+      return true
+    })
   }
 }

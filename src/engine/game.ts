@@ -79,12 +79,14 @@ export class Game extends Campaign {
     i18n = new I18n(project.locale, project.locales),
     options: GameOptions = {},
   ) {
-    super(project)
+    const events = new EventBus<GameEvents>(project.seed)
+    const scope = new EventScope(events, 'game')
+    super(project, scope)
     if (!project.heroes.length) throw new RangeError('至少需要一名队员')
     this.project = project
     this.role = options.role ?? 'story'
-    this.events = new EventBus<GameEvents>(project.seed)
-    this.scope = new EventScope(this.events, 'game')
+    this.events = events
+    this.scope = scope
     this.timers = new DelayedSignals(this.scope)
     this.plugins = new PluginHost(this)
     this.memory = new Memory((change) => {

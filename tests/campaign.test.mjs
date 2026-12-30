@@ -240,3 +240,85 @@ test('拒绝非法目录或存档，不污染已有数据，旧存档可使用�
   assert.equal(game.party[0].attack, 10)
   assert.deepEqual(game.gear, [1, 0, 1])
 })
+
+test('动态报价影响购买、回收和恢复。失效折扣与多层撤销不影响有效价格', () => {
+  const game = new Game(project([{ text: 'Shop', shop: 'port' }]))
+  press(game)
+  press(game)
+  const life = game.scope.fork()
+  const calls = []
+  game.prices.patch(
+    (base, ctx) => (ctx.kind === 'buy' ? base - 3 : ctx.kind === 'sell' ? base + 1 : 0),
+    life,
+  )
+  game.prices.patch(() => -1, life)
+  game.scope.on('campaign:after', (e) => calls.push([e.target, e.data.action.price, game.gold]))
+  assert.equal(game.quote('buy', 0), 4)
+  assert.equal(game.quote('buy', 9), undefined)
+  assert.equal(game.quote('sell', 0), 4)
+  assert.equal(game.quote('heal'), 0)
+  assert.ok(game.buy(0))
+  assert.ok(game.sell(0))
+  assert.ok(game.heal())
+  assert.ok(!game.heal())
+  assert.deepEqual(calls, [
+    ['buy', 4, 26],
+    ['sell', 4, 30],
+    ['heal', 0, 30],
+  ])
+  assert.equal(game.diagnostics.issues.at(-1).site, 'campaign.price')
+  life.dispose()
+  assert.equal(game.quote('buy', 0), 7)
+  assert.equal(game.quote('sell', 0), 3)
+  assert.equal(game.quote('heal'), 5)
+  game.closeShop()
+  assert.equal(game.quote('buy', 0), undefined)
+})
+
+test('可拒绝换装或奖励。第一笔生效后才执行后续操作，不能在写入前重入', () => {
+  const game = new Game(project([]))
+  const before = save(game)
+  const actions = []
+  let nested
+  const lock = game.scope.on('campaign:before', (e) => {
+    nested = game.award({ gold: 1 })
+    e.cancel('locked')
+  })
+  assert.equal(game.use(0, 0), false)
+  assert.equal(game.equip(0, 0), false)
+  assert.equal(game.award({ gold: 21 }), false)
+  assert.equal(nested, false)
+  assert.deepEqual(save(game), before)
+  lock()
+  game.scope.on('campaign:after', (e) => {
+    const { action } = e.data
+    actions.push(action.kind)
+    if (action.kind === 'use') game.award({ gear: 0, gold: 3 })
+  })
+  assert.ok(game.use(0, 0))
+  assert.ok(game.equip(0, 0))
+  assert.ok(game.unequip(0, 'weapon'))
+  assert.deepEqual(actions, ['use', 'reward', 'equip', 'unequip'])
+  assert.equal(game.gold, 33)
+  assert.equal(game.gear[0], 2)
+  assert.equal(game.party[0].hp, 18)
+  assert.throws(() => game.award({ gold: 2, item: 10 }), RangeError)
+  assert.equal(game.gold, 33)
+  game.dispose()
+  assert.equal(game.award({ gold: 2 }), false)
+})
+
+test('结算前离开商店不会让旧的商品行列继续扣款，取消时不触发 after', () => {
+  const g = new Game(project([{ text: 'Shop', shop: 'port' }]))
+  press(g)
+  press(g)
+  const after = []
+  g.scope.on('campaign:before', (e) => e.cancel(), { target: 'sell' })
+  g.scope.on('campaign:before', () => g.closeShop(), { target: 'buy' })
+  g.scope.on('campaign:after', (e) => after.push(e.target))
+  assert.equal(g.sell(0), false)
+  assert.equal(g.buy(0), false)
+  assert.deepEqual(after, [])
+  assert.equal(g.gold, 30)
+  assert.equal(g.bag[0].count, 1)
+})
