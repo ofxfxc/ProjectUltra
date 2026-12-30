@@ -2,6 +2,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { strFromU8, unzipSync } from 'fflate'
+import { textLimits, languages, readDraft } from '../src/maker/project/draft.ts'
+import { maxRules, maxTests, remarkLength, nextRule } from '../src/maker/project/tactics.ts'
+import { maxPieces, messageLength, newPiece } from '../src/maker/project/pieces.ts'
+import { lookFields } from '../src/player/index.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { gamePage, gameArchive, importFile, issue } from '../src/maker/files.ts'
 
@@ -77,4 +81,35 @@ test('显式携带的插件与剧本分离，导入时只取剧本，重名文�
   assert.ok(!strFromU8(archive['src/draft.json']).includes('secret-'))
   paths.forEach((name, i) => assert.equal(strFromU8(archive['plugins/' + name]), files[i].code))
   assert.throws(() => gameArchive(draft, kit, [{ name: '../src/main.js', code: 'fail' }]))
+})
+
+test('所有模块同时写满，三语文本含需转义的尖括号，单页仍能按原稿重新打开', () => {
+  const d = fresh()
+  d.multilingual = true
+  d.look = Object.fromEntries(
+    Object.entries(lookFields).map(([part, spec]) => [
+      part,
+      Object.fromEntries(Object.entries(spec).map(([key, value]) => [key, value.initial])),
+    ]),
+  )
+  d.waves = Array(4).fill(d.waves[0])
+  d.pieces = Array.from({ length: maxPieces }, (_, n) =>
+    newPiece('prop-' + String(n).padStart(24, 'a'), { x: 123, y: 300 }, 'talk'),
+  )
+  const rules = []
+  for (let i = 0; i < maxRules; i++) {
+    const r = nextRule(rules, 3)
+    r.tests = Array(maxTests).fill({ fact: 'parries', op: 'gte', value: 999 })
+    rules.push(r)
+  }
+  d.tactics = { rules, fallback: 'cycle' }
+  for (const tag of languages) {
+    for (const [field, size] of Object.entries(textLimits)) d.lines[tag][field] = '<'.repeat(size)
+    for (const p of d.pieces) p.text[tag] = '<'.repeat(messageLength)
+    for (const r of rules) r.say[tag] = '<'.repeat(remarkLength)
+  }
+  const html = gamePage(d, kit)
+  const saved = importFile(html)
+  assert.deepEqual(saved, readDraft(d))
+  assert.throws(() => importFile(html.replace('{"format"', ' '.repeat(300000) + '{"format"')), /size/)
 })

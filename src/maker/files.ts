@@ -16,6 +16,8 @@ export interface Kit {
 
 const prefix = '<script type="application/json" id="ultra-pier">'
 const suffix = '</script>'
+// 字符上限要计入每个 '<' 编码后的六个 ASCII 字符。长度只约束 JSON 数据岛。
+const scriptLimit = 256 * 1024
 
 /** @brief 使用纯 JSON 或取出已发布单页中的数据岛，绝不挂载导入的 HTML。 */
 export function importFile(source: string) {
@@ -24,7 +26,7 @@ export function importFile(source: string) {
   const at = start.indexOf(prefix)
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
-  if (end < 0 || end - at > 160000) throw Error('size')
+  if (end < 0 || end - at - prefix.length > scriptLimit) throw Error('size')
   return readDraft(JSON.parse(start.slice(at + prefix.length, end)))
 }
 
