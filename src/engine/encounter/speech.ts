@@ -29,6 +29,9 @@ export class SpeechTrack {
   private clock = 0
   private shown = 0
   private generation = -1
+  private raw = ''
+  private full = ''
+  private offsets: number[] = []
   private ends: readonly number[] = []
   private page = 0
   private finishedAt?: number
@@ -43,7 +46,17 @@ export class SpeechTrack {
     const line = this.lines[0]
     const tr = this.battle.i18n
     if (!line || this.generation === tr.version) return
-    this.glyphs = typeset(tr.resolve(line.text), line.speed, line.voice)
+    const source = tr.resolve(line.text)
+    if (this.generation >= 0 && source === this.raw) {
+      this.generation = tr.version
+      return
+    }
+    this.raw = source
+    this.glyphs = typeset(source, line.speed, line.voice)
+    this.full = this.glyphs.map((g) => g.value).join('')
+    this.offsets = [0]
+    let end = 0
+    for (const glyph of this.glyphs) this.offsets.push((end += glyph.value.length))
     this.shown = this.clock = this.mouth = 0
     this.generation = tr.version
     this.page = 0
@@ -81,11 +94,8 @@ export class SpeechTrack {
     return {
       source,
       speaker: this.battle.i18n.resolve(line.speaker ?? this.battle.enemies[source].name),
-      text: this.glyphs
-        .slice(0, this.shown)
-        .map((g) => g.value)
-        .join(''),
-      full: this.glyphs.map((g) => g.value).join(''),
+      text: this.full.slice(0, this.offsets[this.shown]),
+      full: this.full,
       done: this.shown === this.ends[this.page],
       page: this.page,
       pages: this.ends.length,

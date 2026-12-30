@@ -218,3 +218,33 @@ test('热插拔样式在分页前生效，影响本战斗和当前发言者，�
   assert.equal(draw(), n)
   assert.equal(sampled.size, 14)
 })
+
+test('加载无关词典时保留气泡页、口型、停顿和已读字素。同文的下一条发言仍独立计时', () => {
+  const i18n = new I18n('en', { en: { line: 'A💌{wait:0.25}B' }, ja: { line: '手紙' } })
+  const speech = new SpeechTrack({ i18n, enemies: [{ name: 'A' }] }, [
+    {
+      source: 0,
+      lines: [
+        { text: '@line', hold: 1 },
+        { text: '@line', hold: 1 },
+      ],
+    },
+  ])
+  speech.setPages([2, 3])
+  speech.advance(0.1, skip, none, silent)
+  assert.equal(speech.frame.text, 'A💌')
+  assert.equal(speech.frame.full, 'A💌B')
+  speech.advance(0.4, none, none, silent)
+  const current = speech.frame
+  i18n.add({ en: { other: 'new key' } })
+  assert.deepEqual(speech.frame, current)
+  assert.equal(speech.frame.glyphs, current.glyphs)
+  speech.advance(0.61, none, none, silent)
+  assert.equal(speech.frame.page, 1)
+  speech.advance(0.01, skip, none, silent)
+  speech.advance(0.01, skip, none, silent)
+  assert.equal(speech.frame.shown, 0)
+  assert.notEqual(speech.frame.glyphs, current.glyphs)
+  i18n.use('ja')
+  assert.equal(speech.frame.full, '手紙')
+})
