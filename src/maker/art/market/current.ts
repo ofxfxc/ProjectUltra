@@ -1,4 +1,5 @@
 /** @file 远处的薄云与近处的倒影分速滑动。波光保持八帧同一组相位，避免星点随机闪烁。 */
+import { moonX } from './sky.ts'
 import {
   type Pixel,
   sheet,
@@ -70,7 +71,7 @@ function shine(p: Pixel, i: number) {
     const v = (i + n * 3) % 8
     const y = Math.floor(rnd() ** 1.9 * (mid ? 52 : 101))
     const phase = swing[v]
-    const x = mid ? 253 + (rnd() - 0.5) * (26 + y * 1.32) : rnd() * 384
+    const x = mid ? moonX + (rnd() - 0.5) * (26 + y * 1.32) : rnd() * 384
     const w = Math.round((3 + phase) * (0.5 + rnd() * 1.9))
     const color = mid
       ? [gold, peach, rose, light][n % 4]

@@ -19,6 +19,7 @@ import {
   pink,
 } from './ink.ts'
 
+export const moonX = 224
 const colours = [
   '#110f32',
   '#191344',
@@ -122,7 +123,7 @@ function bank(p: Pixel) {
 }
 function sunset(p: Pixel) {
   canopy(p)
-  moon(p, 253, 41)
+  moon(p, moonX, 41)
   bank(p)
   const tones = ['#565397', '#354d90', '#224383', '#173578', '#192963', '#131c45', navy, ink]
   let y = 94
@@ -134,7 +135,7 @@ function sunset(p: Pixel) {
   const rnd = random(277)
   for (let j = 0; j < 66; j++) {
     const w = Math.round(7 + j * 0.42 + rnd() * 23),
-      x = 251 - Math.floor(w / 2) + Math.round(rnd() * 10 - 4)
+      x = moonX - 2 - Math.floor(w / 2) + Math.round(rnd() * 10 - 4)
     if (j % 4 !== 2)
       p.rect(x, 94 + j, w, 1, ['#bb739d', '#986699', '#594887', '#443d7b'][Math.floor(j / 17)])
   }
