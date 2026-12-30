@@ -41,7 +41,7 @@
 
 ## 从 TypeScript 项目开始
 
-下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
+下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
 
 也可以在仓库运行 `npm ci` 和 `npm run plugin`。打开 `dist/plugins`，先把 `-recall.mjs` 载入工作台，再将 `-plugin-starter.zip` 解压到仓库外。切到第一波普通练习，擦弹后走远一点，三秒内按 Z。青色菱形表示回去的位置，返程仍会受伤。
 

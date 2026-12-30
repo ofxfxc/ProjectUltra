@@ -4,9 +4,21 @@
 
 用 TypeScript 制作《三角符文》风格的同人 RPG。一个项目可以同时包含可探索的地图、角色对白、分支过场、小队回合战和实时弹幕。编译后只要分发一份 HTML，玩家就能离线游玩。
 
-**[下载完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-CreatorKit.zip)**　·　**[玩《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html)**　·　**[玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline.html)**　·　**[打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-maker.html)**　·　**[下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-starter.zip)**
+**[下载完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-CreatorKit.zip)**　·　**[玩《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-tidefold.html)**　·　**[玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-nightline.html)**　·　**[打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-maker.html)**　·　**[下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-starter.zip)**
 
 第一次使用可以完整解压创作套件，打开根目录的 `index.html`。首页有游戏、短篇编辑器、工作台和素材图鉴。打开手册按 `/`，用中文、英语或日语搜索事件，点击事件名能看到对应版本的源码。游戏和手册可离线使用，首次安装 TypeScript 开发工具需要网络或依赖缓存。
+
+[《等到第八声》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-EighthBell.html)只有一段栈桥。先拨一下身后的拉杆，看到小花亮起，再让抱钟蛾敲响最后一声。第二次绕过拉杆试试。它说的话、下一轮能用的指令、回到地图上能拾起的东西，都会不同。
+
+在一幕剧场点「剧本 → 拆开范例」。把第 3 条选招规则发出的信号从 D 换成 B，这次让两位队员一起防御。[跟做一遍](docs/EIGHTH_BELL.md) · [下载这场战斗的 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-EighthBell.zip)
+
+| TP 槽 · 预览招式消耗 | 选敌 · 分别设定体力、饶恕和疲惫 |
+| --- | --- |
+| ![让它敲第八下需要 16 TP](docs/images/bell-gauge.png) | ![选中抱钟蛾时查看两条数值与状态标记](docs/images/bell-target.png) |
+| **气泡 · 预览拉杆触发的发言** | **判定 · 反向移动的第二条轨道** |
+| ![朝向抱钟蛾的气泡，文字分两行](docs/images/bell-bubble.png) | ![两名队员的判定条](docs/images/bell-strike.png) |
+
+上面四张图都来自「外观」的实时预览。可以单独保存配色、尺寸、字号和轨道方向，也可以把整套设置导出成插件。[调一套战斗界面](docs/MAKER.md)
 
 [![纸鸥小折飞过灯塔，海上只剩最后一班船](docs/images/tidefold.png)](docs/TIDEFOLD.md)
 
@@ -39,18 +51,19 @@
 | 目标 | 入口 |
 | --- | --- |
 | 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [141 个事件的触发时机与目标](docs/SIGNALS.md) |
-| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.7.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
-| 切换视角与跳台 | [《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html) · [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold-compact.html)。按 V 或点上方的三个标签，试着在行走中转动相机 |
-| 体验插件联动 | [装好插件的《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline-plugins.html) · [查看模块](addons/) |
-| 双敌夺走指令 | `ProjectUltra-v0.7.0-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
-| 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.7.0.html`。按 Z 开始 |
+| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.8.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
+| 查看地图怎样影响战斗 | [《等到第八声》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-EighthBell.html) · [拆解教程](docs/EIGHTH_BELL.md) · [完整工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-EighthBell.zip) |
+| 切换视角与跳台 | [《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-tidefold.html) · [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-tidefold-compact.html)。按 V 或点上方的三个标签，试着在行走中转动相机 |
+| 体验插件联动 | [装好插件的《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-nightline-plugins.html) · [查看模块](addons/) |
+| 双敌夺走指令 | `ProjectUltra-v0.8.0-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
+| 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.8.0.html`。按 Z 开始 |
 | 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可查看判定、放慢速度、逐帧回放、接手示范或试读新译文 |
-| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
-| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
-| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.7.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
-| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.7.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
-| 接入其他项目 | 安装发行版的 `project-ultra-0.7.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
-| 调试源码 | 在发行版下载 `ProjectUltra-v0.7.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
+| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
+| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
+| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.8.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
+| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.8.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
+| 接入其他项目 | 安装发行版的 `project-ultra-0.8.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
+| 调试源码 | 在发行版下载 `ProjectUltra-v0.8.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
 
 GitHub 文件页展示的是源码。请先下载原文件再用现代浏览器打开。若本地文件的存储受到限制，可启动下面的开发服务器。单页无需 CDN、外部音频或后端服务。第一次键盘或指针操作会启用声音。
 
@@ -76,7 +89,7 @@ GitHub 文件页展示的是源码。请先下载原文件再用现代浏览器�
 npm ci
 npm run create -- "../My World"
 cd "../My World"
-npm install
+npm ci
 npm run dev
 ```
 

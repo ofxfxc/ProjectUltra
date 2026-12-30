@@ -7,7 +7,7 @@
 在下载的独立工程、创作页导出的 TypeScript 工程中运行以下命令。初次安装开发依赖需要网络。
 
 ```sh
-npm install
+npm ci
 npm run build
 npm run build -- --outdir=dist/web --inline=auto --report
 ```

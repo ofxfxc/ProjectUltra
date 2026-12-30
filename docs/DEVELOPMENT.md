@@ -74,7 +74,7 @@ export function checkRoute(game: Project, data: unknown, extensions: readonly Pl
 - `src/engine` 负责可独立运行的规则与时间轴。游戏数据由调用方创建。避免在这里读取当前页面、设备时钟或站点存储。
 - `src/player` 对接 Canvas、输入、Web Audio 和浏览器图像。`src/kit` 提供可选主题。`src/author` 包含独立的导入器和校验器。
 - `src/example` 放完整示例，`src/workshop` 放调试面板。`starter` 只引用实际发出的引擎包，避免模板依赖仓库里未发布的内部文件。
-- `src/maker/project` 把一幕剧场的剧本数据编译成 `Project`，`src/maker/editor` 只负责编辑与预览。`tools/maker/kit.mjs` 复用独立模板的入口，固定要放进工程 ZIP 的文件。发布前会用待上传的引擎包重建创作页并逐字节比对。
+- `src/maker/project` 把一幕剧场的剧本数据编译成 `Project`，`src/maker/editor` 只负责编辑与预览。`tools/maker/kit.mjs` 复用独立模板的入口，扫描剧本编译模块，跳过由独立工程另行提供的入口。发布前会用待上传的引擎包重建创作页并逐字节比对。
 - 一个改动聚焦一个任务，测试和文档跟随功能提交。公共符号写 Doxygen 风格的 `@brief`，必要时补充 `@param`、`@return`、`@throws`、单位和边界。`tools/docs.mjs` 根据 TypeScript 声明追踪四个包入口，对缺少说明的导出报告错误。
 
 ## 验收
@@ -106,16 +106,16 @@ git diff --check
 
 ## 交付离线创作套件
 
-[组装入口](../tools/creator.mjs)在发布阶段读取刚通过验证的附件。模板、插件、素材和引擎源码来自各自的 ZIP，游戏页保持原字节。手册工具使用开发依赖 `marked` 解析本仓库受信任的文档，TypeScript 负责声明、源码定位与着色。`Manual/manual.js` 中的查找索引和静态跳转可在本地文件协议下使用。手册不依赖远程字体、CDN 或站点后台。
+[组装入口](../tools/creator.mjs)在发布阶段读取刚通过验证的附件。模板、插件、范例、素材和引擎源码来自各自的 ZIP，游戏页保持原字节。手册工具使用开发依赖 `marked` 解析本仓库受信任的文档，TypeScript 负责声明、源码定位与着色。`Manual/manual.js` 中的查找索引和静态跳转可在本地文件协议下使用。手册不依赖远程字体、CDN 或站点后台。
 
 发布前会重新解压套件，逐项核对内部校验表、图片、目录、脚本、文档和源码行号，再用断网浏览器验证三语首页、窄屏、搜索、事件跳转和短篇启动。外部资料链接需要联网。套件的 `Engine` 是当前 Git 提交的源码快照，日常开发和发版应在克隆的 Git 仓库中进行。若新增手册，请在[三语目录](../tools/creator/contents.mjs)登记。手册的界面语言随本地链接传递，按 `/` 可以用三种语言的目录标题检索同一篇正文。测试从英语版的事件索引进入源码，切到日语再用全角关键词查找相机手册。
 
 ## 发版清单
 
-1. 在干净的 Git 分支上运行 `npm version 0.7.0 --no-git-tag-version`。这里用 0.7.0 举例。准备 `docs/releases/0.7.0.md`，更新 README 的示例文件名与迁移说明。
+1. 在干净的 Git 分支上运行 `npm version 0.8.0 --no-git-tag-version`。这里用 0.8.0 举例。准备 `docs/releases/0.8.0.md`，更新 README 的示例文件名与迁移说明。
 2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html`、`docs/API.md` 和 `docs/SIGNALS.md` 已提交。工作区应当干净，包括未跟踪文件。
-3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.7.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
-4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.7.0 -m "ProjectUltra v0.7.0"` 标记已验证的提交，再运行 `git push origin v0.7.0`。标签和包版本不一致时打包会停止。
-5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对九个 HTML、四个示例插件、源码 ZIP、游戏与插件模板 ZIP、素材 ZIP、完整创作套件 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
+3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.8.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.8.0 -m "ProjectUltra v0.8.0"` 标记已验证的提交，再运行 `git push origin v0.8.0`。标签和包版本不一致时打包会停止。
+5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对 22 个附件。包括十个 HTML、四个单文件插件、六个 ZIP（源码、游戏模板、插件模板、《等到第八声》、素材、完整创作套件）、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)

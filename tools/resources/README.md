@@ -25,7 +25,7 @@ Search across languages by name, action, file or voice ID (e.g. `#8`). Press Ent
 
 1. 把解压后的素材目录复制到独立模板的 `src/assets/`，确保能找到 `src/assets/moth.ts`。
 2. 在 `src/main.ts` 顶部加上 `import { moth } from './assets/moth.ts'`，把 `createTheme({ drawMap })` 改为 `createTheme({ drawMap, drawEnemy: moth })`。
-3. 在模板目录运行 `npm install` 和 `npm run build`，打开新生成的 `index.html`。向导使用六个音节，棱镜蝶使用带受击和饶恕动作的 PNG，擦弹时会播放 `effects/graze.wav`。打包器只嵌入引用的文件。
+3. 在模板目录运行 `npm ci` 和 `npm run build`，打开新生成的 `index.html`。向导使用六个音节，棱镜蝶使用带受击和饶恕动作的 PNG，擦弹时会播放 `effects/graze.wav`。打包器只嵌入引用的文件。
 
 ## English
 

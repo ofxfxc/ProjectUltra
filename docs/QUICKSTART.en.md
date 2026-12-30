@@ -4,15 +4,15 @@
 
 Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party commands and real-time bullet dodging with maps, branching dialogue, cutscenes and persistent encounters. The included game, *Borrowed Tomorrow*, tells an original story in two short chapters. Each build runs from a single HTML file with an embedded font, artwork, sound effects and music.
 
-[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes two short games, a map and battle editor, an asset library and two independent TypeScript projects. In the manual, press `/` to find an API, event or code file. Open **Guides** to change the interface language. Try searching for “state machines” or “camera” with `/`. The menu and search stay in English as you follow links. Most technical articles are in Chinese.
+[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes three short games, a map and battle editor, an asset library and three independent TypeScript projects. In the manual, press `/` to find an API, event or code file. Open **Guides** to change the interface language. Try searching for “state machines” or “camera” with `/`. The menu and search stay in English as you follow links. Most technical articles are in Chinese.
 
-In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-plugin-starter.zip) to write your own.
+In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-plugin-starter.zip) to write your own.
 
 ![The Maestro's battle menu in English](images/english.png)
 
 ## Play Tidefold
 
-[Download the standalone game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html) and select English. A letter with tomorrow’s postmark is waiting at the top of the lighthouse walk. Step on the diamond bell to turn the pier sideways. Hold ↑ and → to jump, release → over the first platform and repeat twice. Press ↓ to drop through a platform. V or the three tabs at the top switch between the overhead, side and perspective views of the same room.
+[Download the standalone game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-tidefold.html) and select English. A letter with tomorrow’s postmark is waiting at the top of the lighthouse walk. Step on the diamond bell to turn the pier sideways. Hold ↑ and → to jump, release → over the first platform and repeat twice. Press ↓ to drop through a platform. V or the three tabs at the top switch between the overhead, side and perspective views of the same room.
 
 Take the letter to Tock and choose **Mail it**. Watch the first and third attack lanes when the Return Stamp arrives. Press Z as each marker crosses its white line. Reach 100% Mercy on the stamp to restore the usual direction. After the fight, check what stayed on the pier. Use the star lantern on the left to save.
 
@@ -22,15 +22,27 @@ To build your own scene, start with the [map and camera](../src/example/tide/fol
 
 ## Try The Night Line
 
-[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
+[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
 
 ![Reel speaking with the party clear of the speech bubble](images/en-speech3.png)
 
-To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
+To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
 
 ## Make a short adventure in your browser
 
-Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+
+### Make the map change a battle
+
+[Play The Eighth Bell](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-EighthBell.html) or [download the source project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.8.0/ProjectUltra-v0.8.0-EighthBell.zip). First, walk left and pull the lever. When the flower lights up, talk to the bell keeper. Pick **ACT → Bell Moth → Tap seven times** and have the second hero defend. On turn two, try **Offer the eighth** and **SPARE**. Find the ticket on the right. Start over and walk straight to the keeper this time. Watch the command bar on turn two.
+
+In Pocket Stage, **Story → Open example** opens a temporary copy. Save a draft before closing the tab. Your original story keeps its own edits, undo history and plugins.
+
+1. In **Map → Objects**, inspect the lever and the ticket. In **Battle → Move rules**, find the rule that reads A and sends B. Change rule 3 to send B instead of D. Skip the lever, defend with both heroes on turn one, then spare the moth. Check the ticket and the coins. [Illustrated walkthrough in Chinese](EIGHTH_BELL.md)
+2. In **Looks**, preview TP cost, target HP, mercy and tiredness, reverse the second attack lane and fit a speech bubble to a rule. Export a reusable style or a plugin.
+3. In **Waves**, play the **No-hit demo** for the first wave. Pause and select the pickup at frame 138 under **Wave recording**. **Go to** shows the contact, **Source** focuses the cell that fired it. Try **½ s earlier → Take over** to play the last moments yourself. Download a recording to keep it after closing the tab.
+
+### Make your first encounter
 
 [Watch the 80-second lesson and get both editable drafts](lesson/README.md). Open `NightShift.json` for the full story in three languages, or `Lesson.json` to continue the video exercise. After importing, choose English again. Try taking over at frame 232 and changing just two cells to reverse the dodge.
 
@@ -40,7 +52,7 @@ Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download
 4. In **Waves**, duplicate the first pattern, choose **Shield** and press **Use preset**. Try **No-hit demo**, seek to frame 133 and press **Take over**. Columns fire in order. In Shield mode the rows represent incoming directions. Edit a cell and use **Test wave** to play your version. Each encounter cycles through up to four waves.
 5. Choose **Save draft** to keep every language in a JSON file. **Export** creates a playable HTML or a ZIP containing the game, TypeScript, fonts and a local copy of the engine. Only the selected language ships unless you include all three. Each language has its own text. No translation happens automatically.
 
-Reopen the JSON or an HTML exported directly by Pocket Stage. Rebuilding the ZIP with `npm install` and `npm run build` replaces its HTML. Keep `src/draft.json` to return to the editor and keep manual code changes in a separate directory. A new project has its own save ID. Browser storage only holds the last draft and can be cleared, so download a copy before switching devices.
+Reopen the JSON or an HTML exported directly by Pocket Stage. Rebuilding the ZIP with `npm ci` and `npm run build` replaces its HTML. Keep `src/draft.json` to return to the editor and keep manual code changes in a separate directory. A new project has its own save ID. Browser storage only holds the last draft and can be cleared, so download a copy before switching devices.
 
 ## Play or inspect the demo
 
@@ -67,13 +79,13 @@ The optional `-resources.zip` includes 42 animated sprite sheets, 134 WAV files,
 
 ## Start a game
 
-The `-starter.zip` release contains a tiny standalone project with its own playable `index.html`. Extract it, install Node.js 24 and run `npm install` and `npm run dev` in that directory. To generate a new project from the engine repository, run the following instead.
+The `-starter.zip` release contains a tiny standalone project with its own playable `index.html`. Extract it, install Node.js 24 and run `npm ci` and `npm run dev` in that directory. To generate a new project from the engine repository, run the following instead.
 
 ```sh
 npm ci
 npm run create -- "../My World"
 cd "../My World"
-npm install
+npm ci
 npm run dev
 ```
 
@@ -101,6 +113,6 @@ Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http:
 | Animate a scene | [Cutscenes](../src/example/railway/scenes.ts) and [drawing hooks](../src/example/theme.ts) |
 | Translate or add a language | [Localization](I18N.md) and [language tests](../tests/i18n.test.mjs) |
 
-Run `npm run verify` with Chromium or Chrome installed. Set `CHROME_PATH` if necessary. To use the ESM library in another project, install the release tarball locally. Import the rules from `project-ultra`, Canvas and Web Audio from `project-ultra/player`, the sample theme from `project-ultra/kit` and validators from `project-ultra/author`. The default UI fits one to three party members and enemies at 768 × 432.
+Run `npm run verify` with Chromium or Chrome installed. Set `CHROME_PATH` if necessary. To use the ESM library in another project, install the release tarball locally. Import the rules from `project-ultra`, Canvas and Web Audio from `project-ultra/player`, the sample theme from `project-ultra/kit` and validators from `project-ultra/author`. The 768 × 432 layout condenses party cards as the group grows and paginates long target lists.
 
 ProjectUltra is an unofficial fan tool. Original code and content use the [MIT license](../LICENSE). See the [font license](../src/fonts/OFL.txt) and [notices](../src/fonts/LICENSES) before redistributing assets.

@@ -8,7 +8,7 @@
 
 1. 打开素材库的 `index.html`，选择「敌人 · 棱镜蝶」。在上方列表切换「受击」，拖动下方的滑块查看翅膀动作。画布下方有文件名、标签名、帧尺寸、当前帧时长与预览倍数。素材页会循环预览动作，运行时是否循环由 JSON 的标签决定。
 2. 把素材库目录复制为模板的 `src/assets`，检查 `src/assets/moth.ts` 与 `src/assets/sprites/enemy-moth.png` 都存在。
-3. 在模板 `src/main.ts` 顶部加入 `import { moth } from './assets/moth.ts'`，把 `createTheme({ drawMap })` 改为 `createTheme({ drawMap, drawEnemy: moth })`。进入模板目录运行 `npm install` 和 `npm run build`。打开生成的 `index.html`，和向导说话再选择切磋。
+3. 在模板 `src/main.ts` 顶部加入 `import { moth } from './assets/moth.ts'`，把 `createTheme({ drawMap })` 改为 `createTheme({ drawMap, drawEnemy: moth })`。进入模板目录运行 `npm ci` 和 `npm run build`。打开生成的 `index.html`，和向导说话再选择切磋。
 4. 参考 [moth.ts](../tools/resources/starter/moth.ts) 替换自己的图片、受击帧、擦弹音和向导音节。为了看清改动，可以先给待机帧换一组颜色。只打包入口实际引用的文件，发布时保留许可公告。
 
 模板自带的美术和声音用代码绘制与合成。上面的例子将其中一部分切换到预先导出的 PNG 和 WAV。两条路径都可以在同一份游戏里使用。在新增声音或图集时保留原坐标、锚点和动作时长，碰撞参数仍由战斗或地图定义。
