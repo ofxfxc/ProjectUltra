@@ -1,7 +1,13 @@
 /** @file 按插件作用域安装角色原画。动作筛选与图集解码、物件逻辑和剧情脚本分离。 */
 import type { Actor, GameBus, GameScope, NPC } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
-import { readArtBook, type ArtBook, type ArtBinding, type ArtSource } from '../author/cast.ts'
+import {
+  copyBinding,
+  readArtBook,
+  type ArtBook,
+  type ArtBinding,
+  type ArtSource,
+} from '../author/cast.ts'
 import { drawAsset, prepareSprite } from './sprite-art.ts'
 import { costumeFrame, spriteCostume, walkingPoses, type Costume } from './costume.ts'
 import { layers, type WorldView, type SpriteView } from './layers.ts'
@@ -97,8 +103,7 @@ export function lookupArt(events: GameBus, slots: string | readonly string[]): A
     for (const key of keys) {
       const hit = book.bindings[key]
       if (!hit) continue
-      const binding = { ...hit }
-      if (hit.aliases) binding.aliases = Object.assign(Object.create(null), hit.aliases)
+      const binding = copyBinding(hit)
       return { key, binding, source: { ...book.sources.find((s) => s.id === hit.source)! } }
     }
   }

@@ -203,9 +203,9 @@ export const artLabels = {
     '有効なタグ名を入力し、動作を一つ以上残してください。',
   ],
   'art.err.clip': [
-    '这个标签仍有后继引用，请先换掉引用。',
-    'Another animation links to this tag. Change that link first.',
-    'このタグに続く動作があります。先にリンクを変更してください。',
+    '仍有动作或事件使用这个标签。请先更改连接。',
+    'An animation or event uses this tag. Change the link first.',
+    'このタグを使う動作やイベントがあります。先にリンクを変更してください。',
   ],
   'art.err.fps': [
     '帧率应在 1 至 120 之间。',

@@ -1,4 +1,5 @@
 /** @file 美术配置。图像按资源 ID 去重，角色、面板与物件各自绑定动作和布局。 */
+import { readRoutes, type ArtRoute } from './routes.ts'
 import { readSpriteAsset, type SpriteAsset } from './art.ts'
 
 /** @brief 图集的资源 ID 不随作者改名、角色退场或切换语言而改变。 */
@@ -17,6 +18,7 @@ export interface ArtBinding {
   rate?: number
   flip?: boolean
   aliases?: Record<string, string>
+  routes?: ArtRoute[]
 }
 
 /** @brief 可跨作品携带的像素和绑定。一个图集可同时供多个角色使用，每个位置可以独立解绑。 */
@@ -81,6 +83,23 @@ function binding(input: unknown, assets: Map<string, SpriteAsset>, path: string)
     }
     if (names.length) result.aliases = aliases
   }
+  if (row.routes !== undefined) {
+    const routes = readRoutes(row.routes, assets.get(source)!, path + '.routes')
+    if (routes.length) result.routes = routes
+  }
+  return result
+}
+
+/** @brief 复制一个已校验的绑定，包括所有可编辑的事件与标记，不与原对象共用引用。 */
+export function copyBinding(before: Readonly<ArtBinding>) {
+  const result = { ...before }
+  if (before.aliases) result.aliases = Object.assign(Object.create(null), before.aliases)
+  if (before.routes)
+    result.routes = before.routes.map((v) => {
+      const row = { ...v }
+      if (v.outputs) row.outputs = v.outputs.map((o) => ({ ...o }))
+      return row
+    })
   return result
 }
 

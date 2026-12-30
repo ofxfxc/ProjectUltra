@@ -1,5 +1,5 @@
 /** @file 只在编辑副本上变更绑定。由 History 在一次编辑结束后校验画册及引用。 */
-import type { ArtBinding, ArtBook, SpriteAsset } from '../../author/index.ts'
+import { copyBinding, type ArtBinding, type ArtBook, type SpriteAsset } from '../../author/index.ts'
 import type { Draft } from '../project/draft.ts'
 import { prize } from '../project/fixtures.ts'
 
@@ -38,6 +38,7 @@ export function assign(d: Draft, key: string, source: string) {
   if (last?.source === source) return
   const row: ArtBinding = { ...last, source }
   delete row.aliases
+  delete row.routes
   bindings[key] = row
 }
 
@@ -66,11 +67,7 @@ export function pieceArt(d: Draft, source: string, copy?: string) {
     const key = 'npc/' + id(source)
     const existing = map[key]
     if (!existing) continue
-    if (copy)
-      map['npc/' + id(copy)] = {
-        ...existing,
-        ...(existing.aliases ? { aliases: { ...existing.aliases } } : {}),
-      }
+    if (copy) map['npc/' + id(copy)] = copyBinding(existing)
     else delete map[key]
   }
 }

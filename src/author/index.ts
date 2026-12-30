@@ -183,10 +183,12 @@ export {
 } from './art.ts'
 export {
   readArtBook,
+  copyBinding,
   artLimits,
   artBytes,
   type ArtSource,
   type ArtBinding,
   type ArtBook,
 } from './cast.ts'
+export { routeLimits, type ArtRoute, type ArtOutput } from './routes.ts'
 export { decodePng, encodePng } from './png/index.ts'
