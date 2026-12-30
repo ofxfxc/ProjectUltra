@@ -209,3 +209,27 @@ test('商店报价由同一处理链提供。售货员突然离开时确认不�
   assert.equal(game.gold, was - 1)
   assert.equal(inventory.active, undefined)
 })
+
+test('在插件子页内卸载，回到上一层菜单，同时消费可能误用道具的按键', () => {
+  const { game, inventory, key } = ui()
+  const detach = game.panels.patch((base, { page }) =>
+    page === 'bag'
+      ? {
+          ...base,
+          items: [
+            { key: 'reader', label: 'Read', accept: (ui) => ui.open('user:books') },
+            ...base.items,
+          ],
+        }
+      : { title: 'Books', items: [] },
+  )
+  key('menu', 'ok')
+  assert.equal(inventory.active, 'user:books')
+  key('idle')
+  assert.equal(inventory.active, 'user:books')
+  detach()
+  key('ok')
+  assert.equal(inventory.active, 'bag')
+  key('ok')
+  assert.equal(inventory.active, 'target')
+})

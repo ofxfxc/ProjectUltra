@@ -84,7 +84,11 @@ export function meters(p: Player, list: HTMLElement) {
       a?.mode ??
       b?.stage ??
       (p.story.playing ? 'scene' : (p.story.inventory.active ?? (w.dialogue ? 'dialogue' : undefined)))
-    const name = status ? tr.resolve(names[status]) : tr.t('map.' + w.room.id)
+    const name = !status
+      ? tr.t('map.' + w.room.id)
+      : status.startsWith('user:')
+        ? p.story.inventory.title(p.game) || status
+        : tr.resolve(names[status] ?? status)
     pair(
       'scene',
       (p.mode === 'world' && p.testing ? tr.t('tools.test') + ' · ' : '') + name,

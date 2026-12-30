@@ -52,13 +52,17 @@ export class Inventory {
       page === 'shop'
         ? (game.shop?.name ?? '')
         : page.startsWith('user:')
-          ? page.slice(5)
+          ? ''
           : game.i18n.t('bag.' + page, { hero: game.party[this.hero].name })
     const panel: Panel = Object.freeze({
       title,
       items: Object.freeze(this.entries(game).map((e) => Object.freeze(e))),
     })
     return game.panels.sample(panel, context)
+  }
+  /** @brief 读取面板标题用于调试器、辅助标签或独立宿主。 */
+  title(game: Game) {
+    return this.page ? game.i18n.resolve(this.read(game).title) : undefined
   }
   private position(list: readonly Entry[]) {
     const kept = this.key ? list.findIndex((e) => e.key === this.key) : -1
@@ -337,7 +341,13 @@ export class Inventory {
         return true
       }
     }
-    const list = this.read(g).items
+    const panel = this.read(g)
+    const list = panel.items
+    if (this.page.startsWith('user:') && !list.length && !panel.title) {
+      // 扩展在子页可见时卸载。逐层退回仍有提供者的页面，防止本次按键穿透。
+      this.back(g)
+      return true
+    }
     const oldKey = this.key
     this.focus(g, list, this.position(list))
     if (!list.length || oldKey !== this.key) return true
