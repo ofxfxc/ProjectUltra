@@ -2,7 +2,8 @@
 import * as engine from '../engine/index.ts'
 import * as paint from './paint.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
-import { enemyPlacement } from './battle/formation.ts'
+import { partyCards } from './battle/hud.ts'
+import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
 import { paintTension } from './battle/gauge.ts'
 import { styles } from './styles.ts'
 import { savePoint } from './save/point.ts'
@@ -28,7 +29,11 @@ export function pluginKit() {
     paint,
     layers,
     styles,
+    partyCards,
     enemyPlacement,
+    enemySlots,
+    partyAnchor,
+    partyPlacement,
     paintTension,
     paintTarget,
     paintTargetStat,

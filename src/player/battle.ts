@@ -2,12 +2,12 @@ import { actionPose, type ActionPose } from './effects/windup.ts'
 import { layers } from './layers.ts'
 import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
-import { enemyPlacement } from './battle/formation.ts'
+import { enemyPlacement, enemySlots, partyPlacement } from './battle/formation.ts'
 import { balloon, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
 import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
-import { partyCard } from './battle/hud.ts'
+import { partyCard, partyCards } from './battle/hud.ts'
 import { commands } from './commands.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { frame, grid, stamp, text, type Ink } from './paint.ts'
@@ -26,7 +26,7 @@ export type PartyPose =
   | 'item'
   | 'victory'
 
-/** @brief 可替换的美术接口。默认战斗布局用于 1 至 3 名队员和 1 至 3 个敌人。 */
+/** @brief 可替换的美术接口。默认战斗布局按在场人数排列，超过三人使用多列。 */
 export interface Skin {
   colors: string[]
   /** @brief 自定义绘制弹体或叠加调试判定。训练与剧情共用。 */
@@ -76,7 +76,10 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   const party = b.combat.party
   const act = actionPose(b)
   const performing = act?.result.plan
+  const slots = b.combat.fielded
   return party.map((_hero, i) => {
+    const slot = slots.indexOf(i)
+    if (slot < 0) return { x: -256, y: 0 }
     const hero = s.pose.heroes[i]
     const color = skin.colors[i] ?? '#f2fbff'
     const active =
@@ -114,43 +117,48 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     const step = active ? 15 * Math.min(1, (time - s.selected) * 8) : 0
     const sample = attacking ? act : undefined
     const lunge = attacking ? (performing.command.kind === 'attack' ? 57 : 23) * (sample?.reach ?? 0) : 0
-    const enter = Math.max(0, 1 - (time - s.opening) * 4 - i * 0.12)
-    const exit = b.stage === 'escaped' ? Math.min(1, Math.max(0, (b.elapsed - 0.055 * i) * 2.1)) : 0
+    const enter = Math.max(0, 1 - (time - (s.partySince[i] ?? time)) * 4 - slot * 0.12)
+    const exit = b.stage === 'escaped' ? Math.min(1, Math.max(0, (b.elapsed - 0.055 * slot) * 2.1)) : 0
+    const at = partyPlacement(b, i, enter, slots)
+    const { y, scale } = at
     const x = Math.round(
-      (i === 1 ? 178 : 126) -
-        exit * exit * 250 +
-        step +
-        lunge -
-        (hit ? 8 + Math.sin(time * 96) * 4 : 0) -
-        12 * enter * enter,
+      at.x - exit * exit * 250 + (step + lunge - (hit ? 8 + Math.sin(time * 96) * 4 : 0)) * scale,
     )
-    const y = Math.round(156 + (i - (party.length - 1) / 2) * 76)
+    c.save()
+    c.translate(x, y)
+    c.scale(scale, scale)
+    c.translate(-x, -y)
     pad(c, x, y, color, active, time)
-    layers.party.draw(b.events, { c, battle: b, time, index: i, x, y, pose, action: sample }, () => {
-      if (attacking && lunge > 9 && sample && sample.progress < 1.2) {
-        c.save()
-        c.globalAlpha = 0.28
-        skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose, {
-          ...sample,
-          frame: Math.max(0, sample.frame - 1),
-        })
-        c.restore()
-      }
-      if (exit > 0) {
-        c.save()
-        c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
-        c.scale(-1, 1)
-        skin.drawParty(c, i, 0, 0, time, pose)
-        c.restore()
-      } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose, sample)
-      if (hero.defending) {
-        const ox = x + 34
-        c.fillStyle = color
-        for (let j = -5; j <= 5; j++) c.fillRect(ox - Math.abs(j) * 2, y - 35 + j * 5, 4, 5)
-      }
-    })
-    numberPop(c, s.heroes[i], time, x + 31, y - 48)
-    return { x, y: y - 32 }
+    layers.party.draw(
+      b.events,
+      { c, battle: b, time, index: i, x, y, scale, pose, action: sample },
+      () => {
+        if (attacking && lunge > 9 && sample && sample.progress < 1.2) {
+          c.save()
+          c.globalAlpha = 0.28
+          skin.drawParty(c, i, x - Math.round(lunge * 0.53), y, time, pose, {
+            ...sample,
+            frame: Math.max(0, sample.frame - 1),
+          })
+          c.restore()
+        }
+        if (exit > 0) {
+          c.save()
+          c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
+          c.scale(-1, 1)
+          skin.drawParty(c, i, 0, 0, time, pose)
+          c.restore()
+        } else skin.drawParty(c, i, x, y - Math.round(jump), time, pose, sample)
+        if (hero.defending) {
+          const ox = x + 34
+          c.fillStyle = color
+          for (let j = -5; j <= 5; j++) c.fillRect(ox - Math.abs(j) * 2, y - 35 + j * 5, 4, 5)
+        }
+      },
+    )
+    c.restore()
+    numberPop(c, s.heroes[i], time, x + Math.round(31 * scale), y - Math.round(48 * scale))
+    return { x, y: y - Math.round(32 * scale) }
   })
 }
 
@@ -196,13 +204,15 @@ function enemyLabel(
 
 function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
   const foes = b.combat.enemies
-  const single = foes.length === 1
+  const slots = enemySlots(b)
+  const single = slots.length === 1
   const shift = ease(b.waveFrame?.open ?? 0)
   const option = b.stage === 'target' ? b.options[b.cursor] : undefined
   const selecting = option?.side === 'enemy'
   return foes.map((_e, i) => {
-    const entrance = Math.max(0, 1 - (time - s.opening) * 4)
-    const at = enemyPlacement(b, i, shift, entrance)
+    if (!slots.includes(i)) return { x: 1024, y: 0 }
+    const entrance = Math.max(0, 1 - (time - (s.enemySince[i] ?? time)) * 4)
+    const at = enemyPlacement(b, i, shift, entrance, slots)
     const { x, y, scale } = at
     const pose = s.pose.foes[i]
     const { x: dx, y: dy, opacity } = reaction(pose)
@@ -271,24 +281,14 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       const wave = b.waveFrame
       if (wave && b.arena) {
         if (wave.phase === 'active') drawArena(c, b.arena, skin.arena)
-        else
-          entrance(
-            c,
-            b.arena,
-            wave,
-            heroes[
-              Math.max(
-                0,
-                b.combat.party.findIndex((h) => h.hp > 0),
-              )
-            ],
-          )
+        else entrance(c, b.arena, wave, heroes[b.combat.living[0] ?? b.combat.fielded[0] ?? 0])
       }
       transition(c, b, s, time)
       c.restore()
-      b.combat.party.forEach((_, i) =>
-        layers.card.draw(b.events, { ...view, index: i }, () => partyCard(c, b, s, skin, time, i)),
-      )
+      for (const band of partyCards(b, s.actor))
+        layers.card.draw(b.events, { ...view, ...band }, () =>
+          partyCard(c, b, s, skin, time, band.index, band),
+        )
       layers.commands.draw(b.events, view, () =>
         commands(c, b, story, s.pose.lines, skin.colors, time, skin.targets),
       )

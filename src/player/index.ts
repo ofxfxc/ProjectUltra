@@ -79,7 +79,17 @@ export {
   type TargetBadge,
   type TargetStatView,
 } from './battle/targets.ts'
-export { enemyPlacement, type EnemyPlacement, type FormationContext } from './battle/formation.ts'
+export { partyCards } from './battle/hud.ts'
+export {
+  enemyPlacement,
+  enemySlots,
+  partyAnchor,
+  partyPlacement,
+  type PartyPlacement,
+  type PartyFormationContext,
+  type EnemyPlacement,
+  type FormationContext,
+} from './battle/formation.ts'
 export { paintTension, type TensionView, type TensionStyle } from './battle/gauge.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'

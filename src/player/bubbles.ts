@@ -10,7 +10,7 @@ import {
   type Rect,
   type SpeechFrame,
 } from '../engine/index.ts'
-import { enemyPlacement, foeAnchor } from './battle/formation.ts'
+import { enemyPlacement, enemySlots, foeAnchor } from './battle/formation.ts'
 export { foeAnchor } from './battle/formation.ts'
 import { styles } from './styles.ts'
 import { layers } from './layers.ts'
@@ -204,10 +204,17 @@ export function prepareSpeech(c: Ink, b: Encounter, theme?: BubbleTheme) {
   if (b.stage !== 'speech') return
   const line = b.speech
   if (!line) return
-  const count = b.combat.enemies.length
+  const count = enemySlots(b).length
   const anchor = enemyPlacement(b, line.source)
   b.setSpeechPages(
-    layoutBubble(c, line, anchor, b.combat.party.length, count, resolveStyle(theme, b, line)).ends,
+    layoutBubble(
+      c,
+      line,
+      anchor,
+      b.combat.fielded?.length ?? b.combat.party.length,
+      count,
+      resolveStyle(theme, b, line),
+    ).ends,
   )
 }
 
@@ -263,7 +270,14 @@ export function balloon(c: Ink, b: Encounter, positions: readonly Point[], theme
   const anchor = positions[line.source]
   if (!anchor) return
   const style = resolveStyle(theme, b, line)
-  const plan = layoutBubble(c, line, anchor, b.combat?.party.length ?? 1, positions.length, style)
+  const plan = layoutBubble(
+    c,
+    line,
+    anchor,
+    b.combat?.fielded?.length ?? b.combat?.party.length ?? 1,
+    b.combat?.enemies ? enemySlots(b).length : positions.length,
+    style,
+  )
   const page =
     line.pages === plan.pages.length
       ? line.page

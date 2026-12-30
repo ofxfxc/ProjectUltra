@@ -89,6 +89,22 @@ export function rearrange(raw: Option[], frame: MenuFrame) {
 /** @brief 当前选令者的位置。子菜单以两列三行显示，每页最多六项。 */
 export type MenuPlacement = { actor: number; members: number; list: boolean }
 
+/** @brief 根据在场顺序分配 768 像素的队员栏。四人起给选令者保留 256 像素，超过六人跟随焦点翻页。不可见项的宽为零。 */
+export function partyBand(index: number, count: number, picking = -1, focus = picking) {
+  const first = count <= 6 ? 0 : Math.floor(Math.max(0, Math.min(count - 1, focus)) / 6) * 6
+  const total = Math.min(count - first, 6)
+  const rank = index - first
+  if (rank < 0 || rank >= total) return { x: 0, w: 0, first }
+  const active = picking - first
+  const wide = total > 3 && active >= 0 && active < total
+  const edge = (i: number) =>
+    wide
+      ? Math.round(((i - Number(i > active)) * 512) / (total - 1)) + (i > active ? 256 : 0)
+      : Math.round((i * 768) / total)
+  const x = edge(rank)
+  return { x, w: edge(rank + 1) - x, first }
+}
+
 /** @brief 由逻辑层给出可见区域，指令跟随当前队员，子菜单按列排列。 */
 export function layout(
   options: readonly Option[],
@@ -99,8 +115,9 @@ export function layout(
   const start = Math.floor(cursor / 6) * 6
   const { actor, members, list } = position
   const table = list && options.slice(start, start + 6).every((o) => o.side !== undefined)
-  const mid = (actor + 0.5) * (768 / members)
-  const pitch = Math.min(46, Math.floor((768 / members - 8) / 6))
+  const band = partyBand(actor, members, actor)
+  const mid = band.x + band.w / 2
+  const pitch = Math.min(46, Math.floor((band.w - 8) / 6))
   return options.slice(start, start + 6).map((opt, i, arr) => {
     const index = start + i
     const offset = frame.offsets?.[index] ?? { x: 0, y: 0 }

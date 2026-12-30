@@ -10,7 +10,12 @@ import {
   type SpeechFrame,
   type Transform,
 } from '../engine/index.ts'
-import type { EnemyPlacement, FormationContext } from './battle/formation.ts'
+import type {
+  EnemyPlacement,
+  FormationContext,
+  PartyFormationContext,
+  PartyPlacement,
+} from './battle/formation.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
@@ -79,6 +84,10 @@ function validateTarget(style: TargetStyle) {
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  party: new StyleLayer<PartyPlacement, PartyFormationContext>('party', (p) => {
+    if (![p.x, p.y, p.scale].every(Number.isFinite) || p.scale <= 0)
+      throw new RangeError('队员站位或缩放无效')
+  }),
   formation: new StyleLayer<EnemyPlacement, FormationContext>('formation', (p) => {
     if (
       ![p.x, p.y, p.scale, p.clearance ?? 0].every(Number.isFinite) ||

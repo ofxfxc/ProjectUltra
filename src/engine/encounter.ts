@@ -39,6 +39,7 @@ import { I18n } from './i18n.ts'
 import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
 export {
   layout,
+  partyBand,
   cursorPoint,
   type MenuButton,
   type ButtonBox,
@@ -292,9 +293,10 @@ export class Encounter {
 
   /** @brief 当前页可见按钮及其逻辑坐标。 */
   get buttons() {
+    const slots = this.combat.fielded
     return layout(this.options, this.cursor, this.menu, {
-      actor: this.combat.actor,
-      members: this.combat.party.length,
+      actor: Math.max(0, slots.indexOf(this.combat.actor)),
+      members: Math.max(1, slots.length),
       list: this.stage !== 'command',
     })
   }

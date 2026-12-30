@@ -118,9 +118,9 @@ export const layers = {
   target: new PaintLayer<TargetView>('target'),
   stat: new PaintLayer<TargetStatView>('stat'),
   gauge: new PaintLayer<TensionView>('gauge'),
-  party: new PaintLayer<BattleView & Point & { index: number; pose: PartyPose; action?: ActionPose }>(
-    'party',
-  ),
+  party: new PaintLayer<
+    BattleView & Point & { index: number; scale: number; pose: PartyPose; action?: ActionPose }
+  >('party'),
   enemy: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('enemy'),
   aim: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('aim'),
   label: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; visible: boolean }>(
@@ -128,7 +128,7 @@ export const layers = {
   ),
   impact: new PaintLayer<BattleView & { heroes: readonly Point[]; foes: readonly Point[] }>('impact'),
   bubble: new PaintLayer<BubbleView & { c: Ink }>('bubble'),
-  card: new PaintLayer<BattleView & { index: number }>('card'),
+  card: new PaintLayer<BattleView & { index: number; x: number; w: number; first: number }>('card'),
   commands: new PaintLayer<BattleView>('commands'),
   button: new PaintLayer<BattleView & { button: MenuButton }>('button'),
   cursor: new PaintLayer<BattleView & { button: MenuButton }>('cursor'),

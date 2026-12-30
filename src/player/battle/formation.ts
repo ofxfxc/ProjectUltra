@@ -1,4 +1,4 @@
-/** @file 敌方阵型。立绘、光标、伤害、攻击轨迹和气泡共用同一个采样结果。 */
+/** @file 双方阵型。立绘、光标、伤害、攻击轨迹和气泡共用同一个采样结果。 */
 import type { Encounter, Point } from '../../engine/index.ts'
 import { styles } from '../styles.ts'
 
@@ -12,8 +12,69 @@ export interface EnemyPlacement extends Point {
 export interface FormationContext {
   battle: Encounter
   index: number
+  slot: number
+  count: number
   shift: number
   entrance: number
+}
+
+/** @brief 当前占据敌方舞台的稳定下标。刚刚结束战斗的个体保留原位直至整段行动播完。 */
+export function enemySlots(battle: Encounter): number[] {
+  const { combat } = battle
+  const leaving = new Set<number>()
+  if (battle.stage === 'log')
+    for (const row of combat.results)
+      for (const change of row.changes) if (change.side === 'enemy') leaving.add(change.target)
+  const slots: number[] = []
+  combat.enemies.forEach((e, i) => {
+    if (!e.reserve && (!e.outcome || leaving.has(i))) slots.push(i)
+  })
+  return slots
+}
+
+/** @brief 队员脚下坐标和缩放。 */
+export interface PartyPlacement extends Point {
+  scale: number
+}
+
+/** @brief index 始终是队伍中的稳定下标，slot 为本次显示的站位。 */
+export interface PartyFormationContext {
+  battle: Encounter
+  index: number
+  slot: number
+  count: number
+  entrance: number
+}
+
+/** @brief 默认的队员站位。三人以上排成多列，给左侧 TP 条和中央战斗框留出空间。 */
+export function partyAnchor(count: number, slot: number): PartyPlacement {
+  const columns = Math.max(1, Math.ceil(count / 3))
+  const rows = Math.min(3, count - Math.floor(slot / 3) * 3)
+  const scale = columns === 1 ? 1 : Math.min(0.82, 1.76 / columns)
+  const x =
+    columns === 1
+      ? slot === 1
+        ? 178
+        : 126
+      : 117 + Math.round((Math.floor(slot / 3) * 86) / (columns - 1))
+  return { x, y: Math.round(156 + ((slot % 3) - (rows - 1) / 2) * 76), scale }
+}
+
+/** @brief 查询队员站位并应用样式。移动、受击和出招在此基础上叠加。 */
+export function partyPlacement(
+  battle: Encounter,
+  index: number,
+  entrance = 0,
+  slots: readonly number[] = battle.combat.fielded,
+): PartyPlacement {
+  const slot = Math.max(0, slots.indexOf(index))
+  const count = Math.max(1, slots.length)
+  const at = partyAnchor(count, slot)
+  return styles.party.resolve(
+    battle.events,
+    { ...at, x: at.x - Math.round(12 * entrance * entrance) },
+    { battle, index, slot, count, entrance },
+  )
 }
 
 /** @brief 默认站位，无需创建战斗，可用于美术工具和对白预览。 */
@@ -26,7 +87,9 @@ export function foeAnchor(count: number, index: number, shift = 0, entrance = 0)
   const dodge = single ? 643 : count > 3 ? 555 + (column * 140) / last : 609
   return {
     x: Math.round(rest + (dodge - rest) * shift + 28 * entrance * entrance),
-    y: single ? Math.round(102 + 11 * shift) : Math.round((((index % 3) + 0.5) * 260) / rows),
+    y: single
+      ? Math.round(102 + 11 * shift)
+      : Math.round((((index % 3) + 0.5) * (240 + 20 * shift)) / rows),
   }
 }
 
@@ -36,15 +99,17 @@ export function enemyPlacement(
   index: number,
   shift = 0,
   entrance = 0,
+  slots: readonly number[] = enemySlots(battle),
 ): EnemyPlacement {
-  const n = battle.combat.enemies.length
+  const n = Math.max(1, slots.length)
+  const slot = Math.max(0, slots.indexOf(index))
   const rest = n === 1 ? 1 : n === 2 ? 0.54 : n === 3 ? 0.37 : Math.min(0.32, 0.88 / Math.ceil(n / 3))
   const scale = rest + ((n === 1 ? 0.75 : Math.min(0.31, rest)) - rest) * shift
-  const at = foeAnchor(n, index, shift, entrance)
+  const at = foeAnchor(n, slot, shift, entrance)
   const pose = styles.formation.resolve(
     battle.events,
     { ...at, scale },
-    { battle, index, shift, entrance },
+    { battle, index, slot, count: n, shift, entrance },
   )
   return { ...pose, clearance: pose.clearance ?? Math.round(116 * pose.scale) }
 }

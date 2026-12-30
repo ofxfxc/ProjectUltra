@@ -246,6 +246,23 @@ export function changeWatch(b: Encounter) {
 
 [查看完整演练与失败用例](../tests/lineup.test.mjs)
 
+### 自动排列与自定义队友站位
+
+`enemySlots(b)` 会保留本段演出里的离场者。`enemyPlacement` 和 `partyPlacement` 都接收稳定下标，样式回调额外取得可见站位 `slot` 和阵型人数 `count`。首次登场或重新登场只重播本人的入场。默认队员分列，第四人起使用紧凑状态栏。指令页会给当前队员预留 256 像素，七人以上状态栏跟随选令者或我方目标翻页。要接管一块卡片，用 `layers.card` 给出的 `index`、`x`、`w` 和页首位置 `first`。`partyCards(b)` 也可独立查询。换装时别忘了检查卡片内的头像裁切。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function moveCrew(b: Encounter) {
+  return styles.party.patch(b.scope, (p, { slot, count }) =>
+    count === 2 ? { ...p, x: p.x + (slot ? -24 : 14), y: p.y - 5 } : p,
+  )
+}
+```
+
+[对照可见顺序、点击和实际命中的测试](../tests/lineup-ui.test.mjs)
+
 ## 怪物如何一起行动
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。

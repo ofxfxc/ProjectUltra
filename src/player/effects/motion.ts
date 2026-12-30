@@ -25,6 +25,8 @@ export interface Motion {
   round: number
   turn: number
   opening: number
+  partySince: (number | undefined)[]
+  enemySince: (number | undefined)[]
 }
 
 const states = new WeakMap<Encounter, Motion>()
@@ -55,6 +57,8 @@ export function motion(b: Encounter, time: number) {
       round: b.round,
       turn: time - 0.4,
       opening: time,
+      partySince: [],
+      enemySince: [],
     }
     states.set(b, s)
   }
@@ -68,9 +72,15 @@ export function motion(b: Encounter, time: number) {
   }
   s.pose = pose
   track(s.tp, pose.tp, time)
-  s.heroes.forEach((m, i) => track(m, pose.heroes[i].hp, time))
-  s.foes.forEach((m, i) => track(m, pose.foes[i].hp, time))
-  s.mercy.forEach((m, i) => track(m, pose.foes[i].mercy, time))
+  for (const [i, hero] of pose.heroes.entries()) {
+    track((s.heroes[i] ??= meter(hero.hp)), hero.hp, time)
+    s.partySince[i] = combat.party[i].reserve ? undefined : (s.partySince[i] ?? time)
+  }
+  for (const [i, foe] of pose.foes.entries()) {
+    track((s.foes[i] ??= meter(foe.hp)), foe.hp, time)
+    track((s.mercy[i] ??= meter(foe.mercy)), foe.mercy, time)
+    s.enemySince[i] = combat.enemies[i].reserve ? undefined : (s.enemySince[i] ?? time)
+  }
   return s
 }
 

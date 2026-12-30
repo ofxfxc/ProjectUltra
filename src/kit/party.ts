@@ -1,4 +1,4 @@
-/** @file 三位队员的分层像素图。画布只用于绘制，不参与动作状态判断。 */
+/** @file 队员与临时访客的分层像素图。画布只用于绘制，不参与动作状态判断。 */
 import type { ActionPose, PartyPose as Pose } from '../player/index.ts'
 import { SpriteCache } from '../player/cache.ts'
 
@@ -38,6 +38,33 @@ export const colors: Palette[] = [
     c: '#ef6648',
   },
   { ...steel, a: '#14636c', b: '#119e83', m: '#5df5b5', w: '#ccffcf', z: '#fe833b' },
+]
+
+const guestColors: Palette[] = [
+  { ...steel, a: '#6e337c', b: '#95488e', m: '#ef9269', w: '#ffe3a5', z: '#ffeb9e' },
+  { ...steel, a: '#252b67', b: '#5a5fc0', m: '#a796f4', w: '#ffcfff', z: '#68f1ff' },
+  { ...steel, a: '#0f3b57', b: '#157597', m: '#3dc9ca', w: '#adfcdb', z: '#fa8e98' },
+]
+
+const visor = [
+  '........##........',
+  '.......#YW#.......',
+  '.....###GG####....',
+  '...##wwwwwmmmm##..',
+  '..#wwmbbbbaaaamm#.',
+  '.#wmbbbbmmmmmmmm#.',
+  '.#wmbmmwwwwwwwww#.',
+  '#mbam###########..',
+  '#mbb#DDDDDDDDDD#..',
+  '#mbb#DDDwDDDDwD#..',
+  '.#baBDDDWDDDDWD#..',
+  '.#baaDDDwDDDDwD#..',
+  '..#a#DDDDDDDDDD#..',
+  '...##baaaabbbb#...',
+  '...#mmwwwwwmmm#...',
+  '..#bbmmYYGmbbba#..',
+  '..#aaabGGHabbb#...',
+  '...#bbaaaabb##....',
 ]
 
 // 发梢、眼睛和金属发饰位于不同色阶，缩小后仍可辨认。
@@ -289,7 +316,7 @@ export function drawParty(
   pose: Pose,
   action?: ActionPose,
 ): void {
-  const palette = colors[i]
+  const palette = colors[i] ?? guestColors[(i - 3) % guestColors.length]
   if (!palette) return
   const walk = pose === 'walk'
   const step = walk ? Math.round(Math.sin(time * 12) * 3) : 0
@@ -352,8 +379,10 @@ export function drawParty(
       draw(guard ? -5 : -11, guard ? -19 : -12, fist)
     } else {
       draw(-8, -16, cloak)
-      draw(-10, -24, witch)
-      draw(-14, -32, hat)
+      if (i === 2) {
+        draw(-10, -24, witch)
+        draw(-14, -32, hat)
+      } else draw(-9, -31, visor)
       if (pose !== 'ko' && !gesture) staff(draw, pose, bob, action)
     }
     if (gesture) {
@@ -391,7 +420,7 @@ export function drawParty(
         draw(9, -23 - lift, ['.#..#.', '#f##f#', '#p##p#', '.p##p.', '.ffff.', '.nnnn.'])
       }
     }
-    if (pose === 'hit' || pose === 'ko') {
+    if (i < 3 && (pose === 'hit' || pose === 'ko')) {
       draw(i === 0 ? 2 : 1, -21, ['fffffff', 'f##ff##', 'fffffff'])
     }
     c.restore()
