@@ -1,5 +1,6 @@
 /** @file 同场对手的编辑模型。首位沿用早期草稿结构，其他角色各有稳定 ID。 */
 import type { Draft, Lines, Locale } from './draft.ts'
+import type { BattleLook } from '../../player/index.ts'
 import type { Tactics } from './tactics.ts'
 
 /** @brief 一幕剧场的可视编队上限。首位在原有剧本里，不另存一份。 */
@@ -16,6 +17,8 @@ export type Part = { direction: (typeof entrances)[number]; delay: number; shift
 /** @brief 默认站位上的偏移、多人及独处时的显示百分比、留白半径与换位毫秒。 */
 export const defaultBlocking = { dx: 0, dy: 0, size: 100, alone: 100, edge: 116, travel: 240 }
 export type Blocking = Partial<typeof defaultBlocking>
+/** @brief 角色私有的选敌行和对白样式。缺失字段从全局主题逐项继承。 */
+export type PersonalLook = Pick<BattleLook, 'target' | 'bubble'>
 
 /** @brief 选招、台词、声音与弹幕起点都属于单个角色。 */
 export interface Role {
@@ -26,6 +29,7 @@ export interface Role {
   tactics?: Tactics
   part?: Part
   blocking?: Blocking
+  localLook?: PersonalLook
 }
 export interface Guest extends Role {
   id: string

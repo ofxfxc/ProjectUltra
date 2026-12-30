@@ -273,3 +273,13 @@
     font-size: 12px;
   }
 }
+
+#look-local-info {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.55;
+}
+#look-scope-row:has(option[value='personal']:checked) select {
+  color: var(--a);
+  border-color: #377767;
+}

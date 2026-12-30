@@ -39,12 +39,13 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
   const hex = document.createElement('input')
   const change = (value: string | number, group?: string) =>
     book.edit((d) => {
-      d.look = { ...d.look, [part]: { ...d.look?.[part], [key]: value } }
+      const look = book.look(d)
+      book.setLook(d, { ...look, [part]: { ...look?.[part], [key]: value } })
     }, group)
   const split = () => book.history.split()
   reset.onclick = () => {
     book.edit((d) => {
-      const attrs = d.look?.[part]
+      const attrs = book.look(d)?.[part]
       if (attrs) Reflect.deleteProperty(attrs, key)
     })
     control.focus({ preventScroll: true })
@@ -89,9 +90,10 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
       if (field.kind === 'choice') options(list, field.values, (v) => tr(('value.' + v) as Label))
       if (field.kind === 'color') hint(hex, name + ' · ' + tr('hexHint'))
     }
-    const attrs = draft.look?.[part]
+    const attrs = book.look()?.[part]
+    const inherited = draft.look?.[part]
     const value = attrs ? Reflect.get(attrs, key) : undefined
-    const raw = String(value ?? field.initial)
+    const raw = String(value ?? (inherited && Reflect.get(inherited, key)) ?? field.initial)
     if (control.value !== raw) control.value = raw
     reset.disabled = value === undefined
     box.toggleAttribute('data-edited', !reset.disabled)

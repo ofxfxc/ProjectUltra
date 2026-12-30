@@ -89,3 +89,63 @@ test('交换文件拒绝脚本、混入字段和畸形标识', () => {
   assert.throws(() => lookModule({ id: '" + foo', look }), /id/)
   assert.throws(() => lookModule({ id, look: {} }), /look.empty/)
 })
+
+test('个人样式按稳定身份生效，私有 HP 可以覆盖全局问号。攻击和 TP 始终全场共享', async () => {
+  const { enlist, moveRole } = await import('../src/maker/casting.ts')
+  const { LookSample } = await import('../src/maker/editor/sample.ts')
+  const draft = fresh()
+  const key = enlist(draft)
+  draft.look = { bubble: { color: '#abcbee', size: 22 }, target: { readout: 'conceal', size: 19 } }
+  draft.foes[0].localLook = { bubble: { color: '#010203' }, target: { readout: 'hp' } }
+  const d = readDraft(draft)
+  assert.throws(() => readDraft({ ...d, localLook: { gauge: { size: 14 } } }), /localLook/)
+  const sample = new LookSample()
+  sample.who = key
+  const portrait = (b) =>
+    styles.bubble.resolve(b.events, { color: 'blue' }, { battle: b, line: b.speech })
+  for (const i of [1, 0]) {
+    sample.part = 'bubble'
+    sample.inspect(d, (b) => {
+      assert.equal(b.speech.source, i)
+      assert.deepEqual(portrait(b), { color: '#010203', size: 22 })
+    })
+    sample.part = 'target'
+    sample.inspect(d, (b) => {
+      const base = {
+        meters: [{ id: 'hp', text: '70%', fraction: 0.7, title: 'HP', fill: '#fff', empty: '#000' }],
+      }
+      const read = (id, side = 'enemy') =>
+        styles.target.resolve(b.events, base, { battle: b, target: { side, id, hp: 7, maxHp: 10 } })
+      assert.equal(read(key).meters[0].text, '7/10')
+      assert.equal(read(key).size, 19)
+      assert.equal(read(key).meters[0].fraction, 0.7)
+      assert.equal(read('enemy-0').meters[0].text, '?')
+      assert.equal(read(key, 'party').meters[0].text, '?')
+      assert.deepEqual(b.events.diagnostics.issues, [])
+    })
+    moveRole(d, key, -1)
+  }
+  sample.part = 'bubble'
+  sample.plain = true
+  sample.inspect(d, (b) => assert.equal(portrait(b).color, 'blue'))
+  const id = d.id,
+    style = d.foes[0].localLook
+  assert.throws(() => lookModule({ id, look: style }, 'enemy-"'))
+  assert.throws(() => lookModule({ id, look }, key))
+  const src = lookModule({ id, look: style }, key)
+  const factory = (await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(src))).default
+  const mod = factory(pluginKit())
+  const g = new Game(
+    makeGame({ ...d, look: undefined, foes: d.foes.map((f) => ({ ...f, localLook: undefined })) }),
+  )
+  const b = g.encounter('dusk')
+  const color = (source) =>
+    styles.bubble.resolve(b.events, { color: 'blue' }, { battle: b, line: { source } }).color
+  g.plugins.install(mod)
+  assert.equal(color(0), '#010203')
+  assert.equal(color(1), 'blue')
+  g.plugins.uninstall(mod.id)
+  assert.equal(color(0), 'blue')
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

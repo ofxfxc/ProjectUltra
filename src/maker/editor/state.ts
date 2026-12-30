@@ -1,4 +1,5 @@
 /** @file 编辑选区、历史与保存。不会把输入框、播放器等 DOM 对象序列化。 */
+import type { BattleLook, LookPart } from '../../player/index.ts'
 import type { Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
@@ -56,6 +57,18 @@ export class Session {
   }
   /** @brief 只保留选中的编号，撤销、重做或换位后重新取得对应的角色实例。 */
   foe = firstId
+  personal = false
+  /** @brief 选敌与气泡可绑定单人。其它组件仍只编辑全局外观。 */
+  individual(part: LookPart = this.sample.part) {
+    return this.personal && (part === 'target' || part === 'bubble')
+  }
+  look(draft = this.draft, part: LookPart = this.sample.part): BattleLook | undefined {
+    return this.individual(part) ? this.role(draft).localLook : draft.look
+  }
+  setLook(draft: Draft, value: BattleLook) {
+    if (this.individual()) this.role(draft).localLook = value
+    else draft.look = value
+  }
   role(draft = this.draft) {
     return findRole(draft, this.foe) ?? draft
   }
@@ -90,7 +103,6 @@ export class Session {
   private change(full: boolean) {
     if (!findRole(this.draft, this.foe)) this.focusFoe(firstId)
     this.sample.plain = false
-    this.sample.alone = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)
     this.persist()
     this.refresh(full)
@@ -120,6 +132,7 @@ export class Session {
   }
 
   private selectStory() {
+    this.personal = false
     this.sample.alone = false
     this.board.reset()
     this.focusFoe(firstId)

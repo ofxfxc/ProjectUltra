@@ -43,6 +43,8 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     }
   }
   const lookPicker = input('look-file')
+  const subject = () => (s.individual() ? s.foe : undefined)
+  const lookBase = () => s.draft.id + '-look' + (subject() ? '-' + subject() : '')
   const issueBox = el('look-issue')
   button('look-import').onclick = () => {
     settle()
@@ -55,18 +57,26 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     if (!file) return
     issueBox.hidden = true
     const original = s.draft
+    const owner = subject()
     const request = ++pending
     try {
       if (file.size > 32768) throw Error('look.size')
       const look = importLook(await file.text())
       if (request !== pending) return
-      if (s.draft !== original) {
+      if (s.draft !== original || owner !== subject()) {
         toast('lookChanged')
         return
       }
-      s.edit((d) => {
-        d.look = look
-      })
+      if (owner) {
+        delete look.gauge
+        delete look.strike
+        if (!look.bubble && !look.target) {
+          setText(issueBox, s.tr('scope.empty'))
+          issueBox.hidden = false
+          return
+        }
+      }
+      s.edit((d) => s.setLook(d, look))
       toast('lookRead')
     } catch (error) {
       if (request !== pending || s.draft !== original) return
@@ -77,12 +87,17 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     }
   }
   button('look-export').onclick = () => {
-    const { look, id } = s.draft
-    if (look) send(id + '-look.json', lookFile(look), 'application/json;charset=utf-8')
+    const look = s.look()
+    if (look) send(lookBase() + '.json', lookFile(look), 'application/json;charset=utf-8')
   }
   button('look-plugin').onclick = () => {
-    if (s.draft.look)
-      send(s.draft.id + '-look.mjs', lookModule(s.draft), 'text/javascript;charset=utf-8')
+    const look = s.look()
+    if (look)
+      send(
+        lookBase() + '.mjs',
+        lookModule({ id: s.draft.id, look }, subject()),
+        'text/javascript;charset=utf-8',
+      )
   }
   // 附件跟随各自的草稿。切换时仅交换引用，创作页不执行作者的 JS。
   const bundles = new WeakMap<Session['history'], typeof modules.files>()

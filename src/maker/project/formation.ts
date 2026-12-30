@@ -10,6 +10,7 @@ import {
   type Blocking,
   type Roster,
 } from './members.ts'
+import { readBattleLook } from '../../player/index.ts'
 import { ranges, partBounds, textLimits, blockingBounds } from './limits.ts'
 import { integer, valid, pick, object, languages } from './schema.ts'
 import { readTactics } from './tactics.ts'
@@ -48,7 +49,10 @@ export function readRoster(src: Record<string, unknown>, count: number) {
     return { raw, id }
   })
   function options(raw: Record<string, unknown>) {
+    const local = raw.localLook === undefined ? undefined : readBattleLook(raw.localLook)
+    valid(!local?.gauge && !local?.strike, 'localLook')
     return {
+      ...(local && Object.keys(local).length ? { localLook: local } : {}),
       ...(raw.blocking === undefined ? {} : { blocking: readBlocking(raw.blocking) }),
       ...(raw.part === undefined ? {} : { part: readPart(raw.part) }),
       ...(raw.tactics === undefined ? {} : { tactics: readTactics(raw.tactics, count, ids) }),

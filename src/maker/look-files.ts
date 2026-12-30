@@ -19,9 +19,11 @@ export function importLook(source: string) {
 }
 
 /** @brief 仅拼接经过格式验证的 ID 与外观数据。零依赖，绘制与作用域由目标游戏提供。 */
-export function lookModule({ id, look }: Pick<Draft, 'id' | 'look'>) {
+export function lookModule({ id, look }: Pick<Draft, 'id' | 'look'>, subject?: string) {
   if (!/^pier-[a-f0-9]{16}$/.test(id)) throw Error('id')
+  if (subject !== undefined && !/^enemy-(0|[1-9][0-9]{0,5})$/.test(subject)) throw Error('look.subject')
   const style = readBattleLook(look)
+  if (subject && (style.gauge || style.strike)) throw Error('look.subject')
   if (!Object.keys(style).length) throw Error('look.empty')
   return [
     '/** @file ProjectUltra · Battle appearance · ultra.look/1 */',
@@ -31,9 +33,19 @@ export function lookModule({ id, look }: Pick<Draft, 'id' | 'look'>) {
     'export default function appearance(kit) {',
     '  if (!kit.applyBattleLook) throw Error("ProjectUltra · applyBattleLook missing")',
     '  return {',
-    '    id: "look/' + id + '",',
+    '    id: "look/' + id + (subject ? '/' + subject : '') + '",',
     '    api: 1,',
-    '    setup: scope => kit.applyBattleLook(scope, look),',
+    ...(subject
+      ? [
+          '    setup: scope => kit.applyBattleLook(scope, look, {',
+          '      when(row) {',
+          '        const id = ' + JSON.stringify(subject),
+          '        if (row.part === "target") return row.target.side === "enemy" && row.target.id === id',
+          '        return row.part === "bubble" && row.battle.combat.agents[row.line.source]?.id === id',
+          '      },',
+          '    }),',
+        ]
+      : ['    setup: scope => kit.applyBattleLook(scope, look),']),
     '  }',
     '}',
     '',

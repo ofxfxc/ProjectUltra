@@ -30,6 +30,7 @@ export function enlist(d: Draft, copy?: string) {
     mercy: source?.mercy ?? d.mercy,
     enemyVoice: source?.enemyVoice ?? (d.enemyVoice + n * 3) % (ranges.enemyVoice[1] + 1),
     ...(source?.tactics ? { tactics: structuredClone(source.tactics) } : {}),
+    ...(source?.localLook && { localLook: structuredClone(source.localLook) }),
     ...(source?.blocking && { blocking: { ...source.blocking } }),
     part: source?.part ? { ...source.part } : staging(Math.min(n, 2)),
   }

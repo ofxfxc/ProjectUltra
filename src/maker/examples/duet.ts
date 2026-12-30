@@ -135,6 +135,16 @@ export function applauseForTwo(locale: Locale = 'zh-CN', id?: string): Draft {
       blocking: { dx: 18, size: 134, alone: 118, edge: 74, travel: 360 },
       mercy: 60,
       enemyVoice: 11,
+      localLook: {
+        bubble: {
+          background: '#f6f2ff',
+          border: '#251343',
+          color: '#140c35',
+          align: 'center',
+          size: 18,
+        },
+        target: { mercy: '#d4afff', selected: '#e4d4ff' },
+      },
       tactics: repertoire(false),
       lines: moonRole,
       part: { ...staging(1), delay: 235 },

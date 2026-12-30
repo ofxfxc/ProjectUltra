@@ -2,7 +2,7 @@
 import type { Project, Plugin } from '../../engine/index.ts'
 import { performances } from './performances.ts'
 import { costumes } from './costumes.ts'
-import { applyBattleLook } from '../../player/index.ts'
+import { appearance } from './appearance.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
 import { groundStory, plane } from './ground-story.ts'
@@ -34,17 +34,13 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
       ]
     }),
   )
-  const { look, pieces } = draft
+  const { pieces } = draft
   const plugins: Plugin[] = []
   const blocking = stageBlocking(draft)
   if (blocking) plugins.push(blocking)
   if (draft.art) plugins.push(costumes(draft.art))
-  if (look)
-    plugins.push({
-      id: 'pier/appearance',
-      api: 1,
-      setup: (api) => applyBattleLook(api, look, { priority: -10 }),
-    })
+  const colors = appearance(draft)
+  if (colors) plugins.push(colors)
   const ground = draft.map.ground
   if (ground) plugins.push(groundStory(ground))
   if (pieces?.length) plugins.push(scenePieces(pieces))

@@ -66,6 +66,19 @@ export const lookLabels = {
   lookEdited: ['看改动', 'Edited', '変更後'],
   lookClear: ['还原本组', 'Reset group', 'この組を戻す'],
   lookInherit: ['恢复主题', 'Use theme', '初期値に戻す'],
+  'scope.label': ['修改范围', 'Apply edits to', '変更範囲'],
+  'scope.all': ['全场默认值', 'Battle defaults', '全体の既定値'],
+  'scope.one': ['仅此角色', 'Only', 'この敵のみ'],
+  'scope.personal': [
+    '未改的值沿用全场设置。只交换自己的选敌行和气泡，插件按角色编号生效。',
+    'Unedited values inherit the defaults. Files carry just this row and bubble. Plugins match the enemy ID.',
+    '未変更の値は全体設定を継承。ファイルはこの敵の行と吹き出しのみ。プラグインは敵 ID で判定します。',
+  ],
+  'scope.empty': [
+    '文件里没有选敌或气泡设置。',
+    'No target or bubble settings in this file.',
+    '選択行と吹き出しの設定がありません。',
+  ],
   lookTip: [
     '只覆盖改动的字段。可单独分享外观，不含剧本。',
     'Only edited fields override the theme. Share the look without the script.',

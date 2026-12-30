@@ -41,9 +41,15 @@ export class LookEditor {
       s.sample.at.bubble = 1
       s.refresh(false)
     }
+    select('look-scope').onchange = () => {
+      s.history.split()
+      s.personal = select('look-scope').value === 'personal'
+      s.refresh(false)
+    }
     button('look-clear').onclick = () => {
       s.edit((d) => {
-        if (d.look) delete d.look[s.sample.part]
+        const look = s.look(d)
+        if (look) delete look[s.sample.part]
       })
     }
     input('look-at').oninput = (e) => {
@@ -69,6 +75,14 @@ export class LookEditor {
     const { draft, sample, tr } = this.session
     const role = this.session.role()
     const { part } = sample
+    const s = this.session,
+      edited = s.look()
+    const personal = s.individual()
+    el('look-scope-row').hidden = part !== 'target' && part !== 'bubble'
+    el('look-local-info').hidden = !personal
+    const name = role.lines[draft.locale].moth || s.foe
+    setText(el('look-one'), tr('scope.one') + ' · ' + name)
+    select('look-scope').value = personal ? 'personal' : 'all'
     el('target-preview').hidden = part !== 'target'
     if (part === 'target') {
       const hp = sample.health(role.hp)
@@ -108,16 +122,16 @@ export class LookEditor {
     for (const tab of this.tabs) {
       const id = tab.dataset.look as LookPart
       tab.setAttribute('aria-pressed', String(id === part))
-      tab.toggleAttribute('data-edited', !!draft.look?.[id])
+      tab.toggleAttribute('data-edited', !!s.look(draft, id)?.[id])
     }
-    button('look-clear').disabled = !draft.look?.[part]
-    button('look-export').disabled = button('look-plugin').disabled = !draft.look
+    button('look-clear').disabled = !edited?.[part]
+    button('look-export').disabled = button('look-plugin').disabled = !edited
     const compare = button('look-compare')
-    compare.disabled = !draft.look
+    compare.disabled = !draft.look && !draft.localLook && !draft.foes?.some((f) => f.localLook)
     compare.setAttribute('aria-pressed', String(sample.plain))
     setText(compare, tr(sample.plain ? 'lookEdited' : 'lookDefault'))
     const { color, background } = lookFields.bubble
-    const style = draft.look?.bubble
+    const style = { ...draft.look?.bubble, ...role.localLook?.bubble }
     el('look-alert').hidden =
       part !== 'bubble' ||
       legible(style?.color ?? color.initial, style?.background ?? background.initial)

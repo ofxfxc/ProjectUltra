@@ -47,7 +47,16 @@ export class LookSample {
     const { key, role } = cast[index]
     const rule = role.tactics?.rules.find((r) => r.id === this.speakerRule)
     const line = phraseKey(key, rule ? moveKey(rule.id) : 'taunt')
-    const project = makeGame({ ...draft, look: this.plain ? undefined : draft.look })
+    const project = makeGame(
+      this.plain
+        ? {
+            ...draft,
+            look: undefined,
+            localLook: undefined,
+            foes: draft.foes?.map((foe) => ({ ...foe, localLook: undefined })),
+          }
+        : draft,
+    )
     const scene = project.encounters.dusk
     scene.tp = this.at.gauge
     // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
