@@ -241,6 +241,7 @@ function measureHint(c: Ink, hint: string) {
 
 function footer(c: Ink, b: Encounter, time: number) {
   const options = b.options
+  const totalPages = Math.ceil(options.length / b.pageSize)
   const opt = options[b.cursor]
   const back = b.stage !== 'command' || b.combat.plans.length > 0
   const fault = b.message
@@ -272,10 +273,9 @@ function footer(c: Ink, b: Encounter, time: number) {
       18,
       locked ? '#ff8981' : white,
       'left',
-      options.length > 6 ? 312 : 410,
+      totalPages > 1 ? 312 : 410,
     )
-    if (options.length > 6)
-      text(c, '◀ ' + (b.page + 1) + '/' + Math.ceil(options.length / 6) + ' ▶', 536, 398, 16, orange)
+    if (totalPages > 1) text(c, '◀ ' + (b.page + 1) + '/' + totalPages + ' ▶', 536, 398, 16, orange)
     if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
   } else {
     c.fillStyle = '#574068'
@@ -285,15 +285,8 @@ function footer(c: Ink, b: Encounter, time: number) {
     const lines = pages[Math.floor(b.elapsed / 2.4) % pages.length]
     for (let i = 0; i < 3; i++)
       text(c, lines[i], 492, 345 + i * 20, 18, fault ? '#ff786a' : white, 'left', 252)
-    if (options.length > 6)
-      text(
-        c,
-        '◀   ' + (b.page + 1) + ' / ' + Math.ceil(options.length / 6) + '   ▶',
-        570,
-        409,
-        17,
-        orange,
-      )
+    if (totalPages > 1)
+      text(c, '◀   ' + (b.page + 1) + ' / ' + totalPages + '   ▶', 570, 409, 17, orange)
     else if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), 492, 409, 16, orange, 'left')
     else if (opt.cost && opt.cost > b.combat.availableTP)
       text(c, 'TP −' + (opt.cost - b.combat.availableTP), 492, 409, 16, '#ff8981', 'left')

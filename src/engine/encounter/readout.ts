@@ -1,5 +1,6 @@
 /** @file 战斗读数。只依赖战斗逻辑，画布、无障碍界面和插件可以读取同一组值。 */
 import type { Encounter } from '../encounter.ts'
+import { MenuPages } from './menu-page.ts'
 import { MenuChanges } from './menu-change.ts'
 import { StatusChanges, freezeStatuses, matchingStatuses } from './status.ts'
 import type { Command, BattleStatus } from '../combat.ts'
@@ -79,6 +80,7 @@ function same<T extends object>(a: T | undefined, b: T | undefined): boolean {
 
 /** @brief 在操作完成后发布差值。先存快照再通知，监听器可在回调中改变选项或离开。 */
 export class Readouts {
+  private readonly pages = new MenuPages()
   private readonly menu = new MenuChanges()
   private readonly changes = new StatusChanges()
   private tension?: TensionReadout
@@ -86,6 +88,8 @@ export class Readouts {
   publish(battle: Encounter) {
     if (battle.scope.disposed) return
     this.menu.publish(battle)
+    if (battle.scope.disposed) return
+    this.pages.publish(battle)
     if (battle.scope.disposed) return
     this.changes.publish(battle)
     if (battle.scope.disposed) return

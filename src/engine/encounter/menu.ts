@@ -35,6 +35,8 @@ export interface MenuMove {
 }
 /** @brief 对当前选令页的修改。每次采样都从原始按钮位置计算，无累计漂移。 */
 export interface MenuFrame {
+  /** @brief 目标、分支和明细菜单每页一列或两列，每列三行。根指令区始终保留六个位置。 */
+  columns?: 1 | 2
   /** @brief 只需列出排在最前面的指令，其余按默认顺序补齐。 */
   order?: readonly Command['kind'][]
   /** @brief 不受 locked 影响的内置指令，默认 defend。false 允许锁定全部指令。 */
@@ -112,6 +114,11 @@ export function partyBand(index: number, count: number, picking = -1, focus = pi
   return { x, w: edge(rank + 1) - x, first }
 }
 
+/** @internal 布局、翻页、命中和读数的唯一分页依据。 */
+export function capacity(frame: MenuFrame, list: boolean) {
+  return list && frame.columns === 1 ? 3 : 6
+}
+
 /** @brief 由逻辑层给出可见区域，指令跟随当前队员，子菜单按列排列。 */
 export function layout(
   options: readonly Option[],
@@ -119,13 +126,15 @@ export function layout(
   frame: MenuFrame = {},
   position: MenuPlacement = { actor: 0, members: 1, list: false },
 ): MenuButton[] {
-  const start = Math.floor(cursor / 6) * 6
   const { actor, members, list } = position
-  const table = list && options.slice(start, start + 6).every((o) => o.side !== undefined)
+  const size = capacity(frame, list)
+  const start = Math.floor(cursor / size) * size
+  const visible = options.slice(start, start + size)
+  const table = list && visible.every((o) => o.side !== undefined)
   const band = partyBand(actor, members, actor)
   const mid = band.x + band.w / 2
   const pitch = Math.min(46, Math.floor((band.w - 8) / 6))
-  return options.slice(start, start + 6).map((opt, i, arr) => {
+  return visible.map((opt, i, arr) => {
     const index = start + i
     const offset = frame.offsets?.[index] ?? { x: 0, y: 0 }
     if (!Number.isFinite(offset.x) || !Number.isFinite(offset.y)) throw new RangeError('无效的指令偏移')
@@ -184,6 +193,8 @@ function crosses(old: Point, now: Point, r: number) {
 
 function validate(frame: MenuFrame) {
   if (!frame || typeof frame !== 'object') throw new TypeError('无效菜单帧')
+  if (frame.columns !== undefined && frame.columns !== 1 && frame.columns !== 2)
+    throw new RangeError('无效的菜单列数')
   if (frame.suspend !== undefined && typeof frame.suspend !== 'boolean')
     throw new TypeError('菜单暂停状态无效')
   if (
@@ -238,6 +249,8 @@ export class MenuTrack {
   private round = -1
   private immune = 0
   private seen = new Map<string, Point>()
+  private sampling = false
+  private lastSize = 6
   private lastCursor = -1
   private lastActor = -1
   private lastStage?: Stage
@@ -253,23 +266,30 @@ export class MenuTrack {
 
   sample(stage: Stage, b: Combat, previous?: WaveReport): MenuFrame {
     if (
+      this.sampling ||
       !this.layers.size ||
       (stage !== 'command' && stage !== 'target' && stage !== 'detail' && stage !== 'branch')
     )
       return {}
-    return this.layers.sample(
-      {},
-      {
-        battle: this.battle,
-        path: this.battle.menuPath,
-        actor: b.actor,
-        stage,
-        time: b.round === this.round ? this.time : 0,
-        round: b.round,
-        combat: b,
-        previous,
-      },
-    )
+    // 作者读取 battle.page、buttons 或 menu 时，内层只取基础布局，不再次调用同一个变换。
+    this.sampling = true
+    try {
+      return this.layers.sample(
+        {},
+        {
+          battle: this.battle,
+          path: this.battle.menuPath,
+          actor: b.actor,
+          stage,
+          time: b.round === this.round ? this.time : 0,
+          round: b.round,
+          combat: b,
+          previous,
+        },
+      )
+    } finally {
+      this.sampling = false
+    }
   }
 
   move(cursor: number, count: number, dir: number, horizontal: boolean) {
@@ -303,7 +323,8 @@ export class MenuTrack {
     }
     this.time += dt
     this.immune = Math.max(0, this.immune - dt)
-    const hazards = this.layers.size ? getFrame().hazards : undefined
+    const frame = this.layers.size ? getFrame() : {}
+    const { hazards } = frame
     if (!hazards?.length) {
       this.seen.clear()
       return 0
@@ -314,12 +335,15 @@ export class MenuTrack {
       return 0
     }
     const marker = cursorPoint(button)
+    const size = capacity(frame, stage !== 'command')
     const switched =
+      this.lastSize !== size ||
       this.lastCursor !== button.index ||
       this.lastKey !== button.opt.key ||
       stage !== this.lastStage ||
       b.actor !== this.lastActor
     this.lastActor = b.actor
+    this.lastSize = size
     this.lastCursor = button.index
     this.lastKey = button.opt.key
     this.lastStage = stage

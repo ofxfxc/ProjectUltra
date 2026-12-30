@@ -10,7 +10,7 @@ export function targetTools(b: Encounter, button: MenuButton): Tool[] {
     y = button.y - 17
   if (y < 0 || button.w < 84) return []
   const tools: Tool[] = [{ x, y, w: 76, h: 17, action: 'back', label: b.i18n.t('ui.back') }]
-  const pages = Math.ceil(b.options.length / 6)
+  const pages = Math.ceil(b.options.length / b.pageSize)
   if (pages > 1 && button.w >= 315) {
     tools.push({ x: x + 78, y, w: 32, h: 17, action: 'previous', label: '◀' })
     tools.push({ x: x + 110, y, w: 55, h: 17, action: 'next', label: b.page + 1 + '/' + pages + ' ▶' })
@@ -30,7 +30,7 @@ export function menuHit(b: Encounter, p: Point): MenuHit | undefined {
       )?.action
   }
   if (!b.options.length) return
-  if (p.y >= 394 && p.x >= 488 && p.x < 652 && b.options.length > 6)
+  if (p.y >= 394 && p.x >= 488 && p.x < 652 && b.options.length > b.pageSize)
     return p.x < 570 ? 'previous' : 'next'
   if (p.y >= 389 && p.x >= 652 && (b.stage !== 'command' || b.combat.plans.length)) return 'back'
 }

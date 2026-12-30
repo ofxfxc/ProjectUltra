@@ -1,3 +1,4 @@
+export { menuPage, type MenuPage } from './encounter/menu-page.ts'
 import { Readouts } from './encounter/readout.ts'
 export {
   menuReadout,
@@ -40,7 +41,7 @@ export { castPose, sampleCast, type CastTiming, type CastPose } from './encounte
 import { beat, cues, cuePoints } from './encounter/playback.ts'
 export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
 import { I18n, type Text } from './i18n.ts'
-import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
+import { MenuTrack, rearrange, layout, capacity } from './encounter/menu.ts'
 export {
   layout,
   partyBand,
@@ -329,17 +330,25 @@ export class Encounter {
     })
   }
 
+  /** @brief 每页可见项数。根命令六项，列表按当前菜单变换显示三项或六项。 */
+  get pageSize() {
+    return this.stage === 'command' ? 6 : capacity(this.menu, true)
+  }
+
   /** @brief 子菜单页码，编号从零开始。 */
   get page() {
-    return Math.floor(this.cursor / 6)
+    return Math.floor(this.cursor / this.pageSize)
   }
 
   /** @brief 子菜单切页，保留行列位置，末页不够时选末项。 */
   turnPage(dir: -1 | 1) {
     const n = this.options.length
-    const pages = Math.ceil(n / 6)
+    const size = this.pageSize
+    const pages = Math.ceil(n / size)
     if (pages < 2) return false
-    this.focus(Math.min(n - 1, ((this.page + dir + pages) % pages) * 6 + (this.cursor % 6)))
+    const page = Math.floor(this.cursor / size)
+    if (!this.focus(Math.min(n - 1, ((page + dir + pages) % pages) * size + (this.cursor % size))))
+      return false
     this.warning = ''
     this.notify('move')
     return true

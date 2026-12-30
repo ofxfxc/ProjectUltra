@@ -488,6 +488,13 @@
     "en": "Before a parent command opens a list. Intercept or change its children.",
     "ja": "親コマンドの一覧を開く直前。中止や子項目の変更ができます。"
   },
+  "menu:page": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "The visible page, capacity or keys changed. Moving within one page is silent. Closing or suspending it clears current.",
+    "ja": "表示ページ、件数枠、項目の切り替えを通知します。同じページ内の移動では発火しません。閉じるか中断すると current は空です。",
+    "direct": true
+  },
   "menu:target": {
     "target": "actor / agent.id",
     "cancel": false,
