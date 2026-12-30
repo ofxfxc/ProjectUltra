@@ -20,6 +20,7 @@ export function observation(game: Game, keys?: Pick<WorldInput, 'held' | 'presse
   return {
     actors,
     world: w,
+    patrol: (id: string) => w.agent(id)?.state,
     shot: d?.current,
     moving: !!d?.rig.moving,
     held: keys?.held ?? new Set<string>(),
@@ -60,7 +61,7 @@ function check(row: Fact, frame: ObservationFrame) {
     case 'facing':
       return a.dir === row.dir
     case 'patrol':
-      return world.agent(a.id)?.state === row.state
+      return frame.patrol(a.id) === row.state
     case 'tile':
       return gardenKind(world.tiles.at(groundLayer, a)?.value ?? 0) === row.tile
     case 'distance':
