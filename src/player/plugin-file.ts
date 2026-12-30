@@ -4,6 +4,7 @@ import * as paint from './paint.ts'
 import { paintStrike } from './battle/timing.ts'
 import { paintTargetBadge } from './battle/badges.ts'
 import { targetLayout } from './battle/target-geometry.ts'
+import { createStoryboard, scenePose, paintSceneTrack } from './storyboard.ts'
 import { paintEntry, paintHelper } from './battle/entries.ts'
 import { paintDescription } from './battle/description.ts'
 import { paintTargetCaption, captionSpace } from './battle/target-caption.ts'
@@ -71,6 +72,9 @@ export function pluginKit() {
     paintStrike,
     paintTarget,
     paintTargetStat,
+    createStoryboard,
+    scenePose,
+    paintSceneTrack,
     paintEntry,
     paintHelper,
     paintDescription,

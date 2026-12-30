@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 148 个具名事件，其中 48 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 149 个具名事件，其中 49 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -336,7 +336,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-scene-end"></a>[`scene:end`](../src/engine/world/events.ts#L145) | 过场结束或跳过。可检查 skipped。 | — | `id` | `{ world: World; id: string; skipped: boolean }` |
+| <a id="signal-scene-cue"></a>[`scene:cue`](../src/engine/world/events.ts#L145) | 时间轴走到轨道起点。可取消该提示音。重绘、定位和跳过不会补发。 | 是 | `cue` | `{ world: World; id: string; index: number; cue: string; at: number; sound?: string }` |
+| <a id="signal-scene-end"></a>[`scene:end`](../src/engine/world/events.ts#L147) | 过场结束或跳过。可检查 skipped。 | — | `id` | `{ world: World; id: string; skipped: boolean }` |
 | <a id="signal-scene-start"></a>[`scene:start`](../src/engine/world/events.ts#L143) | 播放器准备启动过场。可拦截本次演出。 | 是 | `id` | `{ world: World; id: string }` |
 
 <a id="signal-script"></a>

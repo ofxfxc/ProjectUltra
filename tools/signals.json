@@ -702,6 +702,12 @@
     "en": "Destination accepted. The previous room scope is still live.",
     "ja": "移動先の確認後、元の部屋のスコープが有効な最後の時点です。"
   },
+  "scene:cue": {
+    "target": "cue",
+    "cancel": true,
+    "en": "A scene track starts. Cancel to mute this cue. Seeking and skipping never replay it.",
+    "ja": "演出のトラック開始時。取り消すとこの効果音が鳴りません。移動やスキップでは再生しません。"
+  },
   "scene:end": {
     "target": "id",
     "cancel": false,

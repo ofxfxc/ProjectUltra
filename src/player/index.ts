@@ -81,6 +81,16 @@ export {
   type TargetStatView,
 } from './battle/targets.ts'
 export {
+  createStoryboard,
+  scenePose,
+  paintSceneTrack,
+  type SceneMotion,
+  type SceneTrack,
+  type SceneTrackView,
+  type Storyboard,
+  type StoryboardHost,
+} from './storyboard.ts'
+export {
   paintEntry,
   paintHelper,
   type ListStyle,

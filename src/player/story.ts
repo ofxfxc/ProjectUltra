@@ -1,4 +1,5 @@
 import { synchronous } from '../engine/events/diagnostics.ts'
+import { styles } from './styles.ts'
 import { layers } from './layers.ts'
 import type { DialogueTheme } from './dialogue-layout.ts'
 import { advanceTime, routeActivity, type Game, type Point, type Cutscene } from '../engine/index.ts'
@@ -44,7 +45,12 @@ export class StoryUI {
     if (game.events.emit('scene:start', { world: game.world, id }, id).cancelled) return
     try {
       this.brokenFrame = false
-      this.scene = this.skin.scene?.(id, game)
+      const { create } = styles.scene.resolve(
+        game.events,
+        { create: this.skin.scene?.bind(this.skin) },
+        { id, game },
+      )
+      this.scene = create?.(id, game)
       synchronous(this.scene)
       synchronous(this.scene?.update(0))
     } catch (error) {

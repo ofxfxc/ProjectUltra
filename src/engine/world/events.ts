@@ -141,6 +141,8 @@ export interface WorldEvents {
   'shop:close': { world: World; id: string }
   /** @brief 播放器准备启动过场。可拦截本次演出。 */
   'scene:start': { world: World; id: string }
+  /** @brief 时间轴走到轨道起点。可取消该提示音。重绘、定位和跳过不会补发。 */
+  'scene:cue': { world: World; id: string; index: number; cue: string; at: number; sound?: string }
   /** @brief 过场结束或跳过。可检查 skipped。 */
   'scene:end': { world: World; id: string; skipped: boolean }
 }

@@ -5,6 +5,7 @@ import {
   type GameBus,
   type GameScope,
   type Game,
+  type Cutscene,
   type Dialogue,
   type Encounter,
   type SpeechFrame,
@@ -20,6 +21,7 @@ import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { ListStyle, ListRow } from './battle/entries.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
+import type { Ink } from './paint.ts'
 import type { InventoryCardStyle, InventoryCardContext } from './inventory-cards.ts'
 import { validateTrack, type Score } from './sound/recordings.ts'
 import { tempo, type MusicScene } from './sound/music.ts'
@@ -150,6 +152,13 @@ function validateTarget(style: TargetStyle) {
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  /** @brief 在播放前按场景编号解析过场。每次进入都应返回一个独立时钟。 */
+  scene: new StyleLayer<
+    { create?: (id: string, game: Game) => Cutscene<Ink> | undefined },
+    { id: string; game: Game }
+  >('scene', (s) => {
+    if (s.create !== undefined && typeof s.create !== 'function') throw new TypeError('无效的场景工厂')
+  }),
   /** @brief 在主题选曲之后按玩家实例、场景和战斗修改配乐。避免在每步创建或解码音频。 */
   score: new StyleLayer<{ track: Score }, { game: Game; battle?: Encounter; scene: MusicScene }>(
     'score',
