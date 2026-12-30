@@ -1,6 +1,6 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
 import { originalMap, readPlacement, type Placement } from './placement.ts'
-import { voices } from '../../player/index.ts'
+import { voices, readBattleLook, type BattleLook } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
 
 /** @brief 字典、编辑界面与发布页使用相同的语言标记。 */
@@ -66,6 +66,8 @@ export interface Draft {
   hp: number
   mercy: number
   menu: (typeof menus)[number]
+  /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
+  look?: BattleLook
   map: Placement
   waves: Score[]
 }
@@ -149,6 +151,7 @@ export function readDraft(value: unknown): Draft {
   }
   valid(Array.isArray(src.waves) && src.waves.length >= 1 && src.waves.length <= 4, 'waves')
   const voice = number(src, 'voice')
+  const look = src.look === undefined ? undefined : readBattleLook(src.look)
   return {
     format: src.format,
     id: src.id,
@@ -163,6 +166,7 @@ export function readDraft(value: unknown): Draft {
     hp: number(src, 'hp'),
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
+    ...(look && Object.keys(look).length ? { look } : {}),
     map: src.map === undefined ? originalMap() : readPlacement(src.map),
     waves: src.waves.map(readScore),
   }

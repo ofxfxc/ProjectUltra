@@ -1,5 +1,6 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { MenuScript, Project } from '../../engine/index.ts'
+import { applyBattleLook } from '../../player/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
 import { area, wandering } from './placement.ts'
@@ -43,11 +44,23 @@ export function makeGame(draft: Draft): Project {
       return [tag, { ...messages[tag], ...lines, hello: effect[draft.effect] + lines.hello }]
     }),
   )
+  const look = draft.look
   const guide = { portrait: 'guide', voice, speed }
   return {
     id: draft.id,
     locale,
     locales,
+    ...(look
+      ? {
+          plugins: [
+            {
+              id: 'pier/appearance',
+              api: 1 as const,
+              setup: (api) => applyBattleLook(api, look, { priority: -10 }),
+            },
+          ],
+        }
+      : {}),
     heroes: [
       { id: 'lan', name: '@hero', hp: 82, attack: 23, skills: [] },
       {
