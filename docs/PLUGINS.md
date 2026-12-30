@@ -1,0 +1,97 @@
+# 编写、试装和卸载插件
+
+[项目首页](../README.md) · [事件、时钟与存档](EVENTS.md) · [气泡和字体](BUBBLES.md) · [构建选项](BUILD.md) · [API](API.md)
+
+## 先试三个单文件插件
+
+下载同版本工作台与所需的 `.mjs`，打开工作台，按 F3 展开「本地插件」。选择文件安装。可以在战斗中打开，安装完成后不用重开。卸载后再试同一操作。内置插件由工程管理，工作台只列出自己加载的模块。
+
+| 文件 | 试用路径 | 适合研究 |
+| --- | --- | --- |
+| [intercom.mjs](../addons/intercom.mjs) | 进入战斗，防御至敌人开口 | 重新绘制气泡、尾尖与说话时的音量条，保留逐字效果 |
+| [afterglow.mjs](../addons/afterglow.mjs) | 攻击一次，留意击中瞬间 | 动作时标、粒子和图层。卸载后不会继续产生粒子 |
+| [field-notes.mjs](../addons/field-notes.mjs) | 切到探索，打开菜单里的行旅手记 | 插入子页、房间记录、键盘和触控，以及三语词典 |
+
+![行旅手记在探索菜单内打开独立页面](images/notes-index.png)
+
+**只加载自己检查过的代码。** 插件和游戏脚本在同一个页面执行，具备页面脚本权限，能访问本地存储和浏览器提供的网络接口。错误隔离无法阻止恶意代码或死循环。录像、翻译包、地图和存档都不具备安装插件的权限。工作台不跨刷新保存脚本，插件写入的存档数据会保留。分享作品时将必需的插件随工程构建。
+
+## 做一个改变操作的插件
+
+下例令风每两秒换向。判定仍使用真实移动轨迹。复制为 `wind.mjs` 即可在工作台试装。风只在战场活动时生效，不改变地图输入。
+
+```js
+export default {
+  id: 'weather/wind',
+  api: 1,
+  setup(api) {
+    api.forArenas((arena, scope) => {
+      arena.motion.patch((next, { dt }) => ({
+        ...next, x: next.x + 38 * dt * Math.sin(Math.PI * arena.globalTime / 2),
+      }), scope)
+    })
+  },
+}
+```
+
+需要键位映射时在 `arena.controls` 上增加变换。它接收按键与屏幕指针，先于内置能力的边沿检查。`arena.motion` 每秒最多按 120 个常规步计算，接收内置移动后的坐标、上一步的 `from`、旋转框内的 `target`、当前边界与 `dt`。最后统一夹到边界，再执行连续碰撞。只改灵魂的画法请使用 `layers.soul`。
+
+## 在工程里使用 TypeScript
+
+可把插件加入 `Project.plugins`。也可以由自制播放器显式加载文件。外部插件支持三种默认导出形式，即一个插件、插件数组，或接收 `PluginKit` 的工厂。工厂允许异步准备资源，`setup` 与逻辑回调保持同步。`readPlugin` 使用临时 Blob URL，离线单文件请先把依赖打包进去。
+
+```ts
+import type { Plugin } from 'project-ultra'
+import { readPlugin, type Player } from 'project-ultra/player'
+
+export const priceTag: Plugin = {
+  id: 'example/discount',
+  api: 1,
+  setup(api) {
+    api.game.prices.patch((base, ctx) =>
+      ctx.kind === 'buy' && api.memory.get('member') === true
+        ? Math.floor(base * 0.8) : base, api)
+    api.on('user:membership', () => api.memory.set('member', true))
+  },
+}
+
+export async function loadTrusted(player: Player, file: File) {
+  const group = await readPlugin(file)
+  return player.extensions.install(...group)
+}
+```
+
+`player.extensions.uninstall(id)` 会检查依赖，显式传入第二个参数 `true` 才会连同依赖它的扩展卸载。只运行内核时使用 `game.plugins.install` 与 `uninstall`，检查返回的已安装 ID 以及 `game.diagnostics.issues`。播放器装入一批插件时，一个实例安装失败会撤销这一批在其他实例里的注册，并恢复受管理的记忆、延迟信号和随机序列。外部副作用需用 `api.own` 主动清理。
+
+## 设置模块边界
+
+一个好用的插件只管理自己拥有的资源。播放器会给剧情、地图试跑、战斗测试和普通训练分别建立 `Game`。模块最外层可以存常量。把可变状态放进 `setup` 或下一级安装函数，防止一场试战影响另一份剧情存档。
+
+| 入口 | 安装时间与范围 |
+| --- | --- |
+| `api.forRooms((visit, scope) => …)` | 当前和未来的房间。`visit.reason` 区分首次进入、传送、读档或中途安装 |
+| `api.forBattles((battle, scope) => …)` | 每场遭遇一次，结束时清理。使用 `battle.story`、`battle.id` 限定剧情内容 |
+| `api.forEnemies(({ agent, battle, scope }) => …)` | 每个活跃敌人一份。把临时封锁挂到具体敌人上，离场时自动解除 |
+| `api.forWaves(({ arena, battle, scope }) => …)` | 正式遭遇正在运行的敌方波次，可访问完整战斗上下文 |
+| `api.forArenas((arena, scope) => …)` | 游戏作用域拥有的战场，含训练。独立创建 `new Arena(options)` 时传入游戏作用域作为第二个参数才会加入 |
+| `api.translations(pack, priority)` | 挂载翻译覆盖层，可新增语言。卸载时恢复其他词典 |
+| `api.provide(name, service)` 与 `api.use<T>(name)` | 在当前实例共享服务。插件的 `requires` 列依赖插件 ID，安装器先检查缺失和循环依赖 |
+
+`api: 1` 是协议版本。`id` 使用长期稳定的唯一名称，同时作为 `api.memory` 的命名空间。另可声明 `version` 描述插件版本。保存数据结构有变化时，读取旧值并提供升级路径。回放在开始时锁定本次扩展列表。`WaveRun.replay(project, tape, frame, extensions)` 的最后一个参数由宿主提供，文件本身不携带插件。定位或回放结束后由创建者调用 `run.dispose()`。
+
+## 让多个插件同时生效
+
+- 普通监听器优先级高的先处理。规则管线从低到高逐层变换，最后一层看到前面各层的结果。使用展开语法保留自己无意改动的字段。
+- `battle.commands.patch(fn, scope)` 改命令树。`battle.menuEffects.patch(fn, scope)` 改菜单的几何位置、导航、危险物和提示。`game.panels.patch(fn, scope)` 改探索菜单。定位用稳定键，避免依赖翻译后的文字。
+- `styles.bubble.patch(scope, fn)` 和 `styles.dialogue.patch(scope, fn)` 在排版之前修改样式。`layers.enemy.wrap(scope, (view, next) => …)` 可在调用 `next()` 前后叠加绘制，不调用就接管这一层。绘制可能因暂停、窗口缩放被重复调用。出招、加钱和计时放在逻辑事件中。
+- `PluginKit` 提供与播放器共享的 `engine`、`paint`、`styles`、`layers`、`present`、`sfx`、`playEffect`、`voiceBank` 和工具函数。详见[模块加载器](../src/player/plugin-file.ts)。打包外部插件时，通过工厂取得运行时对象，避免各打包一份独立的图层注册表。
+
+## 自测建议
+
+1. 先开战再安装，确认旧敌人和下一波敌人都能生效。
+2. 触发一次效果后离开房间、重试、撤销或卸载。再做一次相同操作，核对次数与资源。
+3. 在自定义子页内切换语言并卸载，确认键盘、指针与触摸仍能找到有效入口。
+4. 导出一段输入，定位到活动中间接手，再保存回放。自定义随机分支应使用实例随机流。
+5. 在 F3 的诊断面板检查首个异常与父事件。导出的 JSON 包含异常消息与调用栈，分享前核对是否包含本机路径或其他不应公开的信息。
+
+仓库的 `npm run test:addons` 会在真实浏览器里断网加载、导出、重装和卸载扩展。另有[插件协议测试](../tests/plugins.test.mjs)和[第三方插件示例测试](../tests/third-party.test.mjs)。

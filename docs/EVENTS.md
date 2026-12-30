@@ -1,0 +1,137 @@
+# 让游戏里的对象彼此影响
+
+[项目首页](../README.md) · [可加载插件](PLUGINS.md) · [战斗](BATTLE.md) · [夜间回线拆解](NIGHTLINE.md) · [API](API.md)
+
+假设车站有一座钟。它每四拍报时，听见的人做出反应。有人拔掉电源，报时停止。重返房间，钟根据存档决定是否继续工作。这几件事可以由不同作者分别实现。
+
+这种做法在玩法设计里常称作**系统驱动式设计**（systemic game design）。多个简单规则相遇时，可以产生作者没有逐条枚举的结果，称为**涌现式玩法**。实现时用事件通知变化，用函数计算规则，用有明确生存期的对象保存状态。读者可以从这三个问题开始。
+
+| 想做什么 | 适合放在哪里 | 示例 |
+| --- | --- | --- |
+| 某件事发生后响应一次 | `scope.on` 或命令回调 | 敌人离开时换表情，信号灯闪一下 |
+| 每次计算都要改变结果 | `.patch` 返回新值，或在对应的前置事件里改参数 | 强风改变位移，商人改报价，敌人把选项移开 |
+| 在一个阶段接管输入与画面 | `Activity` 或 `present` | 玩家手动修复一条线路，结束时把结果交给战斗 |
+| 想让改变一直存在 | `memory`、`timers`、`world.place` 与进度标记 | 门上的封条、战后残留物、将来抵达的邮包 |
+
+## 一座会停的钟
+
+把下面的 `stationClock` 加入 `Project.plugins`。把房间编号 `station` 换成自己的房间。导出同一个 `Topic` 给其他模块使用，同名的两个 `Topic` 彼此独立。需要让 JSON 剧本也能发送信号时，使用约定好的 `user:` 字符串，并检查传入的数据。
+
+```ts
+import { Topic, type Plugin } from 'project-ultra'
+
+export const chime = new Topic<{ room: string, beat: number }>('clock.chime')
+
+export const stationClock: Plugin = {
+  id: 'station/clock',
+  api: 1,
+  setup(api) {
+    api.forRooms(({ room }, visit) => {
+      if (room.id !== 'station' || api.memory.get('silent') === true) return
+      const winding = visit.fork()
+      winding.rhythm({ bpm: 96, mask: [true, false, false, false] }, ({ index }) => {
+        winding.emit(chime, { room: room.id, beat: index }, 'platform')
+      })
+      visit.on('user:unplug', () => {
+        api.memory.set('silent', true)
+        winding.dispose()
+      }, { target: 'clock', once: true })
+    })
+    api.on(chime, ({ data }) => {
+      api.memory.set('lastBeat', data.beat)
+    }, { target: 'platform', chance: 0.5, cooldown: 3 })
+  },
+}
+```
+
+由场景或另一个插件调用 `game.scope.emit('user:unplug', null, 'clock')`。离开房间时 `visit` 也会释放 `winding`，再次进入会根据 `silent` 决定是否启动。只有第二个监听器会做概率判断，钟本身始终按同一节拍走。
+
+- `priority` 越大越早执行，同优先级遵循注册顺序。`target` 按字符串、数字或对象身份精确匹配。`when` 通过后才检查 `chance`。`once` 和 `cooldown` 只在真正调用时消耗。
+- `emit` 同步返回 `Signal`。`cancel(reason)` 声明否决，发送方需要检查 `cancelled`。后置通知不会自动撤销已完成的动作。`stop()` 只中止后续传播。用 `game.events.post` 把信号放在当前事件链末尾，避免在结算中再次结算。
+- `scope.own(cleanup)` 绑定外部资源。`fork(other)` 的子作用域随任一父级结束。`.on`、`.after`、`.every` 和 `.rhythm` 都返回单独的取消函数。清理可以重复调用。
+- 一个 `Game` 一条逻辑时钟。暂停、逐帧查看同一画面和重绘不会消耗冷却。普通训练每秒采样 60 帧，每帧包含两个 120 Hz 的物理步。只有独立创建且未传入父作用域的 `Arena` 才会自行推进事件时钟。
+
+## 顺序、乱序、并行和竞速
+
+这个例子等候一条回信，或让铃响六秒。等待结束时并行通知两个系统，再以带种子的随机顺序检查两条线。`race` 会释放未获胜分支注册的监听和计时器。`shuffle` 是随机次序的串行任务。需要每一项同时等待才用 `parallel`。
+
+```ts
+import { Flow, type GameScope } from 'project-ultra'
+
+export function page(scope: GameScope) {
+  const flow = new Flow(scope)
+  const send = (name: string) => flow.act(s => {
+    s.emit('user:line', name, 'exchange')
+  })
+  return flow.run(
+    send('ring'),
+    flow.race(flow.wait('user:answered'), flow.delay(6)),
+    flow.parallel(send('lamp'), flow.series(flow.delay(0.2), send('receiver'))),
+    flow.shuffle(send('check-west'), send('check-east')),
+  )
+}
+```
+
+自己写任务时，函数参数是 `(scope, next)`。完成时调用 `next()`，提前取消时释放作用域。任务结束后局部订阅也结束。跨越多个任务的效果挂在外层作用域。回调保持同步，异步加载图片、网络资源等请在宿主准备好以后再提交信号。逻辑用模拟秒数，声音的设备时钟与画面可能存在延迟。
+
+## 跨房间、跨存档和战斗重试
+
+```ts
+import { watch, type Plugin } from 'project-ultra'
+
+export const delivery: Plugin = {
+  id: 'post/delivery', api: 1,
+  setup(api) {
+    api.on('user:post', () => {
+      api.game.timers.set({
+        id: 'post/delivery/letter', event: 'user:deliver', after: 12, target: 'pier',
+      })
+    })
+    api.on('user:deliver', () => {
+      api.game.world.place({
+        room: 'pier', id: 'letter', prefab: 'delivery', x: 454, y: 291,
+      })
+    }, { target: 'pier' })
+    api.forRooms(({ room, world }, scope) => {
+      if (room.id !== 'pier') return
+      watch(world, { id: 'read-letter', from: '$hero', to: 'letter', radius: 48 }, scope)
+      scope.on('sense:enter', ({ data }) => {
+        if (data.sensor === 'read-letter') api.memory.set('seen', true)
+      })
+    })
+  },
+}
+```
+
+例子使用示例工程里名为 `delivery` 的模板，先触发 `user:post`。在自己的工程中，需要注册对应的 `Project.prefabs` 并给地图画笔加上物件外观。`watch` 的两端可以是对象 ID 或谓词，可检查方向、墙体和距离。设置 `repeat` 才会定期发出 `sense:stay`。参看[邮差发现战后物件](../src/example/relay/connections.ts)。
+
+| 生存期 | 使用的接口 | 重新读档时的行为 |
+| --- | --- | --- |
+| 当前房间或战斗 | `scope.after`、`Flow`、`present`、绘图包装 | 旧作用域销毁，函数和闭包不序列化。按需要在新的作用域内重建 |
+| 距某件事还有几秒 | `game.timers.set` | 保存剩余模拟秒数和纯数据，重新注册同名监听即可。相同 id 替换，`cancel` 可取消 |
+| 一名敌人的当前尝试 | `agent.memory` | 跟随敌人实例，不作为剧情存档 |
+| 整场战斗的待提交变化 | `battle.memory.space(id)` | 胜利提交，逃离取决于 `keepMemory`，败北重试回到尝试前。独立测试使用自己的游戏实例 |
+| 长期数据 | `game.memory.space(id)`、`api.memory` | 保存副本。`api.memory` 在剧情战斗时指向当前草稿，独立试战请显式使用 `battle.memory` |
+| 已变化的地图对象 | `world.place`、`remove`、`resetObject` | 保存模板键、实例数据与坐标或移除标记。读档再由模板恢复行为 |
+
+只保存有限数值、字符串、布尔、空值、数组和普通数据对象。拿到副本后需用 `set` 写回。不可逆的地图改动请等剧情结果确定后再做。直接修改外部对象、写入浏览器存储或发送网络请求不会被战斗重试撤销。改模板键时提供存档迁移，并测试旧版本存档。
+
+## 找到扩展位置
+
+| 环节 | 常用事件 | 类型与细节 |
+| --- | --- | --- |
+| 生命周期与资源 | `game:start`、`game:restore`、`simulation:step`、`memory:change`、`locale:change`、`plugin:load` | [通用事件](../src/engine/events/game-events.ts) |
+| 地图、交互、对白和演出 | `room:before/leave/enter`、`world:input/motion`、`npc:before/interact/signal`、`dialogue:line/before/commit/end`、`script:before/after`、`scene:start/end`、`object:change` | [地图事件](../src/engine/world/events.ts) |
+| 购物、装备、背包 | `campaign:before/after`、`shop:open/close`、`panel:open/focus/before/after/close` | [资源结算](../src/engine/transactions.ts) · [自定义页面](../src/engine/panels.ts) |
+| 命令与行动 | `menu:before/open/after/back`、`plan:before/after`、`action:result/change/cue/reject`、`battle:beforeExit/exit/result` | [战斗事件](../src/engine/encounter/events.ts) |
+| 个体与协作 | `enemy:enter/phase/intent/leave`、`team:intents`、`wave:start/contact/end`、`battle:damage/hurt` | [选择与合成](../src/engine/encounter/strategy.ts) |
+| 弹幕与灵魂 | `arena:create/step/reshape/mode/volley/dispose`、`bullet:before/spawn/tick/overlap/contact/remove` | [战场事件](../src/engine/arena/events.ts) |
+| 互动与粒子 | `activity:before/enter/input/leave`、`particle:before/born/tick/end` | [临时活动](../src/engine/events/activity.ts) · [粒子](../src/engine/particles.ts) |
+
+表中 `room:before/leave/enter` 表示三个独立的事件名，分别为 `room:before`、`room:leave` 和 `room:enter`。查看每个事件的载荷、目标和调用处，确认它是否支持取消。希望改变引擎尚未暴露的内部步骤时，可以在自己的模块使用 `Topic` 或扩展宿主。没有对每次属性赋值进行反射拦截。
+
+## 追一次因果链
+
+工作台按 F3，打开事件记录，先启用跟踪，再重现问题。按事件名、目标或扩展名筛选，导出 JSON。根据 `parent` 回查最初输入，`origin` 标明可追踪的来源。先看最早的报错与重复次数，再查后续缺失的动作。默认关闭高频采样，定位单弹时再打开。自制宿主可调用 `game.diagnostics.trace(512)` 开始记录，传入 0 停止。
+
+检查用的测试包括[递归、重入与时序](../tests/events.test.mjs)、[对象持久化](../tests/objects.test.mjs)、[玩家输入接管](../tests/activity.test.mjs)和[录像接手](../tests/custom-soul.test.mjs)。
