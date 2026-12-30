@@ -43,6 +43,11 @@ export class ProjectedField {
     return this.ready ? this.stage.pick(x, y) : undefined
   }
 
+  /** @brief 最近一次成功绘制的拾取范围，供屏幕标注与交互提示避让。 */
+  visibleBounds(id: string) {
+    return this.ready ? this.stage.visibleBounds(id) : undefined
+  }
+
   /** @brief 将底图和地面物件一次投影，在三维几何体之间绘制角色，最后提交到目标画布。 */
   draw(c: Ink, game: Game, time: number, camera: Projection, paint: FieldPaint) {
     this.ready = false

@@ -169,6 +169,37 @@ export class PixelStage {
     return { id: this.names[this.buffer.tags[i] - 1], world, depth, screen }
   }
 
+  /**
+   * @brief 按拾取编号返回当前可见像素的最小外接矩形。单位是画布逻辑像素。
+   * @details 与 pick 共用本帧深度和遮挡结果。完全透明、离屏或全部被遮住时返回 undefined。
+   * 在需要放置标签或对焦时调用。仅扫描一次编号缓冲，不读取画布或重绘模型。
+   */
+  visibleBounds(id: string) {
+    const tag = this.ids.get(id)
+    if (!tag) return
+    const { tags, width } = this.buffer
+    let left = width,
+      right = -1,
+      top = -1,
+      bottom = 0
+    for (let i = 0; i < tags.length; i++) {
+      if (tags[i] !== tag) continue
+      if (top < 0) top = i
+      bottom = i
+      const column = i % width
+      if (column < left) left = column
+      if (column > right) right = column
+    }
+    if (top < 0) return
+    const row = Math.floor(top / width)
+    return {
+      x: left * this.pixel,
+      y: row * this.pixel,
+      w: (right - left + 1) * this.pixel,
+      h: (Math.floor(bottom / width) - row + 1) * this.pixel,
+    }
+  }
+
   /** @brief 把低分辨率缓冲贴入任意画布，遵守调用者的裁剪、缩放与透明度。 */
   present(c: Ink, x = 0, y = 0) {
     const { width, height, pixels } = this.buffer

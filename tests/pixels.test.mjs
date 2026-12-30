@@ -314,3 +314,31 @@ test('扫描线穿过凸面顶点或平边时，左右边界的半像素仍只�
     ])
   }
 })
+
+test('可见范围只保留深度测试后的像素，预绘制副本、画布倍率和清屏与拾取一致', () => {
+  for (const pixel of [1, 2, 4]) {
+    const base = new PixelStage(80, 48, pixel),
+      stage = new PixelStage(80, 48, pixel)
+    const cover = (x, width, z) => [
+      { x, y: 8, z },
+      { x: x + width, y: 8, z },
+      { x: x + width, y: 40, z },
+      { x, y: 40, z },
+    ]
+    base.begin(new Projection(pose))
+    base.face(cover(8, 60, 0), 0x667799, 'lamp')
+    assert.deepEqual(base.visibleBounds('lamp'), { x: 8, y: 8, w: 60, h: 32 })
+    stage.beginFrom(base)
+    stage.face(cover(0, 40, 5), 0xffff77, 'screen')
+    assert.deepEqual(stage.visibleBounds('lamp'), { x: 40, y: 8, w: 28, h: 32 })
+    assert.equal(stage.pick(40, 20).id, 'lamp')
+    assert.equal(stage.pick(39, 20).id, 'screen')
+    stage.face(cover(40, 40, 5), 0xffff77, 'screen')
+    assert.equal(stage.visibleBounds('lamp'), undefined)
+    assert.deepEqual(stage.visibleBounds('screen'), { x: 0, y: 8, w: 80, h: 32 })
+    assert.equal(base.visibleBounds('lamp').w, 60)
+    assert.equal(base.visibleBounds('screen'), undefined)
+    stage.begin(new Projection(pose))
+    assert.equal(stage.visibleBounds('screen'), undefined)
+  }
+})
