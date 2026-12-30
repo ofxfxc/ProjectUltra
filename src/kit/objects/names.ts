@@ -10,10 +10,14 @@ export const fixtureNames = {
   notice: ['告示牌', 'Signpost', '立て札'],
   lever: ['拉杆', 'Lever', 'レバー'],
   fence: ['防波栏', 'Barrier', '防波柵'],
+  lantern: ['纸灯笼', 'Paper lantern', 'ちょうちん'],
+  well: ['石井', 'Stone well', '石の井戸'],
+  bowl: ['青瓷碗', 'Porcelain bowl', '青磁の椀'],
+  frog: ['小青蛙', 'Tree frog', 'アマガエル'],
   flower: ['灯盏花', 'Starflower', '星の花'],
 } satisfies Record<FixtureIcon, [string, string, string]>
 
 /** @brief 同一图案有两套稳定姿势时，图集和地图检查器同时提供状态切换。 */
 export function hasActivePose(icon: FixtureIcon) {
-  return ['lamp', 'chest', 'lever', 'fence', 'flower'].includes(icon)
+  return ['lamp', 'chest', 'lever', 'fence', 'flower', 'lantern', 'well', 'bowl', 'frog'].includes(icon)
 }

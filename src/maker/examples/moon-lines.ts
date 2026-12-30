@@ -73,6 +73,11 @@ export const moonText = {
     'A damp note under the bowl.\n“I saw it! Here’s one for you.”\nYou look up. The sky over the well is just big enough for one star.',
     'お椀の下にぬれた紙。\n「見えたよ。お返しにひとつ貸してあげる」\n見上げると、井戸の口ほどの空に、星がひとつ、ぴったり収まった。',
   ),
+  frog: words(
+    '呱。\n它试着用两只前脚比划月亮有多大。\n比到一半，仰面翻了过去。',
+    'Ribbit.\nIt spreads its front feet to show you how big the moon was.\nHalfway through, it tips over backwards.',
+    'ケロッ。\nお月さまの大きさを教えようと、前足をぐんと広げた。\n途中でひっくり返った。',
+  ),
   shard: words(
     '一小片白瓷。还留着一点汤的热气。',
     'A chip of white porcelain. Still warm from the soup.',

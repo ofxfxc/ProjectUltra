@@ -38,7 +38,7 @@ export interface Piece extends Point {
 
 /** @brief 物件占地是脚下的矩形，栅栏比普通物件宽。 */
 export function footprint(p: Pick<Piece, 'icon'>) {
-  const half = p.icon === 'fence' ? 29 : 12
+  const half = p.icon === 'fence' ? 29 : p.icon === 'well' ? 23 : 12
   return { x: -half, y: -6, w: half * 2, h: 12 }
 }
 

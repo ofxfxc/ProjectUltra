@@ -5,6 +5,7 @@ import { Pixel } from './art/pixel.ts'
 import { beacon } from './sprites.ts'
 import { chest, lever, fence } from './objects/machines.ts'
 import { notice, flower } from './objects/signs.ts'
+import { lantern, well, bowl, frog } from './objects/market.ts'
 import { coin, tea, fruit } from './objects/tokens.ts'
 
 /** @brief 内置的原创地图物件图案。任一图案都能配合自定义交互使用。 */
@@ -18,6 +19,10 @@ export const fixtureIcons = Object.freeze([
   'lever',
   'fence',
   'flower',
+  'lantern',
+  'well',
+  'bowl',
+  'frog',
 ] as const)
 /** @brief 内置画笔名称。可搭配任意 NPC、装饰层或自定义碰撞。 */
 export type FixtureIcon = (typeof fixtureIcons)[number]
@@ -73,6 +78,14 @@ export function drawFixture(
         return notice(p, time)
       case 'flower':
         return flower(p, active, time)
+      case 'lantern':
+        return lantern(p, active, time)
+      case 'well':
+        return well(p, active, time)
+      case 'bowl':
+        return bowl(p, active, time)
+      case 'frog':
+        return frog(p, active, time)
       default:
         throw RangeError('未知的地图物件 ' + icon)
     }

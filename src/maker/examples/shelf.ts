@@ -7,6 +7,6 @@ import { moonLines } from './moon-lines.ts'
 /** @brief 增加一项即可在剧本页生成新入口。每个副本保留各自的历史、附件和试玩记录。 */
 export const shelf = [
   { id: 'sample', art: 'flower', lines: bellLines, create: eighthBell },
-  { id: 'moon', art: 'lamp', lines: moonLines, create: bowlOfMoonlight },
+  { id: 'moon', art: 'bowl', lines: moonLines, create: bowlOfMoonlight },
 ] as const
 export type Example = (typeof shelf)[number]
