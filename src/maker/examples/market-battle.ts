@@ -1,5 +1,6 @@
 /** @file 夜市里的两场演出。两位摊主各自选择弹谱、受击、退场和盖章。 */
 import type { Draft, Locale } from '../project/draft.ts'
+import { freshStem } from '../project/mix.ts'
 import type { Guest } from '../project/members.ts'
 import type { Translation } from '../project/schema.ts'
 import { catchSet, rhythmSet, strings } from './market-acts.ts'
@@ -128,6 +129,16 @@ export function marketBattles(locale: Locale) {
         actors: ['enemy-0', 'enemy-1'],
         name: t('两枚章', 'Two stamps', '二つの判子'),
         tp: 20,
+        song: 'clatter',
+        mix: {
+          lead: { ...freshStem(), tests: [{ fact: 'active', op: 'eq', who: 'enemy-0', value: 1 }] },
+          answer: { ...freshStem(), tests: [{ fact: 'active', op: 'eq', who: 'enemy-1', value: 1 }] },
+          pulse: {
+            ...freshStem(),
+            rest: 35,
+            tests: [{ fact: 'ready', op: 'eq', who: 'enemy-1', value: 1 }],
+          },
+        },
         conduct: 'together',
         settlement: { won: { reward: { gift: 'gold', amount: 15 } } },
         payouts: {
@@ -144,7 +155,12 @@ export function marketBattles(locale: Locale) {
           'The wind tugs the cord. Two knots still hold.',
           '海風が糸を引っぱる。まだ二か所、舞台に結んである。',
         ),
-        song: 'boss',
+        song: 'ascent',
+        mix: {
+          pulse: { ...freshStem(), rest: 30, tests: [{ fact: 'phase', op: 'gte', value: 2 }] },
+          air: { ...freshStem(), rest: 45, tests: [{ fact: 'phase', op: 'gte', value: 3 }] },
+          answer: { ...freshStem(), rest: 16, tests: [{ fact: 'wireN', op: 'eq', value: 1 }] },
+        },
         tp: 20,
         settlement: {
           won: { signal: { channel: 'G', write: 'on' } },

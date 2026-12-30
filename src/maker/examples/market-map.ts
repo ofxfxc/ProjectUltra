@@ -4,6 +4,7 @@ import type { Atlas, District } from '../project/atlas.ts'
 import { newPiece, type Piece, type Operation } from '../project/pieces.ts'
 import { frontWall } from '../project/lens/mount.ts'
 import { freshScroll } from '../project/lens/panorama.ts'
+import { freshStem } from '../project/mix.ts'
 import { freshClimate } from '../project/climate.ts'
 import { background } from './market-art.ts'
 import { floor, cameras, type DockName } from './market-camera.ts'
@@ -64,9 +65,28 @@ function dock(locale: Locale, key: DockName, pieces: Piece[]): District {
     climate: night
       ? [
           { ...freshClimate(), song: 'quiet', fade: 950 },
-          { ...freshClimate(), when: 'I', song: 'world', fade: 1400 },
+          { ...freshClimate(), when: 'I', song: 'fair', fade: 1400 },
         ]
-      : [freshClimate()],
+      : i === 1
+        ? [
+            {
+              ...freshClimate(),
+              song: 'fair',
+              mix: {
+                lead: { ...freshStem(), level: 28 },
+                answer: { ...freshStem(), level: 0 },
+                pulse: { ...freshStem(), level: 0 },
+              },
+            },
+            {
+              ...freshClimate(),
+              when: 'C',
+              song: 'fair',
+              mix: { answer: { ...freshStem(), level: 0 }, pulse: { ...freshStem(), level: 42 } },
+            },
+            { ...freshClimate(), when: 'E', song: 'fair' },
+          ]
+        : [{ ...freshClimate(), song: 'fair' }],
     pieces: [
       ...layers,
       prop('boards' + i, 384, 392, 'idle', {
