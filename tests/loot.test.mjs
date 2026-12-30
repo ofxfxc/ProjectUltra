@@ -136,3 +136,46 @@ test('spawn 保留已占用和曾移除的地图格位，动态物件可在拾�
   assert.equal(g.loot.take(coin.id, pay), 'taken')
   assert.ok(w.spawn(coin))
 })
+
+test('一次性奖励在首条完成通知里和标记一起出现。交易与剧情拦截都能取消，在存读档后也无法重复领取', () => {
+  const g = make()
+  const flag = 'shore.lighthouse.first'
+  const base = g.gold
+  const seen = []
+  const take = () => g.awardOnce(flag, { gold: 17 })
+  for (const type of ['campaign:before', 'script:before', 'script:after', 'campaign:after']) {
+    g.events.on(type, () => seen.push([type, g.world.has(flag), g.gold]))
+  }
+  assert.throws(() => g.awardOnce(flag, { item: 88 }), RangeError)
+  assert.equal(g.awardOnce('', { gold: 1 }), false)
+  for (const type of ['campaign:before', 'script:before']) {
+    g.events.on(type, (e) => e.cancel(), { once: true })
+    assert.equal(take(), false)
+    assert.equal(g.world.has(flag), false)
+    assert.equal(g.gold, base)
+  }
+  g.events.on(
+    'script:before',
+    (e) => {
+      e.data.event.set = 'elsewhere'
+    },
+    { once: true },
+  )
+  assert.equal(take(), false)
+  assert.equal(g.world.has('elsewhere'), false)
+  assert.equal(g.gold, base)
+  seen.length = 0
+  assert.ok(take())
+  assert.deepEqual(seen, [
+    ['campaign:before', false, base],
+    ['script:before', false, base],
+    ['script:after', true, base + 17],
+    ['campaign:after', true, base + 17],
+  ])
+  assert.equal(take(), false)
+  assert.ok(g.restore(snapshot(g)))
+  assert.equal(take(), false)
+  assert.equal(g.gold, base + 17)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

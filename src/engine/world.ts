@@ -495,6 +495,19 @@ export class World {
     this.field.refresh(this.party)
   }
 
+  /** @internal 通过剧情拦截器后与另一笔同步交易同时提交。首条完成通知里已能看见两边结果。 */
+  claimFlag(flag: string, credit: () => boolean) {
+    if (!flag || this.has(flag)) return false
+    let accepted = false
+    this.progress.apply({ set: flag }, undefined, (action) => {
+      if (accepted || action.set !== flag || this.has(flag)) return false
+      accepted = credit()
+      return accepted
+    })
+    if (accepted) this.field.refresh(this.party)
+    return accepted
+  }
+
   /** @brief 读取整数剧情变量，默认值为零。 */
   value(name: string): number {
     return this.progress.variables.get(name) ?? 0

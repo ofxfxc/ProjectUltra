@@ -68,15 +68,16 @@ export class Progress {
   }
 
   /** @brief 结算一个事件。verdict 仅在战斗胜利时有值。 */
-  apply(action: Event, verdict?: Verdict) {
-    if (this.hooks) this.hooks.submit(action, verdict, (event) => this.commit(event, verdict))
-    else this.commit(action, verdict)
+  apply(action: Event, verdict?: Verdict, admit?: (event: Event) => boolean) {
+    if (this.hooks) this.hooks.submit(action, verdict, (event) => this.commit(event, verdict, admit))
+    else this.commit(action, verdict, admit)
   }
 
-  private commit(event: Event, verdict?: Verdict) {
+  private commit(event: Event, verdict?: Verdict, admit?: (event: Event) => boolean) {
     for (const [name, amount] of Object.entries(event.add ?? {})) {
       if (!Number.isSafeInteger(amount)) throw new RangeError('剧情变量增量必须是整数 ' + name)
     }
+    if (admit && !admit(event)) return
     this.edits++
     if (event.clear) this.flags.delete(event.clear)
     if (event.set) this.flags.add(event.set)
