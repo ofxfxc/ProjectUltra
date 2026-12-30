@@ -1,4 +1,4 @@
-import { Player, type Mode, unlock, startPacked } from './player/index.ts'
+import { Player, fitPixels, type Mode, unlock, startPacked } from './player/index.ts'
 import { project as original } from './example/project.ts'
 import { tideCover } from './example/tide/cover.ts'
 import { tideEdition } from './example/tide/edition.ts'
@@ -24,6 +24,7 @@ if (__PACKED__) void startPacked(project, create, mount)
 else mount(create(project))
 
 function mount(game: Player) {
+  fitPixels(game.canvas)
   game.extensions.forStory((host, scope) => {
     const attach = () => {
       if (host.world.room.id === 'tidefold') host.world.scene.own(game.input.bindKey('KeyV', 'next'))

@@ -25,6 +25,7 @@ export {
   type BubblePainter,
 } from './bubbles.ts'
 import { playerMessages } from './locales/index.ts'
+export { fitPixels } from './pixels.ts'
 export { populateLanguages } from './languages.ts'
 export { playerMessages } from './locales/index.ts'
 import {

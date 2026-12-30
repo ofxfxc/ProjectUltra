@@ -1,5 +1,5 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
-import { Player, localSlots, populateLanguages, startPacked } from 'project-ultra/player'
+import { Player, fitPixels, localSlots, populateLanguages, startPacked } from 'project-ultra/player'
 import { createTheme } from 'project-ultra/kit'
 import { project as original } from './project.ts'
 import type { Project } from 'project-ultra'
@@ -12,6 +12,7 @@ if (__PACKED__) void startPacked(original, create, mount)
 else mount(create(original))
 
 function mount(player: Player) {
+  fitPixels(canvas)
   const project = player.project
   const language = document.querySelector('select')!
   const tr = player.i18n
