@@ -37,7 +37,16 @@ export interface Marker {
   at: number
 }
 
+/** @brief 循环采样区间跨过的帧标记。turn 是此处首次被跨过的总圈数，count 合并同一位置的多次经过。 */
+export interface CycleCue {
+  clip: string
+  frame: number
+  cue: string
+  turn: number
+  count: number
+}
 type Compiled<T> = {
+  cues: { offset: number; cue: string; frame: number }[]
   frames: readonly KeyPose<T>[]
   order: number[]
   ends: number[]
@@ -85,10 +94,40 @@ export class Animator<T> {
         if (!Number.isFinite(end) || end <= duration) throw new RangeError('动画总时长超出精度 ' + name)
         return (duration = end)
       })
-      this.clips.set(name, { frames, order, ends, repeat, next: clip.next })
+      const cues: Compiled<T>['cues'] = []
+      for (let i = 0; i < order.length; i++) {
+        const frame = order[i]
+        const cue = frames[frame].cue
+        if (cue) cues.push({ frame, cue, offset: i ? ends[i - 1] / duration : 0 })
+      }
+      this.clips.set(name, { frames, order, ends, repeat, cues, next: clip.next })
     }
     this.require(initial)
     this.cursor = fresh(initial)
+  }
+
+  /**
+   * @brief 按完整周期数查询 (from, to] 经过的标记。传 undefined 表示从第一次落地的第 0 帧开始。
+   * @details 使用帧时长和往返顺序。将片段视为循环，不跟随 next，不改动游标。按首次经过顺序返回。
+   * 即使一次跨过很多圈，输出也不会超过一个周期所含的标记数。
+   */
+  cycleCues(name: string, from: number | undefined, to: number): CycleCue[] {
+    if (
+      !Number.isFinite(to) ||
+      to < 0 ||
+      to >= Number.MAX_SAFE_INTEGER ||
+      (from !== undefined && (!Number.isFinite(from) || from < 0 || from > to))
+    )
+      throw RangeError('animation.cycle')
+    const { cues } = this.require(name)
+    const hits: CycleCue[] = []
+    // 以左开右闭的区间计数。按完整周期合并，避免大步长时逐圈追赶。
+    for (const { offset, cue, frame } of cues) {
+      const first = from === undefined ? 0 : Math.floor(from - offset + 1e-10) + 1
+      const count = Math.floor(to - offset + 1e-10) - first + 1
+      if (count > 0) hits.push({ clip: name, frame, cue, turn: first + offset, count })
+    }
+    return hits.sort((a, b) => a.turn - b.turn)
   }
 
   private require(name: string) {

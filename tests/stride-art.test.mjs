@@ -59,3 +59,52 @@ test('图册保存周期配置，拒绝非法值', () => {
     for (const v of [-1, null, 0.5, 4097]) assert.throws(() => build(v), new RegExp(key))
   }
 })
+
+test('循环标记遵循非等时帧和往返顺序，大步长按位置合并，跨整圈不漏也不重复', async () => {
+  const { Animator } = await import('../src/engine/index.ts')
+  const { spriteCues } = await import('../src/player/index.ts')
+  const path = {
+    frames: [
+      { value: 1, duration: 1, cue: 'a' },
+      { value: 2, duration: 2, cue: 'b' },
+      { value: 3, duration: 3, cue: 'c' },
+    ],
+    pingPong: true,
+  }
+  const a = new Animator({ ride: path }, 'ride')
+  const hop = (u, v) => a.cycleCues('ride', u, v).map(({ cue, turn, count }) => [cue, turn, count])
+  assert.deepEqual(hop(undefined, 0), [['a', 0, 1]])
+  assert.deepEqual(hop(0, 0), [])
+  assert.deepEqual(hop(0, 0.125), [['b', 0.125, 1]])
+  assert.deepEqual(hop(0.125, 1), [
+    ['c', 0.375, 1],
+    ['b', 0.75, 1],
+    ['a', 1, 1],
+  ])
+  assert.deepEqual(hop(0.75, 0.75 + 1e6), [
+    ['a', 1, 1e6],
+    ['b', 1.125, 1e6],
+    ['c', 1.375, 1e6],
+    ['b', 1.75, 1e6],
+  ])
+  for (const [l, r] of [
+    [-1, 2],
+    [0.2, 0.1],
+    [NaN, 1],
+    [1, Infinity],
+  ])
+    assert.throws(() => hop(l, r), /cycle/)
+  const cue = (await import('../src/maker/art/market/walk.ts')).reed()
+  const actor = { x: 0, y: 0, dir: 'left', walk: -1 }
+  advanceGait(actor, 0.5, 18)
+  const first = sampleSprite(cue, walkingPoses(actor), 0, style)
+  assert.equal(first.turns, 0.375)
+  assert.equal(spriteCues(cue, first)[0].cue, 'step')
+  advanceGait(actor, 0.5, 8, true)
+  const second = sampleSprite(cue, walkingPoses(actor), 0, style)
+  assert.equal(second.turns, 0.5)
+  assert.deepEqual(spriteCues(cue, second, first.turns), [
+    { clip: 'run.right', frame: 4, cue: 'step', turn: 0.5, count: 1 },
+  ])
+  assert.deepEqual(spriteCues(cue, second, second.turns), [])
+})

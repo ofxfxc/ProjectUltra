@@ -33,6 +33,8 @@ export interface SpriteSample {
   name: string
   frame: SpriteFrame
   seconds: number
+  /** @brief 按里程取样时保留完整圈数，供逻辑步查询跨过的标记。 */
+  turns?: number
   options: SpriteOptions
 }
 
@@ -80,6 +82,16 @@ function compiled(sheet: SpriteAsset) {
 }
 
 const surfaces = new WeakMap<object, HTMLCanvasElement>()
+/** @brief 查询连续两次里程取样之间跨过的帧标记。只在逻辑步调用，绘制或暂停时不派发。 */
+export function spriteCues(
+  asset: SpriteAsset,
+  pick: Pick<SpriteSample, 'name' | 'turns'>,
+  from?: number,
+) {
+  if (pick.turns === undefined) return []
+  return compiled(readSpriteAsset(asset)).animator.cycleCues(pick.name, from, pick.turns)
+}
+
 /** @internal 编辑器与游戏内部只读使用，禁止将缓存画布暴露给绘图脚本。 */
 export function spriteSurface(asset: SpriteAsset) {
   const id = pixelKey(asset)
@@ -127,6 +139,7 @@ export function sampleSprite(
   let name = record.defaultClip,
     at = time * (style.rate ?? 1),
     mirror = false
+  let turns: number | undefined
   const { aliases, rate = 1, walkCycle = 0, runCycle = 0 } = style
   if (!Number.isFinite(walkCycle) || walkCycle < 0 || !Number.isFinite(runCycle) || runCycle < 0)
     throw RangeError('sprite.cycle')
@@ -141,7 +154,7 @@ export function sampleSprite(
       at = Math.min(length - 1e-8, Math.max(0, req.progress) * length)
     } else if (walkCycle > 0 && req.walkPixels !== undefined && req.runPixels !== undefined) {
       // 两段里程分别按各自的步幅累加，切换跑步片段时保留同一只支撑脚。
-      const turns = req.walkPixels / walkCycle + req.runPixels / (runCycle || walkCycle)
+      turns = req.walkPixels / walkCycle + req.runPixels / (runCycle || walkCycle)
       if (!Number.isFinite(turns) || req.walkPixels < 0 || req.runPixels < 0)
         throw RangeError('sprite.distance')
       at = ((turns + 1e-10) % 1) * length
@@ -154,6 +167,7 @@ export function sampleSprite(
   return {
     name,
     seconds: at,
+    ...(turns === undefined ? {} : { turns }),
     frame: record.animator.sample(name, at),
     options: { anchor: style.anchor, flipX: mirror !== !!style.flipX, flipY: style.flipY, scale },
   }
