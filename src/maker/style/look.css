@@ -272,6 +272,16 @@
 #target-preview {
   display: contents;
 }
+#look-phase-box {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+#look-phase-box span {
+  margin: 0;
+}
 #look-health {
   width: 100%;
   min-width: 0;

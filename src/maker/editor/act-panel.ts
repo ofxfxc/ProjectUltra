@@ -1,4 +1,5 @@
 /** @file 每位对手的行动页。草稿只记录作者配置，列表位置与临时预览条件均留在当前会话。 */
+import { gateUsing } from '../project/phases.ts'
 import { deleteActRow, insertActRow, ruleUsing, shiftActRow, type ActList } from '../act-book.ts'
 import {
   expandActs,
@@ -14,7 +15,7 @@ import { statusInputs, actInputs, type Modify } from './act-inputs.ts'
 import type { Session } from './state.ts'
 import type { RulePanel } from './rules.ts'
 
-export function actPanel(s: Session, rules: RulePanel) {
+export function actPanel(s: Session, rules: RulePanel, focusGate: (i: number) => void) {
   const sheet = el<HTMLDetailsElement>('act-book')
   const entry = select('act-entry'),
     previous = button('act-earlier'),
@@ -82,7 +83,7 @@ export function actPanel(s: Session, rules: RulePanel) {
     })
   button('act-default').onclick = () =>
     s.edit((d) => {
-      if (!ruleUsing(d, s.foe)) delete s.role(d).actSet
+      if (!ruleUsing(d, s.foe) && gateUsing(s.role(d)) < 0) delete s.role(d).actSet
     })
   entry.onchange = () => {
     selected[tab] = Number(entry.value)
@@ -131,10 +132,16 @@ export function actPanel(s: Session, rules: RulePanel) {
     el('act-info').hidden = !editing
     el('state-info').hidden = editing || !item
     const referenced = ruleUsing(s.draft, s.foe)
-    button('act-default').disabled = !!referenced
+    const linked = gateUsing(role)
+    button('act-default').disabled = !!referenced || linked >= 0
     hint(
       button('act-default'),
-      tr('actBook.default') + (referenced ? ' · ' + tr('actBook.ruleUse') + ' ' + referenced.rule : ''),
+      tr('actBook.default') +
+        (referenced
+          ? ' · ' + tr('actBook.ruleUse') + ' ' + referenced.rule
+          : linked >= 0
+            ? ' · ' + tr('gate.use') + ' ' + (linked + 1)
+            : ''),
     )
     follow.hidden = true
     if (!item) return
@@ -149,7 +156,8 @@ export function actPanel(s: Session, rules: RulePanel) {
     next.disabled = index === rows.length - 1
     const ref = ruleUsing(s.draft, s.foe, tab, item.id)
     const used = editing ? -1 : usedStatus(set, item.id)
-    follow.hidden = !ref && used < 0
+    const gate = editing ? -1 : gateUsing(role, item.id)
+    follow.hidden = !ref && used < 0 && gate < 0
     if (used >= 0) {
       const a = set.actions[used]
       setText(follow, tr('actBook.actionUse') + ' → ' + a.id + ' · ' + (a.name[s.draft.locale] || '—'))
@@ -157,6 +165,9 @@ export function actPanel(s: Session, rules: RulePanel) {
         selected.actions = a.id
         selectTab('actions')
       }
+    } else if (gate >= 0) {
+      setText(follow, tr('gate.use') + ' · ' + (gate + 1) + ' → ' + (gate + 2))
+      follow.onclick = () => focusGate(gate)
     } else if (ref) {
       const who = findRole(s.draft, ref.key)
       setText(
@@ -175,7 +186,7 @@ export function actPanel(s: Session, rules: RulePanel) {
         select('rule').focus()
       }
     }
-    button('act-delete').disabled = !!ref || used >= 0 || (editing && rows.length === 1)
+    button('act-delete').disabled = !!ref || gate >= 0 || used >= 0 || (editing && rows.length === 1)
     if (editing) act(set.actions[index], set.statuses)
     else status(set.statuses[index])
     if (sheet.open && !el('enemy-sheet').hidden && s.pane === 'battle')

@@ -1,5 +1,6 @@
 /** @file 每个输入只绑定一次。打字或拖动期间保留浏览器焦点、光标和输入法。 */
 import { foeFields, type FoeField } from '../project/members.ts'
+import { phasePanel } from './phase-panel.ts'
 import { actPanel } from './act-panel.ts'
 import { rosterPanel } from './roster.ts'
 import { maxWaves } from '../project/limits.ts'
@@ -67,6 +68,11 @@ function numberBox(box: HTMLElement, key: Scale, book: Session) {
   range.onchange = () => book.history.split()
   return () => {
     const n = global(key) ? (key === 'rate' ? book.draft.rate : book.role()[key]) : book.score[key]
+    if (key === 'hp') {
+      const floor = book.role().gates?.[0]?.hp ?? 0
+      range.min = String(Math.max(ranges.hp[0], floor + 1))
+      range.title = floor ? book.tr('gate.hpHint') + ' ≥ ' + range.min : ''
+    }
     range.value = String(n)
     setText(output, key === 'mercy' ? n + '% / ' + (100 - n) + '%' : n + unit[key])
   }
@@ -136,6 +142,7 @@ export class Panel {
   readonly look: LookEditor
   readonly rules: RulePanel
   readonly matrix: Matrix
+  private readonly phases: () => void
   private readonly acts: () => void
   private readonly roster: () => void
   private readonly shelf: () => void
@@ -149,7 +156,9 @@ export class Panel {
     this.look = new LookEditor(s)
     this.rules = new RulePanel(s)
     this.roster = rosterPanel(s, this.rules)
-    this.acts = actPanel(s, this.rules)
+    const phases = phasePanel(s)
+    this.phases = phases.draw
+    this.acts = actPanel(s, this.rules, phases.focus)
     this.matrix = new Matrix(s)
     this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
@@ -255,6 +264,7 @@ export class Panel {
     } else if (s.pane === 'battle') this.rules.refreshOrder()
     this.roster()
     this.acts()
+    this.phases()
     for (const fn of this.numbers) fn()
     if (s.pane === 'look') this.look.draw()
     if (s.pane === 'waves') this.matrix.draw()

@@ -1,0 +1,100 @@
+/** @file 从空白剧本配置三段，核对预览、数值约束、状态引用、AI 触发与下载。 */
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { importFile } from '../src/maker/files.ts'
+export async function authorPhases(p, shot = async () => {}) {
+  const click = (id) => p.click('#' + id)
+  const set = (id, v) => p.selectOption('#' + id, String(v))
+  const fill = (id, v) => p.fill('#' + id, String(v))
+  const read = (id) => p.inputValue('#' + id)
+  const open = async (id) => {
+    if (!(await p.locator('#' + id).evaluate((n) => n.open))) await p.click('#' + id + '>summary')
+  }
+  const tab = (k) => p.click('[data-tab="' + k + '"]')
+  if (await p.isVisible('dialog[open]')) await click('close')
+  await p.setViewportSize({ width: 1360, height: 950 })
+  await click('new')
+  await set('lang', 'zh-CN')
+  await tab('battle')
+  await click('rule-base')
+  await fill('edit-moth', '停帧蝶')
+  await open('act-book')
+  await click('act-enable')
+  await click('act-statuses')
+  await click('act-add')
+  await fill('state-name', '银幕反光')
+  await set('state-turns', 2)
+  await fill('state-shield', 14)
+  await p.click('#act-book>summary')
+  await open('gate-book')
+  await click('gate-add')
+  await fill('gate-hp', 60)
+  await fill('gate-mercy', 40)
+  await fill('gate-rounds', 2)
+  await click('gate-timer')
+  assert.equal(await read('gate-timeout'), '4')
+  await set('gate-apply', 1)
+  await click('gate-add')
+  assert.equal(await read('gate-hp'), '30')
+  assert.equal(await read('gate-mercy'), '70')
+  assert.equal(await p.getAttribute('#edit-hp', 'min'), '61')
+  await fill('gate-hp', 60)
+  assert.equal(await p.getAttribute('#gate-hp', 'aria-invalid'), 'true')
+  await p.locator('#gate-hp').blur()
+  assert.equal(await read('gate-hp'), '30')
+  await click('gate-insert')
+  assert.equal(await p.locator('#gate-entry option').count(), 3)
+  await click('undo')
+  assert.equal(await p.locator('#gate-entry option').count(), 2)
+  await open('act-book')
+  assert.ok(await p.isDisabled('#act-default'))
+  assert.ok(await p.isDisabled('#act-delete'))
+  await click('act-ref')
+  assert.equal(await read('gate-entry'), '0')
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'gate-entry')
+  await p.click('#act-book>summary')
+  await shot('Book')
+  await click('gate-preview')
+  assert.equal(await read('look-phase'), '0')
+  assert.equal(await read('look-health'), '60')
+  assert.equal(await read('look-at'), '40')
+  assert.ok(await p.isDisabled('#look-tired'))
+  assert.ok(!(await p.isChecked('#look-tired')))
+  await set('look-phase', 1)
+  assert.equal(await read('look-health'), '60')
+  assert.equal(await p.getAttribute('#look-health', 'min'), '30')
+  assert.equal(await p.getAttribute('#look-at', 'max'), '70')
+  await shot('Target')
+  await set('look-phase', 2)
+  assert.ok(!(await p.isDisabled('#look-tired')))
+  await p.locator('#look-at').press('End')
+  assert.equal(await read('look-at'), '100')
+  await set('look-phase', 0)
+  assert.equal(await read('look-at'), '40')
+  await set('look-phase', 2)
+  assert.equal(await read('look-at'), '100')
+  await tab('battle')
+  await click('rule-tab')
+  await click('rule-add')
+  for (const [i, k] of ['phase', 'phaseTurn', 'byHp', 'byMercy'].entries()) {
+    await click('rule-test')
+    await set('fact-' + i, k)
+    await set('op-' + i, 'eq')
+    await fill('value-' + i, [2, 1, 0, 1][i])
+  }
+  await click('export')
+  const [file] = await Promise.all([
+    p.waitForEvent('download'),
+    p.click('dialog [data-download="html"]'),
+  ])
+  const d = importFile(await readFile(await file.path(), 'utf8'))
+  assert.deepEqual(d.gates, [
+    { hp: 60, mercy: 40, rounds: 2, timeout: 4, apply: 1 },
+    { hp: 30, mercy: 70, rounds: 1 },
+  ])
+  assert.deepEqual(
+    d.tactics.rules[0].tests.map((t) => t.fact),
+    ['phase', 'phaseTurn', 'byHp', 'byMercy'],
+  )
+  console.log('PASS 三段战斗、状态引用、插入与撤销、预览约束、按过关方式选招及导出')
+}

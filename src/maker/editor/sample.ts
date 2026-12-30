@@ -10,6 +10,7 @@ import {
   type Skin,
 } from '../../player/index.ts'
 import { castSample, type ActFocus } from './act-sample.ts'
+import { phaseLimits, stageEffects } from './phase-sample.ts'
 import { GaugeSample } from './gauge-sample.ts'
 import { motion } from '../../player/effects/motion.ts'
 import { firstBattle, hasLineup, onstage } from '../project/lineups.ts'
@@ -30,6 +31,7 @@ export class LookSample {
   plain = false
   speakerRule = 0
   remaining?: number
+  phase = 0
   tired = false
   sealed = false
   action?: ActFocus
@@ -77,6 +79,17 @@ export class LookSample {
       reserve: this.alone && i !== index,
     }))
     scene.coordinate = undefined
+    if (this.part === 'target') {
+      const { stage, floor, cap } = phaseLimits(role, this.phase)
+      const e = scene.enemies[index]
+      e.opening = {
+        stage,
+        hp: Math.max(floor, this.health(e.hp)),
+        mercy: Math.min(cap, this.at.target),
+        fatigue: this.tired ? (e.fatigueLimit ?? 100) : 0,
+      }
+      e.openingStatuses = stageEffects(e, stage)
+    }
     if (this.part === 'gauge') this.gauge.setup(scene, index)
     scene.strategy = (ctx) =>
       ctx.index === index
@@ -106,21 +119,6 @@ export class LookSample {
         break
       case 'target': {
         const c = b.combat
-        // 取景只模拟指定的 HP 和进度。开场状态在这次空回合后恢复，避免扣掉一回合或误触发持续伤害。
-        const opening = c.enemies.map((e) => e.statuses)
-        opening.forEach((list, i) => {
-          for (const s of list) c.dispel('enemy', i, s.id)
-        })
-        c.plan(def)
-        c.plan(def)
-        c.resolve()
-        const mercy = this.at.target
-        const hp = c.enemies[index].hp
-        c.respond(index, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
-        c.endWave()
-        opening.forEach((list, i) => {
-          for (const s of list) c.affect('enemy', i, s)
-        })
         if (this.sealed)
           c.affect('enemy', index, { id: 'preview_seal', name: '@ui.tether', turns: 1, seal: 'spare' })
         b.choose(b.options.findIndex((o) => o.id === 0))

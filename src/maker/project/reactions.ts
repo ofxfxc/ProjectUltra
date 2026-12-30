@@ -48,6 +48,12 @@ export function readFact(ctx: EnemyTurn, key: Fact, who?: string, ref?: number) 
       return Math.min(100, Math.floor((enemy.fatigue * 100) / (enemy.fatigueLimit ?? 100)))
     case 'phase':
       return enemy.stage + 1
+    case 'phaseTurn':
+      return enemy.stageTurns + 1
+    case 'byHp':
+    case 'byMercy':
+    case 'byTimeout':
+      return enemy.crossing?.[key] ? 1 : 0
     case 'sealedSpare':
       return Number(!!departureSeal(enemy, 'spare'))
     case 'sealedPacify':

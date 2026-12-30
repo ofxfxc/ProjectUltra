@@ -1,0 +1,89 @@
+/* 两条刻度共用百分比坐标，亮段从上一道门槛延伸到当前门槛。 */
+#gate-book summary {
+  color: var(--b);
+}
+#gate-book .sheet {
+  gap: 10px;
+  min-width: 0;
+}
+#gate-book > div {
+  margin-top: 10px;
+}
+#gate-book :is(label, select, button, input[type='number']) {
+  min-width: 0;
+  margin: 0;
+}
+#gate-book :is(select, button, input[type='number']) {
+  padding: 6px;
+  min-height: 34px;
+  font-size: 14px;
+}
+#gate-book :is(select, input[type='number']) {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+#gate-book [aria-invalid='true'] {
+  border-color: var(--pink);
+}
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gate-actions button {
+  flex-grow: 1;
+  overflow-wrap: anywhere;
+}
+.gate-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.gate-check span {
+  margin: 0;
+}
+#gate-full {
+  color: var(--pink);
+}
+#gate-intervals {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  font-size: 12px;
+  gap: 8px;
+  align-items: center;
+}
+#gate-intervals > div {
+  display: contents;
+}
+.gate-track {
+  height: 7px;
+  background: #42243d;
+  position: relative;
+}
+#gate-hp-track {
+  color: #83eb7d;
+}
+#gate-mercy-track {
+  color: #ffe263;
+}
+.gate-track i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: currentColor;
+  opacity: 0.32;
+}
+.gate-track b {
+  position: absolute;
+  top: -3px;
+  height: 13px;
+  width: 2px;
+  background: white;
+  transform: translateX(-1px);
+}
+.gate-track b.on {
+  background: currentColor;
+  width: 4px;
+  transform: translateX(-2px);
+}

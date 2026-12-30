@@ -1,6 +1,7 @@
 /** @file 同场对手的编辑模型。首位沿用早期草稿结构，其他角色各有稳定 ID。 */
 import type { Draft, Lines, Locale } from './draft.ts'
 import type { BattleLook } from '../../player/index.ts'
+import type { Gate } from './phases.ts'
 import type { ActSet } from './act-set.ts'
 import type { Tactics } from './tactics.ts'
 
@@ -31,6 +32,8 @@ export interface Role {
   tiredAt?: number
   /** @brief 详细行动与状态。省略时仍使用两项基础行动。 */
   actSet?: ActSet
+  /** @brief 按次序跨越的阶段门槛。最后一段不设门槛。 */
+  gates?: Gate[]
   tactics?: Tactics
   part?: Part
   blocking?: Blocking

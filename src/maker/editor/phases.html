@@ -1,0 +1,53 @@
+<details id="gate-book">
+  <summary>
+    <span data-t="gate.title"></span>
+    <output id="gate-count"></output>
+  </summary>
+  <div class="sheet">
+    <small data-t="gate.help"></small>
+    <div class="gate-actions">
+      <button id="gate-add" data-t="gate.add"></button>
+      <button id="gate-insert" data-t="gate.insert"></button>
+      <button id="gate-delete" data-t="remove"></button>
+    </div>
+    <small id="gate-full" data-t="gate.full" hidden></small>
+    <div id="gate-fields" class="sheet" hidden>
+      <select id="gate-entry" data-hint="gate.title"></select>
+      <div class="pair">
+        <label id="gate-hp-box"><span data-t="gate.hp"></span></label>
+        <label id="gate-mercy-box"><span data-t="gate.mercy"></span></label>
+      </div>
+      <div id="gate-intervals" aria-hidden="true">
+        <div>
+          <span>HP</span>
+          <div id="gate-hp-track" class="gate-track"></div>
+        </div>
+        <div>
+          <span data-t="gate.mercy"></span>
+          <div id="gate-mercy-track" class="gate-track"></div>
+        </div>
+      </div>
+      <small data-t="gate.hpHint"></small>
+      <div class="pair">
+        <label id="gate-rounds-box"><span data-t="gate.min"></span></label>
+        <label id="gate-timeout-box" hidden><span data-t="gate.timeout"></span></label>
+      </div>
+      <label class="gate-check">
+        <input type="checkbox" id="gate-timer" />
+        <span data-t="gate.time"></span>
+      </label>
+      <div id="gate-status" class="pair">
+        <label>
+          <span data-t="actBook.dispel"></span>
+          <select id="gate-dispel"></select>
+        </label>
+        <label>
+          <span data-t="actBook.apply"></span>
+          <select id="gate-apply"></select>
+        </label>
+      </div>
+      <small data-t="gate.note"></small>
+      <button id="gate-preview" data-t="gate.preview"></button>
+    </div>
+  </div>
+</details>

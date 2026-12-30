@@ -133,6 +133,11 @@
             </div>
           </div>
           <div id="target-preview" hidden>
+            <label id="look-phase-box" hidden>
+              <span data-t="gate.sample"></span>
+              <select id="look-phase"></select>
+              <small data-t="gate.hint"></small>
+            </label>
             <label for="look-health" data-t="preview.health"></label>
             <input type="range" id="look-health" min="1" />
             <output for="look-health" id="health-text"></output>
@@ -931,6 +936,7 @@
               <label data-scale="mercy"></label>
             </div>
             <!-- ACTS -->
+            <!-- PHASES -->
             <label data-choice="menu"></label>
           </div>
           <div id="rule-sheet" class="sheet" hidden>

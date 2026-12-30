@@ -116,6 +116,7 @@ export class Session {
     this.foe = id
     this.sample.who = id
     this.sample.remaining = undefined
+    this.sample.phase = 0
     this.sample.tired = false
     this.sample.sealed = false
     this.sample.speakerRule = 0

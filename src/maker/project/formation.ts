@@ -14,6 +14,7 @@ import { maxCast } from './lineups.ts'
 import { readBattleLook } from '../../player/index.ts'
 import { ranges, partBounds, textLimits, blockingBounds } from './limits.ts'
 import { integer, valid, pick, object, languages } from './schema.ts'
+import { readGates } from './phases.ts'
 import { readActs } from './read-acts.ts'
 import { readTactics } from './tactics.ts'
 
@@ -52,6 +53,7 @@ export function readRoster(src: Record<string, unknown>, count: number) {
   })
   function options(raw: Record<string, unknown>, id = firstId) {
     const local = raw.localLook === undefined ? undefined : readBattleLook(raw.localLook)
+    const actSet = raw.actSet === undefined ? undefined : readActs(raw.actSet, id)
     valid(!local?.gauge && !local?.strike, 'localLook')
     return {
       ...(raw.spareGain === undefined
@@ -61,7 +63,10 @@ export function readRoster(src: Record<string, unknown>, count: number) {
       ...(local && Object.keys(local).length ? { localLook: local } : {}),
       ...(raw.blocking === undefined ? {} : { blocking: readBlocking(raw.blocking) }),
       ...(raw.part === undefined ? {} : { part: readPart(raw.part) }),
-      ...(raw.actSet === undefined ? {} : { actSet: readActs(raw.actSet, id) }),
+      ...(actSet && { actSet }),
+      ...(raw.gates !== undefined && {
+        gates: readGates(raw.gates, id, integer(raw.hp, ranges.hp, id + '.hp'), actSet),
+      }),
       ...(raw.tactics === undefined ? {} : { tactics: readTactics(raw.tactics, count, ids) }),
     }
   }

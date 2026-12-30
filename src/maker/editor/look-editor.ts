@@ -1,6 +1,7 @@
 /** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
 import { lookFields, type LookPart } from '../../player/index.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
+import { phaseLimits } from './phase-sample.ts'
 import { blockingPanel } from './blocking.ts'
 import { lookField } from './look-field.ts'
 import type { Session } from './state.ts'
@@ -68,6 +69,10 @@ export class LookEditor {
       s.sample.gauge.light = select('gauge-light').value as typeof s.sample.gauge.light
       s.refresh(false)
     }
+    select('look-phase').onchange = () => {
+      s.sample.phase = Number(select('look-phase').value)
+      s.refresh(false)
+    }
     input('look-health').oninput = () => {
       s.sample.remaining = input('look-health').valueAsNumber
       s.refresh(false)
@@ -109,8 +114,20 @@ export class LookEditor {
     }
     el('target-preview').hidden = part !== 'target'
     if (part === 'target') {
-      const hp = sample.health(role.hp)
+      const { floor, count, stage, locked } = phaseLimits(role, sample.phase)
+      el('look-phase-box').hidden = !count
+      if (count) {
+        const selector = select('look-phase')
+        options(
+          selector,
+          Array.from({ length: count + 1 }, (_, i) => String(i)),
+          (v) => Number(v) + 1 + ' / ' + (count + 1),
+        )
+        selector.value = String(stage)
+      }
+      const hp = Math.max(floor, sample.health(role.hp))
       const range = input('look-health')
+      range.min = String(floor)
       range.max = String(role.hp)
       range.value = String(hp)
       const caption = hp + ' / ' + role.hp
@@ -118,10 +135,13 @@ export class LookEditor {
       range.setAttribute('aria-valuetext', caption)
       input('look-sealed').checked = sample.sealed
       const tired = input('look-tired')
-      tired.disabled = hp <= (role.hp * (role.tiredAt ?? 50)) / 100
-      tired.checked = tired.disabled || sample.tired
-      el('look-condition').title = tr('preview.fatigue')
-      setText(el('tired-text'), tr(tired.disabled ? 'preview.low' : 'preview.tired'))
+      tired.disabled = locked || hp <= (role.hp * (role.tiredAt ?? 50)) / 100
+      tired.checked = !locked && (tired.disabled || sample.tired)
+      el('look-condition').title = tr(locked ? 'gate.help' : 'preview.fatigue')
+      setText(
+        el('tired-text'),
+        tr(locked ? 'gate.locked' : tired.disabled ? 'preview.low' : 'preview.tired'),
+      )
     }
     const speaker = el('look-speaker')
     const rules = role.tactics?.rules ?? []
@@ -170,10 +190,11 @@ export class LookEditor {
     const { sample, tr } = this.session
     const { part } = sample
     const range = input('look-at')
-    const reading = sample.at[part]
+    const cap = part === 'target' ? phaseLimits(this.session.role(), sample.phase).cap : 100
+    const reading = part === 'target' ? Math.min(cap, sample.at[part]) : sample.at[part]
     const speech = part === 'bubble'
     range.min = speech ? '1' : '0'
-    range.max = speech ? String(pages) : '100'
+    range.max = speech ? String(pages) : String(cap)
     range.value = String(reading)
     range.disabled = speech && pages === 1
     const number = speech ? reading + ' / ' + pages : reading + '%'

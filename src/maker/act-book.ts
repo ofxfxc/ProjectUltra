@@ -7,6 +7,7 @@ import {
   type StatusSpec,
   type ActSet,
 } from './project/act-set.ts'
+import { gateUsing } from './project/phases.ts'
 import { members, findRole } from './project/members.ts'
 import type { Draft } from './project/draft.ts'
 
@@ -63,7 +64,9 @@ export function shiftActRow(set: ActSet, list: ActList, id: number, step: -1 | 1
 }
 
 export function deleteActRow(d: Draft, who: string, list: ActList, id: number) {
-  const set = findRole(d, who)?.actSet
+  const role = findRole(d, who)
+  if (!role || (list === 'statuses' && gateUsing(role, id) >= 0)) return false
+  const set = role.actSet
   if (!set || ruleUsing(d, who, list, id)) return false
   if (list === 'statuses' ? usedStatus(set, id) >= 0 : set.actions.length < 2) return false
   const rows: (ActSpec | StatusSpec)[] = set[list]

@@ -3,6 +3,7 @@ import type { EncounterSpec, AttackIntent, TeamTurn } from '../../engine/index.t
 import type { Draft } from './draft.ts'
 import { lineupFor, onstage, firstBattle } from './lineups.ts'
 import { members, phraseKey, staging } from './members.ts'
+import { compileGates } from './phases.ts'
 import { compileActs } from './acts.ts'
 import { menuFor } from './menu.ts'
 import { canAct, choice, repertoire } from './reactions.ts'
@@ -54,6 +55,7 @@ export function ensemble(draft: Draft, id = firstBattle): EncounterSpec {
       ...(role.tiredAt === undefined ? {} : { tiredAt: role.tiredAt / 100 }),
       moves: repertoire(d, key, role),
       ...compileActs(key, role),
+      ...compileGates(key, role),
     })),
     strategy(ctx) {
       if (!canAct(d, ctx)) return
