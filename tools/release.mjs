@@ -43,7 +43,7 @@ try {
   ]) {
     await copyFile(file + '.html', join(stage, name + suffix + '.html'))
   }
-  for (const extension of ['afterglow', 'intercom', 'field-notes']) {
+  for (const extension of ['afterglow', 'intercom', 'field-notes', 'salute']) {
     await copyFile('addons/' + extension + '.mjs', join(stage, name + '-' + extension + '.mjs'))
   }
   const tgz = await packTo(stage)

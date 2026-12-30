@@ -34,6 +34,7 @@ export function postArt(locale: Locale): ArtBook {
         source: 'iris',
         scale: 1,
         dy: 2,
+        aliases: { greet: 'victory' },
         routes: [play('arrive', 'cast', 'unfold', 'sound/bellLow', 'switch/A/on')],
       },
       'portrait/guide': { source: 'iris', scale: 2, dy: 8 },
