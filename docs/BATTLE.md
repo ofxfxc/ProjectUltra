@@ -312,6 +312,24 @@ export function moveCrew(b: Encounter) {
 
 敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，原生 `locked` 不锁防御，菜单伤害至少留下 1 HP。自定义指令树可以自行安排防御。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
 
+### 暂时收起菜单
+
+`locked` 的默认保留项是防御，兼容旧项目。指定 `protectedAction: 'act'` 可改为保留行动。指定 `protectedAction: false` 后连防御也能锁定。它只影响 `locked` 的过滤规则，不会凭空加回已从指令树删除的节点。使用后一种方式时要留出剧情解锁、独立活动或其他出路。
+
+下面让按钮消失半秒。此时没有菜单命中区域，不能撤销上一步。菜单时钟照常推进，按键不会积压到恢复帧。子页面的路径与光标都会保留。可以用 `layers.commands` 自制这段过场。要拦截脚本直接提交的行动，另见 `plan:before`。
+
+```ts
+import type { Encounter } from 'project-ultra'
+
+export function turnOutLights(battle: Encounter) {
+  const restore = battle.menuEffects.patch(
+    frame => ({ ...frame, suspend: true, hint: '……灯灭了。' }),
+    battle.scope,
+  )
+  battle.scope.after(0.5, restore)
+}
+```
+
 ### 单独调整起手、出手和收势
 
 给 `Intent.cast` 传一份 `CastTiming`，在 `enemy:intent` 或 `team:intents` 也可以替换。`prepare`、`release` 和 `recover` 分别控制三个阶段的秒数，省略时取 0.36、0.115、0.195。设成 0 能跳过一段。若希望起手动作完整播放，给这层弹幕留出对应的 `delay` 或进场时间。

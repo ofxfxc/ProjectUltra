@@ -323,6 +323,11 @@ export function commands(
     text(c, b.i18n.t('ui.slow'), 384, 400, 16, '#cbb3eb')
     return
   }
+  const appearance = b.menu
+  if (appearance.suspend) {
+    text(c, b.i18n.resolve(appearance.hint ?? b.spec.flavor ?? ''), 384, 378, 22, white, 'center', 710)
+    return
+  }
   const buttons = b.buttons
   const view = { c, battle: b, time }
   for (const slot of buttons)

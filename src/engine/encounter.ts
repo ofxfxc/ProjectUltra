@@ -288,11 +288,14 @@ export class Encounter {
 
   private get tree(): Row[] | undefined {
     if (this.stage !== 'command' && this.stage !== 'branch') return
+    const frame = this.menu
+    if (frame.suspend) return []
     const defaults = options(this.combat, 'command', this.action, this.detail, this.target)
-    return this.commands.sample(rearrange(defaults, this.menu), this.path)
+    return this.commands.sample(rearrange(defaults, frame), this.path)
   }
   /** @brief 当前阶段的选项。自定义菜单节点有稳定的 key，原生选项保留数字 id。 */
   get options(): Option[] {
+    if ((this.stage === 'detail' || this.stage === 'target') && this.menu.suspend) return []
     return (
       this.tree?.map((row) => row.option) ??
       options(this.combat, this.stage, this.action, this.detail, this.target)
@@ -358,7 +361,7 @@ export class Encounter {
     const previous = { stage: this.stage, cursor: this.cursor, path: this.path }
     this.enter(stage, 0, path)
     if (this.finished) return
-    if (!this.options.length) {
+    if (!this.options.length && !this.menu.suspend) {
       this.enter(previous.stage, previous.cursor, previous.path)
       this.warning = '@error.options'
     } else this.history.push(previous)
@@ -633,7 +636,8 @@ export class Encounter {
 
   /** @brief 逐级后退，到达根菜单后尝试撤回上一位队员的计划。 */
   back() {
-    if (!['branch', 'command', 'detail', 'target'].includes(this.stage) || this.scope.disposed) return
+    if (this.scope.disposed || this.menu.suspend) return
+    if (!['branch', 'command', 'detail', 'target'].includes(this.stage)) return
     const path = this.path
     const { stage } = this
     const actor = this.combat.actor
@@ -645,6 +649,7 @@ export class Encounter {
           this.scope.disposed ||
           this.finished ||
           this.stage !== stage ||
+          this.menu.suspend ||
           this.path !== path ||
           actor !== this.combat.actor
         )
@@ -744,18 +749,19 @@ export class Encounter {
       this.stage !== stage ||
       this.path !== path ||
       this.combat.actor !== actor
+    const hiddenAtInput = this.disturbance.layers.size > 0 && !!this.menu.suspend
     advanceTime(this.events, dt, 'battle')
     if (interrupted()) return
     const input: BattleInput = { battle: this, dt, held, pressed, pointer }
     if (this.events.wants('battle:input') && this.events.emit('battle:input', input, this.id).cancelled)
       return
     if (!Number.isFinite(input.dt) || input.dt < 0 || interrupted()) return
-    this.advance(input)
+    this.advance(input, hiddenAtInput)
     this.readouts.publish(this)
     if (this.events.wants('battle:step')) this.events.emit('battle:step', input, this.id)
   }
 
-  private advance({ dt, held, pressed, pointer }: BattleInput) {
+  private advance({ dt, held, pressed, pointer }: BattleInput, hiddenAtInput: boolean) {
     this.elapsed += dt
     this.flash = Math.max(0, this.flash - dt)
     if (this.stage === 'wave') this.dodge(dt, held, pointer)
@@ -774,7 +780,9 @@ export class Encounter {
       cues(rows, from, this.elapsed, this.notify)
       if (skip || this.elapsed >= Math.max(2.4, rows.length * beat + 0.5)) this.afterLog()
     } else if (!this.finished) {
-      if (this.stage === 'branch' || this.spec.commands || this.cursor) {
+      const dynamic = this.disturbance.layers.size > 0
+      const suspended = hiddenAtInput || (dynamic && this.menu.suspend)
+      if (!suspended && (this.stage === 'branch' || this.spec.commands || this.cursor)) {
         const options = this.options
         if (!options.length) {
           this.back()
@@ -787,9 +795,9 @@ export class Encounter {
         this.combat,
         this.stage,
         () => this.menu,
-        () => this.buttons.find((btn) => btn.index === this.cursor),
+        () => (suspended ? undefined : this.buttons.find((btn) => btn.index === this.cursor)),
       )
-      if (this.finished || this.scope.disposed) return
+      if (this.finished || this.scope.disposed || suspended || (dynamic && this.menu.suspend)) return
       if (damage) {
         this.flash = 0.25
         this.injured = this.combat.actor

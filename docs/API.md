@@ -93,7 +93,7 @@ export interface CheckOptions {
 
 #### `player`
 
-检查默认 Canvas 玩家界面的队伍和敌人数上限，并要求至少一个遭遇。
+默认播放器的训练入口需要至少一个遭遇。多列与分页布局不限定三人。
 
 <a id="author-ProjectReport"></a>
 
@@ -4059,6 +4059,8 @@ export interface MenuMove {
 ```ts
 export interface MenuFrame {
   order?: readonly Command['kind'][];
+  protectedAction?: Command['kind'] | false;
+  suspend?: boolean;
   locked?: readonly Command['kind'][];
   offsets?: readonly Point[];
   boxes?: readonly (ButtonBox | undefined)[];
@@ -4073,9 +4075,17 @@ export interface MenuFrame {
 
 只需列出排在最前面的指令，其余按默认顺序补齐。
 
+#### `protectedAction`
+
+不受 locked 影响的内置指令，默认 defend。false 允许锁定全部指令。
+
+#### `suspend`
+
+暂时收起当前页并阻止选令和返回。菜单时钟仍推进，恢复时不补按。
+
 #### `locked`
 
-暂时封锁某些指令。防御始终可选。
+暂时封锁某些指令。可用 protectedAction 指定例外。
 
 #### `offsets`
 

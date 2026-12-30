@@ -37,7 +37,11 @@ export interface MenuMove {
 export interface MenuFrame {
   /** @brief 只需列出排在最前面的指令，其余按默认顺序补齐。 */
   order?: readonly Command['kind'][]
-  /** @brief 暂时封锁某些指令。防御始终可选。 */
+  /** @brief 不受 locked 影响的内置指令，默认 defend。false 允许锁定全部指令。 */
+  protectedAction?: Command['kind'] | false
+  /** @brief 暂时收起当前页并阻止选令和返回。菜单时钟仍推进，恢复时不补按。 */
+  suspend?: boolean
+  /** @brief 暂时封锁某些指令。可用 protectedAction 指定例外。 */
   locked?: readonly Command['kind'][]
   /** @brief 按显示索引平移指令或目标。 */
   offsets?: readonly Point[]
@@ -81,7 +85,7 @@ export function rearrange(raw: Option[], frame: MenuFrame) {
   return Array.from(keys).flatMap((key) => {
     const opt = raw[actions.indexOf(key)]
     if (!opt) return []
-    if (key === 'defend' || !frame.locked?.includes(key)) return [opt]
+    if (key === (frame.protectedAction ?? 'defend') || !frame.locked?.includes(key)) return [opt]
     return [{ ...opt, disabled: true }]
   })
 }
@@ -174,6 +178,14 @@ function crosses(old: Point, now: Point, r: number) {
 
 function validate(frame: MenuFrame) {
   if (!frame || typeof frame !== 'object') throw new TypeError('无效菜单帧')
+  if (frame.suspend !== undefined && typeof frame.suspend !== 'boolean')
+    throw new TypeError('菜单暂停状态无效')
+  if (
+    frame.protectedAction !== undefined &&
+    frame.protectedAction !== false &&
+    !actions.includes(frame.protectedAction)
+  )
+    throw new RangeError('菜单保留指令无效')
   for (const key of [...(frame.order ?? []), ...(frame.locked ?? [])])
     if (!actions.includes(key)) throw new RangeError('无效的指令 ' + key)
   for (const offset of frame.offsets ?? [])

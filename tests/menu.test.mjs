@@ -135,3 +135,96 @@ test('指令跟随当前队员，目标重名时仍区分阵营，末页可键�
   assert.ok(b.buttons.every((s) => s.x >= 256 && s.x + s.w <= 512))
   assert.equal(b.turnPage(1), false)
 })
+
+test('脚本可指定保留行动、锁住防御，或明确允许全部失效', () => {
+  let protectedAction = 'act'
+  const b = new Encounter(
+    {
+      ...spec,
+      menu: () => ({ locked: ['act', 'attack', 'magic', 'spare', 'defend', 'item'], protectedAction }),
+    },
+    [hero],
+  )
+  assert.deepEqual(
+    b.options.filter((o) => !o.disabled).map((o) => o.key),
+    ['act'],
+  )
+  b.choose(5)
+  assert.equal(b.combat.plans.length, 0)
+  protectedAction = false
+  assert.ok(b.options.every((o) => o.disabled))
+  protectedAction = undefined
+  assert.deepEqual(
+    b.options.filter((o) => !o.disabled).map((o) => o.key),
+    ['defend'],
+  )
+})
+
+test('收起菜单时不回退到原生按钮，不响应确认、返回或触控。恢复帧不补按', () => {
+  const b = new Encounter(
+    {
+      ...spec,
+      commands: ({ battle }) => (battle.menu.suspend ? [] : ['attack', 'defend']),
+      menu: ({ time }) => ({ suspend: time < 0.25, hint: 'wait' }),
+    },
+    [hero],
+  )
+  assert.deepEqual(b.options, [])
+  assert.equal(b.pick(181, 311), undefined)
+  step(b, 0.1, 'ok', 'right', 'back')
+  assert.equal(b.cursor, 0)
+  b.choose(1)
+  b.back()
+  step(b, 0.17, 'ok', 'right')
+  assert.equal(b.options.length, 2)
+  assert.equal(b.stage, 'command')
+  assert.equal(b.cursor, 0)
+  assert.deepEqual(b.events.diagnostics.issues, [])
+  step(b, 0.1, 'ok')
+  assert.equal(b.stage, 'target')
+})
+
+test('目标页开场、嵌套菜单暂停和恢复不丢历史，作者仍能从脚本触发退场', () => {
+  const b = new Encounter(
+    {
+      ...spec,
+      commands: [{ key: 'more', children: ['attack', 'defend'] }],
+      menu: ({ stage, time }) => ({ suspend: stage !== 'command' && time < 0.4 }),
+    },
+    [hero],
+  )
+  b.choose(0)
+  assert.equal(b.stage, 'branch')
+  assert.equal(b.options.length, 0)
+  b.back()
+  step(b, 0.42, 'ok')
+  assert.equal(b.stage, 'branch')
+  const end = b.menuEffects.patch(
+    (m, ctx) => (ctx.stage === 'target' ? { ...m, suspend: true } : m),
+    b.scope,
+  )
+  b.choose(0)
+  assert.equal(b.stage, 'target')
+  assert.deepEqual(b.options, [])
+  b.back()
+  assert.equal(b.stage, 'target')
+  end()
+  b.back()
+  assert.equal(b.stage, 'branch')
+  b.back()
+  b.menuEffects.patch(() => ({ suspend: true }), b.scope)
+  assert.equal(b.leave({ id: 'cut' }), true)
+  assert.equal(b.stage, 'escaped')
+})
+
+test('脚本计时器移除暂停层的同一帧不执行旧输入', () => {
+  const b = new Encounter(spec, [hero])
+  const reset = b.menuEffects.patch(() => ({ suspend: true }), b.scope)
+  b.scope.after(0.2, reset)
+  step(b, 0.21, 'ok', 'right')
+  assert.equal(b.stage, 'command')
+  assert.equal(b.cursor, 0)
+  assert.equal(b.options.length, 6)
+  step(b, 0.02, 'ok')
+  assert.equal(b.stage, 'target')
+})
