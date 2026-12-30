@@ -10,6 +10,7 @@ import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
 import { actionPose } from './effects/windup.ts'
 import { sfx, playEffect, voiceBank, decodeAudio } from './audio.ts'
+import { drawTiles } from './tiles.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
 import { PixelStage } from './space/stage.ts'
@@ -36,6 +37,7 @@ export function pluginKit() {
     voiceBank,
     decodeAudio,
     drawSprite,
+    drawTiles,
     fitLabel,
     label,
     SpriteCache,

@@ -303,3 +303,66 @@ test('视口中心是视差基准，组因子相乘。场景滚动不改变逻�
   assert.deepEqual(positions(99, 0), [])
   assert.deepEqual(map.room.spawn, { x: 60, y: 80 })
 })
+
+test('可变 Tiled 层使用组偏移、GID 翻转动画与前景，地图模板和其他存档不受影响', () => {
+  const map = importTiled(
+    {
+      ...base,
+      tilesets: [
+        {
+          firstgid: 7,
+          columns: 2,
+          tilecount: 4,
+          tiles: [
+            {
+              id: 0,
+              animation: [
+                { tileid: 1, duration: 60 },
+                { tileid: 3, duration: 240 },
+              ],
+            },
+          ],
+        },
+      ],
+      layers: [
+        objectLayer,
+        {
+          type: 'group',
+          offsetx: 8,
+          properties: properties({ foreground: true }),
+          layers: [{ name: 'arch', type: 'tilelayer', offsety: 16, width: 2, height: 1, data: [0, 9] }],
+        },
+      ],
+    },
+    { ...options, editable: { arch: { solid: [7] } } },
+  )
+  const world = new World([map.room])
+  assert.equal(world.tiles.paint([{ layer: 'arch', col: 1, row: 0, value: 0x80000007 }]), true)
+  assert.deepEqual(world.room.solids, [{ x: 24, y: 16, w: 16, h: 16 }])
+  const ctx = recorder(64, 64),
+    cam = { x: 0, y: 0 }
+  const draw = (board, front = true) => drawTiles(ctx, map, cam, { 7: 'wave' }, front, 0.1, board)
+  draw(world.tiles, false)
+  assert.equal(ctx.calls.length, 0)
+  draw(world.tiles)
+  assert.deepEqual(ctx.calls[0].matrix, [-16, 0, 0, 16, 40, 16])
+  assert.deepEqual(ctx.calls[0].args.slice(0, 5), ['wave', 16, 16, 16, 16])
+  const fresh = new World([map.room])
+  draw(fresh.tiles)
+  assert.equal(ctx.calls[1].args[1], 0)
+  assert.equal(ctx.calls[1].args[5], 24)
+  assert.deepEqual(map.layers[0].data, [0, 9])
+  assert.ok(world.tiles.fill('arch', { x: 0, y: 0, w: 2, h: 1 }, 0))
+  draw(world.tiles)
+  assert.equal(ctx.calls.length, 2)
+  assert.throws(() => draw(new World([{ ...map.room, id: 'x' }]).tiles), /房间不一致/)
+})
+test('防止拼错可变图层名、重名和错位碰撞，视差装饰仍可开启改格', () => {
+  const l = { name: 'arch', type: 'tilelayer', width: 1, height: 1, data: [1] }
+  const read = (layers, rule = { solid: [1] }) =>
+    importTiled({ ...base, layers: [objectLayer, ...layers] }, { ...options, editable: { arch: rule } })
+  assert.throws(() => read([]), /唯一/)
+  assert.throws(() => read([l, l]), /唯一/)
+  assert.throws(() => read([{ ...l, parallaxx: 0.8 }]), /视差/)
+  assert.equal(read([{ ...l, parallaxx: 0.8 }], {}).layers[0].editable, true)
+})

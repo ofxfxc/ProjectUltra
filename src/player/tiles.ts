@@ -1,3 +1,4 @@
+import type { TileBoard } from '../engine/tiles/board.ts'
 import { tileFrame, type TileMap } from '../engine/tiled.ts'
 import type { Point } from '../engine/world.ts'
 
@@ -8,6 +9,7 @@ import type { Point } from '../engine/world.ts'
  * @param camera 相机左上角的世界坐标。
  * @param images 按 firstgid 提供的图集。尚未加载的图集暂时跳过。
  * @param foreground 传 true 时只绘制前景层，可在角色绘制后调用。
+ * @param board 房间的 world.tiles。省略时绘制原图。
  * @param seconds 场景逻辑时间，单位为秒。前后景传相同值，省略时停在首帧。
  */
 export function drawTiles(
@@ -17,8 +19,10 @@ export function drawTiles(
   images: Readonly<Record<number, CanvasImageSource>>,
   foreground = false,
   seconds = 0,
+  board?: TileBoard,
 ): void {
   const { tileWidth: w, tileHeight: h, tilesets } = map
+  if (board && map.room.id !== board.room) throw RangeError('地图与格子板的房间不一致')
   if (!Number.isFinite(seconds * 1000) || seconds < 0) throw new RangeError('无效动画时间')
   const dxView = camera.x + ctx.canvas.width / 2 - (map.parallaxOrigin?.x ?? 0)
   const dyView = camera.y + ctx.canvas.height / 2 - (map.parallaxOrigin?.y ?? 0)
@@ -37,7 +41,9 @@ export function drawTiles(
     const bottom = Math.min(layer.height, Math.ceil((ctx.canvas.height - y0) / h))
     for (let row = top; row < bottom; row++) {
       for (let col = left; col < right; col++) {
-        const raw = layer.data[row * layer.width + col]
+        const raw =
+          (layer.editable ? board?.get(layer.name, col, row) : undefined) ??
+          layer.data[row * layer.width + col]
         // 清除四个高位，包括正交地图不使用的六边形旋转位。
         const gid = raw & 0x0fffffff
         if (!gid) continue

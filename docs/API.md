@@ -7715,6 +7715,9 @@ export interface TiledOptions {
   script?: (name: string, properties: TileProperties) => readonly Line[];
   patrol?: (id: string, properties: TileProperties) => Patrol | undefined;
   tilesets?: Readonly<Record<string, unknown>>;
+  editable?: Readonly<Record<string, Gate & {
+      solid?: readonly number[];
+  }>>;
 }
 ```
 
@@ -7725,6 +7728,10 @@ export interface TiledOptions {
 #### `tilesets`
 
 外部 TSJ 数据表，按 Tiled 中的 source 路径查找。
+
+#### `editable`
+
+按唯一图层名开启运行时改格。solid 填不带翻转位的全局编号。
 
 <a id="engine-TileSet"></a>
 
@@ -7767,10 +7774,15 @@ export interface TileLayer {
   y: number;
   opacity: number;
   foreground: boolean;
+  editable?: boolean;
   data: readonly number[];
   parallax?: Point;
 }
 ```
+
+#### `editable`
+
+读取运行时格子板上的变更。
 
 #### `parallax`
 
@@ -12474,6 +12486,7 @@ export function pluginKit(): Readonly<{
     voiceBank: import("./index.ts").VoiceBank;
     decodeAudio: typeof decodeAudio;
     drawSprite: typeof drawSprite;
+    drawTiles: typeof drawTiles;
     fitLabel: typeof fitLabel;
     label: typeof label;
     SpriteCache: typeof SpriteCache;
@@ -13181,10 +13194,11 @@ export const styles: {
 - 参数 `camera`　相机左上角的世界坐标。
 - 参数 `images`　按 firstgid 提供的图集。尚未加载的图集暂时跳过。
 - 参数 `foreground`　传 true 时只绘制前景层，可在角色绘制后调用。
+- 参数 `board`　房间的 world.tiles。省略时绘制原图。
 - 参数 `seconds`　场景逻辑时间，单位为秒。前后景传相同值，省略时停在首帧。
 
 ```ts
-export function drawTiles(ctx: CanvasRenderingContext2D, map: TileMap, camera: Point, images: Readonly<Record<number, CanvasImageSource>>, foreground?: boolean, seconds?: number): void;
+export function drawTiles(ctx: CanvasRenderingContext2D, map: TileMap, camera: Point, images: Readonly<Record<number, CanvasImageSource>>, foreground?: boolean, seconds?: number, board?: TileBoard): void;
 ```
 
 ## [src/player/typography.ts](../src/player/typography.ts)

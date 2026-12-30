@@ -1,4 +1,5 @@
 /** @file 有限正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+import type { TilePlane } from './tiles/surface.ts'
 import { object, entries, integer, number, string, type Json } from './tiles/format.ts'
 import { tileset, type TileAnimation } from './tiles/atlas.ts'
 export { tileFrame, type TileAnimation } from './tiles/atlas.ts'
@@ -16,6 +17,8 @@ export interface TiledOptions {
   patrol?: (id: string, properties: TileProperties) => Patrol | undefined
   /** @brief 外部 TSJ 数据表，按 Tiled 中的 source 路径查找。 */
   tilesets?: Readonly<Record<string, unknown>>
+  /** @brief 按唯一图层名开启运行时改格。solid 填不带翻转位的全局编号。 */
+  editable?: Readonly<Record<string, Gate & { solid?: readonly number[] }>>
 }
 
 /** @brief 图集元数据。图片由渲染层按 firstgid 提供。 */
@@ -39,6 +42,8 @@ export interface TileLayer {
   y: number
   opacity: number
   foreground: boolean
+  /** @brief 读取运行时格子板上的变更。 */
+  editable?: boolean
   data: readonly number[]
   /** @brief 含父图层组的相乘结果，省略时为 (1, 1)。 */
   parallax?: Point
@@ -256,8 +261,21 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
 
   visit(map.layers)
   if (!spawn) throw Error('地图缺少 spawn 出生点')
+  const tiles: TilePlane[] = []
+  for (const [id, rule] of Object.entries(options.editable ?? {})) {
+    const matching = layers.filter((l) => l.name === id)
+    if (!id || matching.length !== 1) throw Error('可变图层须有唯一的可见图层名 ' + id)
+    const layer = matching[0]
+    if (rule.solid?.length && layer.parallax && (layer.parallax.x !== 1 || layer.parallax.y !== 1))
+      throw Error('带视差的图层不能作为碰撞层 ' + id)
+    layer.editable = true
+    const { width: cols, height: rows, data, x, y } = layer
+    const { solid, requires, unless, when } = rule
+    tiles.push({ id, cols, rows, tileWidth, tileHeight, x, y, data, solid, requires, unless, when })
+  }
   const room = {
     id: options.id,
+    ...(tiles.length ? { tiles } : {}),
     spawn,
     solids,
     exits,

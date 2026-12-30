@@ -72,16 +72,37 @@ function drawMap(
   seconds: number,
 ) {
   const view = cameraFor(map, world.hero, ctx.canvas.width, ctx.canvas.height)
-  drawTiles(ctx, map, view, images, false, seconds)
+  drawTiles(ctx, map, view, images, false, seconds, world.tiles)
   ctx.save()
   ctx.translate(-view.x, -view.y)
   drawActors()
   ctx.restore()
-  drawTiles(ctx, map, view, images, true, seconds)
+  drawTiles(ctx, map, view, images, true, seconds, world.tiles)
 }
 ```
 
 `drawActors` 使用世界坐标。把树冠、屋檐等图层或图层组的布尔属性 `foreground` 设为真，最后一次绘制会将它们叠在角色前面。绘制器按画布可见区域裁剪格子，支持多张图集、边距、间隔、图层透明度以及正交地图的八种翻转组合。GID 为零、图集未就绪、隐藏的图层和隐藏的对象会跳过。
+
+## 改动原图里的格子
+
+在 Tiled 里给可变的图块层取唯一的名字。以下示例假设 `Arch` 层宽至少 8 格、高至少 4 格，第 42 号全局图块是阻挡物。
+
+```ts
+import { importTiled, World } from 'project-ultra'
+
+export function gateRoom(json: unknown) {
+  const map = importTiled(json, {
+    id: 'port',
+    editable: { Arch: { solid: [42] } },
+  })
+  const world = new World([map.room])
+  const open = () => world.tiles.paint([{layer: 'Arch', col: 7, row: 3, value: 0}])
+  const reset = () => world.tiles.paint([{layer: 'Arch', col: 7, row: 3}])
+  return { map, world, open, reset }
+}
+```
+
+上面的 `drawMap` 在前后景都传入 `world.tiles`。省略最后一个参数可以绘制原图。组偏移仍然生效，写进格子里的 GID 可带翻转标志，动画帧由绘制时间选择。视差层与物理空间的相对位置会改变，因此只能作为可变装饰层。若墙原来用单独的 `solid` 对象阻挡，请移除重叠的实体或用条件关掉该实体。另见[按格触发事件并保存](WORLD.md#在脚下切换地板)。
 
 ## 格式范围与验证
 
