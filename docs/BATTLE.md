@@ -475,6 +475,8 @@ export function crossfire(b: Encounter) {
 | `rail`    | `lanes` 指定横轨数量，`rails` 可以定义分叉节点与边                                                           | [五线谱和岔路](../src/example/studies.ts)                                                     |
 | `light`   | `exposure` 指定净化所需照射时间，配合拾取事件构成资源循环                                                    | [暗战](../src/example/angler/waves.ts)                                                        |
 
+追查某颗弹来自哪个机关时，在 `a.emit` 传入 `trace: 'bridge/left'`。该字段会从 `Shot` 传给 `Bullet`、`Contact` 和弹体脚本发射的子弹。子弹也可以主动换一条标记。使用 `reviewWave` 的 [onContact](DEVELOPMENT.md#复查受击帧) 能把受击时刻对应回发射机关。标记不影响由 `source` 决定的所属敌人、`target` 决定的目标或 `kind` 指定的画法。
+
 `a.setMode` 可以在同一波里切换形态。`sequence` 按时间调度，`repeat` 包含第一次。`ring`、`spread`、`beam`、`drop` 可生成圆环、扇形、预警光束与拾取物。`warning` 期间弹体仍在运动，`lifetime` 从生成时开始计时。`rule: 'moving'` 只伤害移动者，`'still'` 只伤害静止者。`tick` 在运动前执行，`onEvent` 可处理接触并发射下一步才开始移动的子弹。
 
 内置模式可以再叠加控制规则。`ArenaOptions.controls` 和 `arena.controls.patch` 接收屏幕输入。`ArenaOptions.motion` 和 `arena.motion.patch` 在每个物理步修改局部坐标，之后仍会限制边界并做连续碰撞。见[风场例子](PLUGINS.md)。要处理每个物体，按需订阅 `bullet:before`、`bullet:spawn`、`bullet:tick`、`bullet:overlap`、`bullet:contact` 与 `bullet:remove`。只有全场风力或统计需求时，按场遍历通常更快。[性能数据](PERFORMANCE.md)

@@ -28,6 +28,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
     shape,
     source = emitter?.source,
     target = emitter?.target,
+    trace = emitter?.trace,
   } = shot
   if (
     ![x, y, dx, dy, ax, ay, angle, spin, turn].every(Number.isFinite) ||
@@ -57,6 +58,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
       (!Number.isSafeInteger(shot.blocks) || shot.blocks < 1)) ||
     (shot.exposure !== undefined && (!Number.isFinite(shot.exposure) || shot.exposure <= 0)) ||
     !(lifetime > 0) ||
+    (trace !== undefined && typeof trace !== 'string') ||
     (source !== undefined && (!Number.isSafeInteger(source) || source < 0)) ||
     (target !== undefined && target !== 'all' && (!Number.isSafeInteger(target) || target < 0)) ||
     (shape &&
@@ -102,6 +104,7 @@ export function projectile(shot: Shot, id: number, emitter?: Emitter): Bullet {
     rebound: 0,
     source,
     target,
+    trace,
     graze: shot.graze,
     bonus: shot.bonus,
     invincibility: shot.invincibility,
@@ -196,7 +199,7 @@ export class Field {
   }
 
   private report(a: Arena, b: Bullet, kind: Contact['kind'], amount: number) {
-    const event = {
+    const event: Contact = {
       kind,
       amount,
       time: a.time,
@@ -208,6 +211,7 @@ export class Field {
       target: b.target,
       source: b.source,
     }
+    if (b.trace !== undefined) event.trace = b.trace
     this.contacts.push(event)
     if (this.recent.length === 24) this.recent.shift()
     this.recent.push(event)

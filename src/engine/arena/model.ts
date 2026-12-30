@@ -17,6 +17,8 @@ export type Pattern = (arena: Arena, dt: number) => void
 export interface Emitter {
   source?: number
   target?: number | 'all'
+  /** @brief 作者的来源标记，例如谱面格子或发射器 ID。分裂弹与接触记录继承此值，可显式覆盖。 */
+  trace?: string
 }
 
 /** @brief 判定规则。moving 只伤害正在移动的灵魂，still 只伤害静止灵魂。 */

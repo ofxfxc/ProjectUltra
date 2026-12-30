@@ -58,6 +58,43 @@ test('分裂弹继承来源与目标，也能改写目标，异常后不污染�
   assert.equal(a.emit(shot).source, undefined)
 })
 
+test('作者的来源标记随分裂弹跨帧传递。可另起标记，且与所属敌人、画法和目标独立', () => {
+  const a = new Arena(wave())
+  a.within({ source: 5, target: 0, trace: 'gate/west' }, () => {
+    a.emit({
+      ...shot,
+      kind: 'light',
+      onEvent: (e, b, arena) => {
+        assert.equal(e.trace, b.trace)
+        arena.emit({ ...shot, kind: 'spark' })
+        arena.emit({ ...shot, trace: 'mirror', target: 1 })
+      },
+    })
+    a.emit({
+      ...shot,
+      x: 19,
+      trace: 'clock',
+      tick: (b, arena) => {
+        b.alive = false
+        arena.emit(shot)
+      },
+    })
+  })
+  a.update(1 / 120, empty)
+  assert.equal(a.contacts[0].trace, 'gate/west')
+  a.update(1 / 120, empty)
+  assert.deepEqual(
+    a.contacts.map((e) => [e.source, e.target, e.trace]),
+    [
+      [5, 0, 'gate/west'],
+      [5, 1, 'mirror'],
+      [5, 0, 'clock'],
+    ],
+  )
+  assert.equal(a.emit(shot).trace, undefined)
+  assert.throws(() => a.emit({ ...shot, trace: 2 }), RangeError)
+})
+
 test('每轮只选招一次，敌人有独立目标和减益，按来源统计并对弹幕反馈', () => {
   const calls = []
   const b = new Encounter(
