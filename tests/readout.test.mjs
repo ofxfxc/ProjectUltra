@@ -156,3 +156,37 @@ test('黑暗状态、即时收入与溢出按战斗实际预算通知，读取 T
     [99, 100, 99],
   )
 })
+
+test('菜单目标按阶段独立给出最早过关、最后期限与完成回合，末段不沿用旧门槛', () => {
+  const gates = [
+    { hp: 10, mercy: 40, rounds: 2, timeout: 4 },
+    { hp: 6, mercy: 70 },
+  ]
+  const b = new Encounter(
+    { ...spec, enemies: [{ ...spec.enemies[0], gates }, spec.enemies[1]] },
+    [hero],
+    [],
+  )
+  const updates = []
+  b.scope.on('menu:target', ({ data }) => updates.push(data))
+  b.choose(0)
+  const foe = b.combat.enemies[0]
+  const read = () => {
+    const { stage, phases, stageTurns, phaseMinimum, phaseLimit } = targetReadout(b)
+    return [stage, phases, stageTurns, phaseMinimum, phaseLimit]
+  }
+  assert.deepEqual(read(), [0, 3, 0, 2, 4])
+  foe.stageTurns++
+  b.step(1 / 60, new Set(), new Set())
+  b.step(1 / 60, new Set(), new Set())
+  assert.equal(updates.length, 2)
+  assert.equal(updates.at(-1).previous.stageTurns, 0)
+  assert.equal(updates.at(-1).current.stageTurns, 1)
+  Object.assign(foe, { stage: 1, stageTurns: 0 })
+  assert.deepEqual(read(), [1, 3, 0, 1, undefined])
+  foe.stage++
+  assert.deepEqual(read(), [2, 3, 0, undefined, undefined])
+  b.focus(1)
+  assert.equal('stage' in targetReadout(b), false)
+  b.dispose()
+})

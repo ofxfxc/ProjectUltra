@@ -28,6 +28,13 @@ export interface TargetReadout {
   /** @brief 当前阶段最低生命和最高饶恕值。无阶段限制时省略。 */
   readonly hpFloor?: number
   readonly mercyCap?: number
+  /** @brief 仅多阶段目标具备。stage 从 0 开始，末阶段也有完成回合计数。 */
+  readonly stage?: number
+  readonly phases?: number
+  readonly stageTurns?: number
+  /** @brief 满足路线条件最早需要的回合和自动过关时限。末阶段省略，未设时限则省略 phaseLimit。 */
+  readonly phaseMinimum?: number
+  readonly phaseLimit?: number
   /** @brief 当前状态快照。无临时效果时省略。 */
   readonly statuses?: readonly Readonly<BattleStatus>[]
 }
@@ -67,7 +74,17 @@ export function targetReadout(battle: Encounter, option?: Option): TargetReadout
     hp,
     maxHp,
     ...(unit.statuses.length && { statuses: freezeStatuses(unit.statuses) }),
-    ...(gate && { hpFloor: gate.hp, mercyCap: gate.mercy }),
+    ...(enemy?.gates?.length && {
+      stage: enemy.stage,
+      phases: enemy.gates.length + 1,
+      stageTurns: enemy.stageTurns,
+    }),
+    ...(gate && {
+      hpFloor: gate.hp,
+      mercyCap: gate.mercy,
+      phaseMinimum: gate.rounds ?? 1,
+      ...(gate.timeout !== undefined && { phaseLimit: gate.timeout }),
+    }),
     ...(enemy && { mercy: enemy.mercy, tired: enemy.tired }),
   })
 }
@@ -75,6 +92,7 @@ export function targetReadout(battle: Encounter, option?: Option): TargetReadout
 function same<T extends object>(a: T | undefined, b: T | undefined): boolean {
   if (!a || !b) return a === b
   for (const k in a) if (k !== 'statuses' && a[k] !== b[k]) return false
+  for (const k in b) if (k !== 'statuses' && !(k in a)) return false
   return true
 }
 
