@@ -22,7 +22,7 @@ let harbor: Harbor | undefined
 export function tideCover(c: Ink, time: number) {
   harbor ??= new Harbor()
   c.save()
-  harbor.begin(c, lens, time, true, false, true)
+  harbor.begin(c, lens, time, { lit: true, rung: false, open: true })
   harbor.finish(c, time, true, -1.25 + 0.048 * Math.floor(time * 3.5), 0)
   c.translate(434 + Math.round(Math.cos(time * 0.68) * 31), 94 + Math.round(Math.sin(time * 2.6) * 8))
   c.scale(3, 3)

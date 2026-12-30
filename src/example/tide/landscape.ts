@@ -13,6 +13,8 @@ import { jetty, bridge } from './jetty.ts'
 import { ribbon } from './ribbon.ts'
 import { headlandScene, type TideScene } from './scene.ts'
 
+type Scenery = { lit: boolean; rung: boolean; open: boolean; moving?: boolean }
+
 /** @brief 每个房间实例独立持有两块缓冲。离开地图后没有全局引用持有相机或游戏。 */
 export class Harbor {
   readonly stage = new PixelStage()
@@ -20,16 +22,23 @@ export class Harbor {
   private readonly pier = new PixelModel(jetty)
   private tower?: { lit: boolean; model: PixelModel }
   private last = ''
-  begin(c: Ink, lens: Projection, time: number, lit: boolean, rung: boolean, open: boolean) {
-    const fold = folding(lens.pose.tilt)
+  begin(c: Ink, lens: Projection, time: number, scene: Scenery) {
     horizon(c, lens.pose, time)
-    const key = Object.values(lens.pose).join('/') + '!' + [lit, rung, open].join()
-    if (this.last !== key) {
-      this.base.begin(lens)
+    return this.prepare(lens, scene)
+  }
+  /** @brief 只绘制场景的实体，供静态缓存、相机移动和无窗口的拾取测试共用。 */
+  prepare(lens: Projection, { lit, rung, open, moving }: Scenery) {
+    const fold = folding(lens.pose.tilt)
+    // 镜头移动时下一帧的投影会变化。直接写入显示缓冲，避免重复复制颜色、深度与拾取名。
+    const key = moving ? '' : Object.values(lens.pose).join('/') + '!' + [lit, rung, open].join()
+    if (moving || this.last !== key) {
+      const target = moving ? this.stage : this.base
+      target.begin(lens)
       if (this.tower?.lit !== lit) this.tower = { lit, model: new PixelModel((s) => lighthouse(s, lit)) }
-      this.pier.draw(this.base)
-      this.tower.model.draw(this.base)
-      bridge(this.base, fold, rung, open)
+      this.pier.draw(target)
+      this.tower.model.draw(target)
+      bridge(target, fold, rung, open)
+      if (moving) return fold
       this.last = key
     }
     this.stage.beginFrom(this.base)
@@ -123,14 +132,12 @@ export function drawHeadland(c: Ink, game: Game, time: number) {
     scene.pick = (x, y) => stage.pick(x, y)?.id
   }
   const lit = w.has('tide.done')
-  const fold = harbor.begin(
-    c,
-    scene.rig.projection(),
-    time,
+  const fold = harbor.begin(c, scene.rig.projection(), time, {
     lit,
-    w.tiles.get('plate', 0, 0) === 2,
-    w.tiles.get('locks', 0, 0) === 0,
-  )
+    rung: w.tiles.get('plate', 0, 0) === 2,
+    open: w.tiles.get('locks', 0, 0) === 0,
+    moving: scene.rig.moving,
+  })
   actors(harbor.stage, game, time, fold)
   const gear = scene.works.pose
   harbor.finish(c, time, lit, gear.angle, gear.flash)
