@@ -36,6 +36,13 @@ const groups = [
         'Fourth lesson · To Me, All Grown Up',
         '第4課 · おとなのぼくへ',
       ],
+      [
+        'docs/APPLAUSE',
+        '第五课 · 请把掌声分成两份',
+        'Fifth lesson · Applause for Two',
+        '第5課 · ふたりぶんの拍手',
+      ],
+      ['ApplauseForTwo', '编辑双人剧场与对手编队', 'Edit the puppet theatre', '人形劇と編成の編集'],
       ['ReturnPost', '编辑夜间邮局与动画', 'Edit the night post office', '夜の郵便局と動作の編集'],
       ['MoonBowl', '编辑夜市地图与剧情', 'Edit the night market', '夜店の地図と物語'],
       ['EighthBell', '修改创作页工程', 'Edit a Pocket Stage export', 'ひと幕シアターの出力を編集'],

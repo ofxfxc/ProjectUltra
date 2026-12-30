@@ -1,6 +1,6 @@
 # ProjectUltra · 一幕剧场
 
-解压后打开 `index.html`。方向键移动，Z 交谈和确认，X 快进和返回，C 看背包。先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。也可以选择攻击，观察不同结局。
+解压后打开 `index.html`。方向键移动，Z 交谈和确认，X 快进和返回，C 看背包。先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。两次请选同一个目标。多人编队可以对剩余演员重复这两轮。自编剧本的条件和消耗可能不同。也可以选择攻击，观察不同结局。
 
 ## 在浏览器继续写
 
@@ -22,6 +22,7 @@ npm run dev
 - `src/main.ts` 负责游戏主机与存档。`src/map.ts` 绘制场景，`src/placement.ts` 把站位和追击设置转成巡逻角色。`src/page.html` 是游戏壳。单页存档按项目 ID 隔离。另开作品请在创作页新建。
 - 场景物件由 `src/pieces.ts` 定义。`src/fixtures.ts` 负责出现条件和外形，`src/use-piece.ts` 处理领取、掉落、告示和存档灯。试跑时点亮的通道和试跑档不会打包。
 - 可选的 `map.ground` 数据由 `src/ground.ts` 验证，`src/ground-story.ts` 把条件图层和踏板接到普通地图事件。地形以 24 像素为一格。基础层不可留空，叠加层中 0 表示继承。用创作页的「地图 → 地面」就能改画或交换 Tiled 文件。
+- `src/ensemble.ts` 组合敌人和谱面。`src/members.ts` 维护身份和显示顺序，`src/tuning.ts` 设定 TP、安眠与结算先后。`src/menu.ts` 负责指令干扰。`src/formation.ts` 安排站位，`src/notices.ts` 显示选敌提示。
 - `src/tactics.ts` 读取选招规则，`src/reactions.ts` 负责检查条件并生成招式。`src/circuit.ts` 只在实际采用招式后触发信号，剧情胜利后把改动写回地图。开包时可从 `src/draft.json` 找到 `pieces`、`tactics` 和 `look`。未修改的可选字段可以省略。
 - `src/costumes.ts` 从 `art` 读取角色与物件的图集绑定。`src/performances.ts` 把交谈和战斗事件送给动作轨。`src/motion-events.ts` 规定哪些帧标记输出可以播放音效或写入开关。可用「剧本 → 角色与图集」导入自己的 PNG 和 Aseprite 标签。
 - 手工修改的 TypeScript 不会写回创作页。再次从页面导出时请解压到新目录，按需合并 `src/draft.json`，保留手写代码。
@@ -36,13 +37,15 @@ npm run dev
 
 ## English
 
+In a group, choose the same opponent for both turns. Repeat for each performer in Applause for Two. Start with `src/ensemble.ts` for the cast, timing and overlapping waves. Change TP and action order in `src/tuning.ts`, positions in `src/formation.ts` and status hints in `src/notices.ts`.
+
 For art and animation, start with `src/costumes.ts` and `src/performances.ts`. Open the character panel in Pocket Stage to change the sprite sheets, cues and event bindings.
 
 Paint the ground under Map → Ground in Pocket Stage, or edit the exported TMJ file in Tiled. See `src/ground-story.ts` for the plate events and conditional tile changes.
 
 Use `src/draft.json` to edit the data. Check `src/use-piece.ts` for object actions, `src/reactions.ts` for enemy decisions and `src/circuit.ts` for signals between the map and a battle. Test saves and input recordings stay in the editor.
 
-Extract the ZIP and open `index.html`. Move with the arrows. Z confirms, X skips or cancels and C opens the bag. For a peaceful ending, use the first ACT and defend on turn one. Use the second ACT and spare on turn two. Import `src/draft.json` in the same version of the editor. A single-language export resets unselected translations to the sample. Keep a separate draft to save all your writing.
+Extract the ZIP and open `index.html`. Move with the arrows. Z confirms, X skips or cancels and C opens the bag. For a peaceful ending, use the first ACT and defend on turn one. Use the second ACT and spare on turn two. Your own rules may change this route. Import `src/draft.json` in the same version of the editor. A single-language export resets unselected translations to the sample. Keep a separate draft to save all your writing.
 
 For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. Visit [the local game](http://127.0.0.1:5174/). Edit the scene in `src/map.ts`, patrols in `src/placement.ts` and battles in `src/game.ts` and `src/wave.ts`, then run `npm run build`. Only the JSON is editable in the browser. Keep your manual code changes separate.
 
@@ -50,13 +53,15 @@ To check size and optionally compress the single HTML file, run `npm run build -
 
 ## 日本語
 
+『ふたりぶんの拍手』では二ターンとも同じ相手を選び、もう一人にも同じ手順を繰り返します。編成と弾幕は `src/ensemble.ts`、TP と行動順は `src/tuning.ts`、立ち位置は `src/formation.ts`、相手を選ぶときの表示は `src/notices.ts` で変更できます。
+
 原画やアニメの設定は `src/costumes.ts` と `src/performances.ts` を参照してください。エディターのキャラクター画面で画像やフレームの合図、イベントとの対応を編集できます。
 
 「マップ → 地形」で床を描いたり、Tiled 用の TMJ を書き出したりできます。床スイッチと地形の変化は `src/ground-story.ts` を参照してください。
 
 `src/draft.json` で作品のデータを変更できます。マップの仕掛けは `src/use-piece.ts`、技の条件は `src/reactions.ts`、戦闘とマップをつなぐ信号は `src/circuit.ts` を参照してください。テスト用セーブと操作記録はゲームに含まれません。
 
-ZIP を展開して `index.html` を開きます。矢印で移動、Z で決定、X で早送りやキャンセル、C で持ち物を確認します。最初のターンで行動の一つ目と防御、次のターンで行動の二つ目と「にがす」を選ぶと平和に終わります。同じバージョンのエディターで `src/draft.json` を開けます。単一言語での書き出しでは、他の言語は見本に戻ります。全訳を残すには下書きも保存してください。
+ZIP を展開して `index.html` を開きます。矢印で移動、Z で決定、X で早送りやキャンセル、C で持ち物を確認します。最初のターンで行動の一つ目と防御、次のターンで行動の二つ目と「にがす」を選ぶと一人を逃がせます。自作の設定によって条件は変わります。同じバージョンのエディターで `src/draft.json` を開けます。単一言語での書き出しでは、他の言語は見本に戻ります。全訳を残すには下書きも保存してください。
 
 TypeScript を使う場合は Node.js 24 を用意し、`npm ci` と `npm run dev` を順に実行します。[ローカル版](http://127.0.0.1:5174/)で動作確認をして、マップの描画は `src/map.ts`、巡回は `src/placement.ts`、バトルは `src/game.ts` と `src/wave.ts` で編集し、`npm run build` で配布用のファイルを作ります。手書きのコードは下書きに含まれません。
 

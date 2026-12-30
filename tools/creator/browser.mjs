@@ -47,6 +47,21 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Play/ApplauseForTwo.html"]')
+    await page.waitForSelector('canvas[data-state=map]')
+    assert.equal(await page.title(), 'Applause for Two')
+    await page.goto(base + 'index.html#en')
+    await page.click('a[href^="Manual/docs/APPLAUSE.html"]')
+    await page
+      .locator('article a[href*="ApplauseForTwo.html"]')
+      .filter({ hasText: 'TypeScript' })
+      .first()
+      .click()
+    await page.waitForURL('**/Manual/ApplauseForTwo.html*')
+    await page.click('article a[href*="ApplauseForTwo/src/ensemble.ts.html"]')
+    await page.waitForURL('**/ApplauseForTwo/src/ensemble.ts.html*')
+    assert.match(await page.textContent('article'), /coordinate: conductor/)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Play/ReturnPost.html"]')
     await page.waitForSelector('canvas[data-state=map]')
     assert.equal(await page.title(), 'To Me, All Grown Up')

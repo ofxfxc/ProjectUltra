@@ -6,6 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
+Play/ApplauseForTwo.html  《请把掌声分成两份》。往上走到检票匣。两位演员都得谢幕。第五课教你在编辑器中改他们的默契、独舞和站位。原画在 Sprites/Theatre/。
 Play/ReturnPost.html    《寄给长大的我》。选攻击，等信使举信、铃响，按 X 返回。再选行动。用 Tools/Maker.html 改角色和事件，Sprites/Iris/ 里有图集，Plugins/salute.mjs 是可选的招呼插件。
 Play/MoonBowl.html      《借一碗月亮》。踩下两侧的踏板，去对岸帮小蛾端碗。用 Tiled 打开 Maps/MoonBowl/ground.tmj，地面修改后可在 Tools/Maker.html 导回。独立工程在 MoonBowl/。
 Play/EighthBell.html     《等到第八声》。左侧拉杆会改变守钟人的第一回合。用 Tools/Maker.html 打开这个单页或 EighthBell/src/draft.json 即可改写。
@@ -37,6 +38,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/ApplauseForTwo.html   Applause for Two. Walk up to the ticket machine. Help both performers take their final bow. Lesson five covers their moves, reactions and positions. Find the art in Sprites/Theatre/.
 Play/ReturnPost.html     To Me, All Grown Up. Choose Attack. Listen for the bell, press X and choose Act. Edit sprites and events in Tools/Maker.html. The sheet is in Sprites/Iris/. Plugins/salute.mjs adds an optional greeting.
 Play/MoonBowl.html       A Bowl of Moonlight. Step on the tiles at both ends and cross the water. Open Maps/MoonBowl/ground.tmj in Tiled. Import it in Tools/Maker.html. The project is in MoonBowl/.
 Play/EighthBell.html     Pull the lever on the left before you meet the bellkeeper. Edit this HTML or EighthBell/src/draft.json in Tools/Maker.html.
@@ -50,6 +52,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/ApplauseForTwo.html は『ふたりぶんの拍手』です。上のもぎり機に話しかけます。第5課で二人の技、反応、立ち位置を編集しましょう。原画は Sprites/Theatre/ にあります。
 Play/ReturnPost.html は『おとなのぼくへ』です。攻撃を選んで鈴を待ち、X で戻って行動を選びます。Tools/Maker.html で絵とイベントを編集できます。原画は Sprites/Iris/ にあります。Plugins/salute.mjs は挨拶を追加する拡張です。
 Play/MoonBowl.html は『お月さまをひと椀』です。両端の床スイッチを踏んでから橋を渡ります。Maps/MoonBowl/ground.tmj を Tiled で編集し、Tools/Maker.html に読み込めます。プロジェクトは MoonBowl/ にあります。
 Play/EighthBell.html は『八つ目の鐘を待って』です。左のレバーで最初のターンが変わります。Tools/Maker.html でこの HTML または EighthBell/src/draft.json を開いて編集できます。

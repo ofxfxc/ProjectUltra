@@ -60,6 +60,7 @@ export async function home(version, api, events) {
      const state = [
        'Play/Adventure.html',
        'Play/EighthBell.html',
+       'Play/ApplauseForTwo.html',
        'Play/ReturnPost.html',
        'Play/MoonBowl.html',
        'Play/Nightline.html',
@@ -97,6 +98,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/ApplauseForTwo.html', 'Duo', '请把掌声分成两份', 'Applause for Two', 'ふたりぶんの拍手'],
     ['Play/ReturnPost.html', 'Art', '寄给长大的我', 'To Me, All Grown Up', 'おとなのぼくへ'],
     ['Play/MoonBowl.html', 'Map', '借一碗月亮', 'A Bowl of Moonlight', 'お月さまをひと椀'],
     ['Play/EighthBell.html', 'Maker', '等到第八声', 'The Eighth Bell', '八つ目の鐘を待って'],
@@ -157,6 +159,13 @@ ${col(
       '第四课 · 寄给长大的我',
       'Lesson · To Me, All Grown Up',
       'おとなのぼくへ・制作',
+    ],
+    [
+      'Manual/docs/APPLAUSE.html',
+      'Duo',
+      '第五课 · 双人谢幕',
+      'Lesson · Applause for Two',
+      'ふたりぶんの拍手・制作',
     ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
