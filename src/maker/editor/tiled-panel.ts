@@ -1,13 +1,15 @@
 /** @file Tiled 交换只发送本地生成的图集和地图。导入单个 JSON 文件时不访问其图片或脚本。 */
-import { strToU8, zipSync } from 'fflate'
+import { maxRooms } from '../project/atlas.ts'
+import { tiledArchive } from './tiled-pack.ts'
+import { atlasPages } from './tiled-world.ts'
+import { applyMaps, checkMaps, WorldFormatError } from './tiled-import.ts'
 import { drawGardenTile, gardenTiles, gardenSize as tile } from '../../kit/index.ts'
 import { clearFloor } from '../project/placement.ts'
-import { cellAt, type Ground } from '../project/ground.ts'
+import { cellAt } from '../project/ground.ts'
 import { FloorBrush } from './floor-brush.ts'
 import { button, el, input, setText } from './dom.ts'
 import { send } from './download.ts'
-import { tiledLabels } from './tiled-labels.ts'
-import { atlasColumns, FloorFormatError, fromTiled, toTiled } from './tiled-floor.ts'
+import { atlasColumns, FloorFormatError, fromTiled } from './tiled-floor.ts'
 import type { Session } from './state.ts'
 import type { Label } from './labels.ts'
 
@@ -33,103 +35,124 @@ async function sheet() {
   return new Uint8Array(await image.arrayBuffer())
 }
 
-/** @brief 压缩包可以复制给其他作者。只带地面数据、图集和三语用法，不带剧情和插件。 */
-async function pack(ground: Ground) {
-  const help = ['简体中文', 'English', '日本語'].map((lang, i) =>
-    [
-      lang,
-      tiledLabels['tmj.howTiles'][i],
-      tiledLabels['tmj.howLayers'][i],
-      tiledLabels['tmj.howPlates'][i],
-    ].join('\n\n'),
-  )
-  const bytes = zipSync(
-    {
-      'ground.tmj': strToU8(JSON.stringify(toTiled(ground), null, 2) + '\n'),
-      'garden.png': await sheet(),
-      'README.txt': strToU8('ProjectUltra · Tiled\n\n' + help.join('\n\n----\n\n') + '\n'),
-    },
-    { level: 4, mtime: new Date(2000, 0, 1) },
-  )
-  return new Uint8Array(bytes).buffer
-}
-
-/** @brief 文件异步解码完成时仍是同一份草稿才提交。任意错误都保留原地面。 */
+/** @brief 异步读取期间允许改稿，只有当前房间、画面和整份剧本未改变时才提交。 */
 export function tiledPanel(s: Session) {
-  const picker = input('tmj-picker')
-  const save = button('tmj-export'),
-    load = button('tmj-import'),
-    status = el('tmj-result')
-  let busy = false
-  let source = s.page
+  const status = el('tmj-result'),
+    locate = button('tmj-locate')
+  function clear() {
+    locate.hidden = true
+    locate.onclick = null
+    status.hidden = true
+  }
+  let busy = false,
+    source = s.draft,
+    id = s.board.room
   function notice(key: Label, location = '', error = false) {
-    source = s.page
+    clear()
+    source = s.draft
+    id = s.board.room
     status.hidden = false
     status.toggleAttribute('data-error', error)
     setText(status, s.tr(key) + (location ? ' · ' + location : ''))
   }
   function sync() {
-    save.disabled = busy || !s.page.map.ground
-    load.disabled = busy
-    if (source !== s.page && !busy) status.hidden = true
+    const n = atlasPages(s.draft).length
+    setText(
+      el('tmj-total'),
+      s.tr('tmj.worldTitle') + ' · ' + n + ' / ' + (1 + (s.draft.rooms?.length ?? 0)),
+    )
+    button('tmj-export').disabled = busy || !s.page.map.ground
+    button('tmj-import').disabled = busy
+    button('tmj-world').disabled = busy || !n
+    button('tmj-load-maps').disabled = busy || !n
+    if (!busy && (source !== s.draft || id !== s.board.room)) clear()
   }
-  save.onclick = async () => {
-    const d = s.page
-    if (!d.map.ground || busy) return
-    busy = true
-    sync()
-    notice('tmj.saving')
-    try {
-      send(
-        s.draft.id + (s.board.room === 'pier' ? '' : '-' + s.board.room) + '-Tiled.zip',
-        await pack(d.map.ground),
-        'application/zip',
-      )
-      status.hidden = true
-    } catch {
-      notice('tmj.failed', '', true)
-    } finally {
-      busy = false
+  function bind(all: boolean) {
+    const picker = input(all ? 'tmj-files' : 'tmj-picker')
+    const load = button(all ? 'tmj-load-maps' : 'tmj-import')
+    const save = button(all ? 'tmj-world' : 'tmj-export')
+    save.onclick = async () => {
+      const data = all ? s.draft : s.page.map.ground
+      if (!data || busy) return
+      const suffix = all ? '-World' : s.board.room === 'pier' ? '' : '-' + s.board.room
+      const name = s.draft.id + suffix + '-Tiled.zip'
+      busy = true
       sync()
+      notice('tmj.saving')
+      try {
+        send(name, tiledArchive(data, await sheet()), 'application/zip')
+        status.hidden = true
+      } catch {
+        notice('tmj.failed', '', true)
+      } finally {
+        busy = false
+        sync()
+      }
+    }
+    load.onclick = () => {
+      picker.value = ''
+      picker.click()
+    }
+    picker.onchange = async () => {
+      const files = Array.from(picker.files ?? [])
+      if (busy || !files.length) return
+      if (files.length > (all ? maxRooms : 1)) return notice('tmj.batch', '', true)
+      if (files.some((f) => f.size >= 512 * 1024)) return notice('tmj.size', '', true)
+      const draft = s.draft,
+        selected = s.board.room
+      busy = true
+      sync()
+      notice('tmj.loading')
+      try {
+        const inputs = await Promise.all(files.map(async (file) => JSON.parse(await file.text())))
+        const group = all ? await checkMaps(draft, inputs) : undefined
+        const ground = all ? undefined : await fromTiled(inputs[0])
+        if (
+          s.draft !== draft ||
+          s.board.room !== selected ||
+          s.pane !== 'map' ||
+          !s.board.floor.editing ||
+          document.body.hasAttribute('data-live')
+        )
+          return notice('tmj.busy', '', true)
+        if (ground && !clearFloor({ ...s.page.map, ground })) return notice('tmj.conflict', '', true)
+        const brush = (s.board.floor = new FloorBrush())
+        brush.editing = true
+        brush.cursor = cellAt(group?.find((r) => r.id === selected)?.map.spawn ?? s.page.map.spawn)
+        if (group) s.edit((d) => applyMaps(d, group))
+        else if (ground)
+          s.editPage((d) => {
+            d.map.ground = ground
+          })
+        if (s.draft === draft) s.refresh(false)
+        notice(all ? 'tmj.imported' : 'tmj.done', group ? String(group.length) : '')
+      } catch (e) {
+        if (s.draft !== draft || s.board.room !== selected) return notice('tmj.busy', '', true)
+        if (e instanceof WorldFormatError && e.focus) {
+          const { id, actor, object } = e.focus
+          notice('tmj.collision', e.location, true)
+          locate.hidden = false
+          locate.onclick = () => {
+            clear()
+            if (s.draft !== draft || !s.focusRoom(id, object)) return
+            if (object) el('piece-list').focus()
+            else if (actor) {
+              s.target = actor
+              s.board.floor.cursor = cellAt(s.page.map[actor])
+              s.refresh(true)
+              el('game').focus()
+            }
+          }
+        } else if (e instanceof FloorFormatError || e instanceof WorldFormatError)
+          notice(`tmj.${e.key}`, e.location, true)
+        else notice('tmj.format', '', true)
+      } finally {
+        busy = false
+        sync()
+      }
     }
   }
-  load.onclick = () => {
-    picker.value = ''
-    picker.click()
-  }
-  picker.onchange = async () => {
-    const file = picker.files?.[0]
-    if (!file || busy) return
-    if (file.size >= 512 * 1024) return notice('tmj.size', '', true)
-    const draft = s.page
-    busy = true
-    sync()
-    notice('tmj.loading')
-    try {
-      const ground = await fromTiled(JSON.parse(await file.text()))
-      if (
-        s.page !== draft ||
-        s.pane !== 'map' ||
-        !s.board.floor.editing ||
-        document.body.hasAttribute('data-live')
-      )
-        return notice('tmj.busy', '', true)
-      if (!clearFloor({ ...draft.map, ground })) return notice('tmj.conflict', '', true)
-      const brush = (s.board.floor = new FloorBrush())
-      brush.editing = true
-      brush.cursor = cellAt(draft.map.spawn)
-      s.editPage((d) => {
-        d.map.ground = ground
-      })
-      if (s.page === draft) s.refresh(false)
-      notice('tmj.done')
-    } catch (e) {
-      if (e instanceof FloorFormatError) notice(`tmj.${e.key}`, e.location, true)
-      else notice('tmj.format', '', true)
-    } finally {
-      busy = false
-      sync()
-    }
-  }
+  bind(false)
+  bind(true)
   return sync
 }

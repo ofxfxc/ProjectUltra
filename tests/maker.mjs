@@ -9,6 +9,7 @@ import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
 import { checkStrokes } from './stroke-browser.mjs'
 import { recordWave } from './record-browser.mjs'
+import { authorWorld } from './world-import-browser.mjs'
 import { exampleCopy } from './example-browser.mjs'
 import { authorFloor } from './floor-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
@@ -145,6 +146,7 @@ async function studio(page, html, root) {
   assert.ok(await page.evaluate(() => document.fonts.check('18px UltraPixel')))
   await authorFloor(page)
   await authorPieces(page)
+  await authorWorld(page)
   await exampleCopy(page)
   await recordWave(page)
   const title = '明天启航 $&'

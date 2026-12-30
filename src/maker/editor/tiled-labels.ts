@@ -1,5 +1,38 @@
 /** @file Tiled 地图交换提示。错误中的文件名与坐标只作为普通文本呈现。 */
 export const tiledLabels = {
+  'tmj.worldTitle': ['整本地图册', 'Map collection', 'マップ集'],
+  'tmj.all': ['导出 WORLD', 'Export world', 'ワールド出力'],
+  'tmj.multi': ['批量读入', 'Import maps', '一括読込'],
+  'tmj.worldTip': [
+    '解压后打开 atlas.world。可在 anchors 层移动物件和出生点，保留每个点的 key。回到这里多选改过的 TMJ，一次撤销即可还原全部。只包含已绘制地面的房间。',
+    'Extract and open atlas.world. Move objects and spawn points in anchors. Keep each key. Select the edited TMJ files together. One undo restores all maps. Includes only rooms with painted ground.',
+    '展開して atlas.world を開きます。anchors レイヤーで開始位置や物を動かせます。各点の key は残してください。変更した TMJ をまとめて選択。一度で元に戻せます。地形のある部屋だけが対象です。',
+  ],
+  'tmj.worldNote': [
+    '房间由 room 字段匹配。地图排列只用于 Tiled 总览。不要添加或删除 anchors 点。物件交互、传送目标、挂件、剧情与人物贴图在创作页编辑。',
+    'The room property identifies each room. Map arrangement only affects Tiled. Do not add or delete anchors. Edit interactions, links, attachments, dialogue and sprites in Pocket Stage.',
+    'room で部屋を照合します。配置は Tiled 用。anchors の追加・削除は行わず、物の操作・移動先・飾り・セリフ・画像は創作ページで編集してください。',
+  ],
+  'tmj.batch': [
+    '请从地图册选择不同房间的 TMJ。',
+    'Choose a different atlas TMJ per room.',
+    'マップ集から部屋ごとに一つの TMJ を選んでください。',
+  ],
+  'tmj.unknownMap': [
+    '所选房间不存在或未启用地面。',
+    'This room is missing or has no painted ground.',
+    'この部屋がないか、地形がありません。',
+  ],
+  'tmj.anchors': [
+    '检查 anchors 的坐标、个数和 key。',
+    'Check the coordinates, count and keys in anchors.',
+    'anchors の座標・数・key を確認してください。',
+  ],
+  'tmj.imported': [
+    '已一起读入，可撤销',
+    'Imported together. Undo to restore',
+    'まとめて読み込みました。元に戻せます',
+  ],
   'tmj.title': ['用 Tiled 编辑', 'Edit in Tiled', 'Tiled で編集'],
   'tmj.about': [
     '导出后解压，在 Tiled 里编辑 ground.tmj，再将它读回。只替换地面与踏板，其他内容保留。',
@@ -42,6 +75,12 @@ export const tiledLabels = {
     '无法读取图层。请改用 CSV，或检查 Base64、zlib、gzip 设置。',
     'Cannot read the layer. Save as CSV or check Base64, zlib or gzip.',
     'レイヤーを読めません。CSV、Base64、zlib、gzip の設定を確認してください。',
+  ],
+  'tmj.locate': ['在原稿中定位', 'Locate in draft', '下書きで位置を確認'],
+  'tmj.collision': [
+    '位置越界或被挡住。整批未导入。',
+    'Position blocked or out of bounds. No maps were imported.',
+    '範囲外か通行不可です。どのマップも読み込んでいません。',
   ],
   'tmj.conflict': [
     '地面压住了队长或向导。请先移动角色或修改阻挡。',

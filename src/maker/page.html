@@ -558,7 +558,15 @@
                 <button id="tmj-import" data-t="tmj.import"></button>
               </div>
               <input id="tmj-picker" type="file" hidden accept=".tmj,.json,application/json" />
+              <h4 id="tmj-total"></h4>
+              <small data-t="tmj.worldTip"></small>
+              <div class="pair">
+                <button id="tmj-world" data-t="tmj.all"></button>
+                <button id="tmj-load-maps" data-t="tmj.multi"></button>
+              </div>
+              <input id="tmj-files" type="file" multiple hidden accept=".tmj,.json,application/json" />
               <small id="tmj-result" role="status" hidden></small>
+              <button type="button" id="tmj-locate" data-t="tmj.locate" hidden></button>
             </details>
           </section>
           <div id="route-sheet" class="sheet">
