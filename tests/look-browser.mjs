@@ -132,6 +132,17 @@ export async function editLook(page) {
   assert.ok((await page.isEnabled('#look-tired')) && !(await page.isChecked('#look-tired')))
   assert.equal(await cache(), prior)
   await select('target-readout', 'hp')
+  assert.equal(await ink('ff795d'), 0)
+  for (const mode of ['focused', 'candidates']) {
+    await select('target-forecast', mode)
+    await readyLook(page, 'target')
+    assert.ok((await ink('ff795d')) > 12)
+    await select('target-readout', 'conceal')
+    assert.equal(await ink('ff795d'), 0)
+    await select('target-readout', 'hp')
+  }
+  await page.locator('.look-field:has(#look-target-forecast) .revert').click()
+  assert.equal(await ink('ff795d'), 0)
   await swatch('target-hp', '84f4cc')
   assert.ok((await ink('84f4cc')) > 100)
   await select('target-readout', 'conceal')
