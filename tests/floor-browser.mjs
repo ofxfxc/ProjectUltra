@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { importFile } from '../src/maker/files.ts'
 import { gardenId } from '../src/kit/index.ts'
+import { exchangeFloor } from './tiled-browser.mjs'
 import { nextInputStep } from './input-step.mjs'
 
 const cell = (x, y) => x + y * 32
@@ -36,6 +37,7 @@ export async function authorFloor(page) {
   await hit('undo')
   await page.waitForSelector('#floor-intro')
   await hit('redo')
+  await exchangeFloor(page)
   await page.check('#floor-routes')
   const route = (state) => page.waitForSelector('#floor-readout[data-route="' + state + '"]')
   await aim(16, 4)

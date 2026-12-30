@@ -211,3 +211,22 @@
 #floor-readout[data-route='blocked'] {
   color: var(--b);
 }
+
+#tmj small {
+  display: block;
+  margin-top: 8px;
+}
+#tmj .pair {
+  margin-top: 10px;
+  gap: 8px;
+}
+#tmj button {
+  padding-inline: 4px;
+  font-size: 14px;
+}
+#tmj-result {
+  color: var(--a);
+}
+#tmj-result[data-error] {
+  color: var(--pink);
+}

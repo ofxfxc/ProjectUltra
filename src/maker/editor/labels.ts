@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { tiledLabels } from './tiled-labels.ts'
 import { floorLabels } from './floor-labels.ts'
 import { recordLabels } from './record-labels.ts'
 import { pieceLabels } from './piece-labels.ts'
@@ -9,6 +10,7 @@ import { languages, type Locale } from '../project/draft.ts'
 export const labels = {
   ...pieceLabels,
   ...floorLabels,
+  ...tiledLabels,
   ...recordLabels,
   ...lookLabels,
   ...tacticLabels,

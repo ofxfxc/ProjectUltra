@@ -17,6 +17,7 @@ import { palette, previewCards } from './floor-palette.ts'
 import { floorInput } from './floor-input.ts'
 import { FloorBrush, visibleLayers, type Tool } from './floor-brush.ts'
 import { moonCourt, spareWire, fitsPier } from './court.ts'
+import { tiledPanel } from './tiled-panel.ts'
 import { sends } from './board.ts'
 import type { Session } from './state.ts'
 
@@ -33,10 +34,12 @@ export class FloorPanel {
   private readonly book: Session
   private readonly sync: () => void
   private readonly repaint: () => void
+  private readonly tiled: () => void
   private cards = false
 
   constructor(s: Session) {
     this.book = s
+    this.tiled = tiledPanel(s)
     const tool = (name: Tool) => {
       s.board.floor.tool = name
       this.brush()
@@ -154,6 +157,7 @@ export class FloorPanel {
     el('floor-sheet').hidden = !b.editing
     button('floor-tab').setAttribute('aria-pressed', String(b.editing))
     if (!b.editing) return
+    this.tiled()
     if (b.stroke && b.stroke.source !== draft.map) b.stroke = undefined
     el('floor-intro').hidden = !!g
     el('floor-studio').hidden = !g
