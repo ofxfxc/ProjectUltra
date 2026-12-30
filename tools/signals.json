@@ -445,6 +445,13 @@
     "en": "Before a battle option is confirmed, even if locked.",
     "ja": "戦闘の選択肢を決定する前。ロック中でも届きます。"
   },
+  "menu:change": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "Stable menu entries were added, removed, moved, relabeled or locked. Drawing never emits this signal.",
+    "ja": "項目の追加、削除、並べ替え、名前やロックの変化。描画時には通知しません。",
+    "direct": true
+  },
   "menu:contact": {
     "target": "hazard.id",
     "cancel": true,

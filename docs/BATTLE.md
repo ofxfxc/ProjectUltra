@@ -312,6 +312,29 @@ export function moveCrew(b: Encounter) {
 
 敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，原生 `locked` 不锁防御，菜单伤害至少留下 1 HP。自定义指令树可以自行安排防御。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
 
+### 按钮被拿走时播放动画
+
+`menu:open` 在打开上级选项之前触发，可用来改变接下来的分支。`menu:change` 在逻辑提交后对比可见指令的稳定键。下面只观察同一位队员停留在同一菜单时丢失的按钮。把 `lift` 换成你的夺取动画就能用在任意指令上。
+
+```ts
+import { menuReadout, type Encounter, type MenuEntryState } from 'project-ultra'
+
+export function watchButtons(b: Encounter, lift: (old: MenuEntryState) => void) {
+  const initial = menuReadout(b)
+  const stop = b.scope.on('menu:change', ({ data }) => {
+    const { previous: a, current: z } = data
+    if (!a || !z || a.actor !== z.actor || a.stage !== z.stage || z.suspended) return
+    if (a.path.length !== z.path.length || a.path.some((part, i) => part !== z.path[i])) return
+    for (const change of data.changes) {
+      if (change.before && !change.after) lift(change.before)
+    }
+  })
+  return { initial, stop }
+}
+```
+
+此信号需要直接订阅，供引擎在逻辑边界采样。首次通知建立基线，离开菜单后 `current` 为空。`entries` 也包含翻到下一页才可见的选项。只改顺序、文字、说明、锁定或 TP 费用时，用同一项的 `before` 与 `after` 比较。光标变化独立走 `menu:focus`，位置浮动由 `menuEffects` 和 `layers.button` 处理。如果要在第一次打开时抓走一个从未对玩家显示过的按钮，可在 `menu:after` 中先取 `battle.buttons` 的坐标，再移除按钮，参见[抢线](../src/example/relay/intercept.ts)。
+
 ### 暂时收起菜单
 
 `locked` 的默认保留项是防御，兼容旧项目。指定 `protectedAction: 'act'` 可改为保留行动。指定 `protectedAction: false` 后连防御也能锁定。它只影响 `locked` 的过滤规则，不会凭空加回已从指令树删除的节点。使用后一种方式时要留出剧情解锁、独立活动或其他出路。

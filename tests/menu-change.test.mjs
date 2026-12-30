@@ -1,0 +1,115 @@
+/** @file 逻辑页的原子变化、稳定身份、采样隔离与重入。 */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Encounter, menuReadout } from '../src/engine/index.ts'
+
+const hero = { name: 'Ink', hp: 56, attack: 20, skills: [] }
+const make = (spec = {}) =>
+  new Encounter(
+    {
+      enemies: [{ name: 'Watch', hp: 80, acts: [] }],
+      waves: [() => ({ box: { left: 1, top: 1, right: 90, bottom: 90 }, duration: 1 })],
+      ...spec,
+    },
+    [hero],
+  )
+const step = (b, dt = 0.01) => b.step(dt, new Set(), new Set())
+
+test('同一逻辑页的增加、删除、换位和锁定合并通知；连续读取和光标动画没有副作用', () => {
+  let active = false
+  const b = make({
+    commands: () =>
+      active ? ['defend', { key: 'escape', text: 'Leave', run() {} }] : ['attack', 'defend', 'item'],
+    menu: ({ time }) => ({
+      offsets: [{ x: time, y: 0 }],
+      protectedAction: false,
+      locked: active ? ['defend'] : [],
+    }),
+  })
+  const events = []
+  const off = b.scope.on('menu:change', (e) => events.push(e.data))
+  step(b)
+  const old = events[0].current
+  assert.deepEqual(
+    old.entries.map((x) => x.key),
+    ['attack', 'defend', 'item'],
+  )
+  assert.throws(() => {
+    old.entries[0].text = 'new'
+  }, TypeError)
+  for (let i = 0; i < 12; i++) {
+    assert.deepEqual(menuReadout(b), old)
+    void b.buttons
+    b.focus(i % 3)
+    step(b)
+  }
+  assert.equal(events.length, 1)
+  active = true
+  step(b)
+  const { changes, current } = events.at(-1)
+  assert.equal(events.length, 2)
+  assert.equal(changes.length, 4)
+  assert.deepEqual(
+    changes.filter((e) => !e.before).map((e) => e.key),
+    ['escape'],
+  )
+  assert.deepEqual(
+    changes.filter((e) => !e.after).map((e) => e.key),
+    ['attack', 'item'],
+  )
+  assert.equal(changes[0].before.index, 1)
+  assert.equal(changes[0].after.index, 0)
+  assert.equal(changes[0].after.disabled, true)
+  assert.equal(old.entries[1].disabled, false)
+  assert.equal(current.entries[1].text, 'Leave')
+  off()
+  active = false
+  step(b)
+  assert.equal(events.length, 2)
+})
+
+test('进入分支时父子同名选项是不同对象；隐藏后再恢复会发出完整快照', () => {
+  const b = make({ commands: [{ key: 'act', children: ['act', 'defend'] }, 'defend'] })
+  const log = []
+  b.scope.on('menu:change', (e) => log.push(e.data))
+  step(b)
+  b.choose(0)
+  const branch = log.at(-1)
+  assert.deepEqual(branch.current.path, ['act'])
+  assert.equal(branch.changes.length, 4)
+  assert.ok(branch.changes.every((c) => !c.before || !c.after))
+  const on = b.menuEffects.patch(() => ({ suspend: true }), b.scope)
+  step(b)
+  assert.equal(log.at(-1).current.suspended, true)
+  assert.equal(log.at(-1).current.entries.length, 0)
+  on()
+  step(b)
+  assert.equal(log.at(-1).current.suspended, false)
+  assert.equal(log.at(-1).changes.length, 2)
+  b.choose(1)
+  assert.equal(log.at(-1).current, undefined)
+  assert.equal(log.at(-1).previous.stage, 'branch')
+})
+
+test('只有直接订阅才额外采样。通知回调可以进下一级，已发布的页面不会重播', () => {
+  let samples = 0
+  const b = make({
+    commands: () => {
+      samples++
+      return ['attack', 'defend']
+    },
+  })
+  b.focus(1)
+  assert.equal(samples, 1)
+  const log = []
+  b.scope.on('menu:change', ({ data: { current } }) => {
+    log.push(current?.stage)
+    if (current?.stage === 'command') b.choose(0)
+  })
+  step(b)
+  assert.deepEqual(log, ['command', 'target'])
+  assert.equal(menuReadout(b).entries[0].key, 'enemy:0')
+  step(b)
+  assert.deepEqual(log, ['command', 'target'])
+  assert.deepEqual(b.events.diagnostics.issues, [])
+})

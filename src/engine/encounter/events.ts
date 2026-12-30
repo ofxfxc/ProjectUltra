@@ -1,4 +1,5 @@
 /** @file 战斗各阶段的拦截点与通知。 */
+import type { MenuChange } from './menu-change.ts'
 import type { BattleStatusDelta } from './status.ts'
 import type { TimingChart, StrikeGrade } from './strikes.ts'
 import type { TensionReadout, TargetReadout } from './readout.ts'
@@ -149,6 +150,8 @@ export interface BattleEvents {
   'menu:open': MenuSelection
   /** @brief 按钮逻辑已处理。行动是否提交请看 plan:after。 */
   'menu:after': MenuSelection
+  /** @brief 指令树或明细的增删、换序、锁定与恢复。按稳定键比较，重绘不派发。 */
+  'menu:change': MenuChange
   /** @brief 战斗光标移动到了另一个选项。 */
   'menu:focus': MenuSelection
   /** @brief 返回上级或撤销上一名队员的行动之前。 */

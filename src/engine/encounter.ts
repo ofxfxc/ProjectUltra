@@ -1,4 +1,11 @@
 import { Readouts } from './encounter/readout.ts'
+export {
+  menuReadout,
+  type MenuReadout,
+  type MenuChange,
+  type MenuEntryState,
+  type MenuEntryChange,
+} from './encounter/menu-change.ts'
 export { type BattleStatusDelta, statusReadout } from './encounter/status.ts'
 export {
   targetReadout,
@@ -514,8 +521,13 @@ export class Encounter {
     }
   }
 
+  /** @brief 入口的作者键，内置目标与明细回退到阵营或指令加原始下标。 */
+  optionKey(option: Option) {
+    return option.key ?? (option.side ?? this.action) + ':' + option.id
+  }
+
   private selection(index: number, option: Option): MenuSelection {
-    const key = option.key ?? (option.side ?? this.action) + ':' + option.id
+    const key = this.optionKey(option)
     return {
       battle: this,
       key,
