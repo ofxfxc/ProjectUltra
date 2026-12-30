@@ -20,6 +20,7 @@ export function observation(game: Game, keys?: Pick<WorldInput, 'held' | 'presse
   return {
     actors,
     world: w,
+    escort: w.followerStatus(0),
     patrol: (id: string) => w.agent(id)?.state,
     shot: d?.current,
     moving: !!d?.rig.moving,
@@ -38,6 +39,8 @@ export type ObservationFrame = ReturnType<typeof observation>
 function check(row: Fact, frame: ObservationFrame) {
   const { world, actors } = frame
   switch (row.type) {
+    case 'escort':
+      return row.state === frame.escort
     case 'always':
       return true
     case 'gate':

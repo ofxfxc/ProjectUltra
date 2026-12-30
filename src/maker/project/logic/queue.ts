@@ -17,6 +17,20 @@ export function idle(w: World) {
 }
 function perform(a: Order, w: World) {
   switch (a.type) {
+    case 'hold':
+      w.orderFollower(0, { mode: 'stay', facing: a.dir === 'keep' ? undefined : a.dir })
+      return
+    case 'depart':
+      w.orderFollower(0, {
+        mode: 'go',
+        target: { x: a.x, y: a.y },
+        speed: a.speed,
+        facing: a.dir === 'keep' ? undefined : a.dir,
+      })
+      return
+    case 'recall':
+      w.orderFollower(0, { mode: 'return', speed: a.speed })
+      return
     case 'wire':
       send(w, a.channel, a.write)
       return

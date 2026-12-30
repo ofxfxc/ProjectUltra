@@ -1,5 +1,5 @@
 /** @file 房间规则的可保存描述。代码扩展可直接将任意谓词和动作交给 TriggerSet。 */
-import type { Direction, Rect, TriggerEdge } from '../../../engine/index.ts'
+import type { Direction, Rect, TriggerEdge, FollowerStatus } from '../../../engine/index.ts'
 import type { GardenTile } from '../../../kit/index.ts'
 import type { PatchKey } from '../ground.ts'
 import type { Channel, Write } from '../signals.ts'
@@ -14,11 +14,12 @@ export const checks = [
   'tile',
   'facing',
   'patrol',
+  'escort',
   'stock',
   'key',
   'always',
 ] as const
-export const orders = ['wire', 'call', 'focus', 'sound'] as const
+export const orders = ['wire', 'call', 'focus', 'sound', 'depart', 'hold', 'recall'] as const
 export const comparisons = ['all', 'any', 'one'] as const
 export const phases = ['enter', 'pulse', 'leave'] as const
 export const stocks = ['money', 'bag', 'leader', 'ally'] as const
@@ -35,6 +36,15 @@ export const keys = [
   'next',
 ] as const
 export const states = ['patrol', 'alert', 'chase', 'search', 'return'] as const
+export const escortStates = [
+  'trail',
+  'holding',
+  'moving',
+  'arrived',
+  'returning',
+  'blocked',
+] as const satisfies readonly FollowerStatus[]
+export const escortSpeed = [1, 960] as const
 export const sounds = [
   'notice',
   'bellLow',
@@ -78,6 +88,7 @@ export type Fact = { not?: boolean } & (
   | { type: 'tile'; actor: string; tile: GardenTile }
   | { type: 'facing'; actor: string; dir: Direction }
   | { type: 'patrol'; actor: string; state: (typeof states)[number] }
+  | { type: 'escort'; state: FollowerStatus }
   | { type: 'stock'; stock: (typeof stocks)[number]; min: number }
   | { type: 'key'; key: (typeof keys)[number]; held: boolean }
   | { type: 'always' }
@@ -87,6 +98,9 @@ export type Fact = { not?: boolean } & (
 export type Order = { phase: TriggerEdge['phase'] } & (
   | { type: 'wire'; channel: Channel; write: Write }
   | { type: 'call'; actor: string }
+  | { type: 'depart'; x: number; y: number; speed: number; dir: Direction | 'keep' }
+  | { type: 'hold'; dir: Direction | 'keep' }
+  | { type: 'recall'; speed: number }
   | { type: 'focus'; shot: string; snap: boolean }
   | { type: 'sound'; sound: (typeof sounds)[number] }
 )

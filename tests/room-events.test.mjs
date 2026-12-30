@@ -171,3 +171,54 @@ test('时钟越界、错误组合、无效引用格式和不支持的输入都�
   }
   assert.throws(() => readRules([base, base]), /logic\.1\.id/)
 })
+
+test('同伴抵达后发出信号再原地转向。读档和召回不会重复发奖或吞掉状态变化', () => {
+  const d = fresh()
+  d.map.behavior = 'absent'
+  d.map.guide = false
+  d.logic = [
+    rule(
+      'walk',
+      [{ type: 'always' }],
+      [{ type: 'depart', phase: 'enter', x: 560, y: 310, speed: 130, dir: 'up' }],
+      { once: true },
+    ),
+    rule(
+      'bell',
+      [{ type: 'escort', state: 'arrived' }],
+      [turn('D', 'toggle'), { type: 'hold', phase: 'enter', dir: 'left' }],
+    ),
+    rule('back', [gate('B')], [{ type: 'recall', phase: 'enter', speed: 240 }]),
+    rule('together', [gate('B'), { type: 'escort', state: 'trail' }], [turn('C')]),
+  ]
+  const g = load(d)
+  step(g, 8)
+  assert.equal(g.world.followerStatus(0), 'moving')
+  const snapshot = g.save()
+  for (let i = 0; i < 2; i++) {
+    if (i) assert.ok(g.restore(snapshot))
+    step(g, 280)
+    const p = g.world.followers[0]
+    assert.equal(g.world.followerStatus(0), 'holding')
+    assert.ok(g.world.has(wire('D')))
+    assert.deepEqual([p.x, p.y, p.dir], [560, 310, 'left'])
+    send(g.world, 'B', 'on')
+    step(g, 20)
+    assert.equal(g.world.followerStatus(0), 'returning')
+    assert.ok(!g.world.has(wire('C')))
+    step(g, 154)
+    assert.equal(g.world.followerStatus(0), 'trail')
+    assert.ok(g.world.has(wire('C')))
+  }
+  assert.deepEqual(g.events.diagnostics.issues, [])
+  g.dispose()
+})
+test('超出当前房间活动边界的目的地保留原值，并标为缺失连接，非法速度和朝向拒绝载入', () => {
+  const d = fresh()
+  const aim = { type: 'depart', phase: 'enter', x: 10, y: 305, speed: 128, dir: 'keep' }
+  const r = rule('walk', [{ type: 'always' }], [aim])
+  assert.deepEqual(missing(d, r), ['(10, 305)'])
+  for (const patch of [{ speed: 0 }, { dir: 'in' }, { x: -1 }, { y: Infinity }]) {
+    assert.throws(() => readRules([{ ...r, actions: [{ ...aim, ...patch }] }]), /logic.0.actions.0/)
+  }
+})

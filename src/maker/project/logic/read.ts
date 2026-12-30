@@ -8,6 +8,8 @@ import {
   checks,
   orders,
   states,
+  escortStates,
+  escortSpeed,
   stocks,
   sounds,
   keys,
@@ -42,6 +44,8 @@ function fact(raw: unknown, path: string): Fact {
   const type = pick(checks, r.type, path + '.type')
   const inverse = r.not === undefined ? {} : { not: bool(r.not, path + '.not') }
   switch (type) {
+    case 'escort':
+      return { type, ...inverse, state: pick(escortStates, r.state, path + '.state') }
     case 'always':
       return { type, ...inverse }
     case 'shot':
@@ -95,6 +99,21 @@ function order(raw: unknown, path: string): Order {
   const phase = pick(phases, r.phase, path + '.phase')
   const type = pick(orders, r.type, path + '.type')
   switch (type) {
+    case 'hold':
+    case 'depart': {
+      const dir = r.dir === 'keep' ? 'keep' : pick(facings, r.dir, path + '.dir')
+      if (type === 'hold') return { type, phase, dir }
+      return {
+        type,
+        phase,
+        dir,
+        speed: integer(r.speed, escortSpeed, path + '.speed'),
+        x: integer(r.x, [0, 768], path + '.x'),
+        y: integer(r.y, [0, 432], path + '.y'),
+      }
+    }
+    case 'recall':
+      return { type, phase, speed: integer(r.speed, escortSpeed, path + '.speed') }
     case 'wire':
       return {
         type,

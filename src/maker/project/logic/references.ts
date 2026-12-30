@@ -1,5 +1,6 @@
 /** @file 物件按标识连线。所引用的镜头或布景暂时拆掉时保留原始定义，便于撤销和修复。 */
 import type { District } from '../atlas.ts'
+import { travelLimits } from '../placement.ts'
 import { pinned } from '../pin.ts'
 import type { RoomRule } from './model.ts'
 
@@ -26,6 +27,11 @@ export function missing(page: District, rule: RoomRule) {
       absent.add(part.actor)
     if ('other' in part && !all.includes(part.other)) absent.add(part.other)
     if ('shot' in part && !page.lens?.shots.some((s) => s.id === part.shot)) absent.add(part.shot)
+    if (part.type === 'depart') {
+      const { x, y } = travelLimits(page.map)
+      if (part.x < x[0] || part.x > x[1] || part.y < y[0] || part.y > y[1])
+        absent.add('(' + part.x + ', ' + part.y + ')')
+    }
     if (part.type === 'tile' && !page.map.ground) absent.add('ground')
   }
   return [...absent]
