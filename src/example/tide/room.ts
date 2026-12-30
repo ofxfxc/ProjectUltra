@@ -97,10 +97,10 @@ const usher = { speaker: '@tide.keeper', voice: 3, portrait: 'tock' }
 const keeper: NPC = {
   id: 'keeper',
   name: '@tide.keeper',
-  x: 651,
-  y: 298,
-  passable: true,
-  interaction: { reach: 76 },
+  x: 669,
+  y: 293,
+  body: { x: -43, y: -29, w: 77, h: 47 },
+  interaction: { reach: 83 },
   requires: 'tide.mail',
   lines: [
     { ...usher, text: '@tide.address', unless: 'tide.done' },

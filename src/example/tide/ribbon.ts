@@ -35,7 +35,8 @@ const anchor: Record<string, number> = {
   'tide-star': 85,
   boat: 69,
   gull: 71,
-  keeper: 89,
+  keeper: 99,
+  postmark: 69,
   letter: 65,
 }
 

@@ -195,7 +195,7 @@ export const tidefold: Plugin = {
         () => {
           if (!w.has('tide.leave')) return
           w.record({ clear: 'tide.leave' })
-          w.travel('pier', { x: 605, y: 337 }, 'left')
+          w.travel('pier', { x: 495, y: 356 }, 'right')
         },
         { target: 'boat' },
       )
