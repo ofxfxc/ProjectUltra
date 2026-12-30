@@ -103,6 +103,9 @@ test('夜市开箱在两侧点亮地砖，未捡的掉落过档，带走后存�
   assert.ok(!has(g, 'tip'))
   assert.ok(g.world.interact('prop-kettle'))
   const count = g.bag[0].count
+  const parcel = g.world.entity('prop-kettle-prize')
+  assert.deepEqual({ x: parcel.x, y: parcel.y }, { x: 204, y: 112 })
+  assert.ok(g.world.navigation.reachable(g.world.hero, parcel))
   assert.ok(g.restore(g.save()))
   assert.ok(g.world.has(opened('prop-kettle')))
   assert.ok(has(g, 'tip') && has(g, 'kettle-prize'))

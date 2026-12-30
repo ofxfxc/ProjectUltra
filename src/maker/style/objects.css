@@ -215,3 +215,31 @@
 #piece-rules {
   color: var(--a);
 }
+
+#landing > div {
+  display: grid;
+  margin-top: 10px;
+  gap: 8px;
+}
+#landing > div > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#landing-place {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#landing-place input {
+  width: 100%;
+  padding-inline: 5px;
+}
+#landing-out {
+  font-size: 14px;
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+#landing-out[data-error] {
+  color: #ff9ab6;
+}

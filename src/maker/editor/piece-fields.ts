@@ -19,6 +19,7 @@ import { travelLimits } from '../project/placement.ts'
 import { languages } from '../project/draft.ts'
 import { listens, sends } from './board.ts'
 import { el, input, options, select, setText } from './dom.ts'
+import { landingPanel } from './landing-panel.ts'
 import { numeric } from './numeric.ts'
 import type { Session } from './state.ts'
 
@@ -31,7 +32,7 @@ export function iconName(s: Session, icon: Icon) {
 
 /** @brief DOM 只建立一次。连续移动或输入时不替换焦点所在的控件。 */
 export function pieceFields(s: Session, edit: ChangePiece) {
-  const sync: ((p: Piece) => void)[] = []
+  const sync: ((p: Piece) => void)[] = [landingPanel(s, edit)]
   const art = el<HTMLCanvasElement>('piece-sample')
   const ctx = art.getContext('2d')!
   const solid = input('piece-solid')

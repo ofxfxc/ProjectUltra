@@ -4,6 +4,7 @@ import { drawFixture, frame, text, type Ink } from '../../kit/index.ts'
 import type { Draft } from '../project/draft.ts'
 import { travelArea } from '../project/placement.ts'
 import { footprint, type Piece } from '../project/pieces.ts'
+import { showLanding } from './landing-panel.ts'
 import { link, type Board } from './board.ts'
 
 function guide(c: Ink, p: Piece, q: Piece, channel: string) {
@@ -84,6 +85,9 @@ export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
     bounds(c, chosen)
   }
   for (const [i, p] of pieces.entries()) if (chosen !== p) badge(c, p, i, false, visible.has(p.id))
-  if (chosen) badge(c, chosen, pieces.indexOf(chosen), true, visible.has(chosen.id))
+  if (chosen) {
+    badge(c, chosen, pieces.indexOf(chosen), true, visible.has(chosen.id))
+    showLanding(c, w, chosen, visible.has(chosen.id), d.locale)
+  }
   c.restore()
 }

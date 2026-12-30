@@ -499,6 +499,27 @@
                 <label id="piece-units"><span data-t="piece.amount"></span></label>
                 <label id="piece-rate"><span data-t="piece.chance"></span></label>
               </div>
+              <details id="landing" hidden>
+                <summary data-t="landing.title"></summary>
+                <div>
+                  <div id="landing-place">
+                    <label id="landing-dx-label"><span>ΔX</span></label>
+                    <label id="landing-dy-label"><span>ΔY</span></label>
+                    <label id="landing-radius-label"><span data-t="landing.radius"></span></label>
+                  </div>
+                  <label>
+                    <input id="landing-route" type="checkbox" />
+                    <span data-t="landing.route"></span>
+                  </label>
+                  <label>
+                    <input id="landing-clear" type="checkbox" />
+                    <span data-t="landing.clear"></span>
+                  </label>
+                  <output id="landing-out"></output>
+                  <small data-t="landing.info"></small>
+                  <button id="landing-auto" data-t="landing.auto"></button>
+                </div>
+              </details>
               <div class="piece-wire">
                 <div class="pair">
                   <label>

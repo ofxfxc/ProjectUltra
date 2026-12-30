@@ -2,6 +2,7 @@
 import type { Game, ObjectLife, Plugin, Reward, World } from '../../engine/index.ts'
 import { savePoint, sfx } from '../../player/index.ts'
 import type { Piece } from './pieces.ts'
+import { landingAt } from './landing.ts'
 import { send } from './signals.ts'
 import { activeLight, opened, prize, readPrize } from './fixtures.ts'
 import { flash, listenReceipts } from './receipt.ts'
@@ -31,11 +32,13 @@ function openChest(game: Game, p: Piece) {
     return false
   }
   const { gift, amount, chance } = p
-  const at = { x: p.x + (p.x < 384 ? 43 : -43), y: p.y }
-  const result = game.loot.drop(prize(p.id), at, [
-    { prefab: prizePrefab, data: { gift, amount }, weight: chance },
-    { weight: 100 - chance },
-  ])
+  const { at, search } = landingAt(w, p)
+  const result = game.loot.drop(
+    prize(p.id),
+    at,
+    [{ prefab: prizePrefab, data: { gift, amount }, weight: chance }, { weight: 100 - chance }],
+    search,
+  )
   // 取消或位置被堵住时允许再尝试。抽到空的也必须记录已开。
   if (result !== 'spawned' && result !== 'empty') return false
   w.record({ set: mark })

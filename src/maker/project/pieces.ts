@@ -3,6 +3,7 @@ import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
+import { readLanding, type Landing } from './landing.ts'
 import { travelLimits, type Placement } from './placement.ts'
 import { integer, object, pick, translated, valid, type Translation } from './schema.ts'
 
@@ -31,6 +32,7 @@ export interface Piece extends Point {
   reach: number
   gift: (typeof grants)[number]
   amount: number
+  landing?: Landing
   chance: number
   write: (typeof pulses)[number]
   channel: Channel
@@ -110,6 +112,7 @@ export function readPieces(value: unknown, map: Placement) {
       watch: pick(channels, p.watch, name + '.watch'),
       gift: pick(grants, p.gift, name + '.gift'),
       amount: integer(p.amount, limits.amount, name + '.amount'),
+      ...(p.landing === undefined ? {} : { landing: readLanding(p.landing, name + '.landing') }),
       chance: integer(p.chance, limits.chance, name + '.chance'),
       reach: integer(p.reach, limits.reach, name + '.reach'),
       write: pick(pulses, p.write, name + '.write'),

@@ -108,6 +108,7 @@ export function marketStalls() {
     }),
     put('kettle', 256, 108, 'drop', {
       label: text.kettleName,
+      landing: { dx: -52, dy: 4, radius: 36, route: true, clear: true },
       show: 'safe',
       gift: 'tea',
       amount: 2,

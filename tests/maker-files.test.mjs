@@ -121,6 +121,7 @@ test('所有模块同时写满，三语文本含需转义的尖括号，单页�
     for (const [field, size] of Object.entries(textLimits)) d.lines[tag][field] = '<'.repeat(size)
     for (const p of d.pieces) {
       p.text[tag] = '<'.repeat(messageLength)
+      p.landing = { dx: -720, dy: -332, radius: 432, route: true, clear: true }
       p.label ??= {}
       p.label[tag] = '<'.repeat(promptLength)
     }

@@ -207,6 +207,7 @@ test('物件导入逐项校验。出现条件、通道和 ID 只接受声明值�
     y: 460,
     icon: 'other',
     text: null,
+    landing: { dx: 0, dy: 0, route: true, clear: true, radius: -1 },
     label: { 'zh-CN': '看', en: 'line\nnew', ja: '' },
   })) {
     assert.throws(() => readDraft(field({ ...base, [key]: value })), new RegExp('pieces.0.' + key))
