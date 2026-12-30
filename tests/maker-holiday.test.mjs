@@ -139,3 +139,37 @@ test('先试电梯再离开踏板，独立等待、归队与落物不重复', ()
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('小棠和小墨在时间线命中点跨过准备帧，收招第一帧对应伸展最远的动作', async () => {
+  const { impactTime } = await import('../src/engine/encounter/playback.ts')
+  const { actionPose, spriteCostume, sampleSprite } = await import('../src/player/index.ts')
+  const { art } = dayOff()
+  const row = { plan: { command: { kind: 'attack' } } }
+  const battle = {
+    stage: 'log',
+    elapsed: 0,
+    combat: { party: [{ id: 'lan' }, { id: 'ember' }], results: [row] },
+  }
+  for (const index of [0, 1]) {
+    const frame = (dt) => {
+      battle.elapsed = impactTime(row) + dt
+      const action = actionPose(battle)
+      const { poses, slots } = spriteCostume({
+        place: 'party',
+        x: 77,
+        y: 62,
+        pose: 'attack',
+        index,
+        time: 3,
+        action,
+        battle,
+      })
+      const asset = art.sources.find((v) => v.id === art.bindings[slots[0]].source).asset
+      const { frame, name } = sampleSprite(asset, poses, 3)
+      return [name, (frame.y / 46) * 7 + frame.x / 60]
+    }
+    assert.deepEqual(frame(-1 / 60), ['attack.prepare', 8])
+    assert.deepEqual(frame(0), ['attack.recover', 9])
+    assert.deepEqual(frame(1 / 60), ['attack.recover', 9])
+  }
+})

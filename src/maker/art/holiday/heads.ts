@@ -8,7 +8,6 @@ import {
   dark,
   slate,
   wet,
-  plum,
   bark,
   brick,
   coral,
@@ -103,9 +102,9 @@ function fringe(p: Pixel, { shadow, side, back, sway, blink }: Look) {
         if (side) p.rect(5, 11, 2, 2, sun)
       }
       for (const a of side ? [3] : [-3, 3]) {
-        p.rect(a - 1, 9, 2, blink ? 1 : 3, shadow ? lamp : ink)
+        if (!blink) p.rect(a - 1, 9, 2, 3, shadow ? lamp : ink)
         if (!blink && !shadow) p.rect(a, 11, 1, 1, bark)
-        if (blink) p.rect(a - 1, 10, 2, 1, shadow ? amber : plum)
+        if (blink) p.rect(a - 2, 10, 4, 1, shadow ? amber : ink)
         if (!shadow) p.rect(a + (a < 0 ? -2 : 0), 12, 2, 1, cheek)
       }
       if (!shadow) p.rect(side ? 4 : -1, 13, 2, 1, brick)

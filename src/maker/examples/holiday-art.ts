@@ -4,6 +4,7 @@ import type { Locale } from '../project/draft.ts'
 import { sign } from './holiday-lines.ts'
 import { horizon, cirrus } from '../art/holiday/sky.ts'
 import { skyline, blocks } from '../art/holiday/city.ts'
+import { umbrella, scarf } from '../art/holiday/fighter.ts'
 import { fixtures } from '../art/holiday/fixtures.ts'
 import { linen } from '../art/holiday/linen.ts'
 import { cable, windsock } from '../art/holiday/wind.ts'
@@ -14,6 +15,8 @@ import { tang, mica } from '../art/holiday/walk.ts'
 
 export const skies = ['horizon', 'cirrus', 'skyline', 'blocks', 'cable'] as const
 const sources = {
+  umbrella,
+  scarf,
   fixtures,
   linen,
   tangFace,
@@ -65,6 +68,8 @@ export function holidayArt(locale: Locale): ArtBook {
     bindings['portrait/' + i] = { source, scale: 2, flip: !!i }
     bindings['card/' + (i ? 'ember' : 'lan')] = { source, scale: 1 }
   }
+  bindings['party/lan'] = { source: 'umbrella', scale: 2 }
+  bindings['party/ember'] = { source: 'scarf', scale: 2 }
   put('east1', 'fixtures', { aliases: { idle: 'dark', off: 'dark', on: 'arrows' } })
   put('mail', 'fixtures', { aliases: { idle: 'mail', off: 'mail', on: 'open' } })
   put('mail-prize', 'fixtures', { aliases: { idle: 'tea' } })
