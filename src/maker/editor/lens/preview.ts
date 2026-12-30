@@ -90,7 +90,7 @@ export class LensPreview {
     try {
       c.imageSmoothingEnabled = false
       drawMap(c, this.game, 0.6 + (t * shot.duration) / 1000, true)
-      if (grid) guides(c)
+      if (grid) guides(c, camera)
     } finally {
       c.restore()
     }

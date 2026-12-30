@@ -18,6 +18,8 @@ export function lensPose(s: Shot): Partial<CameraPose> {
   return {
     x: s.x,
     y: s.y,
+    cx: s.cx,
+    cy: s.cy,
     tilt: s.tilt * rad,
     yaw: s.yaw * rad,
     roll: s.roll * rad,

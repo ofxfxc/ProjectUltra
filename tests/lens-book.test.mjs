@@ -50,6 +50,8 @@ test('拖动取景器时间条得到的镜头和运行中使用的镜头一致�
       plan = (d.lens = freshLens())
     const [a, b] = plan.shots.slice(1)
     b.ease = ease
+    b.cx = 260
+    b.cy = 334
     const g = new Game(makeGame(d)),
       view = worldCamera(g.world)
     assert.ok(view.director.select(a.id, true))
@@ -63,4 +65,24 @@ test('拖动取景器时间条得到的镜头和运行中使用的镜头一致�
     }
     g.dispose()
   }
+})
+
+test('落点可独立于地图焦点移动，老剧本默认屏幕居中，非法值不改变镜头簿', () => {
+  const plan = freshLens()
+  const s = plan.shots[0]
+  delete s.cx
+  delete s.cy
+  const book = new LensBook(plan)
+  book.select(0)
+  assert.equal(book.shot.cx, 384)
+  assert.equal(book.shot.cy, 216)
+  for (const change of [{ cx: -1 }, { cy: 433 }, { cy: 216.25 }, { cx: null }])
+    assert.throws(() => book.patch(change))
+  book.patch({ cx: 192, cy: 280, follow: 100 })
+  const leader = { x: 648, y: 124 }
+  const camera = previewCamera(book.shot, book.shot, 1, leader)
+  const pos = camera.project(leader)
+  assert.equal(pos.x, 192)
+  assert.equal(pos.y, 280)
+  assert.deepEqual(camera.unproject(pos), { ...leader, z: 0 })
 })

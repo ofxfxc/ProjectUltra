@@ -115,7 +115,12 @@ export function pilot(
     )
       redraw()
   }
-  drag(screen, b, signal, (from, to, shot) => turn(shot, (to.x - from.x) * 0.25, (from.y - to.y) * 0.2))
+  drag(screen, b, signal, (from, to, shot, e) => {
+    if (!e.shiftKey) return turn(shot, (to.x - from.x) * 0.25, (from.y - to.y) * 0.2)
+    const cx = whole(shot.cx + to.x - from.x, lensLimits.cx)
+    const cy = whole(shot.cy + to.y - from.y, lensLimits.cy)
+    if (b.patch({ cx, cy }, 'compose')) redraw()
+  })
   screen.addEventListener(
     'wheel',
     (e) => {

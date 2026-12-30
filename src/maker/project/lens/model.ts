@@ -6,6 +6,9 @@ import type { PatchKey } from '../ground.ts'
 export const lensLimits = {
   x: [0, 768],
   y: [0, 432],
+  /** @brief 对焦位置在屏幕上的落点。与地图坐标分开，满跟随时也可留出视线空间。 */
+  cx: [0, 768],
+  cy: [0, 432],
   tilt: [0, 78],
   yaw: [-180, 180],
   roll: [-45, 45],
@@ -46,6 +49,8 @@ export function flatShot(id = 'view-0'): Shot {
     id,
     x: 384,
     y: 216,
+    cx: 384,
+    cy: 216,
     tilt: 0,
     yaw: 0,
     roll: 0,
@@ -62,8 +67,8 @@ export function freshLens(): LensPlan {
   return {
     shots: [
       flatShot(),
-      { ...flatShot('view-1'), tilt: 36, zoom: 109, follow: 65 },
-      { ...flatShot('view-2'), tilt: 56, yaw: -16, zoom: 125, distance: 850, follow: 94 },
+      { ...flatShot('view-1'), cy: 252, tilt: 36, zoom: 109, follow: 65 },
+      { ...flatShot('view-2'), cy: 270, tilt: 56, yaw: -16, zoom: 125, distance: 850, follow: 94 },
     ],
     pixel: 2,
     screenWalk: true,

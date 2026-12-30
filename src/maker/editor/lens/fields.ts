@@ -51,7 +51,7 @@ function numberField(
   }
 }
 
-const sliders = ['tilt', 'yaw', 'roll', 'zoom', 'follow', 'distance'] as const
+const sliders = ['tilt', 'yaw', 'roll', 'zoom', 'follow', 'distance', 'cx', 'cy'] as const
 function framing(s: Session, b: LensBook, refresh: () => void) {
   const t = s.tr
   const make = (key: keyof typeof lensLimits, node = input('shot-' + key)) =>

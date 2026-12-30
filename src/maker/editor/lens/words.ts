@@ -13,9 +13,9 @@ export const lensWords = {
   'lens.right': ['向后移', 'Move later', '後へ移動'],
   'lens.delete': ['删除', 'Delete', '削除'],
   'lens.drag': [
-    '在画面上拖动或用方向键转动镜头。滚轮调整缩放。',
-    'Drag the view or use arrow keys to orbit. Scroll to zoom.',
-    '画面をドラッグするか矢印キーで回転。ホイールで拡大・縮小。',
+    '拖动或用方向键旋转，滚轮缩放。按住 Shift 拖动画面可调整焦点在屏幕上的位置。',
+    'Drag or use arrow keys to orbit. Scroll to zoom. Shift-drag to reposition the focus on screen.',
+    'ドラッグか矢印キーで回転。ホイールで拡大・縮小。Shift を押しながらドラッグすると画面内の焦点を移動。',
   ],
   'lens.play': ['▶ 预演', '▶ Preview', '▶ 再生'],
   'lens.pause': ['Ⅱ 暂停', 'Ⅱ Pause', 'Ⅱ 一時停止'],
@@ -38,7 +38,7 @@ export const lensWords = {
   'lens.area': ['框选', 'Region', '範囲指定'],
   'lens.focusNote': [
     '在小地图上选择焦点。跟随为 100% 时镜头始终对准队长。',
-    'Pick a focus on the map. At 100% tracking the camera centers on the leader.',
+    'Pick a focus on the map. At 100% tracking, the leader stays at the chosen screen position.',
     '地図で注視点を指定。追従が 100% のときは先頭の位置に固定されます。',
   ],
   'lens.pawnNote': [
@@ -56,6 +56,8 @@ export const lensWords = {
   'lens.space': ['透视', 'Perspective', '遠近'],
   'lens.x': ['焦点 X', 'Focus X', '注視点 X'],
   'lens.y': ['焦点 Y', 'Focus Y', '注視点 Y'],
+  'lens.cx': ['落点 X', 'Screen X', '画面 X'],
+  'lens.cy': ['落点 Y', 'Screen Y', '画面 Y'],
   'lens.tilt': ['倾角 °', 'Tilt °', '傾き °'],
   'lens.yaw': ['转向 °', 'Yaw °', '向き °'],
   'lens.roll': ['翻滚 °', 'Roll °', 'ロール °'],

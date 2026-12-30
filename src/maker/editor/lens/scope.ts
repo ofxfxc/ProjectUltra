@@ -3,7 +3,7 @@ import type { Point, Projection } from '../../../engine/index.ts'
 import type { Shot } from '../../project/lens/model.ts'
 import type { Ink } from '../../../kit/index.ts'
 
-export function guides(c: Ink) {
+export function guides(c: Ink, { pose }: Projection) {
   c.save()
   c.beginPath()
   for (let n = 1; n <= 2; n++) {
@@ -16,6 +16,13 @@ export function guides(c: Ink) {
   c.strokeStyle = '#ffffff80'
   c.stroke()
   c.strokeRect(32.5, 18.5, 703, 395)
+  const { cx, cy } = pose
+  c.fillStyle = '#060510'
+  c.fillRect(cx - 9, cy - 2, 18, 4)
+  c.fillRect(cx - 2, cy - 9, 4, 18)
+  c.fillStyle = '#7ffff0'
+  c.fillRect(cx - 8, cy - 1, 16, 2)
+  c.fillRect(cx - 1, cy - 8, 2, 16)
   c.restore()
 }
 

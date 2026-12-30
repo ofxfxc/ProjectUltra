@@ -24,7 +24,10 @@ function readShot(v: unknown, i: number, used: Set<string>): Shot {
   valid(typeof id === 'string' && /^[a-z][a-z0-9_-]{0,39}$/.test(id) && !used.has(id), at + '.id')
   used.add(id)
   const shot = flatShot(id)
-  for (const key of lensKeys) shot[key] = integer(row[key], lensLimits[key], at + '.' + key)
+  for (const key of lensKeys) {
+    if ((key === 'cx' || key === 'cy') && row[key] === undefined) continue
+    shot[key] = integer(row[key], lensLimits[key], at + '.' + key)
+  }
   valid(!shot.distance || shot.distance >= 360, at + '.distance')
   shot.ease = pick(eyeEase, row.ease, at + '.ease')
   if (row.when !== undefined) shot.when = pick(patchKeys, row.when, at + '.when')
