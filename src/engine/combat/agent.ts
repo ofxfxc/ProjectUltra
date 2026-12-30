@@ -1,6 +1,6 @@
 /** @file 每个敌方实例有自己的局部记忆、确定性随机流、冷却与选招规则。 */
 import { synchronous } from '../events/diagnostics.ts'
-import { drawMove, type MoveDecision } from './moves.ts'
+import { drawMove, type MoveDecision, type MoveProbe } from './moves.ts'
 import { Dice } from '../events/dice.ts'
 import { Memory } from '../events/memory.ts'
 import { present } from './rules.ts'
@@ -10,7 +10,8 @@ import type { EnemyTurn, Intent } from '../encounter/model.ts'
 /** @brief 单个招式的候选条件、相对权重与冷却。cooldown 为再次可用前跳过的完整回合数。 */
 export interface EnemyMove {
   id: string
-  when?: (ctx: EnemyTurn) => boolean
+  /** @brief 同步判断。可选地通过 observe 记录真实读数，调试器无需重跑条件。 */
+  when?: (ctx: EnemyTurn, observe?: MoveProbe) => boolean
   weight?: number | ((ctx: EnemyTurn) => number)
   /** @brief 非零权重候选中，只有最高优先级参与加权抽取。未指定时为 0。 */
   priority?: number

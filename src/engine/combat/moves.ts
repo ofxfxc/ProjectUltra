@@ -3,6 +3,16 @@ import { synchronous } from '../events/diagnostics.ts'
 import type { EnemyTurn } from '../encounter/model.ts'
 import type { EnemyMove } from './agent.ts'
 
+/** @brief 条件评估时由作者标出的事实。没有上一波等情况下 value 可缺失。 */
+export interface MoveObservation {
+  readonly id: string
+  readonly value: number | string | boolean | undefined
+  readonly matched: boolean
+}
+
+/** @brief 只在本次选招检查期间可用。每个招式最多记录 32 项，超出或延迟记录不影响决策。 */
+export type MoveProbe = (id: string, value: MoveObservation['value'], matched: boolean) => void
+
 /** @brief 选招时一个候选的快照。未通过条件时不计算权重，冷却单位为完整回合。 */
 export interface MoveRating {
   readonly id: string
@@ -11,6 +21,7 @@ export interface MoveRating {
   readonly used: number
   readonly limit?: number
   readonly weight?: number
+  readonly observations?: readonly MoveObservation[]
   readonly blocked?: 'spent' | 'cooldown' | 'condition' | 'weight' | 'priority'
 }
 
@@ -29,14 +40,50 @@ export function drawMove(ctx: EnemyTurn, moves: readonly EnemyMove[]): MoveDecis
     const used = agent.timesUsed(id)
     const cooldown = agent.cooldown(id)
     let blocked: MoveRating['blocked']
+    let samples: MoveObservation[] | undefined
     if (limit !== undefined && used >= limit) blocked = 'spent'
     else if (cooldown) blocked = 'cooldown'
     else if (when) {
-      const allowed = when(ctx)
-      synchronous(allowed)
-      if (!allowed) blocked = 'condition'
+      let open = true
+      try {
+        const allowed = when(ctx, (id, value, matched) => {
+          if (
+            !open ||
+            (samples?.length ?? 0) >= 32 ||
+            typeof id !== 'string' ||
+            typeof matched !== 'boolean'
+          )
+            return
+          if (
+            value !== undefined &&
+            typeof value !== 'boolean' &&
+            typeof value !== 'string' &&
+            !Number.isFinite(value)
+          )
+            return
+          ;(samples ??= []).push(
+            Object.freeze({
+              id: id.slice(0, 120),
+              value: typeof value === 'string' ? value.slice(0, 192) : value,
+              matched,
+            }),
+          )
+        })
+        synchronous(allowed)
+        if (!allowed) blocked = 'condition'
+      } finally {
+        open = false
+      }
     }
-    return { id, priority, cooldown, used, limit, blocked }
+    return {
+      id,
+      priority,
+      cooldown,
+      used,
+      limit,
+      blocked,
+      ...(samples && { observations: Object.freeze(samples) }),
+    }
   })
   let best = -Infinity
   for (const [i, item] of choices.entries()) {
