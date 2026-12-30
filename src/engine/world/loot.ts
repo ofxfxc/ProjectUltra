@@ -2,7 +2,8 @@
 import type { Reward } from '../campaign.ts'
 import { Exclusive } from '../events/exclusive.ts'
 import type { Game } from '../game.ts'
-import type { NPC } from './model.ts'
+import { resolveDrop, type DropEntry, type DropResult, type DropEvents } from './drops.ts'
+import type { NPC, Point } from './model.ts'
 
 /** @brief 拾取是否成功。满栈、取消、无效请求及目标已改变都不发奖励。 */
 export type PickupResult = 'taken' | 'full' | 'missing' | 'changed' | 'cancelled' | 'invalid' | 'busy'
@@ -16,7 +17,7 @@ export interface PickupRequest {
 }
 
 /** @brief 拾取过程的拦截和结果。按对象 ID 过滤。 */
-export interface LootEvents {
+export interface LootEvents extends DropEvents {
   /** @brief 物件仍可见时调整奖励和上限，或取消本次领取。 */
   'pickup:before': PickupRequest
   /** @brief 领取结果。成功时库存与场景已经同时生效。 */
@@ -39,10 +40,18 @@ export class Loot {
   private readonly game: Game
   private readonly grant: Grant
   private readonly taking = new Exclusive()
+  private readonly dropping = new Exclusive()
   /** @internal */
   constructor(game: Game, grant: Grant) {
     this.game = game
     this.grant = grant
+  }
+
+  /** @brief 由游戏随机流按条件和权重投放一个物件，寻找附近可行走的落点。 */
+  drop(id: string, at: Point, entries: readonly DropEntry[], radius = 48): DropResult {
+    return this.dropping.run<DropResult>(this.game.events, 'Loot.drop', 'busy', () =>
+      resolveDrop(this.game, id, at, entries, radius),
+    )
   }
 
   /** @brief 领取当前房间的一个可见物件。距离由交互系统或调用方决定。 */

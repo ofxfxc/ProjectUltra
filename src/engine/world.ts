@@ -271,9 +271,10 @@ export class World {
   /** @brief 仅投放到未占用的 ID，保留隐藏对象和已移除的原始对象。 */
   spawn(value: Omit<Entity, 'room'> & { room?: string }) {
     const { id, room = this.room.id } = value
+    const origin = room === this.room.id ? this.scene : undefined
     return this.mutate(
       { action: 'put', world: this, id, room, instance: { ...value, room } },
-      (before) => !before && !this.objects.get(room, id),
+      (before) => !origin?.disposed && !before && !this.objects.get(room, id),
     )
   }
 

@@ -207,6 +207,32 @@ export const deliveries: Plugin = {
 
 `world.spawn` 只在指定 ID 空闲时放置，避免意外盖掉剧情角色或已经消失的原始物件。需要主动覆盖时使用 `world.place`。
 
+## 按条件投放战利品
+
+在 `project.prefabs` 登记 `parcel`，可以沿用上面的领取插件。此例在获胜并返回世界后抽一次。允许放空的概率为四分之一。点亮信标后额外加入一个有特殊标记的候选项。脚本可按敌人、胜利方式或剧情进度自由生成表。
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+export const salvage: Plugin = {
+  id: 'harbour/salvage', api: 1,
+  setup(api) {
+    api.on('battle:closed', ({ data: { game, battle, result } }) => {
+      if (result !== 'won') return
+      game.loot.drop('parcel/' + battle.id, game.world.hero, [
+        { prefab: 'parcel', weight: 3 },
+        { weight: 1 },
+        { requires: 'beacon', prefab: 'parcel', weight: 2, data: { rare: true } },
+      ])
+    })
+  },
+}
+```
+
+`drop:before` 可修改 `entries`、`at` 和 `radius`。默认在中心 48 像素内找最近可站立的点，传 0 表示原地。舞台事件也能单独调用 `openGround(room, point, radius, world.npcs)`。这是几何距离，封闭房间中的连通性需要另外检查。
+
+`drop:result` 会报告 `spawned`、`empty`、`blocked`、`cancelled` 或 `invalid`。战斗未结束或重复调用时直接返回 `busy`。不同模板可代表包裹、会移动的对象、临时机关等。相同 ID 已占用时不会覆盖。需要限制整个章节只抽一次时，在自己的剧情标记里记录机会已用，连同空抽结果一并保存。
+
 ## 留在视野内才触发
 
 给布告牌加上 `notice` 标签。下例让玩家朝向布告牌连续看够 0.3 秒后，在附近反复发出提示。两块布告牌可以分别亮起。转身、远离、视线被墙挡住或牌子被替换时，各自的提示停止。可以在绘图层接收 `user:glow`，也可把它接到音效或剧情上。

@@ -271,6 +271,18 @@
     "en": "A line and its visible choices are ready.",
     "ja": "台詞と現在選べる選択肢が確定しました。"
   },
+  "drop:before": {
+    "target": "id",
+    "cancel": true,
+    "en": "Change the destination or drop table before sampling. Cancelling consumes no random draw.",
+    "ja": "抽選前に落下地点や候補を変更できます。キャンセルしても乱数は進みません。"
+  },
+  "drop:result": {
+    "target": "id",
+    "cancel": false,
+    "en": "The drop request resolved. Includes the entity if it is still present.",
+    "ja": "抽選と配置の結果です。残っていれば配置した物の情報が届きます。"
+  },
   "enemy:enter": {
     "target": "agent.id",
     "cancel": false,

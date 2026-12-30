@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 110 个具名事件，其中 34 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 112 个具名事件，其中 35 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -23,7 +23,7 @@ export const inspect: Plugin = {
 }
 ```
 
-[`action`](#signal-action) · [`activity`](#signal-activity) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`dialogue`](#signal-dialogue) · [`enemy`](#signal-enemy) · [`game`](#signal-game) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`pickup`](#signal-pickup) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`team`](#signal-team) · [`tile`](#signal-tile) · [`wave`](#signal-wave) · [`world`](#signal-world)
+[`action`](#signal-action) · [`activity`](#signal-activity) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`dialogue`](#signal-dialogue) · [`drop`](#signal-drop) · [`enemy`](#signal-enemy) · [`game`](#signal-game) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`pickup`](#signal-pickup) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`team`](#signal-team) · [`tile`](#signal-tile) · [`wave`](#signal-wave) · [`world`](#signal-world)
 
 <a id="signal-action"></a>
 
@@ -126,6 +126,15 @@ export const inspect: Plugin = {
 | <a id="signal-dialogue-focus"></a>[`dialogue:focus`](../src/engine/world/events.ts#L119) | 对话光标换到了另一个可见选项。 | — | `npc` | `{ world: World; npc: string; index: number }` |
 | <a id="signal-dialogue-line"></a>[`dialogue:line`](../src/engine/world/events.ts#L117) | 当前可见台词和分支就绪。 | — | `npc` | `{ world: World; npc: string; line: Dialogue }` |
 
+<a id="signal-drop"></a>
+
+## drop
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-drop-before"></a>[`drop:before`](../src/engine/world/drops.ts#L31) | 按剧情条件过滤并抽样之前。取消不消耗随机数。 | 是 | `id` | `DropRequest` |
+| <a id="signal-drop-result"></a>[`drop:result`](../src/engine/world/drops.ts#L33) | 报告抽取和放置结果。物件仍存在时附带实例描述。 | — | `id` | `{ game: Game; id: string; room: string; result: DropResult; instance?: Entity }` |
+
 <a id="signal-enemy"></a>
 
 ## enemy
@@ -226,8 +235,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-pickup-before"></a>[`pickup:before`](../src/engine/world/loot.ts#L21) | 物件仍可见时调整奖励和上限，或取消本次领取。 | 是 | `npc.id` | `PickupRequest` |
-| <a id="signal-pickup-result"></a>[`pickup:result`](../src/engine/world/loot.ts#L23) | 领取结果。成功时库存与场景已经同时生效。 | — | `npc.id` | `PickupRequest & { result: PickupResult }` |
+| <a id="signal-pickup-before"></a>[`pickup:before`](../src/engine/world/loot.ts#L22) | 物件仍可见时调整奖励和上限，或取消本次领取。 | 是 | `npc.id` | `PickupRequest` |
+| <a id="signal-pickup-result"></a>[`pickup:result`](../src/engine/world/loot.ts#L24) | 领取结果。成功时库存与场景已经同时生效。 | — | `npc.id` | `PickupRequest & { result: PickupResult }` |
 
 <a id="signal-plan"></a>
 
