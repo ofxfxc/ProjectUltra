@@ -74,6 +74,10 @@ export function paintField(
   state.button = plan.controls && !hidePrompt ? viewSwitch(game, view) : undefined
   state.prompt = hidePrompt
     ? undefined
-    : drawPrompt(c, game, { project, avoid: state.button ? [state.button.style] : [] })
+    : drawPrompt(c, game, {
+        project,
+        visible: (npc) => field.visibleBounds(npc.id),
+        avoid: state.button ? [state.button.style] : [],
+      })
   drawViewSwitch(c, state.button, camera)
 }

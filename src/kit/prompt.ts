@@ -1,5 +1,6 @@
 /** @file 地图交互提示。按显示字形测量，避开队伍和邻近 NPC，可独立替换排版或绘制。 */
 import type { Game, Interaction, NPC, Point, Rect } from '../engine/index.ts'
+import { focusArt } from './focus-art.ts'
 import { castBody } from './areas.ts'
 import { frame, type Ink } from '../player/paint.ts'
 import { fontFace, fitLabel, limit } from '../player/typography.ts'
@@ -19,6 +20,8 @@ export interface PromptLayout extends Rect {
 export interface PromptOptions {
   /** @brief 把人物脚底转换成屏幕锚点。返回空值可隐藏镜头外的提示。 */
   project?: (at: Point) => (Point & { scale?: number }) | undefined
+  /** @brief 目标在屏幕上实际露出的区域。默认与图集包围盒合并，手写形状或投影物件也能留出空间。 */
+  visible?: (npc: NPC) => Rect | undefined
   key?: string
   name?: string
   size?: number
@@ -44,6 +47,7 @@ export function placePrompt(
   height: number,
   party: readonly Point[],
   occupied: readonly Rect[] = [],
+  subject?: Rect,
 ): Rect {
   const w = limit(width, 92, 1, 752)
   const h = limit(height, 34, 1, 416)
@@ -55,11 +59,29 @@ export function placePrompt(
   })
   if (rules.promptX !== undefined || rules.promptY !== undefined)
     return box(at.x + (rules.promptX ?? 0), at.y + (rules.promptY ?? -103))
-  const priority = [at, ...party].map(castBody)
-  const scale = at.scale ?? 1
-  const top = at.y - 62 * scale - h / 2
-  const under = at.y + 15 * scale + h / 2
-  const side = w / 2 + 32 * scale
+  const base = castBody(at)
+  const priority = [base, ...party.map(castBody)]
+  let left = base.x,
+    right = base.x + base.w,
+    head = base.y,
+    feet = base.y + base.h
+  if (
+    subject &&
+    [subject.x, subject.y, subject.w, subject.h].every(Number.isFinite) &&
+    subject.w > 0 &&
+    subject.h > 0
+  ) {
+    priority.push(subject)
+    left = Math.min(left, subject.x)
+    right = Math.max(right, subject.x + subject.w)
+    head = Math.min(head, subject.y)
+    feet = Math.max(feet, subject.y + subject.h)
+  }
+  const gap = 6 * (at.scale ?? 1)
+  const top = head - gap - h / 2
+  const under = feet + gap + h / 2
+  const west = left - gap - w / 2,
+    east = right + gap + w / 2
   let best = box(at.x, top),
     cost = Infinity
   for (const [cx, cy] of [
@@ -67,8 +89,10 @@ export function placePrompt(
     [at.x - w / 3, top],
     [at.x + w / 3, top],
     [at.x, under],
-    [at.x - side, at.y - 25],
-    [at.x + side, at.y - 25],
+    [west, at.y - 25],
+    [east, at.y - 25],
+    [west, (head + feet) / 2],
+    [east, (head + feet) / 2],
     [at.x - w / 3, under],
     [at.x + w / 3, under],
     [at.x, top - 52],
@@ -132,7 +156,11 @@ export function layoutPrompt(c: Ink, g: Game, options: PromptOptions = {}): Prom
     const p = location(actor)
     return p ? [p] : []
   })
-  const box = placePrompt(foot, rules, w, h, group, nearby)
+  const area =
+    rules.promptX === undefined && rules.promptY === undefined
+      ? focusArt(g, npc, foot, options.visible?.(npc))
+      : undefined
+  const box = placePrompt(foot, rules, w, h, group, nearby, area)
   return {
     ...box,
     npc,

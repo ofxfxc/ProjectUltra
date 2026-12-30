@@ -90,3 +90,36 @@ test('镜头投影同时影响提示和队友避让，目标在镜头后不显�
   assert.deepEqual(layoutPrompt(c, g), original)
   g.dispose()
 })
+
+test('宽幅图集和斜面投影都能排除提示区域，手动坐标仍然优先', async () => {
+  const { whale } = await import('../src/maker/art/market/whale.ts')
+  const draft = bowlOfMoonlight()
+  draft.art = {
+    format: 'ultra.art/1',
+    sources: [{ id: 'whale', name: 'Lamp', asset: whale() }],
+    bindings: { 'npc/prop-market': { source: 'whale', scale: 2, dx: 10, dy: -5 } },
+  }
+  const g = new Game(makeGame(draft)),
+    c = ink()
+  const project = (p) => (p.id === 'prop-market' ? { x: 384, y: 244 } : { x: 384, y: 340 })
+  assert.deepEqual(g.diagnostics.issues, [])
+  const big = { x: 242, y: 23, w: 304, h: 216 }
+  for (const name of ['鲸灯', 'Whalelight', 'クジラ灯']) {
+    const label = layoutPrompt(c, g, { name, project })
+    check(label)
+    assert.ok(!hit(label, big))
+    const projected = { x: 206, y: 15, w: 350, h: 260 }
+    const tilted = layoutPrompt(c, g, { name, project, visible: () => projected })
+    check(tilted)
+    assert.ok(!hit(tilted, projected))
+    assert.ok(!hit(tilted, body({ x: 384, y: 340 })))
+  }
+  const foot = { x: 384, y: 244 }
+  assert.deepEqual(placePrompt(foot, { promptX: 10, promptY: -90 }, 100, 30, [], [], big), {
+    x: 344,
+    y: 139,
+    w: 100,
+    h: 30,
+  })
+  g.dispose()
+})
