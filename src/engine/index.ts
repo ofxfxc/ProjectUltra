@@ -1,4 +1,5 @@
 /** @file ProjectUltra 独立引擎入口，导入时不启动浏览器或游戏。 */
+export { Transform3, type Pose3 } from './view/transform.ts'
 export { CameraRig, type CameraOptions } from './view/rig.ts'
 export type { CameraMove, CameraFrame, CameraEvents } from './view/events.ts'
 export * from './arena.ts'
