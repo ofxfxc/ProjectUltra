@@ -1,5 +1,5 @@
 /** @file 夜邮局。对称铜皮屋顶、摆钟、分信格与窗口里的信封。四帧共用砖缝和屋瓦。 */
-import { strip } from './frames.ts'
+import { strip } from '../strip.ts'
 import {
   type Pixel,
   tile,

@@ -1,5 +1,5 @@
 /** @file 小车、链盘、前篮与车铃。车轮贴地，只有铃和丝带在动。 */
-import { strip } from './frames.ts'
+import { strip } from '../strip.ts'
 import {
   type Pixel,
   tile,

@@ -1,5 +1,5 @@
 /** @file 红邮筒升旗和回信。编辑者可把四个状态重新分给任何道具。 */
-import { strip } from './frames.ts'
+import { strip } from '../strip.ts'
 import {
   type Pixel,
   tile,
