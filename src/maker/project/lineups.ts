@@ -25,6 +25,8 @@ export interface Lineup {
   menu?: (typeof menus)[number]
   tp?: number
   settlement?: Settlement
+  /** @brief 按实例编号匹配，撤下再重新上场时仍保留。 */
+  payouts?: Record<string, Settlement>
 }
 
 /** @brief 没有单独安排场次的旧稿，继续使用全队与原出场顺序。 */

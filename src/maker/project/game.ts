@@ -65,7 +65,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (places.some(([, page]) => page.climate)) plugins.push(weatherPlan(draft))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
   if (draft.tactics || draft.foes?.length || reels) plugins.push(battleCircuit(draft))
-  if (draft.lineups?.some((g) => g.settlement)) plugins.push(settleBattles(draft))
+  if (draft.lineups?.some((g) => g.settlement || g.payouts)) plugins.push(settleBattles(draft))
   if (reels && draft.art) plugins.push(performances(draft.art, options.arrival))
   return {
     id: draft.id,

@@ -66,6 +66,11 @@ export function usedBy(d: Draft, id: string) {
 export function releaseRole(d: Draft, id: string) {
   if (d.lineups?.some((a) => a.actors.includes(id))) return false
   if (id === firstId || !d.foes || !findRole(d, id) || usedBy(d, id)) return false
+  for (const g of d.lineups ?? []) {
+    if (!g.payouts) continue
+    delete g.payouts[id]
+    if (!Object.keys(g.payouts).length) delete g.payouts
+  }
   d.foes = d.foes.filter((row) => row.id !== id)
   if (d.order) d.order = d.order.filter((key) => key !== id)
   if (d.art) delete d.art.bindings['enemy/' + id]

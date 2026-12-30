@@ -1,6 +1,7 @@
 /** @file 与绘图、按键来源和存档介质无关的探索数据。 */
 import type { StoryAction, StoryFacts } from './events.ts'
 import type { SaveValue } from '../events/memory.ts'
+import type { Resolution } from '../combat.ts'
 import type { Reward } from '../campaign.ts'
 
 /** @brief 脚底中心，使用画布逻辑像素。 */
@@ -59,6 +60,8 @@ export interface Gate {
 /** @brief 遭遇结局。混合队伍可以同时有冻结与安抚，spared 只在全体和平离场时成立。 */
 export interface Verdict {
   spared: boolean
+  /** @brief 按出场顺序列出有明确结局的实例。替补和召唤者沿用各自的 id，不含单纯退场的实例。 */
+  readonly members?: readonly Readonly<{ id: string; index: number; outcome: Resolution }>[]
   frozen?: boolean
   pacified?: boolean
 }

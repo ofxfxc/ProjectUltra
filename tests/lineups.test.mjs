@@ -284,3 +284,67 @@ test('场次可单独改变暗处规则、选令提示和配乐，切换语言�
   assert.ok(!page.includes('非公開の文章'))
   assert.equal(importFile(page).lineups[1].flavor.ja, '')
 })
+
+for (const swap of [false, true])
+  test('同场混合结局按实例结算，同名换位后对话与存档不串人 · ' + swap, () => {
+    const { d, id, role } = script()
+    assert.ok(assignRole(d, id, 'enemy-0', true))
+    if (swap) assert.ok(swapSeats(d, id, role, 1))
+    const group = d.lineups[1]
+    delete group.settlement
+    d.hp = 30
+    group.payouts = {
+      [role]: {
+        safe: { signal: { write: 'on', channel: 'C' }, reward: { gift: 'gold', amount: 10 } },
+        quiet: { signal: { write: 'on', channel: 'H' } },
+      },
+      'enemy-0': {
+        quiet: { reward: { gift: 'gold', amount: 1 } },
+        safe: { reward: { gift: 'gold', amount: 89 } },
+      },
+    }
+    assert.deepEqual(readDraft(d), d)
+    const g = new Game(makeGame(readDraft(d)))
+    const verdicts = []
+    g.events.on('script:after', ({ data: { verdict } }) => {
+      if (verdict) verdicts.push(verdict)
+    })
+    for (let run = 1; run <= 2; run++) {
+      enter(g, id)
+      const seat = group.actors.indexOf(role)
+      const foe = 1 - seat
+      g.battle.combat.enemies[seat].mercy = 100
+      turn(g, { ...spare, target: seat }, { ...attack, target: foe })
+      if (!g.battle.finished) turn(g, { ...attack, target: foe }, { ...attack, target: foe })
+      assert.equal(g.battle.stage, 'won')
+      tap(g)
+      assert.equal(g.world.dialogue?.text, '没有人受伤。')
+      assert.ok(g.world.has(challenge(id).onDefeat))
+      assert.equal(g.gold, 11)
+      assert.equal(verdicts.length, run)
+      const result = verdicts.at(-1)
+      assert.equal(result.spared, false)
+      assert.deepEqual(
+        result.members,
+        group.actors.map((id, index) => ({ id, index, outcome: id === role ? 'spared' : 'defeated' })),
+      )
+      assert.ok(Object.isFrozen(result.members) && result.members.every(Object.isFrozen))
+      for (let n = 0; n < 6 && g.world.dialogue; n++) tap(g)
+      assert.ok(!g.world.dialogue)
+      assert.ok(g.restore(JSON.parse(JSON.stringify(g.save()))))
+    }
+    assert.deepEqual(g.events.diagnostics.issues, [])
+    g.dispose()
+  })
+test('临时撤下保留个人奖励，角色离开库后清理引用，拒收孤立项', () => {
+  const { d, id, role } = script()
+  const g = d.lineups[1]
+  g.payouts = { [role]: structuredClone(g.settlement) }
+  assert.ok(assignRole(d, id, 'enemy-0', true) && assignRole(d, id, role, false))
+  assert.deepEqual(readDraft(d), d)
+  assert.ok(releaseRole(d, role))
+  assert.equal(g.payouts, undefined)
+  assert.deepEqual(readDraft(d), d)
+  g.payouts = { [role]: g.settlement }
+  assert.throws(() => readDraft(d), /payouts/)
+})

@@ -74,6 +74,16 @@ export function readLineups(value: unknown, draft: Draft): Lineup[] | undefined 
       if (row.menu !== undefined) group.menu = pick(menus, row.menu, at + '.menu')
       if (row.settlement !== undefined)
         group.settlement = readSettlement(row.settlement, at + '.settlement')
+      if (row.payouts !== undefined) {
+        const table = object(row.payouts, at + '.payouts')
+        const payouts: NonNullable<Lineup['payouts']> = {}
+        for (const [id, value] of Object.entries(table)) {
+          const path = at + '.payouts.' + id
+          valid(cast.has(id), path)
+          payouts[id] = readSettlement(value, path)
+        }
+        group.payouts = payouts
+      }
       return group
     })
   }

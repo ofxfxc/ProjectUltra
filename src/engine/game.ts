@@ -361,11 +361,16 @@ export class Game extends Campaign {
           this.timers.restore(this.checkpointTimers)
         this.checkpointTimers = undefined
         this.checkpointSeed = undefined
-        const resolved = combat.enemies.filter((enemy) => !!enemy.outcome)
+        const members = Object.freeze(
+          combat.agents.flatMap(({ id, index, state }) =>
+            state.outcome ? [Object.freeze({ id, index, outcome: state.outcome })] : [],
+          ),
+        )
+        const resolved = members.map(({ index }) => combat.enemies[index])
         this.world.resume(
           stage === 'won',
           resolved.length > 0 && resolved.every((enemy) => enemy.spared),
-          stage === 'won' ? victory(this.world, resolved, this.project.recruits) : {},
+          stage === 'won' ? { ...victory(this.world, resolved, this.project.recruits), members } : {},
         )
         if (!this.closing)
           this.events.emit('battle:closed', { game: this, battle, result: stage }, battle.id)

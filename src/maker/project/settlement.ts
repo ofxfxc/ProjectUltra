@@ -83,8 +83,19 @@ export function settleBattles(draft: Draft): Plugin {
     setup(api) {
       api.on('script:after', ({ data: { world, event, verdict } }) => {
         if (world !== api.game.world || !verdict || !event.encounter) return
-        const table = lineupFor(draft, event.encounter)?.settlement
-        if (table) finish(api.game, event.encounter, table, verdict)
+        const lineup = lineupFor(draft, event.encounter)
+        if (!lineup) return
+        if (lineup.settlement) finish(api.game, event.encounter, lineup.settlement, verdict)
+        if (!lineup.payouts) return
+        for (const { id, outcome } of verdict.members ?? []) {
+          const table = lineup.payouts[id]
+          if (!table) continue
+          finish(api.game, event.encounter + '.role.' + id, table, {
+            spared: outcome === 'spared' || outcome === 'pacified',
+            pacified: outcome === 'pacified',
+            frozen: outcome === 'frozen',
+          })
+        }
       })
     },
   }
