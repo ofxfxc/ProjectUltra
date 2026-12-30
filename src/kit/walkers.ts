@@ -1,5 +1,6 @@
 import { Animator, type Actor } from '../engine/index.ts'
-import { colors } from './party.ts'
+import { costume, partyPalette } from './party.ts'
+import { lantern } from './art/envoy.ts'
 import { head, type Stamp } from './art/heads.ts'
 
 type Canvas = CanvasRenderingContext2D
@@ -115,7 +116,7 @@ function walker(
   tile.width = 40
   tile.height = 40
   const c = tile.getContext('2d')!
-  const palette = colors[i]
+  const palette = partyPalette(i)
   const draw: Stamp = (x, y, rows) => {
     rows.forEach((row, j) => {
       for (let k = 0; k < row.length; k++) {
@@ -136,7 +137,7 @@ function walker(
   }
   c.translate(side && running ? 1 : 0, (step ? (running ? -2 : -1) : 0) + (down ? 3 : 0))
   draw(-3, -16, ['#aaaD#', '#abba#', '#bnnm#', '#mwwm#', '#mbbm#'])
-  draw(-6, -12, (back ? backs : coats)[i])
+  draw(-6, -12, (back ? backs : coats)[Math.min(i, 2)])
   for (const dir of [-1, 1]) {
     if (side && dir === 1) continue
     const off = dir * step
@@ -163,7 +164,8 @@ function walker(
   }
   if (i === 2 && !back) draw(-5, -12, ['.mmmGGmmm.', 'bwwGYYGwwb'])
   c.translate(0, -17)
-  head(draw, i, side, back, blink || down, false)
+  if (i >= 3) lantern(draw, side, back, blink || down)
+  else head(draw, i, side, back, blink || down, false)
   if (down) {
     c.fillStyle = '#160e3159'
     c.globalCompositeOperation = 'source-atop'
@@ -177,7 +179,7 @@ function walker(
 export function walkerFrame(i: number, actor: Readonly<Actor>, time: number, down = false) {
   const side = actor.dir === 'left' || actor.dir === 'right'
   return walker(
-    i,
+    costume(i),
     side,
     actor.dir === 'up',
     gait(actor),
@@ -209,9 +211,9 @@ export function drawWalker(
 }
 /** @brief 供对白使用的半身像。与地图角色共享发型和衣装，表情可独立于走路动作。 */
 export function drawPortrait(c: Canvas, index: number, t: number, talking: boolean, mood?: string) {
-  const i = colors[index] ? index : 0
+  const i = costume(index)
   const size = i === 2 ? 4 : 5
-  const palette = colors[i]
+  const palette = partyPalette(i)
   const draw: Stamp = (x, y, rows) => {
     for (let j = 0; j < rows.length; j++)
       for (let k = 0; k < rows[j].length; k++) {
@@ -225,10 +227,13 @@ export function drawPortrait(c: Canvas, index: number, t: number, talking: boole
   c.save()
   c.translate(0, i === 2 ? 8 : -2)
   c.scale(size, size)
-  draw(-6, 5, coats[i])
+  draw(-6, 5, coats[Math.min(i, 2)])
   if (i === 0) draw(-7, 4, ['mmmwwmmmmmmmb', 'bbmmmmwwmmbbb', '..bbmmmmbbb..'])
   else if (i === 1) draw(-6, 4, ['.mmwGbbGwmm.', '..mmYmmYmm..'])
   else draw(-6, 4, ['.wmmYGGYmmw.', 'mbbbmYYmbbbm'])
-  head(draw, i, false, false, t % 3.37 < 0.1, talking && Math.sin(37 * t) > -0.35, mood)
+  const blink = t % 3.37 < 0.1,
+    speak = talking && Math.sin(37 * t) > -0.35
+  if (i >= 3) lantern(draw, false, false, blink, speak, mood)
+  else head(draw, i, false, false, blink, speak, mood)
   c.restore()
 }

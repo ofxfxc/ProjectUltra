@@ -46,6 +46,19 @@ const guestColors: Palette[] = [
   { ...steel, a: '#0f3b57', b: '#157597', m: '#3dc9ca', w: '#adfcdb', z: '#fa8e98' },
 ]
 
+/** @brief 大队伍的默认画笔共享前三名的专属配色与循环的访客配色。 */
+export function costume(index: number) {
+  return !Number.isSafeInteger(index) || index < 0
+    ? 0
+    : index < 3
+      ? index
+      : 3 + ((index - 3) % guestColors.length)
+}
+export function partyPalette(index: number) {
+  const i = costume(index)
+  return colors[i] ?? guestColors[i - 3]
+}
+
 const visor = [
   '........##........',
   '.......#YW#.......',
@@ -316,8 +329,8 @@ export function drawParty(
   pose: Pose,
   action?: ActionPose,
 ): void {
-  const palette = colors[i] ?? guestColors[(i - 3) % guestColors.length]
-  if (!palette) return
+  if (!Number.isSafeInteger(i) || i < 0) return
+  const palette = partyPalette(i)
   const walk = pose === 'walk'
   const step = walk ? Math.round(Math.sin(time * 12) * 3) : 0
   const bob = pose !== 'ko' && Math.sin(time * 4 + i * 1.8) > 0 ? 1 : 0
