@@ -85,6 +85,36 @@ export const beacons: Plugin = {
 - 默认在实例变化、剧情提交、记忆变化和战斗结束时重新检查可见性。条件还依赖自定义系统时，给 `api.forObjects` 的第二个参数传 `{ on: ['user:power'] }`，让开关变化主动发出信号。默认优先级 100，早于普通房间入场脚本。
 - 相同 ID 的不同摆放也可以共享记录。这里的记忆键使用房间与 ID。想让两个实例分别记忆，给实例数据分配自己的持久标识。需要跨物件共同生效时，用[条件与查询](EVENTS.md)。
 
+## 留在视野内才触发
+
+给布告牌加上 `notice` 标签。下例让玩家朝向布告牌连续看够 0.3 秒后，在附近反复发出提示。两块布告牌可以分别亮起。转身、远离、视线被墙挡住或牌子被替换时，各自的提示停止。可以在绘图层接收 `user:glow`，也可把它接到音效或剧情上。
+
+```ts
+import { watch, type Plugin } from 'project-ultra'
+
+export const notices: Plugin = {
+  id: 'harbour/notices', api: 1,
+  setup(api) {
+    api.forRooms(({ world }, room) => {
+      watch(world, {
+        id: 'read', from: '$hero', to: s => !!s.npc?.tags?.includes('notice'),
+        radius: 80, fov: 100, delay: 0.3,
+      }, room)
+      room.on('sense:enter', ({ data }) => {
+        const look = room.fork(data.scope)
+        const glow = () => look.emit('user:glow', null, data.to.id)
+        glow()
+        look.every(0.5, glow)
+      }, { target: 'read' })
+    })
+  },
+}
+```
+
+`delay` 和 `repeat` 使用地图移动模拟的秒数。路过太快的对象不会产生进出事件。要在地图恢复移动后才继续计时，可以直接用 `repeat` 和 `sense:stay`。上例则使用插件的时钟。`data.scope` 代表这一对观察者与对象的连续相遇。`room.fork(data.scope)` 同时受插件与相遇时长约束。离开事件在清理之前发出，房间或插件卸载会直接释放资源。定义变更通常会重新确认目标。若换装时希望延续计时，将 `identity` 设为 `s => s.id`。
+
+[感知与清理测试](../tests/sensor-life.test.mjs)
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。

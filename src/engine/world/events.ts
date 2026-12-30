@@ -1,5 +1,5 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
-import type { Observation } from './sensors.ts'
+import type { Detection } from './sensors.ts'
 import type { Entity } from './objects.ts'
 import type { World } from '../world.ts'
 import type { Choice, Dialogue, Direction, Event, Line, NPC, Point, Room, Verdict } from './model.ts'
@@ -72,12 +72,12 @@ export interface WorldEvents {
   'object:change': ObjectRequest & { before?: NPC; after?: NPC }
   /** @brief 显式监听后，在每个移动子步采样队伍和巡逻者。 */
   'world:motion': { world: World; dt: number }
-  /** @brief 观察者首次发现目标，或目标离开后重新出现。 */
-  'sense:enter': Observation
+  /** @brief 持续感知达到指定时长。scope 随本次相遇结束。 */
+  'sense:enter': Detection
   /** @brief 目标仍在感知范围内。派发间隔由观察规则指定。 */
-  'sense:stay': Observation
-  /** @brief 观察者失去目标，附带最后一次可见状态。 */
-  'sense:leave': Observation
+  'sense:stay': Detection
+  /** @brief 观察者失去目标或目标实例更换。通知后释放本次相遇的作用域。 */
+  'sense:leave': Detection
   /** @brief 地图处理按键前。可替换按键集合和步长或跳过本步。 */
   'world:input': WorldInput
   /** @brief 地图输入处理和场地刷新完成。 */

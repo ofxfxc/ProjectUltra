@@ -491,14 +491,14 @@
   "sense:enter": {
     "target": "sensor",
     "cancel": false,
-    "en": "A target entered the observer’s detection area.",
-    "ja": "対象が初めて、または再び感知範囲に入りました。"
+    "en": "Continuous detection reached the requested delay. The scope lasts for this encounter.",
+    "ja": "連続して感知した時間が指定値に達しました。見失うまで有効なスコープです。"
   },
   "sense:leave": {
     "target": "sensor",
     "cancel": false,
-    "en": "The observer lost a target. Includes its last visible state.",
-    "ja": "対象を見失いました。最後に見えた状態が含まれます。"
+    "en": "The target left or was replaced. The detection scope ends after this event.",
+    "ja": "対象を見失うか、別の対象に交代しました。イベント後にスコープを解放します。"
   },
   "sense:stay": {
     "target": "sensor",

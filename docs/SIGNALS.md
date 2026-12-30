@@ -259,9 +259,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-sense-enter"></a>[`sense:enter`](../src/engine/world/events.ts#L76) | 观察者首次发现目标，或目标离开后重新出现。 | — | `sensor` | `Observation` |
-| <a id="signal-sense-leave"></a>[`sense:leave`](../src/engine/world/events.ts#L80) | 观察者失去目标，附带最后一次可见状态。 | — | `sensor` | `Observation` |
-| <a id="signal-sense-stay"></a>[`sense:stay`](../src/engine/world/events.ts#L78) | 目标仍在感知范围内。派发间隔由观察规则指定。 | — | `sensor` | `Observation` |
+| <a id="signal-sense-enter"></a>[`sense:enter`](../src/engine/world/events.ts#L76) | 持续感知达到指定时长。scope 随本次相遇结束。 | — | `sensor` | `Detection` |
+| <a id="signal-sense-leave"></a>[`sense:leave`](../src/engine/world/events.ts#L80) | 观察者失去目标或目标实例更换。通知后释放本次相遇的作用域。 | — | `sensor` | `Detection` |
+| <a id="signal-sense-stay"></a>[`sense:stay`](../src/engine/world/events.ts#L78) | 目标仍在感知范围内。派发间隔由观察规则指定。 | — | `sensor` | `Detection` |
 
 <a id="signal-shop"></a>
 

@@ -80,6 +80,7 @@ export {
   type SubjectFilter,
   type Sensor,
   type Observation,
+  type Detection,
 } from './world/sensors.ts'
 export {
   CommandTree,
