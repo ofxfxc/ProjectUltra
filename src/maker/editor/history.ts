@@ -1,4 +1,5 @@
 /** @file 快照只保存数据。相邻版本共享已校验、冻结的图集，播放器不进入草稿。 */
+import { pixelKey } from '../../author/art.ts'
 import { readDraft, type Draft, type Brush, type Score } from '../project/draft.ts'
 
 /** @brief 单次选中与连续笔画都不得跨过八拍边界。 */
@@ -30,13 +31,19 @@ function same(a: Draft, b: Draft) {
 /** @brief 最多保留 80 步，历史中被替换过的图集另有独立预算，避免反复导入大图时耗尽内存。 */
 function trim(previous: Draft[], next: Draft) {
   const seen = new Set(next.art?.sources.map((s) => s.asset))
+  const pixels = new Set([...seen].map(pixelKey))
   let cost = 0
   for (let i = previous.length - 1; i >= 0; i--) {
     for (const { asset } of previous[i].art?.sources ?? []) {
       if (seen.has(asset)) continue
       seen.add(asset)
       // 保守计入像素缓存和 Base64 字符串。最近的一次修改始终可撤销。
-      cost += asset.width * asset.height * 4 + asset.pixels.length * 2
+      const id = pixelKey(asset)
+      if (!pixels.has(id)) {
+        cost += asset.width * asset.height * 4 + asset.pixels.length * 2
+        pixels.add(id)
+      }
+      for (const clip of Object.values(asset.clips)) cost += 256 + clip.frames.length * 384
     }
     if (i < previous.length - 1 && (previous.length - i > 80 || cost > 32 * 1024 * 1024)) {
       previous.splice(0, i + 1)

@@ -62,3 +62,30 @@ test('导入其他作品的绑定时保留额外目标和未分配图像。解�
   assert.ok(w.options.some((item) => item.keys[0] === 'enemy/0'))
   assert.equal(w.book.sources.length, 1)
 })
+
+test('编辑署名、改标签、返回旧版本仍只解码同一张图一次，独立导入不共用画布', async (t) => {
+  const { spriteSurface } = await import('../src/player/sprite-art.ts')
+  const { reviseSprite, readSpriteAsset } = await import('../src/author/art.ts')
+  const actor = library().sources[0].asset
+  let writes = 0
+  const before = globalThis.document
+  t.after(() => {
+    if (before) globalThis.document = before
+    else delete globalThis.document
+  })
+  globalThis.document = {
+    createElement: () => ({
+      getContext: () => ({
+        createImageData: () => ({ data: new Uint8Array(16) }),
+        putImageData() {
+          writes++
+        },
+      }),
+    }),
+  }
+  const first = spriteSurface(actor)
+  for (let i = 0; i < 60; i++)
+    assert.equal(spriteSurface(reviseSprite(actor, { credit: String(i) })), first)
+  assert.notEqual(spriteSurface(readSpriteAsset(structuredClone(actor))), first)
+  assert.equal(writes, 2)
+})

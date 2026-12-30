@@ -1,5 +1,5 @@
 /** @file 可暂停、逐帧和往返的展示时钟。关闭面板立即停止调度并释放画布引用。 */
-import { spritePixels, type SpriteAsset } from '../../../author/index.ts'
+import { spriteSurface } from '../../../player/sprite-art.ts'
 import { button, el, hint, input, setText } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
 import { stage, sheet, pick, type Model, type Cells } from './paper.ts'
@@ -15,16 +15,6 @@ export function track(model: Model) {
   let duration = 0
   const ends = order.map((t) => (duration += t))
   return { name: choice.name, ends, duration }
-}
-function canvas(asset: SpriteAsset) {
-  const frame = document.createElement('canvas')
-  frame.width = asset.width
-  frame.height = asset.height
-  const context = frame.getContext('2d')!
-  const buffer = context.createImageData(asset.width, asset.height)
-  buffer.data.set(spritePixels(asset).data)
-  context.putImageData(buffer, 0, 0)
-  return frame
 }
 
 /** @brief 预览一轮动作。即使动作只播放一次，也可以在这里循环检查每个细节。 */
@@ -42,7 +32,6 @@ export class Monitor {
   private zoom = true
   private grid?: Cells
   private whole = false
-  private paper?: HTMLCanvasElement
   private tr: ReturnType<typeof translator>
   constructor(tr: ReturnType<typeof translator>) {
     this.tr = tr
@@ -75,7 +64,6 @@ export class Monitor {
       this.paused = matchMedia('(prefers-reduced-motion: reduce)').matches
     }
     const clip = (this.timeline = track(model))
-    if (before?.source?.asset !== source?.asset) this.paper = undefined
     if (
       !before ||
       before.action !== action ||
@@ -147,7 +135,7 @@ export class Monitor {
     const model = this.model
     if (!model) return
     if (this.whole && model.source)
-      sheet(this.c, (this.paper ??= canvas(model.source.asset)), model, this.time, this.grid)
+      sheet(this.c, spriteSurface(model.source.asset), model, this.time, this.grid)
     else stage(this.c, model, this.time, this.zoom)
     this.slider.value = String(this.frame + 1)
     setText(el('art-count'), this.slider.value + ' / ' + this.slider.max)
@@ -156,7 +144,6 @@ export class Monitor {
     cancelAnimationFrame(this.ticket)
     this.model = undefined
     this.timeline = undefined
-    this.paper = undefined
     this.whole = false
   }
 }

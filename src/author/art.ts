@@ -29,7 +29,12 @@ export const spriteLimits = Object.freeze({
   frames: 2048,
   credit: 1024,
 })
-const verified = new WeakSet<SpriteAsset>()
+const verified = new WeakMap<SpriteAsset, object>()
+
+/** @internal 沿同一图像编辑的所有不可变版本共享缓存键。键不持有旧动画或位图。 */
+export function pixelKey(asset: SpriteAsset) {
+  return verified.get(readSpriteAsset(asset))!
+}
 
 function valid(check: unknown, field: string): asserts check {
   if (!check) throw new RangeError('sprite.' + field)
@@ -145,7 +150,7 @@ function animation(input: unknown, width: number, height: number) {
   return Object.freeze(out)
 }
 
-function assemble(v: Record<string, unknown>, pixels: string) {
+function assemble(v: Record<string, unknown>, pixels: string, identity: object = {}) {
   const { width, height } = size(v.width, v.height)
   valid(pixels.length <= spriteLimits.encoded, 'pixels')
   const credit = v.credit
@@ -162,7 +167,7 @@ function assemble(v: Record<string, unknown>, pixels: string) {
     clips,
     ...(credit !== undefined ? { credit } : {}),
   })
-  verified.add(asset)
+  verified.set(asset, identity)
   return asset
 }
 
@@ -203,5 +208,6 @@ export function reviseSprite(
       credit: Object.hasOwn(changes, 'credit') ? changes.credit : base.credit,
     },
     base.pixels,
+    pixelKey(base),
   )
 }

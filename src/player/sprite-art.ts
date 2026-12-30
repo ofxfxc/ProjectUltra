@@ -1,5 +1,5 @@
 /** @file 已验证的离线角色图集。只按时间采样，暂停、回放和多次重绘都不会改变剧情游标。 */
-import { readSpriteAsset, spritePixels, type SpriteAsset } from '../author/art.ts'
+import { pixelKey, readSpriteAsset, spritePixels, type SpriteAsset } from '../author/art.ts'
 import { Animator, type SpriteFrame } from '../engine/index.ts'
 import { drawSprite, type SpriteOptions } from './sheet.ts'
 import type { Ink } from './paint.ts'
@@ -34,7 +34,6 @@ type Compiled = {
   lengths: Map<string, number>
   width: number
   height: number
-  image?: HTMLCanvasElement
 }
 const records = new WeakMap<SpriteAsset, Compiled>()
 
@@ -72,8 +71,12 @@ function compiled(sheet: SpriteAsset) {
   return record
 }
 
-function surface(asset: SpriteAsset, record: Compiled) {
-  if (record.image) return record.image
+const surfaces = new WeakMap<object, HTMLCanvasElement>()
+/** @internal 编辑器与游戏内部只读使用，禁止将缓存画布暴露给绘图脚本。 */
+export function spriteSurface(asset: SpriteAsset) {
+  const id = pixelKey(asset)
+  const ready = surfaces.get(id)
+  if (ready) return ready
   const raster = spritePixels(asset)
   const image = document.createElement('canvas')
   image.width = raster.width
@@ -83,13 +86,15 @@ function surface(asset: SpriteAsset, record: Compiled) {
   const pixels = ctx.createImageData(raster.width, raster.height)
   pixels.data.set(raster.data)
   ctx.putImageData(pixels, 0, 0)
-  return (record.image = image)
+  surfaces.set(id, image)
+  return image
 }
 
 /** @brief 在加载场景内预热共享纹理。不会改变动作或逻辑时钟。 */
 export function prepareSprite(asset: SpriteAsset): void {
   const sheet = readSpriteAsset(asset)
-  surface(sheet, compiled(sheet))
+  compiled(sheet)
+  spriteSurface(sheet)
 }
 
 function fit(style: AssetStyle, width: number, height: number) {
@@ -150,7 +155,7 @@ export function drawAsset(
 ): SpriteSample {
   const sheet = readSpriteAsset(asset)
   const pick = sampleSprite(sheet, poses, time, style)
-  drawSprite(c, surface(sheet, compiled(sheet)), pick.frame, x, y, pick.options)
+  drawSprite(c, spriteSurface(sheet), pick.frame, x, y, pick.options)
   return pick
 }
 
@@ -164,5 +169,5 @@ export function drawTrackedFrame(
 ) {
   const record = compiled(asset)
   const scale = fit(style, record.width, record.height)
-  drawSprite(c, surface(asset, record), asset.clips[name].frames[frame].value, 0, 0, { ...style, scale })
+  drawSprite(c, spriteSurface(asset), asset.clips[name].frames[frame].value, 0, 0, { ...style, scale })
 }
