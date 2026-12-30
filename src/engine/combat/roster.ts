@@ -55,7 +55,12 @@ export function createEnemy(enemy: Enemy): EnemyState {
     mercy = g.mercy
     return { ...g }
   })
+  const labels = new Set<string>()
   const acts = enemy.acts.map((act) => {
+    if (act.id !== undefined) {
+      requireStat(typeof act.id === 'string' && !!act.id.trim() && !labels.has(act.id), act.name)
+      labels.add(act.id)
+    }
     requireStat(integer(act.mercy), act.name)
     requireStat(act.when === undefined || typeof act.when === 'function', act.name)
     requireStat(

@@ -151,5 +151,7 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
       },
     }
   }
-  return report(message, cost, gain)
+  const result = report(message, cost, gain)
+  if (command.kind === 'act' && enemy.acts[command.index].id) result.act = enemy.acts[command.index].id
+  return result
 }

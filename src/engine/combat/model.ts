@@ -114,6 +114,8 @@ export type ActCheck = Readonly<Omit<ActContext, 'helpers' | 'data'>>
 
 /** @brief 可编程行动。默认使用固定饶恕值，执行时可按当前角色和目标状态返回修正值。 */
 export interface Act {
+  /** @brief 同一敌人内唯一的稳定标识，供菜单前置事件、已执行的战报和决策规则引用。 */
+  id?: string
   name: string
   mercy: number
   hint?: string
@@ -271,6 +273,8 @@ export interface BattleChange {
 
 /** @brief 一条已结算的指令，包含每个目标的独立表现事件。 */
 export interface ActionResult {
+  /** @brief 真正执行的行动 ID。条件失效、目标离场或行动未提供 ID 时省略。 */
+  act?: string
   plan: Plan
   message: Text
   changes: readonly BattleChange[]

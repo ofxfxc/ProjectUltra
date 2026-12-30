@@ -149,3 +149,32 @@ test('错误或异步的条件被隔离并记录，其他行动继续可用。�
   assert.equal(c.enemies[0].mercy, 0)
   assert.equal(c.enemies[0].statuses.length, 1)
 })
+
+test('菜单提供稳定编号，行动结果仅记录真正执行的编号，允许不同敌人复用同名行动', () => {
+  const read = { ...actions[1], id: 'tick' }
+  assert.throws(() => scene([read, read]), RangeError)
+  assert.throws(() => scene([{ ...read, id: '  ' }]), RangeError)
+  const b = scene([read])
+  b.choose(1)
+  b.choose(0)
+  assert.equal(b.optionKey(b.options[0]), 'act:id:tick')
+  b.choose(0)
+  b.choose(1)
+  b.choose(0)
+  b.choose(0)
+  assert.deepEqual(
+    b.combat.results.map((row) => row.act),
+    ['tick', undefined],
+  )
+  b.dispose()
+  assert.doesNotThrow(
+    () =>
+      new Combat(
+        [hero],
+        [
+          { ...foe, acts: [read] },
+          { ...foe, acts: [read] },
+        ],
+      ),
+  )
+})
