@@ -36,7 +36,16 @@ export function files(s: Session, kit: Kit, settle: () => void) {
       const cast = members(d)
       const i = cast.findIndex((a) => a.key === why.foe)
       const prefix = i < 0 ? '' : i + 1 + ' · ' + (cast[i].role.lines[why.locale].moth || '—') + ' · '
-      setText(el('invalid'), why.locale + ' · ' + prefix + t(why.key) + ' · ' + t(why.reason))
+      setText(
+        el('invalid'),
+        why.locale +
+          ' · ' +
+          (why.room ? why.room + ' · ' : '') +
+          prefix +
+          t(why.key) +
+          ' · ' +
+          t(why.reason),
+      )
     }
     for (const node of dialog.querySelectorAll<HTMLButtonElement>('[data-download]')) {
       node.disabled = node.dataset.download !== 'json' && (!!why || modules.busy)
@@ -144,7 +153,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     const original = s.draft
     try {
       // 剧本在脚本之前。大附件无需读进编辑器，纯 JSON 也不能被截断后当成完整文件。
-      const limit = 4 * 1024 * 1024
+      const limit = 8 * 1024 * 1024
       const head = await file.slice(0, limit).text()
       if (request !== pending) return
       if (s.draft !== original) {

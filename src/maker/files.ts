@@ -3,6 +3,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
 import { foeFields, castRules, verse } from './project/members.ts'
+import { districts, maxRooms, scenery } from './project/atlas.ts'
 import { ruleLines } from './project/tactics.ts'
 import { starterLines } from './defaults.ts'
 import { readDraft, languages, type Draft, fields, type Field, type Locale } from './project/draft.ts'
@@ -31,9 +32,9 @@ export function importFile(source: string) {
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
   const size = end - at - prefix.length
-  if (end < 0 || size > scriptLimit + extraLimit + artLimits.bytes) throw Error('size')
+  if (end < 0 || size > scriptLimit * maxRooms + extraLimit + artLimits.bytes) throw Error('size')
   const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
-  const limit = scriptLimit + (copy.foes?.length ? extraLimit : 0)
+  const limit = scriptLimit * (1 + (copy.rooms?.length ?? 0)) + (copy.foes?.length ? extraLimit : 0)
   if (size > limit && (!copy.art || size > limit + artBytes(copy.art))) throw Error('size')
   return copy
 }
@@ -43,7 +44,8 @@ export function issue(d: Draft):
   | {
       locale: Locale
       foe?: string
-      key: Field | 'piece.text' | 'piece.label'
+      key: Field | 'piece.text' | 'piece.label' | 'room.place'
+      room?: string
       reason: 'empty' | 'braces'
     }
   | undefined {
@@ -53,10 +55,15 @@ export function issue(d: Draft):
       if (!value.trim()) return { locale, key, reason: 'empty' }
       if (/[{}]/.test(value)) return { locale, key, reason: 'braces' }
     }
-    if (d.pieces?.some((p) => /[{}]/.test(p.text[locale])))
-      return { locale, key: 'piece.text', reason: 'braces' }
-    if (d.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
-      return { locale, key: 'piece.label', reason: 'braces' }
+    for (const [room, page] of districts(d)) {
+      const info = page === d ? {} : { room }
+      if (/[{}]/.test(page.place?.[locale] ?? ''))
+        return { locale, key: 'room.place', reason: 'braces', ...info }
+      if (page.pieces?.some((p) => /[{}]/.test(p.text[locale])))
+        return { locale, key: 'piece.text', reason: 'braces', ...info }
+      if (page.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
+        return { locale, key: 'piece.label', reason: 'braces', ...info }
+    }
     for (const foe of d.foes ?? []) {
       for (const key of foeFields) {
         const value = foe.lines[locale][key]
@@ -84,7 +91,8 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
-      for (const piece of copy.pieces ?? []) {
+      for (const [, page] of districts(copy)) if (page.place) page.place[tag] = ''
+      for (const piece of scenery(copy)) {
         piece.text[tag] = ''
         if (piece.label) piece.label[tag] = ''
       }
@@ -126,7 +134,9 @@ function bytes(encoded: string) {
 /** @brief 通常保留便于审查的缩进。带大量逐帧标记时，避免缩进使自身导出的文件超过回读窗口。 */
 export function draftText(d: Draft): string {
   const pretty = JSON.stringify(d, null, 2) + '\n'
-  return d.art && strToU8(pretty).length > 4 * 1024 * 1024 ? JSON.stringify(d) + '\n' : pretty
+  return (d.rooms || d.art) && strToU8(pretty).length > 4 * 1024 * 1024
+    ? JSON.stringify(d) + '\n'
+    : pretty
 }
 
 /** @brief 独立工程包含所选语言的剧本、实际引擎、离线字库、预制 HTML 和构建脚本。 */

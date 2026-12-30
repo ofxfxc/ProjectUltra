@@ -20,6 +20,7 @@ export const pieceLabels = {
   'trace.occupied': ['存档位已占用', 'Slot in use', '使用中のスロット'],
   'trace.failed': ['存档失败', 'Save failed', '保存失敗'],
   'piece.route': ['角色与路线', 'Paths', '移動経路'],
+  'room.place': ['地名', 'Place name', '地名'],
   'piece.tab': ['物件', 'Objects', 'オブジェクト'],
   'seed.save': ['存档点', 'Save point', 'セーブ地点'],
   'seed.take': ['拾取金币', 'Coin pickup', 'コイン'],

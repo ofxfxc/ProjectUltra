@@ -1,4 +1,5 @@
 /** @file 将短篇地面编译成标准 TilePlane、条件改格规则和脚底事件。 */
+import { district, type Atlas } from './atlas.ts'
 import { bindTiles, type TilePlane, type TileRule, type Plugin } from '../../engine/index.ts'
 import { gardenSolids, gardenSize } from '../../kit/index.ts'
 import { sfx } from '../../player/index.ts'
@@ -36,15 +37,16 @@ export function terrainRules(ground: Ground) {
 }
 
 /** @brief 只在当前短篇的房间内监听。地面信号、物件与战斗共用 World 的进度。 */
-export function groundStory(ground: Ground): Plugin {
-  const rules = terrainRules(ground),
-    pads = new Map(ground.plates.map((p) => [p.cell, p]))
+export function groundStory(d: Atlas): Plugin {
   return {
     id: 'pier/ground',
     api: 1,
     setup(api) {
       api.forRooms(({ world, room }, scope) => {
-        if (room.id !== 'pier') return
+        const ground = district(d, room.id)?.map.ground
+        if (!ground) return
+        const rules = terrainRules(ground)
+        const pads = new Map(ground.plates.map((p) => [p.cell, p]))
         if (rules.length) bindTiles(scope, world, rules)
         for (const edge of ['enter', 'leave'] as const) {
           if (!ground.plates.some((p) => p.edge === edge)) continue

@@ -1,4 +1,5 @@
 /** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
+import { drawReveal } from './reveal.ts'
 import { groundLayer } from './ground.ts'
 import { drawReceipts, fixturePose } from './receipt.ts'
 import type { Game } from '../../engine/index.ts'
@@ -26,6 +27,7 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false) {
   } else drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
   drawPeople(c, g, t)
   if (!hidePrompt) drawPrompt(c, g)
+  drawReveal(c, g)
 }
 
 /** @brief 单独合成角色和物件，方便在绘制新地形时保留脚底顺序。 */

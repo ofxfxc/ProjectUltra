@@ -2,6 +2,8 @@
 import type { Gate, NPC, Prefab } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
 import { integer, object, pick } from './schema.ts'
+import { scenery } from './atlas.ts'
+import { lockedLines } from './passage.ts'
 import { wire } from './signals.ts'
 export { wire } from './signals.ts'
 import { acts, grants, limits, footprint, type Piece, type Icon } from './pieces.ts'
@@ -15,6 +17,7 @@ const signs = {
   en: 'After the last ferry leaves, one more light appears on the pier.',
   ja: '最終便のあと、桟橋のあかりがひとつ増えます。',
 }
+const closed = { 'zh-CN': '门还关着。', en: 'The door is shut.', ja: 'まだ扉は閉まっている。' }
 const names = {
   'zh-CN': ['航灯', '拾取', '宝箱', '告示', '机关', '摆设', '通行'],
   en: ['Beacon', 'Pick up', 'Chest', 'Notice', 'Switch', 'Scenery', 'Go through'],
@@ -25,8 +28,8 @@ export function fieldText(d: Draft, tag: Locale) {
   const text: Record<string, string> = {}
   const labels = names[tag]
   for (const [i, key] of acts.entries()) text['prop.' + key] = labels[i]
-  for (const p of d.pieces ?? []) {
-    const fallback = p.act === 'save' ? d.lines[tag].title : signs[tag]
+  for (const p of scenery(d)) {
+    const fallback = p.act === 'save' ? d.lines[tag].title : p.act === 'door' ? closed[tag] : signs[tag]
     if (p.label) text[p.id + '.label'] = p.label[tag].trim() || labels[acts.indexOf(p.act)]
     text[p.id] = p.text[tag].trim() ? p.text[tag] : fallback
   }
@@ -71,7 +74,7 @@ export function fixture(p: Piece): NPC {
     data: { channel: p.channel, write: p.write, act: p.act, signal },
     passable: !p.solid,
     body: footprint(p),
-    lines: p.act === 'talk' ? [{ text: '@' + p.id }] : [],
+    lines: p.act === 'door' ? lockedLines(p) : p.act === 'talk' ? [{ text: '@' + p.id }] : [],
     interaction: { enabled: key, reach: p.reach },
     ...(p.act !== 'idle' && p.sensor === 'touch' ? { touch: p.reach } : {}),
   }
