@@ -1,4 +1,5 @@
 /** @file 单个逻辑图层。原图只读，差异按格存储，碰撞只重建发生变化的行。 */
+import { TileChunks } from './chunks.ts'
 import type { Gate, Point, Rect } from '../world/model.ts'
 
 /** @brief 格子尺寸按世界像素表示。data 为含翻转标志的无符号 32 位行主序数组，省略时铺满 0。 */
@@ -8,9 +9,12 @@ export interface TilePlane extends Gate {
   rows: number
   tileWidth: number
   tileHeight: number
+  /** @brief 原地图 (0, 0) 格子左上角的世界像素坐标。分块地图的最小格号可以是负数。 */
   x?: number
   y?: number
   data?: readonly number[]
+  /** @brief 与 data 互斥。cols、rows 对应 bounds.w、bounds.h，保留原图有符号格号。 */
+  chunks?: TileChunks
   /** @brief 阻挡移动和视线的图块编号，忽略 Tiled 的四个高位标志。条件只控制阻挡。 */
   solid?: readonly number[]
 }
@@ -44,6 +48,8 @@ const valid = (v: number) => Number.isSafeInteger(v) && v >= 0 && v <= 0xffff_ff
 /** @internal 缓存横向连续的墙，避免大面积填充产生逐格碰撞开销。 */
 export class Surface {
   readonly plane: TilePlane
+  private readonly firstCol: number
+  private readonly firstRow: number
   private readonly blocks: Set<number>
   readonly edits = new Map<number, number>()
   private readonly spans = new Map<number, Rect[]>()
@@ -65,6 +71,21 @@ export class Surface {
       solid.some((n) => !natural(n) || n > mask)
     )
       throw RangeError('格子图层规格无效 ' + id)
+    const { chunks } = plane
+    if (
+      chunks !== undefined &&
+      (!(chunks instanceof TileChunks) ||
+        data !== undefined ||
+        chunks.bounds.w !== cols ||
+        chunks.bounds.h !== rows ||
+        !Number.isSafeInteger(chunks.bounds.x * tileWidth) ||
+        !Number.isSafeInteger(chunks.bounds.y * tileHeight) ||
+        !Number.isSafeInteger((chunks.bounds.x + cols) * tileWidth) ||
+        !Number.isSafeInteger((chunks.bounds.y + rows) * tileHeight))
+    )
+      throw RangeError('分块图层范围或数据源冲突 ' + id)
+    this.firstCol = chunks?.bounds.x ?? 0
+    this.firstRow = chunks?.bounds.y ?? 0
     if (data !== undefined) {
       if (!Array.isArray(data) || data.length !== cols * rows) throw RangeError('图层数据长度无效 ' + id)
       for (const v of data) if (!valid(v)) throw RangeError('图块编号无效 ' + id)
@@ -72,41 +93,57 @@ export class Surface {
     this.plane = plane
     this.blocks = new Set(solid)
     if (data && this.blocks.size) for (let row = 0; row < rows; row++) this.dirty.add(row)
+    if (chunks && this.blocks.size)
+      chunks.each((col, row, value) => {
+        if (this.blocks.has(value & mask)) this.mark(this.key(col, row)!, value)
+      })
   }
 
   key(col: number, row: number) {
     const { cols, rows } = this.plane
-    return Number.isInteger(col) &&
-      Number.isInteger(row) &&
-      col >= 0 &&
-      row >= 0 &&
-      col < cols &&
-      row < rows
-      ? row * cols + col
-      : undefined
+    if (!Number.isSafeInteger(col) || !Number.isSafeInteger(row)) return
+    const x = col - this.firstCol,
+      y = row - this.firstRow
+    if (x >= 0 && x < cols && y >= 0 && y < rows) return y * cols + x
   }
   index(point: Point) {
     const { x = 0, y = 0, tileWidth, tileHeight } = this.plane
     return this.key(Math.floor((point.x - x) / tileWidth), Math.floor((point.y - y) / tileHeight))
   }
+  private original(key: number) {
+    const { data, chunks, cols } = this.plane
+    return (
+      data?.[key] ??
+      chunks?.get(this.firstCol + (key % cols), this.firstRow + Math.floor(key / cols)) ??
+      0
+    )
+  }
   read(key: number) {
-    return this.edits.get(key) ?? this.plane.data?.[key] ?? 0
+    return this.edits.get(key) ?? this.original(key)
   }
   cell(key: number): TileCell {
     const { id: layer, cols } = this.plane
     const value = this.read(key)
-    return { layer, col: key % cols, row: Math.floor(key / cols), value, gid: value & mask }
+    return {
+      layer,
+      col: this.firstCol + (key % cols),
+      row: this.firstRow + Math.floor(key / cols),
+      value,
+      gid: value & mask,
+    }
   }
   checked(col: number, row: number, value: number | undefined) {
     const key = this.key(col, row)
     if (key === undefined || (value !== undefined && !valid(value)))
       throw RangeError('格子坐标或编号无效 ' + this.plane.id)
-    return { key, value: value ?? this.plane.data?.[key] ?? 0 }
+    return { key, value: value ?? this.original(key) }
   }
   set(key: number, value: number) {
-    if ((this.plane.data?.[key] ?? 0) === value) this.edits.delete(key)
+    if (this.original(key) === value) this.edits.delete(key)
     else this.edits.set(key, value)
-    if (!this.blocks.size) return
+    if (this.blocks.size) this.mark(key, value)
+  }
+  private mark(key: number, value: number) {
     const row = Math.floor(key / this.plane.cols)
     if (!this.plane.data) {
       let cells = this.sparse.get(row)
@@ -122,7 +159,9 @@ export class Surface {
   }
   append(solids: Rect[], occupied: (r: Rect) => boolean) {
     if (!this.blocks.size) return
-    const { x = 0, y = 0, cols, tileWidth: w, tileHeight: h } = this.plane
+    const { cols, tileWidth: w, tileHeight: h } = this.plane
+    const x = (this.plane.x ?? 0) + this.firstCol * w,
+      y = (this.plane.y ?? 0) + this.firstRow * h
     for (const row of this.dirty) {
       const runs: Rect[] = []
       let start = -1
