@@ -1,3 +1,5 @@
+import { synchronous } from './events/diagnostics.ts'
+import type { Lifetime, Cancel } from './events/lifetime.ts'
 import { engineMessages } from './locales/index.ts'
 
 /** @brief 可翻译的文本。普通字符串按原文显示，@键名 延迟翻译，@@ 表示字面量 @。 */
@@ -13,6 +15,39 @@ export type Plural = Readonly<Partial<Record<Intl.LDMLPluralRule, string>> & { o
 export type Dictionary = Readonly<Record<string, string | Plural>>
 /** @brief 以 BCP 47 语言标记索引的语言包。 */
 export type Catalog = Readonly<Record<string, Dictionary>>
+
+type Tables = Map<string, Map<string, string | Plural>>
+type PackLayer = { tables: Tables; priority: number }
+type Switch = (locale: string, previous: string) => void
+
+function merge(out: Tables, tables: Tables) {
+  for (const [locale, dictionary] of tables) {
+    let target = out.get(locale)
+    if (!target) out.set(locale, (target = new Map()))
+    for (const [key, value] of dictionary) target.set(key, value)
+  }
+}
+
+function parse(pack: Catalog) {
+  const result: Tables = new Map()
+  for (const [tag, table] of Object.entries(pack)) {
+    const locale = normalize(tag)
+    if (!locale) continue
+    const entries = result.get(locale) ?? new Map<string, string | Plural>()
+    for (const [key, value] of Object.entries(table)) {
+      if (
+        typeof value !== 'string' &&
+        (!value ||
+          typeof value.other !== 'string' ||
+          Object.values(value).some((v) => typeof v !== 'string'))
+      )
+        throw new TypeError('无效的语言词条 ' + tag + ' / ' + key)
+      entries.set(key, typeof value === 'string' ? value : { ...value })
+    }
+    result.set(locale, entries)
+  }
+  return result
+}
 
 function normalize(locale: string) {
   try {
@@ -68,7 +103,11 @@ export function matchLocale(available: readonly string[], ...preferred: (string 
 export class I18n {
   private current = 'zh-CN'
   private fallback = 'zh-CN'
-  private readonly dictionaries = new Map<string, Map<string, string | Plural>>()
+  private readonly dictionaries: Tables = new Map()
+  private visible = this.dictionaries
+  private readonly layers: PackLayer[] = []
+  private readonly observers = new Set<Switch>()
+  private switching = false
   private readonly plurals = new Map<string, Intl.PluralRules>()
   private order: string[] = []
   private generation = 0
@@ -87,14 +126,26 @@ export class I18n {
   }
   /** @brief 当前可用的所有语言。 */
   get locales() {
-    return [...this.dictionaries.keys()]
+    return [...this.visible.keys()]
+  }
+  /** @brief 所有临时扩展提供的语种。宿主可与项目的语言清单合并。 */
+  get overlayLocales() {
+    return [...new Set(this.layers.flatMap((layer) => Array.from(layer.tables.keys())))]
   }
   /** @brief 每次加载语言包或切换语言均递增，可用于清除排版缓存。 */
   get version() {
     return this.generation
   }
 
-  private refresh() {
+  private refresh(rebuild = true) {
+    if (rebuild) {
+      this.visible = this.dictionaries
+      if (this.layers.length) {
+        this.visible = new Map()
+        merge(this.visible, this.dictionaries)
+        for (const layer of this.layers) merge(this.visible, layer.tables)
+      }
+    }
     const order = new Set<string>()
     for (const locale of [this.current, this.fallback, 'zh-CN']) {
       for (const key of candidates(locale, this.locales)) order.add(key)
@@ -105,23 +156,47 @@ export class I18n {
 
   /** @brief 载入或覆盖部分词条。非法语言标记将被忽略。 */
   add(pack: Catalog) {
-    for (const [tag, table] of Object.entries(pack)) {
-      const locale = normalize(tag)
-      if (!locale) continue
-      const entries = this.dictionaries.get(locale) ?? new Map<string, string | Plural>()
-      for (const [key, value] of Object.entries(table))
-        entries.set(key, typeof value === 'string' ? value : { ...value })
-      this.dictionaries.set(locale, entries)
-    }
+    merge(this.dictionaries, parse(pack))
     this.refresh()
     return this
   }
 
-  /** @brief 导出一个语言的全部已登记词条。返回独立副本，不混入回退语言。 */
-  dictionary(locale = this.current): Dictionary | undefined {
+  /** @brief 可撤销的临时翻译层。优先级越高越晚生效。基础词典的修改在卸载后仍保留。 */
+  overlay(pack: Catalog, owner: Lifetime, priority = 0): Cancel {
+    if (owner.disposed) return () => {}
+    if (!Number.isFinite(priority)) throw new RangeError('无效的语言优先级')
+    const layer = { tables: parse(pack), priority }
+    this.layers.push(layer)
+    this.layers.sort((a, b) => a.priority - b.priority)
+    this.refresh()
+    return owner.own(() => {
+      this.layers.splice(this.layers.indexOf(layer), 1)
+      this.refresh()
+    })
+  }
+
+  /** @brief 仅在语言标记改变时通知。回调期间不能再次切换语言。 */
+  onLanguage(owner: Lifetime, receive: Switch): Cancel {
+    if (owner.disposed) return () => {}
+    const call: Switch = (tag, previous) => {
+      if (owner.disposed) return
+      try {
+        synchronous(receive(tag, previous))
+      } catch (error) {
+        owner.diagnostics.fault('i18n', 'switch', error, owner.owner)
+      }
+    }
+    this.observers.add(call)
+    return owner.own(() => {
+      this.observers.delete(call)
+    })
+  }
+
+  /** @brief 导出一个语言的基础词典。传入 true 包含临时覆盖，不混入回退语言。 */
+  dictionary(locale = this.current, includeOverlays = false): Dictionary | undefined {
     const tag = normalize(locale)
     if (!tag) return
-    const entries = this.dictionaries.get(tag)
+    const entries = (includeOverlays ? this.visible : this.dictionaries).get(tag)
     if (!entries) return
     return Object.fromEntries(
       Array.from(entries, ([key, value]) => [key, typeof value === 'string' ? value : { ...value }]),
@@ -133,8 +208,9 @@ export class I18n {
     const tag = normalize(locale)
     if (!tag) throw RangeError('无效的语言标记')
     if (dictionary) {
-      this.dictionaries.set(tag, new Map())
-      this.add({ [tag]: dictionary })
+      const values = parse({ [tag]: dictionary })
+      this.dictionaries.set(tag, values.get(tag)!)
+      this.refresh()
     } else {
       this.dictionaries.delete(tag)
       this.refresh()
@@ -147,8 +223,16 @@ export class I18n {
     const tag = normalize(locale)
     if (!tag) return false
     if (tag !== this.current) {
+      if (this.switching) return false
+      const previous = this.current
       this.current = tag
-      this.refresh()
+      this.refresh(false)
+      this.switching = true
+      try {
+        for (const notify of [...this.observers]) if (this.observers.has(notify)) notify(tag, previous)
+      } finally {
+        this.switching = false
+      }
     }
     return true
   }
@@ -163,7 +247,7 @@ export class I18n {
   /** @brief 按键翻译，缺少词条时返回键名便于作者定位。 */
   t(key: string, values: Message['values'] = {}): string {
     for (const locale of this.order) {
-      const entry = this.dictionaries.get(locale)?.get(key)
+      const entry = this.visible.get(locale)?.get(key)
       if (entry === undefined) continue
       let text: string
       if (typeof entry === 'string') text = entry

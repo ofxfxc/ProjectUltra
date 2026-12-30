@@ -28,10 +28,13 @@ export function language(player: Player, refresh: () => void) {
     /* 文件模式可禁用持久化。 */
   }
   const available = Object.keys(player.project.locales ?? {})
-  populateLanguages(field, tr, locale, available.length ? available : tr.locales)
+  const languages = () => (available.length ? [...available, ...tr.overlayLocales] : tr.locales)
+  let applied = -1
+  populateLanguages(field, tr, locale, languages())
   function apply() {
     const lang = field.value
     tr.use(lang)
+    applied = tr.version
     document.documentElement.lang = lang
     for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]'))
       node.textContent = tr.t(node.dataset.i18n!)
@@ -58,7 +61,7 @@ export function language(player: Player, refresh: () => void) {
   let temporary: string | undefined
   field.onchange = () => {
     apply()
-    if (field.value === temporary) return
+    if (field.value === temporary || (available.length && !available.includes(field.value))) return
     try {
       localStorage.setItem(preference, field.value)
     } catch {
@@ -66,10 +69,15 @@ export function language(player: Player, refresh: () => void) {
     }
   }
   apply()
-  return (tag: string, preview?: string) => {
+  const select = (tag: string, preview?: string) => {
     temporary = preview
-    const entries = available.length ? available : tr.locales
+    const entries = languages()
     populateLanguages(field, tr, tag, preview ? [...entries, preview] : entries)
     apply()
   }
+  return Object.assign(select, {
+    sync: () => {
+      if (tr.version !== applied) select(tr.locale, temporary)
+    },
+  })
 }

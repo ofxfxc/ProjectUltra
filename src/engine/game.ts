@@ -97,6 +97,9 @@ export class Game extends Campaign {
       this.events.emit('memory:change', change, change.space)
     })
     this.i18n = i18n
+    this.i18n.onLanguage(this.scope, (locale, previous) => {
+      this.events.emit('locale:change', { game: this, locale, previous }, locale)
+    })
     this.world = new World(
       project.rooms,
       project.heroes.length - 1,

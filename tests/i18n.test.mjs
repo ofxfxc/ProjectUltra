@@ -162,3 +162,72 @@ test('选择器根据作者的词典显示新增语言，支持自定义标签�
   assert.equal(populateLanguages(field, tr, 'es', available), 'fr')
   assert.throws(() => populateLanguages(field, tr, null, []), RangeError)
 })
+
+test('插件词典可叠加和任意顺序撤回，不把覆盖层写进基础导出。卸载不抹掉作者期间的修改', () => {
+  const game = new Game(project)
+  const { i18n: tr, scope } = game
+  const layer = scope.fork()
+  const changes = []
+  scope.on('locale:change', (e) =>
+    changes.push([e.target, e.data.previous, tr.t('greet'), tr.use('de')]),
+  )
+  const words = { en: { greet: 'Hello' }, fr: { greet: 'Salut' } }
+  const higher = tr.overlay(words, layer, 5)
+  words.fr.greet = 'invalid'
+  const lower = tr.overlay({ en: { greet: 'Welcome' }, de: { greet: 'Hallo' } }, layer, -2)
+  tr.add({ en: { greet: 'Morning' } })
+  tr.use('en')
+  assert.equal(tr.dictionary('en').greet, 'Morning')
+  assert.equal(tr.dictionary('en', true).greet, 'Hello')
+  assert.equal(tr.dictionary('fr'), undefined)
+  assert.equal(tr.t('greet'), 'Hello')
+  tr.use('fr-CA')
+  tr.use('fr-ca')
+  assert.equal(tr.t('greet'), 'Salut')
+  assert.deepEqual(changes, [
+    ['en', 'zh-CN', 'Hello', false],
+    ['fr-CA', 'en', 'Salut', false],
+  ])
+  lower()
+  assert.ok(!tr.locales.includes('de'))
+  tr.use('en')
+  higher()
+  higher()
+  assert.equal(tr.t('greet'), 'Morning')
+  assert.deepEqual(tr.overlayLocales, [])
+  assert.throws(() => tr.replace('en', { broken: { one: 'Invalid' } }), TypeError)
+  assert.equal(tr.t('greet'), 'Morning')
+  tr.overlay({ en: { greet: 'Night' } }, layer)
+  layer.dispose()
+  assert.equal(tr.t('greet'), 'Morning')
+  const before = changes.length
+  game.dispose()
+  tr.use('ja')
+  assert.equal(changes.length, before)
+})
+test('插件 setup 中断时自动撤回临时语言，外部失败的语言观察者不阻止其他游戏接收事件', () => {
+  const game = new Game(project)
+  const tr = game.i18n
+  assert.deepEqual(
+    game.plugins.install({
+      id: 'faulty',
+      api: 1,
+      setup(api) {
+        api.translations({ fr: { foo: 'a' } })
+        throw Error('fail')
+      },
+    }),
+    [],
+  )
+  assert.deepEqual(tr.overlayLocales, [])
+  const sibling = new Game(project, undefined, tr)
+  tr.onLanguage(game.scope, () => {
+    throw Error('broken listener')
+  })
+  let seen = 0
+  sibling.scope.on('locale:change', () => seen++)
+  tr.use('ja')
+  assert.equal(seen, 1)
+  assert.equal(game.diagnostics.issues.at(-1).code, 'i18n')
+  assert.deepEqual(sibling.diagnostics.issues, [])
+})

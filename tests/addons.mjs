@@ -138,6 +138,28 @@ try {
   await page.click('#bubble-reset')
   assert.equal(await remove.count(), 1)
   await remove.first().click()
+  await load(
+    mod(
+      'words.mjs',
+      `
+  export default {id:'sample/words',api:1,setup(api){
+    api.translations({fr:{'bubble.font':'Police de dialogue'},en:{'bubble.font':'Installed typeface'}})
+  }}`,
+    ),
+  )
+  await status('sample/words')
+  const fontCaption = page.locator('[data-i18n="bubble.font"]')
+  await fontCaption.filter({ hasText: 'Installed typeface' }).waitFor()
+  await page.click('#options')
+  await page.selectOption('#language', 'fr')
+  await page.keyboard.press('Escape')
+  await fontCaption.filter({ hasText: 'Police de dialogue' }).waitFor()
+  await remove.first().click()
+  await page.waitForSelector('#language option[value="fr"]', { state: 'detached' })
+  await page.click('#options')
+  await page.selectOption('#language', 'en')
+  await page.keyboard.press('Escape')
+  assert.equal(await fontCaption.textContent(), 'Local font')
   assert.deepEqual(events, [])
   console.log(
     'PASS ' +

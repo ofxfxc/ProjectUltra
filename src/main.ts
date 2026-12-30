@@ -104,6 +104,7 @@ function start() {
   game.start(update)
 }
 function update(p: Player) {
+  selectLanguage.sync()
   inspect?.()
   const activity = p.activity?.id ?? ''
   const stage = activity

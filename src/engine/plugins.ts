@@ -1,4 +1,5 @@
 /** @file 受信任的同步插件。加载模块由宿主完成，纯逻辑层不接触网络或 DOM。 */
+import type { Catalog } from './i18n.ts'
 import { bindEach } from './events/bind.ts'
 import type { RoomVisit } from './world/events.ts'
 import type { EnemyLife, BattleEvents } from './encounter/events.ts'
@@ -41,6 +42,10 @@ export class PluginContext extends EventScope<GameEvents> {
   }
   /** @brief 可长期保留的插件数据视图。剧情战斗中每次操作都访问当前草稿，独立试战请使用 battle.memory。 */
   readonly memory: MemorySpace
+  /** @brief 挂载插件自己的词典，卸载或安装回滚时撤销。 */
+  translations(pack: Catalog, priority = 0): Cancel {
+    return this.game.i18n.overlay(pack, this, priority)
+  }
 
   /** @brief 立即接管当前和后续房间。首次激活前安装的插件只收到一次 start。 */
   forRooms(install: (visit: RoomVisit, scope: GameScope) => void | Cancel): Cancel {

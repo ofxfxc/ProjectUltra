@@ -48,6 +48,7 @@ export interface GameEvents
     ActivityEvents {
   'simulation:step': { dt: number; phase: SimulationPhase; time: number }
   'game:start': { game: Game }
+  'locale:change': { game: Game; locale: string; previous: string }
   'game:restore': { game: Game }
   'game:dispose': { game: Game }
   'plugin:load': { id: string }
