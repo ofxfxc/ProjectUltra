@@ -73,6 +73,12 @@ Open [your game in English](http://127.0.0.1:5174/?lang=en). Edit [messages.ts](
 
 On the main branch run `npm ci`, then `npm run plugin`. In `dist/plugins` you will find a standalone module and a ZIP you can rebuild outside the repository. Load the module in the F3 workshop. Graze a bullet in the first free-movement wave, move away and press Z within three seconds to return. Incoming bullets still hit you along the way. [Modify the example](../addons/recall/README.md).
 
+## Ship a game with plugins
+
+Open the workshop and press F3. Load trusted, redistributable files from `Plugins/`. Select a starting point and export the game. The exported HTML contains the listed modules and uses separate saves for each set of plugin IDs. Test it offline. A combined example is in `Play/Nightline-plugins.html`.
+
+In Pocket Stage, add scripts in the Export dialog. They ship in HTML and ZIP. The editor never runs them and JSON drafts omit them. Select them again when you reopen a draft. Scripts in a game have page permissions. Check the code and keep the required notices.
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.

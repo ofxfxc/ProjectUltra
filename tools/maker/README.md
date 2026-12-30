@@ -22,6 +22,10 @@ npm run dev
 - `src/main.ts` 负责游戏主机与存档。`src/map.ts` 绘制场景，`src/placement.ts` 把站位和追击设置转成巡逻角色。`src/page.html` 是游戏壳。单页存档按项目 ID 隔离。另开作品请在创作页新建。
 - 手工修改的 TypeScript 不会写回创作页。再次从页面导出时请解压到新目录，按需合并 `src/draft.json`，保留手写代码。
 
+## 发行插件
+
+导出窗口明确选择的脚本位于 `plugins/`，`plugins.json` 列出加载次序，原文件名见 `plugins/README.txt`。没有附带脚本时这几项不存在。自行添加时把可信且可再分发的独立模块放到 `plugins/` 下，并在根目录建立 `plugins.json`，例如 `["afterglow.mjs"]`。运行 `npm run build`，断网试玩生成的 `index.html`。插件具有页面脚本权限。导回编辑器的仅是剧本数据。
+
 ## 发布体积
 
 `npm run build -- --outdir=dist/web --inline=auto --report` 输出独立网页和模块体积报告。只需分发 `dist/web/index.html`。自动内嵌压缩仅在加上解码器后文件仍然更小时启用，需要浏览器支持 `DecompressionStream`。兼容老浏览器请保留默认的 `--inline=plain`。调试可用 `--minify=off --shaking=off`。依赖类名和函数名的插件可选 `--minify=safe`。所有开关见 [构建指南](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/BUILD.md)。
