@@ -1,5 +1,7 @@
 import { Player, type Mode, unlock, startPacked } from './player/index.ts'
 import { project as original } from './example/project.ts'
+import { tideCover } from './example/tide/cover.ts'
+import { tideEdition } from './example/tide/edition.ts'
 import { nightEdition } from './example/relay/edition.ts'
 import { nightCover } from './example/relay/cover.ts'
 import { theme } from './example/theme.ts'
@@ -12,7 +14,8 @@ declare const __WORKSHOP__: boolean
 declare const __PACKED__: boolean
 
 const night = document.documentElement.dataset.scenario === 'nightline'
-const project = night ? nightEdition(original) : original
+const tide = document.documentElement.dataset.scenario === 'tidefold'
+const project = night ? nightEdition(original) : tide ? tideEdition(original) : original
 const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
@@ -21,6 +24,13 @@ if (__PACKED__) void startPacked(project, create, mount)
 else mount(create(project))
 
 function mount(game: Player) {
+  game.extensions.forStory((host, scope) => {
+    const attach = () => {
+      if (host.world.room.id === 'tidefold') host.world.scene.own(game.input.bindKey('KeyV', 'next'))
+    }
+    scope.on('room:enter', attach)
+    attach()
+  })
   const modes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
   const trial = get('trial') as HTMLSelectElement
   for (const [id, b] of Object.entries(game.project.encounters)) {
@@ -165,6 +175,7 @@ function mount(game: Player) {
       if (game.input.pressed.has('menu') && !get('continue').hidden) load()
       game.input.endStep()
       if (night) nightCover(ctx, now * 0.001)
+      else if (tide) tideCover(ctx, now * 0.001)
       else drawCover(ctx, now * 0.001)
       requestAnimationFrame(intro)
     }

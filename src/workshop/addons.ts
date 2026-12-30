@@ -54,9 +54,10 @@ export function addonTools(player: Player) {
     const chosen = included.collect(player.extensions.snapshot())
     if (!chosen?.length || open.disabled) return
     try {
-      const night = select.value === 'nightline'
-      const html = exportEdition(night, chosen)
-      const name = (night ? 'Nightline' : 'Adventure') + '-mod.html'
+      const edition = select.value === 'nightline' || select.value === 'tidefold' ? select.value : 'game'
+      const html = exportEdition(edition, chosen)
+      const name =
+        { game: 'Adventure', nightline: 'Nightline', tidefold: 'Tidefold' }[edition] + '-mod.html'
       downloadFile(name, html, 'text/html;charset=utf-8')
       message('plugin.packed', { name })
     } catch (error) {

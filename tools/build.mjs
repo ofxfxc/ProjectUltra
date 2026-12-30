@@ -5,9 +5,11 @@ import { signals } from './signals.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 
+const stories = { game: 'title', nightline: 'relay', tidefold: 'tide' }
+
 /** @brief 发行页与工作台分别裁剪，只有供作者打包的副本需要模块加载器。 */
 async function compile(edition, packed = false) {
-  const adventure = edition === 'game' || edition === 'nightline'
+  const adventure = Object.hasOwn(stories, edition)
   const debug = edition === 'debug'
   return build({
     entryPoints: ['src/main.ts'],
@@ -36,11 +38,11 @@ async function compile(edition, packed = false) {
 }
 
 async function pageFor(edition, packed = false) {
-  const night = edition === 'nightline'
-  const adventure = edition === 'game' || night
-  const key = night ? 'relay' : 'title'
+  const adventure = Object.hasOwn(stories, edition)
+  const key = adventure ? stories[edition] : 'title'
+  const story = key !== 'title'
   const strings = JSON.parse(await readFile('src/example/locales/zh-CN.json', 'utf8'))
-  const name = strings[key + (night ? '.title' : '.name')],
+  const name = strings[key + (story ? '.title' : '.name')],
     subtitle = strings[key + '.subtitle']
   const { version } = JSON.parse(await readFile('package.json', 'utf8'))
   const labels = {
@@ -61,7 +63,7 @@ async function pageFor(edition, packed = false) {
   const page = template
     .replace(
       'data-edition="workshop"',
-      night ? 'data-edition="game" data-scenario="nightline"' : 'data-edition="' + edition + '"',
+      story ? 'data-edition="game" data-scenario="' + edition + '"' : 'data-edition="' + edition + '"',
     )
     .replace('/* WORKSHOP_CSS */', () => style)
     .replace('<!-- PANEL -->', () => panel)
@@ -73,15 +75,16 @@ async function pageFor(edition, packed = false) {
   return page
 }
 
-/** @brief 单独编译无检查器的成品，两个场景共享脚本和字库。导出时不复制工作台 DOM、存档或调试状态。 */
+/** @brief 单独编译无检查器的成品，各场景共享脚本和字库。导出时不复制工作台 DOM、存档或调试状态。 */
 async function exportKit() {
-  const [{ outputFiles }, game, nightline] = await Promise.all([
+  const [{ outputFiles }, game, nightline, tidefold] = await Promise.all([
     compile('game', true),
     pageFor('game', true),
     pageFor('nightline', true),
+    pageFor('tidefold', true),
   ])
   const script = inlineScript(outputFiles[0].text, profile.inline)
-  const data = JSON.stringify({ game, nightline, script }).replaceAll('<', '\\u003c')
+  const data = JSON.stringify({ game, nightline, tidefold, script }).replaceAll('<', '\\u003c')
   return '<script type="application/json" id="ultra-export">' + data + '</script>'
 }
 
@@ -107,8 +110,9 @@ const pages = {
   '/adventure.html': 'game',
   '/debug.html': 'debug',
   '/nightline.html': 'nightline',
+  '/tidefold.html': 'tidefold',
 }
-const profile = outputOptions(process.argv.slice(2), ['workshop', 'game', 'debug', 'nightline'])
+const profile = outputOptions(process.argv.slice(2), ['workshop', 'debug', ...Object.keys(stories)])
 if (profile.validate) throw Error('校验根项目请使用 npm run validate')
 if (profile.serve) {
   const port = Number(process.env.PORT ?? 5173)

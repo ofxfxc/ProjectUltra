@@ -25,13 +25,16 @@ export class InstalledFiles {
 }
 
 /** @brief 从构建时生成的玩家模板导出干净单页。只有字库数据复用工作台的内联资源。 */
-export function exportEdition(night: boolean, files: readonly PluginSource[]) {
+export function exportEdition(
+  edition: 'game' | 'nightline' | 'tidefold',
+  files: readonly PluginSource[],
+) {
   const data = document.getElementById('ultra-export')?.textContent
   const style = document.getElementById('page-style')?.textContent
   const font = style?.match(/data:font\/woff2;base64,([A-Za-z0-9+/=]+)/)?.[1]
   if (!data || !font || !files.length) throw Error('Missing game template, font or plugins')
-  const kit: { nightline: string; game: string; script: string } = JSON.parse(data)
-  const template = night ? kit.nightline : kit.game
+  const kit: { tidefold: string; nightline: string; game: string; script: string } = JSON.parse(data)
+  const template = kit[edition]
   return template
     .replace('ULTRA_FONT_DATA', () => font)
     .replace('<!-- SCRIPT -->', () => pluginTag(files) + kit.script)
