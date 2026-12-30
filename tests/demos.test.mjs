@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { WaveRun, practiceCount, practiceName } from '../src/engine/index.ts'
+import { WaveRun, pluginAPI, practiceCount, practiceName } from '../src/engine/index.ts'
 import { reviewWave } from '../src/author/index.ts'
 import { project } from '../src/example/project.ts'
 import demos from '../src/example/demos.json' with { type: 'json' }
@@ -70,4 +70,68 @@ test('批量登记只替换指定波次，去掉未声明字段，有一份无�
   await writeFile(second, JSON.stringify(demos[1]))
   await installDemos([first, second], path)
   assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), [demos[2], demos[0], demos[1]])
+})
+
+test('回放校验向观察者提供真实帧号与只读碰撞快照。在观察者抛错或异步返回后释放插件', () => {
+  const source = new WaveRun(project, 'warden', 0)
+  while (source.step()) {}
+  const tape = source.tape()
+  source.dispose()
+  const frames = []
+  let open = 0
+  const extensions = [
+    {
+      id: 'demo.observer',
+      api: pluginAPI,
+      setup() {
+        open++
+        return () => {
+          open--
+        }
+      },
+    },
+  ]
+  const r = reviewWave(project, tape, {
+    extensions,
+    onContact(frame, hit) {
+      assert.ok(Object.isFrozen(hit))
+      if (hit.kind === 'hit') frames.push([frame, hit])
+    },
+  })
+  assert.equal(open, 0)
+  assert.ok(r.complete && r.verified && frames.length > 0)
+  assert.equal(frames.length, r.actual.hits)
+  assert.equal(frames.length, r.contacts.hit)
+  for (const [frame, hit] of frames) {
+    const p = WaveRun.replay(project, tape, frame, extensions)
+    try {
+      assert.ok(p.arena.contacts.some((c) => c.id === hit.id && c.kind === 'hit' && c.time === hit.time))
+      assert.equal(p.frames, frame)
+    } finally {
+      p.dispose()
+    }
+  }
+  const problem = Error('observer')
+  assert.throws(
+    () =>
+      reviewWave(project, tape, {
+        extensions,
+        onContact() {
+          throw problem
+        },
+      }),
+    (error) => error === problem,
+  )
+  assert.equal(open, 0)
+  assert.throws(
+    () =>
+      reviewWave(project, tape, {
+        extensions,
+        async onContact() {
+          throw problem
+        },
+      }),
+    /同步/,
+  )
+  assert.equal(open, 0)
 })

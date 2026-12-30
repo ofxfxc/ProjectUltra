@@ -46,6 +46,29 @@ npm test
 
 完整示例的[目录测试](../tests/demos.test.mjs)检查所有练习都有示范。[连战测试](../tests/live-waves.test.mjs)用指定队伍和选令在正式战斗中重演它们，逐帧比较事件类型、弹体 ID、时间和数值，最后检查 TP、发射总数与零伤害。改动敌方策略、队伍数值或波次顺序后，记得更新对应的操作路线与示范。在自己的工程可以只引入 `reviewWave` 做检查，无需沿用示例的全目录覆盖要求。
 
+### 复查受击帧
+
+录像记录输入。下面的函数用当前工程重新演算，按发生顺序收集碰撞。第 1 帧是第一次 `step()` 刚结束的画面。将 `frame` 传给 `WaveRun.replay` 即可停在碰撞发生后，传入 `Math.max(0, frame - 30)` 可以提早半秒接手。直接用 `WaveRun` 时记得在退出练习后调用 `dispose()`。
+
+```ts
+import type { Project, Plugin } from 'project-ultra'
+import { reviewWave } from 'project-ultra/author'
+
+export function checkRoute(game: Project, data: unknown, extensions: readonly Plugin[] = []) {
+  const hits: { frame: number; bullet: number }[] = []
+  const result = reviewWave(game, data, {
+    extensions,
+    onContact(frame, contact) {
+      if (contact.kind === 'hit') hits.push({ frame, bullet: contact.id })
+    },
+  })
+  const clear = result.complete && result.verified && result.actual.hits === 0
+  return { clear, hits }
+}
+```
+
+`onContact` 只接收只读快照，回调必须同步。只有调用者列入 `extensions` 的可信扩展会参与额外校验。若录制时使用过玩家插件，回放时要传入同一组合。格式错误会抛出异常，内容不同会得到 `verified: false`。摘要相同也可能只跑了开头，判断通关还要看 `complete`。
+
 ## 代码边界
 
 - `src/engine` 负责可独立运行的规则与时间轴。游戏数据由调用方创建。避免在这里读取当前页面、设备时钟或站点存储。

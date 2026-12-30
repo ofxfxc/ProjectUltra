@@ -12,7 +12,7 @@
 
 ## 创作校验　`project-ultra/author`
 
-[`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`validateProject`](#author-validateProject)
+[`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`ReviewOptions`](#author-ReviewOptions) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`validateProject`](#author-validateProject)
 
 ## 可选绘制工具　`project-ultra/kit`
 
@@ -145,6 +145,29 @@ export function assertProject(project: Project, options?: CheckOptions): Project
 
 ## [src/author/review.ts](../src/author/review.ts)
 
+<a id="author-ReviewOptions"></a>
+
+### `ReviewOptions`
+
+来自 `project-ultra/author`
+
+回放校验环境。扩展由调用者指定，输入文件不含可执行代码。
+
+```ts
+export interface ReviewOptions {
+  extensions?: readonly Plugin[];
+  onContact?: (frame: number, contact: Readonly<Contact>) => void;
+}
+```
+
+#### `extensions`
+
+本次校验明确启用的可信插件，退出或回调抛错都会释放。
+
+#### `onContact`
+
+同步接收接触快照。帧号从 1 开始，可传给 WaveRun.replay 定位到接触刚发生后的画面。
+
 <a id="author-WaveReview"></a>
 
 ### `WaveReview`
@@ -193,10 +216,11 @@ export interface WaveReview {
 
 - 参数 `project`　本地可信的脚本与遭遇定义。
 - 参数 `data`　由 WaveRun.tape 导出的对象。回放只提供动作，格式无效会抛出 RangeError。
+- 参数 `options`　可逐帧收集受击、擦弹等接触。回调出错时中止验收并将异常交还调用者。
 同步执行最多五分钟的模拟帧。界面播放长片段时请分批执行 WaveRun.step。
 
 ```ts
-export function reviewWave(project: Project, data: unknown): WaveReview;
+export function reviewWave(project: Project, data: unknown, options?: ReviewOptions): WaveReview;
 ```
 
 ## [src/author/translation.ts](../src/author/translation.ts)
@@ -9245,7 +9269,7 @@ export interface TextArea {
 
 #### `balance`
 
-仅对无手动断行的单页短句均衡行宽，优先在句末换行。保留原页数和行数。
+按作者手动断行分段，均衡页内短段的行宽。保留手动断点、页界和原有行数。
 
 <a id="engine-paginate"></a>
 
@@ -13382,7 +13406,7 @@ export interface BubbleStyle extends Typeface {
 
 #### `balance`
 
-默认均衡单页短句，显式换行时始终尊重原稿。
+默认按显式换行分段，均衡页内短段。不会把文字移到另一页。
 
 <a id="player-BubbleTheme"></a>
 
@@ -13581,7 +13605,7 @@ export interface DialogueStyle extends Typeface {
 
 #### `balance`
 
-均衡没有手工断行的单页短句。默认开启，false 沿用逐行填满。
+均衡每个手动断行内部的短段。默认开启，false 沿用逐行填满。
 
 #### `nameSize`
 
