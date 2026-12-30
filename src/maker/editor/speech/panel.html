@@ -1,0 +1,156 @@
+<dialog id="talk-dialog" aria-labelledby="talk-title">
+  <div class="talk-header">
+    <div>
+      <small id="talk-object"></small>
+      <h2 id="talk-title" data-t="talk.title"></h2>
+    </div>
+    <div class="talk-tools">
+      <select id="talk-locale" data-hint="talk.locale">
+        <option value="zh-CN">中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button id="talk-undo" class="minor" data-hint="undo">
+        <svg viewBox="0 0 20 20"><path d="M7 4 2 9l5 5M2 9h10q5 0 5 6" /></svg>
+      </button>
+      <button id="talk-redo" class="minor" data-hint="redo">
+        <svg viewBox="0 0 20 20"><path d="m13 4 5 5-5 5m5-5H8q-5 0-5 6" /></svg>
+      </button>
+    </div>
+    <div class="talk-actions">
+      <button id="talk-cancel" data-t="talk.cancel"></button>
+      <button id="talk-apply" data-t="talk.save"></button>
+    </div>
+  </div>
+  <div id="talk-work">
+    <section class="talk-view" data-hint="talk.scene">
+      <canvas id="talk-frame" width="768" height="432" tabindex="0" data-hint="talk.scene"></canvas>
+      <div class="talk-player">
+        <button id="talk-hear" data-t="talk.read"></button>
+        <button id="talk-step" data-t="talk.next"></button>
+        <button id="talk-test" data-t="talk.test"></button>
+        <button id="talk-edit" data-t="talk.back"></button>
+      </div>
+      <div class="talk-signals">
+        <div>
+          <span id="talk-state" data-t="talk.gates"></span>
+          <select id="talk-ending"></select>
+        </div>
+        <div id="talk-flags"></div>
+      </div>
+      <div id="talk-results" hidden>
+        <span data-t="talk.state"></span>
+        <button id="talk-safe" data-t="talk.safe"></button>
+        <button id="talk-quiet" data-t="talk.quiet"></button>
+        <button id="talk-lost" data-t="talk.lost"></button>
+      </div>
+      <div id="talk-picks"></div>
+      <small id="talk-note" role="status"></small>
+      <div id="talk-index">
+        <div class="talk-rows">
+          <span id="talk-count"></span>
+          <button id="talk-insert" data-t="talk.add"></button>
+          <button id="talk-copy" data-t="copy"></button>
+        </div>
+        <nav id="talk-list" data-hint="speech.row"></nav>
+      </div>
+    </section>
+    <section class="talk-fields">
+      <div id="talk-turns"></div>
+      <div id="talk-card">
+        <div class="talk-bar">
+          <strong id="talk-here"></strong>
+          <button id="talk-up" data-t="talk.earlier"></button>
+          <button id="talk-down" data-t="talk.later"></button>
+          <button id="talk-remove" data-t="remove"></button>
+        </div>
+        <div id="talk-line">
+          <label class="talk-check">
+            <input id="talk-auto" type="checkbox" />
+            <span data-t="talk.silent"></span>
+          </label>
+          <small id="talk-auto-tip" data-t="talk.autoTip"></small>
+          <div id="talk-write">
+            <div class="talk-pair">
+              <label>
+                <span data-t="talk.name"></span>
+                <input id="talk-name" type="text" autocomplete="off" />
+              </label>
+              <label>
+                <span data-t="talk.face"></span>
+                <select id="talk-face"></select>
+              </label>
+            </div>
+            <small id="talk-face-tip" data-t="talk.needFace"></small>
+            <label>
+              <span>
+                <b data-t="speech.row"></b>
+                <output id="talk-length" for="talk-text"></output>
+              </span>
+              <textarea id="talk-text" rows="3"></textarea>
+            </label>
+            <div class="talk-trio">
+              <label>
+                <span data-t="talk.voice"></span>
+                <select id="talk-voice"></select>
+              </label>
+              <label>
+                <span data-t="talk.manner"></span>
+                <select id="talk-manner"></select>
+              </label>
+              <label>
+                <span data-t="talk.rate"></span>
+                <select id="talk-speed"></select>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div id="talk-answer">
+          <label>
+            <span data-t="talk.prompt"></span>
+            <input id="talk-choice" type="text" autocomplete="off" />
+          </label>
+          <label>
+            <span>
+              <b data-t="talk.reply"></b>
+              <output id="talk-extra" for="talk-reply"></output>
+            </span>
+            <textarea id="talk-reply" rows="3"></textarea>
+          </label>
+          <small data-t="talk.insert"></small>
+        </div>
+        <div class="talk-conditions">
+          <div>
+            <span data-t="talk.when"></span>
+            <select id="talk-mode" data-hint="talk.when">
+              <option value="all" data-t="talk.all"></option>
+              <option value="any" data-t="talk.any"></option>
+            </select>
+            <button id="talk-condition" data-t="talk.plus"></button>
+          </div>
+          <div id="talk-tests"></div>
+        </div>
+        <div class="talk-pair">
+          <label>
+            <span data-t="talk.write"></span>
+            <select id="talk-action"></select>
+          </label>
+          <label>
+            <span data-t="talk.channel"></span>
+            <select id="talk-wire"></select>
+          </label>
+        </div>
+        <label class="talk-check">
+          <input id="talk-fight" type="checkbox" />
+          <span data-t="talk.challenge"></span>
+        </label>
+        <small id="talk-fight-tip" data-t="talk.after"></small>
+      </div>
+      <label class="talk-check" id="talk-revert">
+        <input id="talk-original" type="checkbox" />
+        <span data-t="talk.one"></span>
+      </label>
+      <small id="talk-warn" role="alert"></small>
+    </section>
+  </div>
+</dialog>

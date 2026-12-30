@@ -12,6 +12,7 @@ import { recordWave } from './record-browser.mjs'
 import { exampleCopy } from './example-browser.mjs'
 import { authorFloor } from './floor-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
+import { authorSpeech } from './speech-browser.mjs'
 import { authorAtlas } from './atlas-browser.mjs'
 import { authorRoster } from './roster-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
@@ -377,6 +378,7 @@ async function studio(page, html, root) {
   await layouts(page)
   await authorRoster(page)
   await authorAtlas(page)
+  await authorSpeech(page)
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
   console.log('PASS 三语创作、保存恢复、连续笔画、逐帧接手、七种预设、草稿与发行导入')

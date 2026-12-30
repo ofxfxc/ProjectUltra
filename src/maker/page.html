@@ -623,6 +623,11 @@
                 </span>
                 <textarea id="piece-text" rows="2"></textarea>
               </label>
+              <button id="piece-speech" class="art-entry" hidden>
+                <svg viewBox="0 0 20 20"><path d="M3 2h14v12H9l-5 4v-4H3zM6 6h8M6 10h5" /></svg>
+                <span data-t="talk.open"></span>
+                <small id="piece-rows"></small>
+              </button>
               <div class="pair" id="piece-reward">
                 <label>
                   <span data-t="piece.gift"></span>
@@ -916,6 +921,7 @@
         <div id="modules-error" role="alert" hidden></div>
       </details>
       <div id="invalid" role="alert" hidden></div>
+      <button id="talk-fix" data-t="talk.fix" hidden></button>
       <button data-download="html">
         <b>HTML</b>
         <span>
@@ -938,6 +944,7 @@
         </span>
       </button>
     </dialog>
+    <!-- SPEECH -->
     <!-- ART -->
     <script id="kit" type="application/json">
       __KIT__

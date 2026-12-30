@@ -1,5 +1,7 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
-import { nameOfRoom } from '../project/atlas.ts'
+import { district, nameOfRoom } from '../project/atlas.ts'
+import { homeId } from '../project/route.ts'
+import { openSpeech } from './speech/panel.ts'
 import { members } from '../project/members.ts'
 import { dropDraft } from './drop.ts'
 import { attachments } from './modules.ts'
@@ -33,7 +35,23 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     setText(el('explain'), t(d.multilingual ? 'all' : 'one'))
     const why = issue(d)
     el('invalid').hidden = !why
+    const repair = button('talk-fix')
+    repair.hidden = true
+    repair.onclick = null
     if (why) {
+      if (why.line !== undefined && why.piece !== undefined) {
+        const key = why.room ?? homeId
+        const p = district(d, key)?.pieces?.[why.piece]
+        const line = why.line
+        if (p) {
+          repair.hidden = false
+          repair.onclick = () => {
+            dialog.close()
+            s.pane = 'map'
+            if (s.focusRoom(key, p.id)) openSpeech(s, { line, locale: why.locale, answer: why.answer })
+          }
+        }
+      }
       const cast = members(d)
       const i = cast.findIndex((a) => a.key === why.foe)
       const prefix = i < 0 ? '' : i + 1 + ' · ' + (cast[i].role.lines[why.locale].moth || '—') + ' · '
@@ -46,8 +64,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           (why.line === undefined ? '' : t('speech.row') + ' ' + (why.line + 1) + ' · ') +
           (why.answer === undefined ? '' : t('speech.option') + ' ' + (why.answer + 1) + ' · ') +
           prefix +
-          t(why.key) +
-          ' · ' +
+          (why.line === undefined ? t(why.key) + ' · ' : '') +
           t(why.reason),
       )
     }

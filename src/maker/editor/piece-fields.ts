@@ -22,6 +22,7 @@ import { travelLimits } from '../project/placement.ts'
 import { languages } from '../project/draft.ts'
 import { listens, sends } from './board.ts'
 import { el, input, options, select, setText } from './dom.ts'
+import { speechPanel } from './speech/panel.ts'
 import { doorPanel } from './door-panel.ts'
 import { landingPanel } from './landing-panel.ts'
 import { numeric } from './numeric.ts'
@@ -36,7 +37,7 @@ export function iconName(s: Session, icon: Icon) {
 
 /** @brief DOM 只建立一次。连续移动或输入时不替换焦点所在的控件。 */
 export function pieceFields(s: Session, edit: ChangePiece) {
-  const sync: ((p: Piece) => void)[] = [landingPanel(s, edit), doorPanel(s, edit)]
+  const sync: ((p: Piece) => void)[] = [landingPanel(s, edit), doorPanel(s, edit), speechPanel(s)]
   const art = el<HTMLCanvasElement>('piece-sample')
   const ctx = art.getContext('2d')!
   const solid = input('piece-solid')
@@ -137,7 +138,9 @@ export function pieceFields(s: Session, edit: ChangePiece) {
       )
     } else drawFixture(ctx, p.icon, 36, 52, 0.24, { active })
     const message =
-      p.act === 'talk' || p.act === 'save' || (p.act === 'door' && (!p.route || !!p.route.require))
+      (p.act === 'talk' && !p.speech) ||
+      p.act === 'save' ||
+      (p.act === 'door' && (!p.route || !!p.route.require))
     el('piece-message').hidden = !message
     if (message) {
       setText(
