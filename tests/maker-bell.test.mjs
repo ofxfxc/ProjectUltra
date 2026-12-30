@@ -15,8 +15,8 @@ const spare = { kind: 'spare', target: 0 }
 const off = new Set(),
   ok = new Set(['ok'])
 
-function launch(lang, signal) {
-  const g = new Game(makeGame(eighthBell(lang)))
+function launch(lang, signal, draft = eighthBell(lang)) {
+  const g = new Game(makeGame(draft))
   if (signal) assert.ok(g.world.interact('prop-hail'))
   assert.equal(
     g.world.npcs.some((p) => p.id === 'prop-rope'),
@@ -128,4 +128,27 @@ test('范例四波的无伤路径可复演，金钟开合后拾取两次且擦�
     assert.equal(replay.hits, 0)
     if (!i) for (const kind of ['pickup', 'heal', 'graze']) assert.ok(hits.includes(kind))
   }
+})
+
+test('创作课将第三条规则的 D 改接 B。双防后不拉拉杆也能看到船票且金币不再出现', () => {
+  const d = eighthBell()
+  const send = d.tactics.rules.find((r) => r.id === 3).send
+  assert.equal(send.channel, 'D')
+  send.channel = 'B'
+  const g = launch('zh-CN', false, d)
+  assert.equal(turn(g, defend, defend), 'rule-3')
+  assert.equal(g.world.has(wire('B')), false)
+  turn(g, act(0), defend)
+  turn(g, act(1), spare)
+  assert.equal(g.battle.stage, 'won')
+  g.step(1 / 60, off, ok)
+  readEnding(g, 'safe')
+  assert.ok(!g.world.has(wire('A')))
+  assert.ok(g.world.has(wire('B')))
+  assert.ok(!g.world.has(wire('D')))
+  assert.ok(!g.world.interact('prop-glint'))
+  assert.ok(g.world.interact('prop-ticket'))
+  assert.match(g.world.dialogue.text, /船长/)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
 })

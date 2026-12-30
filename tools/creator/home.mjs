@@ -133,6 +133,13 @@ ${col(
       'Lesson · A Night Off',
       '灯り番の休暇届',
     ],
+    [
+      'Manual/docs/EIGHTH_BELL.html',
+      'A–H',
+      '第二课 · 等到第八声',
+      'Lesson · The Eighth Bell',
+      '八つ目の鐘を待って・制作',
+    ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
     ['Manual/docs/TIDEFOLD.html', 'TS', '折潮岬制作笔记', 'Inside Tidefold', '潮折り岬の制作ノート'],

@@ -18,6 +18,13 @@ const groups = [
     [
       ['docs/lesson/README', '第一课 · 小灯蛾的假条', 'First lesson', '最初のレッスン'],
       ['docs/MAKER', '一幕剧场', 'Pocket Stage', 'ひと幕シアター'],
+      [
+        'docs/EIGHTH_BELL',
+        '第二课 · 等到第八声',
+        'Second lesson · The Eighth Bell',
+        '第2課 · 八つ目の鐘を待って',
+      ],
+      ['EighthBell', '修改创作页工程', 'Edit a Pocket Stage export', 'ひと幕シアターの出力を編集'],
       ['MyGame', '修改示例工程', 'Edit the starter', 'ひな形を改造する'],
       ['docs/AUTHORING', '创建完整项目', 'Start a project', 'プロジェクトの作成'],
       ['docs/CAMPAIGN', '连续剧情', 'Chapters and continuity', '連続する章と分岐'],

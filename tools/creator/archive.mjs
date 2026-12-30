@@ -62,7 +62,7 @@ export async function assemble(stage, version, commit) {
   ])
     await include(suffix + '.html', page + '.html')
   unpack(files, await read('-EighthBell.zip'), 'EighthBell/')
-  links.set(name + '-EighthBell.zip', 'Manual/docs/MAKER.html')
+  links.set(name + '-EighthBell.zip', 'Manual/EighthBell.html')
   for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow'])
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
   const bundled = Buffer.from(files.get('Play/Nightline-plugins.html')).toString()

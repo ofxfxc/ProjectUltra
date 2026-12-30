@@ -132,7 +132,7 @@ export async function handbook(files, options) {
       pages.set(src, 'Manual/' + src.slice('Engine/'.length, -3) + '.html')
     }
   }
-  for (const name of ['Assets', 'MyGame', 'MyPlugin'])
+  for (const name of ['Assets', 'MyGame', 'MyPlugin', 'EighthBell'])
     pages.set(name + '/README.md', 'Manual/' + name + '.html')
   const read = (file) => {
     if (!files.has(file)) throw Error('套件内缺少 ' + file)

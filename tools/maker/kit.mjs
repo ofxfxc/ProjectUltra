@@ -70,7 +70,12 @@ export async function createKit(tarball) {
         .replaceAll("'../../../starter/src/messages.ts'", "'./messages.ts'")
     }
     files['src/project.ts'] = await readFile('tools/maker/project.template', 'utf8')
-    files['README.md'] = await readFile('tools/maker/README.md', 'utf8')
+    // 仓库里这些文件尚未生成。只在工程目录里把相对路径变成可点击的本地链接。
+    const help = await readFile('tools/maker/README.md', 'utf8')
+    files['README.md'] = help.replace(/`(src\/[a-z-]+\.(?:ts|json|html))`/g, (label, path) => {
+      if (!(path in files) && path !== 'src/draft.json') throw Error('独立工程缺少 ' + path)
+      return '[' + label + '](' + path + ')'
+    })
     files['LICENSE'] = await readFile('LICENSE', 'utf8')
     const { version } = JSON.parse(await readFile('package.json', 'utf8'))
     const font = await readFile(join(folder, 'vendor/pixel.woff2'), 'base64')

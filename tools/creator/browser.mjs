@@ -47,6 +47,17 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Manual/docs/EIGHTH_BELL.html"]')
+    await page
+      .locator('article a[href*="EighthBell.html"]')
+      .filter({ hasText: 'TypeScript' })
+      .first()
+      .click()
+    await page.waitForURL('**/Manual/EighthBell.html*')
+    await page.click('article a[href*="EighthBell/src/reactions.ts.html"]')
+    await page.waitForURL('**/EighthBell/src/reactions.ts.html*')
+    assert.match(await page.textContent('article'), /readFact/)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Play/EighthBell.html"]')
     await page.waitForSelector('canvas[data-state=map]')
     assert.equal(await page.title(), 'The Eighth Bell')
