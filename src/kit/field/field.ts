@@ -17,7 +17,7 @@ export interface FieldPaint {
   background?: number
   /** @brief 地表画笔的内容版本。未提供时或贴地物件缺少内容版本时逐帧绘制。 */
   terrainKey?: string | number
-  /** @brief 可选的纯画笔缓存键。相同键与画幅须产生相同像素，需含身份、样式、位置与帧。返回 undefined 每次重画。 */
+  /** @brief 可选的纯画笔缓存键。相同键与画幅须产生相同像素。LocalStamp 仅需局部像素相同，位置在画框内换算。返回 undefined 每次重画。 */
   stampKey?: StampKey
   /** @brief build 的内容版本。与 terrainKey 同时提供才会缓存投影，镜头和背景色变化自动失效。 */
   buildKey?: string | number

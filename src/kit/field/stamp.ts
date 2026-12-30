@@ -4,7 +4,27 @@ import type { PixelTexture } from '../../player/space/billboard.ts'
 import type { CastItem } from '../cast.ts'
 
 export type InkVersion = string | number
-export type StampKey = (item: CastItem) => InkVersion | undefined
+/** @brief 纯局部笔画的内容标识与绘制原点。框和原点同步平移时可以复用，不跟随世界坐标变化。 */
+export interface LocalStamp {
+  local: InkVersion
+  x: number
+  y: number
+}
+export type StampKey = (item: CastItem) => InkVersion | LocalStamp | undefined
+
+function usable(v: unknown) {
+  return typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v))
+}
+
+/** @internal 将原点换算为画框内偏移。与普通标识严格隔离，避免误用旧版本。 */
+export function stampId(version: InkVersion | LocalStamp | undefined, box?: Rect) {
+  if (typeof version === 'object' && version) {
+    const { local, x, y } = version
+    if (!usable(local) || !Number.isFinite(x) || !Number.isFinite(y)) return
+    return ['local', local, x - (box?.x ?? 0), y - (box?.y ?? 0)]
+  }
+  if (usable(version)) return ['world', version, box?.x, box?.y]
+}
 
 /** @internal 同一张临时图集的其它格子随即回收，绝不能让一张小图长期占住整个图集。 */
 export function sliceInk(atlas: PixelTexture, { x, y, w, h }: Rect): PixelTexture {
@@ -61,8 +81,8 @@ export function floorVersion(
   if (base === undefined || (typeof base === 'number' && !Number.isFinite(base))) return
   const parts: unknown[] = [base]
   for (const item of items) {
-    const key = stamp?.(item)
-    if (key === undefined || (typeof key === 'number' && !Number.isFinite(key))) return
+    const key = stampId(stamp?.(item))
+    if (key === undefined) return
     parts.push([key, item.x, item.foot, item.y, item.plane, item.alpha])
   }
   return JSON.stringify(parts)

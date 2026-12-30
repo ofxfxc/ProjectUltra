@@ -22,6 +22,7 @@ import { drawEnemy } from './moth.ts'
 import { keeper } from './sprites.ts'
 
 export { type Ink, stamp, glint, frame, text, grid, outlined, glow } from '../player/paint.ts'
+export type { StampKey, LocalStamp, InkVersion } from './field/stamp.ts'
 export { ProjectedField, type FieldPaint } from './field/field.ts'
 export { screenFacing, inFront } from './field/facing.ts'
 export { foldPanel, type FieldPanel, type PanelPose } from './field/panels.ts'

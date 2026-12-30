@@ -1,5 +1,5 @@
 /** @file 动态角色临时图集。先按行摆放，再一次回读整批，避免为每个角色单独同步画布。 */
-import { StampBook, type InkVersion } from './stamp.ts'
+import { StampBook, stampId, type InkVersion, type LocalStamp } from './stamp.ts'
 import type { Rect } from '../../engine/index.ts'
 import type { Ink } from '../../player/paint.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
@@ -35,7 +35,7 @@ export class InkSheet {
     box: Rect,
     paint: (c: Ink) => void,
     stamp: (atlas: PixelTexture, slot: Rect) => void,
-    version?: InkVersion,
+    version?: InkVersion | LocalStamp,
   ) {
     const { w, h } = box
     const c = this.ink
@@ -47,10 +47,8 @@ export class InkSheet {
       h > c.canvas.height
     )
       throw new RangeError('物件画幅超出临时图集')
-    const key =
-      version === undefined || (typeof version === 'number' && !Number.isFinite(version))
-        ? undefined
-        : JSON.stringify([version, box.x, box.y, w, h])
+    const paintId = stampId(version, box)
+    const key = paintId && JSON.stringify([paintId, w, h])
     if (key !== undefined) {
       const cached = this.cache.get(key)
       if (cached) {
