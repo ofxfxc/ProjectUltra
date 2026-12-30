@@ -180,3 +180,11 @@ export {
   spritePixels,
   type SpriteAsset,
 } from './art.ts'
+export {
+  readArtBook,
+  artLimits,
+  artBytes,
+  type ArtSource,
+  type ArtBinding,
+  type ArtBook,
+} from './cast.ts'
