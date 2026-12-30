@@ -13,6 +13,7 @@ import { exampleCopy } from './example-browser.mjs'
 import { authorFloor } from './floor-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
+import { artBrowser } from './art-browser.mjs'
 import { editLook } from './look-browser.mjs'
 import { playStarter } from './starter.mjs'
 import { nextInputStep } from './input-step.mjs'
@@ -303,6 +304,7 @@ async function studio(page, html, root) {
   assert.equal(await page.getAttribute('[data-cell="1"]', 'data-ink'), '.')
   await authorRules(page)
   const look = await editLook(page)
+  const originalArt = await artBrowser(page)
   const draft = await download('json')
   const saved = importFile(draft.toString('utf8'))
   assert.equal(saved.pieces.length, 1)
@@ -313,6 +315,7 @@ async function studio(page, html, root) {
   assert.equal(saved.tactics.rules[0].cooldown, 1)
   assert.equal(saved.tactics.rules[0].say['zh-CN'], '两个人都收起剑了？好，那就试试这样。')
   assert.deepEqual(saved.look, look)
+  assert.deepEqual(saved.art, originalArt)
   assert.equal(saved.voice, 2)
   assert.equal(saved.enemyVoice, 15)
   assert.equal(saved.map.behavior, 'patrol')
@@ -378,10 +381,10 @@ try {
     await browser.close()
   }
   const game = join(tmp, 'index.html')
-  await playStarter(game)
+  await playStarter(game, undefined, false, true)
   npm(['ci', '--no-audit', '--no-fund', '--prefer-offline'], tmp)
   npm(['run', 'build'], tmp)
-  await playStarter(game)
+  await playStarter(game, undefined, false, true)
   console.log('PASS 浏览器导出的单页与重新编译的两波工程均已离线通关')
 } finally {
   await rm(tmp, { recursive: true, force: true })

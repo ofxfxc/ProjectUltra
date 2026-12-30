@@ -1,0 +1,101 @@
+/** @file 用真实文件走通图集读写、贴图分配和独立撤销。 */
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { unzipSync } from 'fflate'
+import { iris } from '../src/maker/art/iris/index.ts'
+import { readArtBook } from '../src/author/index.ts'
+
+export async function artBrowser(page) {
+  const get = (id) => page.locator('#art-' + id)
+  const choose = (id, value) => get(id).selectOption(value)
+  const click = (id) => get(id).click()
+  const save = async (id) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), click(id)])
+    return readFile(await download.path())
+  }
+  const load = async (...files) => {
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), click('load')])
+    await picker.setFiles(files)
+    await page.waitForFunction(
+      () => document.querySelector('#art-dialog').getAttribute('aria-busy') === 'false',
+    )
+  }
+  const send = (name, buffer) => ({
+    name,
+    mimeType: name.endsWith('.png') ? 'image/png' : 'application/json',
+    buffer: Buffer.from(buffer),
+  })
+  await page.click('[data-tab=story]')
+  await click('open')
+  assert.equal(await get('role').inputValue(), 'enemy/enemy-0')
+  await click('iris')
+  await choose('action', 'cast.release')
+  assert.equal(await get('frame').getAttribute('max'), '2')
+  await click('next')
+  const n = await get('frame').inputValue()
+  await click('prev')
+  assert.notEqual(n, await get('frame').inputValue())
+  await get('manage').locator('summary').click()
+  const files = unzipSync(await save('package'))
+  assert.equal(
+    JSON.stringify(JSON.parse(Buffer.from(files['Sprite.sprite.json']).toString())),
+    JSON.stringify(iris()),
+  )
+  await page.keyboard.press('Escape')
+  await click('open')
+  assert.equal(await get('source').inputValue(), '')
+  const png = send('Iris.png', files['Sprite.png'])
+  const meta = send('Iris.json', files['Sprite.json'])
+  await load(meta)
+  assert.ok(await get('message').evaluate((e) => e.hasAttribute('data-error')))
+  await load(png, meta)
+  assert.equal(await get('source').inputValue(), 'art-1')
+  await choose('action', 'hurt')
+  await choose('clip', 'ready')
+  await get('rate').fill('135')
+  await get('rate').press('Tab')
+  await get('flip').check()
+  await get('cut').locator('summary').click()
+  await get('tag').fill('salute')
+  await get('order').fill('1-99999')
+  await click('write')
+  assert.ok(await get('message').evaluate((e) => e.hasAttribute('data-error')))
+  await get('order').fill('1-4,3,2')
+  await click('write')
+  assert.equal(await get('clip').inputValue(), 'salute')
+  assert.equal(await get('frame').getAttribute('max'), '6')
+  await click('undo')
+  assert.equal(await get('clip').inputValue(), 'ready')
+  await click('redo')
+  await choose('role', 'walker/lan')
+  await choose('source', 'art-1')
+  await choose('action', 'walk.right')
+  assert.equal(await get('current').innerText(), 'walk.right → walk.left')
+  await choose('role', 'portrait/guide')
+  await choose('source', 'art-1')
+  await choose('action', 'talk')
+  await get('dy').fill('-3')
+  await get('dy').press('Tab')
+  const bytes = await save('save')
+  const book = readArtBook(JSON.parse(bytes))
+  assert.equal(book.sources.length, 1)
+  assert.equal(book.bindings['enemy/enemy-0'].aliases.hurt, 'salute')
+  assert.equal(book.bindings['enemy/enemy-0'].rate, 135)
+  assert.equal(book.bindings['enemy/enemy-0'].flip, true)
+  assert.equal(book.bindings['portrait/guide'].dy, -3)
+  await click('cancel')
+  await page.click('[data-tab=look]')
+  await page.click('#look-art')
+  await load(send('star.art.json', bytes))
+  await click('apply')
+  await page.click('#undo')
+  await page.click('#look-art')
+  assert.equal(await get('source').inputValue(), '')
+  await click('cancel')
+  await page.click('#redo')
+  await page.click('#look-art')
+  assert.equal(await get('source').inputValue(), 'art-1')
+  await click('cancel')
+  console.log('PASS 原画 · 读写 PNG、标签与画册，动作编排、镜像、独立撤销及整稿重做')
+  return book
+}

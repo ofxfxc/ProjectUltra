@@ -5,7 +5,7 @@ import { nextInputStep } from './input-step.mjs'
 import { openChrome } from '../tools/chrome.mjs'
 
 /** @brief 通过完整的创建工程、安装、打包和游玩流程后才发行模板。 */
-export async function playStarter(file, capture, resources = false) {
+export async function playStarter(file, capture, resources = false, costumes = false) {
   const html = await readFile(file, 'utf8')
   assert.ok(
     html.includes('data:font/woff2;base64,') &&
@@ -26,6 +26,23 @@ export async function playStarter(file, capture, resources = false) {
         ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
         : r.abort()
     })
+    if (costumes)
+      await page.addInitScript(() => {
+        const draw = CanvasRenderingContext2D.prototype.drawImage
+        const states = (window.costumes = new Set())
+        CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+          if (
+            source instanceof HTMLCanvasElement &&
+            source.width === 512 &&
+            source.height === 832 &&
+            args.length === 8
+          ) {
+            const slot = this.canvas.dataset.state
+            if (slot) states.add(slot)
+          }
+          return draw.call(this, source, ...args)
+        }
+      })
     if (resources) {
       await page.addInitScript(() => {
         const counters = (window.mothFiles = { audio: 0, sprites: 0 })
@@ -71,6 +88,10 @@ export async function playStarter(file, capture, resources = false) {
     await shot('talk')
     await key('z')
     await stage('command')
+    if (costumes)
+      await page.waitForFunction(() =>
+        ['map', 'dialogue', 'command'].every((s) => window.costumes.has(s)),
+      )
     if (resources) {
       await page.waitForFunction(() => window.mothFiles.sprites > 0 && window.mothFiles.audio === 7)
       console.log('PASS 图集真正参与绘制，六个向导音节与擦弹 WAV 均已解码')
