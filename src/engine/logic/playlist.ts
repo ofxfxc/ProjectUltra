@@ -3,11 +3,12 @@ import { Dice } from '../events/dice.ts'
 
 /** @brief loop 顺序播放，pingPong 来回换向且不重复端点，shuffle 每轮无放回，random 每次独立抽取。 */
 export const playlistOrders = ['loop', 'pingPong', 'shuffle', 'random'] as const
+/** @brief 可序列化的选取顺序，供通用序列和编辑器共用。 */
 export type PlaylistOrder = (typeof playlistOrders)[number]
 
 /**
  * @brief 按编号还原指定一步，不需要重放先前所有步骤，也不会推进战斗或事件总线的随机数流。
- * @details 数组在构造时浅拷贝；同一内容的多个条目仍是不同位置，可用于增加其比重。
+ * @details 数组在构造时浅拷贝。同一内容的多个条目仍是不同位置，可用于增加其比重。
  * 调用者可用已执行次数、房间访问次数或节拍作下标。保存状态只需要保留该下标与原配置。
  */
 export class Playlist<T> {
