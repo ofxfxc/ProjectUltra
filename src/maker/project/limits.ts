@@ -32,5 +32,13 @@ export const ranges = {
   tilt: [0, 15],
 } as const
 
+export const blockingBounds = {
+  dx: [-200, 180],
+  dy: [-96, 128],
+  size: [10, 240],
+  alone: [10, 240],
+  edge: [0, 256],
+  travel: [0, 3000],
+} as const
 export const partBounds = { shift: [0, 7], delay: [0, 3000] } as const
 export const maxWaves = 12

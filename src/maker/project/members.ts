@@ -13,6 +13,10 @@ export type Verse = Pick<Lines, FoeField>
 /** @brief direction 指来弹从哪边入场。delay 使用毫秒，shift 表示沿 8 条发射道循环移位。 */
 export type Part = { direction: (typeof entrances)[number]; delay: number; shift: number }
 
+/** @brief 默认站位上的偏移、多人及独处时的显示百分比、留白半径与换位毫秒。 */
+export const defaultBlocking = { dx: 0, dy: 0, size: 100, alone: 100, edge: 116, travel: 240 }
+export type Blocking = Partial<typeof defaultBlocking>
+
 /** @brief 选招、台词、声音与弹幕起点都属于单个角色。 */
 export interface Role {
   lines: Record<Locale, Verse>
@@ -21,6 +25,7 @@ export interface Role {
   enemyVoice: number
   tactics?: Tactics
   part?: Part
+  blocking?: Blocking
 }
 export interface Guest extends Role {
   id: string

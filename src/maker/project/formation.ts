@@ -7,11 +7,21 @@ import {
   parts,
   type Guest,
   type Part,
+  type Blocking,
   type Roster,
 } from './members.ts'
-import { ranges, partBounds, textLimits } from './limits.ts'
+import { ranges, partBounds, textLimits, blockingBounds } from './limits.ts'
 import { integer, valid, pick, object, languages } from './schema.ts'
 import { readTactics } from './tactics.ts'
+
+function readBlocking(value: unknown): Blocking {
+  const src = object(value, 'blocking')
+  const pose: Blocking = {}
+  for (const key of Object.keys(blockingBounds) as (keyof Blocking)[]) {
+    if (src[key] !== undefined) pose[key] = integer(src[key], blockingBounds[key], 'blocking.' + key)
+  }
+  return pose
+}
 
 function readPart(value: unknown): Part {
   const p = object(value, 'part')
@@ -39,6 +49,7 @@ export function readRoster(src: Record<string, unknown>, count: number) {
   })
   function options(raw: Record<string, unknown>) {
     return {
+      ...(raw.blocking === undefined ? {} : { blocking: readBlocking(raw.blocking) }),
       ...(raw.part === undefined ? {} : { part: readPart(raw.part) }),
       ...(raw.tactics === undefined ? {} : { tactics: readTactics(raw.tactics, count, ids) }),
     }

@@ -1,6 +1,7 @@
 /** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
 import { lookFields, type LookPart } from '../../player/index.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
+import { blockingPanel } from './blocking.ts'
 import { lookField } from './look-field.ts'
 import type { Session } from './state.ts'
 
@@ -21,12 +22,14 @@ function legible(fg: string, bg: string) {
 /** @brief 运行完整试战之前，可以在同一画布上调整开销、目标、攻击位置和对白页。 */
 export class LookEditor {
   private readonly session: Session
+  private readonly blocking: () => void
   private part?: LookPart
   private controls: ReturnType<typeof lookField>[] = []
   private readonly tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-look]'))
 
   constructor(s: Session) {
     this.session = s
+    this.blocking = blockingPanel(s)
     for (const tab of this.tabs)
       tab.onclick = () => {
         s.sample.part = tab.dataset.look as LookPart
@@ -62,6 +65,7 @@ export class LookEditor {
   }
 
   draw() {
+    this.blocking()
     const { draft, sample, tr } = this.session
     const role = this.session.role()
     const { part } = sample

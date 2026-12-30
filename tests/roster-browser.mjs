@@ -72,6 +72,29 @@ export async function authorRoster(p) {
   await p.click('[data-look="target"]')
   assert.equal(await get('look-foe'), 'enemy-1')
   assert.equal(await p.getAttribute('#look-health', 'max'), '300')
+  await p.click('#blocking summary')
+  await p.fill('#block-size', '111')
+  await p.check('#look-alone')
+  await p.fill('#block-alone', '98')
+  await p.fill('#block-travel', '0')
+  await p.uncheck('#look-alone')
+  await p.waitForSelector('#game[data-state="edit/look/target"]')
+  await p.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  )
+  const stage = await p.locator('#game').boundingBox()
+  const move = (x, y) =>
+    p.mouse.move(stage.x + (stage.width * x) / 768, stage.y + (stage.height * y) / 432)
+  // 一笔移动只有一个撤销点。用逻辑像素断言，允许浏览器对 CSS 像素的不同取整。
+  await move(572, 60)
+  await p.mouse.down()
+  await move(600, 65)
+  await move(611, 71)
+  await p.mouse.up()
+  assert.ok(Math.abs(Number(await get('block-dx')) - 39) <= 2)
+  await click('undo')
+  assert.equal(await get('block-dx'), '0')
+  await p.click('#blocking summary')
   await p.click('[data-look="bubble"]')
   await set('look-source', '1')
   await set('look-foe', 'enemy-0')
@@ -113,6 +136,7 @@ export async function authorRoster(p) {
   assert.equal(data.conduct, 'rotate')
   assert.equal(data.foes.length, 1)
   const foe = data.foes[0]
+  assert.deepEqual(foe.blocking, { size: 111, alone: 98, travel: 0 })
   assert.equal(foe.hp, 300)
   assert.equal(foe.enemyVoice, 6)
   assert.equal(foe.lines['zh-CN'].dance, '借火')

@@ -104,3 +104,48 @@ test('选敌和气泡预览按身份追踪角色，换位不改对手状态，�
     moveRole(d, v.who, -1)
   }
 })
+
+test('站位跟随稳定编号。单独出场预览仍使用正确的说话人、目标、攻击与气泡', async () => {
+  const { enlist, moveRole } = await import('../src/maker/casting.ts')
+  const { enemyPlacement, enemySlots, foeAnchor } = await import('../src/player/index.ts')
+  const { readDraft } = await import('../src/maker/project/draft.ts')
+  const d = fresh()
+  const sample = new LookSample()
+  sample.who = enlist(d)
+  const pose = { dx: -12, dy: 14, size: 110, alone: 80, edge: 74, travel: 450 }
+  d.foes[0].blocking = pose
+  assert.deepEqual(readDraft(d).foes[0].blocking, pose)
+  assert.throws(() => readDraft({ ...d, blocking: { alone: -2 } }), /blocking.alone/)
+  assert.throws(() => readDraft({ ...d, blocking: { travel: Infinity } }), /blocking.travel/)
+  const copy = enlist(d, sample.who)
+  assert.deepEqual(d.foes[1].blocking, pose)
+  d.foes[1].blocking.size = 10
+  assert.equal(d.foes[0].blocking.size, 110)
+  for (const index of [1, 0]) {
+    for (const alone of [true, false]) {
+      sample.alone = alone
+      sample.part = 'target'
+      sample.inspect(d, (b) => {
+        assert.deepEqual(enemySlots(b), alone ? [index] : [0, 1, 2])
+        assert.equal(b.options[b.cursor].id, index)
+        assert.equal(tensionReadout(b).total, sample.at.gauge)
+        const at = enemyPlacement(b, index)
+        const reference = foeAnchor(alone ? 1 : 3, alone ? 0 : index)
+        assert.equal(at.x, reference.x - 12)
+        assert.equal(at.y, reference.y + 14)
+        assert.ok(Math.abs(at.scale - (alone ? 0.8 : 0.37 * 1.1)) < 0.0001)
+        assert.equal(at.clearance, Math.round(74 * at.scale))
+        assert.equal(at.reflow, 0.45)
+        assert.equal(enemyPlacement(b, index, 1).x, foeAnchor(alone ? 1 : 3, alone ? 0 : index, 1).x)
+      })
+      sample.part = 'bubble'
+      sample.inspect(d, (b) => assert.equal(b.speech.source, index))
+      sample.part = 'strike'
+      sample.inspect(d, (b) => assert.equal(b.stage, 'timing'))
+      sample.part = 'gauge'
+      sample.inspect(d, (b) => assert.equal(b.stage, 'detail'))
+    }
+    moveRole(d, sample.who, -1)
+  }
+  assert.equal(copy, 'enemy-2')
+})

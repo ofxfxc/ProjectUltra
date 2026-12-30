@@ -10,6 +10,7 @@ import { travelArea, wandering } from './placement.ts'
 import { ensemble } from './ensemble.ts'
 import { fieldText, fixture, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
+import { stageBlocking } from './blocking.ts'
 import { battleCircuit } from './circuit.ts'
 import { remarks } from './reactions.ts'
 
@@ -35,6 +36,8 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   )
   const { look, pieces } = draft
   const plugins: Plugin[] = []
+  const blocking = stageBlocking(draft)
+  if (blocking) plugins.push(blocking)
   if (draft.art) plugins.push(costumes(draft.art))
   if (look)
     plugins.push({

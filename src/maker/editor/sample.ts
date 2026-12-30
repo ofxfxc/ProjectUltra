@@ -2,6 +2,8 @@
 import { Game, I18n, type Encounter } from '../../engine/index.ts'
 import {
   drawBattle,
+  enemySlots,
+  enemyPlacement,
   playerMessages,
   prepareSpeech,
   type LookPart,
@@ -24,6 +26,9 @@ export class LookSample {
   speakerRule = 0
   remaining?: number
   tired = false
+  alone = false
+  showAnchors = false
+  readonly anchors: { id: string; x: number; y: number; scale: number }[] = []
 
   /** @brief 目标预览的生命与饶恕互不推算。低于 1 HP 会使目标退场，故保留最后一点。 */
   health(maximum: number) {
@@ -45,7 +50,13 @@ export class LookSample {
     const project = makeGame({ ...draft, look: this.plain ? undefined : draft.look })
     const scene = project.encounters.dusk
     scene.tp = this.at.gauge
-    scene.enemies = scene.enemies.map((e) => ({ ...e, moves: undefined }))
+    // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
+    if (this.part === 'target' || this.part === 'bubble') scene.rules = { ...scene.rules, defendTP: 0 }
+    scene.enemies = scene.enemies.map((e, i) => ({
+      ...e,
+      moves: undefined,
+      reserve: this.alone && i !== index,
+    }))
     scene.coordinate = undefined
     scene.strategy = (ctx) =>
       ctx.index === index
@@ -84,7 +95,7 @@ export class LookSample {
         c.respond(index, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
         c.endWave()
         b.choose(0)
-        b.focus(index)
+        b.focus(b.options.findIndex((o) => o.id === index && o.side === 'enemy'))
         break
       }
       case 'strike':
@@ -118,6 +129,25 @@ export class LookSample {
       }
       motion(b, 0)
       drawBattle(c, b, 1.2, theme)
+      this.anchors.length = 0
+      if (this.showAnchors) {
+        c.save()
+        for (const i of enemySlots(b)) {
+          const { x, y, scale } = enemyPlacement(b, i)
+          const id = b.combat.agents[i].id
+          this.anchors.push({ id, x, y, scale })
+          if (id !== this.who) continue
+          const w = Math.round(90 * scale),
+            h = Math.round(84 * scale)
+          c.fillStyle = '#7fffe1'
+          for (const sx of [-1, 1])
+            for (const sy of [-1, 1]) {
+              c.fillRect(x + w * sx, y + h * sy, -sx * 10, -sy * 2)
+              c.fillRect(x + w * sx, y + h * sy, -sx * 2, -sy * 10)
+            }
+        }
+        c.restore()
+      }
       return pages
     })
   }

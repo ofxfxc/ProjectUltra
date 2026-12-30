@@ -247,6 +247,26 @@
             <svg><use href="#i-look" /></svg>
             <span data-t="art.title"></span>
           </button>
+          <details id="blocking">
+            <summary data-t="block.title"></summary>
+            <div class="sheet">
+              <small data-t="block.hint"></small>
+              <label id="look-alone-row" hidden>
+                <input type="checkbox" id="look-alone" />
+                <span data-t="block.preview"></span>
+              </label>
+              <div class="foe-part">
+                <label id="block-dx-row"><span data-t="block.dx"></span></label>
+                <label id="block-dy-row"><span data-t="block.dy"></span></label>
+                <label id="block-edge-row"><span data-t="block.edge"></span></label>
+                <label id="block-size-row"><span data-t="block.size"></span></label>
+                <label id="block-alone-row"><span data-t="block.alone"></span></label>
+                <label id="block-travel-row"><span data-t="block.travel"></span></label>
+              </div>
+              <small data-t="block.help"></small>
+              <button id="block-reset" data-t="block.reset"></button>
+            </div>
+          </details>
           <div id="look-parts" role="group" data-hint="lookParts">
             <button data-look="gauge" data-t="look.gauge"></button>
             <button data-look="target" data-t="look.target"></button>

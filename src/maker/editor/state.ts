@@ -90,6 +90,7 @@ export class Session {
   private change(full: boolean) {
     if (!findRole(this.draft, this.foe)) this.focusFoe(firstId)
     this.sample.plain = false
+    this.sample.alone = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)
     this.persist()
     this.refresh(full)
@@ -119,6 +120,7 @@ export class Session {
   }
 
   private selectStory() {
+    this.sample.alone = false
     this.board.reset()
     this.focusFoe(firstId)
     this.index = 0

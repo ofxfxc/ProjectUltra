@@ -127,10 +127,12 @@ export function applauseForTwo(locale: Locale = 'zh-CN', id?: string): Draft {
   d.enemyVoice = 4
   d.rate = 34
   d.conduct = 'rotate'
+  d.blocking = { dx: 14, size: 139, alone: 124, edge: 77, travel: 360 }
   d.foes = [
     {
       id: 'enemy-1',
       hp: 66,
+      blocking: { dx: 18, size: 134, alone: 118, edge: 74, travel: 360 },
       mercy: 60,
       enemyVoice: 11,
       tactics: repertoire(false),
