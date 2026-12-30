@@ -46,4 +46,4 @@ npm run bundle -- --edition=workshop --outdir=dist/site --precompress=both
 
 ### 如何复验
 
-`npm run test:compact` 用真实浏览器断网通关压缩版《夜间回线》。它会选择菜单、触摸接线、经历弹幕、保存与恢复、投递然后返回码头。`npm run test:starter` 在临时目录安装本地引擎包，构建并通关两种独立模板。无损压缩、选项组合、错误开关与结束标签转义另有 [构建测试](../tests/output.test.mjs)。
+`npm run test:compact` 用真实浏览器断网通关压缩版《夜间回线》和《折潮岬》。前者在菜单中接线、躲避弹幕、投递并返回码头，后者切换视角、跳台取信、挑战双敌、播放结局再读档返航。`npm run test:starter` 在临时目录安装本地引擎包，构建并通关两种独立模板。无损压缩、选项组合、错误开关与结束标签转义另有 [构建测试](../tests/output.test.mjs)。
