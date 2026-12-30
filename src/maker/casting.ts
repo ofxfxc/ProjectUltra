@@ -2,11 +2,14 @@
 import { copyBinding, readArtBook } from '../author/index.ts'
 import { companion } from './defaults.ts'
 import { languages, ranges, textLimits, type Draft } from './project/draft.ts'
+import { maxCast, maxOnstage, lineupFor, firstBattle } from './project/lineups.ts'
 import { capacity, firstId, findRole, members, verse, staging, type Guest } from './project/members.ts'
 
 /** @brief 新成员独立拷贝选招表，只共享不可变的像素数据。旧编号不覆盖仍保留的美术绑定。 */
-export function enlist(d: Draft, copy?: string) {
-  if (members(d).length >= capacity) return
+export function enlist(d: Draft, copy?: string, battle = firstBattle) {
+  if (members(d).length >= (d.lineups ? maxCast : capacity)) return
+  const group = lineupFor(d, battle)
+  if (d.lineups && !group) return
   const source = copy ? findRole(d, copy) : undefined
   if (copy && !source) return
   let n = 1
@@ -44,6 +47,7 @@ export function enlist(d: Draft, copy?: string) {
   }
   ;(d.foes ??= []).push(role)
   d.order?.push(id)
+  if (group && group.actors.length < maxOnstage) group.actors.push(id)
   return id
 }
 
@@ -58,6 +62,7 @@ export function usedBy(d: Draft, id: string) {
 
 /** @brief 删除对手只撤下这个使用位置。图像仍留在画册供其他动作使用。 */
 export function releaseRole(d: Draft, id: string) {
+  if (d.lineups?.some((a) => a.actors.includes(id))) return false
   if (id === firstId || !d.foes || !findRole(d, id) || usedBy(d, id)) return false
   d.foes = d.foes.filter((row) => row.id !== id)
   if (d.order) d.order = d.order.filter((key) => key !== id)

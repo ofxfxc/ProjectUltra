@@ -1,6 +1,7 @@
 /** @file 战斗站位。立绘、准星、气泡和动作终点使用同一坐标，不依赖编辑器或 DOM。 */
 import type { Plugin } from '../../engine/index.ts'
 import { styles } from '../../player/index.ts'
+import { hasLineup } from './lineups.ts'
 import type { Draft } from './draft.ts'
 import { defaultBlocking, members } from './members.ts'
 
@@ -19,7 +20,7 @@ export function stageBlocking(draft: Draft): Plugin | undefined {
       styles.formation.patch(
         scope,
         (p, { battle, index, count, shift }) => {
-          if (battle.id !== 'dusk') return p
+          if (!hasLineup(draft, battle.id)) return p
           const settings = positions.get(battle.combat.agents[index]?.id)
           if (!settings) return p
           const { dx, dy, size, alone, edge, travel } = settings

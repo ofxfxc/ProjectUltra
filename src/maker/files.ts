@@ -24,6 +24,16 @@ const suffix = '</script>'
 // 字符上限要计入每个 '<' 编码后的六个 ASCII 字符。长度只约束 JSON 数据岛。
 const scriptLimit = 256 * 1024
 const extraLimit = 96 * 1024
+const libraryLimit = 3 * 1024 * 1024
+
+function castSpace(d: Draft) {
+  if (!d.lineups) return d.foes?.length ? extraLimit : 0
+  const bytes = strToU8(
+    JSON.stringify({ lineups: d.lineups, foes: d.foes }).replaceAll('<', '\\u003c'),
+  ).length
+  if (bytes > libraryLimit) throw Error('size')
+  return bytes
+}
 
 /** @brief 使用纯 JSON 或取出已发布单页中的数据岛，绝不挂载导入的 HTML。 */
 export function importFile(source: string) {
@@ -33,13 +43,11 @@ export function importFile(source: string) {
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
   const size = end - at - prefix.length
-  if (end < 0 || size > scriptLimit * maxRooms + extraLimit + maxSpeech.bytes + artLimits.bytes)
+  if (end < 0 || size > scriptLimit * maxRooms + libraryLimit + maxSpeech.bytes + artLimits.bytes)
     throw Error('size')
   const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
   const limit =
-    scriptLimit * (1 + (copy.rooms?.length ?? 0)) +
-    (copy.foes?.length ? extraLimit : 0) +
-    speechBytes(scenery(copy))
+    scriptLimit * (1 + (copy.rooms?.length ?? 0)) + castSpace(copy) + speechBytes(scenery(copy))
   if (size > limit && (!copy.art || size > limit + artBytes(copy.art))) throw Error('size')
   return copy
 }
@@ -118,6 +126,7 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
+      for (const group of copy.lineups ?? []) if (group.name) group.name[tag] = ''
       for (const [, page] of districts(copy)) if (page.place) page.place[tag] = ''
       for (const piece of scenery(copy)) {
         piece.text[tag] = ''
@@ -139,6 +148,7 @@ function publicDraft(d: Draft) {
 export function gamePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
   const data = publicDraft(d)
   if (issue(data)) throw Error('text')
+  castSpace(data)
   const raw = JSON.stringify(data).replaceAll('<', '\\u003c')
   const title = d.lines[d.locale].title
     .replaceAll('&', '&amp;')
@@ -162,7 +172,7 @@ function bytes(encoded: string) {
 /** @brief 通常保留便于审查的缩进。带大量逐帧标记时，避免缩进使自身导出的文件超过回读窗口。 */
 export function draftText(d: Draft): string {
   const pretty = JSON.stringify(d, null, 2) + '\n'
-  return (d.rooms || d.art) && strToU8(pretty).length > 4 * 1024 * 1024
+  return (d.rooms || d.art || d.lineups) && strToU8(pretty).length > 4 * 1024 * 1024
     ? JSON.stringify(d) + '\n'
     : pretty
 }

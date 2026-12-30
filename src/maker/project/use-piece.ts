@@ -1,5 +1,6 @@
 /** @file 每个可见物件拥有自己的监听作用域。遵守 npc:before、drop、pickup 与 checkpoint 的原有协议。 */
-import type { Game, ObjectLife, Plugin, Reward, World } from '../../engine/index.ts'
+import { reward } from './settlement.ts'
+import type { Game, ObjectLife, Plugin, World } from '../../engine/index.ts'
 import { savePoint, sfx } from '../../player/index.ts'
 import { mountDoor } from './passage.ts'
 import { districts, type Atlas } from './atlas.ts'
@@ -18,12 +19,6 @@ function pulse(w: World, p: Piece) {
     sfx('door')
     flash(w, p, p.channel + (on ? ' ✦' : ' ·'))
   }
-}
-
-function reward(p: Pick<Piece, 'gift' | 'amount'>): Reward {
-  if (p.gift === 'tea') return { item: 0, count: p.amount }
-  if (p.gift === 'heal') return { heal: true }
-  return { gold: p.amount }
 }
 
 function openChest(game: Game, p: Piece) {

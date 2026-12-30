@@ -2,25 +2,25 @@
 import type { NPC, Room } from '../../engine/index.ts'
 import type { Draft } from './draft.ts'
 import { districts } from './atlas.ts'
+import { challenge, onstage } from './lineups.ts'
+import { phraseKey } from './members.ts'
 import { travelArea, wandering } from './placement.ts'
 import { plane } from './ground-story.ts'
 import { pinned } from './pin.ts'
 import { fixture } from './fixtures.ts'
 
-function narrator(d: Draft): NPC['lines'] {
+function narrator(d: Draft, id?: string): NPC['lines'] {
+  const duel = challenge(id)
   const line = { portrait: 'guide', voice: d.voice, speed: d.rate }
   return [
     {
       ...line,
       text: '@hello',
-      unless: 'done',
-      choices: [
-        { text: '@yes', encounter: 'dusk', set: 'done', onSpare: 'safe', onDefeat: 'quiet' },
-        { text: '@no' },
-      ],
+      unless: duel.set,
+      choices: [{ text: '@yes', ...duel }, { text: '@no' }],
     },
-    { ...line, text: '@safe', requires: 'safe' },
-    { ...line, text: '@quiet', requires: 'quiet' },
+    { ...line, text: '@safe', requires: duel.onSpare },
+    { ...line, text: '@quiet', requires: duel.onDefeat },
   ]
 }
 
@@ -29,9 +29,10 @@ export function geography(d: Draft): Room[] {
   return districts(d).map(([id, { map, pieces }]) => {
     const { spawn, ground, post, delay } = map
     const npcs: NPC[] = []
-    if (map.guide !== false) npcs.push({ id: 'guide', name: '@guide', ...post, lines: narrator(d) })
+    if (map.guide !== false)
+      npcs.push({ id: 'guide', name: '@guide', ...post, lines: narrator(d, map.talkBattle) })
     npcs.push(
-      ...wandering(map),
+      ...wandering(map, '@' + phraseKey(onstage(d, map.hunt)[0].key, 'moth')),
       ...(pieces ?? [])
         .filter((p) => !pinned(p))
         .map((piece) => fixture(piece, !!d.art?.bindings['portrait/' + piece.id])),

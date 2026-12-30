@@ -12,6 +12,8 @@ import { groundStory } from './ground-story.ts'
 import { geography } from './geography.ts'
 import { districts, nameOfRoom, scenery } from './atlas.ts'
 import { battleSettings, skills, spellName } from './tuning.ts'
+import { lineups } from './lineups.ts'
+import { settleBattles } from './settlement.ts'
 import { ensemble } from './ensemble.ts'
 import { fieldText, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
@@ -55,6 +57,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (places.some(([, page]) => page.climate)) plugins.push(weatherPlan(draft))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
   if (draft.tactics || draft.foes?.length || reels) plugins.push(battleCircuit(draft))
+  if (draft.lineups?.some((g) => g.settlement)) plugins.push(settleBattles(draft))
   if (reels && draft.art) plugins.push(performances(draft.art, options.arrival))
   return {
     id: draft.id,
@@ -74,7 +77,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
     ],
     items: [{ name: '@tea', count: 2, heal: 30, tp: 8 }],
     battleRules: battleSettings(draft.tuning),
-    encounters: { dusk: ensemble(draft) },
+    encounters: Object.fromEntries(lineups(draft).map(({ id }) => [id, ensemble(draft, id)])),
     rooms: geography(draft),
   }
 }

@@ -19,6 +19,8 @@ export interface Decision {
   any?: boolean
   send?: { channel: Channel; write: Write }
   challenge?: boolean
+  /** @brief 独立遭遇 ID。省略时使用首场。 */
+  battle?: string
 }
 export interface Answer extends Decision {
   text: Translation
@@ -74,6 +76,15 @@ function decision(row: Record<string, unknown>, label: string): Decision {
   if (row.tests !== undefined) out.tests = tests(row.tests, label + '.tests')
   if (mark(row, 'any', label) && out.tests) out.any = true
   if (mark(row, 'challenge', label)) out.challenge = true
+  if (row.battle !== undefined) {
+    valid(
+      out.challenge &&
+        typeof row.battle === 'string' &&
+        /^(?:dusk|battle-[1-9][0-9]{0,7})$/.test(row.battle),
+      label + '.battle',
+    )
+    out.battle = row.battle
+  }
   if (row.send !== undefined) {
     const op = object(row.send, label + '.send')
     out.send = {

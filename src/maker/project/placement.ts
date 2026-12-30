@@ -1,6 +1,7 @@
 /** @file 单场景的行走范围、追击路线和坐标约束。 */
 import { facings } from './route.ts'
-import { pick } from './schema.ts'
+import { challenge } from './lineups.ts'
+import { pick, valid } from './schema.ts'
 import { openFoot, readGround, type Ground } from './ground.ts'
 import type { NPC, Point } from '../../engine/index.ts'
 
@@ -12,6 +13,9 @@ export type Placement = Record<Target, Point> & {
   ground?: Ground
   /** @brief 省略时保留原有向导。关闭后，预留站位不再影响地形、物件和落脚点。 */
   guide?: boolean
+  /** @brief 当前房间向导和巡逻者各自进入的场次。 */
+  talkBattle?: string
+  hunt?: string
   facing?: (typeof facings)[number]
   behavior: (typeof paths)[number]
   delay: number
@@ -76,6 +80,13 @@ export function readPlacement(data: unknown): Placement {
   if (p.ground !== undefined) result.ground = readGround(p.ground)
   if (p.guide !== undefined && typeof p.guide !== 'boolean') throw new RangeError('guide')
   if (p.guide === false) result.guide = false
+  for (const key of ['hunt', 'talkBattle'] as const) {
+    const value = p[key]
+    if (value !== undefined) {
+      valid(typeof value === 'string' && /^(?:dusk|battle-[1-9][0-9]{0,7})$/.test(value), key)
+      result[key] = value
+    }
+  }
   if (p.facing !== undefined) result.facing = pick(facings, p.facing, 'facing')
   result.behavior = p.behavior
   for (const name of ['delay', 'reach', 'pace'] as const) result[name] = within(p[name], name)
@@ -85,18 +96,18 @@ export function readPlacement(data: unknown): Placement {
   return result
 }
 
-/** @brief 巡逻和追击使用普通地图 NPC，结局与向导的切磋共用同一组标记。 */
-export function wandering(map: Placement): NPC[] {
+/** @brief 巡逻者的隐藏条件使用该房间选择的场次进度。 */
+export function wandering(map: Placement, name = '@moth'): NPC[] {
   if (map.behavior === 'absent') return []
   const pursuit = map.behavior === 'chase'
   return [
     {
       id: 'stray',
-      name: '@moth',
+      name,
       ...map.rover,
       passable: true,
       touch: 26,
-      hiddenBy: 'done',
+      hiddenBy: challenge(map.hunt).set,
       patrol: {
         facing: map.turn.x < map.rover.x ? 'left' : 'right',
         speed: 58,
@@ -114,9 +125,7 @@ export function wandering(map: Placement): NPC[] {
             }
           : undefined,
       },
-      lines: [
-        { text: '', auto: true, encounter: 'dusk', set: 'done', onSpare: 'safe', onDefeat: 'quiet' },
-      ],
+      lines: [{ text: '', auto: true, ...challenge(map.hunt) }],
     },
   ]
 }

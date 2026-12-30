@@ -4,6 +4,7 @@ import { channels, type Channel, type Write } from './signals.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
 import { members } from './members.ts'
+import { hasLineup } from './lineups.ts'
 import type { Draft } from './draft.ts'
 
 const lastTurn = 'pier.staged'
@@ -48,7 +49,7 @@ export function battleCircuit(draft: Draft): Plugin {
     setup(api) {
       const world = api.game.world
       api.forBattles((battle, scope) => {
-        if (battle.id !== 'dusk') return
+        if (!hasLineup(draft, battle.id)) return
         const values = new Map(channels.map((c) => [c, world.has(wire(c))]))
         relays.set(battle, { values, changed: new Set() })
         function copy(agent: EnemyAgent) {
@@ -76,11 +77,21 @@ export function battleCircuit(draft: Draft): Plugin {
           }
         })
       })
-      api.on('battle:closed', ({ data: { game, battle, result } }) => {
-        if (game !== api.game || battle.id !== 'dusk') return
-        const relay = relays.get(battle)
+      // 战斗收尾时只暂存。剧情提交被否决时不能把暂存的开关带回地图。
+      let closing: Encounter | undefined
+      api.on('battle:result', ({ data: { battle, result } }) => {
+        if (battle.story && result === 'won' && relays.has(battle)) closing = battle
+      })
+      api.on('battle:closed', ({ data: { battle } }) => {
         relays.delete(battle)
-        if (!relay || !battle.story || result !== 'won') return
+        if (closing === battle) closing = undefined
+      })
+      api.on('script:after', ({ data }) => {
+        if (!closing || data.world !== world || !data.verdict || data.event.encounter !== closing.id)
+          return
+        const relay = relays.get(closing)
+        closing = undefined
+        if (!relay) return
         for (const c of channels) {
           if (!relay.changed.has(c)) continue
           const key = wire(c),

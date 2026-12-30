@@ -1,0 +1,254 @@
+/** @file 多场次使用实际游戏和剧情事件，不从测试直接写进度。 */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../src/engine/index.ts'
+import { assertProject } from '../src/author/index.ts'
+import { styles } from '../src/player/index.ts'
+import { enlist, releaseRole } from '../src/maker/casting.ts'
+import { fresh } from '../src/maker/defaults.ts'
+import {
+  fixCast,
+  addBattle,
+  assignRole,
+  removeBattle,
+  battleUse,
+  swapSeats,
+} from '../src/maker/battle-book.ts'
+import { readDraft } from '../src/maker/project/draft.ts'
+import { makeGame } from '../src/maker/project/game.ts'
+import { members, findRole } from '../src/maker/project/members.ts'
+import { newPiece } from '../src/maker/project/pieces.ts'
+import { wire } from '../src/maker/project/signals.ts'
+import {
+  challenge,
+  lineups,
+  onstage,
+  battleTitle,
+  maxCast,
+  maxOnstage,
+} from '../src/maker/project/lineups.ts'
+import { act, attack, defend, ok, off, spare, turn } from './one-act.mjs'
+const copy = (t) => ({ 'zh-CN': t, en: t, ja: t })
+const tap = (g) => g.step(1 / 60, off, ok)
+function script() {
+  const d = fresh()
+  const id = addBattle(d)
+  const role = enlist(d, undefined, id)
+  assert.ok(assignRole(d, id, 'enemy-0', false))
+  const actor = findRole(d, role)
+  actor.hp = 30
+  actor.mercy = 50
+  actor.localLook = { target: { size: 21 } }
+  const group = d.lineups[1]
+  group.name = copy('雨季')
+  group.tp = 72
+  group.settlement = {
+    won: { reward: { gift: 'gold', amount: 7 } },
+    safe: { signal: { write: 'on', channel: 'C' }, reward: { gift: 'tea', amount: 2 }, repeat: true },
+    quiet: { signal: { write: 'on', channel: 'H' } },
+  }
+  const p = newPiece('prop-market', { x: 566, y: 334 }, 'talk')
+  p.speech = [
+    { text: copy(''), auto: true, challenge: true, battle: id },
+    { text: copy('没有人受伤。'), tests: [{ key: 'C' }] },
+    { text: copy('石板碎了。'), tests: [{ key: 'H' }] },
+  ]
+  d.pieces = [p]
+  return { d, id, role }
+}
+function enter(g, id) {
+  assert.ok(g.world.interact('prop-market'))
+  for (let n = 0; n < 6 && !g.battle; n++) tap(g)
+  assert.equal(g.battle?.id, id)
+  assert.equal(g.battle.combat.tp, 72)
+}
+function win(g, safe) {
+  if (safe) {
+    turn(g, act(0), act(1))
+    turn(g, spare, defend)
+  } else {
+    for (let n = 0; n < 2 && !g.battle.finished; n++) turn(g, attack, attack)
+  }
+  assert.equal(g.battle.stage, 'won')
+  tap(g)
+  assert.equal(g.battle, undefined)
+}
+for (const safe of [true, false])
+  test('按场次发放奖励并立刻改变下一行，首次领奖与重复信号分别存档 · ' + safe, () => {
+    const { d, id, role } = script()
+    assert.deepEqual(readDraft(d), d)
+    const project = makeGame(readDraft(d))
+    assertProject(project)
+    assert.deepEqual(
+      project.encounters.dusk.enemies.map((e) => e.id),
+      ['enemy-0'],
+    )
+    const g = new Game(project)
+    for (let pass = 1; pass <= 2; pass++) {
+      enter(g, id)
+      const battle = g.battle
+      assert.deepEqual(
+        battle.combat.agents.map((a) => a.id),
+        [role],
+      )
+      assert.equal(battle.combat.enemies[0].hp, 30)
+      const row = { battle, target: { side: 'enemy', id: role } }
+      assert.equal(styles.target.resolve(battle.events, {}, row).size, 21)
+      win(g, safe)
+      assert.equal(g.world.dialogue?.text, safe ? '没有人受伤。' : '石板碎了。')
+      assert.ok(g.world.has(challenge(id).set))
+      assert.ok(g.world.has(safe ? challenge(id).onSpare : challenge(id).onDefeat))
+      assert.ok(!g.world.has('done'))
+      assert.equal(g.gold, 7)
+      assert.equal(g.bag[0].count, safe ? 2 + pass * 2 : 2)
+      for (let n = 0; n < 6 && g.world.dialogue; n++) tap(g)
+      assert.ok(!g.world.dialogue)
+      assert.ok(g.restore(JSON.parse(JSON.stringify(g.save()))))
+    }
+    assert.deepEqual(g.events.diagnostics.issues, [])
+    g.dispose()
+  })
+test('单独试战不授予剧情奖励。脚本拦下剧情提交也不能绕路领奖', () => {
+  const { d, id } = script()
+  const g = new Game(makeGame(d))
+  const b = g.encounter(id)
+  assert.ok(!b.story)
+  b.dispose()
+  assert.equal(g.gold, 0)
+  g.events.on('script:before', (e) => {
+    if (e.data.verdict) e.cancel()
+  })
+  enter(g, id)
+  win(g, true)
+  assert.equal(g.gold, 0)
+  assert.equal(g.world.has(wire('C')), false)
+  assert.equal(g.world.has(challenge(id).set), false)
+  assert.deepEqual(g.events.diagnostics.issues, [])
+  g.dispose()
+})
+test('名单、角色库和地图引用分开检查。一次删除不会让现有条件指向下一位', () => {
+  const { d, id, role } = script()
+  assert.equal(battleTitle(d, id), '雨季')
+  assert.equal(removeBattle(d, id), false)
+  assert.equal(battleUse(d, id).piece, 'prop-market')
+  assert.equal(releaseRole(d, role), false)
+  assert.equal(assignRole(d, id, role, false), false)
+  assert.ok(assignRole(d, id, 'enemy-0', true))
+  assert.equal(swapSeats(d, id, role, -1), false)
+  assert.ok(swapSeats(d, id, role, 1))
+  assert.deepEqual(
+    onstage(d, id).map((a) => a.key),
+    ['enemy-0', role],
+  )
+  assert.deepEqual(
+    onstage(d).map((a) => a.key),
+    ['enemy-0'],
+  )
+  d.map.hunt = id
+  d.map.behavior = 'chase'
+  d.map.talkBattle = id
+  d.pieces[0].speech[0] = {
+    text: copy('开场？'),
+    answers: [{ text: copy('好'), challenge: true, battle: id }],
+  }
+  let room = makeGame(readDraft(d)).rooms[0]
+  assert.equal(room.npcs.find((n) => n.id === 'guide').lines[0].choices[0].encounter, id)
+  assert.equal(room.npcs.find((n) => n.id === 'stray').hiddenBy, challenge(id).set)
+  assert.equal(room.npcs.find((n) => n.id === 'stray').lines[0].encounter, id)
+  assert.equal(removeBattle(d, id), false)
+  delete d.map.hunt
+  delete d.map.talkBattle
+  assert.equal(battleUse(d, id).answer, 0)
+  delete d.pieces
+  assert.ok(removeBattle(d, id))
+  assert.ok(releaseRole(d, role))
+  assert.equal(removeBattle(d, 'dusk'), false)
+})
+test('可用同一队对手安排单人、轮换和六人同场，多次进场不会共用状态或改写出场顺序', () => {
+  const d = fresh()
+  const before = structuredClone(d)
+  assert.equal(lineups(d).length, 1)
+  assert.deepEqual(d, before)
+  fixCast(d)
+  const id = addBattle(d)
+  for (let i = 1; i < maxCast; i++) assert.ok(enlist(d, undefined, id))
+  assert.equal(enlist(d, undefined, id), undefined)
+  const roster = onstage(d, id)
+  assert.equal(roster.length, maxOnstage)
+  assert.equal(members(d).length, maxCast)
+  assert.ok(!assignRole(d, id, 'enemy-10', true))
+  const game = new Game(makeGame(readDraft(d)))
+  const a = game.encounter(id)
+  const b = game.encounter('dusk')
+  a.combat.enemies[0].mercy = 44
+  a.combat.agents[0].memory.set('tree', true)
+  assert.equal(b.combat.enemies[0].mercy, 0)
+  assert.equal(b.combat.agents[0].memory.get('tree'), undefined)
+  a.dispose()
+  b.dispose()
+  game.dispose()
+})
+test('拒绝空场次、重号、缺失角色、悬空追击或台词，以及伪造的奖励', () => {
+  const { d, id } = script()
+  for (const mutate of [
+    (d) => (d.lineups = []),
+    (d) => d.lineups.reverse(),
+    (d) => d.lineups.push(d.lineups[1]),
+    (d) => (d.lineups[0].actors = []),
+    (d) => (d.lineups[0].actors = ['enemy-9']),
+    (d) => (d.lineups[0].actors = ['enemy-0', 'enemy-0']),
+    (d) => (d.lineups[1].tp = 101),
+    (d) => (d.lineups[1].settlement.won.reward.amount = -1),
+    (d) => (d.lineups[1].settlement.safe.signal.channel = 'X'),
+    (d) => d.lineups.pop(),
+    (d) => (d.map.hunt = id + '5'),
+    (d) => (d.map.talkBattle = 'battle-45'),
+    (d) => (d.pieces[0].speech[0].challenge = false),
+  ]) {
+    const broken = structuredClone(d)
+    mutate(broken)
+    assert.throws(() => readDraft(broken), RangeError)
+  }
+})
+
+test('一行和分支同时指定挑战时，选中的分支覆盖默认场次。只提交实际发生的战斗', () => {
+  const { d, id } = script()
+  d.lineups[0].settlement = { won: { reward: { gift: 'gold', amount: 30 } } }
+  d.pieces[0].speech[0] = {
+    text: copy('去哪座桥？'),
+    challenge: true,
+    answers: [{ text: copy('东桥') }, { text: copy('西桥'), challenge: true, battle: id }],
+  }
+  const g = new Game(makeGame(readDraft(d)))
+  assert.ok(g.world.interact('prop-market'))
+  assert.ok(g.world.selectChoice(1))
+  for (let i = 0; i < 6 && !g.battle; i++) tap(g)
+  assert.equal(g.battle?.id, id)
+  win(g, true)
+  assert.equal(g.gold, 7)
+  assert.equal(g.world.has('done'), false)
+  assert.ok(g.world.has(challenge(id).set))
+  assert.equal(g.world.dialogue?.text, '没有人受伤。')
+  assert.deepEqual(g.events.diagnostics.issues, [])
+  g.dispose()
+})
+test('战场信号在下一句对白之前写回，剧情提交被取消时丢弃；两场之间没有残留', async () => {
+  const { stageSignal } = await import('../src/maker/project/circuit.ts')
+  for (const cancel of [false, true]) {
+    const { d, id } = script()
+    delete d.lineups[1].settlement
+    const g = new Game(makeGame(readDraft(d)))
+    if (cancel)
+      g.events.on('script:before', (e) => {
+        if (e.data.verdict) e.cancel()
+      })
+    enter(g, id)
+    assert.equal(stageSignal(g.battle, 'C', 'toggle'), true)
+    assert.equal(g.world.has(wire('C')), false)
+    win(g, true)
+    assert.equal(g.world.has(wire('C')), !cancel)
+    assert.equal(g.world.dialogue?.text, cancel ? undefined : '没有人受伤。')
+    assert.deepEqual(g.events.diagnostics.issues, [])
+    g.dispose()
+  }
+})

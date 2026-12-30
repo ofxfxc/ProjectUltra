@@ -1,5 +1,6 @@
 /** @file 将物件对白编译为标准 Line 和 Choice。所有分支都经过对话拦截器和剧情提交流程。 */
 import type { Event, Gate, Line, Condition, Choice } from '../../engine/index.ts'
+import { challenge } from './lineups.ts'
 import { send } from './signals.ts'
 import { gateName } from './ground-story.ts'
 import type { Decision, Speech } from './speech.ts'
@@ -37,8 +38,7 @@ export function actionFor(d: Decision): Event & Gate {
     })
     event.when = d.any ? { any: tests } : { all: tests }
   }
-  if (d.challenge)
-    Object.assign(event, { encounter: 'dusk', set: 'done', onSpare: 'safe', onDefeat: 'quiet' })
+  if (d.challenge) Object.assign(event, challenge(d.battle))
   const step = d.send
   if (step)
     event.run = ({ world }) => {
@@ -75,14 +75,19 @@ export function conversation(p: Piece, custom = false): Line[] {
   return p.speech.map((row, i) => {
     const name = '@' + key(p, i)
     const person = presentation(p, row, name, custom)
-    const line: Line = { ...person, ...actionFor(row), text: row.auto ? '' : name }
+    // 有选项的行把默认遭遇交给选中的分支，确保只为实际进入的一场写入结局。
+    const shared = row.challenge && row.answers?.length
+    const base = shared ? { ...row, challenge: false } : row
+    const line: Line = { ...person, ...actionFor(base), text: row.auto ? '' : name }
     if (row.auto) line.auto = true
     if (row.answers)
       line.choices = row.answers.map((entry, index): Choice => {
         const text = name + '.pick.' + index
         return {
           text,
-          ...actionFor(entry),
+          ...actionFor(
+            shared && !entry.challenge ? { ...entry, challenge: true, battle: row.battle } : entry,
+          ),
           ...(entry.reply ? { lines: [{ ...person, text: text + '.reply' }] } : {}),
         }
       })

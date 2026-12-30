@@ -10,6 +10,7 @@ import {
   type Blocking,
   type Roster,
 } from './members.ts'
+import { maxCast } from './lineups.ts'
 import { readBattleLook } from '../../player/index.ts'
 import { ranges, partBounds, textLimits, blockingBounds } from './limits.ts'
 import { integer, valid, pick, object, languages } from './schema.ts'
@@ -36,7 +37,7 @@ function readPart(value: unknown): Part {
 /** @brief 旧稿无编队设置时不产生附加字段。所有战斗规则中的角色引用都必须能解析。 */
 export function readRoster(src: Record<string, unknown>, count: number) {
   const extra = src.foes === undefined ? [] : src.foes
-  valid(Array.isArray(extra) && extra.length < capacity, 'foes')
+  valid(Array.isArray(extra) && extra.length < (src.lineups === undefined ? capacity : maxCast), 'foes')
   const ids = new Set([firstId])
   const actors = Array.from(extra, (input, i) => {
     const raw = object(input, 'foes.' + i)

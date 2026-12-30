@@ -1,6 +1,7 @@
 /** @file 把一幕剧场的编队和谱面编译成标准遭遇。战斗规则和伤害归属仍由核心引擎处理。 */
 import type { EncounterSpec, AttackIntent, TeamTurn } from '../../engine/index.ts'
 import type { Draft } from './draft.ts'
+import { lineupFor, onstage, firstBattle } from './lineups.ts'
 import { members, phraseKey, staging } from './members.ts'
 import { menuFor } from './menu.ts'
 import { canAct, choice, repertoire } from './reactions.ts'
@@ -31,11 +32,16 @@ function conductor(d: Draft, cast: ReturnType<typeof members>) {
 }
 
 /** @brief 每个敌人有独立名字、行动表、状态、声线、随机序列和招式冷却。 */
-export function ensemble(d: Draft): EncounterSpec {
-  const cast = members(d)
+export function ensemble(draft: Draft, id = firstBattle): EncounterSpec {
+  const row = lineupFor(draft, id)
+  const d = row
+    ? { ...draft, conduct: row.conduct ?? draft.conduct, menu: row.menu ?? draft.menu }
+    : draft
+  const tp = row?.tp ?? draft.tuning?.tp
+  const cast = onstage(draft, id)
   return {
     flavor: '@flavor',
-    ...(d.tuning?.tp === undefined ? {} : { tp: d.tuning.tp }),
+    ...(tp === undefined ? {} : { tp }),
     menu: menuFor(d),
     waveNames: d.waves.map(() => '@rain'),
     waves: d.waves.map((w) => scoreWave(w)),

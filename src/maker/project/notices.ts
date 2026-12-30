@@ -4,6 +4,7 @@ import { styles } from '../../player/index.ts'
 import { phraseKey } from './members.ts'
 import { moveKey } from './reactions.ts'
 import { activeMove, rulebooks } from './circuit.ts'
+import { hasLineup } from './lineups.ts'
 import type { Draft } from './draft.ts'
 
 /** @brief 只在选招被采纳后启用，持续到下一次行动结束。预览可在独立试战中指定招式。 */
@@ -12,7 +13,7 @@ export function showNotices(scope: GameScope, draft: Draft, preview?: { actor: s
   return styles.target.patch(
     scope,
     (style, { battle, target }) => {
-      if (battle.id !== 'dusk' || target.side !== 'enemy') return style
+      if (!hasLineup(draft, battle.id) || target.side !== 'enemy') return style
       const id = target.id
       const move = activeMove(battle.combat.agents[target.index], battle.round)
       const rule = preview?.actor === id ? preview.rule : move && books.get(id)?.get(move)?.id

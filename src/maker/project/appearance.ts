@@ -1,13 +1,14 @@
 /** @file 对手私有外观和全局外观在取读数前合并，避免先遮住数值又无法恢复。 */
 import type { Plugin } from '../../engine/index.ts'
 import { applyBattleLook, type LookContext } from '../../player/index.ts'
+import { hasLineup } from './lineups.ts'
 import type { Draft } from './draft.ts'
 import { showNotices } from './notices.ts'
 import { castRules, members, type PersonalLook } from './members.ts'
 
 /** @brief 分开判断说话人和选敌行，不用当前光标代替正在绘制的对象。 */
-function subject(row: LookContext) {
-  if (row.battle.id !== 'dusk') return
+function subject(draft: Draft, row: LookContext) {
+  if (!hasLineup(draft, row.battle.id)) return
   if (row.part === 'target') return row.target.side === 'enemy' ? row.target.id : undefined
   if (row.part === 'bubble') return row.battle.combat.agents[row.line.source]?.id
 }
@@ -37,7 +38,7 @@ export function appearance(draft: Draft): Plugin | undefined {
           when: personal.size
             ? (row) => {
                 if (row.part !== 'bubble' && row.part !== 'target') return true
-                const id = subject(row)
+                const id = subject(draft, row)
                 return !id || !personal.get(id)?.[row.part]
               }
             : undefined,
@@ -45,7 +46,7 @@ export function appearance(draft: Draft): Plugin | undefined {
       for (const [id, style] of personal)
         applyBattleLook(scope, style, {
           priority: -10,
-          when: (row) => subject(row) === id,
+          when: (row) => subject(draft, row) === id,
         })
     },
   }

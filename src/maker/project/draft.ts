@@ -1,5 +1,7 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
 import { readArtBook, type ArtBook } from '../../author/index.ts'
+import type { Lineup } from './lineups.ts'
+import { readLineups } from './read-lineups.ts'
 import { readAtlas, type Atlas } from './atlas.ts'
 import { readBattleLook, type BattleLook } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
@@ -55,6 +57,8 @@ export interface Draft extends Role, Roster, Atlas {
   /** @brief 可选的离线原画与分配表。没有绑定的角色使用默认美术。 */
   art?: ArtBook
   waves: Score[]
+  /** @brief 各场次复用角色库。未启用时按原有顺序安排一场。 */
+  lineups?: Lineup[]
 }
 
 function number(source: Record<string, unknown>, key: keyof typeof ranges) {
@@ -112,7 +116,7 @@ export function readDraft(value: unknown): Draft {
   const voice = number(src, 'voice')
   const atlas = readAtlas(src)
   const look = src.look === undefined ? undefined : readBattleLook(src.look)
-  return {
+  const draft: Draft = {
     format: src.format,
     id: src.id,
     locale: pick(languages, src.locale, 'locale'),
@@ -133,4 +137,7 @@ export function readDraft(value: unknown): Draft {
     waves: src.waves.map(readScore),
     ...readRoster(src, src.waves.length),
   }
+  const lineups = readLineups(src.lineups, draft)
+  if (lineups) draft.lineups = lineups
+  return draft
 }
