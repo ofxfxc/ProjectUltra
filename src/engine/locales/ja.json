@@ -57,6 +57,8 @@
   "log.restoreTP": "{result} ・ TP +{amount}",
   "log.onlyTP": "{name} ・ TP +{amount}",
   "error.action": "行動を取り消しました。消費はありません。もう一度選んでください。",
+  "hint.ifPerfect": "全員がジャストなら",
+  "hint.projected": "このターンの予測",
   "hint.phase": "段階 {n}/{total}",
   "hint.phaseWait": {
     "other": "最短であと{count}ターン"

@@ -29,6 +29,7 @@ function restyleTarget(
 ) {
   const { hp, mercy, selected, readout, columns, ...dimensions } = look
   const style = { ...base, ...dimensions }
+  if (readout === 'conceal') style.forecast = 'hidden'
   if (selected && row.selected) style.color = selected
   if (base.meters && columns && columns !== 'native')
     style.meters = base.meters.filter(
@@ -42,7 +43,7 @@ function restyleTarget(
     if (meter.id !== 'hp' && meter.id !== 'mercy') return meter
     const fill = (meter.id === 'hp' ? hp : mercy) ?? meter.fill
     if (readout === 'conceal') {
-      const { limit, ...rest } = meter
+      const { limit, next, previewNote, ...rest } = meter
       return { ...rest, fill, fraction: 0, text: '?' }
     }
     let text = meter.text

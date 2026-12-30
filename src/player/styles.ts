@@ -108,6 +108,9 @@ function validateTension(style: TensionStyle) {
 
 function validateTarget(style: TargetStyle) {
   if (
+    (style.forecast !== undefined && !['hidden', 'focused', 'candidates'].includes(style.forecast)) ||
+    (style.gainColor !== undefined && typeof style.gainColor !== 'string') ||
+    (style.lossColor !== undefined && typeof style.lossColor !== 'string') ||
     (style.caption !== undefined && !['auto', 'always', 'hidden'].includes(style.caption)) ||
     (style.statusInfo !== undefined && !['hidden', 'turns', 'effects'].includes(style.statusInfo)) ||
     (style.phaseInfo !== undefined && !['hidden', 'stage', 'clock'].includes(style.phaseInfo)) ||
@@ -131,6 +134,8 @@ function validateTarget(style: TargetStyle) {
         (m) =>
           !m?.id ||
           !Number.isFinite(m.fraction) ||
+          (m.next !== undefined && (!Number.isFinite(m.next) || m.next < 0 || m.next > 1)) ||
+          (m.previewNote !== undefined && typeof m.previewNote !== 'string') ||
           (m.limit !== undefined && (!Number.isFinite(m.limit) || m.limit < 0 || m.limit > 1)) ||
           (m.locked !== undefined && typeof m.locked !== 'string') ||
           typeof m.text !== 'string' ||

@@ -35,6 +35,9 @@ export const lookFields = Object.freeze({
     size: range(24, 14, 28),
   }),
   target: Object.freeze({
+    forecast: choice('hidden', 'focused', 'candidates'),
+    gainColor: color('#abffea'),
+    lossColor: color('#ff795d'),
     readout: choice('native', 'hp', 'percent', 'bars', 'focusNumbers', 'conceal'),
     caption: choice('auto', 'always', 'hidden'),
     columns: choice('native', 'vitals', 'mercyOnly', 'names'),

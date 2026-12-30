@@ -29,6 +29,7 @@ export function targetNotes(view: TargetView) {
     battle: { i18n: tr },
   } = view
   const notes: string[] = []
+  if (view.selected) for (const m of style.meters ?? []) if (m.previewNote) notes.push(m.previewNote)
   if (style.phaseInfo && style.phaseInfo !== 'hidden' && target.stage !== undefined && target.phases) {
     const parts = [tr.t('hint.phase', { n: target.stage + 1, total: target.phases })]
     if (style.phaseInfo === 'clock') {

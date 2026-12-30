@@ -57,6 +57,8 @@
   "log.restoreTP": "{result} · TP +{amount}",
   "log.onlyTP": "{name} · TP +{amount}",
   "error.action": "这轮行动未能完成。资源已退回，请重新选择。",
+  "hint.ifPerfect": "假设全员正中",
+  "hint.projected": "回合预估",
   "hint.phase": "阶段 {n}/{total}",
   "hint.phaseWait": {
     "other": "最早还需 {count} 回合"

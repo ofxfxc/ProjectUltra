@@ -29,6 +29,25 @@ export function paintTargetStat({
   c.fillRect(x, y, w, h)
   c.fillStyle = meter.fill
   c.fillRect(x, y, Math.ceil(f * w), h)
+  if (meter.next !== undefined && Number.isFinite(meter.next)) {
+    const from = Math.ceil(f * w),
+      to = Math.ceil(Math.max(0, Math.min(1, meter.next)) * w)
+    const left = Math.min(from, to),
+      right = Math.max(from, to)
+    if (right > left) {
+      c.fillStyle = to < from ? (style.lossColor ?? '#ff795d') : (style.gainColor ?? '#abffea')
+      // 整数坐标的斜线在颜色相近或低饱和时仍可识别，图形不越过实际变化区间。
+      for (let row = 0; row < h; row++) {
+        for (let col = left - ((left + row) % 6); col < right; col += 6) {
+          const a = Math.max(left, col),
+            b = Math.min(right, col + 3)
+          if (b > a) c.fillRect(x + a, y + row, b - a, 1)
+        }
+      }
+      c.fillStyle = '#fff'
+      c.fillRect(x + Math.max(0, Math.min(w - 2, to - 1)), y, 2, h)
+    }
+  }
   if (meter.limit !== undefined && meter.limit > 0 && meter.limit < 1) {
     const edge = x + Math.max(2, Math.min(w - 3, Math.round(w * meter.limit)))
     c.fillStyle = '#180c24'

@@ -57,6 +57,8 @@
   "log.restoreTP": "{result} · TP +{amount}",
   "log.onlyTP": "{name} · TP +{amount}",
   "error.action": "That turn failed. Your resources are back. Choose again.",
+  "hint.ifPerfect": "Perfect hits",
+  "hint.projected": "This turn",
   "hint.phase": "Phase {n}/{total}",
   "hint.phaseWait": {
     "one": "At least {count} turn left",

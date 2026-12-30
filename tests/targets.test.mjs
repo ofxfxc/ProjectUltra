@@ -590,3 +590,98 @@ test('隐藏的状态和阶段不会出现在说明；插件可以给自己的�
   assert.equal(b.events.diagnostics.issues.length, 0)
   b.dispose()
 })
+
+test('聚焦试算只更新当前行，逐行比较分别假设当前队员攻击不同敌人，隐藏情报时不暴露数值', async () => {
+  const { applyBattleLook } = await import('../src/player/index.ts')
+  for (const locale of ['zh-CN', 'en', 'ja']) {
+    const { b, columns, rows, draw } = fresh(locale)
+    b.choose(0)
+    b.focus(1)
+    const sample = () => {
+      rows.length = 0
+      columns.length = 0
+      draw()
+      return columns.filter((v) => v.meter.id === 'hp').map((v) => v.meter)
+    }
+    assert.ok(sample().every((m) => m.next === undefined))
+    let stop = applyBattleLook(b.scope, { target: { forecast: 'focused' } })
+    const focused = sample()
+    assert.deepEqual(
+      focused.map((m) => m.next),
+      [undefined, 0.95, undefined],
+    )
+    assert.match(focused[1].previewNote, /100% → 95%/)
+    assert.ok(!focused[1].previewNote.includes('hint.'))
+    stop()
+    stop = applyBattleLook(b.scope, { target: { forecast: 'candidates', readout: 'hp' } })
+    const all = sample()
+    assert.deepEqual(
+      all.map((m) => m.next),
+      [0.95, 0.95, 0.95],
+    )
+    assert.match(all[1].previewNote, /100\/100 → 95\/100/)
+    assert.equal(all[0].previewNote, undefined)
+    assert.equal(b.combat.plans.length, 0)
+    stop()
+    stop = applyBattleLook(b.scope, { target: { forecast: 'candidates', readout: 'bars' } })
+    assert.ok(sample().every((m) => m.next === 0.95 && m.previewNote === undefined))
+    stop()
+    const mask = styles.target.patch(b.scope, (s) => ({
+      ...s,
+      forecast: 'candidates',
+      meters: s.meters.map((m) => ({ ...m, text: '???' })),
+    }))
+    assert.ok(sample().every((m) => m.next === undefined && !m.previewNote))
+    mask()
+    styles.target.patch(
+      b.scope,
+      (s) => ({ ...s, meters: s.meters.map((m) => ({ ...m, next: 0.51, previewNote: 'Secret' })) }),
+      -10,
+    )
+    applyBattleLook(b.scope, { target: { forecast: 'candidates', readout: 'conceal' } })
+    assert.ok(sample().every((m) => m.next === undefined && m.text === '?' && !m.previewNote))
+    assert.ok(columns.every(({ meter: m }) => m.next === undefined && !m.previewNote))
+    assert.deepEqual(b.events.diagnostics.issues, [])
+    b.dispose()
+  }
+})
+test('反击脚本保持静默，作者能显式提供任意目标栏的试算值和自定义名牌', () => {
+  let called = 0
+  const { b, columns, draw } = fresh('en', [
+    {
+      ...enemies[0],
+      react() {
+        called++
+        return { dodge: true }
+      },
+    },
+  ])
+  b.choose(0)
+  styles.target.patch(b.scope, (s) => ({ ...s, forecast: 'focused' }))
+  draw()
+  assert.equal(called, 0)
+  assert.ok(columns.every((c) => c.meter.next === undefined))
+  columns.length = 0
+  styles.target.patch(b.scope, (s) => ({
+    ...s,
+    meters: [
+      ...s.meters,
+      {
+        id: 'wind',
+        title: 'Wind',
+        fraction: 0.12,
+        next: 0.4,
+        text: '12',
+        fill: '#fd4',
+        empty: '#111',
+        previewNote: 'Gust',
+      },
+    ],
+  }))
+  draw()
+  assert.equal(columns.at(-1).meter.next, 0.4)
+  assert.equal(columns.at(-1).meter.previewNote, 'Gust')
+  assert.equal(called, 0)
+  assert.deepEqual(b.events.diagnostics.issues, [])
+  b.dispose()
+})

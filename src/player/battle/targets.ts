@@ -1,4 +1,5 @@
 /** @file 目标选择表。每行、每项属性与状态标记可独立替换。 */
+import { projectMeters } from './target-forecast.ts'
 import { targetLayout, type TargetColumn } from './target-geometry.ts'
 import { departureSeal, targetReadout, type MenuButton, type TargetReadout } from '../../engine/index.ts'
 import { paintTargetStat } from './target-stat.ts'
@@ -16,6 +17,10 @@ export interface TargetMeter {
   id: string
   title: string
   fraction: number
+  /** @brief 可选的新位置。按 0 到 1 表达本栏的试算值，主动填写时优先于内置的回合试算。 */
+  next?: number
+  /** @brief 聚焦此行时加入名牌的预览说明。 */
+  previewNote?: string
   text: string
   fill: string
   empty: string
@@ -34,6 +39,11 @@ export interface TargetStyle extends Typeface {
   accent?: string | false
   badges?: readonly TargetBadge[]
   meters?: readonly TargetMeter[]
+  /** @brief 试算当前行动和已选队列。focused 只算选中行，candidates 分别假定选中每个候选。默认关闭。 */
+  forecast?: 'hidden' | 'focused' | 'candidates'
+  /** @brief 试算后增加和减少的条纹色。 */
+  gainColor?: string
+  lossColor?: string
   meterWidth?: number
   meterHeight?: number
   valueSize?: number
@@ -202,7 +212,7 @@ export function targetRow(
   const target = targetReadout(b, button.opt)
   if (!target) return
   const row = { ...v, target, button, selected: button.index === b.cursor }
-  const style = styles.target.resolve(b.events, { ...defaults(row), ...theme }, row)
+  const style = projectMeters(row, styles.target.resolve(b.events, { ...defaults(row), ...theme }, row))
   const view = { ...row, style }
   const layout = targetLayout(button, style, header)
   c.save()
