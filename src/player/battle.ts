@@ -6,7 +6,7 @@ import { reaction, overprint } from './effects/reaction.ts'
 import { advanceStage } from './battle/reflow.ts'
 import { enemyPlacement, enemySlots, partyPlacement } from './battle/formation.ts'
 import { balloon, type BubbleTheme } from './bubbles.ts'
-import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
+import type { Encounter, Game, Point, EnemyPose, Rect } from '../engine/index.ts'
 import type { StrikeStyle } from './battle/timing.ts'
 import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
@@ -14,7 +14,8 @@ import { partyCard, partyCards } from './battle/hud.ts'
 import { commands } from './commands.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { frame, grid, stamp, text, type Ink } from './paint.ts'
-import { impact, motion, numberPop, shown, transition, type Motion } from './effects/motion.ts'
+import { drawNumbers } from './battle/numbers.ts'
+import { impact, motion, shown, transition, type Motion } from './effects/motion.ts'
 
 /** @brief 由实际指令派生的队友姿势。 */
 export type PartyPose =
@@ -184,7 +185,6 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
       },
     )
     c.restore()
-    numberPop(c, s.heroes[i], time, x + Math.round(31 * scale), y - Math.round(48 * scale))
     return { x, y: y - Math.round(32 * scale) }
   })
 }
@@ -229,7 +229,7 @@ function enemyLabel(
   text(c, pose.mercy + '%', mercyX + w + 3, base + 5, mini ? 12 : 14, '#ffe17d', 'left', mini ? 27 : 38)
 }
 
-function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
+function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, labels: Rect[]): Point[] {
   const foes = b.combat.enemies
   const slots = enemySlots(b)
   const follow = advanceStage(b, slots, time)
@@ -277,11 +277,11 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
         if (!visible) return
         c.save()
         if (skin.labels !== 'always') c.globalAlpha *= Math.min(1, (1.25 - age) * 5)
+        labels.push({ x: lx - (single ? 88 : 60), y: ly - 12, w: single ? 202 : 131, h: 36 })
         enemyLabel(c, b, s, time, i, lx, ly, !single)
         c.restore()
       })
     }
-    numberPop(c, s.foes[i], time, x + Math.round(85 * scale), Math.max(48, y - 36))
     return at
   })
 }
@@ -310,8 +310,10 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       c.clip()
       drawGauge(view, s, skin.gauge)
       const heroes = members(c, b, s, time, skin)
-      const foes = enemies(c, b, s, time, skin)
+      const labels: Rect[] = []
+      const foes = enemies(c, b, s, time, skin, labels)
       layers.impact.draw(b.events, { ...view, heroes, foes }, () => impact(c, b, heroes, foes, colors))
+      drawNumbers(view, s, heroes, foes, labels)
       if (b.stage === 'speech') balloon(c, b, foes, skin.bubbles)
       const wave = b.waveFrame
       if (wave && b.arena) {

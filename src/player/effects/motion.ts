@@ -90,24 +90,6 @@ export function shown(m: Meter, time: number) {
   return m.value + (m.from - m.value) * k * k
 }
 
-/** @brief 显示一次真实的血量变化，位置和颜色仅由状态差值决定。 */
-export function numberPop(c: Ink, m: Meter, time: number, x: number, y: number) {
-  const dt = time - m.start
-  if (dt < 0 || dt > 0.92 || m.from === m.value) return
-  c.save()
-  const heal = m.value > m.from
-  c.globalAlpha = Math.min(1, (0.92 - dt) * 4)
-  outlined(
-    c,
-    (heal ? '+' : '') + (m.value - m.from),
-    x,
-    y - Math.sin(Math.min(dt / 0.64, 1) * Math.PI) * 15 - dt * 12,
-    dt < 0.12 ? 30 : 24,
-    heal ? '#77ff9c' : '#ff626e',
-  )
-  c.restore()
-}
-
 function strike(c: Ink, x: number, y: number, t: number, color: string, reverse: boolean) {
   c.save()
   c.translate(Math.round(x), Math.round(y))

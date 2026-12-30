@@ -22,6 +22,7 @@ import type { PartyPose } from './battle.ts'
 import type { StrikeView } from './battle/timing.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
+import type { HealthNumberView } from './battle/numbers.ts'
 import type { TensionView } from './battle/gauge.ts'
 import type { BubbleView } from './bubbles.ts'
 import type { Ink } from './paint.ts'
@@ -157,6 +158,7 @@ export const layers = {
   label: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; visible: boolean }>(
     'label',
   ),
+  number: new PaintLayer<HealthNumberView>('number'),
   impact: new PaintLayer<BattleView & { heroes: readonly Point[]; foes: readonly Point[] }>('impact'),
   bubble: new PaintLayer<BubbleView & { c: Ink }>('bubble'),
   card: new PaintLayer<BattleView & { index: number; x: number; w: number; first: number }>('card'),

@@ -255,3 +255,46 @@ test('疲惫加可饶恕使用双色提示。状态过多时保留重要标记�
   )
   assert.deepEqual(b.events.diagnostics.issues, [])
 })
+
+test('多个目标的跳字避让右侧血条，可按阵营自绘，重复渲染不改变生命或播放顺序', () => {
+  const { b, printed, draw } = fresh('zh-CN')
+  const trace = []
+  const child = b.scope.fork()
+  layers.number.wrap(child, (v, next) => {
+    trace.push(v)
+    if (v.side === 'party') return
+    next()
+  })
+  layers.impact.wrap(child, (_, next) => {
+    trace.push('impact')
+    next()
+  })
+  b.combat.party[0].hp = 5
+  draw()
+  trace.length = 0
+  b.combat.party[0].hp = 9
+  b.combat.enemies[0].hp = 77
+  b.combat.enemies[1].hp = 1
+  draw()
+  assert.equal(trace[0], 'impact')
+  assert.deepEqual(
+    trace.slice(1).map((v) => [v.side, v.index, v.amount]),
+    [
+      ['party', 0, 4],
+      ['enemy', 0, -23],
+      ['enemy', 1, -99],
+    ],
+  )
+  for (const v of trace.slice(2)) {
+    assert.ok(v.x + v.maxWidth / 2 < 560)
+    assert.ok(v.y >= 20)
+  }
+  assert.ok(!printed.some((p) => p.value === '+4'))
+  assert.ok(printed.some((p) => p.value === '-23'))
+  child.dispose()
+  printed.length = 0
+  draw()
+  assert.ok(printed.some((p) => p.value === '+4'))
+  assert.equal(b.combat.enemies[0].hp, 77)
+  assert.equal(trace.length, 4)
+})

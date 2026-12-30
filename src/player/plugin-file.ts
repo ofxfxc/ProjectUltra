@@ -8,6 +8,7 @@ import { traceBoundary } from './arena/border.ts'
 import { inventoryCards, paintInventoryCard } from './inventory-cards.ts'
 import { partyCards } from './battle/hud.ts'
 import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
+import { paintHealthNumber } from './battle/numbers.ts'
 import { paintTension } from './battle/gauge.ts'
 import { applyBattleLook } from './looks/bind.ts'
 import { readBattleLook, lookFields } from './looks/model.ts'
@@ -55,6 +56,7 @@ export function pluginKit() {
     enemySlots,
     partyAnchor,
     partyPlacement,
+    paintHealthNumber,
     paintTension,
     paintStrike,
     paintTarget,
