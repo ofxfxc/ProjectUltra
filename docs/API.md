@@ -4,11 +4,11 @@
 
 ## 核心规则　`project-ultra`
 
-[`Act`](#engine-Act) · [`ActContext`](#engine-ActContext) · [`ActEffect`](#engine-ActEffect) · [`ActionResult`](#engine-ActionResult) · [`Actor`](#engine-Actor) · [`ActorTrack`](#engine-ActorTrack) · [`AgentSave`](#engine-AgentSave) · [`AnimationCursor`](#engine-AnimationCursor) · [`Animator`](#engine-Animator) · [`Arena`](#engine-Arena) · [`ArenaOptions`](#engine-ArenaOptions) · [`AttackIntent`](#engine-AttackIntent) · [`AttackPattern`](#engine-AttackPattern) · [`AttackTrack`](#engine-AttackTrack) · [`BattleChange`](#engine-BattleChange) · [`BattleRules`](#engine-BattleRules) · [`BattleStatus`](#engine-BattleStatus) · [`Beam`](#engine-Beam) · [`Behaviour`](#engine-Behaviour) · [`Board`](#engine-Board) · [`BoardPose`](#engine-BoardPose) · [`Bounce`](#engine-Bounce) · [`BounceRules`](#engine-BounceRules) · [`Box`](#engine-Box) · [`Bullet`](#engine-Bullet) · [`Campaign`](#engine-Campaign) · [`CampaignOptions`](#engine-CampaignOptions) · [`CampaignSave`](#engine-CampaignSave) · [`Catalog`](#engine-Catalog) · [`Choice`](#engine-Choice) · [`Clip`](#engine-Clip) · [`Combat`](#engine-Combat) · [`CombatPhase`](#engine-CombatPhase) · [`Command`](#engine-Command) · [`Condition`](#engine-Condition) · [`Contact`](#engine-Contact) · [`ContactCounts`](#engine-ContactCounts) · [`Cutscene`](#engine-Cutscene) · [`Dialogue`](#engine-Dialogue) · [`Dictionary`](#engine-Dictionary) · [`Direction`](#engine-Direction) · [`Effect`](#engine-Effect) · [`Emission`](#engine-Emission) · [`Emitter`](#engine-Emitter) · [`Encounter`](#engine-Encounter) · [`EncounterSpec`](#engine-EncounterSpec) · [`Enemy`](#engine-Enemy) · [`EnemyPose`](#engine-EnemyPose) · [`EnemyState`](#engine-EnemyState) · [`EnemyStrategy`](#engine-EnemyStrategy) · [`EnemyTurn`](#engine-EnemyTurn) · [`Event`](#engine-Event) · [`Exit`](#engine-Exit) · [`Feedback`](#engine-Feedback) · [`FeedbackSink`](#engine-FeedbackSink) · [`FieldSignal`](#engine-FieldSignal) · [`FollowRules`](#engine-FollowRules) · [`Footprint`](#engine-Footprint) · [`Game`](#engine-Game) · [`GameSave`](#engine-GameSave) · [`Gate`](#engine-Gate) · [`Gear`](#engine-Gear) · [`Gesture`](#engine-Gesture) · [`Glyph`](#engine-Glyph) · [`Gravity`](#engine-Gravity) · [`Graze`](#engine-Graze) · [`GrazeBonus`](#engine-GrazeBonus) · [`GrazeRules`](#engine-GrazeRules) · [`Hero`](#engine-Hero) · [`HeroState`](#engine-HeroState) · [`HitRule`](#engine-HitRule) · [`HitShape`](#engine-HitShape) · [`I18n`](#engine-I18n) · [`Input`](#engine-Input) · [`InputRun`](#engine-InputRun) · [`Intent`](#engine-Intent) · [`Item`](#engine-Item) · [`KeyPose`](#engine-KeyPose) · [`Keyframe`](#engine-Keyframe) · [`Letter`](#engine-Letter) · [`Line`](#engine-Line) · [`Loadout`](#engine-Loadout) · [`Marker`](#engine-Marker) · [`MemberRef`](#engine-MemberRef) · [`MenuButton`](#engine-MenuButton) · [`MenuContext`](#engine-MenuContext) · [`MenuFrame`](#engine-MenuFrame) · [`MenuHazard`](#engine-MenuHazard) · [`MenuPlacement`](#engine-MenuPlacement) · [`MenuRepeat`](#engine-MenuRepeat) · [`MenuScript`](#engine-MenuScript) · [`Message`](#engine-Message) · [`Migration`](#engine-Migration) · [`NPC`](#engine-NPC) · [`Observer`](#engine-Observer) · [`Option`](#engine-Option) · [`PadSample`](#engine-PadSample) · [`Patrol`](#engine-Patrol) · [`Pattern`](#engine-Pattern) · [`PhaseGate`](#engine-PhaseGate) · [`Pickup`](#engine-Pickup) · [`Plan`](#engine-Plan) · [`Platform`](#engine-Platform) · [`Plural`](#engine-Plural) · [`Point`](#engine-Point) · [`Powers`](#engine-Powers) · [`PracticeScenario`](#engine-PracticeScenario) · [`PracticeTurn`](#engine-PracticeTurn) · [`Presentation`](#engine-Presentation) · [`Product`](#engine-Product) · [`Project`](#engine-Project) · [`Pull`](#engine-Pull) · [`Pursuit`](#engine-Pursuit) · [`RailMap`](#engine-RailMap) · [`Rails`](#engine-Rails) · [`Reaction`](#engine-Reaction) · [`Recruit`](#engine-Recruit) · [`RecruitEntry`](#engine-RecruitEntry) · [`Recruits`](#engine-Recruits) · [`Rect`](#engine-Rect) · [`Resolution`](#engine-Resolution) · [`Response`](#engine-Response) · [`Retry`](#engine-Retry) · [`RetryAid`](#engine-RetryAid) · [`Reward`](#engine-Reward) · [`Room`](#engine-Room) · [`Round`](#engine-Round) · [`Shop`](#engine-Shop) · [`Shot`](#engine-Shot) · [`SignalSink`](#engine-SignalSink) · [`Skill`](#engine-Skill) · [`Slot`](#engine-Slot) · [`Soul`](#engine-Soul) · [`SoulMode`](#engine-SoulMode) · [`Speech`](#engine-Speech) · [`SpeechFrame`](#engine-SpeechFrame) · [`Spread`](#engine-Spread) · [`SpriteClips`](#engine-SpriteClips) · [`SpriteFrame`](#engine-SpriteFrame) · [`Stage`](#engine-Stage) · [`StageActor`](#engine-StageActor) · [`Strike`](#engine-Strike) · [`StrikeLane`](#engine-StrikeLane) · [`Text`](#engine-Text) · [`TextArea`](#engine-TextArea) · [`TileAnimation`](#engine-TileAnimation) · [`TileLayer`](#engine-TileLayer) · [`TileMap`](#engine-TileMap) · [`TileProperties`](#engine-TileProperties) · [`TileSet`](#engine-TileSet) · [`TiledOptions`](#engine-TiledOptions) · [`Track`](#engine-Track) · [`Verdict`](#engine-Verdict) · [`WaveFactory`](#engine-WaveFactory) · [`WaveFrame`](#engine-WaveFrame) · [`WaveMark`](#engine-WaveMark) · [`WaveReport`](#engine-WaveReport) · [`WaveRun`](#engine-WaveRun) · [`WaveTape`](#engine-WaveTape) · [`WaveTransition`](#engine-WaveTransition) · [`World`](#engine-World) · [`WorldSave`](#engine-WorldSave) · [`allyEffect`](#engine-allyEffect) · [`beam`](#engine-beam) · [`beat`](#engine-beat) · [`cameraFor`](#engine-cameraFor) · [`canSee`](#engine-canSee) · [`combineGraze`](#engine-combineGraze) · [`composeWaves`](#engine-composeWaves) · [`continuousGraze`](#engine-continuousGraze) · [`createArena`](#engine-createArena) · [`cursorPoint`](#engine-cursorPoint) · [`curve`](#engine-curve) · [`drop`](#engine-drop) · [`engineMessages`](#engine-engineMessages) · [`gamepadActions`](#engine-gamepadActions) · [`gearSlots`](#engine-gearSlots) · [`glyphOffset`](#engine-glyphOffset) · [`impactTime`](#engine-impactTime) · [`importTiled`](#engine-importTiled) · [`layout`](#engine-layout) · [`matchLocale`](#engine-matchLocale) · [`padDirection`](#engine-padDirection) · [`paginate`](#engine-paginate) · [`playback`](#engine-playback) · [`practiceArena`](#engine-practiceArena) · [`practiceCount`](#engine-practiceCount) · [`practiceName`](#engine-practiceName) · [`recruits`](#engine-recruits) · [`ring`](#engine-ring) · [`sequence`](#engine-sequence) · [`sightArea`](#engine-sightArea) · [`spokenBetween`](#engine-spokenBetween) · [`spread`](#engine-spread) · [`spriteGrid`](#engine-spriteGrid) · [`tileFrame`](#engine-tileFrame) · [`typeset`](#engine-typeset)
+[`Act`](#engine-Act) · [`ActContext`](#engine-ActContext) · [`ActEffect`](#engine-ActEffect) · [`ActionCue`](#engine-ActionCue) · [`ActionResult`](#engine-ActionResult) · [`Activity`](#engine-Activity) · [`ActivityEnd`](#engine-ActivityEnd) · [`ActivityEvents`](#engine-ActivityEvents) · [`ActivityInput`](#engine-ActivityInput) · [`ActivityOptions`](#engine-ActivityOptions) · [`Actor`](#engine-Actor) · [`ActorTrack`](#engine-ActorTrack) · [`AgentSave`](#engine-AgentSave) · [`Alarm`](#engine-Alarm) · [`AnimationCursor`](#engine-AnimationCursor) · [`Animator`](#engine-Animator) · [`Arena`](#engine-Arena) · [`ArenaEvents`](#engine-ArenaEvents) · [`ArenaInput`](#engine-ArenaInput) · [`ArenaOptions`](#engine-ArenaOptions) · [`AttackIntent`](#engine-AttackIntent) · [`AttackPattern`](#engine-AttackPattern) · [`AttackTrack`](#engine-AttackTrack) · [`BattleChange`](#engine-BattleChange) · [`BattleEvents`](#engine-BattleEvents) · [`BattleInput`](#engine-BattleInput) · [`BattleRules`](#engine-BattleRules) · [`BattleStatus`](#engine-BattleStatus) · [`Beam`](#engine-Beam) · [`Behaviour`](#engine-Behaviour) · [`Board`](#engine-Board) · [`BoardPose`](#engine-BoardPose) · [`Bounce`](#engine-Bounce) · [`BounceRules`](#engine-BounceRules) · [`Box`](#engine-Box) · [`Bullet`](#engine-Bullet) · [`ButtonBox`](#engine-ButtonBox) · [`Campaign`](#engine-Campaign) · [`CampaignEvents`](#engine-CampaignEvents) · [`CampaignOptions`](#engine-CampaignOptions) · [`CampaignSave`](#engine-CampaignSave) · [`Cancel`](#engine-Cancel) · [`CastPose`](#engine-CastPose) · [`Catalog`](#engine-Catalog) · [`Change`](#engine-Change) · [`Choice`](#engine-Choice) · [`Clip`](#engine-Clip) · [`Combat`](#engine-Combat) · [`CombatPhase`](#engine-CombatPhase) · [`Command`](#engine-Command) · [`CommandContext`](#engine-CommandContext) · [`CommandEntry`](#engine-CommandEntry) · [`CommandNode`](#engine-CommandNode) · [`CommandSource`](#engine-CommandSource) · [`CommandTransform`](#engine-CommandTransform) · [`CommandTree`](#engine-CommandTree) · [`Condition`](#engine-Condition) · [`Contact`](#engine-Contact) · [`ContactCounts`](#engine-ContactCounts) · [`Cutscene`](#engine-Cutscene) · [`DelayedSignal`](#engine-DelayedSignal) · [`DelayedSignals`](#engine-DelayedSignals) · [`Departure`](#engine-Departure) · [`Diagnostics`](#engine-Diagnostics) · [`Dialogue`](#engine-Dialogue) · [`DialogueDecision`](#engine-DialogueDecision) · [`Dice`](#engine-Dice) · [`Dictionary`](#engine-Dictionary) · [`Direction`](#engine-Direction) · [`Discover`](#engine-Discover) · [`Effect`](#engine-Effect) · [`Emission`](#engine-Emission) · [`Emitter`](#engine-Emitter) · [`Encounter`](#engine-Encounter) · [`EncounterContext`](#engine-EncounterContext) · [`EncounterSpec`](#engine-EncounterSpec) · [`EndReason`](#engine-EndReason) · [`Enemy`](#engine-Enemy) · [`EnemyAgent`](#engine-EnemyAgent) · [`EnemyLife`](#engine-EnemyLife) · [`EnemyMove`](#engine-EnemyMove) · [`EnemyPose`](#engine-EnemyPose) · [`EnemyState`](#engine-EnemyState) · [`EnemyStrategy`](#engine-EnemyStrategy) · [`EnemyTurn`](#engine-EnemyTurn) · [`Entity`](#engine-Entity) · [`Event`](#engine-Event) · [`EventBus`](#engine-EventBus) · [`EventKey`](#engine-EventKey) · [`EventRecord`](#engine-EventRecord) · [`EventScope`](#engine-EventScope) · [`EventTargetId`](#engine-EventTargetId) · [`Exit`](#engine-Exit) · [`Feedback`](#engine-Feedback) · [`FeedbackSink`](#engine-FeedbackSink) · [`FieldSignal`](#engine-FieldSignal) · [`Flow`](#engine-Flow) · [`FollowRules`](#engine-FollowRules) · [`Footprint`](#engine-Footprint) · [`Game`](#engine-Game) · [`GameBus`](#engine-GameBus) · [`GameEvents`](#engine-GameEvents) · [`GameOptions`](#engine-GameOptions) · [`GameRole`](#engine-GameRole) · [`GameSave`](#engine-GameSave) · [`GameScope`](#engine-GameScope) · [`Gate`](#engine-Gate) · [`Gear`](#engine-Gear) · [`Gesture`](#engine-Gesture) · [`Glyph`](#engine-Glyph) · [`Gravity`](#engine-Gravity) · [`Graze`](#engine-Graze) · [`GrazeBonus`](#engine-GrazeBonus) · [`GrazeRules`](#engine-GrazeRules) · [`Hero`](#engine-Hero) · [`HeroState`](#engine-HeroState) · [`HitRule`](#engine-HitRule) · [`HitShape`](#engine-HitShape) · [`I18n`](#engine-I18n) · [`Incident`](#engine-Incident) · [`Input`](#engine-Input) · [`InputRun`](#engine-InputRun) · [`Intent`](#engine-Intent) · [`Interaction`](#engine-Interaction) · [`Item`](#engine-Item) · [`KeyPose`](#engine-KeyPose) · [`Keyframe`](#engine-Keyframe) · [`Letter`](#engine-Letter) · [`Lifetime`](#engine-Lifetime) · [`Line`](#engine-Line) · [`Listen`](#engine-Listen) · [`Loadout`](#engine-Loadout) · [`Marker`](#engine-Marker) · [`MemberRef`](#engine-MemberRef) · [`Memory`](#engine-Memory) · [`MemorySave`](#engine-MemorySave) · [`MemorySpace`](#engine-MemorySpace) · [`MenuButton`](#engine-MenuButton) · [`MenuContact`](#engine-MenuContact) · [`MenuContext`](#engine-MenuContext) · [`MenuFrame`](#engine-MenuFrame) · [`MenuHazard`](#engine-MenuHazard) · [`MenuMove`](#engine-MenuMove) · [`MenuPlacement`](#engine-MenuPlacement) · [`MenuRepeat`](#engine-MenuRepeat) · [`MenuScript`](#engine-MenuScript) · [`MenuSelection`](#engine-MenuSelection) · [`Message`](#engine-Message) · [`Migration`](#engine-Migration) · [`Moment`](#engine-Moment) · [`NPC`](#engine-NPC) · [`NativeAction`](#engine-NativeAction) · [`ObjectChange`](#engine-ObjectChange) · [`ObjectRequest`](#engine-ObjectRequest) · [`Observation`](#engine-Observation) · [`Observer`](#engine-Observer) · [`Option`](#engine-Option) · [`PadSample`](#engine-PadSample) · [`Panel`](#engine-Panel) · [`PanelContext`](#engine-PanelContext) · [`PanelControls`](#engine-PanelControls) · [`PanelEntry`](#engine-PanelEntry) · [`PanelEvents`](#engine-PanelEvents) · [`PanelPage`](#engine-PanelPage) · [`PanelSelection`](#engine-PanelSelection) · [`Particle`](#engine-Particle) · [`ParticleEvents`](#engine-ParticleEvents) · [`ParticleOptions`](#engine-ParticleOptions) · [`ParticleSeed`](#engine-ParticleSeed) · [`Particles`](#engine-Particles) · [`Patrol`](#engine-Patrol) · [`Pattern`](#engine-Pattern) · [`Payload`](#engine-Payload) · [`PhaseGate`](#engine-PhaseGate) · [`Pickup`](#engine-Pickup) · [`Pipeline`](#engine-Pipeline) · [`Plan`](#engine-Plan) · [`PlanRequest`](#engine-PlanRequest) · [`Platform`](#engine-Platform) · [`Plugin`](#engine-Plugin) · [`PluginContext`](#engine-PluginContext) · [`PluginHost`](#engine-PluginHost) · [`Plural`](#engine-Plural) · [`Point`](#engine-Point) · [`Powers`](#engine-Powers) · [`PracticeScenario`](#engine-PracticeScenario) · [`PracticeTurn`](#engine-PracticeTurn) · [`Prefab`](#engine-Prefab) · [`Prefabs`](#engine-Prefabs) · [`Presentation`](#engine-Presentation) · [`Product`](#engine-Product) · [`Project`](#engine-Project) · [`ProjectileEvent`](#engine-ProjectileEvent) · [`Pull`](#engine-Pull) · [`Pursuit`](#engine-Pursuit) · [`Quote`](#engine-Quote) · [`RailMap`](#engine-RailMap) · [`Rails`](#engine-Rails) · [`Reaction`](#engine-Reaction) · [`Recruit`](#engine-Recruit) · [`RecruitEntry`](#engine-RecruitEntry) · [`Recruits`](#engine-Recruits) · [`Rect`](#engine-Rect) · [`Removal`](#engine-Removal) · [`Resolution`](#engine-Resolution) · [`Response`](#engine-Response) · [`Retry`](#engine-Retry) · [`RetryAid`](#engine-RetryAid) · [`Reward`](#engine-Reward) · [`Rhythm`](#engine-Rhythm) · [`Room`](#engine-Room) · [`RoomVisit`](#engine-RoomVisit) · [`Round`](#engine-Round) · [`SaveValue`](#engine-SaveValue) · [`Schedule`](#engine-Schedule) · [`Sensor`](#engine-Sensor) · [`Shop`](#engine-Shop) · [`Shot`](#engine-Shot) · [`Signal`](#engine-Signal) · [`SignalSink`](#engine-SignalSink) · [`SimulationPhase`](#engine-SimulationPhase) · [`Skill`](#engine-Skill) · [`Slot`](#engine-Slot) · [`Soul`](#engine-Soul) · [`SoulMode`](#engine-SoulMode) · [`SoulMotion`](#engine-SoulMotion) · [`Speech`](#engine-Speech) · [`SpeechFrame`](#engine-SpeechFrame) · [`Spread`](#engine-Spread) · [`SpriteClips`](#engine-SpriteClips) · [`SpriteFrame`](#engine-SpriteFrame) · [`Stage`](#engine-Stage) · [`StageActor`](#engine-StageActor) · [`StoryAction`](#engine-StoryAction) · [`StoryFacts`](#engine-StoryFacts) · [`Strike`](#engine-Strike) · [`StrikeLane`](#engine-StrikeLane) · [`Subject`](#engine-Subject) · [`SubjectFilter`](#engine-SubjectFilter) · [`Task`](#engine-Task) · [`TeamTurn`](#engine-TeamTurn) · [`Text`](#engine-Text) · [`TextArea`](#engine-TextArea) · [`TileAnimation`](#engine-TileAnimation) · [`TileLayer`](#engine-TileLayer) · [`TileMap`](#engine-TileMap) · [`TileProperties`](#engine-TileProperties) · [`TileSet`](#engine-TileSet) · [`TiledOptions`](#engine-TiledOptions) · [`Timeline`](#engine-Timeline) · [`Topic`](#engine-Topic) · [`Track`](#engine-Track) · [`Transaction`](#engine-Transaction) · [`Transform`](#engine-Transform) · [`Travel`](#engine-Travel) · [`Verdict`](#engine-Verdict) · [`Volley`](#engine-Volley) · [`WaveFactory`](#engine-WaveFactory) · [`WaveFrame`](#engine-WaveFrame) · [`WaveMark`](#engine-WaveMark) · [`WaveReport`](#engine-WaveReport) · [`WaveRun`](#engine-WaveRun) · [`WaveTape`](#engine-WaveTape) · [`WaveTransition`](#engine-WaveTransition) · [`World`](#engine-World) · [`WorldContext`](#engine-WorldContext) · [`WorldEvents`](#engine-WorldEvents) · [`WorldInput`](#engine-WorldInput) · [`WorldSave`](#engine-WorldSave) · [`advanceTime`](#engine-advanceTime) · [`allyEffect`](#engine-allyEffect) · [`beam`](#engine-beam) · [`beat`](#engine-beat) · [`bindEach`](#engine-bindEach) · [`cameraFor`](#engine-cameraFor) · [`canSee`](#engine-canSee) · [`castPose`](#engine-castPose) · [`combineGraze`](#engine-combineGraze) · [`composeWaves`](#engine-composeWaves) · [`continuousGraze`](#engine-continuousGraze) · [`copyValue`](#engine-copyValue) · [`createArena`](#engine-createArena) · [`cursorPoint`](#engine-cursorPoint) · [`curve`](#engine-curve) · [`drop`](#engine-drop) · [`engineMessages`](#engine-engineMessages) · [`gamepadActions`](#engine-gamepadActions) · [`gearSlots`](#engine-gearSlots) · [`glyphOffset`](#engine-glyphOffset) · [`impactTime`](#engine-impactTime) · [`importTiled`](#engine-importTiled) · [`layout`](#engine-layout) · [`matchLocale`](#engine-matchLocale) · [`padDirection`](#engine-padDirection) · [`paginate`](#engine-paginate) · [`playback`](#engine-playback) · [`pluginAPI`](#engine-pluginAPI) · [`practiceArena`](#engine-practiceArena) · [`practiceCount`](#engine-practiceCount) · [`practiceName`](#engine-practiceName) · [`practiceTop`](#engine-practiceTop) · [`recruits`](#engine-recruits) · [`ring`](#engine-ring) · [`routeActivity`](#engine-routeActivity) · [`sequence`](#engine-sequence) · [`sightArea`](#engine-sightArea) · [`spokenBetween`](#engine-spokenBetween) · [`spread`](#engine-spread) · [`spriteGrid`](#engine-spriteGrid) · [`tileFrame`](#engine-tileFrame) · [`topActivity`](#engine-topActivity) · [`typeset`](#engine-typeset) · [`watch`](#engine-watch)
 
 ## Canvas 播放器　`project-ultra/player`
 
-[`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`Cue`](#player-Cue) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`Mode`](#player-Mode) · [`MusicScene`](#player-MusicScene) · [`PartyPose`](#player-PartyPose) · [`Player`](#player-Player) · [`RecordedVoice`](#player-RecordedVoice) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`Theme`](#player-Theme) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`loadSprite`](#player-loadSprite) · [`music`](#player-music) · [`pauseAudio`](#player-pauseAudio) · [`playerMessages`](#player-playerMessages) · [`populateLanguages`](#player-populateLanguages) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`toggleAudio`](#player-toggleAudio) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
+[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleView`](#player-BattleView) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`Extensions`](#player-Extensions) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`Mode`](#player-Mode) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyPose`](#player-PartyPose) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`StyleLayer`](#player-StyleLayer) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`balloon`](#player-balloon) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`music`](#player-music) · [`pauseAudio`](#player-pauseAudio) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`present`](#player-present) · [`readPlugin`](#player-readPlugin) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
 
 ## 创作校验　`project-ultra/author`
 
@@ -16,7 +16,7 @@
 
 ## 可选绘制工具　`project-ultra/kit`
 
-[`Cast`](#kit-Cast) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`frame`](#kit-frame) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle)
+[`Cast`](#kit-Cast) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`facet`](#kit-facet) · [`frame`](#kit-frame) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle)
 
 ## [src/author/aseprite.ts](../src/author/aseprite.ts)
 
@@ -450,12 +450,17 @@ export function curve(...keys: Keyframe[]): (time: number) => number;
 
 ```ts
 export class Arena {
+  readonly controls: ReturnType<typeof controllers>['controls'];
+  readonly motion: ReturnType<typeof controllers>['motion'];
   readonly board: Board;
   readonly soul: Soul;
   readonly graze: Graze;
   readonly duration: number;
   readonly radius: number;
-  constructor(options: ArenaOptions);
+  volley(source: number): Readonly<Volley> | undefined;
+  readonly scope: GameScope;
+  readonly events: GameBus;
+  constructor(options: ArenaOptions, parent?: GameScope);
   get box(): Box;
   get mode(): SoulMode;
   get bullets(): import("./arena.ts").Bullet[];
@@ -469,6 +474,7 @@ export class Arena {
   get tp(): number;
   get emitted(): number;
   get time(): number;
+  get globalTime(): number;
   get remaining(): number;
   get shield(): number;
   random(): number;
@@ -476,7 +482,7 @@ export class Arena {
   reshape(pose: Partial<BoardPose>, seconds?: number): void;
   emit(shot: Shot): import("./arena.ts").Bullet;
   get source(): number | undefined;
-  within(emitter: Emitter, run: () => void): void;
+  within(emitter: Emitter, run: () => void, localTime?: number | undefined): void;
   finish(): void;
   update(dt: number, held: ReadonlySet<string>, target?: Point): {
       damage: number;
@@ -484,6 +490,18 @@ export class Arena {
   };
 }
 ```
+
+#### `controls`
+
+变换按键和屏幕指针，先于内置技能的按键边沿检测。
+
+#### `motion`
+
+在内置运动后、连续碰撞前，按物理步变换局部位置。可支持传送带、风场与自定义控制器。
+
+#### `volley`
+
+指定攻击者最近一次发射动作。以模拟时间计时，不受绘制帧率影响。
 
 #### `constructor`
 
@@ -516,6 +534,10 @@ export class Arena {
 #### `time`
 
 已实际经过的秒数，不含擦弹缩短的时间。
+
+#### `globalTime`
+
+多敌人错开发射时，返回未扣除该层延迟的物理场总时间。
 
 #### `remaining`
 
@@ -749,6 +771,109 @@ export class Bounce {
 #### `step`
 
 返回是否接管本步的水平运动，落地判定至少保留一个物理步。
+
+## [src/engine/arena/events.ts](../src/engine/arena/events.ts)
+
+<a id="engine-ProjectileEvent"></a>
+
+### `ProjectileEvent`
+
+来自 `project-ultra`
+
+同一个物理场中的活动弹体。id 不因弹体数组压缩而改变。
+
+```ts
+export interface ProjectileEvent {
+  arena: Arena;
+  bullet: Bullet;
+}
+```
+
+<a id="engine-Removal"></a>
+
+### `Removal`
+
+来自 `project-ultra`
+
+物理步中的移除原因。整波销毁时使用作用域释放，无需逐个弹体派发。
+
+```ts
+export type Removal = 'expired' | 'outside' | 'consumed' | 'removed' | 'fault';
+```
+
+<a id="engine-Volley"></a>
+
+### `Volley`
+
+来自 `project-ultra`
+
+一位攻击者本波内的连续发射。多发同帧子弹只启动一次出手动作。
+
+```ts
+export interface Volley {
+  source: number;
+  start: number;
+  index: number;
+  count: number;
+  first: string;
+}
+```
+
+<a id="engine-ArenaEvents"></a>
+
+### `ArenaEvents`
+
+来自 `project-ultra`
+
+before、overlap、mode、reshape 可取消。step 每个物理步一次，适合批量处理。
+
+```ts
+export interface ArenaEvents {
+  'arena:create': {
+      arena: Arena;
+  };
+  'arena:dispose': {
+      arena: Arena;
+  };
+  'arena:volley': ProjectileEvent & {
+      volley: Readonly<Volley>;
+  };
+  'arena:step': {
+      arena: Arena;
+      dt: number;
+      held: ReadonlySet<string>;
+  };
+  'arena:mode': {
+      arena: Arena;
+      previous: SoulMode;
+      mode: SoulMode;
+  };
+  'arena:reshape': {
+      arena: Arena;
+      pose: Partial<BoardPose>;
+      seconds: number;
+  };
+  'bullet:before': {
+      arena: Arena;
+      shot: Shot;
+  };
+  'bullet:spawn': ProjectileEvent;
+  'bullet:tick': ProjectileEvent & {
+      dt: number;
+  };
+  'bullet:overlap': ProjectileEvent & {
+      dt: number;
+      moving: boolean;
+      distanceSquared: number;
+  };
+  'bullet:contact': ProjectileEvent & {
+      contact: Contact;
+  };
+  'bullet:remove': ProjectileEvent & {
+      reason: Removal;
+  };
+}
+```
 
 ## [src/engine/arena/gravity.ts](../src/engine/arena/gravity.ts)
 
@@ -1176,10 +1301,13 @@ export interface Platform extends Point {
 
 ```ts
 export interface ArenaOptions {
+  faults?: 'strict' | 'isolate';
   box: Box;
   duration: number;
   rotation?: number;
   pattern?: Pattern;
+  controls?: Transform<ArenaInput, Arena>;
+  motion?: Transform<Point, SoulMotion>;
   mode?: SoulMode;
   rails?: RailMap;
   lanes?: number;
@@ -1204,6 +1332,18 @@ export interface ArenaOptions {
   seed?: number;
 }
 ```
+
+#### `faults`
+
+独立验证默认抛出脚本异常；游戏场景默认隔离失败弹体并记录诊断。
+
+#### `controls`
+
+先变换输入，可颠倒方向或重新映射按键。合击时由主框提供。
+
+#### `motion`
+
+在每个碰撞步中修正或替换内置灵魂运动的结果。合击时由主框提供。
 
 #### `rails`
 
@@ -1240,6 +1380,40 @@ repeat 按住重复冲刺，release 松开时按蓄力持续时间决定冲刺�
 #### `seed`
 
 可复现的局部随机数种子。
+
+## [src/engine/arena/motion.ts](../src/engine/arena/motion.ts)
+
+<a id="engine-ArenaInput"></a>
+
+### `ArenaInput`
+
+来自 `project-ultra`
+
+当前控制输入。target 是屏幕坐标，传给物理步时自动换算成旋转框内的局部坐标。
+
+```ts
+export interface ArenaInput {
+  held: ReadonlySet<string>;
+  target?: Readonly<Point>;
+}
+```
+
+<a id="engine-SoulMotion"></a>
+
+### `SoulMotion`
+
+来自 `project-ultra`
+
+移动前的场内坐标与环境。dt 为本物理步的秒数。target 已转为局部坐标。
+
+```ts
+export interface SoulMotion extends ArenaInput {
+  arena: Arena;
+  box: Readonly<BoardPose>;
+  from: Readonly<Point>;
+  dt: number;
+}
+```
 
 ## [src/engine/arena/powers.ts](../src/engine/arena/powers.ts)
 
@@ -1403,6 +1577,7 @@ export class Soul {
   change(mode: SoulMode, box: Box): void;
   redirect(pull: Pull, impulse?: number): void;
   sample(held: ReadonlySet<string>): void;
+  confine({ left, right, top, bottom }: Box): void;
   move(box: Box & {
       rotation: number;
   }, dt: number, held: ReadonlySet<string>, target?: Point): void;
@@ -1428,6 +1603,10 @@ export class Soul {
 #### `sample`
 
 接收宿主当前的物理按键。
+
+#### `confine`
+
+将灵魂中心限制在当前战斗框中，保留半径和局部坐标系。
 
 #### `move`
 
@@ -1537,6 +1716,7 @@ export abstract class Campaign {
   readonly party: Hero[];
   readonly bag: Item[];
   readonly slots: readonly Slot[];
+  get prices(): import("./index.ts").Pipeline<number, import("./transactions.ts").Quote>;
   abstract get shop(): Shop | undefined;
   get gold(): number;
   get gear(): readonly number[];
@@ -1550,15 +1730,21 @@ export abstract class Campaign {
   equip(hero: number, gear: number, slot?: Slot): boolean;
   unequip(hero: number, slot: Slot): boolean;
   use(item: number, hero: number): boolean;
+  quote(kind: 'buy' | 'sell' | 'heal', stock?: number): number | undefined;
   buy(stockIndex: number): boolean;
   sell(stockIndex: number): boolean;
   heal(): boolean;
+  award(reward: Reward): boolean;
 }
 ```
 
 #### `slots`
 
 项目开启的装备槽位。
+
+#### `prices`
+
+注册动态报价。商店显示与玩家结算共用，回调应为纯函数。
 
 #### `shop`
 
@@ -1596,6 +1782,10 @@ export abstract class Campaign {
 
 在战斗外消耗一件道具治疗队员。满血时不扣除数量。
 
+#### `quote`
+
+获取当前店铺的最终买价、回收价或恢复费用。无此商品或服务时返回 undefined。
+
 #### `buy`
 
 按当前商店的商品序号购买一件物品。
@@ -1607,6 +1797,10 @@ export abstract class Campaign {
 #### `heal`
 
 使用当前商店的全队恢复服务。全员满血时不收费。
+
+#### `award`
+
+向当前队伍发放一份奖励。战斗中应在获胜剧本或返回世界后结算。
 
 ## [src/engine/checkpoint.ts](../src/engine/checkpoint.ts)
 
@@ -1627,6 +1821,9 @@ export interface GameSave {
   campaign: CampaignSave;
   hp: number[];
   items: number[];
+  memory?: MemorySave;
+  seed?: number;
+  timers?: DelayedSignal[];
 }
 ```
 
@@ -1742,8 +1939,10 @@ export class ActorTrack<Pose = string> {
 ```ts
 export class Combat {
   readonly i18n: I18n;
+  readonly agents: readonly EnemyAgent[];
   lastReport: readonly Text[];
   results: readonly ActionResult[];
+  rejected?: Plan;
   aftermath: readonly BattleChange[];
   constructor(party: readonly Hero[], enemies: readonly Enemy[], items?: readonly Item[], tp?: number, i18n?: I18n, rules?: BattleRules);
   get phase(): CombatPhase;
@@ -1775,6 +1974,10 @@ export class Combat {
 }
 ```
 
+#### `agents`
+
+原始索引不变的敌方实例。
+
 #### `lastReport`
 
 运行时解析的上轮消息，切换语言无需重新结算。
@@ -1782,6 +1985,10 @@ export class Combat {
 #### `results`
 
 每条指令的实际结果，供演出和脚本读取。
+
+#### `rejected`
+
+最近一次失败的行动位置，新的成功结算会清空。
 
 #### `aftermath`
 
@@ -1916,6 +2123,58 @@ export class Combat {
 #### `endWave`
 
 结束弹幕并取消防御状态，胜负已定时不会开启新回合。
+
+## [src/engine/combat/agent.ts](../src/engine/combat/agent.ts)
+
+<a id="engine-EnemyMove"></a>
+
+### `EnemyMove`
+
+来自 `project-ultra`
+
+单个招式的候选条件、相对权重与冷却。cooldown 为再次可用前跳过的完整回合数。
+
+```ts
+export interface EnemyMove {
+  id: string;
+  when?: (ctx: EnemyTurn) => boolean;
+  weight?: number | ((ctx: EnemyTurn) => number);
+  cooldown?: number;
+  intent: Intent | ((ctx: EnemyTurn) => Intent | undefined);
+}
+```
+
+<a id="engine-EnemyAgent"></a>
+
+### `EnemyAgent`
+
+来自 `project-ultra`
+
+稳定的敌方实例。名称和模板可以重复，id 在本场战斗中唯一，离场后仍可查询结果。
+
+```ts
+export class EnemyAgent {
+  readonly combat: Combat;
+  readonly index: number;
+  readonly id: string;
+  readonly memory: import("../index.ts").MemorySpace;
+  readonly dice: Dice;
+  constructor(combat: Combat, index: number, id: string);
+  get state(): Readonly<import("./model.ts").EnemyState>;
+  get active(): boolean;
+  get lastMove(): string | undefined;
+  cooldown(id: string): number;
+  choose(ctx: EnemyTurn): Intent | undefined;
+}
+```
+
+#### `cooldown`
+
+返回下一次可选该招式前还需跳过的轮数。
+
+#### `choose`
+
+不改变原招式表。无符合条件的候选或权重全为零时返回空值。
 
 ## [src/engine/combat/model.ts](../src/engine/combat/model.ts)
 
@@ -2105,6 +2364,8 @@ export type MemberRef = string | number;
 
 ```ts
 export interface ActContext {
+  data?: SaveValue;
+  target: number;
   round: number;
   actor: number;
   helpers: readonly number[];
@@ -2112,6 +2373,10 @@ export interface ActContext {
   enemies: readonly Readonly<EnemyState>[];
 }
 ```
+
+#### `data`
+
+当前指令携带的可序列化参数，例如小游戏成绩或先前选择的符号。
 
 <a id="engine-Act"></a>
 
@@ -2156,6 +2421,11 @@ export interface Act {
 ```ts
 export interface Enemy {
   id?: string;
+  tags?: readonly string[];
+  seed?: number;
+  setup?: (life: EnemyLife) => void | Cancel;
+  brain?: EnemyStrategy;
+  moves?: readonly EnemyMove[];
   recruit?: string;
   name: string;
   hp: number;
@@ -2167,6 +2437,14 @@ export interface Enemy {
   react?: (attack: Readonly<Strike>) => Reaction | undefined;
 }
 ```
+
+#### `setup`
+
+实例装配入口。临时效果应绑定 life.scope，离场时自动撤销。
+
+#### `brain`
+
+逐实例自定义策略，优先于 moves 和遭遇策略。
 
 #### `recruit`
 
@@ -2328,13 +2606,15 @@ index 分别指对应敌人的交互、当前角色的魔法或背包道具。
 
 ```ts
 export type Command = {
+    data?: SaveValue;
+} & ({
     kind: 'attack' | 'spare' | 'defend';
     target: number;
 } | {
     kind: 'act' | 'magic' | 'item';
     target: number;
     index: number;
-};
+});
 ```
 
 <a id="engine-Plan"></a>
@@ -2551,6 +2831,24 @@ export class Cutscene<T> {
 
 ## [src/engine/encounter.ts](../src/engine/encounter.ts)
 
+<a id="engine-EncounterContext"></a>
+
+### `EncounterContext`
+
+来自 `project-ultra`
+
+将一场战斗绑定到游戏实例。默认新建独立的事件、作用域和记忆。
+
+```ts
+export interface EncounterContext {
+  id?: string;
+  story?: boolean;
+  events?: GameBus;
+  memory?: Memory;
+  deferStart?: boolean;
+}
+```
+
 <a id="engine-Encounter"></a>
 
 ### `Encounter`
@@ -2564,6 +2862,11 @@ export class Cutscene<T> {
 ```ts
 export class Encounter {
   readonly combat: Combat;
+  readonly events: GameBus;
+  readonly scope: GameScope;
+  readonly memory: Memory;
+  readonly id: string;
+  readonly story: boolean;
   readonly spec: EncounterSpec;
   readonly attempt: number;
   readonly assisted: boolean;
@@ -2574,6 +2877,7 @@ export class Encounter {
   get arena(): import("./arena.ts").Arena | undefined;
   get waveFrame(): import("./encounter.ts").WaveFrame | undefined;
   get speech(): import("./encounter.ts").SpeechFrame | undefined;
+  setSpeechPages(ends: readonly number[]): void;
   get intents(): readonly import("./encounter.ts").AttackIntent[];
   get lastWave(): import("./encounter.ts").WaveReport | undefined;
   readonly i18n: I18n;
@@ -2585,19 +2889,32 @@ export class Encounter {
   injured: number;
   lastPlans: readonly Plan[];
   lastQuality: readonly number[];
+  readonly commands: CommandTree;
+  get menuPath(): readonly string[];
+  get departure(): Readonly<Departure> | undefined;
+  get finished(): boolean;
   timing?: AttackTrack;
+  get enemies(): readonly import("./index.ts").EnemyLife[];
+  get waveScope(): GameScope | undefined;
   injuredParty: readonly number[];
-  constructor(spec: EncounterSpec, heroes: Hero[], items?: Item[], notify?: FeedbackSink, i18n?: I18n, retry?: Retry);
+  constructor(spec: EncounterSpec, heroes: Hero[], items?: Item[], notify?: FeedbackSink, i18n?: I18n, retry?: Retry, context?: EncounterContext);
+  start(): void;
+  dispose(): void;
   get attacker(): number;
   get meter(): number;
   get options(): Option[];
   get menu(): import("./encounter.ts").MenuFrame;
+  get menuEffects(): import("./index.ts").Pipeline<import("./encounter.ts").MenuFrame, import("./encounter.ts").MenuContext>;
   get buttons(): import("./encounter.ts").MenuButton[];
   get page(): number;
   turnPage(dir: -1 | 1): boolean;
   pick(x: number, y: number): number | undefined;
+  leave(exit?: Departure): boolean;
+  submit(command: Command): boolean;
+  focus(index: number): boolean;
   choose(index: number): void;
-  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): void;
+  back(): void;
+  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): void | undefined;
 }
 ```
 
@@ -2629,6 +2946,10 @@ export class Encounter {
 
 当前正在发言的敌人和已显示的台词。
 
+#### `setSpeechPages`
+
+向打字机提交当前台词的页界。只影响翻页和等待，不重跑敌方策略。
+
 #### `intents`
 
 敌方当前意图，包含攻击目标与来源。
@@ -2653,13 +2974,41 @@ export class Encounter {
 
 按角色下标索引的攻击判定成绩。
 
+#### `menuPath`
+
+当前作者菜单的路径，内置目标和明细页沿用所属分支。
+
+#### `departure`
+
+非胜败结束的原因及带回规则。
+
+#### `finished`
+
+已经进入结算界面。
+
 #### `timing`
 
 当前攻击时序。保留到下一次结算，方便回看各队员成绩。
 
+#### `enemies`
+
+所有实例的作用域，离场者保留可查询身份，临时行为自动结束。
+
+#### `waveScope`
+
+波次本地的临时资源，结束时撤销。
+
 #### `constructor`
 
 配置战斗和可选的反馈接收器。
+
+#### `start`
+
+存档验证及宿主赋值之后才派发开始事件。重复调用无效。
+
+#### `dispose`
+
+释放此战斗注册的临时监听与计时器。
 
 #### `attacker`
 
@@ -2671,11 +3020,15 @@ export class Encounter {
 
 #### `options`
 
-当前阶段的选项。
+当前阶段的选项。自定义菜单节点有稳定的 key，原生选项保留数字 id。
 
 #### `menu`
 
 当前菜单脚本的采样值。
+
+#### `menuEffects`
+
+可随场景、插件或敌人一同撤销的菜单变换。先计算模板，再按层叠加。
 
 #### `buttons`
 
@@ -2693,9 +3046,25 @@ export class Encounter {
 
 返回点击命中的显示索引。
 
+#### `leave`
+
+以作者自定原因离场，不提交胜利分支。默认保留战斗中实际消耗的 HP、道具与记忆。
+
+#### `submit`
+
+通过与原生按钮相同的预算、目标和队员占用检查提交行动。
+
+#### `focus`
+
+移动到有效的显示编号，不执行指令。
+
 #### `choose`
 
-按当前菜单的显示顺序确认选项，支持鼠标和脚本。
+按显示顺序选择，键盘、指针、脚本共用一条事件路径。
+
+#### `back`
+
+逐级后退，到达根菜单后尝试撤回上一位队员的计划。
 
 #### `step`
 
@@ -2705,6 +3074,237 @@ export class Encounter {
 - 参数 `held`　按住的动作。
 - 参数 `pressed`　刚按下的动作。
 - 参数 `pointer`　可选的闪避目标，使用弹幕场坐标。
+
+## [src/engine/encounter/events.ts](../src/engine/encounter/events.ts)
+
+<a id="engine-Departure"></a>
+
+### `Departure`
+
+来自 `project-ultra`
+
+在任何阶段直接结束遭遇。不发放胜利奖励，按显式选项决定资源与脚本记忆是否带回。
+
+```ts
+export interface Departure {
+  id: string;
+  title?: Text;
+  keepHP?: boolean;
+  keepItems?: boolean;
+  keepMemory?: boolean;
+}
+```
+
+<a id="engine-BattleInput"></a>
+
+### `BattleInput`
+
+来自 `project-ultra`
+
+当前逻辑帧的按键、指针和模拟步长，可由输入拦截器替换。
+
+```ts
+export interface BattleInput {
+  battle: Encounter;
+  dt: number;
+  held: ReadonlySet<string>;
+  pressed: ReadonlySet<string>;
+  pointer?: Point;
+}
+```
+
+<a id="engine-MenuSelection"></a>
+
+### `MenuSelection`
+
+来自 `project-ultra`
+
+选择前捕获的选项与入口。key 不受换肤、翻译和显示序号影响。
+
+```ts
+export interface MenuSelection extends CommandContext {
+  key: string;
+  stage: Stage;
+  index: number;
+  option: Option;
+}
+```
+
+<a id="engine-MenuContact"></a>
+
+### `MenuContact`
+
+来自 `project-ultra`
+
+菜单危险物接触光标。可取消，或单独调整伤害与保护秒数。
+
+```ts
+export interface MenuContact {
+  battle: Encounter;
+  button: MenuButton;
+  actor: number;
+  hazard: MenuHazard;
+  damage: number;
+  immunity: number;
+}
+```
+
+<a id="engine-PlanRequest"></a>
+
+### `PlanRequest`
+
+来自 `project-ultra`
+
+可拦截的行动。未通过资源、协作或目标检查的计划不会进入提交事件。
+
+```ts
+export interface PlanRequest {
+  battle: Encounter;
+  actor: number;
+  command: Command;
+}
+```
+
+<a id="engine-ActionCue"></a>
+
+### `ActionCue`
+
+来自 `project-ultra`
+
+行动演出的独立时标。跳过未播完的动作只收到 skip，不补发未发生的 impact。
+
+```ts
+export interface ActionCue {
+  battle: Encounter;
+  result: ActionResult;
+  index: number;
+  moment: 'start' | 'impact' | 'end' | 'skip';
+  at: number;
+}
+```
+
+<a id="engine-EnemyLife"></a>
+
+### `EnemyLife`
+
+来自 `project-ultra`
+
+一个在场敌人的活动作用域。结束回调在该实例离场时运行。
+
+```ts
+export interface EnemyLife {
+  battle: Encounter;
+  agent: EnemyAgent;
+  scope: GameScope;
+}
+```
+
+<a id="engine-BattleEvents"></a>
+
+### `BattleEvents`
+
+来自 `project-ultra`
+
+一场战斗中的输入、命令、菜单、阶段和离场生命周期。
+
+<details>
+<summary>展开完整声明</summary>
+
+```ts
+export interface BattleEvents {
+  'enemy:enter': EnemyLife;
+  'enemy:leave': EnemyLife & {
+      reason: Resolution;
+  };
+  'enemy:phase': EnemyLife & {
+      previous: number;
+      phase: number;
+  };
+  'enemy:intent': EnemyLife & {
+      intent?: Intent;
+  };
+  'team:intents': {
+      battle: Encounter;
+      team: TeamTurn;
+      intents: readonly AttackIntent[];
+  };
+  'action:reject': {
+      battle: Encounter;
+      issue: Incident;
+      plan?: Plan;
+  };
+  'action:cue': ActionCue;
+  'action:result': {
+      battle: Encounter;
+      result: ActionResult;
+      index: number;
+  };
+  'action:change': {
+      battle: Encounter;
+      change: BattleChange;
+      result?: ActionResult;
+  };
+  'wave:start': {
+      battle: Encounter;
+      arena: Arena;
+      scope: GameScope;
+  };
+  'wave:end': {
+      battle: Encounter;
+      arena?: Arena;
+      report: WaveReport;
+  };
+  'wave:contact': {
+      battle: Encounter;
+      contact: Contact;
+      agent?: EnemyAgent;
+  };
+  'battle:damage': {
+      battle: Encounter;
+      index: number;
+      damage: number;
+      source?: number;
+  };
+  'battle:hurt': {
+      battle: Encounter;
+      index: number;
+      damage: number;
+      source?: number;
+  };
+  'battle:round': {
+      battle: Encounter;
+      round: number;
+  };
+  'battle:input': BattleInput;
+  'battle:step': BattleInput;
+  'battle:stage': {
+      battle: Encounter;
+      from: Stage;
+      stage: Stage;
+  };
+  'battle:beforeExit': {
+      battle: Encounter;
+      exit: Departure;
+  };
+  'battle:exit': {
+      battle: Encounter;
+      exit: Departure;
+  };
+  'menu:contact': MenuContact;
+  'menu:hurt': MenuContact;
+  'menu:before': MenuSelection;
+  'menu:open': MenuSelection;
+  'menu:after': MenuSelection;
+  'menu:focus': MenuSelection;
+  'menu:back': CommandContext & {
+      stage: Stage;
+  };
+  'plan:before': PlanRequest;
+  'plan:after': PlanRequest;
+}
+```
+
+</details>
 
 ## [src/engine/encounter/menu.ts](../src/engine/encounter/menu.ts)
 
@@ -2733,6 +3333,42 @@ export interface MenuHazard extends Point {
 
 预警中的危险物不会造成伤害。
 
+<a id="engine-ButtonBox"></a>
+
+### `ButtonBox`
+
+来自 `project-ultra`
+
+x、y 是按钮左上角的绝对坐标。marker 是相对该角的光标锚点。
+
+```ts
+export interface ButtonBox {
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  marker?: Point;
+}
+```
+
+<a id="engine-MenuMove"></a>
+
+### `MenuMove`
+
+来自 `project-ultra`
+
+默认移动后的候选索引和方向。返回值超出范围时沿用候选。
+
+```ts
+export interface MenuMove {
+  cursor: number;
+  count: number;
+  next: number;
+  dir: number;
+  horizontal: boolean;
+}
+```
+
 <a id="engine-MenuFrame"></a>
 
 ### `MenuFrame`
@@ -2746,6 +3382,8 @@ export interface MenuFrame {
   order?: readonly Command['kind'][];
   locked?: readonly Command['kind'][];
   offsets?: readonly Point[];
+  boxes?: readonly (ButtonBox | undefined)[];
+  navigate?: (move: MenuMove) => number;
   reverse?: boolean;
   hazards?: readonly MenuHazard[];
   hint?: Text;
@@ -2774,10 +3412,13 @@ export interface MenuFrame {
 
 ```ts
 export interface MenuContext {
+  battle: Encounter;
+  path: readonly string[];
+  actor: number;
   time: number;
   round: number;
   combat: Combat;
-  stage: 'command' | 'target' | 'detail';
+  stage: 'command' | 'target' | 'detail' | 'branch';
   previous?: WaveReport;
 }
 ```
@@ -2805,6 +3446,7 @@ export type MenuScript = (ctx: MenuContext) => MenuFrame;
 ```ts
 export interface MenuButton extends Point {
   index: number;
+  marker?: Point;
   opt: Option;
   list?: boolean;
   w: number;
@@ -2863,7 +3505,7 @@ export function cursorPoint(button: MenuButton): Point;
 每次进入敌方回合都创建新波次，以隔离发射计数器。
 
 ```ts
-export type WaveFactory = (round: number, combat: Combat) => ArenaOptions;
+export type WaveFactory = (round: number, combat: Combat, agent?: EnemyAgent) => ArenaOptions;
 ```
 
 <a id="engine-PracticeTurn"></a>
@@ -2925,8 +3567,12 @@ export interface EncounterSpec {
   waves: WaveFactory[];
   waveNames?: readonly string[];
   scenarios?: readonly PracticeScenario[];
+  wavePolicy?: 'individual' | 'shared';
+  coordinate?: (team: TeamTurn) => readonly AttackIntent[];
+  setup?: (battle: Encounter) => void | Cancel;
   strategy?: EnemyStrategy;
   menu?: MenuScript;
+  commands?: CommandSource;
   retryAid?: RetryAid;
   defeatLines?: readonly string[];
   tp?: number;
@@ -2946,13 +3592,29 @@ export interface EncounterSpec {
 
 附加的实战情境，排列在所有单独波次之后。
 
+#### `wavePolicy`
+
+选择每个实例的默认波次。shared 兼容原有整队共用单个攻击的关卡。
+
+#### `coordinate`
+
+对选出的意图进行组队、互相支援或整体改写。
+
+#### `setup`
+
+开场注册本关规则，返回清理函数。
+
 #### `strategy`
 
-不配置时沿用单波循环。有策略时为每个在场敌人单独生成一次意图。
+逐个处理未配置 brain 或 moves 的在场敌人。
 
 #### `menu`
 
 选令期可按时间扰动按钮或发射菜单弹幕。
+
+#### `commands`
+
+自定义顶层与任意深度子菜单。省略时使用六项内置命令。
 
 #### `retryAid`
 
@@ -2989,6 +3651,8 @@ export interface EncounterSpec {
 ```ts
 export interface Option {
   id: number;
+  key?: string;
+  icon?: string | readonly string[];
   text: string;
   hint: string;
   disabled?: boolean;
@@ -3029,12 +3693,17 @@ export type Feedback = 'notice' | 'move' | 'ok' | 'pulse' | 'spinIn' | 'spinOut'
 ```ts
 export interface Speech {
   text: Text;
+  bubble?: string;
   speaker?: string;
   voice?: number;
   speed?: number;
   hold?: number;
 }
 ```
+
+#### `bubble`
+
+主题中的气泡组件标识。核心只传递键，排版由宿主决定。
 
 #### `hold`
 
@@ -3082,10 +3751,30 @@ export interface WaveReport {
 ```ts
 export interface EnemyTurn {
   combat: Combat;
+  agent: EnemyAgent;
+  live: readonly EnemyAgent[];
   index: number;
   enemy: Readonly<EnemyState>;
   round: number;
   previous?: WaveReport;
+}
+```
+
+<a id="engine-TeamTurn"></a>
+
+### `TeamTurn`
+
+来自 `project-ultra`
+
+整队协作阶段。可查看已经各自选出的攻击及所有在场实例。
+
+```ts
+export interface TeamTurn {
+  combat: Combat;
+  round: number;
+  live: readonly EnemyAgent[];
+  previous?: WaveReport;
+  intents: readonly AttackIntent[];
 }
 ```
 
@@ -3117,12 +3806,17 @@ export interface Response {
 ```ts
 export interface Intent {
   wave?: number | WaveFactory;
+  delay?: number;
   lines?: readonly Speech[];
   target?: number | 'all' | 'weakest' | 'strongest' | 'rotate';
   inflict?: BattleStatus;
   respond?: (report: WaveReport, source: ContactCounts) => Response | undefined;
 }
 ```
+
+#### `delay`
+
+从敌方回合开始到本层发射起点的秒数，按 120 Hz 物理帧对齐。
 
 #### `inflict`
 
@@ -3182,7 +3876,7 @@ export type FeedbackSink = (event: Feedback, voice?: number) => void;
 遭遇的当前阶段，供界面选择合适的指令、弹幕或结算面板。
 
 ```ts
-export type Stage = 'command' | 'target' | 'detail' | 'timing' | 'log' | 'speech' | 'wave' | 'won' | 'lost';
+export type Stage = 'command' | 'target' | 'detail' | 'branch' | 'timing' | 'log' | 'speech' | 'wave' | 'won' | 'lost' | 'escaped';
 ```
 
 ## [src/engine/encounter/playback.ts](../src/engine/encounter/playback.ts)
@@ -3208,7 +3902,36 @@ export const beat = 0.5;
 一条行动从起手到命中的时间。
 
 ```ts
-export function impactTime(row: ActionResult): 0.18 | 0.1 | 0.24 | 0.14;
+export function impactTime(row: ActionResult): 0.24 | 0.14 | 0.18 | 0.1;
+```
+
+<a id="engine-CastPose"></a>
+
+### `CastPose`
+
+来自 `project-ultra`
+
+按攻击者、实际发射和延迟独立采样的动作，不以同一动画套用整个敌方。
+
+```ts
+export interface CastPose {
+  phase: 'prepare' | 'hold' | 'release' | 'recover';
+  progress: number;
+  volley: number;
+  age: number;
+}
+```
+
+<a id="engine-castPose"></a>
+
+### `castPose`
+
+来自 `project-ultra`
+
+按本次攻击的局部时间和最近发射计算蓄力、出手、收势状态。
+
+```ts
+export function castPose(b: Encounter, index: number): CastPose | undefined;
 ```
 
 <a id="engine-EnemyPose"></a>
@@ -3221,6 +3944,7 @@ export function impactTime(row: ActionResult): 0.18 | 0.1 | 0.24 | 0.14;
 
 ```ts
 export interface EnemyPose {
+  cast?: CastPose;
   talking?: boolean;
   expression?: string;
   state: 'idle' | 'speak' | 'cast' | 'hurt' | 'dodge' | 'tired' | 'ready' | 'block' | Resolution;
@@ -3253,6 +3977,18 @@ export function playback(b: Encounter): {
 ```
 
 ## [src/engine/encounter/practice.ts](../src/engine/encounter/practice.ts)
+
+<a id="engine-practiceTop"></a>
+
+### `practiceTop`
+
+来自 `project-ultra`
+
+标准训练坐标中战场原点离画布顶部的距离。录像内指针坐标相对战场原点保存。
+
+```ts
+export const practiceTop = 58;
+```
 
 <a id="engine-practiceCount"></a>
 
@@ -3289,9 +4025,10 @@ export function practiceName(spec: EncounterSpec, index: number): string | undef
 - 参数 `spec`　该场遭遇，包括项目的共享规则。
 - 参数 `combat`　本次独占的新战斗。情境会结算指令并改变回合，请勿传入正在进行的剧情战斗。
 - 参数 `index`　从 0 开始的练习序号。
+- 参数 `parent`　可选的训练实例作用域。传入后由宿主负责推进时钟。
 
 ```ts
-export function practiceArena(spec: EncounterSpec, combat: Combat, index: number): import("../arena.ts").Arena;
+export function practiceArena(spec: EncounterSpec, combat: Combat, index: number, parent?: GameScope): import("../arena.ts").Arena;
 ```
 
 ## [src/engine/encounter/retry.ts](../src/engine/encounter/retry.ts)
@@ -3366,6 +4103,9 @@ export interface SpeechFrame {
   text: string;
   full: string;
   done: boolean;
+  page: number;
+  pages: number;
+  bubble?: string;
   glyphs: readonly Glyph[];
   shown: number;
   clock: number;
@@ -3373,6 +4113,10 @@ export interface SpeechFrame {
   face?: string;
 }
 ```
+
+#### `done`
+
+当前页已显示完毕。page 从零开始，pages 为页数。
 
 ## [src/engine/encounter/strategy.ts](../src/engine/encounter/strategy.ts)
 
@@ -3385,7 +4129,7 @@ export interface SpeechFrame {
 在普通、协同与练习波次中使用相同的全队加成。不会改写作者的配置。
 
 ```ts
-export function createArena(options: ArenaOptions, b: Combat): Arena;
+export function createArena(options: ArenaOptions, b: Combat, parent?: GameScope): Arena;
 ```
 
 <a id="engine-composeWaves"></a>
@@ -3397,7 +4141,7 @@ export function createArena(options: ArenaOptions, b: Combat): Arena;
 多个来源共享一个碰撞场。第一层提供心形和边框，所有层必须兼容，持续时间取最大值。
 
 ```ts
-export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly AttackIntent[]): Arena | undefined;
+export function composeWaves(spec: EncounterSpec, b: Combat, intents: readonly AttackIntent[], parent?: GameScope): Arena | undefined;
 ```
 
 ## [src/engine/encounter/timing.ts](../src/engine/encounter/timing.ts)
@@ -3543,6 +4287,113 @@ export interface WaveFrame {
 
 未考虑擦弹、提前结束等影响时，含过场的波次总时长。
 
+## [src/engine/encounter/tree.ts](../src/engine/encounter/tree.ts)
+
+<a id="engine-NativeAction"></a>
+
+### `NativeAction`
+
+来自 `project-ultra`
+
+内置指令可以原样插入任意子菜单。
+
+```ts
+export type NativeAction = (typeof actions)[number];
+```
+
+<a id="engine-CommandContext"></a>
+
+### `CommandContext`
+
+来自 `project-ultra`
+
+当前菜单上下文。path 是从根节点进入当前菜单走过的键列表。
+
+```ts
+export interface CommandContext {
+  battle: Encounter;
+  path: readonly string[];
+  actor: number;
+}
+```
+
+<a id="engine-CommandNode"></a>
+
+### `CommandNode`
+
+来自 `project-ultra`
+
+开放的选项类型。command 复用内置行为，children 打开子菜单，run 执行任意同步动作。
+
+```ts
+export interface CommandNode {
+  key: string;
+  text?: Text;
+  hint?: Text;
+  icon?: string | readonly string[];
+  command?: NativeAction;
+  children?: CommandSource;
+  visible?: (ctx: CommandContext) => boolean;
+  disabled?: boolean | ((ctx: CommandContext) => boolean);
+  run?: (ctx: CommandContext) => void;
+}
+```
+
+<a id="engine-CommandEntry"></a>
+
+### `CommandEntry`
+
+来自 `project-ultra`
+
+列表项保留稳定的作者键，翻译、移动和隐藏时不会依赖屏幕编号。
+
+```ts
+export type CommandEntry = NativeAction | CommandNode;
+```
+
+<a id="engine-CommandSource"></a>
+
+### `CommandSource`
+
+来自 `project-ultra`
+
+动态列表是纯函数，绘制、触摸和键盘使用相同的求值接口。
+
+```ts
+export type CommandSource = readonly CommandEntry[] | ((ctx: CommandContext) => readonly CommandEntry[]);
+```
+
+<a id="engine-CommandTransform"></a>
+
+### `CommandTransform`
+
+来自 `project-ultra`
+
+插件可追加、过滤、替换或调整任意层的指令。
+
+```ts
+export type CommandTransform = (entries: readonly CommandNode[], ctx: CommandContext) => readonly CommandEntry[];
+```
+
+<a id="engine-CommandTree"></a>
+
+### `CommandTree`
+
+来自 `project-ultra`
+
+每场战斗独占的指令层集合。对某个选项的修改只在该层作用域内有效。
+
+```ts
+export class CommandTree {
+  constructor(battle: Encounter);
+  patch(apply: CommandTransform, owner?: Lifetime, priority?: number): Cancel;
+}
+```
+
+#### `patch`
+
+在已有指令之后应用一道变换。注销后即时恢复原菜单。
+
 ## [src/engine/equipment.ts](../src/engine/equipment.ts)
 
 <a id="engine-Slot"></a>
@@ -3602,6 +4453,1096 @@ export type Loadout = Partial<Record<Slot, number>>;
 export function gearSlots(armorSlots: 1 | 2): readonly Slot[];
 ```
 
+## [src/engine/events/activity.ts](../src/engine/events/activity.ts)
+
+<a id="engine-EndReason"></a>
+
+### `EndReason`
+
+来自 `project-ultra`
+
+活动正常结束、被中止、所有者离开或脚本报错。
+
+```ts
+export type EndReason = 'done' | 'cancelled' | 'owner' | 'fault';
+```
+
+<a id="engine-ActivityInput"></a>
+
+### `ActivityInput`
+
+来自 `project-ultra`
+
+临时互动的逻辑输入。指针位于 768 × 432 画布坐标系。
+
+```ts
+export interface ActivityInput {
+  activity: Activity;
+  dt: number;
+  held: ReadonlySet<string>;
+  pressed: ReadonlySet<string>;
+  pointer?: Point;
+}
+```
+
+<a id="engine-ActivityOptions"></a>
+
+### `ActivityOptions`
+
+来自 `project-ultra`
+
+宿主逻辑默认暂停。sharedTime 允许普通插件计时和粒子同步前进。
+
+```ts
+export interface ActivityOptions {
+  id: string;
+  duration?: number;
+  sharedTime?: boolean;
+  start?: (activity: Activity) => void;
+  step?: (input: ActivityInput) => void;
+  end?: (event: ActivityEnd) => void;
+}
+```
+
+<a id="engine-ActivityEnd"></a>
+
+### `ActivityEnd`
+
+来自 `project-ultra`
+
+收尾时仍可读取活动时间和任意返回值，scope 内部资源已解除。
+
+```ts
+export interface ActivityEnd {
+  activity: Activity;
+  reason: EndReason;
+  value?: unknown;
+}
+```
+
+<a id="engine-ActivityEvents"></a>
+
+### `ActivityEvents`
+
+来自 `project-ultra`
+
+临时互动拦截点。before 可以取消入栈，input 可以截获当步按键。
+
+```ts
+export interface ActivityEvents {
+  'activity:before': {
+      options: Readonly<ActivityOptions>;
+  };
+  'activity:enter': {
+      activity: Activity;
+  };
+  'activity:input': ActivityInput;
+  'activity:leave': ActivityEnd;
+}
+```
+
+<a id="engine-topActivity"></a>
+
+### `topActivity`
+
+来自 `project-ultra`
+
+当前负责接收临时输入的活动。查询不会触发回调。
+
+```ts
+export function topActivity(bus: GameBus): Activity | undefined;
+```
+
+<a id="engine-Activity"></a>
+
+### `Activity`
+
+来自 `project-ultra`
+
+独立的本地时钟和资源作用域。上层互动完成后，从原进度恢复。
+
+```ts
+export class Activity {
+  readonly id: string;
+  readonly scope: GameScope;
+  constructor(owner: GameScope, options: ActivityOptions);
+  after(seconds: number, call: Alarm): import("./lifetime.ts").Cancel;
+  rhythm(options: Omit<Rhythm, 'scope'>, call: Alarm): import("./lifetime.ts").Cancel;
+  get elapsed(): number;
+  get duration(): number;
+  get active(): boolean;
+  finish(value?: unknown): boolean;
+  cancel(): boolean;
+}
+```
+
+#### `after`
+
+绑定本地时钟的延迟回调，上层活动接管期间暂停。
+
+#### `rhythm`
+
+在本活动内循环触发节拍。
+
+#### `finish`
+
+完成并交回调用者，允许在回调中启动下一个活动。
+
+#### `cancel`
+
+取消当前活动，同一按键不会再次交给下层。
+
+<a id="engine-routeActivity"></a>
+
+### `routeActivity`
+
+来自 `project-ultra`
+
+自定义宿主在处理正常按键前调用。返回 true 表示本步已由栈顶独占。
+
+```ts
+export function routeActivity(bus: GameBus, dt: number, held?: ReadonlySet<string>, pressed?: ReadonlySet<string>, pointer?: Point): boolean;
+```
+
+## [src/engine/events/bind.ts](../src/engine/events/bind.ts)
+
+<a id="engine-Discover"></a>
+
+### `Discover`
+
+来自 `project-ultra`
+
+由实例仓库提供存量枚举和增量监听。每个实例一份独立 Lifetime，允许对象 ID 在释放后复用。
+
+```ts
+export type Discover<T> = (item: T, lifetime: Lifetime) => void;
+```
+
+<a id="engine-bindEach"></a>
+
+### `bindEach`
+
+来自 `project-ultra`
+
+同时绑定对象与观察者的生命周期。安装时出错回滚整组，此后新实例出错只撤销对应实例。
+
+- 参数 `owner`　提供时钟、诊断和监听的作用域。
+- 参数 `connect`　先注册新对象监听，再遍历当前对象并逐个调用 visit。
+- 参数 `install`　在新作用域中注册行为，可额外返回清理函数。
+- **返回值**　取消发现过程，释放所有还活着的绑定。
+
+```ts
+export function bindEach<M extends object, T>(owner: EventScope<M>, connect: (watch: EventScope<M>, visit: Discover<T>) => void, install: (item: T, scope: EventScope<M>) => void | Cancel): Cancel;
+```
+
+## [src/engine/events/bus.ts](../src/engine/events/bus.ts)
+
+<a id="engine-Topic"></a>
+
+### `Topic`
+
+来自 `project-ultra`
+
+可导出给其他插件的强类型通道。名字用于跟踪，身份由实例决定。
+
+```ts
+export class Topic<T> {
+  readonly name: string;
+  readonly payload: T;
+  constructor(name: string);
+}
+```
+
+<a id="engine-EventKey"></a>
+
+### `EventKey`
+
+来自 `project-ultra`
+
+已声明的事件名，或由作者创建的独立通道。
+
+```ts
+export type EventKey<M extends object> = Extract<keyof M, string> | Topic<unknown>;
+```
+
+<a id="engine-Payload"></a>
+
+### `Payload`
+
+来自 `project-ultra`
+
+从项目事件字典或通道推导载荷。
+
+```ts
+export type Payload<M, K> = K extends Topic<infer T> ? T : K extends keyof M ? M[K] : never;
+```
+
+<a id="engine-EventTargetId"></a>
+
+### `EventTargetId`
+
+来自 `project-ultra`
+
+目标既可以是稳定的内容标识，也可以是任意对象实例。
+
+```ts
+export type EventTargetId = object | string | number;
+```
+
+<a id="engine-Signal"></a>
+
+### `Signal`
+
+来自 `project-ultra`
+
+同步拦截上下文。cancel 阻止默认行为，stop 停止向下传递，两者互相独立。
+
+```ts
+export class Signal<T> {
+  readonly data: T;
+  readonly type: string;
+  readonly target?: EventTargetId;
+  readonly id: number;
+  readonly parent?: number;
+  readonly time: number;
+  constructor(data: T, row: EventRecord, target?: EventTargetId);
+  get cancelled(): boolean;
+  get reason(): string | undefined;
+  get stopped(): boolean;
+  cancel(reason?: string): void;
+  stop(): void;
+}
+```
+
+<a id="engine-Listen"></a>
+
+### `Listen`
+
+来自 `project-ultra`
+
+优先级高的先运行，同优先级按注册顺序。过滤成功后才消耗一次性监听和冷却。
+
+```ts
+export interface Listen<T> {
+  priority?: number;
+  target?: EventTargetId;
+  when?: (event: Signal<T>) => boolean;
+  once?: boolean;
+  chance?: number;
+  cooldown?: number;
+  scope?: Lifetime;
+  label?: string;
+}
+```
+
+<a id="engine-EventBus"></a>
+
+### `EventBus`
+
+来自 `project-ultra`
+
+每局独立的事件总线。emit 同步返回可检查的结果，post 延迟到当前事件链末尾。
+
+```ts
+export class EventBus<M extends object = Record<string, unknown>> {
+  readonly diagnostics: Diagnostics;
+  readonly dice: Dice;
+  readonly clock: Timeline;
+  restart(seed?: number): void;
+  constructor(seed?: number, diagnostics?: Diagnostics);
+  wants(key: EventKey<M>): boolean;
+  listening(key: EventKey<M>): boolean;
+  on<K extends EventKey<M>>(key: K, run: (event: Signal<Payload<M, K>>) => void, options?: Listen<Payload<M, K>>): Cancel;
+  observe(run: (event: Signal<unknown>) => void, options?: Listen<unknown>): Cancel;
+  get current(): number | undefined;
+  causedBy<T>(id: number | undefined, fn: () => T, owner?: string): T;
+  emit<K extends EventKey<M>>(key: K, data: Payload<M, K>, target?: EventTargetId): Signal<Payload<M, K>>;
+  post<K extends EventKey<M>>(key: K, data: Payload<M, K>, target?: EventTargetId): void;
+}
+```
+
+#### `restart`
+
+读档时丢弃旧时间轴，清除冷却并恢复随机流，保留注册的规则。
+
+#### `wants`
+
+用在弹体等高频路径，未监听时可省去载荷分配。
+
+#### `listening`
+
+只有直接注册者才请求额外的采样。开启全局跟踪不会改变模拟步数。
+
+#### `on`
+
+仅对后续派发生效。注销立即生效，包括本次尚未轮到的监听器。
+
+#### `observe`
+
+普通监听器之后观察全部事件。可用作外部记录器。
+
+#### `current`
+
+当前派发的编号，可用于把时间轴或跨系统操作与源事件关联。
+
+#### `causedBy`
+
+以给定来源执行一个同步动作，离开时恢复上一层因果关系。
+
+#### `emit`
+
+立即派发，可在上层读取修改过的 data 并检查 cancelled。
+
+#### `post`
+
+广度优先派发。若当前没有派发则立即执行。
+
+## [src/engine/events/clock.ts](../src/engine/events/clock.ts)
+
+<a id="engine-Moment"></a>
+
+### `Moment`
+
+来自 `project-ultra`
+
+time 是预定执行的模拟秒数。index 从 0 开始。
+
+```ts
+export interface Moment {
+  time: number;
+  index: number;
+  cancel: Cancel;
+}
+```
+
+<a id="engine-Alarm"></a>
+
+### `Alarm`
+
+来自 `project-ultra`
+
+本次执行完成后可调用 cancel 停止重复。
+
+```ts
+export type Alarm = (moment: Moment) => void;
+```
+
+<a id="engine-Schedule"></a>
+
+### `Schedule`
+
+来自 `project-ultra`
+
+起点、间隔与次数均相对模拟时钟。省略次数时重复至作用域结束。
+
+```ts
+export interface Schedule {
+  after?: number;
+  interval?: number;
+  count?: number;
+  scope?: Lifetime;
+  label?: string;
+  cleanup?: Cancel;
+}
+```
+
+#### `cleanup`
+
+计时完成、手动取消或时钟重置时恰好执行一次。
+
+<a id="engine-Rhythm"></a>
+
+### `Rhythm`
+
+来自 `project-ultra`
+
+每拍可细分。mask 循环控制音符和休止，count 包括休止步。
+
+```ts
+export interface Rhythm extends Omit<Schedule, 'interval'> {
+  bpm: number;
+  division?: number;
+  mask?: readonly boolean[];
+}
+```
+
+<a id="engine-Timeline"></a>
+
+### `Timeline`
+
+来自 `project-ultra`
+
+独立的模拟时钟。支持稳定排序、暂停、取消、嵌套安排和跨帧补拍。
+
+```ts
+export class Timeline {
+  readonly diagnostics: Diagnostics;
+  constructor(diagnostics?: Diagnostics);
+  get advancing(): boolean;
+  get time(): number;
+  get pending(): number;
+  schedule(call: Alarm, options?: Schedule): Cancel;
+  rhythm(options: Rhythm, call: Alarm): Cancel;
+  reset(time?: number): void;
+  advance(dt: number): void;
+}
+```
+
+#### `schedule`
+
+省略 interval 时为一次性动作。允许零延迟，仍须推进模拟才执行。
+
+#### `rhythm`
+
+以模拟起点为第一拍，连续页切换时不依赖浏览器定时器。
+
+#### `reset`
+
+清空回调并移动到给定时刻。重建存档时不会把旧场景的闭包带入新进度。
+
+#### `advance`
+
+按真实到期时间补发。每步最多处理 4096 次回调，防止零延迟自循环。
+
+## [src/engine/events/delayed.ts](../src/engine/events/delayed.ts)
+
+<a id="engine-DelayedSignal"></a>
+
+### `DelayedSignal`
+
+来自 `project-ultra`
+
+计时单位为模拟秒。count 表示剩余次数，默认一次。相同 id 重新安排时替换旧事件。
+
+```ts
+export interface DelayedSignal {
+  id: string;
+  event: `user:${string}`;
+  after: number;
+  target?: string | number;
+  data?: SaveValue;
+  interval?: number;
+  count?: number;
+}
+```
+
+<a id="engine-DelayedSignals"></a>
+
+### `DelayedSignals`
+
+来自 `project-ultra`
+
+使用游戏时钟派发可持久化事件。与临时作用域上的 after、rhythm 共用确定性顺序。
+
+```ts
+export class DelayedSignals {
+  constructor(owner: GameScope);
+  get size(): number;
+  remaining(id: string): number | undefined;
+  cancel(id: string): boolean;
+  set(value: DelayedSignal): Cancel;
+  save(): DelayedSignal[];
+}
+```
+
+#### `size`
+
+待派发的唯一事件数。
+
+#### `remaining`
+
+距下一次派发的秒数，任务不存在时返回 undefined。
+
+#### `cancel`
+
+取消当前版本的事件，未找到时返回 false。
+
+#### `set`
+
+安排事件。返回的取消函数只作用于本次注册，之后的同名任务不受影响。
+
+#### `save`
+
+复制为脱离运行时的快照。同一时间派发的任务保留排队顺序。
+
+## [src/engine/events/diagnostics.ts](../src/engine/events/diagnostics.ts)
+
+<a id="engine-Incident"></a>
+
+### `Incident`
+
+来自 `project-ultra`
+
+一个可定位的错误，不保留对房间、战斗、插件或任意异常对象的引用。
+
+```ts
+export interface Incident {
+  code: string;
+  site: string;
+  owner?: string;
+  message: string;
+  stack?: string;
+  event?: number;
+  count: number;
+}
+```
+
+<a id="engine-EventRecord"></a>
+
+### `EventRecord`
+
+来自 `project-ultra`
+
+一次实际派发。parent 可追溯触发它的动作，包括排队和延迟操作。
+
+```ts
+export interface EventRecord {
+  id: number;
+  parent?: number;
+  time: number;
+  type: string;
+  target?: string;
+  cancelled?: string;
+  listeners: number;
+  origin?: string;
+}
+```
+
+<a id="engine-Diagnostics"></a>
+
+### `Diagnostics`
+
+来自 `project-ultra`
+
+有界的错误与事件历史。生产环境默认不记录高频事件。
+
+```ts
+export class Diagnostics {
+  report?: (incident: Readonly<Incident>) => void;
+  trace(capacity?: number, exclude?: readonly string[]): void;
+  get tracing(): boolean;
+  traces(name: string): boolean;
+  fault(code: string, site: string, error: unknown, owner?: string, event?: number): Readonly<{
+      code: string;
+      site: string;
+      message: string;
+      stack: string | undefined;
+      owner: string | undefined;
+      event: number | undefined;
+      count: number;
+  }>;
+  get issues(): readonly Readonly<Incident>[];
+  clear(): void;
+  history(): {
+      id: number;
+      parent?: number;
+      time: number;
+      type: string;
+      target?: string;
+      cancelled?: string;
+      listeners: number;
+      origin?: string;
+  }[];
+  causes(id: number): EventRecord[];
+}
+```
+
+#### `report`
+
+可选的外部报告器。报告器自身崩溃时停止调用它。
+
+#### `trace`
+
+启用环形记录。长度为零时禁用。
+
+#### `traces`
+
+调试工具可跳过高频采样，防止关键事件被挤出历史记录。
+
+#### `fault`
+
+追加一条诊断。重复项合并计数，最多保留最近的 64 类。
+
+#### `issues`
+
+最近的问题，按最后发生的顺序排列。
+
+#### `clear`
+
+清除问题与历史，不改变是否启用跟踪。
+
+#### `history`
+
+从旧到新返回跟踪快照。
+
+#### `causes`
+
+从当前记录向前追溯，最早的已知事件在前。环形缓存之外的祖先会自然截断。
+
+## [src/engine/events/dice.ts](../src/engine/events/dice.ts)
+
+<a id="engine-Dice"></a>
+
+### `Dice`
+
+来自 `project-ultra`
+
+给事件、掉落或选招分配独立的确定性随机流。保存 state 即可恢复。
+
+```ts
+export class Dice {
+  constructor(seed?: number);
+  get state(): number;
+  set state(seed: number);
+  roll(): number;
+  chance(probability: number): boolean;
+  shuffle<T>(items: readonly T[]): T[];
+  pick<T>(choices: readonly T[], weight?: (value: T, index: number) => number): T | undefined;
+}
+```
+
+#### `roll`
+
+生成区间 [0,1) 内的均匀样本。整数运算符合 JS 的 32 位语义。
+
+#### `chance`
+
+0 和 1 不消耗样本。
+
+#### `shuffle`
+
+返回无放回的洗牌副本，不改原数组。
+
+#### `pick`
+
+按相对权重抽取一个结果。没有正权重时返回 undefined。
+
+## [src/engine/events/flow.ts](../src/engine/events/flow.ts)
+
+<a id="engine-Task"></a>
+
+### `Task`
+
+来自 `project-ultra`
+
+任务在完成时调用 next，提前取消时仅清理 scope。完成或取消后重复调用 next 无效。
+
+```ts
+export type Task<M extends object> = (scope: EventScope<M>, next: () => void) => void;
+```
+
+<a id="engine-Flow"></a>
+
+### `Flow`
+
+来自 `project-ultra`
+
+任务构造器。可在多处重用同一份任务定义，每次 run 都有独立的游标、监听和时钟。
+
+```ts
+export class Flow<M extends object = Record<string, unknown>> {
+  constructor(scope: EventScope<M>);
+  run(...tasks: Task<M>[]): Cancel;
+  act(call: (scope: EventScope<M>) => void): Task<M>;
+  delay(seconds: number): Task<M>;
+  wait<K extends EventKey<M>>(key: K, when?: (event: Signal<Payload<M, K>>) => boolean): Task<M>;
+  series(...tasks: Task<M>[]): Task<M>;
+  parallel(...tasks: Task<M>[]): Task<M>;
+  race(...tasks: Task<M>[]): Task<M>;
+  shuffle(...tasks: Task<M>[]): Task<M>;
+  branch(select: (scope: EventScope<M>) => Task<M> | undefined): Task<M>;
+}
+```
+
+#### `run`
+
+执行给定任务。返回取消整条流程的函数。
+
+#### `act`
+
+同步动作。回调结束时自动执行下一项。
+
+#### `delay`
+
+等待一段模拟时间。
+
+#### `wait`
+
+等待指定信号。可用谓词匹配对象、阶段或特定事件载荷。
+
+#### `series`
+
+逐项执行。连续同步动作由循环执行，不占用递归栈。
+
+#### `parallel`
+
+同时开始，全部完成后继续。
+
+#### `race`
+
+首个完成者获胜并释放其他分支。例如等待按键和超时任选其一。
+
+#### `shuffle`
+
+同一组任务每轮随机排序且不重复。
+
+#### `branch`
+
+在执行瞬间选择下一步，可读取剧情记忆、随机权重和实时对象。
+
+## [src/engine/events/game-events.ts](../src/engine/events/game-events.ts)
+
+<a id="engine-GameBus"></a>
+
+### `GameBus`
+
+来自 `project-ultra`
+
+由同一游戏实例、独立遭遇或地图共享的事件通道。
+
+```ts
+export type GameBus = EventBus<GameEvents>;
+```
+
+<a id="engine-GameScope"></a>
+
+### `GameScope`
+
+来自 `project-ultra`
+
+游戏事件的有界订阅。
+
+```ts
+export type GameScope = EventScope<GameEvents>;
+```
+
+<a id="engine-SimulationPhase"></a>
+
+### `SimulationPhase`
+
+来自 `project-ultra`
+
+逻辑步所属场景。扩展的小型活动可以用自定义字符串作为通道名。
+
+```ts
+export type SimulationPhase = 'world' | 'battle' | 'arena' | 'practice' | 'dialogue' | 'inventory' | 'scene' | 'result' | 'activity' | `user:${string}`;
+```
+
+<a id="engine-advanceTime"></a>
+
+### `advanceTime`
+
+来自 `project-ultra`
+
+一次模拟步只由当前独占输入的子系统推进。不会在静态重绘中调用。
+
+```ts
+export function advanceTime(events: GameBus, dt: number, phase: SimulationPhase): void;
+```
+
+<a id="engine-GameEvents"></a>
+
+### `GameEvents`
+
+来自 `project-ultra`
+
+公开的同步事件。before 类信号在默认效果之前派发，允许取消或修改参数。
+
+```ts
+export interface GameEvents extends PanelEvents, CampaignEvents, WorldEvents, BattleEvents, ArenaEvents, ParticleEvents, ActivityEvents {
+  'simulation:step': {
+      dt: number;
+      phase: SimulationPhase;
+      time: number;
+  };
+  'game:start': {
+      game: Game;
+  };
+  'locale:change': {
+      game: Game;
+      locale: string;
+      previous: string;
+  };
+  'game:restore': {
+      game: Game;
+  };
+  'game:dispose': {
+      game: Game;
+  };
+  'plugin:load': {
+      id: string;
+  };
+  'plugin:unload': {
+      id: string;
+  };
+  'memory:change': Change & {
+      battle?: Encounter;
+  };
+  'battle:start': {
+      battle: Encounter;
+  };
+  'battle:retry': {
+      battle: Encounter;
+      attempt: number;
+      assisted: boolean;
+  };
+  'battle:result': {
+      battle: Encounter;
+      result: 'won' | 'lost' | 'escaped';
+  };
+  'battle:closed': {
+      game: Game;
+      battle: Encounter;
+      result: 'won' | 'lost' | 'escaped';
+  };
+  'battle:dispose': {
+      battle: Encounter;
+  };
+  [key: `user:${string}`]: unknown;
+}
+```
+
+#### `'battle:closed'`
+
+剧情结果已提交，旧战斗已释放，地图恢复了对白或自由移动。可在此衔接后续事件。
+
+#### `constructor`
+
+给纯数据剧本或跨插件约定的开放通道。
+
+## [src/engine/events/lifetime.ts](../src/engine/events/lifetime.ts)
+
+<a id="engine-Cancel"></a>
+
+### `Cancel`
+
+来自 `project-ultra`
+
+提前结束监听、计时或资源占用。可重复调用。
+
+```ts
+export type Cancel = () => void;
+```
+
+<a id="engine-Lifetime"></a>
+
+### `Lifetime`
+
+来自 `project-ultra`
+
+一组拥有共同生命周期的资源。任一父作用域结束时自动结束。
+
+```ts
+export class Lifetime {
+  readonly owner: string;
+  readonly diagnostics: Diagnostics;
+  constructor(owner: string, diagnostics?: Diagnostics, ...parents: Lifetime[]);
+  get disposed(): boolean;
+  get size(): number;
+  own(release: Cancel): Cancel;
+  dispose(): void;
+}
+```
+
+#### `disposed`
+
+已经释放的作用域不会再次注册资源。
+
+#### `size`
+
+当前持有的撤销操作数，便于验证退出场景时没有泄漏。
+
+#### `own`
+
+收纳一项撤销操作，返回提前执行并移除该操作的函数。
+
+#### `dispose`
+
+按相反的注册顺序释放所有资源。某项释放失败不影响其余资源。
+
+## [src/engine/events/memory.ts](../src/engine/events/memory.ts)
+
+<a id="engine-SaveValue"></a>
+
+### `SaveValue`
+
+来自 `project-ultra`
+
+有限数、字符串、布尔值、空值及其数组或普通对象。
+
+```ts
+export type SaveValue = null | boolean | number | string | readonly SaveValue[] | {
+    readonly [key: string]: SaveValue;
+};
+```
+
+<a id="engine-MemorySave"></a>
+
+### `MemorySave`
+
+来自 `project-ultra`
+
+第一层为插件或系统名，第二层为对象名或自定义键。
+
+```ts
+export type MemorySave = Record<string, Record<string, SaveValue>>;
+```
+
+<a id="engine-Change"></a>
+
+### `Change`
+
+来自 `project-ultra`
+
+已提交的状态变更，缺失的值代表该键不存在。
+
+```ts
+export interface Change {
+  space: string;
+  key: string;
+  before?: SaveValue;
+  value?: SaveValue;
+}
+```
+
+<a id="engine-copyValue"></a>
+
+### `copyValue`
+
+来自 `project-ultra`
+
+检查并复制原始 JSON 数据，拒绝循环、稀疏数组、访问器和会被静默转成 null 的值。
+
+```ts
+export function copyValue(input: unknown): SaveValue;
+```
+
+<a id="engine-MemorySpace"></a>
+
+### `MemorySpace`
+
+来自 `project-ultra`
+
+同一存档内某个名字空间的视图。读取与写入均复制数据，外部突变不会越过检查点。
+
+```ts
+export interface MemorySpace {
+  has(key: string): boolean;
+  get(key: string): SaveValue | undefined;
+  set(key: string, value: SaveValue): void;
+  delete(key: string): boolean;
+  keys(): string[];
+}
+```
+
+<a id="engine-Memory"></a>
+
+### `Memory`
+
+来自 `project-ultra`
+
+脚本记忆。通过 fork 创建战斗草稿，提交时整体替换所有名字空间。
+
+```ts
+export class Memory {
+  get revision(): number;
+  constructor(notify?: (change: Change) => void);
+  get empty(): boolean;
+  space(name: string): MemorySpace;
+  save(): MemorySave;
+  load(data: unknown): void;
+  replace(snapshot: Memory): void;
+  fork(notify?: (change: Change) => void): Memory;
+}
+```
+
+#### `revision`
+
+内容或快照改变后单调递增，供地形和其他条件缓存失效。
+
+#### `space`
+
+保留此视图是安全的。读档和回滚会透明切换其底层数据。
+
+#### `save`
+
+独立的可序列化快照。
+
+#### `load`
+
+原子加载。失败时抛出，保留此前状态。
+
+#### `replace`
+
+用独立的键表替换当前内容。只在内部共享不会被原地修改的值。
+
+## [src/engine/events/pipeline.ts](../src/engine/events/pipeline.ts)
+
+<a id="engine-Transform"></a>
+
+### `Transform`
+
+来自 `project-ultra`
+
+函数取得前一层的结果，返回一个新值。不要就地改写输入或在采样时推进游戏。
+
+```ts
+export type Transform<T, C> = (input: Readonly<T>, context: Readonly<C>) => T;
+```
+
+<a id="engine-Pipeline"></a>
+
+### `Pipeline`
+
+来自 `project-ultra`
+
+高优先级最后覆盖，平级按注册顺序。某层失败时保留上一层的有效结果。
+
+```ts
+export class Pipeline<T, C = void> {
+  constructor(life: Lifetime, name: string, validate?: (output: T) => void);
+  get size(): number;
+  patch(apply: Transform<T, C>, owner?: Lifetime, priority?: number): Cancel;
+  sample(value: T, context: C): T;
+}
+```
+
+#### `patch`
+
+宿主或贡献者任意一方退出都会移除本层。
+
+#### `sample`
+
+从新的初值求值，不积累上一帧的结果。
+
+## [src/engine/events/scope.ts](../src/engine/events/scope.ts)
+
+<a id="engine-EventScope"></a>
+
+### `EventScope`
+
+来自 `project-ultra`
+
+把订阅、计时器和任意清理函数绑定到作用域。fork 可额外绑定其他所有者。
+
+```ts
+export class EventScope<M extends object = Record<string, unknown>> extends Lifetime {
+  readonly events: EventBus<M>;
+  constructor(events: EventBus<M>, owner: string, ...parents: Lifetime[]);
+  fork(...parents: Lifetime[]): EventScope<M>;
+  on<K extends EventKey<M>>(key: K, run: (event: Signal<Payload<M, K>>) => void, options?: Omit<Listen<Payload<M, K>>, 'scope'>): Cancel;
+  emit<K extends EventKey<M>>(key: K, data: Payload<M, K>, target?: EventTargetId): Signal<Payload<M, K>>;
+  schedule(call: Alarm, options?: Omit<Schedule, 'scope'>): Cancel;
+  after(seconds: number, call: Alarm): Cancel;
+  every(seconds: number, call: Alarm, count?: number): Cancel;
+  rhythm(options: Omit<Rhythm, 'scope'>, call: Alarm): Cancel;
+}
+```
+
+#### `schedule`
+
+安排回调。记录父事件，触发时仍然可以定位到发起它的动作。
+
 ## [src/engine/game.ts](../src/engine/game.ts)
 
 <a id="engine-Project"></a>
@@ -3618,9 +5559,12 @@ export interface Project extends CampaignOptions {
   migrations?: readonly Migration[];
   locale?: string;
   locales?: Catalog;
+  plugins?: readonly Plugin[];
+  seed?: number;
   battleRules?: BattleRules;
   recruits?: Recruits;
   rooms: Room[];
+  prefabs?: Prefabs;
   heroes: Hero[];
   items: Item[];
   encounters: Record<string, EncounterSpec>;
@@ -3639,6 +5583,41 @@ export interface Project extends CampaignOptions {
 
 作者词典。角色名、对白、物品等字符串均可写作
 
+#### `plugins`
+
+由宿主选择并加载的受信任插件。
+
+#### `seed`
+
+游戏事件的随机种子，弹幕仍使用自己的种子。
+
+<a id="engine-GameRole"></a>
+
+### `GameRole`
+
+来自 `project-ultra`
+
+区分剧情、地图试跑、独立战斗和普通训练。录制的回放保持自己的输入与脚本。
+
+```ts
+export type GameRole = 'story' | 'playtest' | 'trial' | 'practice';
+```
+
+<a id="engine-GameOptions"></a>
+
+### `GameOptions`
+
+来自 `project-ultra`
+
+宿主可追加仅在本次运行中生效的扩展，不会更改项目或存档。
+
+```ts
+export interface GameOptions {
+  role?: GameRole;
+  extensions?: readonly Plugin[];
+}
+```
+
 <a id="engine-Game"></a>
 
 ### `Game`
@@ -3649,25 +5628,60 @@ export interface Project extends CampaignOptions {
 
 ```ts
 export class Game extends Campaign {
+  readonly role: GameRole;
+  get arenas(): readonly Arena[];
+  get battles(): readonly Encounter[];
   readonly world: World;
+  readonly events: EventBus<GameEvents>;
+  readonly scope: EventScope<GameEvents>;
+  readonly plugins: PluginHost;
+  readonly panels: ReturnType<typeof panelPipeline>;
+  readonly memory: Memory;
+  readonly timers: DelayedSignals;
   readonly project: Project;
   readonly i18n: I18n;
   battle?: Encounter;
-  constructor(project: Project, notify?: FeedbackSink, i18n?: I18n);
+  constructor(project: Project, notify?: FeedbackSink, i18n?: I18n, options?: GameOptions);
+  dispose(): void;
+  get diagnostics(): import("./index.ts").Diagnostics;
   get recruits(): import("./recruits.ts").RecruitEntry[];
   get shop(): import("./campaign.ts").Shop | undefined;
   closeShop(): boolean;
   encounter(id: string, retry?: Retry): Encounter;
   retry(assisted?: boolean): boolean;
-  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): "won" | "lost" | undefined;
+  step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>, pointer?: Point): "won" | "lost" | "escaped" | undefined;
   save(): GameSave;
   restore(data: unknown): boolean;
 }
 ```
 
+#### `arenas`
+
+当前实例拥有的战场，包括训练和手动创建的局部战场。已撤销的作用域不会返回。
+
+#### `battles`
+
+取得尚未释放的遭遇，供运行中加载的插件接管已有实例。
+
+#### `panels`
+
+非战斗页面的组合规则。默认运行器在输入与绘制时以相同上下文求值。
+
+#### `timers`
+
+可跨房间与存档的延迟信号。战斗中读写使用当前尝试的队列。
+
 #### `constructor`
 
 由纯内容配置创建游戏；多个实例间不共享进度。
+
+#### `dispose`
+
+撤销游戏、战斗与插件的所有临时资源。
+
+#### `diagnostics`
+
+游戏自有的错误与事件历史。
 
 #### `recruits`
 
@@ -3706,6 +5720,12 @@ export class Game extends Campaign {
 验证存档并载入。失败时保留原状态，不接受其他项目的数据。
 
 ## [src/engine/i18n.ts](../src/engine/i18n.ts)
+
+签名中使用的本地类型
+
+```ts
+type Switch = (locale: string, previous: string) => void;
+```
 
 <a id="engine-Text"></a>
 
@@ -3803,9 +5823,12 @@ export class I18n {
   constructor(locale?: string, ...packs: (Catalog | undefined)[]);
   get locale(): string;
   get locales(): string[];
+  get overlayLocales(): string[];
   get version(): number;
   add(pack: Catalog): this;
-  dictionary(locale?: string): Dictionary | undefined;
+  overlay(pack: Catalog, owner: Lifetime, priority?: number): Cancel;
+  onLanguage(owner: Lifetime, receive: Switch): Cancel;
+  dictionary(locale?: string, includeOverlays?: boolean): Dictionary | undefined;
   replace(locale: string, dictionary: Dictionary | undefined): this;
   use(locale: string): boolean;
   resolve(value: Text): string;
@@ -3825,6 +5848,10 @@ export class I18n {
 
 当前可用的所有语言。
 
+#### `overlayLocales`
+
+所有临时扩展提供的语种。宿主可与项目的语言清单合并。
+
 #### `version`
 
 每次加载语言包或切换语言均递增，可用于清除排版缓存。
@@ -3833,9 +5860,17 @@ export class I18n {
 
 载入或覆盖部分词条。非法语言标记将被忽略。
 
+#### `overlay`
+
+可撤销的临时翻译层。优先级越高越晚生效。基础词典的修改在卸载后仍保留。
+
+#### `onLanguage`
+
+仅在语言标记改变时通知。回调期间不能再次切换语言。
+
 #### `dictionary`
 
-导出一个语言的全部已登记词条。返回独立副本，不混入回退语言。
+导出一个语言的基础词典。传入 true 包含临时覆盖，不混入回退语言。
 
 #### `replace`
 
@@ -4001,6 +6036,7 @@ export const engineMessages: {
         "hint.revive": string;
         "log.restoreTP": string;
         "log.onlyTP": string;
+        "error.action": string;
     };
     en: {
         "cmd.attack": string;
@@ -4053,6 +6089,7 @@ export const engineMessages: {
         "hint.revive": string;
         "log.restoreTP": string;
         "log.onlyTP": string;
+        "error.action": string;
     };
     ja: {
         "cmd.attack": string;
@@ -4105,11 +6142,263 @@ export const engineMessages: {
         "hint.revive": string;
         "log.restoreTP": string;
         "log.onlyTP": string;
+        "error.action": string;
     };
 };
 ```
 
 </details>
+
+## [src/engine/panels.ts](../src/engine/panels.ts)
+
+<a id="engine-PanelPage"></a>
+
+### `PanelPage`
+
+来自 `project-ultra`
+
+项目与插件的页面使用 user: 前缀，可任意嵌套。
+
+```ts
+export type PanelPage = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell' | 'recruits' | 'slot' | `user:${string}`;
+```
+
+<a id="engine-PanelContext"></a>
+
+### `PanelContext`
+
+来自 `project-ultra`
+
+一次求值的页面状态。item 在目标页表示道具，槽位页表示装备。
+
+```ts
+export interface PanelContext {
+  readonly game: Game;
+  readonly page: PanelPage;
+  readonly hero: number;
+  readonly item: number;
+}
+```
+
+<a id="engine-PanelControls"></a>
+
+### `PanelControls`
+
+来自 `project-ultra`
+
+仅在选择回调中生效的页面导航。回到上层时按稳定键找回原位置。
+
+```ts
+export interface PanelControls extends PanelContext {
+  open: (page: `user:${string}`) => void;
+  close: () => void;
+  back: () => void;
+  notice: (text: Text) => void;
+}
+```
+
+<a id="engine-PanelEntry"></a>
+
+### `PanelEntry`
+
+来自 `project-ultra`
+
+一条菜单操作。muted 仅改变颜色，disabled 同时阻止按键与点击提交。
+
+```ts
+export interface PanelEntry {
+  readonly key: string;
+  readonly label: Text;
+  readonly meta?: Text;
+  readonly hint?: Text;
+  readonly muted?: boolean;
+  readonly disabled?: boolean;
+  readonly accept: (navigation: PanelControls) => void;
+}
+```
+
+<a id="engine-Panel"></a>
+
+### `Panel`
+
+来自 `project-ultra`
+
+页面标题与稳定键列表。无操作时仍可用返回键退出。
+
+```ts
+export interface Panel {
+  readonly title: Text;
+  readonly items: readonly PanelEntry[];
+}
+```
+
+<a id="engine-PanelSelection"></a>
+
+### `PanelSelection`
+
+来自 `project-ultra`
+
+当前聚焦或确认的操作。key 是事件目标，下标从零开始。
+
+```ts
+export interface PanelSelection extends PanelContext {
+  readonly index: number;
+  readonly entry: PanelEntry;
+}
+```
+
+<a id="engine-PanelEvents"></a>
+
+### `PanelEvents`
+
+来自 `project-ultra`
+
+open / close 以页面为目标。before 可取消。after 表示回调执行完成，具体资源是否支付见 campaign:after。
+
+```ts
+export interface PanelEvents {
+  'panel:open': PanelContext;
+  'panel:close': PanelContext;
+  'panel:focus': PanelSelection;
+  'panel:before': PanelSelection;
+  'panel:after': PanelSelection;
+}
+```
+
+## [src/engine/particles.ts](../src/engine/particles.ts)
+
+<a id="engine-ParticleSeed"></a>
+
+### `ParticleSeed`
+
+来自 `project-ultra`
+
+位置、初始速度和恒定加速度均为逻辑像素制。data 可以是任意临时对象，不写入存档。
+
+```ts
+export interface ParticleSeed<T = unknown> extends Point {
+  lifetime: number;
+  kind?: string;
+  dx?: number;
+  dy?: number;
+  ax?: number;
+  ay?: number;
+  angle?: number;
+  spin?: number;
+  size?: number;
+  color?: string;
+  alpha?: number;
+  data?: T;
+}
+```
+
+<a id="engine-Particle"></a>
+
+### `Particle`
+
+来自 `project-ultra`
+
+粒子实例，id 单调增长。回调可置 alive 为 false 以提前销毁。
+
+```ts
+export interface Particle<T = unknown> extends Required<Omit<ParticleSeed<T>, 'data'>> {
+  readonly id: number;
+  readonly group: string;
+  age: number;
+  alive: boolean;
+  data?: T;
+}
+```
+
+<a id="engine-ParticleOptions"></a>
+
+### `ParticleOptions`
+
+来自 `project-ultra`
+
+粒子作用域内的可选逻辑。active 按场景选择暂停，update 在本步积分前运行。
+
+```ts
+export interface ParticleOptions<T = unknown> {
+  name?: string;
+  capacity?: number;
+  seed?: number;
+  active?: (phase: SimulationPhase) => boolean;
+  update?: (particle: Particle<T>, dt: number, system: Particles<T>) => void;
+}
+```
+
+<a id="engine-ParticleEvents"></a>
+
+### `ParticleEvents`
+
+来自 `project-ultra`
+
+before 可取消，tick 在有直接监听时才采样。整场卸载不会逐个发送结束事件。
+
+```ts
+export interface ParticleEvents {
+  'particle:before': {
+      group: string;
+      seed: ParticleSeed;
+  };
+  'particle:born': {
+      particle: Particle;
+  };
+  'particle:tick': {
+      particle: Particle;
+      dt: number;
+  };
+  'particle:end': {
+      particle: Particle;
+      reason: 'expired' | 'removed' | 'fault';
+  };
+}
+```
+
+<a id="engine-Particles"></a>
+
+### `Particles`
+
+来自 `project-ultra`
+
+绑定地图、战斗或插件寿命的粒子场。子粒子从下一步开始模拟，超出预算时丢弃新粒子。
+
+```ts
+export class Particles<T = unknown> {
+  readonly name: string;
+  readonly scope: GameScope;
+  readonly capacity: number;
+  readonly dice: Dice;
+  dropped: number;
+  constructor(scope: GameScope, options?: ParticleOptions<T>);
+  get items(): readonly Particle<T>[];
+  emit(seed: ParticleSeed<T>): Particle<T> | undefined;
+  burst(count: number, make: (index: number, dice: Dice) => ParticleSeed<T>): number;
+  drain(): void;
+  dispose(): void;
+}
+```
+
+#### `items`
+
+按创建顺序稳定遍历。列表在模拟期间原地压缩，请勿储存数组下标。
+
+#### `emit`
+
+被拦截、预算已满或粒子场停止时返回 undefined。
+
+#### `burst`
+
+按数量发射，使用该系统独享的随机源。返回实际生成数。
+
+#### `drain`
+
+停止接收新粒子，等已有粒子播放完毕后自动释放。
+
+#### `dispose`
+
+立即停止并释放与场景的关联。
 
 ## [src/engine/pattern.ts](../src/engine/pattern.ts)
 
@@ -4255,6 +6544,135 @@ export type Pickup = {
 export function drop(a: Arena, position: Point, pickup: Pickup): Bullet;
 ```
 
+## [src/engine/plugins.ts](../src/engine/plugins.ts)
+
+<a id="engine-pluginAPI"></a>
+
+### `pluginAPI`
+
+来自 `project-ultra`
+
+宿主插件协议版本。与项目内容版本、存档迁移版本分开。
+
+```ts
+export const pluginAPI = 1;
+```
+
+<a id="engine-Plugin"></a>
+
+### `Plugin`
+
+来自 `project-ultra`
+
+安装函数可返回清理函数。requires 声明必需插件的 id，顺序由宿主解析。
+
+```ts
+export interface Plugin {
+  readonly id: string;
+  readonly api: typeof pluginAPI;
+  readonly version?: string;
+  readonly requires?: readonly string[];
+  setup: (api: PluginContext) => void | Cancel;
+}
+```
+
+<a id="engine-PluginContext"></a>
+
+### `PluginContext`
+
+来自 `project-ultra`
+
+在一个游戏实例内注册可撤销的事件、定时器和共享服务。
+
+```ts
+export class PluginContext extends EventScope<GameEvents> {
+  readonly game: Game;
+  constructor(game: Game, id: string);
+  readonly memory: MemorySpace;
+  translations(pack: Catalog, priority?: number): Cancel;
+  forRooms(install: (visit: RoomVisit, scope: GameScope) => void | Cancel): Cancel;
+  forBattles(install: (battle: Encounter, scope: GameScope) => void | Cancel): Cancel;
+  forEnemies(install: (life: EnemyLife) => void | Cancel): Cancel;
+  forArenas(install: (arena: Arena, scope: GameScope) => void | Cancel): Cancel;
+  forWaves(install: (wave: BattleEvents['wave:start']) => void | Cancel): Cancel;
+  provide<T>(name: string, service: T): Cancel;
+  use<T>(name: string): T;
+}
+```
+
+#### `memory`
+
+可长期保留的插件数据视图。剧情战斗中每次操作都访问当前草稿，独立试战请使用 battle.memory。
+
+#### `translations`
+
+挂载插件自己的词典，卸载或安装回滚时撤销。
+
+#### `forRooms`
+
+立即接管当前和后续房间。首次激活前安装的插件只收到一次 start。
+
+#### `forBattles`
+
+在已有与未来的战斗中各安装一次。战斗结束、主动撤销或卸载插件都会清理资源。
+
+#### `forEnemies`
+
+按敌人实例安装。回调中的 scope 同时属于本插件和这名敌人。
+
+#### `forArenas`
+
+同时接管普通训练、剧情或手动构造的战场。离线录制与回放有独立实例。
+
+#### `forWaves`
+
+接管战斗中的弹幕，包括加载时已经开始的波次。
+
+#### `provide`
+
+以唯一名称提供能力。随插件卸载自动撤销。
+
+#### `use`
+
+获得依赖提供的服务。缺失时抛出带服务名的异常。
+
+<a id="engine-PluginHost"></a>
+
+### `PluginHost`
+
+来自 `project-ultra`
+
+按依赖顺序加载，按逆序卸载。有错误的插件和它的依赖方会被隔离。
+
+```ts
+export class PluginHost {
+  constructor(game: Game);
+  get ids(): string[];
+  has(id: string): boolean;
+  service<T>(name: string): T | undefined;
+  install(...plugins: Plugin[]): string[];
+  dependents(id: string): string[];
+  uninstall(id: string, cascade?: boolean): boolean;
+  dispose(): void;
+}
+```
+
+#### `install`
+
+同一批次可以乱序提交。返回本次成功安装的 id，重复、缺失依赖或循环引用写入诊断。
+
+#### `dependents`
+
+查询直接依赖当前插件的已安装插件。
+
+#### `uninstall`
+
+存在依赖方时默认拒绝卸载。cascade=true 会先移除依赖方。
+
+#### `dispose`
+
+逆序卸载，仅清理这个游戏实例。
+
 ## [src/engine/recruits.ts](../src/engine/recruits.ts)
 
 <a id="engine-Recruit"></a>
@@ -4342,8 +6760,10 @@ export class WaveRun {
   readonly encounter: string;
   readonly wave: number;
   readonly arena: Arena;
-  constructor(project: Project, encounter: string, wave: number);
-  static replay(project: Project, data: unknown, frame?: number): WaveRun;
+  readonly extensions: readonly Plugin[];
+  constructor(project: Project, encounter: string, wave: number, extensions?: readonly Plugin[]);
+  dispose(): void;
+  static replay(project: Project, data: unknown, frame?: number, extensions?: readonly Plugin[]): WaveRun;
   get frames(): number;
   get total(): number | undefined;
   get hits(): number;
@@ -4365,14 +6785,23 @@ export class WaveRun {
 }
 ```
 
+#### `extensions`
+
+创建时已明确安装的扩展。不会写进输入文件，也不随其他游戏实例的热装卸变化。
+
 #### `constructor`
 
 创建新的录制器。每次都调用项目波次工厂，确保闭包状态不与剧情或前一轮共享。
+
+#### `dispose`
+
+结束此次试跑，释放所有项目脚本、扩展和外部监听。已录制的输入仍可导出。
 
 #### `replay`
 
 校验并复制本地项目的输入，建立独立回放。
 
+- 参数 `extensions`　本地已信任的运行时扩展。不会从回放文件加载脚本。
 - 参数 `frame`　从头静默执行的帧数。0 表示第一帧之前。项目变更导致波次提前结束时停在实际末帧。
 定位会重现脚本的闭包、随机序列和按键边沿。长录像可从 0 开始分批调用 step。
 
@@ -4582,8 +7011,13 @@ export interface TextArea {
   lineHeight: number;
   rows: number;
   measure: (value: string) => number;
+  balance?: boolean;
 }
 ```
+
+#### `balance`
+
+仅对无手动断行的单页短句均衡行宽，优先在句末换行。保留原页数和行数。
 
 <a id="engine-paginate"></a>
 
@@ -4778,6 +7212,84 @@ export interface TileAnimation {
 export function tileFrame(set: TileSet, local: number, seconds: number): number;
 ```
 
+## [src/engine/transactions.ts](../src/engine/transactions.ts)
+
+<a id="engine-Quote"></a>
+
+### `Quote`
+
+来自 `project-ultra`
+
+按商品目录项或治疗服务报价。原价不随插件变化。
+
+```ts
+export type Quote = {
+    campaign: Campaign;
+    shop: Shop;
+    original: number;
+} & ({
+    kind: 'buy' | 'sell';
+    stock: number;
+    product: Readonly<Product>;
+} | {
+    kind: 'heal';
+});
+```
+
+<a id="engine-Transaction"></a>
+
+### `Transaction`
+
+来自 `project-ultra`
+
+交易快照。装备与物品的编号相对于项目目录，商店行号相对于当前商店。
+
+```ts
+export type Transaction = Readonly<{
+    kind: 'buy' | 'sell';
+    stock: number;
+    price: number;
+    product: Readonly<Product>;
+} | {
+    kind: 'heal';
+    price: number;
+} | {
+    kind: 'use';
+    item: number;
+    hero: number;
+} | {
+    kind: 'equip' | 'unequip';
+    hero: number;
+    gear: number;
+    slot: Slot;
+    previous?: number;
+} | {
+    kind: 'reward';
+    reward: Readonly<Reward>;
+}>;
+```
+
+<a id="engine-CampaignEvents"></a>
+
+### `CampaignEvents`
+
+来自 `project-ultra`
+
+before 可否决整个请求，after 只在真正扣款或修改资源后派发一次。target 为 kind。
+
+```ts
+export interface CampaignEvents {
+  'campaign:before': {
+      campaign: Campaign;
+      action: Transaction;
+  };
+  'campaign:after': {
+      campaign: Campaign;
+      action: Transaction;
+  };
+}
+```
+
 ## [src/engine/typewriter.ts](../src/engine/typewriter.ts)
 
 <a id="engine-Glyph"></a>
@@ -4872,6 +7384,26 @@ export interface WorldSave {
   variables?: Record<string, number>;
   conversation?: Cursor;
   agents?: AgentSave[];
+  objects?: ObjectChange[];
+  speaker?: Entity | 'base';
+}
+```
+
+<a id="engine-WorldContext"></a>
+
+### `WorldContext`
+
+来自 `project-ultra`
+
+宿主可共享事件总线、脚本记忆，并推迟首次入场到所有插件装载之后。
+
+```ts
+export interface WorldContext {
+  owner?: Lifetime;
+  events?: GameBus;
+  memory?: Memory;
+  deferStart?: boolean;
+  prefabs?: Prefabs;
 }
 ```
 
@@ -4886,13 +7418,36 @@ export interface WorldSave {
 ```ts
 export class World {
   readonly i18n: I18n;
-  constructor(rooms: readonly Room[], followerCount?: number, grant?: (reward: Reward) => void, i18n?: I18n, signal?: SignalSink);
+  readonly events: GameBus;
+  readonly memory: Memory;
+  readonly interactions: Pipeline<Interaction, {
+      world: World;
+      npc: NPC;
+      distance: number;
+  }>;
+  get active(): boolean;
+  get scene(): GameScope;
+  get lineRevision(): number;
+  constructor(rooms: readonly Room[], followerCount?: number, grant?: (reward: Reward) => void, i18n?: I18n, signal?: SignalSink, context?: WorldContext);
+  activate(reason?: 'start' | 'travel' | 'restore', from?: string): void;
   get room(): Room;
   get hero(): Readonly<Actor>;
   get followers(): readonly Readonly<Actor>[];
   get trail(): readonly Readonly<Footprint>[];
   get npcs(): readonly NPC[];
   agent(id: string): Readonly<AgentSave> | undefined;
+  registerPrefab(key: string, factory: Prefab): () => void;
+  entity(id: string, room?: string): Entity | undefined;
+  place(value: Omit<Entity, 'room'> & {
+      room?: string;
+  }): boolean;
+  remove(id: string, room?: string): boolean;
+  resetObject(id: string, room?: string): boolean;
+  get focus(): {
+      npc: NPC;
+      rules: Interaction;
+      distance: number;
+  } | undefined;
   get nearby(): NPC | undefined;
   get dialogue(): {
       speaker: string;
@@ -4900,6 +7455,9 @@ export class World {
       choices: {
           text: string;
           lines?: readonly import("./world.ts").Line[];
+          emit?: `user:${string}`;
+          data?: import("./index.ts").SaveValue;
+          run?: (action: import("./index.ts").StoryAction) => void;
           set?: string;
           clear?: string;
           encounter?: string;
@@ -4929,12 +7487,29 @@ export class World {
   value(name: string): number;
   has(flag: string): boolean;
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void;
+  interact(id: string): boolean;
   travel(id: string, spawn?: Point, facing?: Direction): boolean;
   resume(won: boolean, spared?: boolean, outcomes?: Omit<Verdict, 'spared'>): void;
   save(): WorldSave;
   restore(value: unknown): boolean;
 }
 ```
+
+#### `interactions`
+
+调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。
+
+#### `active`
+
+当前场景是否已经派发入场事件且尚未释放。
+
+#### `scene`
+
+房间切换和读档时自动结束的本地作用域。
+
+#### `lineRevision`
+
+对话游标每次切换时增加，可区分文案相同的连续台词。
 
 #### `constructor`
 
@@ -4943,6 +7518,10 @@ export class World {
 - 参数 `rooms`　房间列表，运行期间请保持内容不变。
 - 参数 `grant`　处理物品奖励的宿主回调，使用 Game 时自动接入钱包与背包。
 - 参数 `followerCount`　跟随主角的队员人数，默认零人。
+
+#### `activate`
+
+发出一次入场事件。恢复存档时不会重放对话效果。
 
 #### `room`
 
@@ -4968,9 +7547,33 @@ export class World {
 
 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。
 
+#### `registerPrefab`
+
+注册额外的模板，注销后现有实例仍能使用，包含它的存档需要对应插件才能载入。
+
+#### `entity`
+
+查询某个房间的持久化实例描述，不暴露底层可变对象。
+
+#### `place`
+
+创建或替换可交互对象，默认在当前房间。传入其他 room 可安排异地后果。
+
+#### `remove`
+
+移除指定对象，离开房间和存档后仍然生效。
+
+#### `resetObject`
+
+清除实例覆盖，恢复原始地图中的对象或空位。
+
+#### `focus`
+
+当前手动交互的对象、最终规则和实际距离。
+
 #### `nearby`
 
-最近的可交互对象，交互距离为 68 像素。
+当前手动交互对象。默认选择 68 像素内最近的可见对象。
 
 #### `dialogue`
 
@@ -5016,6 +7619,10 @@ export class World {
 - 参数 `held`　持续动作，方向移动，back 加速。
 - 参数 `pressed`　新按下的动作，ok 交互或确认，方向选择分支。
 
+#### `interact`
+
+由脚本主动与可见对象交互。距离和按键限制只作用于手动交互。
+
 #### `travel`
 
 在空闲时传送整支队伍。校验失败或有未结束事件时保留原场景。
@@ -5041,6 +7648,211 @@ export class World {
 
 - 参数 `value`　save 的返回值或相应的 JSON 解析结果。
 - **返回值**　恢复成功返回 true。无效数据返回 false，保留原进度。
+
+## [src/engine/world/events.ts](../src/engine/world/events.ts)
+
+<a id="engine-StoryFacts"></a>
+
+### `StoryFacts`
+
+来自 `project-ultra`
+
+条件函数只根据本次计算的快照求值，恢复存档时同样可用。
+
+```ts
+export interface StoryFacts {
+  has: (flag: string) => boolean;
+  value: (variable: string) => number;
+  read: (space: string, key: string) => SaveValue | undefined;
+}
+```
+
+<a id="engine-StoryAction"></a>
+
+### `StoryAction`
+
+来自 `project-ultra`
+
+已选取的剧情动作。自动台词、选择、战后结果和手动写入走同一条管线。
+
+```ts
+export interface StoryAction {
+  world: World;
+  event: Event;
+  npc?: string;
+  verdict?: Verdict;
+}
+```
+
+<a id="engine-DialogueDecision"></a>
+
+### `DialogueDecision`
+
+来自 `project-ultra`
+
+允许在交互前取消、在提交前改选分支。index 为可见下标。
+
+```ts
+export interface DialogueDecision {
+  world: World;
+  npc: string;
+  line: Line;
+  index: number;
+  choice?: Choice;
+}
+```
+
+<a id="engine-Travel"></a>
+
+### `Travel`
+
+来自 `project-ultra`
+
+房间切换请求，执行前可改目的地、出生点和朝向。
+
+```ts
+export interface Travel {
+  world: World;
+  from: string;
+  to: string;
+  spawn?: Point;
+  facing?: Direction;
+}
+```
+
+<a id="engine-WorldInput"></a>
+
+### `WorldInput`
+
+来自 `project-ultra`
+
+可拦截的探索输入及步长。
+
+```ts
+export interface WorldInput {
+  world: World;
+  dt: number;
+  held: ReadonlySet<string>;
+  pressed: ReadonlySet<string>;
+}
+```
+
+<a id="engine-ObjectRequest"></a>
+
+### `ObjectRequest`
+
+来自 `project-ultra`
+
+放置、移除或恢复地图对象。instance 在 put 时可被修改。
+
+```ts
+export interface ObjectRequest {
+  world: World;
+  room: string;
+  id: string;
+  action: 'put' | 'remove' | 'reset';
+  instance?: Entity;
+}
+```
+
+<a id="engine-RoomVisit"></a>
+
+### `RoomVisit`
+
+来自 `project-ultra`
+
+插件可以在入场时绑定，也可以在运行期间接管已经存在的场景。
+
+```ts
+export interface RoomVisit {
+  world: World;
+  room: Room;
+  from?: string;
+  reason: 'start' | 'travel' | 'restore' | 'attach';
+}
+```
+
+<a id="engine-WorldEvents"></a>
+
+### `WorldEvents`
+
+来自 `project-ultra`
+
+地图、场景、剧情控制和追击的内置事件。
+
+```ts
+export interface WorldEvents {
+  'object:before': ObjectRequest;
+  'object:change': ObjectRequest & {
+      before?: NPC;
+      after?: NPC;
+  };
+  'world:motion': {
+      world: World;
+      dt: number;
+  };
+  'sense:enter': Observation;
+  'sense:stay': Observation;
+  'sense:leave': Observation;
+  'world:input': WorldInput;
+  'world:step': WorldInput;
+  'room:before': Travel;
+  'room:leave': Travel;
+  'room:enter': RoomVisit & {
+      reason: 'start' | 'travel' | 'restore';
+  };
+  'npc:before': {
+      world: World;
+      npc: NPC;
+      source: 'key' | 'contact' | 'script';
+  };
+  'npc:signal': {
+      world: World;
+      npc: NPC;
+      signal: FieldSignal;
+  };
+  'npc:interact': {
+      world: World;
+      npc: NPC;
+      source: 'key' | 'contact' | 'script';
+  };
+  'dialogue:line': {
+      world: World;
+      npc: string;
+      line: Dialogue;
+  };
+  'dialogue:focus': {
+      world: World;
+      npc: string;
+      index: number;
+  };
+  'dialogue:before': DialogueDecision;
+  'dialogue:commit': DialogueDecision;
+  'dialogue:end': {
+      world: World;
+      npc: string;
+  };
+  'script:before': StoryAction;
+  'script:after': StoryAction;
+  'shop:open': {
+      world: World;
+      id: string;
+  };
+  'shop:close': {
+      world: World;
+      id: string;
+  };
+  'scene:start': {
+      world: World;
+      id: string;
+  };
+  'scene:end': {
+      world: World;
+      id: string;
+      skipped: boolean;
+  };
+}
+```
 
 ## [src/engine/world/model.ts](../src/engine/world/model.ts)
 
@@ -5142,6 +7954,8 @@ export type Condition = {
 } | {
     flag: string;
 } | {
+    test: (facts: StoryFacts) => boolean;
+} | {
     all: readonly Condition[];
 } | {
     any: readonly Condition[];
@@ -5192,6 +8006,9 @@ export interface Verdict {
 
 ```ts
 export interface Event {
+  emit?: `user:${string}`;
+  data?: SaveValue;
+  run?: (action: StoryAction) => void;
   set?: string;
   clear?: string;
   encounter?: string;
@@ -5204,6 +8021,14 @@ export interface Event {
   onPacify?: string;
 }
 ```
+
+#### `emit`
+
+提交时触发的开放事件，data 只携带可序列化的参数。
+
+#### `run`
+
+TypeScript 剧本可直接编写同步动作。
 
 <a id="engine-Choice"></a>
 
@@ -5328,6 +8153,28 @@ export interface Patrol {
 }
 ```
 
+<a id="engine-Interaction"></a>
+
+### `Interaction`
+
+来自 `project-ultra`
+
+手动交互规则。优先级高的对象优先，同级选最近；提示偏移从脚底起算，向右、向下为正。
+
+```ts
+export interface Interaction {
+  reach?: number;
+  priority?: number;
+  enabled?: boolean;
+  promptX?: number;
+  promptY?: number;
+}
+```
+
+#### `reach`
+
+默认 68 像素。设为 0 时只接受脚底重合。
+
 <a id="engine-NPC"></a>
 
 ### `NPC`
@@ -5339,15 +8186,23 @@ export interface Patrol {
 ```ts
 export interface NPC extends Point, Gate {
   id: string;
+  prefab?: string;
+  tags?: readonly string[];
+  data?: SaveValue;
   name: string;
   lines: readonly Line[];
   hiddenBy?: string;
   zone?: Rect;
   patrol?: Patrol;
+  interaction?: Interaction;
   touch?: number;
   passable?: boolean;
 }
 ```
+
+#### `prefab`
+
+实例的模板、分类标签与自定义数据。动态对象通过 World.place 更新。
 
 #### `zone`
 
@@ -5411,6 +8266,75 @@ export interface Dialogue extends Presentation {
 }
 ```
 
+## [src/engine/world/objects.ts](../src/engine/world/objects.ts)
+
+签名中使用的本地类型
+
+```ts
+type Slot = {
+    entry: ObjectChange;
+    actor?: NPC;
+};
+type Layer = Map<string, Slot>;
+```
+
+<a id="engine-Entity"></a>
+
+### `Entity`
+
+来自 `project-ultra`
+
+世界中一个可持久化的实例。房间内 id 唯一，可覆盖作者放置的同名对象。
+
+```ts
+export interface Entity extends Point {
+  room: string;
+  id: string;
+  prefab: string;
+  data?: SaveValue;
+}
+```
+
+<a id="engine-ObjectChange"></a>
+
+### `ObjectChange`
+
+来自 `project-ultra`
+
+创建或替换对象，或移除原地图上的对象。
+
+```ts
+export type ObjectChange = Entity | {
+    room: string;
+    id: string;
+    removed: true;
+};
+```
+
+<a id="engine-Prefab"></a>
+
+### `Prefab`
+
+来自 `project-ultra`
+
+模板可直接给出 NPC 配置，或根据实例数据创建配置。工厂必须是同步纯函数。
+
+```ts
+export type Prefab = Omit<NPC, 'x' | 'y' | 'id' | 'prefab' | 'data'> | ((instance: Readonly<Entity>) => Omit<NPC, 'x' | 'y' | 'id' | 'prefab' | 'data'>);
+```
+
+<a id="engine-Prefabs"></a>
+
+### `Prefabs`
+
+来自 `project-ultra`
+
+项目内稳定的模板键名表，文件中不保存回调函数。
+
+```ts
+export type Prefabs = Readonly<Record<string, Prefab>>;
+```
+
 ## [src/engine/world/pursuit.ts](../src/engine/world/pursuit.ts)
 
 <a id="engine-Behaviour"></a>
@@ -5470,6 +8394,93 @@ export interface AgentSave extends Actor {
 }
 ```
 
+## [src/engine/world/sensors.ts](../src/engine/world/sensors.ts)
+
+<a id="engine-Subject"></a>
+
+### `Subject`
+
+来自 `project-ultra`
+
+主角为 $hero，跟随者从 $ally1 开始，其余 id 取自 NPC。
+
+```ts
+export interface Subject extends Point {
+  id: string;
+  kind: 'hero' | 'ally' | 'npc';
+  dir: Direction;
+  npc?: NPC;
+}
+```
+
+<a id="engine-SubjectFilter"></a>
+
+### `SubjectFilter`
+
+来自 `project-ultra`
+
+使用 id 或函数按阵营、模板、存档状态等筛选对象。
+
+```ts
+export type SubjectFilter = string | ((subject: Subject, world: World) => boolean);
+```
+
+<a id="engine-Sensor"></a>
+
+### `Sensor`
+
+来自 `project-ultra`
+
+视野、距离、遮挡与额外谓词同时满足时，该对象对被视作处于范围内。
+
+```ts
+export interface Sensor {
+  id: string;
+  from: SubjectFilter;
+  to: SubjectFilter;
+  radius: number;
+  fov?: number;
+  throughWalls?: boolean;
+  when?: (pair: Observation) => boolean;
+  repeat?: number;
+}
+```
+
+#### `repeat`
+
+处于范围内时定期报告，单位为秒。省略则只报告进出边沿。
+
+<a id="engine-Observation"></a>
+
+### `Observation`
+
+来自 `project-ultra`
+
+可见性变化时刻的两个角色、距离和持续时间。
+
+```ts
+export interface Observation {
+  world: World;
+  sensor: string;
+  from: Subject;
+  to: Subject;
+  distance: number;
+  duration: number;
+}
+```
+
+<a id="engine-watch"></a>
+
+### `watch`
+
+来自 `project-ultra`
+
+绑定到当前房间。离场时自动停止，传入插件作用域后卸载插件也会停止。
+
+```ts
+export function watch(world: World, sensor: Sensor, owner?: Lifetime): Cancel;
+```
+
 ## [src/engine/world/sight.ts](../src/engine/world/sight.ts)
 
 <a id="engine-Observer"></a>
@@ -5527,6 +8538,12 @@ export function island(p: Pixel): void;
 ```
 
 ## [src/kit/art/pixel.ts](../src/kit/art/pixel.ts)
+
+签名中使用的本地类型
+
+```ts
+type Vertex = [number, number];
+```
 
 <a id="kit-random"></a>
 
@@ -5590,6 +8607,18 @@ export class Pixel {
 
 ```ts
 export function layer(draw: (p: Pixel) => void, width?: number, height?: number): HTMLCanvasElement;
+```
+
+<a id="kit-facet"></a>
+
+### `facet`
+
+来自 `project-ultra/kit`
+
+用扫描线填充整数像素多边形，顶点按边界顺序给出，末点自动连回起点。
+
+```ts
+export function facet(p: Pixel, color: string, ...v: Vertex[]): void;
 ```
 
 ## [src/kit/art/sky.ts](../src/kit/art/sky.ts)
@@ -5772,9 +8801,10 @@ type Palette = Readonly<Record<string, string>>;
 - 参数 `y`　脚底中心纵坐标。
 - 参数 `time`　动画时钟，单位为秒。
 - 参数 `pose`　待机、防御、受击、进攻、倒下或行走。
+- 参数 `action`　当前行动的离散武器帧。缺省值用于静态预览。
 
 ```ts
-export function drawParty(c: CanvasRenderingContext2D, i: number, x: number, y: number, time: number, pose: Pose): void;
+export function drawParty(c: CanvasRenderingContext2D, i: number, x: number, y: number, time: number, pose: Pose, action?: ActionPose): void;
 ```
 
 ## [src/kit/sprites.ts](../src/kit/sprites.ts)
@@ -5852,6 +8882,86 @@ export function drawWalker(c: Canvas, i: number, actor: Readonly<Actor>, time: n
 export function drawPortrait(c: Canvas, index: number, t: number, talking: boolean, mood?: string): void;
 ```
 
+## [src/player/activity.ts](../src/player/activity.ts)
+
+<a id="player-ActivityView"></a>
+
+### `ActivityView`
+
+来自 `project-ultra/player`
+
+默认接着底层游戏画面绘制，可先填满整屏替换底图。
+
+```ts
+export interface ActivityView extends ActivityOptions {
+  draw: (c: Ink, activity: Activity) => void;
+}
+```
+
+<a id="player-present"></a>
+
+### `present`
+
+来自 `project-ultra/player`
+
+以当前模式的作用域启动可绘制活动。帧间状态由 step、start 和 end 维护。
+
+```ts
+export function present(owner: GameScope, options: ActivityView): Activity;
+```
+
+<a id="player-drawActivity"></a>
+
+### `drawActivity`
+
+来自 `project-ultra/player`
+
+自定义 Canvas 宿主在场景和 UI 之后调用。重绘不会提前结算。
+
+```ts
+export function drawActivity(c: Ink, events: GameBus): void;
+```
+
+## [src/player/arena/contacts.ts](../src/player/arena/contacts.ts)
+
+<a id="player-ContactPainter"></a>
+
+### `ContactPainter`
+
+来自 `project-ultra/player`
+
+在战斗框坐标中绘制一次接触，progress 从 0 到 1，返回 true 表示完全替换。
+
+```ts
+export type ContactPainter = (c: Ink, event: Readonly<Contact>, progress: number, a: Arena) => boolean;
+```
+
+## [src/player/arena/heart.ts](../src/player/arena/heart.ts)
+
+<a id="player-SoulPainter"></a>
+
+### `SoulPainter`
+
+来自 `project-ultra/player`
+
+原点为心的中心，已处理弹跳与方向，intensity 在 0–1 之间。
+
+```ts
+export type SoulPainter = (c: Ink, a: Arena, color: string, intensity: number) => void;
+```
+
+<a id="player-heartShield"></a>
+
+### `heartShield`
+
+来自 `project-ultra/player`
+
+空心护盾按擦弹强度从亮白回落到灵魂本色，不扩大受击范围。
+
+```ts
+export const heartShield: SoulPainter;
+```
+
 ## [src/player/arena/view.ts](../src/player/arena/view.ts)
 
 <a id="player-ArenaView"></a>
@@ -5865,11 +8975,26 @@ export function drawPortrait(c: Canvas, index: number, t: number, talking: boole
 ```ts
 export interface ArenaView {
   hitboxes?: boolean;
+  drawGraze?: SoulPainter | false;
+  drawSoul?: SoulPainter;
+  drawContact?: import('./contacts.ts').ContactPainter;
   batch?: boolean;
   customKinds?: readonly string[];
   drawBullet?: (c: Ink, b: Bullet, a: Arena) => boolean;
 }
 ```
+
+#### `drawGraze`
+
+擦弹画笔位于弹幕下方，false 只关闭外沿，不影响判定与计分。
+
+#### `drawSoul`
+
+自定义灵魂本体，强度为无敌闪烁透明度。
+
+#### `drawContact`
+
+每次接触的粒子效果。返回 true 代替默认火花。
 
 #### `batch`
 
@@ -5892,6 +9017,20 @@ export function drawArena(c: Ink, a: Arena, options?: ArenaView): void;
 ```
 
 ## [src/player/audio.ts](../src/player/audio.ts)
+
+<a id="player-playEffect"></a>
+
+### `playEffect`
+
+来自 `project-ultra/player`
+
+在音效总线上即时播放自己的合成音色层或录音，不占用内置事件名。
+
+整组校验通过后才安排第一个声部。设备未解锁、静音或暂停时返回 false。
+
+```ts
+export function playEffect(source: readonly Tone[] | AudioEffect): boolean;
+```
 
 <a id="player-unlock"></a>
 
@@ -6012,7 +9151,8 @@ export type PartyPose = 'idle' | 'guard' | 'hit' | 'attack' | 'ko' | 'walk' | 'c
 export interface Skin {
   colors: string[];
   arena?: ArenaView;
-  drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose): void;
+  bubbles?: BubbleTheme;
+  drawParty(c: Ink, i: number, x: number, y: number, time: number, pose: PartyPose, action?: ActionPose): void;
   drawEnemy(c: Ink, i: number, x: number, y: number, time: number, mercy: number, encounter: Encounter, pose: EnemyPose): void;
   drawMap(c: Ink, game: Game, time: number): void;
   background?(c: Ink, time: number, encounter: Encounter): void;
@@ -6033,6 +9173,170 @@ export interface Skin {
 
 ```ts
 export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story?: boolean): void;
+```
+
+## [src/player/bubbles.ts](../src/player/bubbles.ts)
+
+<a id="player-BubbleStyle"></a>
+
+### `BubbleStyle`
+
+来自 `project-ultra/player`
+
+逻辑像素。area 可以明确指定整个气泡的可用区域，默认避开队伍和说话者。
+
+```ts
+export interface BubbleStyle extends Typeface {
+  area?: Partial<Rect>;
+  width?: number;
+  height?: number;
+  maxWidth?: number;
+  padding?: number;
+  rows?: number;
+  balance?: boolean;
+  align?: 'left' | 'center' | 'right';
+  offset?: Partial<Point>;
+  tail?: number;
+  background?: string;
+  border?: string;
+  color?: string;
+  draw?: BubblePainter;
+}
+```
+
+#### `balance`
+
+默认均衡单页短句，显式换行时始终尊重原稿。
+
+<a id="player-BubbleTheme"></a>
+
+### `BubbleTheme`
+
+来自 `project-ultra/player`
+
+多种气泡的注册表。按默认值、台词组件名、动态解析结果依次覆盖。
+
+```ts
+export interface BubbleTheme {
+  base?: BubbleStyle;
+  variants?: Readonly<Record<string, BubbleStyle>>;
+  resolve?: (battle: Encounter, line: SpeechFrame) => BubbleStyle | undefined;
+}
+```
+
+<a id="player-BubbleLayout"></a>
+
+### `BubbleLayout`
+
+来自 `project-ultra/player`
+
+排版后再绘制，同一行文字全部显现前不改变换行或气泡尺寸。
+
+```ts
+export interface BubbleLayout {
+  area: Rect;
+  body: Rect;
+  tip: Point;
+  anchor: Point;
+  size: number;
+  lineHeight: number;
+  padding: number;
+  ends: readonly number[];
+  pages: readonly (readonly Letter[])[];
+}
+```
+
+<a id="player-BubbleView"></a>
+
+### `BubbleView`
+
+来自 `project-ultra/player`
+
+给组件的绘图参数。可复用外框、打印文字或两者，也可以完全替换。
+
+```ts
+export interface BubbleView extends BubbleLayout {
+  battle: Encounter;
+  line: SpeechFrame;
+  style: BubbleStyle;
+  page: number;
+  letters: readonly Letter[];
+  drawBody: () => void;
+  drawText: () => void;
+  drawDefault: () => void;
+}
+```
+
+<a id="player-BubblePainter"></a>
+
+### `BubblePainter`
+
+来自 `project-ultra/player`
+
+自定义组件通过参数访问画布与实时说话者。
+
+```ts
+export type BubblePainter = (c: Ink, view: BubbleView) => void;
+```
+
+<a id="player-foeAnchor"></a>
+
+### `foeAnchor`
+
+来自 `project-ultra/player`
+
+敌人立绘与台词指向使用同一个锚点。
+
+```ts
+export function foeAnchor(count: number, index: number, shift?: number, entrance?: number): Point;
+```
+
+<a id="player-invalidateBubble"></a>
+
+### `invalidateBubble`
+
+来自 `project-ultra/player`
+
+字体或 Canvas 的文字度量变化时失效。只清除此画布。
+
+```ts
+export function invalidateBubble(c: Ink): void;
+```
+
+<a id="player-layoutBubble"></a>
+
+### `layoutBubble`
+
+来自 `project-ultra/player`
+
+计算气泡及分页。左栏预留队伍可见范围，右端的尖角靠近实际发言者。
+
+```ts
+export function layoutBubble(c: Ink, line: SpeechFrame, anchor: Point, party: number, foes: number, style?: BubbleStyle): BubbleLayout;
+```
+
+<a id="player-prepareSpeech"></a>
+
+### `prepareSpeech`
+
+来自 `project-ultra/player`
+
+宿主在逻辑步前将页界交给打字机，不在绘制时推进战斗。
+
+```ts
+export function prepareSpeech(c: Ink, b: Encounter, theme?: BubbleTheme): void;
+```
+
+<a id="player-balloon"></a>
+
+### `balloon`
+
+来自 `project-ultra/player`
+
+渲染发言者的气泡组件，不存在发言者时忽略。
+
+```ts
+export function balloon(c: Ink, b: Encounter, positions: readonly Point[], theme?: BubbleTheme): void;
 ```
 
 ## [src/player/cache.ts](../src/player/cache.ts)
@@ -6077,6 +9381,283 @@ export class SpriteCache {
 在目标画布的 (x,y) 处合成缓存帧。目标变换、透明度、裁剪仍由调用方控制。
 
 - 参数 `paint`　仅在未命中时调用，绘制到独立透明画布的局部坐标。
+
+## [src/player/dialogue-layout.ts](../src/player/dialogue-layout.ts)
+
+<a id="player-DialogueStyle"></a>
+
+### `DialogueStyle`
+
+来自 `project-ultra/player`
+
+对话卡片的外观。bounds 按 768 × 432 的逻辑像素给出。
+
+```ts
+export interface DialogueStyle extends Typeface {
+  bounds?: Partial<Rect>;
+  portraitSize?: number;
+  nameSize?: number;
+  choiceSize?: number;
+  choicesPerRow?: number;
+  background?: string;
+  border?: string;
+  speakerColor?: string;
+  selectedColor?: string;
+  draw?: (c: Ink, panel: DialoguePanel) => void;
+}
+```
+
+<a id="player-DialogueTheme"></a>
+
+### `DialogueTheme`
+
+来自 `project-ultra/player`
+
+主题可按角色、剧情节点或语言切换排版。
+
+```ts
+export type DialogueTheme = DialogueStyle | ((line: Dialogue) => DialogueStyle | undefined);
+```
+
+<a id="player-ChoiceArea"></a>
+
+### `ChoiceArea`
+
+来自 `project-ultra/player`
+
+按钮及翻页控件共享的可点击区域。index 是选择目标。
+
+```ts
+export interface ChoiceArea extends Rect {
+  index: number;
+  action: 'choice' | 'previous' | 'next';
+}
+```
+
+<a id="player-DialoguePanel"></a>
+
+### `DialoguePanel`
+
+来自 `project-ultra/player`
+
+传给自定义绘制器的当前页快照。drawDefault 可在底图或覆盖物之间调用。
+
+```ts
+export interface DialoguePanel {
+  line: Dialogue;
+  time: number;
+  layout: DialogueLayout;
+  letters: readonly Letter[];
+  shown: number;
+  page: number;
+  pages: number;
+  complete: boolean;
+  drawDefault: () => void;
+}
+```
+
+<a id="player-DialogueLayout"></a>
+
+### `DialogueLayout`
+
+来自 `project-ultra/player`
+
+已为头像、姓名、正文和翻页条分配独立空间的布局。
+
+```ts
+export interface DialogueLayout {
+  bounds: Rect;
+  face?: Rect;
+  left: number;
+  right: number;
+  nameY: number;
+  nameSize: number;
+  body: Rect;
+  size: number;
+  rows: number;
+  lineHeight: number;
+  choiceSize: number;
+  buttons: ChoiceArea[];
+}
+```
+
+<a id="player-layoutDialogue"></a>
+
+### `layoutDialogue`
+
+来自 `project-ultra/player`
+
+在对话框范围内计算页面、光标、选项与左右箭头。所有按钮只占用文字栏。
+
+```ts
+export function layoutDialogue(line: Dialogue, hasFace: boolean, style?: DialogueStyle): DialogueLayout;
+```
+
+## [src/player/dialogue.ts](../src/player/dialogue.ts)
+
+<a id="player-Portrait"></a>
+
+### `Portrait`
+
+来自 `project-ultra/player`
+
+头像绘制函数。原点在 88×88 区域中心。
+
+```ts
+export type Portrait = (c: Ink, key: string, time: number, speaking: boolean, expression?: string) => void;
+```
+
+<a id="player-DialogueBox"></a>
+
+### `DialogueBox`
+
+来自 `project-ultra/player`
+
+管理分页、逐字声线和快进。只在最后一页播放完毕后向剧情层发送确认。
+
+```ts
+export class DialogueBox {
+  reset(): void;
+  invalidate(): void;
+  layout(c: Ink, d: Dialogue, portrait?: Portrait, theme?: DialogueTheme, game?: Game): void;
+  get geometry(): DialogueLayout | undefined;
+  advance(dt: number, pressed: ReadonlySet<string>, held: ReadonlySet<string>): boolean;
+  get complete(): boolean;
+  pickTarget(x: number, y: number): import("./dialogue-layout.ts").ChoiceArea | undefined;
+  pick(x: number, y: number, _d: Dialogue): number | undefined;
+  draw(c: Ink, d: Dialogue, t: number, portrait?: Portrait): void;
+}
+```
+
+#### `reset`
+
+离开对话或读档时清空播放进度。
+
+#### `invalidate`
+
+清除字宽缓存。异步字体加载后由宿主调用。
+
+#### `layout`
+
+逐字换行。选项翻页不重置正文，字体变化时保留已经读到的位置。
+
+#### `geometry`
+
+当前布局，适用于无障碍层或独立指针输入。
+
+#### `advance`
+
+返回 true 表示按键用于翻页或快进。
+
+#### `complete`
+
+只有当前台词最后一页显字完毕后才能提交分支。
+
+#### `pickTarget`
+
+返回命中的控件。隐藏的选项、头像和留白都不可点击。
+
+#### `pick`
+
+兼容只需要目标下标的宿主。
+
+#### `draw`
+
+绘制姓名、头像、彩色文字与分支。主题可以包裹或完全替换绘制。
+
+## [src/player/effects/particles.ts](../src/player/effects/particles.ts)
+
+<a id="player-ParticlePainter"></a>
+
+### `ParticlePainter`
+
+来自 `project-ultra/player`
+
+返回 true 接管本粒子。progress 从 0 增至 1。
+
+```ts
+export type ParticlePainter<T = unknown> = (c: Ink, p: Readonly<Particle<T>>, progress: number) => boolean;
+```
+
+<a id="player-drawParticles"></a>
+
+### `drawParticles`
+
+来自 `project-ultra/player`
+
+默认支持 point、star、streak，像素取整，不调用脚本的 update。
+
+```ts
+export function drawParticles<T>(c: Ink, field: Particles<T>, paint?: ParticlePainter<T>): void;
+```
+
+## [src/player/effects/windup.ts](../src/player/effects/windup.ts)
+
+<a id="player-ActionPose"></a>
+
+### `ActionPose`
+
+来自 `project-ultra/player`
+
+当前队员行动的局部时间。age 负值表示尚未命中。frame 从蓄力到复位取 0 至 5。
+
+```ts
+export interface ActionPose {
+  result: ActionResult;
+  age: number;
+  progress: number;
+  reach: number;
+  frame: number;
+}
+```
+
+<a id="player-actionPose"></a>
+
+### `actionPose`
+
+来自 `project-ultra/player`
+
+只读采样一条正在进行的行动。命中点取进度 1，收势结束为 2。
+
+```ts
+export function actionPose(b: Encounter): ActionPose | undefined;
+```
+
+## [src/player/extensions.ts](../src/player/extensions.ts)
+
+<a id="player-Extensions"></a>
+
+### `Extensions`
+
+来自 `project-ultra/player`
+
+同一份扩展在每个场景宿主中分别 setup，不共享作用域、进度或计时器。
+
+```ts
+export class Extensions {
+  get ids(): string[];
+  snapshot(): readonly Plugin[];
+  get size(): number;
+  install(...plugins: Plugin[]): string[];
+  uninstall(id: string, cascade?: boolean): boolean;
+}
+```
+
+#### `ids`
+
+仅列出通过此接口安装的扩展，项目内置插件由项目作者管理。
+
+#### `snapshot`
+
+为独立录像锁定当前已加载的本地扩展列表。
+
+#### `install`
+
+批量安装，先解析依赖。任一实例安装失败会卸载本次注册并恢复各实例的脚本记忆和事件随机流。
+
+#### `uninstall`
+
+只有在没有依赖方时才卸载。cascade 允许递归移除本次会话安装的其他扩展。
 
 ## [src/player/frames.ts](../src/player/frames.ts)
 
@@ -6247,6 +9828,7 @@ export type Mode = 'world' | 'battle' | 'practice';
 
 ```ts
 export class Player {
+  readonly extensions: Extensions;
   readonly input: Input;
   readonly canvas: HTMLCanvasElement;
   readonly skin: Theme;
@@ -6261,6 +9843,9 @@ export class Player {
   get speed(): number;
   set speed(value: number);
   sound: boolean;
+  get activity(): import("../engine/index.ts").Activity | undefined;
+  get failure(): Readonly<Incident> | undefined;
+  get signal(): AbortSignal;
   constructor(canvas: HTMLCanvasElement, project: Project, skin: Theme, encounterId?: string);
   get encounterId(): string;
   selectEncounter(id: string): void;
@@ -6299,6 +9884,18 @@ export class Player {
 #### `speed`
 
 调整每秒运行的逻辑帧数，不改变单帧碰撞步长。
+
+#### `activity`
+
+当前显示实例的临时活动。回放使用单独的确定性输入。
+
+#### `failure`
+
+当前运行循环暂停的异常。恢复播放或单步调试会重试，历史记录仍留在相应实例的诊断中。
+
+#### `signal`
+
+播放器卸载时通知工作台和宿主释放各自拥有的内容。
 
 #### `constructor`
 
@@ -6409,6 +10006,173 @@ export class Player {
 export function populateLanguages(field: HTMLSelectElement, tr: I18n, preferred?: string | null, available?: readonly string[]): string;
 ```
 
+## [src/player/layers.ts](../src/player/layers.ts)
+
+<a id="player-Painter"></a>
+
+### `Painter`
+
+来自 `project-ultra/player`
+
+调用 next() 绘制下一层。可以在前后绘制、设置变换，或省略 next 完全接管。
+
+```ts
+export type Painter<T> = (view: Readonly<T>, next: () => void) => void;
+```
+
+<a id="player-PaintLayer"></a>
+
+### `PaintLayer`
+
+来自 `project-ultra/player`
+
+一类可装饰的绘图组件。注册按事件总线实例隔离，作用域释放时撤销。
+
+```ts
+export class PaintLayer<T extends {
+    c: Ink;
+}> {
+  readonly name: string;
+  constructor(name: string);
+  wrap(scope: GameScope, paint: Painter<T>, priority?: number): Cancel;
+  active(events: GameBus): boolean;
+  draw(events: GameBus, view: T, base: () => void): void;
+}
+```
+
+#### `wrap`
+
+高优先级在最外层，同优先级先注册的在外层。
+
+#### `active`
+
+大量弹体走批绘时可据此避免构造每个视图。
+
+#### `draw`
+
+在当前画布栈上绘制。失效的自定义层自动注销，默认内容最多补画一次。
+
+<a id="player-WorldView"></a>
+
+### `WorldView`
+
+来自 `project-ultra/player`
+
+宿主地图视图。底图、过场、对白、物品栏和角色使用同一个游戏实例。
+
+```ts
+export type WorldView = {
+    c: Ink;
+    game: Game;
+    time: number;
+};
+```
+
+<a id="player-BattleView"></a>
+
+### `BattleView`
+
+来自 `project-ultra/player`
+
+战斗视图。time 只供表现使用，逻辑时刻请读 battle.elapsed 或 arena.time。
+
+```ts
+export type BattleView = {
+    c: Ink;
+    battle: Encounter;
+    time: number;
+};
+```
+
+<a id="player-BoardView"></a>
+
+### `BoardView`
+
+来自 `project-ultra/player`
+
+弹幕局部空间。frame 在旋转之前，其余层已应用当前旋转。
+
+```ts
+export type BoardView = {
+    c: Ink;
+    arena: Arena;
+    time: number;
+};
+```
+
+<a id="player-layers"></a>
+
+### `layers`
+
+来自 `project-ultra/player`
+
+默认渲染器的可替换组件。world 和 battle 包住完整画面，npc、walker 位于地图相机内，enemy 位于局部原点。
+
+```ts
+export const layers: {
+    world: PaintLayer<WorldView>;
+    map: PaintLayer<WorldView>;
+    npc: PaintLayer<WorldView & {
+        npc: NPC;
+    }>;
+    walker: PaintLayer<WorldView & {
+        actor: Actor;
+        index: number;
+    }>;
+    scene: PaintLayer<WorldView>;
+    dialogue: PaintLayer<WorldView & {
+        line: Dialogue;
+    }>;
+    inventory: PaintLayer<WorldView>;
+    battle: PaintLayer<BattleView>;
+    background: PaintLayer<BattleView>;
+    gauge: PaintLayer<BattleView>;
+    party: PaintLayer<BattleView & Point & {
+        index: number;
+        pose: PartyPose;
+        action?: ActionPose;
+    }>;
+    enemy: PaintLayer<BattleView & Point & {
+        index: number;
+        pose: EnemyPose;
+        scale: number;
+    }>;
+    label: PaintLayer<BattleView & {
+        index: number;
+        pose: EnemyPose;
+    }>;
+    impact: PaintLayer<BattleView & {
+        heroes: readonly Point[];
+        foes: readonly Point[];
+    }>;
+    bubble: PaintLayer<BubbleView & {
+        c: Ink;
+    }>;
+    card: PaintLayer<BattleView & {
+        index: number;
+    }>;
+    commands: PaintLayer<BattleView>;
+    button: PaintLayer<BattleView & {
+        button: MenuButton;
+    }>;
+    cursor: PaintLayer<BattleView & {
+        button: MenuButton;
+    }>;
+    arena: PaintLayer<BoardView>;
+    field: PaintLayer<BoardView>;
+    particle: PaintLayer<{
+        c: Ink;
+        particle: Particle;
+        progress: number;
+    }>;
+    projectile: PaintLayer<BoardView & {
+        bullet: Bullet;
+    }>;
+    graze: PaintLayer<BoardView>;
+    soul: PaintLayer<BoardView>;
+};
+```
+
 ## [src/player/locales/index.ts](../src/player/locales/index.ts)
 
 <a id="player-playerMessages"></a>
@@ -6445,6 +10209,8 @@ export const playerMessages: {
         "ui.timing": string;
         "ui.target": string;
         "ui.action": string;
+        "ui.branch": string;
+        "ui.departed": string;
         "ui.won": string;
         "ui.lost": string;
         "ui.map": string;
@@ -6502,6 +10268,8 @@ export const playerMessages: {
         "bag.page": string;
         "practice.replay": string;
         "practice.record": string;
+        "pause.fault": string;
+        "pause.retry": string;
     };
     en: {
         "pause.title": string;
@@ -6524,6 +10292,8 @@ export const playerMessages: {
         "ui.timing": string;
         "ui.target": string;
         "ui.action": string;
+        "ui.branch": string;
+        "ui.departed": string;
         "ui.won": string;
         "ui.lost": string;
         "ui.map": string;
@@ -6581,6 +10351,8 @@ export const playerMessages: {
         "bag.page": string;
         "practice.replay": string;
         "practice.record": string;
+        "pause.fault": string;
+        "pause.retry": string;
     };
     ja: {
         "pause.title": string;
@@ -6603,6 +10375,8 @@ export const playerMessages: {
         "ui.timing": string;
         "ui.target": string;
         "ui.action": string;
+        "ui.branch": string;
+        "ui.departed": string;
         "ui.won": string;
         "ui.lost": string;
         "ui.map": string;
@@ -6660,6 +10434,8 @@ export const playerMessages: {
         "bag.page": string;
         "practice.replay": string;
         "practice.record": string;
+        "pause.fault": string;
+        "pause.retry": string;
     };
 };
 ```
@@ -6713,7 +10489,7 @@ export function frame(c: Ink, x: number, y: number, w: number, h: number, edge: 
 以 # 为实心像素的图案。
 
 ```ts
-export function stamp(c: Ink, shape: string[], x: number, y: number, scale: number, color: string): void;
+export function stamp(c: Ink, shape: readonly string[], x: number, y: number, scale: number, color: string): void;
 ```
 
 <a id="kit-glint"></a>
@@ -6762,6 +10538,150 @@ export function outlined(c: Ink, message: string, x: number, y: number, size: nu
 
 ```ts
 export function grid(c: Ink, time: number, height?: number): void;
+```
+
+## [src/player/plugin-file.ts](../src/player/plugin-file.ts)
+
+<a id="player-pluginKit"></a>
+
+### `pluginKit`
+
+来自 `project-ultra/player`
+
+与播放器共享的引擎类和画笔。离线插件无需重复打包底层实现。
+
+<details>
+<summary>展开完整声明</summary>
+
+```ts
+export function pluginKit(): Readonly<{
+    engine: typeof engine;
+    paint: typeof paint;
+    layers: {
+        world: PaintLayer<import("./layers.ts").WorldView>;
+        map: PaintLayer<import("./layers.ts").WorldView>;
+        npc: PaintLayer<import("./layers.ts").WorldView & {
+            npc: engine.NPC;
+        }>;
+        walker: PaintLayer<import("./layers.ts").WorldView & {
+            actor: engine.Actor;
+            index: number;
+        }>;
+        scene: PaintLayer<import("./layers.ts").WorldView>;
+        dialogue: PaintLayer<import("./layers.ts").WorldView & {
+            line: engine.Dialogue;
+        }>;
+        inventory: PaintLayer<import("./layers.ts").WorldView>;
+        battle: PaintLayer<import("./layers.ts").BattleView>;
+        background: PaintLayer<import("./layers.ts").BattleView>;
+        gauge: PaintLayer<import("./layers.ts").BattleView>;
+        party: PaintLayer<import("./layers.ts").BattleView & engine.Point & {
+            index: number;
+            pose: import("./battle.ts").PartyPose;
+            action?: import("./index.ts").ActionPose;
+        }>;
+        enemy: PaintLayer<import("./layers.ts").BattleView & engine.Point & {
+            index: number;
+            pose: engine.EnemyPose;
+            scale: number;
+        }>;
+        label: PaintLayer<import("./layers.ts").BattleView & {
+            index: number;
+            pose: engine.EnemyPose;
+        }>;
+        impact: PaintLayer<import("./layers.ts").BattleView & {
+            heroes: readonly engine.Point[];
+            foes: readonly engine.Point[];
+        }>;
+        bubble: PaintLayer<import("./bubbles.ts").BubbleView & {
+            c: paint.Ink;
+        }>;
+        card: PaintLayer<import("./layers.ts").BattleView & {
+            index: number;
+        }>;
+        commands: PaintLayer<import("./layers.ts").BattleView>;
+        button: PaintLayer<import("./layers.ts").BattleView & {
+            button: engine.MenuButton;
+        }>;
+        cursor: PaintLayer<import("./layers.ts").BattleView & {
+            button: engine.MenuButton;
+        }>;
+        arena: PaintLayer<import("./layers.ts").BoardView>;
+        field: PaintLayer<import("./layers.ts").BoardView>;
+        particle: PaintLayer<{
+            c: paint.Ink;
+            particle: engine.Particle;
+            progress: number;
+        }>;
+        projectile: PaintLayer<import("./layers.ts").BoardView & {
+            bullet: engine.Bullet;
+        }>;
+        graze: PaintLayer<import("./layers.ts").BoardView>;
+        soul: PaintLayer<import("./layers.ts").BoardView>;
+    };
+    styles: {
+        bubble: import("./styles.ts").StyleLayer<import("./bubbles.ts").BubbleStyle, {
+            battle: engine.Encounter;
+            line: engine.SpeechFrame;
+        }>;
+        dialogue: import("./styles.ts").StyleLayer<import("./dialogue-layout.ts").DialogueStyle, {
+            game: engine.Game;
+            line: engine.Dialogue;
+        }>;
+    };
+    PaintLayer: typeof PaintLayer;
+    present: typeof present;
+    drawParticles: typeof drawParticles;
+    actionPose: typeof actionPose;
+    sfx: typeof sfx;
+    playEffect: typeof playEffect;
+    voiceBank: import("./index.ts").VoiceBank;
+    decodeAudio: typeof decodeAudio;
+    drawSprite: typeof drawSprite;
+    fitLabel: typeof fitLabel;
+    label: typeof label;
+    SpriteCache: typeof SpriteCache;
+}>;
+```
+
+</details>
+
+<a id="player-PluginKit"></a>
+
+### `PluginKit`
+
+来自 `project-ultra/player`
+
+传给 ES 模块默认工厂的参数。
+
+```ts
+export type PluginKit = ReturnType<typeof pluginKit>;
+```
+
+<a id="player-PluginModule"></a>
+
+### `PluginModule`
+
+来自 `project-ultra/player`
+
+单文件 ESM 可默认导出插件、插件数组或工厂。工厂可以在安装前异步准备资源。
+
+```ts
+export type PluginModule = engine.Plugin | readonly engine.Plugin[] | ((kit: PluginKit) => engine.Plugin | readonly engine.Plugin[] | Promise<engine.Plugin | readonly engine.Plugin[]>);
+```
+
+<a id="player-readPlugin"></a>
+
+### `readPlugin`
+
+来自 `project-ultra/player`
+
+加载用户选择并信任的本地模块。模块在当前页面执行，拥有页面的脚本权限。
+
+必须将依赖预打包为一个 ESM 文件。Blob URL 只在求值时存活，不自动存储或重新执行插件。
+
+```ts
+export function readPlugin(file: Blob): Promise<readonly engine.Plugin[]>;
 ```
 
 ## [src/player/sheet.ts](../src/player/sheet.ts)
@@ -6949,6 +10869,29 @@ export function decodeAudio(input: ArrayBuffer | Uint8Array | string, decoder?: 
 export function setEffect(cue: Exclude<Cue, 'talk'>, clip?: AudioEffect): void;
 ```
 
+## [src/player/sound/synth.ts](../src/player/sound/synth.ts)
+
+<a id="player-Tone"></a>
+
+### `Tone`
+
+来自 `project-ultra/player`
+
+单个音色层。频率单位为赫兹，延迟、音长和起音单位为秒，声像范围为 -1 到 1。
+
+```ts
+export type Tone = readonly [
+    wave: OscillatorType | 'noise' | 'chip',
+    startHz: number,
+    endHz: number,
+    length: number,
+    peak: number,
+    delay?: number,
+    pan?: number,
+    attack?: number
+];
+```
+
 ## [src/player/sound/voice.ts](../src/player/sound/voice.ts)
 
 <a id="player-Voice"></a>
@@ -7103,9 +11046,57 @@ export class VoiceBank {
 ```ts
 export type Theme = Skin & {
     portrait?: Portrait;
+    dialogue?: DialogueTheme;
     scene?: (id: string, game: Game) => Cutscene<Ink> | undefined;
     score?: (game: Game, fallback: MusicScene, battle?: Game['battle']) => Score | undefined;
     worldMusic?: (game: Game) => 'world' | 'quiet';
+};
+```
+
+## [src/player/styles.ts](../src/player/styles.ts)
+
+<a id="player-StyleLayer"></a>
+
+### `StyleLayer`
+
+来自 `project-ultra/player`
+
+以游戏实例隔离的排版规则。高优先级后执行，失败时保留前一层结果。
+
+```ts
+export class StyleLayer<S extends object, C extends object> {
+  constructor(name: string);
+  patch(scope: GameScope, transform: Transform<S, C>, priority?: number): import("../engine/index.ts").Cancel;
+  resolve(bus: GameBus, style: S, context: C): S;
+}
+```
+
+#### `patch`
+
+注册变换，作用域结束时恢复原规则。传入完整样式对象，返回新对象。
+
+#### `resolve`
+
+从同一初始样式求值，重绘和翻页不会叠加上一帧的偏移。
+
+<a id="player-styles"></a>
+
+### `styles`
+
+来自 `project-ultra/player`
+
+分别调整敌方发言与场景对话。用当前 line 和战斗或世界上下文选择字体、大小、对齐与自定义画笔。
+
+```ts
+export const styles: {
+    bubble: StyleLayer<BubbleStyle, {
+        battle: Encounter;
+        line: SpeechFrame;
+    }>;
+    dialogue: StyleLayer<DialogueStyle, {
+        game: Game;
+        line: Dialogue;
+    }>;
 };
 ```
 
@@ -7128,4 +11119,66 @@ export type Theme = Skin & {
 
 ```ts
 export function drawTiles(ctx: CanvasRenderingContext2D, map: TileMap, camera: Point, images: Readonly<Record<number, CanvasImageSource>>, foreground?: boolean, seconds?: number): void;
+```
+
+## [src/player/typography.ts](../src/player/typography.ts)
+
+<a id="player-fallbackFonts"></a>
+
+### `fallbackFonts`
+
+来自 `project-ultra/player`
+
+可在自定义字体还没有字形时继续使用默认内嵌字库。
+
+```ts
+export const fallbackFonts = "\"UltraPixel\",\"Courier New\",\"Noto Sans CJK SC\",\"Microsoft YaHei\",monospace";
+```
+
+<a id="player-Typeface"></a>
+
+### `Typeface`
+
+来自 `project-ultra/player`
+
+Canvas 字体栈与字号。font 为 CSS font-family 部分，size 为逻辑像素。
+
+```ts
+export interface Typeface {
+  font?: string;
+  size?: number;
+  lineHeight?: number;
+}
+```
+
+<a id="player-fitLabel"></a>
+
+### `fitLabel`
+
+来自 `project-ultra/player`
+
+在指定宽度内优先使用完整的整数像素字号，达到下限后按字素加省略号。不会按水平方向拉伸。
+
+```ts
+export function fitLabel(c: Ink, value: string, width: number, size: number, min?: number, font?: string): {
+    value: string;
+    size: number;
+    width: number;
+};
+```
+
+<a id="player-label"></a>
+
+### `label`
+
+来自 `project-ultra/player`
+
+使用与排版相同的字体栈和省略规则绘制一行。返回最终尺寸，供光标、装饰和命中区域使用。
+
+```ts
+export function label(c: Ink, value: string, x: number, y: number, width: number, size: number, color: string, font?: string, align?: CanvasTextAlign): {
+    value: string;
+    size: number;
+    width: number;
+};
 ```
