@@ -15,7 +15,7 @@ Search across languages by name, action, file or voice ID (e.g. `#8`). Press Ent
 | `sprites/` | 同名 PNG 和 JSON 配套。通过 `importAseprite` 读取动作，使用 `meta.anchor` 作为 `drawSprite` 的锚点。行走图每行依次是静止、四帧走路、四帧跑步 |
 | `effects/` | 音效文件名对应 `sfx` 事件。44.1 kHz 立体声                                                                                                   |
 | `voices/`  | 文件名为「声线编号-音节编号」。每位角色六个不同音节，24 kHz 单声道。`interval` 是最小起音间隔，单位为秒                                      |
-| `tracks/`  | 四首原创循环曲，44.1 kHz 立体声。从文件开头到结尾循环，保留跨小节延音                                                                        |
+| `tracks/`  | 七首原创循环曲，44.1 kHz 立体声。从文件开头到结尾循环，保留跨小节延音                                                                        |
 | `waves/`   | 工作台按 F3，在「录制与回放」点「导入回放」。引擎使用相同版本的示例脚本来还原操作，文件名中的序号从 1 开始，JSON 的 `wave` 从 0 开始         |
 | `locales/` | 对应版本的译文模板。保留键名、变量、演出标签和 `project`，修改 `locale` 和译文后用「翻译试读」检查                                           |
 
