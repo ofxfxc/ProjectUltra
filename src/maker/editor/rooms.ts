@@ -49,7 +49,9 @@ function duplicate(d: Draft, from: string, origin: District, room: Annex) {
   room.map = structuredClone(origin.map)
   if (origin.climate) room.climate = structuredClone(origin.climate)
   if (!origin.pieces?.length) return
-  const copied = structuredClone(origin.pieces)
+  // 跨房间挂件在副本里本来就会跟随。只复制本地定义，避免两个图层完全重叠。
+  const copied = structuredClone(origin.pieces.filter((p) => !p.pin?.across))
+  if (!copied.length) return
   const ids = new Map<string, string>()
   const all = new Set(scenery(d).map((p) => p.id))
   for (const p of copied) {
@@ -62,7 +64,8 @@ function duplicate(d: Draft, from: string, origin: District, room: Annex) {
     pieceArt(d, p.id, id)
     p.id = id
   }
-  for (const { route } of copied) {
+  for (const { route, pin } of copied) {
+    if (pin) pin.to = ids.get(pin.to) ?? pin.to
     if (route?.to !== from) continue
     route.to = room.id
     if (route.anchor) route.anchor = ids.get(route.anchor)

@@ -1,6 +1,7 @@
 /** @file 小型连通地图。首张地图保留旧版位置，其余地图与它共用同一套结构和校验。 */
 import type { Draft, Locale } from './draft.ts'
 import { readClimate, type Climate } from './climate.ts'
+import { pinChecks } from './pin.ts'
 import { maxSpeech, speechBytes } from './speech.ts'
 import { homeId } from './route.ts'
 import { readPieces, type Piece } from './pieces.ts'
@@ -46,7 +47,7 @@ function links(d: Atlas) {
   for (const [id, page] of districts(d)) {
     for (const p of page.pieces ?? []) {
       valid(!owners.has(p.id), id + '.pieces.' + p.id + '.id')
-      owners.set(p.id, id)
+      owners.set(p.id, p.pin ? '' : id)
     }
   }
   for (const p of scenery(d)) {
@@ -59,6 +60,7 @@ function links(d: Atlas) {
 function readPage(src: Record<string, unknown>): District {
   const map = src.map === undefined ? originalMap() : readPlacement(src.map)
   const pieces = src.pieces === undefined ? [] : readPieces(src.pieces, map)
+  pinChecks(pieces)
   const place = src.place === undefined ? undefined : translated(src.place, roomTitleLimit, 'place')
   if (place) valid(!Object.values(place).some((t) => t.includes('\n')), 'place')
   const climate = src.climate === undefined ? undefined : readClimate(src.climate)

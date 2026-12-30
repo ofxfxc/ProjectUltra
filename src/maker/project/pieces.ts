@@ -3,6 +3,7 @@ import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point, Rect } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
+import { readPin, type Pin } from './pin.ts'
 import { readSpeech, type Speech } from './speech.ts'
 import { readRoute, type Route } from './route.ts'
 import { readLanding, type Landing } from './landing.ts'
@@ -28,6 +29,7 @@ export interface Piece extends Point {
   pose?: Channel
   /** @brief 相对脚底的矩形。省略时跟随图标，换装不改变占地。 */
   body?: Rect
+  pin?: Pin
   solid: boolean
   show: (typeof showWhen)[number]
   watch: Channel
@@ -117,6 +119,7 @@ export function readPieces(value: unknown, map: Placement) {
     valid(typeof id === 'string' && /^prop-[a-z0-9]{1,24}$/.test(id) && !ids.has(id), name + '.id')
     ids.add(id)
     valid(typeof p.solid === 'boolean', name + '.solid')
+    if (p.pin !== undefined) valid(!p.solid && p.act === 'idle', name + '.pin')
     const piece: Piece = {
       id,
       x: integer(p.x, mapLimits.x, name + '.x'),
@@ -124,6 +127,7 @@ export function readPieces(value: unknown, map: Placement) {
       icon: pick(portraits, p.icon, name + '.icon'),
       ...(p.pose === undefined ? {} : { pose: pick(channels, p.pose, name + '.pose') }),
       solid: p.solid,
+      ...(p.pin === undefined ? {} : { pin: readPin(p.pin, name + '.pin') }),
       ...(p.body === undefined ? {} : { body: readBox(p.body, name + '.body') }),
       ...(p.speech === undefined ? {} : { speech: readSpeech(p.speech, name + '.speech') }),
       act: pick(acts, p.act, name + '.act'),

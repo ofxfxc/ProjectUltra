@@ -4,6 +4,7 @@ import type { Draft } from './draft.ts'
 import { districts } from './atlas.ts'
 import { travelArea, wandering } from './placement.ts'
 import { plane } from './ground-story.ts'
+import { pinned } from './pin.ts'
 import { fixture } from './fixtures.ts'
 
 function narrator(d: Draft): NPC['lines'] {
@@ -31,7 +32,9 @@ export function geography(d: Draft): Room[] {
     if (map.guide !== false) npcs.push({ id: 'guide', name: '@guide', ...post, lines: narrator(d) })
     npcs.push(
       ...wandering(map),
-      ...(pieces ?? []).map((piece) => fixture(piece, !!d.art?.bindings['portrait/' + piece.id])),
+      ...(pieces ?? [])
+        .filter((p) => !pinned(p))
+        .map((piece) => fixture(piece, !!d.art?.bindings['portrait/' + piece.id])),
     )
     return {
       id,

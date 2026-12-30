@@ -1,5 +1,6 @@
 /** @file 管理地图物件的新增、选择、撤销回显与八个信号的取景。 */
 import { castRules, members } from '../project/members.ts'
+import { pinLimits } from '../project/pin.ts'
 import type { Point } from '../../engine/index.ts'
 import { districts, scenery, nameOfRoom } from '../project/atlas.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
@@ -73,8 +74,10 @@ export class PiecePanel {
     s.board.id = (list[at + 1] ?? list[at - 1])?.id ?? ''
     s.editPage((d, root) => {
       pieceArt(root, list[at].id)
-      for (const other of scenery(root))
+      for (const other of scenery(root)) {
         if (other.route?.anchor === list[at].id) delete other.route.anchor
+        if (other.pin?.to === list[at].id) delete other.pin
+      }
       d.pieces!.splice(at, 1)
       if (!d.pieces!.length) delete d.pieces
     })
@@ -84,6 +87,7 @@ export class PiecePanel {
     const s = this.book,
       p = s.board.selected(s.page)
     if (!p) return false
+    if (patch.act && patch.act !== 'idle' && p.pin) patch.pin = undefined
     const valid = clearStart(s.page.map, { ...p, ...patch })
     el('piece-blocked').hidden = valid
     if (!valid) return false
@@ -92,6 +96,26 @@ export class PiecePanel {
     return true
   }
   move({ x, y }: Point, group: string) {
+    const s = this.book
+    const p = s.board.selected(s.page),
+      pin = p?.pin
+    if (pin) {
+      const host = s.board.roots.get(pin.to)
+      if (!host) return false
+      function fit(v: number, bounds: readonly [number, number]) {
+        return Math.round(Math.max(bounds[0], Math.min(bounds[1], v)))
+      }
+      return this.change(
+        {
+          pin: {
+            ...pin,
+            dx: fit((x - host.x) * (pin.turn && host.left ? -1 : 1), pinLimits.dx),
+            dy: fit(y - host.y, pinLimits.dy),
+          },
+        },
+        group,
+      )
+    }
     return this.change({ x, y }, group)
   }
 

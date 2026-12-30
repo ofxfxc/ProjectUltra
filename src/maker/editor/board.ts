@@ -139,6 +139,15 @@ export class Board {
   ending: (typeof endings)[number] = 'start'
   readonly on = new Set<Channel>()
   followers: Point[] = []
+  readonly roots = new Map<string, Point & { left: boolean }>()
+
+  /** @brief 编辑的是未加浮动的参考点。拖曳与键盘操作不会把动画的一帧写回去。 */
+  display = (p: Piece): Piece => {
+    const pin = p.pin
+    const root = pin && this.roots.get(pin.to)
+    if (!root || !pin) return p
+    return { ...p, x: root.x + (pin.turn && root.left ? -pin.dx : pin.dx), y: root.y + pin.dy }
+  }
   matches(key: PatchKey) {
     if (key === 'done') return this.ending !== 'start'
     if (key === 'quiet' || key === 'safe') return this.ending === key
@@ -155,6 +164,7 @@ export class Board {
     this.ending = 'start'
     this.on.clear()
     this.followers = []
+    this.roots.clear()
   }
 
   selected(d: District) {
@@ -174,6 +184,13 @@ export class Board {
       for (const name of this.on) save.world.flags.push(wire(name))
       game.restore(save)
     }
+    const world = game.world
+    this.roots.clear()
+    const record = (key: string, p: Point, dir?: string) =>
+      this.roots.set(key, { x: Math.round(p.x), y: Math.round(p.y), left: dir === 'left' })
+    record('leader', world.hero, world.hero.dir)
+    if (world.followers[0]) record('ally', world.followers[0], world.followers[0].dir)
+    for (const n of world.npcs) record(n.id, n, world.agent(n.id)?.dir ?? n.patrol?.facing)
     this.followers = game.world.followers.map(({ x, y }) => ({ x, y }))
   }
 }

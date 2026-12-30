@@ -63,16 +63,18 @@ export function doorPanel(s: Session, edit: ChangePiece) {
     stride.draw(r.stride ?? 0, strideRange)
     el('door-gap').hidden = !r.anchor
     const page = district(s.draft, r.to)
-    const points: [string, string][] = (page?.pieces ?? []).map((obj, i) => [
-      obj.id,
-      i +
-        1 +
-        ' · ' +
-        (obj.label?.[s.draft.locale].trim() ||
-          (obj.act === 'door' && obj.route
-            ? '→ ' + nameOfRoom(s.draft, obj.route.to)
-            : s.tr(`act.${obj.act}`))),
-    ])
+    const points: [string, string][] = (page?.pieces ?? [])
+      .filter((obj) => !obj.pin)
+      .map((obj, i) => [
+        obj.id,
+        (page?.pieces?.indexOf(obj) ?? i) +
+          1 +
+          ' · ' +
+          (obj.label?.[s.draft.locale].trim() ||
+            (obj.act === 'door' && obj.route
+              ? '→ ' + nameOfRoom(s.draft, obj.route.to)
+              : s.tr(`act.${obj.act}`))),
+      ])
     roomOptions(point, [['', s.tr('door.spawn')], ...points], r.anchor ?? '')
     roomOptions(
       facing,

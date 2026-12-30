@@ -5,6 +5,8 @@ import { costumes } from './costumes.ts'
 import { appearance } from './appearance.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
+import { attachments } from './attachments.ts'
+import { pinned } from './pin.ts'
 import { weatherPlan } from './weather.ts'
 import { groundStory } from './ground-story.ts'
 import { geography } from './geography.ts'
@@ -49,6 +51,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (colors) plugins.push(colors)
   if (places.some(([, page]) => page.map.ground)) plugins.push(groundStory(draft))
   if (pieces.length) plugins.push(scenePieces(draft))
+  if (pieces.some(pinned)) plugins.push(attachments(draft))
   if (places.some(([, page]) => page.climate)) plugins.push(weatherPlan(draft))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
   if (draft.tactics || draft.foes?.length || reels) plugins.push(battleCircuit(draft))
