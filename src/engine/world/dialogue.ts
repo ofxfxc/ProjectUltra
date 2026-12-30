@@ -74,7 +74,7 @@ export class Conversation {
   /** @brief 对话结束或等待遭遇结果时返回 undefined。 */
   get dialogue(): Dialogue | undefined {
     if (!this.frame || this.waiting) return
-    const { speaker, text, voice, portrait, speed, scene } = this.line
+    const { speaker, text, voice, portrait, speed, scene, layout } = this.line
     const available = this.available
     return {
       speaker: speaker ?? this.npc.name,
@@ -84,6 +84,7 @@ export class Conversation {
       ...(voice !== undefined ? { voice } : {}),
       ...(portrait !== undefined ? { portrait } : {}),
       ...(scene !== undefined ? { scene } : {}),
+      ...(layout !== undefined ? { layout } : {}),
       ...(speed !== undefined ? { speed } : {}),
     }
   }

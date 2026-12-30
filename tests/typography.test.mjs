@@ -124,3 +124,29 @@ test('短句均衡与紧排在同一框内可切换，保留已显字素和手�
   d.text = '这个问题。请\n回答。'
   assert.equal(sample(), '这个问题。请')
 })
+
+test('换头像列不改变正文宽度、选项顺序或分页。点击框不经过头像，两侧边距可切换', () => {
+  for (const w of [256, 319, 420, 512, 688, 768])
+    for (const h of [128, 166, 178, 240, 432])
+      for (const size of [0, 44, 88, 120, 900])
+        for (let selected = 0; selected < 5; selected++) {
+          const opts = { portraitSize: size, bounds: { w, h }, choicesPerRow: 2 }
+          const sample = { ...line, selected }
+          const left = layoutDialogue(sample, true, { ...opts, dock: 'top' })
+          const right = layoutDialogue(sample, true, { ...opts, dock: 'bottom', portraitSide: 'right' })
+          assert.equal(left.bounds.y + right.bounds.y + h, 432)
+          assert.equal(left.body.w, right.body.w)
+          assert.deepEqual(
+            left.buttons.map((b) => b.index),
+            right.buttons.map((b) => b.index),
+          )
+          let prev = right.bounds.x
+          for (const b of right.buttons) {
+            assert.ok(b.w > 0 && b.x >= prev)
+            prev = b.x + b.w
+            if (right.face) assert.ok(prev <= right.portraitClip.x)
+          }
+          if (right.face) assert.ok(right.body.x + right.body.w <= right.portraitClip.x)
+        }
+  assert.equal(layoutDialogue(line, true, { bounds: { y: 114 }, dock: 'top' }).bounds.y, 114)
+})

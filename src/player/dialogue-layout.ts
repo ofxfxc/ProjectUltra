@@ -6,6 +6,10 @@ import { limit, type Typeface } from './typography.ts'
 /** @brief 对话卡片的外观。bounds 按 768 × 432 的逻辑像素给出。 */
 export interface DialogueStyle extends Typeface {
   bounds?: Partial<Rect>
+  /** @brief 显式 y 优先。auto 根据对话对象和队伍的屏幕区域选择。 */
+  dock?: 'auto' | 'top' | 'bottom'
+  /** @brief 更换头像列的位置。文字仍按阅读顺序排列，指针和选项与头像分栏。 */
+  portraitSide?: 'left' | 'right'
   /** @brief 在上、下方选择遮挡面积较小的一侧。矩形用屏幕像素表示，显式 bounds.y 优先。 */
   avoid?: readonly Readonly<Rect>[]
   /** @brief 按给定顺序优先避开关键部位，如说话者与主角的脸。空间不足时边距可缩至 6 像素。 */
@@ -68,6 +72,8 @@ export interface DialogueLayout {
 /** @brief 先依次比较关键区域，再比较普通遮挡面积。同分时保留标准边距，最后才压缩边距。 */
 function dock(x: number, w: number, h: number, style: DialogueStyle) {
   const top = Math.min(21, Math.floor((432 - h) / 2))
+  if (style.dock === 'top') return top
+  if (style.dock === 'bottom') return 432 - top - h
   const avoid = Array.isArray(style.avoid) ? style.avoid : []
   const focus = Array.isArray(style.focus) ? style.focus : []
   if (!avoid.length && !focus.length) return 21
@@ -105,18 +111,26 @@ export function layoutDialogue(
   const x = limit(box?.x, (768 - w) / 2, 0, 768 - w),
     y = limit(box?.y, dock(x, w, h, style), 0, 432 - h)
   const portrait = limit(style.portraitSize, 88, 0, Math.min(h - 32, Math.floor(w / 3)))
+  const east = style.portraitSide === 'right'
   const face =
     hasFace && portrait
-      ? { x: x + 24, y: y + Math.floor((h - portrait) / 2), w: portrait, h: portrait }
+      ? {
+          x: east ? x + w - 24 - portrait : x + 24,
+          y: y + Math.floor((h - portrait) / 2),
+          w: portrait,
+          h: portrait,
+        }
       : undefined
-  const left = face ? face.x + face.w + 24 : x + 32,
-    right = x + w - 28
+  const leftFace = face && !east,
+    rightFace = face && east
+  const left = leftFace ? face.x + face.w + 24 : x + (rightFace ? 28 : 32),
+    right = rightFace ? face.x - 24 : x + w - 28
   const portraitClip =
     !face || style.portraitOverflow === 'visible'
       ? undefined
       : style.portraitOverflow === 'face'
         ? { ...face }
-        : { x: x + 8, y: y + 8, w: left - x - 16, h: h - 16 }
+        : { x: face.x - 16, y: y + 8, w: face.w + 32, h: h - 16 }
   const nameSize =
     !line.speaker || style.nameSize === 0
       ? 0
@@ -132,13 +146,14 @@ export function layoutDialogue(
   const first = top + Math.floor((bottom - top - (rows - 1) * lineHeight) / 2)
   const body = { x: left + size + 1, y: first, w: right - left - size - 1, h: rows * lineHeight }
   const buttons: ChoiceArea[] = []
-  const margin = face ? left : x + 4
-  const count = limit(style.choicesPerRow, 3, 1, Math.max(1, Math.floor((x + w - 82 - margin) / 80)))
+  const margin = leftFace ? left : x + 4,
+    tail = rightFace ? right : x + w - 4
+  const count = limit(style.choicesPerRow, 3, 1, Math.max(1, Math.floor((tail - margin - 78) / 80)))
   const start = Math.floor(line.selected / count) * count,
     n = Math.min(count, line.choices.length - start)
   const paging = line.choices.length > count
-  const begin = face ? (paging ? left + 34 : left) : x + 42,
-    end = x + w - 44
+  const begin = leftFace ? (paging ? left + 34 : left) : x + 42,
+    end = rightFace ? (paging ? right - 34 : right) : x + w - 44
   const add = (index: number, action: ChoiceArea['action'], a: number, b: number) => {
     buttons.push({
       index,
@@ -157,7 +172,7 @@ export function layoutDialogue(
       Math.round(begin + (i * (end - begin)) / n),
       Math.round(begin + ((i + 1) * (end - begin)) / n),
     )
-  if (start + count < line.choices.length) add(start + count, 'next', end, x + w - 4)
+  if (start + count < line.choices.length) add(start + count, 'next', end, tail)
   return {
     bounds: { x, y, w, h },
     face,

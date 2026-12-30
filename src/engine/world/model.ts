@@ -97,6 +97,8 @@ export interface Presentation {
   portrait?: string
   /** @brief 台词前的可跳过演出，交给播放器主题解析。 */
   scene?: string
+  /** @brief 由宿主或插件解释的排版标识。不需要渲染器即可保存或继续对话。 */
+  layout?: string
   speed?: number
 }
 
