@@ -173,3 +173,10 @@ export {
   type TranslationFile,
 } from './translation.ts'
 export { encodeQoi, decodeQoi, type Raster } from './qoi.ts'
+export {
+  createSpriteAsset,
+  readSpriteAsset,
+  spriteLimits,
+  spritePixels,
+  type SpriteAsset,
+} from './art.ts'
