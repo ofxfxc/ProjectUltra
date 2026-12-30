@@ -11,7 +11,8 @@ import { newPiece, clearStart, maxPieces, type Piece } from '../project/pieces.t
 import { homeId, type Route } from '../project/route.ts'
 import { freeSpot, makePiece } from './board.ts'
 
-function identity() {
+/** @brief 生成独立的可存档标识。删除后新建不复用旧地址。 */
+export function identity() {
   return Array.from(crypto.getRandomValues(new Uint8Array(8)), (v) =>
     v.toString(16).padStart(2, '0'),
   ).join('')

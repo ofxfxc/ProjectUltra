@@ -1,10 +1,7 @@
 /** @file 为取景器装载独立世界，复用正式游戏的图层、景深、转轴和投影。 */
 import { Game, Projection, type Point } from '../../../engine/index.ts'
 import { styles } from '../../../player/index.ts'
-import { gateName } from '../../project/ground-story.ts'
 import { lensIn, type RoomLens } from '../../project/lens/binding.ts'
-import { homeId } from '../../project/route.ts'
-import { makeGame } from '../../project/game.ts'
 import { drawMap } from '../../project/map.ts'
 import type { Session } from '../state.ts'
 import { el } from '../dom.ts'
@@ -12,38 +9,7 @@ import type { LensBook } from './book.ts'
 import { previewCamera } from './geometry.ts'
 import { drawPlan, guides } from './scope.ts'
 
-function stage(s: Session, book: LensBook) {
-  const id = s.board.room
-  const lens = book.plan
-  const d = s.draft
-  const draft =
-    id === homeId
-      ? { ...d, lens }
-      : { ...d, rooms: d.rooms?.map((r) => (r.id === id ? { ...r, lens } : r)) }
-  const full = makeGame(draft, { arrival: false })
-  const room = full.rooms.find((r) => r.id === id)!
-  const game = new Game({ ...full, rooms: [room, ...full.rooms.filter((r) => r !== room)] })
-  // 只复制地图编辑区的试用通道，不移动原稿的物件控制柄。
-  const { board } = s
-  if (board.editing || board.floor.editing) {
-    const save = game.save()
-    const flags = new Set(save.world.flags)
-    if (board.floor.editing && board.floor.layer !== 'base') {
-      for (const gate of board.floor.active) flags.add(gateName(gate))
-    } else if (board.editing) {
-      if (board.ending !== 'start') {
-        flags.add('done')
-        flags.add(board.ending)
-      }
-      for (const gate of board.on) flags.add(gateName(gate))
-    }
-    if (flags.size !== save.world.flags.length) {
-      save.world.flags = [...flags]
-      game.restore(save)
-    }
-  }
-  return game
-}
+import { rehearsal } from '../rehearsal.ts'
 
 /** @brief 预演不步进剧情时钟，不自动拾取、不触发区域、不读写存档。 */
 export class LensPreview {
@@ -57,7 +23,7 @@ export class LensPreview {
   private last = ''
   readonly stand: Point
   constructor(s: Session, book: LensBook) {
-    this.game = stage(s, book)
+    this.game = rehearsal(s, book.plan)
     this.book = book
     const view = lensIn(this.game.world)
     if (!view) {

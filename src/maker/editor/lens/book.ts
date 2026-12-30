@@ -2,17 +2,15 @@
 import { freshLens, maxShots, type LensPlan, type Shot } from '../../project/lens/model.ts'
 import { readLens } from '../../project/lens/read.ts'
 
+import { Journal } from '../journal.ts'
+
 type State = { plan: LensPlan; index: number }
 const conditional = (s: Shot) => !!(s.zone || s.when)
 
 /** @brief 先记录有效值，再移动游标。拖动、连续键入和滑条都可合并成一次撤销。 */
-export class LensBook {
-  private state: State
-  private past: State[] = []
-  private future: State[] = []
-  private group?: string
+export class LensBook extends Journal<State> {
   constructor(saved?: LensPlan) {
-    this.state = { plan: saved ? readLens(saved) : freshLens(), index: saved ? 0 : 1 }
+    super({ plan: saved ? readLens(saved) : freshLens(), index: saved ? 0 : 1 })
   }
   get plan() {
     return this.state.plan
@@ -29,12 +27,6 @@ export class LensBook {
   get full() {
     return this.shots.length >= maxShots
   }
-  get canUndo() {
-    return this.past.length > 0
-  }
-  get canRedo() {
-    return this.future.length > 0
-  }
   get canRemove() {
     return this.shots.length > 1 && (this.index > 0 || !conditional(this.shots[1]))
   }
@@ -50,22 +42,10 @@ export class LensBook {
     if (!this.index || !n) return !conditional(this.shots[n || this.index])
     return true
   }
-  split() {
-    this.group = undefined
-  }
   select(i: number) {
     if (!this.shots[i]) return false
     this.split()
     this.state = { plan: this.plan, index: i }
-    return true
-  }
-  undo(redo = false) {
-    const [from, to] = redo ? [this.future, this.past] : [this.past, this.future]
-    const next = from.pop()
-    if (!next) return false
-    to.push(this.state)
-    this.state = next
-    this.split()
     return true
   }
   edit(change: (s: Shot, plan: LensPlan) => void, group?: string, index = this.index) {
@@ -77,14 +57,7 @@ export class LensBook {
     const plan = readLens(next)
     if (JSON.stringify(plan) === JSON.stringify(this.plan)) return false
     if (!plan.shots[index]) throw RangeError('选择的镜头不存在')
-    if (!group || group !== this.group) {
-      if (this.past.length >= 80) this.past.shift()
-      this.past.push(this.state)
-    }
-    this.future = []
-    this.group = group
-    this.state = { plan, index }
-    return true
+    return this.commit({ plan, index }, group)
   }
   patch(patch: Partial<Shot>, group?: string) {
     return this.edit((shot) => Object.assign(shot, patch), group)
