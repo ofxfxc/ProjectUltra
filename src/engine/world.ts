@@ -118,8 +118,8 @@ export class World {
   readonly memory: Memory
   /** @brief 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。 */
   readonly interactions: Pipeline<Interaction, { world: World; npc: NPC; distance: number }>
-  /** @brief 以脚底为局部原点修改物件占地。返回 null 仅使其可穿过，不改变互动、接触与绘图。 */
-  readonly bodies: Pipeline<Rect | null, { world: World; npc: Readonly<NPC> }>
+  /** @brief room 指正在查询的房间。以脚底为局部原点修改物件占地。返回 null 仅使其可穿过，不改变互动、接触与绘图。 */
+  readonly bodies: Pipeline<Rect | null, { world: World; npc: Readonly<NPC>; room?: string }>
   /** @brief 覆盖同伴位置和动作，索引和人数保持不变。绘图、感知和脚本读取同一结果。 */
   readonly formation: Pipeline<readonly Readonly<Actor>[], World>
   private location: GameScope
@@ -175,7 +175,7 @@ export class World {
     this.narration = new Narration(this, grant)
     const owner = context.owner ?? new EventScope(this.events, 'world')
     this.interactions = new Pipeline(owner, 'world.interactions', checkInteraction)
-    this.bodies = new Pipeline<Rect | null, { world: World; npc: Readonly<NPC> }>(
+    this.bodies = new Pipeline<Rect | null, { world: World; npc: Readonly<NPC>; room?: string }>(
       owner,
       'world.bodies',
       (r) => {
@@ -284,16 +284,20 @@ export class World {
    * @param map 只读投影。第二个参数在巡逻、增减无关物件时不变，同 ID 替换时改变。
    */
   selectObjects<T>(map: (npc: NPC, definition: Readonly<NPC>) => T): T[] {
+    return this.projectObjects(this.field, map)
+  }
+
+  private projectObjects<T>(field: Field, map: (npc: NPC, definition: Readonly<NPC>) => T): T[] {
     const out: T[] = []
-    for (const n of this.room.npcs ?? []) {
+    for (const n of field.room.npcs ?? []) {
       if (!this.progress.allows(n) || (n.hiddenBy && this.has(n.hiddenBy))) continue
-      const npc = this.patrols.resolve(n)
+      const npc = field.patrols.resolve(n)
       if (!this.bodies.size || npc.zone) {
         out.push(map(npc, n))
         continue
       }
       const local = npc.passable ? null : { ...(npc.body ?? defaultBody) }
-      const body = this.bodies.sample(local, { world: this, npc })
+      const body = this.bodies.sample(local, { world: this, npc, room: field.room.id })
       out.push(
         map(
           body === local
@@ -313,6 +317,26 @@ export class World {
     if (![point.x, point.y, ...(from ? [from.x, from.y] : [])].every(Number.isFinite))
       throw RangeError('探测点必须是有限坐标')
     return probe(this.room, this.field.board, this.npcs, point, from)
+  }
+
+  /**
+   * @brief 按给定次序找出目标房间首个适合落脚的点。省略列表只检查出生点。
+   * @details 按重新进入房间时的地形、标记、物件和巡逻起点探测，不切换场景或发送旅行事件。
+   * 结果是独立坐标。进入回调仍可拦截旅行、改换目的地或更新碰撞。
+   * @param id 目标房间的固定编号。
+   * @param candidates 有限个候选点，也可使用惰性生成器。
+   * @return 第一个合法点。房间未知、世界已退出或没有空位时返回 undefined。
+   */
+  landing(id: string, candidates?: Iterable<Readonly<Point>>): Point | undefined {
+    const room = this.objects.room(id)
+    if (!room || this.location.disposed) return
+    const field = new Field(room, this.progress, this.boards.get(id)!)
+    field.refresh()
+    const npcs = this.projectObjects(field, (n) => n)
+    for (const p of candidates ?? [room.spawn]) {
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue
+      if (!probe(field.room, field.board, npcs, p)) return { x: p.x, y: p.y }
+    }
   }
 
   /** @brief 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。 */
