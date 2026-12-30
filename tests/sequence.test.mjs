@@ -53,8 +53,14 @@ test('安抚可以与其它魔法分组。被安抚的敌人离开后不再挨�
   c.plan(hit)
   c.plan(calm)
   c.plan({ ...act, index: 1 })
-  assert.deepEqual(c.plans.map((p) => p.actor), [0, 1, 2])
-  assert.deepEqual(c.sequence.map((p) => p.actor), [2, 1, 0])
+  assert.deepEqual(
+    c.plans.map((p) => p.actor),
+    [0, 1, 2],
+  )
+  assert.deepEqual(
+    c.sequence.map((p) => p.actor),
+    [2, 1, 0],
+  )
   c.resolve()
   assert.deepEqual(order(c), [2, 1])
   assert.equal(c.tp, 0)
