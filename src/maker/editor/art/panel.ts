@@ -9,38 +9,9 @@ import type { Label } from '../labels.ts'
 import type { Session } from '../state.ts'
 import { Monitor } from './monitor.ts'
 import { fields, type Change } from './fields.ts'
+import { report } from './report.ts'
 import { Workspace } from './workspace.ts'
 
-function report(e: unknown): Label {
-  const name = e instanceof Error ? e.message : ''
-  switch (name) {
-    case 'art.grid':
-    case 'art.order':
-    case 'art.fps':
-    case 'art.pair':
-    case 'art.mismatch':
-    case 'art.files':
-    case 'art.tag':
-    case 'art.routeLimit':
-    case 'art.duration':
-    case 'art.repeat':
-    case 'art.reel':
-    case 'art.clip':
-      return ('art.err.' + name.slice(4)) as Label
-    case 'png.animated':
-    case 'png.depth':
-      return 'art.err.depth'
-    case 'sprite.name':
-      return 'art.err.tag'
-    case 'art.size':
-    case 'art.area':
-    case 'art.bindings':
-    case 'art.sources':
-    case 'sprite.pixels':
-      return 'art.err.size'
-  }
-  return name.startsWith('png.') ? 'art.err.image' : 'art.error'
-}
 function save(name: string, data: unknown) {
   send(name, JSON.stringify(data) + '\n', 'application/json;charset=utf-8')
 }

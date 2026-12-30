@@ -80,6 +80,11 @@ export const artLabels = {
     'PNG または .sprite.json をドロップ。Aseprite は PNG と JSON を一緒に選択します。',
   ],
   'art.action': ['触发动作', 'When', '動作'],
+  'art.err.shot': [
+    '弹幕轨道还在使用这份造型。请先改选图集或标签。',
+    'This animation is assigned to an emitter. Change its image or tag first.',
+    '弾幕で使用中です。先に画像かタグを変更してください。',
+  ],
   'art.err.reel': [
     '仍有分镜使用它。请先替换或移除对应轨道。',
     'Still in a storyboard. Replace or remove its track first.',

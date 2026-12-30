@@ -8,6 +8,7 @@ import {
 } from '../../../author/index.ts'
 import type { Draft } from '../../project/draft.ts'
 import { scenery } from '../../project/atlas.ts'
+import { projectiles } from '../../project/chart/image.ts'
 import { reelSprites } from '../../project/reel.ts'
 import { assign, alias, register, resolveSource, removeSource } from '../../art/library.ts'
 import type { Imported } from '../../art/files.ts'
@@ -133,6 +134,8 @@ export class Workspace {
     this.change((_, row, d) => {
       const clips = { ...row.asset.clips }
       if (!Object.hasOwn(clips, name) || Object.keys(clips).length < 2) throw Error('art.tag')
+      for (const ref of projectiles(d.waves))
+        if (ref.source === row.id && ref.clip === name) throw Error('art.shot')
       for (const ref of reelSprites(scenery(d)))
         if (ref.source === row.id && ref.clip === name) throw Error('art.reel')
       delete clips[name]
@@ -151,6 +154,7 @@ export class Workspace {
     if (!id) return
     this.history.edit((d) => {
       for (const ref of reelSprites(scenery(d))) if (ref.source === id) throw Error('art.reel')
+      for (const ref of projectiles(d.waves)) if (ref.source === id) throw Error('art.shot')
       removeSource(d, id)
     })
     this.rebuild()
