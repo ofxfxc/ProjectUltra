@@ -15,6 +15,7 @@
     "bench": "node tools/bench.mjs",
     "bench:events": "node tools/bench-events.mjs",
     "bench:game": "node tools/bench-game.mjs",
+    "bench:world": "node tools/bench-world.mjs",
     "bench:browser": "node tools/bench-browser.mjs",
     "resources": "node tools/resources.mjs",
     "locale": "node tools/locale.mjs",
