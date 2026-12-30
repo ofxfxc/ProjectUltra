@@ -7,6 +7,7 @@ import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
 import { audition } from './editor/audition.ts'
+import { FieldLog } from './editor/field-log.ts'
 import { PickLog } from './editor/pick-log.ts'
 import { Panel } from './editor/panel.ts'
 import { files } from './editor/share.ts'
@@ -30,6 +31,7 @@ if (lang) {
 }
 const panel = new Panel(book)
 const picks = new PickLog()
+const fieldLog = new FieldLog()
 const stopSample = audition(book)
 const frame = input('frame')
 fitPixels(el('game'))
@@ -48,6 +50,7 @@ function update(p: Player) {
   setText(pause, t(p.paused ? 'resume' : 'pause'))
   pause.disabled = !!r?.done
   if (!r) {
+    if (stage.mode === 'map' || stage.mode === 'world') fieldLog.update(book, p)
     picks.update(book, p.battle?.combat.agents[0]?.lastDecision)
     return
   }
@@ -99,6 +102,7 @@ book.refresh = (full) => {
   stopSample()
   stage.stop()
   cancelAnimationFrame(painting)
+  fieldLog.reset(book.draft)
   picks.reset(book.draft)
   panel.draw(full)
   view(false)
@@ -110,6 +114,7 @@ book.refresh = (full) => {
 function run(mode: Mode, resume = false) {
   stopSample()
   cancelAnimationFrame(painting)
+  fieldLog.reset()
   picks.reset()
   if (!stage.play(book, mode, resume)) {
     book.refresh(false)
@@ -123,8 +128,7 @@ function run(mode: Mode, resume = false) {
 }
 button('play').onclick = () => run('world')
 button('test-load').onclick = () => run('world', true)
-button('try').onclick = () =>
-  run(book.pane === 'look' ? 'battle' : book.pane === 'map' && book.board.editing ? 'world' : book.pane)
+button('try').onclick = () => run(book.pane === 'look' ? 'battle' : book.pane)
 button('demo').onclick = () => run('demo')
 button('stop').onclick = () => book.refresh(false)
 button('pause').onclick = () => stage.pause()

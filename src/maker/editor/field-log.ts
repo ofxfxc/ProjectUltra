@@ -1,0 +1,91 @@
+/** @file 观察真实试玩会话里的进度、交互和结算。观察器只读取事件，最多保留最近六条。 */
+import type { Player } from '../../player/index.ts'
+import { channels } from '../project/pieces.ts'
+import { wire, prize } from '../project/fixtures.ts'
+import { el, setText } from './dom.ts'
+import type { Session } from './state.ts'
+import type { Draft } from '../project/draft.ts'
+import type { Label } from './labels.ts'
+import { iconName } from './piece-fields.ts'
+
+const names = channels.map(wire)
+
+/** @brief 只观察剧本试跑，不在静帧、独立战斗和练习场注册监听。 */
+export class FieldLog {
+  private readonly root = el('field-report')
+  private readonly rows = el('field-history')
+  private source?: Draft
+  private lastMask = -1
+  private gold = -1
+  private tea = -1
+
+  reset(next?: Draft) {
+    if (next && next === this.source) return
+    this.source = undefined
+    this.root.hidden = true
+    this.rows.replaceChildren()
+    this.lastMask = this.gold = this.tea = -1
+  }
+
+  private start(s: Session, player: Player) {
+    const { tr, draft } = s
+    this.source = draft
+    this.root.hidden = false
+    const labels = new Map<string, string>()
+    for (const [index, p] of draft.pieces!.entries()) {
+      const label = '#' + (index + 1) + ' ' + iconName(s, p.icon)
+      labels.set(p.id, label)
+      labels.set(prize(p.id), label + ' · ' + tr('trace.drop'))
+    }
+    const record = (id: string, key: Label, signal: string, result?: string) => {
+      const name = labels.get(id)
+      if (!name) return
+      const li = document.createElement('li')
+      li.dataset.signal = signal
+      li.dataset.object = id
+      if (result) li.dataset.result = result
+      const msg = document.createElement('span')
+      msg.textContent = tr(key)
+      li.title = signal + ' · ' + (result ? result + ' · ' : '') + id
+      li.append(name, msg)
+      if (this.rows.childElementCount >= 6) this.rows.firstElementChild!.remove()
+      this.rows.append(li)
+    }
+    player.extensions.forStory((_, scope) => {
+      scope.on(
+        'npc:interact',
+        ({ data: { npc, source }, type }) => {
+          record(npc.id, `trace.${source}`, type)
+        },
+        { priority: 100 },
+      )
+      scope.on('pickup:result', ({ data: { npc, result }, type }) =>
+        record(npc.id, `trace.${result}`, type, result),
+      )
+      scope.on('drop:result', ({ data: { id, result }, type }) =>
+        record(id, `trace.${result}`, type, result),
+      )
+      scope.on('checkpoint:result', ({ data: { point, result }, type }) =>
+        record(point, `trace.${result}`, type, result),
+      )
+    })
+  }
+
+  update(s: Session, player: Player) {
+    if (!s.draft.pieces?.length) return
+    if (this.source !== s.draft) this.start(s, player)
+    const g = player.game
+    let mask = 0
+    for (let i = 0; i < names.length; i++) if (g.world.has(names[i])) mask |= 1 << i
+    if (mask !== this.lastMask) {
+      this.lastMask = mask
+      setText(el('field-channels'), channels.filter((_, i) => mask & (1 << i)).join(' · ') || '—')
+    }
+    const tea = g.bag[0]?.count ?? 0
+    if (this.gold !== g.gold || this.tea !== tea) {
+      this.gold = g.gold
+      this.tea = tea
+      setText(el('field-assets'), g.gold + ' G · ' + g.i18n.t('tea') + ' × ' + tea)
+    }
+  }
+}

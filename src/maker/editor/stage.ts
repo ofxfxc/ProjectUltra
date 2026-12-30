@@ -119,15 +119,17 @@ export class Stage {
   }
 
   /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
-  play({ draft, index, line }: Shot, mode: Mode, resume = false) {
+  play({ draft, index, line, board }: Shot, mode: Mode, resume = false) {
     this.stop()
-    const p = new Player(this.canvas, project(draft, mode), skin(draft, mode))
+    const fieldTest = mode === 'map' && board.editing
+    const p = new Player(this.canvas, project(draft, mode), fieldTest ? theme : skin(draft, mode))
     this.mode = mode
     this.live = p
     if (mode === 'world' || mode === 'map') {
       p.extensions.forStory((game, scope) => {
         game.checkpoints.connect(this.trials.store(draft), scope)
       })
+      if (fieldTest && !resume) board.preview(p.game)
       if (resume && !p.restore(p.game.checkpoints.read(0))) {
         this.stop()
         return false
