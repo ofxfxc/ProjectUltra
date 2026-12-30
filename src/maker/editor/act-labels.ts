@@ -1,6 +1,27 @@
 /** @file 行动与效果编辑里的文字也用于发布检查。 */
 export const actLabels = {
+  'actBook.statusShort': ['状态', 'Status', '状態'],
   'actBook.title': ['行动与状态', 'ACTs and statuses', 'こうどうと状態'],
+  'actBook.meet': [
+    '预览时满足当前行动的条件',
+    'Meet its condition in preview',
+    'プレビューで条件を満たす',
+  ],
+  'actBook.preview': [
+    '临时满足的条件只用于预览。试战沿用本场的开局设置。',
+    'The condition override only affects this preview. Test play uses the original opening.',
+    'プレビュー用の状態です。テストは本来の開幕から始まります。',
+  ],
+  'actBook.previewStatus': [
+    '画面暂时给对手加上当前状态。只有勾选开场，试战才会带上它。',
+    'Preview applies this status temporarily. Enable it at entry for actual battles.',
+    'この状態を一時付与して表示中。実際の開始時は登場時の設定に従います。',
+  ],
+  'actBook.how': [
+    '行动条件、费用与效果可在「行动与状态」中查看。',
+    'Check conditions, costs and effects in ACTs and statuses.',
+    'こうどうと状態で条件や消費、効果を確認できます。',
+  ],
   'actBook.enable': ['自定义行动表', 'Customize ACTs', 'こうどうを編集'],
   'actBook.intro': [
     '从上面的两项行动开始，加入新的行动、条件和状态。',
@@ -53,7 +74,7 @@ export const actLabels = {
     '状態を作成すると、こうどうの効果や条件に使えます。',
   ],
   'actBook.origin': [
-    '解除先于施加。同名编号只会刷新。护盾耗尽后，其他效果仍按各自期限生效。',
+    '先解除，再施加。重复施加同一状态会刷新时长和数值。护盾耗尽后，其他效果继续生效。',
     'Removal comes first. Applying the same ID refreshes it. Other effects continue after the shield breaks.',
     '解除してから付与します。同じ番号なら更新。盾が壊れても他の効果は続きます。',
   ],

@@ -1,0 +1,97 @@
+/* 行动和状态编辑。当前项独占一行，长译名和觅址按钮不挤压数值。 */
+#act-book summary {
+  color: var(--b);
+}
+#act-book .sheet {
+  gap: 11px;
+}
+#act-intro,
+#act-advanced,
+#act-notes .sheet {
+  margin-top: 10px;
+}
+#act-book label {
+  margin: 0;
+  min-width: 0;
+}
+#act-book :is(button, select, textarea, input:not([type='checkbox'])) {
+  padding: 6px;
+  min-height: 34px;
+  font-size: 14px;
+  min-width: 0;
+}
+#act-book select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+#act-book :is(small, button) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+#act-book .act-picker,
+#act-book .act-manage,
+.act-values {
+  display: grid;
+  gap: 6px;
+  align-items: stretch;
+}
+.act-picker {
+  grid-template-columns: minmax(0, 1fr) 34px 34px;
+}
+.act-manage {
+  grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr));
+}
+#act-book .act-values {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+#act-book .act-values span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#act-book .act-values input,
+#act-entry {
+  color: var(--b);
+  font-variant-numeric: tabular-nums;
+}
+#act-book .act-ref {
+  color: var(--a);
+}
+#act-book :is(#act-gate, #act-effects) {
+  border-left: 2px solid var(--edge);
+  padding-left: 10px;
+}
+#act-book .line-check {
+  align-items: center;
+}
+#act-book #act-default {
+  color: var(--dim);
+}
+#act-stats {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--dim);
+  margin-left: 8px;
+}
+#act-book input[aria-invalid='true'] {
+  border-color: #ff8177;
+}
+@media (max-width: 440px) {
+  #act-book .act-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #act-book .pair:not(.switcher) {
+    grid-template-columns: 1fr;
+  }
+}
+
+#act-book .line-check {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--dim);
+}
+#act-book .line-check input {
+  margin: 0;
+}

@@ -1,5 +1,6 @@
 /** @file 每个输入只绑定一次。打字或拖动期间保留浏览器焦点、光标和输入法。 */
 import { foeFields, type FoeField } from '../project/members.ts'
+import { actPanel } from './act-panel.ts'
 import { rosterPanel } from './roster.ts'
 import { maxWaves } from '../project/limits.ts'
 import { voices } from '../../player/index.ts'
@@ -135,6 +136,7 @@ export class Panel {
   readonly look: LookEditor
   readonly rules: RulePanel
   readonly matrix: Matrix
+  private readonly acts: () => void
   private readonly roster: () => void
   private readonly shelf: () => void
   private readonly placement: PlacementUI
@@ -147,6 +149,7 @@ export class Panel {
     this.look = new LookEditor(s)
     this.rules = new RulePanel(s)
     this.roster = rosterPanel(s, this.rules)
+    this.acts = actPanel(s, this.rules)
     this.matrix = new Matrix(s)
     this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
@@ -251,6 +254,7 @@ export class Panel {
       this.rules.draw()
     }
     this.roster()
+    this.acts()
     for (const fn of this.numbers) fn()
     if (s.pane === 'look') this.look.draw()
     if (s.pane === 'waves') this.matrix.draw()

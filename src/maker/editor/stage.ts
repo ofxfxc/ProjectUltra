@@ -14,6 +14,7 @@ import type { Board } from './board.ts'
 import { drawBoard } from './handles.ts'
 import { drawPaths } from './paths.ts'
 import type { Draft } from '../project/draft.ts'
+import { castSample, showAct } from './act-sample.ts'
 import type { LookSample } from './sample.ts'
 import { motion } from '../../player/effects/motion.ts'
 import { demonstration } from '../example.ts'
@@ -122,7 +123,9 @@ export class Stage {
   /** @brief 编辑视图按当前选择定位。弹幕预览推进至选定列进入战场。 */
   still(view: Shot, pane: Pane, col: number) {
     this.stop()
-    const { draft, index, line } = view
+    const { index, line, sample } = view
+    const draft =
+      pane === 'battle' && sample.action ? castSample(view.draft, sample.battle, sample.who) : view.draft
     if (pane === 'look') {
       const pages = view.sample.draw(this.canvas, theme, draft)
       this.canvas.dataset.state = 'edit/look/' + view.sample.part
@@ -139,6 +142,7 @@ export class Stage {
     if (pane === 'story') dialogue(p, line, true)
     if (pane === 'battle') {
       p.mode = 'battle'
+      if (sample.action) showAct(p.battle!, draft, sample.who, sample.action)
       motion(p.battle!, -1)
     }
     if (pane === 'waves') {

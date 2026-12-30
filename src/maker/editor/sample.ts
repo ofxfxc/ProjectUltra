@@ -9,10 +9,11 @@ import {
   type LookPart,
   type Skin,
 } from '../../player/index.ts'
+import { castSample, type ActFocus } from './act-sample.ts'
 import { GaugeSample } from './gauge-sample.ts'
 import { motion } from '../../player/effects/motion.ts'
-import { firstBattle, hasLineup, onstage, lineupFor } from '../project/lineups.ts'
-import { findRole, firstId, phraseKey } from '../project/members.ts'
+import { firstBattle, hasLineup, onstage } from '../project/lineups.ts'
+import { firstId, phraseKey } from '../project/members.ts'
 import { showNotices } from '../project/notices.ts'
 import { moveKey } from '../project/reactions.ts'
 import { makeGame } from '../project/game.ts'
@@ -31,6 +32,7 @@ export class LookSample {
   remaining?: number
   tired = false
   sealed = false
+  action?: ActFocus
   readonly gauge = new GaugeSample()
   alone = false
   showAnchors = false
@@ -46,13 +48,7 @@ export class LookSample {
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
     // 示例中的队员动作只用于取景，避免触发作者编写的应对策略。
     const id = hasLineup(draft, this.battle) ? this.battle : firstBattle
-    const group = lineupFor(draft, id)
-    // 库中未上场的角色只为取景临时单人试演，保留原场次的规则与配色。
-    if (group && !group.actors.includes(this.who) && findRole(draft, this.who))
-      draft = {
-        ...draft,
-        lineups: draft.lineups!.map((g) => (g.id === id ? { ...g, actors: [this.who] } : g)),
-      }
+    draft = castSample(draft, id, this.who)
     const cast = onstage(draft, id)
     const index = Math.max(
       0,

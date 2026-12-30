@@ -1,0 +1,115 @@
+<details id="act-book">
+  <summary>
+    <span data-t="actBook.title"></span>
+    <output id="act-stats"></output>
+  </summary>
+  <div id="act-intro" class="sheet">
+    <small data-t="actBook.intro"></small>
+    <button data-t="actBook.enable" id="act-enable"></button>
+  </div>
+  <div id="act-advanced" class="sheet" hidden>
+    <div class="pair switcher">
+      <button id="act-actions" data-t="actBook.actions"></button>
+      <button id="act-statuses" data-t="actBook.statuses"></button>
+    </div>
+    <div class="act-picker">
+      <select id="act-entry" data-hint="actBook.title"></select>
+      <button id="act-earlier" data-hint="actBook.up">↑</button>
+      <button id="act-later" data-hint="actBook.down">↓</button>
+    </div>
+    <div class="act-manage">
+      <button id="act-add" data-t="actBook.addAct"></button>
+      <button id="act-copy" data-t="copy"></button>
+      <button id="act-delete" data-t="remove"></button>
+    </div>
+    <button type="button" id="act-ref" class="act-ref" hidden></button>
+    <small data-t="actBook.empty" id="act-none" hidden></small>
+    <div id="act-info" class="sheet">
+      <div class="pair">
+        <label>
+          <span data-t="actBook.action"></span>
+          <input id="act-name" type="text" />
+        </label>
+        <label>
+          <span data-t="actBook.actor"></span>
+          <select id="act-actor"></select>
+        </label>
+      </div>
+      <div id="act-amounts" class="act-values"></div>
+      <label>
+        <span data-t="actBook.requires"></span>
+        <select id="act-requires"></select>
+      </label>
+      <div id="act-gate" class="sheet" hidden>
+        <label class="line-check">
+          <input id="act-grey" type="checkbox" />
+          <span data-t="actBook.grey"></span>
+        </label>
+        <label id="act-locked" hidden>
+          <span data-t="actBook.lockedHint"></span>
+          <input type="text" id="act-lockedHint" />
+        </label>
+        <label class="line-check">
+          <input id="act-meet" type="checkbox" />
+          <span data-t="actBook.meet"></span>
+        </label>
+      </div>
+      <div id="act-effects" class="sheet">
+        <label>
+          <span data-t="actBook.dispel"></span>
+          <select id="act-dispel"></select>
+        </label>
+        <label>
+          <span data-t="actBook.apply"></span>
+          <select id="act-apply"></select>
+        </label>
+        <label>
+          <span data-t="actBook.support"></span>
+          <select id="act-support"></select>
+        </label>
+        <small data-t="actBook.origin"></small>
+      </div>
+      <button type="button" class="act-ref" id="act-create-state" data-t="actBook.addStatus"></button>
+      <details id="act-notes" open>
+        <summary data-t="actBook.note"></summary>
+        <div class="sheet">
+          <label>
+            <span data-t="actBook.hint"></span>
+            <input id="act-hint" type="text" />
+          </label>
+          <label>
+            <span data-t="actBook.message"></span>
+            <textarea rows="2" id="act-message"></textarea>
+          </label>
+        </div>
+      </details>
+    </div>
+    <div class="sheet" id="state-info" hidden>
+      <div class="pair">
+        <label>
+          <span data-t="actBook.status"></span>
+          <input type="text" id="state-name" />
+        </label>
+        <label>
+          <span data-t="actBook.turns"></span>
+          <select id="state-turns"></select>
+        </label>
+      </div>
+      <label class="line-check">
+        <input type="checkbox" id="state-opening" />
+        <span data-t="actBook.opening"></span>
+      </label>
+      <label class="line-check">
+        <input type="checkbox" id="state-harmful" />
+        <span data-t="actBook.harmful"></span>
+      </label>
+      <label>
+        <span data-t="actBook.seal"></span>
+        <select id="state-seal"></select>
+      </label>
+      <div class="act-values" id="state-amounts"></div>
+      <small data-t="actBook.origin"></small>
+    </div>
+    <button id="act-default" data-t="actBook.default"></button>
+  </div>
+</details>

@@ -7,7 +7,7 @@ import type { Locale } from './schema.ts'
 export const actKey = (id: number) => 'act-' + id
 export const statusKey = (id: number) => 'state-' + id
 const word = (key: string, id: number, suffix: string) => '@' + phraseKey(key, actKey(id) + '-' + suffix)
-function state(key: string, source: StatusSpec): BattleStatus {
+export function makeStatus(key: string, source: StatusSpec): BattleStatus {
   const { id, opening: _, name: __, turns, ...rest } = source
   return {
     id: phraseKey(key, statusKey(id)),
@@ -28,7 +28,7 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
         { name: '@' + phraseKey(key, 'sing'), mercy: 100 - role.mercy, cost: 16 },
       ],
     }
-  const statuses = new Map(set.statuses.map((s) => [s.id, state(key, s)]))
+  const statuses = new Map(set.statuses.map((s) => [s.id, makeStatus(key, s)]))
   const lookup = (n: number) => {
     const effect = statuses.get(n)
     if (!effect) throw new RangeError(key + '.status.' + n)

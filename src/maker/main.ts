@@ -107,7 +107,24 @@ function view(live: boolean) {
   if (!live) {
     setText(el('view'), t('editor'))
     const group = book.pane === 'battle' && book.draft.foes?.length
-    setText(el('hint'), t(sample ? 'sampleHelp' : group ? 'cast.trial' : help))
+    const focus = book.sample.action
+    const custom = book.pane === 'battle' && book.role().actSet
+    setText(
+      el('hint'),
+      t(
+        focus
+          ? focus.list === 'statuses'
+            ? 'actBook.previewStatus'
+            : 'actBook.preview'
+          : sample
+            ? 'sampleHelp'
+            : custom
+              ? 'actBook.how'
+              : group
+                ? 'cast.trial'
+                : help,
+      ),
+    )
     return
   }
   const field = stage.mode === 'world' || stage.mode === 'map'
