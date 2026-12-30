@@ -90,3 +90,32 @@ test('导入或合并失败不改动目标，重验动作总数、发射预算�
   assert.throws(() => mergeCharts(many, many), /cues/)
   assert.deepEqual(a, burst())
 })
+
+test('导入先重映射图集再合谱。复用相同像素，不覆盖不同署名，超限时连临时画册也不会增加', async () => {
+  const { fresh } = await import('../src/maker/defaults.ts')
+  const { Palette } = await import('../src/maker/editor/chart/palette.ts')
+  const { reviseSprite } = await import('../src/author/index.ts')
+  const d = fresh()
+  const old = reviseSprite(glints(), { credit: '另一位作者' })
+  d.art = { format: 'ultra.art/1', bindings: {}, sources: [{ id: 'lamps', name: 'old', asset: old }] }
+  const pal = new Palette(d)
+  const a = burst()
+  a.cues[0].send = { channel: 'B', write: 'on' }
+  const file = shareChart(a, book)
+  assert.throws(() => pal.receive(file, true, { base: a, at: 60000 }), /duration/)
+  assert.equal(pal.all.length, 1)
+  const next = pal.receive(file)
+  assert.ok(!next.cues[0].send)
+  const id = next.cues[1].image.source
+  assert.notEqual(id, 'lamps')
+  assert.equal(pal.all.length, 2)
+  assert.equal(pal.all[0].asset.credit, '另一位作者')
+  const combined = pal.receive(file, true, { base: next, at: 340 })
+  assert.equal(pal.all.length, 2)
+  assert.equal(combined.cues[3].image.source, id)
+  assert.equal(combined.cues[2].send.channel, 'B')
+  assert.equal(combined.cues[2].when.from, combined.cues[3].id)
+  assert.equal(d.art.sources.length, 1)
+  pal.commit(d, combined)
+  assert.equal(d.art.sources.length, 2)
+})

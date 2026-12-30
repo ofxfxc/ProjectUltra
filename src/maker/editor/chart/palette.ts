@@ -2,7 +2,7 @@
 import { readArtBook, type ArtSource, type SpriteAsset } from '../../../author/index.ts'
 import { register } from '../../art/library.ts'
 import { projectiles, type Picture } from '../../../chart/image.ts'
-import type { Chart } from '../../../chart/model.ts'
+import { readChartFile, mergeCharts, type Chart, type ChartFile } from '../../../chart/index.ts'
 import type { Draft } from '../../project/draft.ts'
 
 export function binding(s: ArtSource): Picture {
@@ -35,6 +35,20 @@ export class Palette {
     const book = readArtBook(draft.art)
     this.preview.art = book
     return book.sources.find((s) => s.id === id)!
+  }
+  /** @brief 对临时副本做资源编号转换，整份合谱通过校验后才写回。默认保持新剧本的开关断开。 */
+  receive(file: ChartFile, connect = false, insert?: { base: Chart; at: number }) {
+    const { chart, sources } = readChartFile(file)
+    const art = this.preview.art
+    const staged = { ...this.preview, art: art && { ...art, sources: art.sources.slice() } }
+    const ids = new Map(sources.map((s) => [s.id, register(staged, s.name, s.asset)]))
+    for (const c of chart.cues) {
+      if (c.kind === 'fire' && c.image) c.image.source = ids.get(c.image.source)!
+      if (c.kind === 'mark' && !connect) delete c.send
+    }
+    const next = insert ? mergeCharts(insert.base, chart, insert.at) : chart
+    if (sources.length) this.preview.art = readArtBook(staged.art)
+    return next
   }
   commit(d: Draft, chart: Chart) {
     const used = new Set(Array.from(projectiles([{ chart }]), (p) => p.source))

@@ -133,10 +133,10 @@ export class ChartBook extends Journal<Frame> {
       )
     }
   }
-  replace(chart: Chart) {
-    return this.save(chart, 0)
+  replace(chart: Chart, index = 0) {
+    return this.save(chart, index)
   }
-  setup(changes: Partial<Pick<Chart, 'duration' | 'grid'>>, group?: string) {
+  setup(changes: Partial<Pick<Chart, 'duration' | 'grid' | 'credit'>>, group?: string) {
     return this.save({ ...this.chart, ...changes }, this.index, group)
   }
   update(edit: (c: Cue) => void, group?: string) {
