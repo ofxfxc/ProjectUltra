@@ -8,6 +8,7 @@ import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
 import { checkStrokes } from './stroke-browser.mjs'
+import { authorChart, playChart } from './chart-browser.mjs'
 import { recordWave } from './record-browser.mjs'
 import { authorWorld } from './world-import-browser.mjs'
 import { exampleCopy } from './example-browser.mjs'
@@ -399,6 +400,8 @@ async function studio(page, html, root) {
   await authorPhases(page)
   await authorFilm(page)
   await authorHoliday(page)
+  const shotChart = await authorChart(page)
+  await playChart(page.context().browser(), shotChart)
   await authorWires(page)
   await authorSignals(page)
   const room = await authorLens(page)
