@@ -70,6 +70,7 @@ export function spareWire(d: Draft) {
       !districts(d).some(
         ([, page]) =>
           page.climate?.some((row) => row.when === c) ||
+          page.lens?.shots.some((row) => row.when === c) ||
           page.map.ground?.layers[c] ||
           page.map.ground?.plates.some((p) => p.channel === c),
       ) &&

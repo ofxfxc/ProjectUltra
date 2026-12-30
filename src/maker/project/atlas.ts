@@ -1,4 +1,6 @@
 /** @file 小型连通地图。首张地图保留旧版位置，其余地图与它共用同一套结构和校验。 */
+import { readLens } from './lens/read.ts'
+import type { LensPlan } from './lens/model.ts'
 import type { Draft, Locale } from './draft.ts'
 import { readClimate, type Climate } from './climate.ts'
 import { pinChecks } from './pin.ts'
@@ -17,6 +19,7 @@ export interface District {
   place?: Translation
   map: Placement
   climate?: Climate[]
+  lens?: LensPlan
   pieces?: Piece[]
 }
 export interface Annex extends District {
@@ -67,6 +70,7 @@ function readPage(src: Record<string, unknown>): District {
   return {
     map,
     ...(climate ? { climate } : {}),
+    ...(src.lens === undefined ? {} : { lens: readLens(src.lens) }),
     ...(place ? { place } : {}),
     ...(pieces.length ? { pieces } : {}),
   }
