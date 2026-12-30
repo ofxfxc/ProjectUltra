@@ -62,3 +62,81 @@ test('撤销新增时选中有效地图。选新通道也会检查其他房间�
   assert.equal(s.board.room, 'pier')
   assert.equal(s.page, s.draft)
 })
+
+test('新建相连地图实际放门，撤销时两侧消失。复制不改指向原房间的入口', async () => {
+  const { addRoom, eraseRoom, network } = await import('../src/maker/editor/rooms.ts')
+  const s = new Session()
+  let next
+  s.edit((d) => {
+    next = addRoom(d, 'pier', 'pair')
+  })
+  assert.ok(s.focusRoom(next))
+  const outgoing = s.draft.pieces[0]
+  assert.equal(outgoing.route.to, next)
+  assert.equal(outgoing.route.anchor, s.page.pieces[0].id)
+  assert.equal(s.page.pieces[0].route.anchor, outgoing.id)
+  s.undo()
+  assert.equal(s.board.room, 'pier')
+  assert.ok(!s.draft.rooms)
+  assert.ok(!s.draft.pieces)
+  s.undo(true)
+  const start = s.draft.pieces[0].id
+  let clone
+  s.edit((d) => {
+    clone = addRoom(d, next, 'copy')
+  })
+  const graph = network(s.draft)
+  assert.ok(graph.forward.has(next))
+  assert.ok(graph.back.has(next))
+  assert.ok(!graph.forward.has(clone))
+  assert.ok(graph.back.has(clone))
+  assert.notEqual(s.draft.rooms[0].pieces[0].id, s.draft.rooms[1].pieces[0].id)
+  assert.equal(s.draft.pieces[0].id, start)
+  s.edit((d) => eraseRoom(d, next))
+  assert.equal(s.draft.rooms.length, 1)
+  assert.equal(s.draft.pieces[0].route, undefined)
+  assert.equal(s.draft.rooms[0].pieces[0].route.to, 'pier')
+  s.undo()
+  assert.equal(s.draft.pieces[0].route.to, next)
+  assert.equal(eraseRoom(fresh(), 'pier'), false)
+})
+test('同房传送在复制时改用新编号。门锁、开关和地形副本不共享可变数据', async () => {
+  const { addRoom } = await import('../src/maker/editor/rooms.ts')
+  const s = new Session()
+  s.edit((d) => {
+    d.rooms = [other()]
+    const p = d.rooms[0].pieces[0]
+    d.rooms[0].pieces.push({
+      ...newPiece('prop-shop', { x: 450, y: 330 }, 'door'),
+      route: { to: id, anchor: p.id, facing: 'up', require: 'B', effect: 'instant' },
+    })
+  })
+  let sibling
+  s.edit((d) => {
+    sibling = addRoom(d, id, 'copy')
+  })
+  const [a, b] = s.draft.rooms
+  assert.notEqual(a.map.ground.base, b.map.ground.base)
+  assert.notEqual(a.pieces[0].id, b.pieces[0].id)
+  assert.equal(a.pieces[1].route.anchor, a.pieces[0].id)
+  assert.equal(b.pieces[1].route.anchor, b.pieces[0].id)
+  assert.equal(b.pieces[1].route.to, sibling)
+  assert.equal(b.pieces[1].route.require, 'B')
+  assert.equal(a.pieces[1].route.to, id)
+})
+test('向导隐藏时可以在旧站位画墙。恢复时绕开墙或说明没有空位', async () => {
+  const { setGuide } = await import('../src/maker/editor/rooms.ts')
+  const { gardenId } = await import('../src/kit/index.ts')
+  const { cellAt, openFoot } = await import('../src/maker/project/ground.ts')
+  const d = other()
+  const { ground } = d.map
+  const old = { ...d.map.post }
+  ground.base[cellAt(old)] = gardenId('wall', true)
+  assert.ok(setGuide(d, true))
+  assert.ok(openFoot(ground, d.map.post))
+  assert.notDeepEqual(d.map.post, old)
+  setGuide(d, false)
+  ground.base.fill(gardenId('wall', true))
+  assert.equal(setGuide(d, true), false)
+  assert.equal(d.map.guide, false)
+})

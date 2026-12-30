@@ -22,6 +22,7 @@ import { travelLimits } from '../project/placement.ts'
 import { languages } from '../project/draft.ts'
 import { listens, sends } from './board.ts'
 import { el, input, options, select, setText } from './dom.ts'
+import { doorPanel } from './door-panel.ts'
 import { landingPanel } from './landing-panel.ts'
 import { numeric } from './numeric.ts'
 import type { Session } from './state.ts'
@@ -35,7 +36,7 @@ export function iconName(s: Session, icon: Icon) {
 
 /** @brief DOM 只建立一次。连续移动或输入时不替换焦点所在的控件。 */
 export function pieceFields(s: Session, edit: ChangePiece) {
-  const sync: ((p: Piece) => void)[] = [landingPanel(s, edit)]
+  const sync: ((p: Piece) => void)[] = [landingPanel(s, edit), doorPanel(s, edit)]
   const art = el<HTMLCanvasElement>('piece-sample')
   const ctx = art.getContext('2d')!
   const solid = input('piece-solid')
@@ -118,7 +119,11 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     options(pose, ['', ...channels], (v) => v || s.tr('piece.self'))
     pose.value = p.pose ?? ''
     ctx.clearRect(0, 0, art.width, art.height)
-    const active = p.pose && s.board.on.has(p.pose)
+    const active = p.pose
+      ? s.board.on.has(p.pose)
+      : p.act === 'door'
+        ? !!p.route && (!p.route.require || s.board.matches(p.route.require) !== !!p.route.unless)
+        : undefined
     if (source) {
       const { row, binding } = source
       drawAsset(
@@ -131,10 +136,16 @@ export function pieceFields(s: Session, edit: ChangePiece) {
         artStyle(costumeFrame('npc'), { ...binding, scale: 0 }),
       )
     } else drawFixture(ctx, p.icon, 36, 52, 0.24, { active })
-    const message = p.act === 'talk' || p.act === 'save'
+    const message =
+      p.act === 'talk' || p.act === 'save' || (p.act === 'door' && (!p.route || !!p.route.require))
     el('piece-message').hidden = !message
     if (message) {
-      setText(el('piece-subject'), s.tr(p.act === 'save' ? 'piece.save' : 'piece.text') + ' · ' + tag)
+      setText(
+        el('piece-subject'),
+        s.tr(p.act === 'door' ? 'door.closed' : p.act === 'save' ? 'piece.save' : 'piece.text') +
+          ' · ' +
+          tag,
+      )
       text.lang = tag
       text.placeholder = s.tr('piece.noText')
       if (text.value !== p.text[tag]) text.value = p.text[tag]

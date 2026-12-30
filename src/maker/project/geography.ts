@@ -35,7 +35,15 @@ export function geography(d: Draft): Room[] {
       spawn,
       bounds: travelArea(map),
       ...(ground ? { tiles: [plane(ground)] } : {}),
-      facing: map.guide === false ? 'down' : post.x >= spawn.x ? 'right' : 'left',
+      facing:
+        map.facing ??
+        (map.guide === false
+          ? (pieces?.find((p) => p.act === 'door')?.x ?? 0) >= spawn.x
+            ? 'right'
+            : 'left'
+          : post.x >= spawn.x
+            ? 'right'
+            : 'left'),
       follow: { formation: 'line', delay: delay / 1000 },
       npcs,
     }

@@ -1,4 +1,6 @@
 /** @file 单场景的行走范围、追击路线和坐标约束。 */
+import { facings } from './route.ts'
+import { pick } from './schema.ts'
 import { openFoot, readGround, type Ground } from './ground.ts'
 import type { NPC, Point } from '../../engine/index.ts'
 
@@ -10,6 +12,7 @@ export type Placement = Record<Target, Point> & {
   ground?: Ground
   /** @brief 省略时保留原有向导。关闭后，预留站位不再影响地形、物件和落脚点。 */
   guide?: boolean
+  facing?: (typeof facings)[number]
   behavior: (typeof paths)[number]
   delay: number
   reach: number
@@ -73,6 +76,7 @@ export function readPlacement(data: unknown): Placement {
   if (p.ground !== undefined) result.ground = readGround(p.ground)
   if (p.guide !== undefined && typeof p.guide !== 'boolean') throw new RangeError('guide')
   if (p.guide === false) result.guide = false
+  if (p.facing !== undefined) result.facing = pick(facings, p.facing, 'facing')
   result.behavior = p.behavior
   for (const name of ['delay', 'reach', 'pace'] as const) result[name] = within(p[name], name)
   for (const key of targets) result[key] = { x: within(p[key]?.x, 'x'), y: within(p[key]?.y, 'y') }

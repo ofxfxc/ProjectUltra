@@ -5,7 +5,7 @@ import { homeId } from '../project/route.ts'
 import { wire } from '../project/fixtures.ts'
 import { FloorBrush } from './floor-brush.ts'
 import { gateName } from '../project/ground-story.ts'
-import { openFoot } from '../project/ground.ts'
+import { openFoot, type PatchKey } from '../project/ground.ts'
 import { travelLimits } from '../project/placement.ts'
 import {
   clearStart,
@@ -111,6 +111,11 @@ export class Board {
   ending: (typeof endings)[number] = 'start'
   readonly on = new Set<Channel>()
   followers: Point[] = []
+  matches(key: PatchKey) {
+    if (key === 'done') return this.ending !== 'start'
+    if (key === 'quiet' || key === 'safe') return this.ending === key
+    return this.on.has(key)
+  }
   get editing() {
     return !this.floor.editing && this.id !== undefined
   }

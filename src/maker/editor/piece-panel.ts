@@ -1,7 +1,7 @@
 /** @file 管理地图物件的新增、选择、撤销回显与八个信号的取景。 */
 import { castRules, members } from '../project/members.ts'
 import type { Point } from '../../engine/index.ts'
-import { districts, scenery } from '../project/atlas.ts'
+import { districts, scenery, nameOfRoom } from '../project/atlas.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
 import { endings, link, watches, makePiece, sends } from './board.ts'
@@ -190,7 +190,12 @@ export class PiecePanel {
     this.state(pieces)
     if (!chosen) return
     const names = pieces.map(
-      (p, i) => i + 1 + ' · ' + (p.label?.[s.draft.locale].trim() || iconName(s, p.icon)),
+      (p, i) =>
+        i +
+        1 +
+        ' · ' +
+        (p.label?.[s.draft.locale].trim() ||
+          (p.act === 'door' && p.route ? '→ ' + nameOfRoom(s.draft, p.route.to) : iconName(s, p.icon))),
     )
     const list = this.list.options
     if (

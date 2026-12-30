@@ -16,6 +16,7 @@ import { PiecePanel } from './piece-panel.ts'
 import { pickPiece } from './board.ts'
 import { el, select, options, setText } from './dom.ts'
 import { markers, pinColors } from './paths.ts'
+import { roomPanel } from './room-panel.ts'
 import type { Session } from './state.ts'
 
 type Knob = keyof ReturnType<typeof travelLimits>
@@ -38,12 +39,14 @@ function constrain(map: Placement, n: number, axis: 'x' | 'y') {
 /** @brief 为地图创建一组静态控件。切换语言、撤销或加载作品时仅同步内容。 */
 export class PlacementUI {
   private readonly book: Session
+  private readonly rooms: () => void
   private readonly floor: FloorPanel
   private readonly objects: PiecePanel
   private readonly knobs: (() => void)[] = []
   private readonly pins = new Map<Target, HTMLButtonElement>()
   constructor(s: Session) {
     this.book = s
+    this.rooms = roomPanel(s)
     this.floor = new FloorPanel(s)
     this.objects = new PiecePanel(s)
     const behavior = select('behavior')
@@ -194,6 +197,7 @@ export class PlacementUI {
     })
   }
   draw(full: boolean) {
+    this.rooms()
     this.objects.draw()
     this.floor.draw()
     const s = this.book,

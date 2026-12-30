@@ -335,6 +335,54 @@
           </details>
         </div>
         <div class="pane" id="map" hidden>
+          <section id="atlas">
+            <div class="piece-tools">
+              <select id="room-list" data-hint="room.select"></select>
+              <button
+                type="button"
+                id="room-add"
+                data-t="room.add"
+                aria-describedby="room-hint"
+              ></button>
+              <button
+                type="button"
+                id="room-more"
+                data-t="room.manage"
+                aria-controls="room-tools"
+                aria-expanded="false"
+              ></button>
+            </div>
+            <div class="sheet" id="room-tools" hidden>
+              <div class="room-meta">
+                <label>
+                  <span id="room-title"></span>
+                  <input type="text" id="room-place" autocomplete="off" />
+                </label>
+                <label class="with-guide">
+                  <input type="checkbox" id="room-guide" />
+                  <span data-t="room.guide"></span>
+                </label>
+              </div>
+              <label class="room-meta">
+                <span data-t="room.facing"></span>
+                <select id="room-facing"></select>
+              </label>
+              <div class="room-controls">
+                <button id="room-blank" data-t="room.blank"></button>
+                <button id="room-copy" data-t="room.copy"></button>
+                <button
+                  id="room-remove"
+                  data-t="room.remove"
+                  aria-describedby="room-delete-hint"
+                ></button>
+              </div>
+              <small id="room-hint" data-t="room.hint"></small>
+              <nav id="room-grid" data-hint="room.manage"></nav>
+              <small data-t="room.check"></small>
+              <small id="room-delete-hint" data-t="room.homeLink"></small>
+            </div>
+            <small id="room-notice" hidden role="status"></small>
+          </section>
           <div class="pair switcher" id="map-tabs">
             <button id="route-tab" data-t="piece.route"></button>
             <button id="objects-tab">
@@ -524,6 +572,45 @@
                   <select id="piece-sensor"></select>
                 </label>
                 <label id="piece-radius"><span data-t="piece.reach"></span></label>
+              </div>
+              <div class="sheet" id="piece-door" hidden>
+                <div class="room-meta">
+                  <label>
+                    <span data-t="door.to"></span>
+                    <select id="door-to"></select>
+                  </label>
+                  <button id="door-open" data-t="door.open"></button>
+                </div>
+                <div class="sheet" id="door-options" hidden>
+                  <label>
+                    <span data-t="door.anchor"></span>
+                    <select id="door-anchor"></select>
+                  </label>
+                  <div class="pair">
+                    <label>
+                      <span data-t="door.facing"></span>
+                      <select id="door-facing"></select>
+                    </label>
+                    <label>
+                      <span data-t="door.effect"></span>
+                      <select id="door-effect"></select>
+                    </label>
+                  </div>
+                  <div class="pair">
+                    <label>
+                      <span data-t="door.require"></span>
+                      <select id="door-require"></select>
+                    </label>
+                    <label>
+                      <span data-t="door.unless"></span>
+                      <select id="door-unless">
+                        <option value="true" data-t="door.no"></option>
+                        <option value="false" data-t="door.yes"></option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <small id="door-note"></small>
               </div>
               <label id="piece-prompt">
                 <span id="piece-label-hint"></span>

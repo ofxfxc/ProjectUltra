@@ -2,7 +2,7 @@
 import type { Gate, NPC, Prefab } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
 import { integer, object, pick } from './schema.ts'
-import { scenery } from './atlas.ts'
+import { scenery, nameOfRoom } from './atlas.ts'
 import { gateName } from './ground-story.ts'
 import { lockedLines } from './passage.ts'
 import { wire } from './signals.ts'
@@ -31,7 +31,10 @@ export function fieldText(d: Draft, tag: Locale) {
   for (const [i, key] of acts.entries()) text['prop.' + key] = labels[i]
   for (const p of scenery(d)) {
     const fallback = p.act === 'save' ? d.lines[tag].title : p.act === 'door' ? closed[tag] : signs[tag]
-    if (p.label) text[p.id + '.label'] = p.label[tag].trim() || labels[acts.indexOf(p.act)]
+    if (p.label || p.act === 'door') {
+      const dest = p.act === 'door' && p.route ? nameOfRoom(d, p.route.to, tag) : ''
+      text[p.id + '.label'] = p.label?.[tag].trim() || (dest ? '→ ' + dest : labels[acts.indexOf(p.act)])
+    }
     text[p.id] = p.text[tag].trim() ? p.text[tag] : fallback
   }
   return text
@@ -71,7 +74,7 @@ export function fixture(p: Piece): NPC {
     x: p.x,
     y: p.y,
     ...visibility(p),
-    name: p.label ? '@' + p.id + '.label' : '@prop.' + p.act,
+    name: p.label || p.act === 'door' ? '@' + p.id + '.label' : '@prop.' + p.act,
     tags: ['pier-piece', iconTag(p.icon)],
     data: {
       channel: p.channel,

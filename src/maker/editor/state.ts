@@ -72,13 +72,16 @@ export class Session {
   }
 
   /** @brief 切图是浏览操作。结束旧笔画和选择，保留编辑页签。 */
-  focusRoom(id: string) {
+  focusRoom(id: string, selected?: string) {
     if (!district(this.draft, id)) return false
     this.history.split()
     const { floor, editing } = this.board
     this.board.reset(id)
     this.board.floor.editing = floor.editing
-    if (editing) this.board.id = this.page.pieces?.[0]?.id ?? ''
+    if (selected !== undefined) {
+      this.board.id = selected
+      this.board.floor.editing = false
+    } else if (editing) this.board.id = this.page.pieces?.[0]?.id ?? ''
     this.target = 'spawn'
     this.refresh(true)
     return true

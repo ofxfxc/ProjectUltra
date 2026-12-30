@@ -1,0 +1,124 @@
+/* 地图册收起时只占一行。小画幅只显示走道和出入口，检查文字仍然可读。 */
+#atlas {
+  container: atlas / inline-size;
+  min-width: 0;
+}
+#room-list,
+#door-to,
+#door-anchor {
+  text-overflow: ellipsis;
+}
+#room-more[aria-expanded='true'],
+#room-add,
+#door-open {
+  color: var(--a);
+}
+#room-tools,
+#piece-door {
+  border-left: 2px solid #447a85;
+  background: #111522;
+  padding: 12px;
+  gap: 10px;
+}
+#room-tools {
+  margin-top: 10px;
+}
+#room-title {
+  overflow-wrap: anywhere;
+}
+.room-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+#atlas .with-guide {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 36px;
+}
+#room-notice {
+  display: block;
+  margin-top: 7px;
+  color: var(--b);
+}
+#room-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+#room-grid button {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 3px 12px;
+  text-align: left;
+  padding: 6px;
+}
+#room-grid button[aria-current='true'] {
+  border-color: var(--a);
+  color: var(--a);
+  background: #122b34;
+}
+#room-grid canvas {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 80px;
+  height: 45px;
+  image-rendering: pixelated;
+}
+#room-grid strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+#room-grid small {
+  font-size: 13px;
+  color: #adb9da;
+}
+#room-grid .concern {
+  color: var(--b);
+}
+#room-remove {
+  color: #ffb3c6;
+}
+.room-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.room-controls button {
+  font-size: 14px;
+  padding-inline: 4px;
+}
+#door-options {
+  gap: 10px;
+}
+@container atlas (max-width:355px) {
+  #atlas .piece-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #atlas .piece-tools select {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  #room-tools {
+    padding: 8px;
+  }
+  #atlas .room-meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+@container pieces (max-width:340px) {
+  #piece-door .room-meta,
+  #piece-door .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
