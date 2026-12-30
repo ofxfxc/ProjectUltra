@@ -11,6 +11,7 @@ import {
 import { district, type District, type Atlas } from '../atlas.ts'
 import { missing } from './references.ts'
 import { matches, observation, type ObservationFrame } from './facts.ts'
+import { activated } from './order.ts'
 import { Orders, idle } from './queue.ts'
 import type { RoomRule } from './model.ts'
 
@@ -37,17 +38,18 @@ function attach(game: Game, w: World, scope: GameScope, page: District) {
     if (e.phase === 'enter') {
       accepted.delete(row.id)
       const key = played(room, row.id)
-      if (row.once && w.has(key)) return
-      if (!scope.events.dice.chance(row.chance / 100)) return
+      if (row.once && w.has(key)) return activated(scope, room, e, 'spent')
+      if (!scope.events.dice.chance(row.chance / 100)) return activated(scope, room, e, 'miss')
       if (row.once) {
         w.record({ set: key })
-        if (!w.has(key) || scope.disposed) return
+        if (!w.has(key) || scope.disposed) return activated(scope, room, e, 'denied')
       }
       accepted.add(row.id)
     }
     if (!accepted.has(row.id)) return
     queue.add(row, e)
     if (e.phase === 'leave') accepted.delete(row.id)
+    activated(scope, room, e, 'accepted')
   }
   const bank = new TriggerSet<ObservationFrame>(scope, {
     id: 'pier/' + room,

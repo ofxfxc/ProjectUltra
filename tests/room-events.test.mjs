@@ -222,3 +222,131 @@ test('超出当前房间活动边界的目的地保留原值，并标为缺失�
     assert.throws(() => readRules([{ ...r, actions: [{ ...aim, ...patch }] }]), /logic.0.actions.0/)
   }
 })
+
+test('拦截只作用于单个已排队动作。替换、取消、参数校验和后续动作各自独立', () => {
+  const d = setup()
+  const original = rule('door', [gate('H')], [turn('A'), turn('B'), turn('C'), turn('D'), turn('E')])
+  d.logic = [original]
+  const g = load(d)
+  const actions = [],
+    accepted = [],
+    stages = []
+  const stop = g.events.on('user:pier.order', (e) => {
+    assert.equal(e.target, 'door')
+    const { index, action } = e.data
+    if (index === 0) action.channel = 'G'
+    if (index === 1) e.cancel('转入支线')
+    if (index === 2) action.channel = '???'
+    if (index === 3) action.phase = 'pulse'
+    actions.push(e.id)
+  })
+  g.events.on('user:pier.rule', (e) => accepted.push([e.data.edge.phase, e.data.result]))
+  g.events.on('user:pier.ordered', (e) => {
+    const { room, rule, action, index, result } = e.data
+    assert.equal(room, 'pier')
+    assert.equal(rule, 'door')
+    if (result === 'applied' && stages.length < 5) assert.equal(e.parent, actions[index])
+    stages.push([index, action.channel, result])
+    action.channel = 'P'
+  })
+  send(g.world, 'H', 'on')
+  step(g)
+  assert.deepEqual(accepted, [['enter', 'accepted']])
+  assert.deepEqual(stages, [
+    [0, 'G', 'applied'],
+    [1, 'B', 'cancelled'],
+    [2, 'C', 'fault'],
+    [3, 'D', 'fault'],
+    [4, 'E', 'applied'],
+  ])
+  assert.deepEqual(
+    g.diagnostics.issues.map((e) => [e.code, e.site]),
+    [
+      ['room-action', 'door/2'],
+      ['room-action', 'door/3'],
+    ],
+  )
+  assert.deepEqual(
+    ['A', 'B', 'C', 'D', 'E', 'G', 'P'].filter((k) => g.world.has(wire(k))),
+    ['E', 'G'],
+  )
+  stop()
+  send(g.world, 'H', 'off')
+  step(g)
+  send(g.world, 'H', 'on')
+  step(g)
+  assert.deepEqual(
+    stages.slice(5).map((a) => a[1]),
+    ['A', 'B', 'C', 'D', 'E'],
+  )
+  assert.equal(g.world.has(wire('A')), true)
+  assert.equal(g.world.has(wire('P')), false)
+  g.dispose()
+})
+
+test('同样满足条件，也能区分抽签落空、一次性消耗、进度拦截和下游交互失败', () => {
+  const d = setup()
+  d.logic = [
+    rule('rare', [gate('H')], [turn('B')], { chance: 0 }),
+    rule('once', [gate('H')], [turn('D')], { once: true }),
+    rule('blocked', [gate('H')], [turn('C')], { once: true }),
+    rule(
+      'quiet',
+      [gate('H')],
+      [turn('A'), { type: 'focus', phase: 'enter', shot: 'view-1', snap: true }],
+    ),
+  ]
+  const g = load(d)
+  const stopped = [],
+    orders = []
+  g.events.on('user:pier.rule', ({ data: r }) => {
+    if (r.edge.phase === 'enter') stopped.push([r.rule, r.result])
+  })
+  g.events.on('user:pier.ordered', ({ data: r }) => orders.push([r.rule, r.action.type, r.result]))
+  g.events.on('script:before', (event) => {
+    if ([played('pier', 'blocked'), wire('A')].includes(event.data.event.set)) event.cancel()
+  })
+  for (const dir of ['on', 'off', 'on']) {
+    send(g.world, 'H', dir)
+    step(g)
+  }
+  assert.deepEqual(stopped, [
+    ['rare', 'miss'],
+    ['once', 'accepted'],
+    ['blocked', 'denied'],
+    ['quiet', 'accepted'],
+    ['rare', 'miss'],
+    ['once', 'spent'],
+    ['blocked', 'denied'],
+    ['quiet', 'accepted'],
+  ])
+  assert.deepEqual(orders.slice(0, 3), [
+    ['once', 'wire', 'applied'],
+    ['quiet', 'wire', 'blocked'],
+    ['quiet', 'focus', 'applied'],
+  ])
+  assert.equal(g.world.has(wire('A')), false)
+  assert.equal(g.world.has(wire('D')), true)
+  assert.equal(g.diagnostics.issues.length, 0)
+  g.dispose()
+})
+
+test('拦截动作时换房间会撤销该动作和余下队列，原房间已释放，不再派发后置事件', () => {
+  const d = setup()
+  d.logic = [rule('gate', [{ type: 'always' }], [turn('A'), turn('B')])]
+  const side = addRoom(d, 'pier', 'blank')
+  const g = load(d)
+  let got = 0
+  g.events.on('user:pier.order', () => {
+    got++
+    g.world.travel(side, d.rooms[0].map.spawn)
+  })
+  g.events.on('user:pier.ordered', () => got++)
+  step(g, 3)
+  assert.equal(g.world.room.id, side)
+  assert.equal(got, 1)
+  assert.equal(g.world.has(wire('A')), false)
+  assert.equal(g.world.has(wire('B')), false)
+  assert.equal(g.diagnostics.issues.length, 0)
+  g.dispose()
+})
