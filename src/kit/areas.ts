@@ -2,8 +2,8 @@
 import type { Point, Rect, World } from '../engine/index.ts'
 
 /** @brief 768 × 432 平面地图下预留头顶、手臂和脚底阴影。 */
-export function castBody({ x, y }: Point): Rect {
-  return { x: x - 26, y: y - 56, w: 52, h: 65 }
+export function castBody({ x, y, scale = 1 }: Point & { scale?: number }): Rect {
+  return { x: x - 26 * scale, y: y - 56 * scale, w: 52 * scale, h: 65 * scale }
 }
 
 /**
@@ -25,10 +25,16 @@ export function castAreas(world: World, project: (at: Point) => Rect | undefined
 }
 
 /** @brief 先保留交谈对象的脸，再保留队长的脸。区域触发器不占用人物空间。 */
-export function castFocus(world: World): Rect[] {
+export function castFocus(
+  world: World,
+  project?: (at: Point) => (Point & { scale?: number }) | undefined,
+): Rect[] {
   const focus: Rect[] = []
-  function face({ x, y }: Point) {
-    focus.push({ x: x - 21, y: y - 56, w: 42, h: 38 })
+  function face(at: Point) {
+    const p: (Point & { scale?: number }) | undefined = project ? project(at) : at
+    if (!p) return
+    const { x, y, scale = 1 } = p
+    focus.push({ x: x - 21 * scale, y: y - 56 * scale, w: 42 * scale, h: 38 * scale })
   }
   const npc = world.interlocutor && world.npcs.find((n) => n.id === world.interlocutor)
   if (npc && !npc.zone) face(npc)

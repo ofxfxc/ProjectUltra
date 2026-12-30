@@ -17,6 +17,8 @@ export interface PromptLayout extends Rect {
 
 /** @brief 显示键、名称与字体可以在每次渲染时传入。传空 key 隐藏按键，传 draw 整体替换画面。 */
 export interface PromptOptions {
+  /** @brief 把人物脚底转换成屏幕锚点。返回空值可隐藏镜头外的提示。 */
+  project?: (at: Point) => (Point & { scale?: number }) | undefined
   key?: string
   name?: string
   size?: number
@@ -36,7 +38,7 @@ function overlap(a: Rect, b: Rect) {
 
 /** @brief 返回 768 × 432 地图上的可用位置。显式提示偏移优先，未指定时按重叠代价选位。 */
 export function placePrompt(
-  at: Point,
+  at: Point & { scale?: number },
   rules: Interaction,
   width: number,
   height: number,
@@ -54,9 +56,10 @@ export function placePrompt(
   if (rules.promptX !== undefined || rules.promptY !== undefined)
     return box(at.x + (rules.promptX ?? 0), at.y + (rules.promptY ?? -103))
   const priority = [at, ...party].map(castBody)
-  const top = at.y - 62 - h / 2
-  const under = at.y + 15 + h / 2
-  const side = w / 2 + 32
+  const scale = at.scale ?? 1
+  const top = at.y - 62 * scale - h / 2
+  const under = at.y + 15 * scale + h / 2
+  const side = w / 2 + 32 * scale
   let best = box(at.x, top),
     cost = Infinity
   for (const [cx, cy] of [
@@ -92,6 +95,9 @@ export function layoutPrompt(c: Ink, g: Game, options: PromptOptions = {}): Prom
   const target = g.world.focus
   if (!target) return
   const { npc, rules } = target
+  const location = options.project ?? ((p: Point) => p)
+  const foot = location(npc)
+  if (!foot) return
   const cap = limit(options.maxWidth, 224, 88, 720)
   const size = limit(options.size, 18, 12, 36)
   const h = Math.max(32, size + 14)
@@ -116,10 +122,17 @@ export function layoutPrompt(c: Ink, g: Game, options: PromptOptions = {}): Prom
   )
   const w = padding + Math.ceil(line.width)
   const nearby = g.world.npcs
-    .filter((n) => n.id !== npc.id && Math.abs(n.x - npc.x) < w + 72)
-    .map(castBody)
+    .filter((n) => n.id !== npc.id && !n.zone)
+    .flatMap((n) => {
+      const p = location(n)
+      return p ? [castBody(p)] : []
+    })
   if (options.avoid) nearby.push(...options.avoid)
-  const box = placePrompt(npc, rules, w, h, [g.world.hero, ...g.world.followers], nearby)
+  const group = [g.world.hero, ...g.world.followers].flatMap((actor) => {
+    const p = location(actor)
+    return p ? [p] : []
+  })
+  const box = placePrompt(foot, rules, w, h, group, nearby)
   return {
     ...box,
     npc,

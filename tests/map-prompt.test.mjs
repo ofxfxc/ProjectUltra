@@ -74,3 +74,19 @@ test('实测字符宽度、附近物件和指定避让区都参与布局，画�
   assert.equal(layoutPrompt(c, g), undefined)
   g.dispose()
 })
+
+test('镜头投影同时影响提示和队友避让，目标在镜头后不显示交互框', () => {
+  const g = new Game(makeGame(bowlOfMoonlight()))
+  const c = ink(),
+    target = g.world.focus.npc,
+    original = layoutPrompt(c, g)
+  const focused = layoutPrompt(c, g, {
+    project: (p) => (p.id === target.id ? { x: 146, y: 260, scale: 1.8 } : { x: 481, y: 240 }),
+  })
+  assert.equal(focused.npc.id, target.id)
+  assert.ok(focused.y + focused.h <= 160)
+  assert.ok(Math.abs(focused.x + focused.w / 2 - 146) < 1)
+  assert.equal(layoutPrompt(c, g, { project: () => undefined }), undefined)
+  assert.deepEqual(layoutPrompt(c, g), original)
+  g.dispose()
+})
