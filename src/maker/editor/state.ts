@@ -91,7 +91,8 @@ export class Session {
       this.copies.set(item, new History(item.create(this.draft.locale)))
     this.selected = item
     this.selectStory()
-    if (item && this.draft.map.ground) {
+    if (item && this.draft.art) this.pane = 'story'
+    else if (item && this.draft.map.ground) {
       this.pane = 'map'
       this.board.floor.editing = true
     } else if (item && this.draft.pieces?.length) {

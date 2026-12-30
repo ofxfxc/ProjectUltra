@@ -1,4 +1,6 @@
 /** @file 剧本页的示例书架。缩略图由游戏物件绘制，不读取工程文件。 */
+import { box } from '../art/post/letter.ts'
+import { drawAsset } from '../../player/index.ts'
 import { drawFixture } from '../../kit/index.ts'
 import { shelf } from '../examples/shelf.ts'
 import { el, setText } from './dom.ts'
@@ -14,7 +16,10 @@ export function shelfPanel(s: Session) {
     icon.width = 64
     icon.height = 56
     icon.setAttribute('aria-hidden', 'true')
-    drawFixture(icon.getContext('2d')!, item.art, 32, 48, 0.34, { active: true })
+    const c = icon.getContext('2d')!
+    if (item.art === 'mail')
+      drawAsset(c, box(), 32, 50, [{ name: 'on' }], 0.38, { anchor: { x: 0.5, y: 1 } })
+    else drawFixture(c, item.art, 32, 48, 0.34, { active: true })
     const name = document.createElement('span')
     name.id = item.id + '-name'
     const verb = document.createElement('b')

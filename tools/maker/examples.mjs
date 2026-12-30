@@ -25,6 +25,8 @@ async function mapFile(src, key, ground) {
     await page.goto(url)
     await page.context().setOffline(true)
     await page.click('#' + key + '-open')
+    if (!(await page.isVisible('#floor-tab'))) await page.click('[data-tab=map]')
+    if (!(await page.isVisible('#floor-studio'))) await page.click('#floor-tab')
     await page.click('#tmj summary')
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#tmj-export')])
     const bytes = await readFile(await download.path())
