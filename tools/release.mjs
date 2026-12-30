@@ -9,6 +9,7 @@ import { packTo } from './npm.mjs'
 import { buildMaker } from './maker.mjs'
 import { checkStarter } from './check-starter.mjs'
 import { packPlugin } from './pack-plugin.mjs'
+import { packCreator } from './creator.mjs'
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tag = 'v' + version
@@ -76,6 +77,7 @@ try {
     '--output=' + join(stage, name + '-source.zip'),
     commit,
   )
+  await packCreator(stage, version, commit)
   const files = (await readdir(stage)).sort()
   const sums = []
   for (const file of files) {

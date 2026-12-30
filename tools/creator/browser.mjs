@@ -1,0 +1,76 @@
+/** @file 在断网 Chromium 里从解压后的字节检查入口、手册查找和实际跳转。 */
+import assert from 'node:assert/strict'
+import { openChrome } from '../chrome.mjs'
+import { posix } from 'node:path'
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+}
+
+/** @brief 只响应来自内存中文件映射的请求。浏览器不会接触站外或本地其他文件。 */
+export async function checkReader(files) {
+  const browser = await openChrome()
+  try {
+    const base = 'http://127.0.0.1/Creator%20Kit/'
+    const page = await browser.newPage()
+    page.setDefaultTimeout(12000)
+    await page.context().setOffline(true)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.route('**/*', (r) => {
+      const address = r.request().url()
+      const url = new URL(address)
+      const file = decodeURIComponent(url.pathname.slice('/Creator%20Kit/'.length))
+      if (!address.startsWith(base) || !files.has(file)) {
+        errors.push(address)
+        return r.abort()
+      }
+      return r.fulfill({ body: Buffer.from(files.get(file)), contentType: types[posix.extname(file)] })
+    })
+    await page.goto(base + 'index.html')
+    for (const width of [320, 390, 940, 1320]) {
+      await page.setViewportSize({ width, height: 780 })
+      for (const lang of ['zh-CN', 'ja', 'en']) {
+        await page.selectOption('#lang', lang)
+        assert.equal(await page.getAttribute('html', 'lang'), lang)
+        assert.equal(
+          await page.evaluate(async () => {
+            await document.fonts.ready
+            await Promise.all(Array.from(document.images, (img) => img.decode()))
+            return document.documentElement.scrollWidth
+          }),
+          width,
+        )
+      }
+    }
+    await page.click('[data-guide]')
+    await page.waitForURL('**/Manual/docs/QUICKSTART.en.html')
+    await page.keyboard.press('/')
+    await page.keyboard.type('menu:open')
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/SIGNALS.html#signal-menu-open')
+    const link = page.locator('#signal-menu-open + a')
+    await page.setViewportSize({ width: 350, height: 780 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 350)
+    await link.click()
+    await page.waitForURL(/events\.ts\.html#L\d+$/)
+    assert.match(await page.locator('span.line:target').textContent(), /'menu:open': MenuSelection/)
+    await page.fill('#search', 'Arena')
+    await page.locator('#ultra-search-results a').first().click()
+    await page.waitForURL('**/API.html#engine-Arena')
+    await page.waitForFunction(() => {
+      const y = document.getElementById('engine-Arena').getBoundingClientRect().top
+      return y > 50 && y < 114
+    })
+    await page.goto(base + 'index.html#ja')
+    await page.click('.cover')
+    await page.waitForSelector('#begin')
+    assert.match(await page.textContent('#begin'), /[ぁ-んァ-ン一-龯]/)
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser.close()
+  }
+}

@@ -1,0 +1,67 @@
+/** @file 离线包完整性、源码跳转与静态资源边界。 */
+import { strict as assert } from 'node:assert'
+import test from 'node:test'
+import { zipSync, strToU8 } from 'fflate'
+import { pack, unpack } from '../tools/creator/archive.mjs'
+import { audit, readKit } from '../tools/creator/verify.mjs'
+import { linesOf } from '../tools/creator/code.mjs'
+
+const bytes = (value) => Buffer.from(value, 'utf8')
+const example = () =>
+  new Map([
+    ['index.html', bytes('<a href="Manual/guide.html#walk">Begin</a>')],
+    [
+      'Manual/guide.html',
+      bytes(
+        '<h1 id="walk">Walk</h1><a href="../index.html">Home</a><a href="https://example.org/">Online</a>',
+      ),
+    ],
+  ])
+
+test('目录内校验覆盖每个文件。重打包顺序与字节内容不随输入枚举顺序变化', () => {
+  const files = example()
+  const zipped = pack(files, '1.2.3')
+  assert.deepEqual(zipped, pack(new Map([...files].reverse()), '1.2.3'))
+  const recovered = readKit(zipped, '1.2.3')
+  assert.equal(recovered.size, 3)
+  assert.deepEqual(audit(recovered, [['Guide', 'Walk', 'guide.html#walk', '']]), { pages: 2, links: 3 })
+  assert.throws(() => readKit(zipped, '1.2.4'), /前缀/)
+  const corrupt = zipSync({
+    'ProjectUltra-1.2.3/index.html': bytes('x'),
+    'ProjectUltra-1.2.3/SHA256SUMS': recovered.get('SHA256SUMS'),
+  })
+  assert.throws(() => readKit(corrupt, '1.2.3'))
+})
+test('拒绝不完整的地址、自动联网、无效跳转和不属于交付物的文件', () => {
+  for (const file of [
+    '../story.js',
+    'x/../m.js',
+    'x\\bad',
+    'node_modules/pkg/test',
+    '.git/config',
+    'x\ny',
+  ]) {
+    assert.throws(() => unpack(new Map(), zipSync({ [file]: strToU8('x') }), 'Engine/'), file)
+  }
+  const doc = example()
+  assert.throws(() => audit(doc, [['Guide', 'Jump', 'guide.html#lost', '']]), /锚点/)
+  for (const html of [
+    '<a href="gone.html">link</a>',
+    '<script src="https://example.org/app.js"></script>',
+    '<p id="dup"></p><p id="dup">x</p>',
+  ]) {
+    doc.set('index.html', bytes(html))
+    assert.throws(() => audit(doc, []))
+  }
+})
+test('TypeScript 的导出行号与源文件对齐。原文中的字符串不被当作 HTML 执行', () => {
+  const demo = ['const a = "<img>"', '/* one', 'two */', 'const b = `x ${{s:a}.s} end`', '']
+  const lines = linesOf('demo.ts', demo.join('\r\n'))
+  assert.equal(lines.length, 4)
+  assert.match(lines[0], /&lt;img&gt;/)
+  assert.ok(!lines.join('').includes('<img>'))
+  for (const [i, line] of lines.entries()) {
+    assert.equal((line.match(/<i /g) ?? []).length, (line.match(/<\/i>/g) ?? []).length)
+    if (i) assert.equal(line.replace(/<[^>]+>/g, ''), demo[i])
+  }
+})

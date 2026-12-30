@@ -1,0 +1,141 @@
+/** @file 离线创作套件的三语入口。标题与资源计数来自本次组装。 */
+import { readFile } from 'node:fs/promises'
+import { embedFont } from '../notices.mjs'
+
+const features = [
+  [
+    'Tools/Maker.html',
+    'maker-map',
+    ['一幕剧场', 'Pocket Stage', 'ひと幕シアター'],
+    [
+      '改地图、写对白，导出自己的短篇。',
+      'Edit a map and publish a short story.',
+      'マップと会話を編集して短編を作成。',
+    ],
+  ],
+  [
+    'Tools/Workshop.html',
+    'line-speech3',
+    ['战斗工作台', 'Workshop', 'ワークショップ'],
+    [
+      '按 F3 调整气泡、试弹幕、装插件。',
+      'Press F3 for bubbles, replays and plugins.',
+      'F3 で吹き出しや弾幕、拡張を試す。',
+    ],
+  ],
+  [
+    'Assets/index.html',
+    'gallery',
+    ['素材图鉴', 'Asset library', '素材カタログ'],
+    [
+      '逐帧看动作，试听音效和声线。',
+      'Inspect frames, voices and sound effects.',
+      'アニメのコマ送り、声と効果音の試聴。',
+    ],
+  ],
+]
+const tips = [
+  ['← ↑ ↓ →', '移动', 'Move', '移動'],
+  ['Z', '确认', 'Confirm', '決定'],
+  ['X', '取消 / 跑步', 'Back / Run', '戻る・走る'],
+  ['C', '菜单', 'Menu', 'メニュー'],
+  ['F3', '工作台调试', 'Workshop tools', 'ワークショップの設定'],
+]
+
+/** @brief 用固定目录结构生成入口。所有图像来自同一份提交内的原创场景和工作台截图。 */
+export async function home(version, api, events) {
+  const [css, script] = await Promise.all(
+    ['coverpage.css', 'home.js'].map((name) => readFile(new URL(name, import.meta.url), 'utf8')),
+  )
+  const copy = []
+  const i = (...terms) => `<span data-key="${copy.push(terms) - 1}">${terms[0]}</span>`
+  const col = (
+    number,
+    titles,
+    rows,
+  ) => `<section class="column"><h3><b>0${number}</b>${i(...titles)}</h3>
+ ${rows
+   .map(([path, meta, ...labels]) => {
+     const state = ['Play/Adventure.html', 'MyGame/index.html', 'Tools/Debug.html'].includes(path)
+       ? ' data-localize'
+       : path === 'Manual/README.html'
+         ? ' data-guide'
+         : ''
+     return `<a class="row" href="${path}"${state}>${i(...labels)}<small>${meta}</small></a>`
+   })
+   .join('\n')}</section>`
+  const cards = features
+    .map(
+      ([url, thumb, title, subtitle]) =>
+        `<a class="entry" data-localize href="${url}"><img alt="" src="Engine/docs/images/${thumb}.png"><div><h2>${i(...title)}</h2>${i(...subtitle)}</div></a>`,
+    )
+    .join('\n')
+  return embedFont(`<!doctype html>
+<!-- LICENSE -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjectUltra · ${version}</title><style>${css}</style></head><body>
+<header><div class="logo"><svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#80e7d3" d="M7 0h2v4h2v2h2v1h3v2h-3v1h-2v2H9v4H7v-4H5v-2H3V9H0V7h3V6h2V4h2z"/><path fill="#fff6c6" d="M7 4h2v3h3v2H9v3H7V9H4V7h3z"/></svg>ProjectUltra</div>
+<div class="ver">v${version}</div><select aria-label="语言 · Language · 言語" id="lang"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select></header>
+<main><div class="deck"><a class="cover" data-localize href="Play/Nightline.html">
+<img src="Engine/docs/images/night-coast.png" alt="">
+<div class="label">03 : 17　 /　${i('来电', 'INCOMING', '着信')}</div>
+<h1>${i('夜间回线', 'The Night Line', '夜間回線')}</h1>
+<div class="start">${i('接听电话', 'Pick up', '電話に出る')}</div></a>
+<div class="side">${cards}</div></div>
+<div class="port">
+${col(
+  1,
+  ['游玩与观摩', 'Play & watch', 'プレイと映像'],
+  [
+    ['Play/Adventure.html', 'RPG', '借来的明天 · 两章', 'Borrowed Tomorrow', '借りものの明日'],
+    ['MyGame/index.html', 'MyGame', '最后一盏航灯 · 模板', 'Play the starter', 'テンプレートを遊ぶ'],
+    [
+      'Manual/docs/NIGHTLINE.html',
+      'TS',
+      '夜间回线制作笔记',
+      'Inside The Night Line',
+      '短編の制作ノート',
+    ],
+    [
+      'Engine/docs/lesson/PocketStage.mp4',
+      '01:20',
+      '短篇制作教程',
+      'Creator tutorial',
+      '短編制作の手順',
+    ],
+  ],
+)}
+${col(
+  2,
+  ['开始创作', 'Create', 'つくる'],
+  [
+    [
+      'Manual/docs/lesson/README.html',
+      'JSON',
+      '第一课 · 小灯蛾的假条',
+      'Lesson · A Night Off',
+      '灯り番の休暇届',
+    ],
+    ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
+    ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
+    ['Tools/Debug.html', 'F3', '调试与逐帧检查', 'Frame debugger', 'フレーム単位のデバッグ'],
+  ],
+)}
+${col(
+  3,
+  ['查阅与研究', 'Reference', '読む'],
+  [
+    ['Manual/README.html', 'DOCS', '创作手册', 'Creator guide', '制作ガイド'],
+    ['Manual/docs/API.html', api, '接口检索', 'API search', 'API 検索'],
+    ['Manual/docs/SIGNALS.html', events, '事件索引', 'Event reference', 'イベント索引'],
+    ['Manual/docs/EVENTS.html', 'TS', '事件、时钟与存档', 'Events & saves', 'イベントとセーブ'],
+  ],
+)}</div>
+<div class="tips"><b>${i('游戏操作', 'Game controls', 'ゲーム操作')}</b>
+${tips.map(([key, ...terms]) => `<div><kbd>${key}</kbd>${i(...terms)}</div>`).join('\n')}</div></main>
+<footer>${i('源码在 Engine，扩展在 Plugins。仅加载可信的代码。', 'Source in Engine. Modules in Plugins. Load only trusted code.', 'ソースは Engine、拡張は Plugins。信頼できるコードのみ使用。')}
+<a href="Manual/docs/PLUGINS.html">${i('插件安装', 'Plugin setup', '拡張の導入')}</a>
+<a href="Manual/docs/BUILD.html">${i('构建选项', 'Build settings', 'ビルド設定')}</a>
+<a href="LICENSE.txt">MIT</a><a href="https://github.com/ofxfxc/ProjectUltra">GitHub ↗</a></footer>
+<script>const copy=${JSON.stringify(copy)}\n${script}</script></body></html>`)
+}
