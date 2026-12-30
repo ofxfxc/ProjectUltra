@@ -23,6 +23,14 @@ function source(value: PluginSource) {
   return { name, code, ids }
 }
 
+/** @brief 选择文件后先读取 UTF-8 原文。不会执行脚本，也不存储文件系统句柄。 */
+export async function readPluginSource(file: File): Promise<PluginSource> {
+  const code = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+    await file.arrayBuffer(),
+  )
+  return source({ name: file.name, code })
+}
+
 /**
  * @brief 将独立的可信模块写入专用数据节点。由构建器在入口脚本之前插入，导出时不求值。
  * @param files 模块按选择顺序加载，插件依赖由 Game 的安装器统一排序。

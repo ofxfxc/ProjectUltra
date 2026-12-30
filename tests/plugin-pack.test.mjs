@@ -24,3 +24,11 @@ test('空集合不增加发行节点，拒绝空脚本、路径和无效 ID 清�
   }
   assert.throws(() => pluginTag([{ name: 'a.mjs', code: '  ' }]))
 })
+test('读取文件不执行模块，保留字节序标记且不悄悄转换坏编码', async () => {
+  const { readPluginSource } = await import('../src/player/index.ts')
+  const code = '\uFEFFthrow Error("never run")'
+  const file = await readPluginSource(new File([code], '声.js'))
+  assert.equal(file.code, code)
+  await assert.rejects(() => readPluginSource(new File([new Uint8Array([0xf0, 0x80])], 'bad.js')))
+  await assert.rejects(() => readPluginSource(new File(['{}'], 'map.json')))
+})
