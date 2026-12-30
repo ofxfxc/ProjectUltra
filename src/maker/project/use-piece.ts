@@ -2,7 +2,7 @@
 import type { Game, ObjectLife, Plugin, Reward, World } from '../../engine/index.ts'
 import { savePoint, sfx } from '../../player/index.ts'
 import type { Piece } from './pieces.ts'
-import { wire, opened, prize, readPrize } from './fixtures.ts'
+import { activeLight, wire, opened, prize, readPrize } from './fixtures.ts'
 import { flash, listenReceipts } from './receipt.ts'
 
 export const prizePrefab = 'pier-prize'
@@ -55,6 +55,7 @@ function use(game: Game, p: Piece) {
         location: () => game.i18n.t('title'),
         start: () => {
           game.award({ heal: true })
+          if (p.write === 'none' && !w.has(activeLight(p.id))) w.record({ set: activeLight(p.id) })
           pulse(w, p)
         },
       })

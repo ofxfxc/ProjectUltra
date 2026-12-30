@@ -1,7 +1,10 @@
 /** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
+import { drawReceipts, fixturePose } from './receipt.ts'
 import type { Game } from '../../engine/index.ts'
 import {
   drawHarbor,
+  drawFixture,
+  fixtureIcons,
   drawCast,
   drawPrompt,
   keeper,
@@ -15,6 +18,10 @@ export function drawMap(c: Ink, g: Game, t: number) {
   drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
   drawCast(c, g, t, {
     objects(ctx, npc, world, time) {
+      if (npc.tags?.includes('pier-piece')) {
+        const icon = fixtureIcons.find((name) => npc.tags?.includes('art/' + name))
+        if (icon) return drawFixture(ctx, icon, npc.x, npc.y, time, fixturePose(world, npc))
+      }
       if (npc.id !== 'stray') {
         keeper(ctx, npc.x, npc.y, time)
         return
@@ -34,5 +41,6 @@ export function drawMap(c: Ink, g: Game, t: number) {
       if (actor?.state === 'search') outlined(ctx, '?', x, y - 70, 23, '#ffe67a')
     },
   })
+  drawReceipts(c, g.world)
   drawPrompt(c, g)
 }

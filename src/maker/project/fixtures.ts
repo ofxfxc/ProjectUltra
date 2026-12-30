@@ -5,6 +5,7 @@ import { integer, object, pick } from './schema.ts'
 import { acts, grants, limits, footprint, type Piece, type Channel, type Icon } from './pieces.ts'
 
 export const wire = (channel: Channel) => 'pier.circuit.' + channel
+export const activeLight = (id: string) => 'pier.light.' + id
 export const opened = (id: string) => 'pier.opened.' + id
 export const prize = (id: string) => id + '-prize'
 export const iconTag = (icon: Icon) => 'art/' + icon
@@ -48,6 +49,16 @@ export function visibility(p: Piece): Gate {
 
 export function fixture(p: Piece): NPC {
   const key = p.act !== 'idle' && p.sensor === 'key'
+  const signal =
+    p.act === 'drop'
+      ? opened(p.id)
+      : p.act !== 'idle' && p.write !== 'none'
+        ? wire(p.channel)
+        : p.act === 'save'
+          ? activeLight(p.id)
+          : p.show === 'on'
+            ? wire(p.watch)
+            : ''
   return {
     id: p.id,
     x: p.x,
@@ -55,7 +66,7 @@ export function fixture(p: Piece): NPC {
     ...visibility(p),
     name: '@prop.' + p.act,
     tags: ['pier-piece', iconTag(p.icon)],
-    data: { channel: p.channel, write: p.write, act: p.act },
+    data: { channel: p.channel, write: p.write, act: p.act, signal },
     passable: !p.solid,
     body: footprint(p),
     lines: p.act === 'talk' ? [{ text: '@' + p.id }] : [],

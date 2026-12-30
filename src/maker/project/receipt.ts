@@ -1,16 +1,32 @@
 /** @file 物件反馈依附当前房间。短暂飘字只按世界逻辑步推进，暂停时不会消耗。 */
-import type { Game, GameScope, Point, Reward, World } from '../../engine/index.ts'
-import { outlined, type Ink } from '../../kit/index.ts'
+import type { Game, GameScope, NPC, Point, Reward, World } from '../../engine/index.ts'
+import { outlined, type FixturePose, type Ink } from '../../kit/index.ts'
 import { sfx } from '../../player/index.ts'
 
 type Caption = Point & { text: string; color: string; age: number }
 const captions = new WeakMap<World, Caption[]>()
+const changes = new WeakMap<World, Map<string, number>>()
+
+/** @brief 进度只记开关位置。切换过程不进入存档，读档显示稳定帧。 */
+export function fixturePose(w: World, npc: NPC): FixturePose {
+  const data = npc.data
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    !('signal' in data) ||
+    typeof data.signal !== 'string' ||
+    !data.signal
+  )
+    return {}
+  const key = data.signal
+  return { active: w.has(key), changed: changes.get(w)?.get(key) }
+}
 
 export function flash(w: World, at: Point, text: string, color = '#92ffe2') {
   const list = captions.get(w)
   if (!list) return
   if (list.length >= 4) list.shift()
-  list.push({ x: Math.max(76, Math.min(692, at.x)), y: at.y - 56, text, color, age: 0 })
+  list.push({ x: Math.max(76, Math.min(692, at.x)), y: at.y - 54, text, color, age: 0 })
 }
 function note(game: Game, reward: Reward) {
   const parts: string[] = []
@@ -26,10 +42,20 @@ export function listenReceipts(game: Game, scope: GameScope) {
   const { world } = game
   const rows: Caption[] = []
   captions.set(world, rows)
+  const timers = new Map<string, number>()
+  changes.set(world, timers)
+  scope.on('script:after', ({ data: { event } }) => {
+    for (const key of [event.set, event.clear]) if (key?.startsWith('pier.')) timers.set(key, 0)
+  })
   scope.own(() => {
     if (captions.get(world) === rows) captions.delete(world)
+    if (changes.get(world) === timers) changes.delete(world)
   })
   scope.on('world:step', ({ data }) => {
+    for (const [key, age] of timers) {
+      if (age + data.dt > 0.4) timers.delete(key)
+      else timers.set(key, age + data.dt)
+    }
     for (let i = rows.length - 1; i >= 0; i--) if ((rows[i].age += data.dt) > 1.2) rows.splice(i, 1)
   })
   scope.on('pickup:result', ({ data }) => {
@@ -50,7 +76,7 @@ export function drawReceipts(c: Ink, w: World) {
   c.save()
   for (const p of rows) {
     c.globalAlpha = Math.min(1, (1.2 - p.age) * 5)
-    outlined(c, p.text, p.x, Math.round(p.y - 20 * (1 - Math.exp(-p.age * 5))), 21, p.color)
+    outlined(c, p.text, p.x, Math.round(p.y - 18 * (1 - Math.exp(-p.age * 5))), 21, p.color)
   }
   c.restore()
 }

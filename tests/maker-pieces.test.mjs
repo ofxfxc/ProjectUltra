@@ -9,6 +9,7 @@ import { gamePage, importFile, issue } from '../src/maker/files.ts'
 import { languages, readDraft } from '../src/maker/project/draft.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { newPiece, maxPieces } from '../src/maker/project/pieces.ts'
+import { fixturePose } from '../src/maker/project/receipt.ts'
 import { fixture, wire, opened, prize } from '../src/maker/project/fixtures.ts'
 
 const off = new Set(),
@@ -227,4 +228,34 @@ test('单语分享清除其他语言的物件稿，保留可编辑的源文件',
   assert.ok(!html.includes('Secret line'))
   assert.equal(d.pieces[0].text.en, 'Secret line')
   assert.deepEqual(importFile(html).pieces[0].text, { 'zh-CN': p.text['zh-CN'], en: '', ja: '' })
+})
+
+test('动作时钟与剧情进度独立。开箱后未拾取时读档保留掉落，镜头直接展示打开状态', () => {
+  const p = prop('drop', 428)
+  const l = prop('switch', 526)
+  const g = setup(p, l)
+  const pose = (piece) =>
+    fixturePose(
+      g.world,
+      g.world.npcs.find((n) => n.id === piece.id),
+    )
+  assert.deepEqual(pose(p), { active: false, changed: undefined })
+  assert.ok(g.world.interact(p.id))
+  assert.deepEqual(pose(p), { active: true, changed: 0 })
+  for (let i = 0; i < 6; i++) g.step(1 / 60, off, off)
+  assert.ok(Math.abs(pose(p).changed - 0.1) < 1e-6)
+  assert.ok(g.world.interact(l.id))
+  assert.deepEqual(pose(l), { active: true, changed: 0 })
+  const snapshot = g.save()
+  assert.ok(g.restore(snapshot))
+  assert.deepEqual(pose(p), { active: true, changed: undefined })
+  assert.deepEqual(pose(l), { active: true, changed: undefined })
+  g.world.interact(p.id)
+  assert.deepEqual(pose(p), { active: true, changed: undefined })
+  assert.equal(g.world.npcs.filter((n) => n.id === prize(p.id)).length, 1)
+  g.world.interact(l.id)
+  assert.deepEqual(pose(l), { active: false, changed: 0 })
+  for (let i = 0; i < 30; i++) g.step(1 / 60, off, off)
+  assert.deepEqual(pose(l), { active: false, changed: undefined })
+  g.dispose()
 })

@@ -29,9 +29,11 @@ const none = new Set<string>(),
   ok = new Set(['ok']),
   back = new Set(['back'])
 
-// 独立试听时暂时撤下巡逻员，防止它挡在向导和队长之间抢走交互。
+// 独立试听时暂时撤下巡逻员和摆件，防止它挡在向导和队长之间抢走交互。
 function project(draft: Draft, mode: Mode) {
-  return makeGame(mode === 'story' ? { ...draft, map: { ...draft.map, behavior: 'absent' } } : draft)
+  return makeGame(
+    mode === 'story' ? { ...draft, pieces: [], map: { ...draft.map, behavior: 'absent' } } : draft,
+  )
 }
 
 function dialogue(p: Player, line: Line, instant: boolean) {
