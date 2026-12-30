@@ -20,6 +20,7 @@ import type { ObjectRequest } from './world/events.ts'
 import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
+import { checkBody } from './world/body.ts'
 import { checkInteraction } from './world/terrain.ts'
 import type { AgentSave, SignalSink } from './world/pursuit.ts'
 export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
@@ -191,7 +192,10 @@ export class World {
       throw RangeError('队员人数必须为非负整数')
     for (const room of rooms) {
       if (this.rooms.has(room.id)) throw Error('重复的房间 ID ' + room.id)
-      for (const n of room.npcs ?? []) if (n.interaction !== undefined) checkInteraction(n.interaction)
+      for (const n of room.npcs ?? []) {
+        if (n.interaction !== undefined) checkInteraction(n.interaction)
+        if (n.body !== undefined) checkBody(n.body)
+      }
       const ids = room.npcs?.map((n) => n.id) ?? []
       if (new Set(ids).size !== ids.length) throw Error('房间中有重复的 NPC ID ' + room.id)
       if (!validPoint(permanent(room), room.spawn)) throw Error('出生点越界或被遮挡 ' + room.id)

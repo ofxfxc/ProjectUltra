@@ -1,5 +1,6 @@
 /** @file 在当前活动地形上寻找最近的安全落脚点。 */
-import type { NPC, Point, Room } from './model.ts'
+import type { NPC, Point, Room, Rect } from './model.ts'
+import { objectBody } from './body.ts'
 import { screen } from './terrain.ts'
 
 /**
@@ -37,8 +38,9 @@ export function openGround(
     if (left >= x0 && left <= x1) columns.add(left)
     if (right >= x0 && right <= x1) columns.add(right)
   }
-  for (const r of room.solids ?? []) add(r.x - 7, r.x + r.w + 7, r.y - 3, r.y + r.h + 3)
-  for (const n of npcs) if (!n.zone && !n.passable) add(n.x - 16, n.x + 16, n.y - 9, n.y + 9)
+  const solid = (r: Rect) => add(r.x - 7, r.x + r.w + 7, r.y - 3, r.y + r.h + 3)
+  for (const r of room.solids ?? []) solid(r)
+  for (const n of npcs) if (!n.zone && !n.passable) solid(objectBody(n))
   // 最近点要么与目标横坐标相同，要么在一条障碍边上。在每列合并重叠的开区间。
   rects.sort((a, b) => a.top - b.top)
   let distance = radius

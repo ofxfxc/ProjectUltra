@@ -160,6 +160,8 @@ export interface NPC extends Point, Gate {
   interaction?: Interaction
   touch?: number
   passable?: boolean
+  /** @brief 相对脚底原点的实体占地。默认左上角 (-9,-6)，宽 18 高 12。触发区和可穿过物件不挡路。 */
+  body?: Rect
 }
 
 /** @brief 跨入触发区切换房间，可覆盖目标房间的默认出生点。 */

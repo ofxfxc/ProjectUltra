@@ -1,4 +1,5 @@
 import type { Actor, Direction, Footprint, NPC, Point, Room } from './model.ts'
+import { occupied } from './body.ts'
 import { distance, facing, walkable } from './terrain.ts'
 
 export const stride = (run = false) => (run ? 210 : 128)
@@ -19,9 +20,7 @@ function formation(
 ): Footprint[] {
   const route: Footprint[] = [{ x: start.x, y: start.y }]
   if (room.follow?.formation !== 'line' || !length) return route
-  const safe = (p: Point) =>
-    walkable(room, p) &&
-    !npcs.some((n) => !n.zone && !n.passable && Math.abs(n.x - p.x) < 16 && Math.abs(n.y - p.y) < 9)
+  const safe = (p: Point) => walkable(room, p) && !npcs.some((n) => occupied(p, n))
   const back = flow[start.dir]
   const directions = [back, { x: -back.y, y: back.x }, { x: back.y, y: -back.x }]
   for (const d of directions) {

@@ -366,3 +366,25 @@ test('防止拼错可变图层名、重名和错位碰撞，视差装饰仍可�
   assert.throws(() => read([{ ...l, parallaxx: 0.8 }]), /视差/)
   assert.equal(read([{ ...l, parallaxx: 0.8 }], {}).layers[0].editable, true)
 })
+
+test('Tiled 物件占地默认居中，可偏移，缺失一边或负尺寸会在导入时报错', () => {
+  const read = (fields) =>
+    importTiled(
+      {
+        ...base,
+        layers: [
+          objectLayer,
+          {
+            type: 'objectgroup',
+            objects: [{ type: 'npc', name: 'stall', x: 120, y: 76, properties: properties(fields) }],
+          },
+        ],
+      },
+      options,
+    ).room.npcs[0].body
+  const rect = { bodyWidth: 58, bodyHeight: 26 }
+  assert.deepEqual(read(rect), { x: -29, y: -13, w: 58, h: 26 })
+  assert.deepEqual(read({ ...rect, bodyX: -2, bodyY: -9 }), { x: -2, y: -9, w: 58, h: 26 })
+  assert.throws(() => read({ bodyX: 3 }), /bodyWidth/)
+  assert.throws(() => read({ ...rect, bodyHeight: -1 }), /占地/)
+})

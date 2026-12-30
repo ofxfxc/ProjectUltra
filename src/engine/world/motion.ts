@@ -1,5 +1,6 @@
 import type { Progress } from './progress.ts'
 import type { Actor, Direction, Exit, NPC, Point, Room, Footprint } from './model.ts'
+import { occupied } from './body.ts'
 import { inside, facing, distance, screen, touchesAlong, walkable } from './terrain.ts'
 import type { Velocity } from './drive.ts'
 import { Trail } from './trail.ts'
@@ -72,10 +73,8 @@ export class Party {
     let ax = 0,
       ay = 0
     const b = room.bounds ?? screen
-    const overlaps = (p: Point, n: NPC) => Math.abs(p.x - n.x) < 16 && Math.abs(p.y - n.y) < 9
     const free = (p: Point) =>
-      walkable(room, p) &&
-      !npcs.some((n) => !n.zone && !n.passable && overlaps(p, n) && !overlaps(hero, n))
+      walkable(room, p) && !npcs.some((n) => occupied(p, n) && !occupied(hero, n))
     const previous = { x: 0, y: 0 }
     let touched: NPC | Exit | undefined
     let moved = false

@@ -1,4 +1,5 @@
 /** @file 有限正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+import { checkBody } from './world/body.ts'
 import type { TilePlane } from './tiles/surface.ts'
 import { object, entries, integer, number, string, type Json } from './tiles/format.ts'
 import { tileset, type TileAnimation } from './tiles/atlas.ts'
@@ -151,6 +152,13 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
             .filter((pt) => pt.x !== x || pt.y !== y)
         : undefined
       const key = (k: string) => (p[k] === undefined ? undefined : number(p[k], k))
+      let body: Rect | undefined
+      if (['bodyWidth', 'bodyHeight', 'bodyX', 'bodyY'].some((k) => p[k] !== undefined)) {
+        const w = number(p.bodyWidth, 'bodyWidth')
+        const h = number(p.bodyHeight, 'bodyHeight')
+        body = { w, h, x: key('bodyX') ?? -w / 2, y: key('bodyY') ?? -h / 2 }
+        checkBody(body)
+      }
       const patrol: Patrol | undefined =
         extra || route || p.radius !== undefined
           ? {
@@ -187,6 +195,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         passable: p.passable === undefined ? !!patrol?.chase : p.passable === true,
         patrol,
         touch: key('touch'),
+        ...(body ? { body } : {}),
         ...(['interactRange', 'interactPriority', 'promptX', 'promptY'].some((k) => p[k] !== undefined)
           ? {
               interaction: {

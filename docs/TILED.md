@@ -19,6 +19,7 @@
 
 - NPC 的 `label` 是角色显示名，`script` 是交给脚本回调的键，默认使用对象名。若没有提供回调，可在 `text` 中写一句对白。用字符串 `hiddenBy` 让角色在取得指定标记后消失。数字 `touch` 是自动触发半径，布尔值 `passable` 控制是否可穿过。
 - NPC 可填写数字属性 `interactRange`、`interactPriority`、`promptX` 和 `promptY`，分别对应手动交互的距离上限、优先级和提示偏移。它们不改变追击半径或触发区大小。运行时还可用 `world.interactions.patch` 按进度调整。
+- 数字属性 `bodyWidth` 和 `bodyHeight` 一起给出 NPC 的占地宽高，单位为像素，默认以脚底为中心。另填 `bodyX`、`bodyY` 可指定矩形左上角相对脚底的偏移。详见[占地与交互](WORLD.md#分开设置占地图像和交互)。
 - 出口的数字 `spawnX` 和 `spawnY` 成对填写，指向**目标房间**的像素坐标。省略时使用目标的 `spawn` 点。
 - NPC、出口、事件区和墙都支持字符串 `requires`、`unless`、`variable` 和数值 `min`、`max`。例如墙的 `unless` 设为 `doorOpen`，在按钮脚本中用 `set: 'doorOpen'` 开门。队员还站在门里时，引擎会等人离开后再关门。
 - 把 NPC 画成折线就能指定巡逻路线，原点是出生点，最后一个节点自动连回起点。用 `speed` 指定每秒移动的像素数，用 `pause` 指定节点停留秒数。

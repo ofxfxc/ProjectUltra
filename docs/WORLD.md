@@ -247,6 +247,24 @@ export const deliveries: Plugin = {
 
 `world.spawn` 只在指定 ID 空闲时放置，避免意外盖掉剧情角色或已经消失的原始物件。需要主动覆盖时使用 `world.place`。
 
+### 分开设置占地、图像和交互
+
+角色的坐标取脚底中心。`NPC.body` 给出相对这个原点的矩形，宽高均须为正数。下例把柜台大部分放在老板左侧。`objectBody` 返回世界坐标中的矩形副本，适合调试绘制。
+
+```ts
+import { objectBody, type NPC } from 'project-ultra'
+
+const stall: NPC = {
+  id: 'baker', name: '面包店', x: 220, y: 154,
+  body: { x: -67, y: -12, w: 86, h: 24 },
+  interaction: { reach: 84, promptY: -100 },
+  lines: [{ text: '最后一炉，还剩两袋。' }],
+}
+const rect = objectBody(stall) // x = 153，y = 142
+```
+
+默认占地为 `{x:-9,y:-6,w:18,h:12}`。队员脚底宽 14、高 6，贴着边缘可以走。移动、生成初始队形和 `openGround` 搜索落点都使用这个边界。`passable` 与 `zone` 对象仍允许穿行。脚下刚出现实体时允许走出，离开后再次走近就会受阻。`body` 只调整队伍的阻挡判定，巡逻寻路与视线继续以房间地形为准。
+
 ## 按条件投放战利品
 
 在 `project.prefabs` 登记 `parcel`，可以沿用上面的领取插件。此例在获胜并返回世界后抽一次。允许放空的概率为四分之一。点亮信标后额外加入一个有特殊标记的候选项。脚本可按敌人、胜利方式或剧情进度自由生成表。
