@@ -77,17 +77,27 @@ export function schedule(locale: Locale, dock: DockName): RoomRule[] {
   }
   const kit = '$ally1'
   const print = where(kit, 125, 284, 62, 70)
+  const pad = where('$hero', 202, 280, 82, 80)
+  const strike = [wire('C'), cue('prop-boot', 'wood')]
   rule(
     'tap',
     t('木屐踩亮右边', 'Clogs on the right', '右は下駄'),
-    [gate('C', true), where('$hero', 202, 280, 82, 80), heard('cue.step', '$hero', 360)],
-    [wire('C'), bell('bellLow'), cue('prop-boot', 'wood')],
+    [gate('C', true), { ...pad }, heard('cue.step', '$hero')],
+    strike,
+  )
+  // 原地停在印上可能还差半步才发出标记。持续压住也能令鼓面共振。
+  rule(
+    'press',
+    t('木板受压', 'Weight on the clogs', '踏みしめる'),
+    [gate('C', true), { ...pad }],
+    strike,
+    360,
   )
   rule(
     'answer',
     t('栗听见鼓声', 'Kit hears the drum', '太鼓が鳴った'),
     [heard('msg.wood', 'prop-boot')],
-    [{ type: 'focus', phase: 'enter', shot: 'plan', snap: false }],
+    [bell('bellLow'), { type: 'focus', phase: 'enter', shot: 'plan', snap: false }],
   )
   const go: Order = { type: 'depart', phase: 'enter', x: 156, y: 318, speed: 144, dir: 'right' }
   // 第一次进场、离开后回来、正在归队或被挡住时都能继续。
@@ -96,6 +106,7 @@ export function schedule(locale: Locale, dock: DockName): RoomRule[] {
     t('栗走到爪印上', 'Kit pads over', '肉球の跡へ'),
     [gate('C'), gate('D', true), { type: 'escort', state: 'trail' }],
     [go],
+    210,
   )
   rule(
     'retry',
@@ -107,7 +118,7 @@ export function schedule(locale: Locale, dock: DockName): RoomRule[] {
   rule(
     'paw',
     t('爪印回应脚步', 'Paws answer', '肉球が答える'),
-    [gate('C'), gate('D', true), print, heard('cue.step', kit, 360)],
+    [gate('C'), gate('D', true), print, { type: 'escort', state: 'moving' }, heard('cue.step', kit)],
     [wire('D'), bell('bellHigh')],
   )
   // 如果出发时就在印上，或作者换了没有标记的同伴图集，仍可用抵达事件完成第二拍。
