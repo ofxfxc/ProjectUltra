@@ -116,6 +116,67 @@ export const delivery: Plugin = {
 
 只保存有限数值、字符串、布尔、空值、数组和普通数据对象。拿到副本后需用 `set` 写回。不可逆的地图改动请等剧情结果确定后再做。直接修改外部对象、写入浏览器存储或发送网络请求不会被战斗重试撤销。改模板键时提供存档迁移，并测试旧版本存档。
 
+## 条件持续多久，效果就持续多久
+
+「敌人至少还有两名时，对手会拦截菜单」可以拆成两件事。条件成立期间，挂上临时行为。条件不再成立，回收它的计时器、绘图包装、菜单修改和监听。`bindWhen` 处理一个布尔条件，`bindQuery` 处理一组带标识的成员。这叫**响应式编程**。这里由作者明确列出哪些事件要求重算，隐藏的每帧轮询不会自动发生。
+
+```ts
+import { bindWhen, type Plugin } from 'project-ultra'
+
+export const lookouts: Plugin = {
+  id: 'sample/lookouts', api: 1,
+  setup(api) {
+    api.forBattles((battle, stage) => {
+      bindWhen(stage, {
+        name: 'two-lookouts',
+        on: ['enemy:enter', 'enemy:leave'],
+        when: () => battle.combat.agents.filter(a => a.active).length >= 2,
+      }, pair => {
+        pair.on('menu:open', e => {
+          if (e.data.battle !== battle) return
+          pair.emit('user:alarm', e.target, 'lookouts')
+        })
+      })
+    })
+  }
+}
+```
+
+上面的信号可由另一个插件接手。也可以直接在 `pair` 上注册 `battle.commands.patch`，改变出现的选项。效果每次进入条件只装一次。要支持三人各自结对、独立计时，可把一段关系本身当作成员。
+
+```ts
+import { bindQuery, type GameScope } from 'project-ultra'
+
+export function connect(stage: GameScope, roster: () => string[]) {
+  return bindQuery(stage, {
+    name: 'links',
+    on: ['user:roster'],
+    select() {
+      const ids = [...new Set(roster())].sort()
+      return ids.flatMap((a, i) => ids.slice(i + 1).map(b => ({ a, b })))
+    },
+    key: p => JSON.stringify([p.a, p.b]),
+  }, (pair, effect) => {
+    effect.every(2, () => {
+      effect.emit('user:exchange', pair.current, pair.key)
+    })
+  })
+}
+```
+
+调用 `connect(scope, readLiveIds)` 后，每次名单变化就发一次 `scope.emit('user:roster', null)`。也可以对返回的控制器调用 `refresh()`。如果 A、B、C 三人只剩 A 和 C，A 与 C 的时钟仍按原来的节奏走。配对示例枚举所有两人组合，适合小队。大场景可在 `select` 中自行做邻域查询，只产出附近的成员。
+
+| 约定 | 行为 |
+| --- | --- |
+| 相同键返回新对象 | 下次读取 `pair.current` 得到新值。把它提前解构会只保留当时的数据 |
+| 一个键离开又进入 | 先释放旧作用域，再以新时钟和空的局部状态开始。跨次保留的数据用 `memory` |
+| 一次出现两个相同的键 | 拒绝该次快照，保留现有成员。`select` 和 `key` 必须同步、只读 |
+| 安装期异常 | 首次调用整体回滚。运行中新增成员失败只隔离该键，离开后再次进入才重试 |
+| 效果自己也触发刷新 | 当前批次处理完再重算。连续 64 批仍未稳定会释放这条查询并写入诊断 |
+| 结束 | `dispose()` 回收整组。也可以交给父房间、战斗或插件自动回收。`size` 只统计生效中的成员 |
+
+这些规则描述逻辑模拟中的可见成员。要让条件跨读档保持，就保存条件依赖的数据，进入房间或战斗时重新安装规则。不要把监听器、计时器回调或对象引用写进存档。
+
 ## 找到扩展位置
 
 | 环节 | 常用事件 | 类型与细节 |

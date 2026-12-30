@@ -15,6 +15,14 @@ export {
   type Listen,
 } from './bus.ts'
 export { bindEach, type Discover } from './bind.ts'
+export {
+  bindQuery,
+  bindWhen,
+  type Match,
+  type Query,
+  type QueryTriggers,
+  type Binding,
+} from './query.ts'
 export { Flow, type Task } from './flow.ts'
 export {
   Memory,
