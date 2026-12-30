@@ -1,7 +1,7 @@
 /** @file 短篇地图的可选地面数据。纯数据读写，不持有浏览器或游戏对象。 */
 import type { Point } from '../../engine/index.ts'
 import { gardenId, gardenKind, gardenSolids, gardenSize } from '../../kit/index.ts'
-import { integer, object, pick, valid } from './schema.ts'
+import { object, pick, valid } from './schema.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
 
 export const cols = 768 / gardenSize,
@@ -82,13 +82,18 @@ export function openFoot(ground: Ground, p: Point) {
 
 function readGrid(value: unknown, name: string, nullable: boolean) {
   valid(Array.isArray(value) && value.length === size, name)
-  return Array.from(value, (v, i) => {
-    valid(
-      (nullable && v === 0) || (typeof v === 'number' && v < 0x10000000 && gardenKind(v) !== undefined),
-      name + '.' + i,
+  // 一次画笔会重读整张图。只在出错时拼接单元格地址，仍逐格检查稀疏数组。
+  const copy = new Array<number>(size)
+  for (let i = 0; i < size; i++) {
+    const v = value[i]
+    if (
+      !(nullable && v === 0) &&
+      !(typeof v === 'number' && v < 0x10000000 && gardenKind(v) !== undefined)
     )
-    return v as number
-  })
+      throw new RangeError(name + '.' + i)
+    copy[i] = v
+  }
+  return copy
 }
 
 export function readGround(value: unknown): Ground {
@@ -103,19 +108,29 @@ export function readGround(value: unknown): Ground {
     if (grid.some(Boolean)) layers[key] = grid
   }
   valid(Array.isArray(g.plates) && g.plates.length <= size, 'ground.plates')
-  const used = new Set<number>()
-  const plates = Array.from(g.plates, (v, i): Plate => {
-    const label = 'ground.plates.' + i
-    const p = object(v, label)
-    const cell = integer(p.cell, [0, size - 1], label + '.cell')
-    valid(!used.has(cell), label + '.cell')
-    used.add(cell)
-    return {
-      cell,
-      edge: pick(edges, p.edge, label + '.edge'),
-      channel: pick(channels, p.channel, label + '.channel'),
-      write: pick(writes, p.write, label + '.write'),
-    }
-  })
-  return { base, layers, plates: plates.sort((a, b) => a.cell - b.cell) }
+  return { base, layers, plates: readPlates(g.plates) }
+}
+
+/** @brief 同一格只有一块踏板。输入未排序则按格号整理，正常绘制的有序数据不必再排。 */
+function readPlates(list: unknown[]): Plate[] {
+  const found = new Uint8Array(size)
+  const plates: Plate[] = []
+  let sorted = true,
+    last = -1
+  for (let i = 0; i < list.length; i++) {
+    const value = list[i]
+    if (value === null || typeof value !== 'object' || Array.isArray(value))
+      throw new RangeError('ground.plates.' + i)
+    const { cell, edge, channel, write } = value as Plate
+    if (!Number.isSafeInteger(cell) || cell < 0 || cell >= size || found[cell])
+      throw new RangeError('ground.plates.' + i + '.cell')
+    if (!edges.includes(edge)) throw new RangeError('ground.plates.' + i + '.edge')
+    if (!channels.includes(channel)) throw new RangeError('ground.plates.' + i + '.channel')
+    if (!writes.includes(write)) throw new RangeError('ground.plates.' + i + '.write')
+    found[cell] = 1
+    sorted &&= cell > last
+    last = cell
+    plates.push({ cell, edge, channel, write })
+  }
+  return sorted ? plates : plates.sort((a, b) => a.cell - b.cell)
 }

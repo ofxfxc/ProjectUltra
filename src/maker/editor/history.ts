@@ -1,4 +1,5 @@
 /** @file 快照只保存数据。相邻版本共享已校验、冻结的图集，播放器不进入草稿。 */
+import { keepFloors, floorBudget } from './snapshots.ts'
 import { pixelKey } from '../../author/art.ts'
 import { readDraft, type Draft, type Brush, type Score } from '../project/draft.ts'
 
@@ -12,28 +13,33 @@ export function paint(w: Score, col: number, row: number, brush: Brush) {
 
 /** @brief 图集未替换时比较引用，避免每画一格都序列化数兆字节。替换时保留等内容去重。 */
 function same(a: Draft, b: Draft) {
-  if (
+  const sameAssets =
     a.art &&
     b.art &&
     a.art.sources.length === b.art.sources.length &&
     a.art.sources.every((r, i) => r.asset === b.art!.sources[i].asset)
-  ) {
-    const strip = (d: Draft) =>
-      JSON.stringify({
-        ...d,
-        art: { ...d.art, sources: d.art!.sources.map(({ id, name }) => ({ id, name })) },
-      })
-    return strip(a) === strip(b)
-  }
-  return JSON.stringify(a) === JSON.stringify(b)
+  // 只省略地图的地面字段。用户的动画等对象可以自定义同名键。
+  const strip = (d: Draft) =>
+    JSON.stringify({
+      ...d,
+      map: { ...d.map, ground: undefined },
+      rooms: d.rooms?.map((page) => ({ ...page, map: { ...page.map, ground: undefined } })),
+      art: sameAssets
+        ? { ...d.art, sources: d.art!.sources.map(({ id, name }) => ({ id, name })) }
+        : d.art,
+    })
+  return strip(a) === strip(b)
 }
 
-/** @brief 最多保留 80 步，历史中被替换过的图集另有独立预算，避免反复导入大图时耗尽内存。 */
+/** @brief 最多保留 80 步，历史中被替换过的图集和地图另有独立预算，避免反复导入大图时耗尽内存。 */
 function trim(previous: Draft[], next: Draft) {
   const seen = new Set(next.art?.sources.map((s) => s.asset))
   const pixels = new Set([...seen].map(pixelKey))
+  const maps = floorBudget()
+  maps(next)
   let cost = 0
   for (let i = previous.length - 1; i >= 0; i--) {
+    cost += maps(previous[i])
     for (const { asset } of previous[i].art?.sources ?? []) {
       if (seen.has(asset)) continue
       seen.add(asset)
@@ -61,6 +67,7 @@ export class History {
 
   constructor(v: Draft) {
     this.state = readDraft(v)
+    keepFloors(this.state)
   }
 
   get draft() {
@@ -79,7 +86,7 @@ export class History {
   }
 
   private install(next: Draft, group?: string) {
-    if (same(next, this.state)) return false
+    if (!keepFloors(next, this.state) && same(next, this.state)) return false
     if (!group || this.group !== group) {
       this.before.push(this.state)
       trim(this.before, next)
