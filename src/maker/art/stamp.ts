@@ -41,6 +41,13 @@ export class Stamp {
     this.position.facing *= facing
   }
   fillRect(x: number, y: number, w: number, h: number) {
+    this.write(x, y, w, h, this.color)
+  }
+  /** @brief 挖空局部区域，保留画笔颜色，遵循与填充相同的平移、翻转和越界检查。 */
+  clearRect(x: number, y: number, w: number, h: number) {
+    this.write(x, y, w, h, 0)
+  }
+  private write(x: number, y: number, w: number, h: number, color: number) {
     const at = this.position
     const a = at.x + (at.facing > 0 ? x : -x - w),
       b = at.y + y
@@ -48,8 +55,8 @@ export class Stamp {
       throw RangeError('stamp.bounds ' + [a, b, w, h])
     for (let j = 0; j < h; j++) {
       const i = (b + j) * this.size + a
-      if (w === 1) this.image[i] = this.color
-      else this.image.fill(this.color, i, i + w)
+      if (w === 1) this.image[i] = color
+      else this.image.fill(color, i, i + w)
     }
   }
 
