@@ -171,6 +171,7 @@ export class Session {
     this.personal = false
     this.battle = firstBattle
     this.sample.alone = false
+    this.sample.blockingWave = -1
     this.board.reset()
     this.focusFoe(firstId)
     this.index = 0

@@ -63,6 +63,7 @@ export class LookEditor {
     this.blocking = blockingPanel(s)
     for (const tab of this.tabs)
       tab.onclick = () => {
+        s.sample.blockingWave = -1
         s.sample.part = tab.dataset.look as LookPart
         s.history.split()
         s.refresh(false)
@@ -133,6 +134,10 @@ export class LookEditor {
     // 控件同步更新，页数和文本测量在下一帧的绘制结束后就绪。
     el('look-preview').setAttribute('aria-busy', 'true')
     this.blocking()
+    document.body.toggleAttribute(
+      'data-wave-pose',
+      this.session.sample.showAnchors && this.session.sample.blockingWave >= 0,
+    )
     this.list.draw()
     const { draft, sample, tr } = this.session
     const role = this.session.role()
@@ -222,7 +227,7 @@ export class LookEditor {
     for (const field of this.controls) field.draw()
     for (const tab of this.tabs) {
       const id = tab.dataset.look as LookPart
-      tab.setAttribute('aria-pressed', String(id === part))
+      tab.setAttribute('aria-pressed', String(id === part && sample.blockingWave < 0))
       tab.toggleAttribute('data-edited', !!s.look(draft, id)?.[id])
     }
     button('look-clear').disabled = !edited?.[part]

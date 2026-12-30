@@ -122,7 +122,33 @@ export async function authorRoster(p) {
   assert.ok(Math.abs(Number(await get('block-dx')) - 39) <= 2)
   await click('undo')
   assert.equal(await get('block-dx'), '0')
+  await set('block-scene', '0')
+  await p.waitForSelector('#game[data-state="edit/look/wave"]')
+  assert.equal(await p.isVisible('#block-dx'), false)
+  await p.fill('#block-waveSize', '156')
+  await p.check('#look-alone')
+  await p.fill('#block-waveAlone', '90')
+  await p.uncheck('#look-alone')
+  await p.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  )
+  const wave = await p.locator('#game').boundingBox()
+  const drag = (x, y) => p.mouse.move(wave.x + (wave.width * x) / 768, wave.y + (wave.height * y) / 432)
+  await drag(609, 65)
+  await p.mouse.down()
+  await drag(629, 70)
+  await drag(647, 75)
+  await p.mouse.up()
+  assert.ok(Math.abs(Number(await get('block-waveX')) - 38) <= 2)
+  await click('undo')
+  assert.equal(await get('block-waveX'), '0')
+  await p.fill('#block-waveX', '16')
+  await set('block-scene', '-1')
+  assert.equal(await get('block-dx'), '0')
+  await set('block-scene', '0')
+  assert.equal(await get('block-waveX'), '16')
   await p.click('#blocking summary')
+  await p.waitForSelector('#game[data-state="edit/look/target"]')
   await p.click('[data-look="bubble"]')
   await set('look-source', '1')
   await p.fill('#look-bubble-background-hex', 'caeedd')
@@ -175,7 +201,14 @@ export async function authorRoster(p) {
   assert.equal(data.conduct, 'rotate')
   assert.equal(data.foes.length, 1)
   const foe = data.foes[0]
-  assert.deepEqual(foe.blocking, { size: 111, alone: 98, travel: 0 })
+  assert.deepEqual(foe.blocking, {
+    size: 111,
+    alone: 98,
+    travel: 0,
+    waveX: 16,
+    waveSize: 156,
+    waveAlone: 90,
+  })
   assert.deepEqual(data.look, { target: { readout: 'conceal' } })
   assert.deepEqual(foe.localLook, { target: { readout: 'hp' }, bubble: { background: '#caeedd' } })
   assert.equal(foe.spareGain, 11)

@@ -143,7 +143,9 @@ export class Stage {
     }
     if (pane === 'look') {
       const pages = view.sample.draw(this.canvas, theme, draft)
-      this.canvas.dataset.state = 'edit/look/' + view.sample.part
+      this.canvas.dataset.state =
+        'edit/look/' +
+        (view.sample.showAnchors && view.sample.blockingWave >= 0 ? 'wave' : view.sample.part)
       return pages
     }
     const p = new Player(

@@ -249,3 +249,35 @@ test('弹幕站位和普通站位分别存储，开框时平滑换位，独处�
     })
   }
 })
+
+test('站位面板用独立战斗打开所选波次，不把临时状态传回原稿或覆盖气泡页码', async () => {
+  const { enlist } = await import('../src/maker/casting.ts')
+  const { enemyPlacement, enemySlots } = await import('../src/player/index.ts')
+  const d = fresh()
+  const sample = new LookSample()
+  sample.who = enlist(d)
+  sample.part = 'bubble'
+  sample.at.bubble = 3
+  sample.showAnchors = true
+  d.foes[0].blocking = { waveX: 22, waveY: -3, waveSize: 160, waveAlone: 80 }
+  d.waves = [d.waves[0], { ...d.waves[0], mode: 'guard' }]
+  const before = JSON.stringify(d)
+  for (const alone of [false, true]) {
+    sample.alone = alone
+    sample.blockingWave = 1
+    sample.inspect(d, (b) => {
+      assert.equal(b.stage, 'wave')
+      assert.equal(b.waveFrame.phase, 'active')
+      assert.equal(b.arena.mode, 'guard')
+      assert.deepEqual(enemySlots(b), alone ? [1] : [0, 1])
+      const { x, y, scale } = enemyPlacement(b, 1, 1)
+      assert.equal(x, alone ? 665 : 631)
+      assert.equal(y, alone ? 110 : 192)
+      assert.ok(Math.abs(scale - (alone ? 0.6 : 0.31 * 1.6)) < 1e-5)
+    })
+    sample.blockingWave = -1
+    sample.inspect(d, (b) => assert.equal(b.speech.source, 1))
+  }
+  assert.equal(sample.at.bubble, 3)
+  assert.equal(JSON.stringify(d), before)
+})

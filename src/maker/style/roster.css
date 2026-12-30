@@ -246,3 +246,9 @@ body[data-look]:has(#blocking[open]) #game:active {
 #lineup-ref {
   color: var(--b);
 }
+
+/* 面板仍留在原位置。点任一部件就能退出弹幕取景。 */
+body[data-look][data-wave-pose] #look-preview,
+body[data-look][data-wave-pose] #look-parts ~ :not(#look-issue) {
+  display: none;
+}

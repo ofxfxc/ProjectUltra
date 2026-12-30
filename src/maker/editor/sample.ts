@@ -47,6 +47,8 @@ export class LookSample {
   readonly list = new ListSample()
   alone = false
   showAnchors = false
+  /** @brief 仅在站位面板预演指定弹幕开框后的画面，-1 为常规菜单。 */
+  blockingWave = -1
   readonly anchors: { id: string; x: number; y: number; scale: number }[] = []
 
   /** @brief 目标预览的生命与饶恕互不推算。低于 1 HP 会使目标退场，故保留最后一点。 */
@@ -58,6 +60,7 @@ export class LookSample {
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
     // 示例中的队员动作只用于取景，避免触发作者编写的应对策略。
+    const wave = this.showAnchors ? Math.min(this.blockingWave, draft.waves.length - 1) : -1
     const id = hasLineup(draft, this.battle) ? this.battle : firstBattle
     draft = castSample(draft, id, this.who)
     const cast = onstage(draft, id)
@@ -82,7 +85,7 @@ export class LookSample {
     const scene = project.encounters[id]
     scene.tp = this.part === 'list' ? this.at.list : this.at.gauge
     // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
-    if (this.part === 'target' || this.part === 'bubble' || this.part === 'list')
+    if (wave >= 0 || this.part === 'target' || this.part === 'bubble' || this.part === 'list')
       scene.rules = { ...scene.rules, defendTP: 0 }
     scene.enemies = scene.enemies.map((e, i) => ({
       ...e,
@@ -90,7 +93,7 @@ export class LookSample {
       reserve: this.alone && i !== index,
     }))
     scene.coordinate = undefined
-    if (this.part === 'target') {
+    if (wave < 0 && this.part === 'target') {
       const { stage, floor, cap } = phaseLimits(role, this.phase)
       const e = scene.enemies[index]
       e.opening = {
@@ -101,12 +104,15 @@ export class LookSample {
       }
       e.openingStatuses = stageEffects(e, stage)
     }
-    if (this.part === 'gauge') this.gauge.setup(scene, index)
+    if (wave < 0 && this.part === 'gauge') this.gauge.setup(scene, index)
     scene.strategy = (ctx) =>
       ctx.index === index
         ? {
-            wave: 0,
-            lines: [{ text: '@' + line, voice: role.enemyVoice, speed: draft.rate, hold: 0.78 }],
+            wave: Math.max(0, wave),
+            lines:
+              wave >= 0
+                ? undefined
+                : [{ text: '@' + line, voice: role.enemyVoice, speed: draft.rate, hold: 0.78 }],
           }
         : undefined
     const tr = new I18n(project.locale, playerMessages, project.locales)
@@ -115,7 +121,8 @@ export class LookSample {
       const battle = game.encounter(id)
       if (this.part === 'target' && rule?.notice)
         showNotices(battle.scope, draft, { actor: key, rule: rule.id })
-      if (this.part === 'list') this.list.open(battle, draft, key, index)
+      if (wave >= 0) openBox(battle)
+      else if (this.part === 'list') this.list.open(battle, draft, key, index)
       else this.arrange(battle, index)
       return render(battle)
     } finally {
@@ -155,8 +162,9 @@ export class LookSample {
     return this.inspect(draft, (b) => {
       const c = canvas.getContext('2d')!
       let pages = 1
-      if (this.part === 'bubble' && !b.speech) this.at.bubble = 1
-      if (this.part === 'bubble' && b.speech) {
+      const posing = this.showAnchors && this.blockingWave >= 0
+      if (!posing && this.part === 'bubble' && !b.speech) this.at.bubble = 1
+      if (!posing && this.part === 'bubble' && b.speech) {
         prepareSpeech(c, b, theme.bubbles)
         pages = b.speech.pages
         this.at.bubble = Math.min(pages, this.at.bubble)
@@ -166,7 +174,7 @@ export class LookSample {
         }
         b.step(0, none, ok)
       }
-      if (this.part === 'target') {
+      if (!posing && this.part === 'target') {
         styles.target.patch(b.scope, (s) => ({ ...s, captionPage: Math.max(0, this.captionPage - 1) }))
         layers.targetCaption.wrap(b.scope, (v, next) => {
           pages = Math.max(1, v.pages?.length ?? 0)
@@ -175,12 +183,12 @@ export class LookSample {
       }
       motion(b, 0)
       drawBattle(c, b, 1.2, theme)
-      if (this.part === 'target') this.captionPage = Math.min(pages, this.captionPage)
+      if (!posing && this.part === 'target') this.captionPage = Math.min(pages, this.captionPage)
       this.anchors.length = 0
       if (this.showAnchors) {
         c.save()
         for (const i of enemySlots(b)) {
-          const { x, y, scale } = enemyPlacement(b, i)
+          const { x, y, scale } = enemyPlacement(b, i, b.waveFrame?.open ?? 0)
           const id = b.combat.agents[i].id
           this.anchors.push({ id, x, y, scale })
           if (id !== this.who) continue
@@ -197,5 +205,15 @@ export class LookSample {
       }
       return pages
     })
+  }
+}
+
+/** @brief 只走到真实的开框末帧。每次预览使用独立遭遇，拖动时不会改写地图、录像或战斗进度。 */
+function openBox(b: Encounter) {
+  const def = { kind: 'defend', target: 0 } as const
+  for (let i = 0; i < b.combat.party.length && b.stage === 'command'; i++) if (!b.submit(def)) break
+  for (let i = 0; i < 100 && b.stage !== 'command' && !b.finished; i++) {
+    if (b.waveFrame?.phase === 'active') return
+    b.step(1 / 60, none, b.stage === 'wave' ? none : ok)
   }
 }
