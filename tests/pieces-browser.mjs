@@ -19,11 +19,12 @@ async function exported(page) {
   const html = await readFile(await file.path(), 'utf8')
   const d = importFile(html)
   assert.equal(d.pieces.length, 5)
-  const trial = await page.context().browser().newPage({ offline: true })
+  const trial = await page.context().browser().newPage()
   trial.setDefaultTimeout(12000)
   const errors = []
   trial.on('pageerror', (e) => errors.push(e.message))
   try {
+    // 拦截全部请求，只提供刚生成的单页。Firefox 在 offline 模式下会先于 route 拒绝首次导航。
     await trial.route('**/*', (r) =>
       r.request().url() === 'https://objects.invalid/'
         ? r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' })

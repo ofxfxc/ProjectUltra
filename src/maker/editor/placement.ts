@@ -1,4 +1,5 @@
 /** @file 地图编辑。指针操作按整次拖动撤销，滑杆也能完全通过键盘操作。 */
+import { stroke } from './stroke.ts'
 import type { Point } from '../../engine/index.ts'
 import {
   paths,
@@ -122,42 +123,43 @@ export class PlacementUI {
   }
   private point(canvas: HTMLCanvasElement) {
     const s = this.book
-    let drag: { id: number; offset: Point } | undefined
+    let offset: Point = { x: 0, y: 0 }
     const allowed = () => s.pane === 'map' && !document.body.hasAttribute('data-live')
-    const local = (e: PointerEvent) => {
+    const local = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect()
       return {
         x: ((e.clientX - rect.left) * canvas.width) / rect.width,
         y: ((e.clientY - rect.top) * canvas.height) / rect.height,
       }
     }
-    const move = (e: PointerEvent) => {
-      if (!drag || drag.id !== e.pointerId || !allowed()) return
+    const move = (e: MouseEvent) => {
+      if (!allowed()) return
       const p = local(e)
-      this.place({ x: p.x + drag.offset.x, y: p.y + drag.offset.y }, 'pin')
+      this.place({ x: p.x + offset.x, y: p.y + offset.y }, 'pin')
     }
-    canvas.addEventListener('pointerdown', (e) => {
-      if (!allowed() || drag || e.button !== 0 || !e.isPrimary) return
-      const p = local(e),
-        map = s.draft.map,
-        name = s.board.editing ? undefined : hit(map, p, s.target),
-        piece = s.board.editing
-          ? pickPiece(s.draft.pieces ?? [], p, s.board.selected(s.draft))
-          : undefined,
-        target = name ? map[name] : piece
-      if (s.board.editing && !s.draft.pieces?.length) return
-      if (!target && (p.y < mapLimits.y[0] - 10 || p.y > mapLimits.y[1] + 10)) return
-      e.preventDefault()
-      s.history.split()
-      canvas.focus({ preventScroll: true })
-      canvas.setPointerCapture(e.pointerId)
-      drag = {
-        id: e.pointerId,
-        offset: target ? { x: target.x - p.x, y: target.y - p.y } : { x: 0, y: 0 },
-      }
-      if (name) this.choose(name)
-      else if (piece) this.objects.choose(piece.id)
-      else move(e)
+    const dragging = stroke(canvas, {
+      begin: (e) => {
+        if (!allowed()) return false
+        const p = local(e),
+          map = s.draft.map,
+          name = s.board.editing ? undefined : hit(map, p, s.target),
+          piece = s.board.editing
+            ? pickPiece(s.draft.pieces ?? [], p, s.board.selected(s.draft))
+            : undefined,
+          target = name ? map[name] : piece
+        if (s.board.editing && !s.draft.pieces?.length) return false
+        if (!target && (p.y < mapLimits.y[0] - 10 || p.y > mapLimits.y[1] + 10)) return false
+        s.history.split()
+        canvas.focus({ preventScroll: true })
+        offset = target ? { x: target.x - p.x, y: target.y - p.y } : { x: 0, y: 0 }
+        if (name) this.choose(name)
+        else if (piece) this.objects.choose(piece.id)
+        else move(e)
+        return true
+      },
+      move,
+      release: move,
+      end: () => s.history.split(),
     })
     const arrows: Record<string, [number, number]> = {
       ArrowLeft: [-1, 0],
@@ -166,7 +168,14 @@ export class PlacementUI {
       ArrowDown: [0, 1],
     }
     canvas.addEventListener('keydown', (e) => {
-      if (!allowed() || drag || e.altKey || e.ctrlKey || e.metaKey || !Object.hasOwn(arrows, e.key))
+      if (
+        !allowed() ||
+        dragging() ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        !Object.hasOwn(arrows, e.key)
+      )
         return
       const p = s.board.editing ? s.board.selected(s.draft) : s.draft.map[s.target]
       if (!p) return
@@ -175,14 +184,6 @@ export class PlacementUI {
       e.preventDefault()
       if (!e.repeat) s.history.split()
       this.place({ x: p.x + dx * step, y: p.y + dy * step }, 'nudge')
-    })
-    canvas.addEventListener('pointermove', move)
-    canvas.addEventListener('pointerup', move)
-    canvas.addEventListener('lostpointercapture', (e) => {
-      if (e.pointerId === drag?.id) {
-        drag = undefined
-        s.history.split()
-      }
     })
   }
   draw(full: boolean) {

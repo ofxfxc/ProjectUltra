@@ -1,4 +1,5 @@
 /** @file 鼠标、触屏和键盘共用一张时间表。按钮只保存坐标，实际内容来自剧本。 */
+import { stroke } from './stroke.ts'
 import { brushes, type Brush } from '../project/draft.ts'
 import { el, hint, setText } from './dom.ts'
 import { paint } from './history.ts'
@@ -72,48 +73,41 @@ export class Matrix {
       }
     }
 
-    let pointer: number | undefined,
-      ink: Brush = 'o',
+    let ink: Brush = 'o',
       last = -1
     const draw = (i: number) => {
       if (i < 0 || i === last) return
       this.mark(i, ink)
       last = i
     }
-    root.onpointerdown = (e) => {
-      if (pointer !== undefined || e.button !== 0 || !(e.target instanceof HTMLButtonElement)) return
-      e.preventDefault()
-      pointer = e.pointerId
-      root.setPointerCapture(pointer)
-      s.history.split()
-      const i = Number(e.target.dataset.cell)
-      ink = this.color(i)
-      last = -1
-      draw(i)
-    }
-    root.onpointermove = (e) => {
-      if (pointer !== e.pointerId) return
-      const node = document.elementFromPoint(e.clientX, e.clientY)
-      if (!(node instanceof HTMLButtonElement) || !root.contains(node)) return
-      const i = Number(node.dataset.cell)
-      // 快速横划经过多个格子时，按网格上的直线补齐中间点。
-      if (last >= 0) {
-        const x = last % 8,
-          y = Math.floor(last / 8)
-        const dx = (i % 8) - x,
-          dy = Math.floor(i / 8) - y
-        const n = Math.max(Math.abs(dx), Math.abs(dy))
-        for (let j = 1; j < n; j++) draw(Math.round(y + (dy * j) / n) * 8 + Math.round(x + (dx * j) / n))
-      }
-      draw(i)
-    }
-    const end = (e: PointerEvent) => {
-      if (pointer === e.pointerId) {
-        pointer = undefined
+    stroke(root, {
+      begin: (e) => {
+        if (!(e.target instanceof HTMLButtonElement)) return false
         s.history.split()
-      }
-    }
-    root.onpointerup = root.onpointercancel = root.onlostpointercapture = end
+        const i = Number(e.target.dataset.cell)
+        ink = this.color(i)
+        last = -1
+        draw(i)
+        return true
+      },
+      move: (e) => {
+        const node = document.elementFromPoint(e.clientX, e.clientY)
+        if (!(node instanceof HTMLButtonElement) || !root.contains(node)) return
+        const i = Number(node.dataset.cell)
+        // 快速横划经过多个格子时，按网格上的直线补齐中间点。
+        if (last >= 0) {
+          const x = last % 8,
+            y = Math.floor(last / 8)
+          const dx = (i % 8) - x,
+            dy = Math.floor(i / 8) - y
+          const n = Math.max(Math.abs(dx), Math.abs(dy))
+          for (let j = 1; j < n; j++)
+            draw(Math.round(y + (dy * j) / n) * 8 + Math.round(x + (dx * j) / n))
+        }
+        draw(i)
+      },
+      end: () => s.history.split(),
+    })
   }
 
   private color(i: number): Brush {

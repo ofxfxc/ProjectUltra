@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { checkStrokes } from './stroke-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
 import { editLook } from './look-browser.mjs'
@@ -217,6 +218,7 @@ async function studio(page, html, root) {
   await hit('stop')
   await choose('edit-menu', 'steady')
   await tab('waves')
+  await checkStrokes(page)
   // 快速一笔跨过整行，撤回后重新出现原预设的示范按钮。
   const get = async (i) => page.locator('[data-cell="' + i + '"]').boundingBox()
   await page.locator('#matrix').scrollIntoViewIfNeeded()
