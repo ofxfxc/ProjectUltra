@@ -35,9 +35,11 @@ export function replayTools(
     current: WaveRun | undefined,
     prior = '',
     revision = -1
+  p.signal.addEventListener('abort', () => current?.dispose(), { once: true })
   const seek = scrubber(
     p,
     (run) => {
+      current?.dispose()
       current = run
     },
     toast,
@@ -48,14 +50,20 @@ export function replayTools(
   }
   function begin(run: WaveRun) {
     if (current?.frames && !current.replaying) previous = current.tape()
-    launch(run)
+    try {
+      launch(run)
+    } catch (error) {
+      run.dispose()
+      throw error
+    }
+    current?.dispose()
     current = run
     prior = ''
     // 新回放在点击后即可操作。同步替换旧范围，避免新输入落在旧片段的末帧。
     refresh()
   }
   function play(data: unknown) {
-    begin(WaveRun.replay(p.project, data))
+    begin(WaveRun.replay(p.project, data, 0, p.extensions.snapshot()))
   }
   demo.onclick = () => {
     const data = findDemo()
@@ -70,7 +78,7 @@ export function replayTools(
   recall.onclick = () => {
     if (previous) play(previous)
   }
-  record.onclick = () => begin(new WaveRun(p.project, ...selected()))
+  record.onclick = () => begin(new WaveRun(p.project, ...selected(), p.extensions.snapshot()))
   replay.onclick = () => {
     if (current?.frames || current?.replaying) play(current.tape())
   }

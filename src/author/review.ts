@@ -23,15 +23,19 @@ export interface WaveReview {
  */
 export function reviewWave(project: Project, data: unknown): WaveReview {
   const run = WaveRun.replay(project, data)
-  const contacts: WaveReview['contacts'] = {}
-  while (run.step()) {
-    for (const event of run.arena.contacts) contacts[event.kind] = (contacts[event.kind] ?? 0) + 1
-  }
-  return {
-    tape: run.tape()!,
-    actual: run.result,
-    complete: run.arena.remaining === 0,
-    verified: run.verified === true,
-    contacts,
+  try {
+    const contacts: WaveReview['contacts'] = {}
+    while (run.step()) {
+      for (const event of run.arena.contacts) contacts[event.kind] = (contacts[event.kind] ?? 0) + 1
+    }
+    return {
+      tape: run.tape()!,
+      actual: run.result,
+      complete: run.arena.remaining === 0,
+      verified: run.verified === true,
+      contacts,
+    }
+  } finally {
+    run.dispose()
   }
 }

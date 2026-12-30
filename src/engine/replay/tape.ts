@@ -48,7 +48,8 @@ export function buttons(held: ReadonlySet<string>) {
 
 export function controls(run: InputRun) {
   return {
-    held: table[run[1]] as ReadonlySet<string>,
+    // 可信脚本也可能误用 Set.add。永远不要把共享解码表传给外部回调。
+    held: new Set(table[run[1]]),
     pointer: run.length === 4 ? { x: run[2], y: run[3] } : undefined,
   }
 }

@@ -15,6 +15,11 @@ export function scrubber(p: Player, replace: (next: WaveRun) => void, toast: (li
   const slider = document.getElementById('tape-frame') as HTMLInputElement
   const take = document.getElementById('tape-take') as HTMLButtonElement
   let pending: Target | undefined
+  function cancel() {
+    pending?.next?.dispose()
+    pending = undefined
+  }
+  p.signal.addEventListener('abort', cancel, { once: true })
   slider.oninput = () => {
     const run = p.waveRun
     if (p.mode !== 'practice' || !run?.replaying) return
@@ -24,6 +29,7 @@ export function scrubber(p: Player, replace: (next: WaveRun) => void, toast: (li
       pending?.source === run && pending.next && pending.next.frames <= position
         ? pending.next
         : undefined
+    if (!next) cancel()
     pending = { source: run, position, tick: p.frames, next }
     take.disabled = true
   }
@@ -48,7 +54,12 @@ export function scrubber(p: Player, replace: (next: WaveRun) => void, toast: (li
     if (p.paused) toast(p.i18n.t('tape.armed'))
   }
   function advance(target: Target) {
-    const run = (target.next ??= WaveRun.replay(p.project, target.source.tape()))
+    const run = (target.next ??= WaveRun.replay(
+      p.project,
+      target.source.tape(),
+      0,
+      target.source.extensions,
+    ))
     const deadline = performance.now() + 4
     while (run.frames < target.position && !run.done) {
       run.step()
@@ -62,11 +73,10 @@ export function scrubber(p: Player, replace: (next: WaveRun) => void, toast: (li
     const active = p.mode === 'practice' && run && p.waveRun === run && run.replaying
     view.toggleAttribute('hidden', !active)
     if (!active || !run) {
-      pending = undefined
+      cancel()
       return
     }
-    if (pending && (!p.paused || p.frames !== pending.tick || run !== pending.source))
-      pending = undefined
+    if (pending && (!p.paused || p.frames !== pending.tick || run !== pending.source)) cancel()
     if (pending) {
       if (!advance(pending)) return pending.position
       pending = undefined

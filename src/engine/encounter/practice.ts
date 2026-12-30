@@ -4,6 +4,9 @@ import type { Combat } from '../combat.ts'
 import { composeWaves, createArena, decide } from './strategy.ts'
 import type { EncounterSpec, PracticeTurn } from './model.ts'
 
+/** @brief 标准训练坐标中战场原点离画布顶部的距离。录像内指针坐标相对战场原点保存。 */
+export const practiceTop = 58
+
 /** @brief 独立波次在前，追加实战情境。原波次序号和正式战斗轮换不受影响。 */
 export function practiceCount(spec: EncounterSpec) {
   return spec.waves.length + (spec.scenarios?.length ?? 0)

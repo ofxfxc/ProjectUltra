@@ -3,6 +3,7 @@ import {
   advanceTime,
   practiceArena,
   practiceCount,
+  practiceTop,
   practiceName,
   type Arena,
   type Point,
@@ -94,7 +95,7 @@ export class Practice {
         dt,
         held,
         pressed,
-        pointer && { x: pointer.x, y: pointer.y + 58 },
+        pointer && { x: pointer.x, y: pointer.y + practiceTop },
       )
     )
       return
@@ -149,7 +150,7 @@ export class Practice {
     grid(c, this.run ? this.run.frames / 60 : t, 432)
     if (this.run) drawInputs(c, this.run, tr)
     c.save()
-    c.translate(0, 58)
+    c.translate(0, practiceTop)
     drawArena(c, this.arena, options)
     c.restore()
     text(

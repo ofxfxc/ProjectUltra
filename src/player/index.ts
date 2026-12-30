@@ -24,6 +24,7 @@ export { playerMessages } from './locales/index.ts'
 import {
   type Game,
   topActivity,
+  practiceTop,
   practiceCount,
   I18n,
   Input,
@@ -128,6 +129,10 @@ export class Player {
     return this.halted
   }
   private listeners = new AbortController()
+  /** @brief 播放器卸载时通知工作台和宿主释放各自拥有的内容。 */
+  get signal(): AbortSignal {
+    return this.listeners.signal
+  }
 
   /**
    * @brief 创建单页运行器，默认进入地图。
@@ -479,7 +484,7 @@ export class Player {
       if (this.mode === 'world') this.story.step(this.game, dt, active, pressed, pointer)
       else if (this.mode === 'practice') {
         const p = pointer
-        this.practice.step(dt, active, pressed, p ? { x: p.x, y: p.y - 58 } : undefined)
+        this.practice.step(dt, active, pressed, p ? { x: p.x, y: p.y - practiceTop } : undefined)
       } else if (!this.activity && this.test.finished && pressed.has('ok')) this.reset()
       else this.test.step(dt, active, pressed, pointer)
     }

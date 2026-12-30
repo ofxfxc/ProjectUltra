@@ -18,6 +18,10 @@ export class Extensions {
   get ids() {
     return Array.from(this.modules.keys())
   }
+  /** @brief 为独立录像锁定当前已加载的本地扩展列表。 */
+  snapshot(): readonly Plugin[] {
+    return [...this.modules.values()]
+  }
   get size() {
     return this.hosts.size
   }

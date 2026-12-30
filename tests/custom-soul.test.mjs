@@ -1,7 +1,7 @@
 /** @file 自定义控制与运动仍经连续碰撞和真实旋转框。 */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Arena, Game, practiceArena } from '../src/engine/index.ts'
+import { Activity, Arena, Game, WaveRun, practiceArena } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 const box = { left: 0, right: 100, top: 0, bottom: 100 }
 const still = new Set()
@@ -92,4 +92,79 @@ test('训练中热装接管正在进行的战场和未来战场，任一方释�
   assert.deepEqual(game.arenas, [other])
   game.dispose()
   assert.deepEqual(game.arenas, [])
+})
+
+test('录制、定位与接手锁定项目和本地扩展，按输入边沿重演插入的活动', () => {
+  let active = 0
+  const order = []
+  const builtin = {
+    id: 'test/gate',
+    api: 1,
+    setup(api) {
+      api.forArenas((arena, scope) => {
+        active++
+        new Activity(scope, {
+          id: 'confirm',
+          step({ activity, held, pressed, pointer }) {
+            order.push([held.has('menu'), pressed.has('ok'), pointer?.y])
+            if (pressed.has('ok') && activity.elapsed > 0.02) activity.finish()
+          },
+        })
+        scope.on('simulation:step', (e) => order.push(e.target))
+        return () => {
+          active--
+        }
+      })
+    },
+  }
+  const extensions = [
+    {
+      id: 'test/lock',
+      api: 1,
+      setup(api) {
+        api.forArenas((a, scope) => a.motion.patch((p) => ({ ...p, x: a.box.left }), scope))
+      },
+    },
+  ]
+  const proj = { ...project, plugins: [builtin] }
+  const rec = new WaveRun(proj, 'maestro', 0, extensions)
+  extensions.length = 0
+  const ok = new Set(['menu', 'ok'])
+  rec.step(ok, { x: 45, y: 77 })
+  rec.step(ok)
+  rec.step()
+  rec.step(ok)
+  assert.equal(rec.arena.time, 0)
+  assert.deepEqual(order, [
+    [false, true, 135],
+    [false, false, undefined],
+    [false, false, undefined],
+    [false, true, undefined],
+  ])
+  rec.step()
+  assert.equal(rec.arena.x, rec.arena.box.left + rec.arena.radius)
+  assert.equal(order.at(-1), 'practice')
+  const prefix = order.slice()
+  order.length = 0
+  const tape = rec.tape()
+  assert.ok(!JSON.stringify(tape).includes('test/'))
+  const play = WaveRun.replay(proj, tape, 2, rec.extensions)
+  assert.equal(play.takeOver(), true)
+  play.step()
+  play.step(ok)
+  play.step()
+  assert.deepEqual(order, prefix)
+  assert.deepEqual(play.tape(), tape)
+  const check = WaveRun.replay(proj, tape, 5, rec.extensions)
+  const missing = WaveRun.replay(proj, tape, 5)
+  assert.ok(check.verified)
+  assert.equal(missing.verified, false)
+  assert.equal(active, 4)
+  for (const r of [rec, play, check, missing]) {
+    r.dispose()
+    r.dispose()
+    assert.equal(r.step(), false)
+    assert.ok(r.arena.scope.disposed)
+  }
+  assert.equal(active, 0)
 })
