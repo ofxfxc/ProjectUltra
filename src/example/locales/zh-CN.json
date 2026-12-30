@@ -400,5 +400,7 @@
   "relay.replyFixed": "七处空白都补上了。墨水有点洇。\n「这回，换我记得她的话。——岬」",
   "relay.replyKept": "「今天我还没听。先去吃了早饭。——岬」",
   "relay.incoming": "转接请求",
-  "relay.daybreak": "夜班结束"
+  "relay.daybreak": "夜班结束",
+  "relay.title": "夜间回线",
+  "relay.subtitle": "03:17  ·  THE NIGHT LINE"
 }

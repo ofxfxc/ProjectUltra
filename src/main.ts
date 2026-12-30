@@ -1,11 +1,15 @@
 import { Player, type Mode, unlock } from './player/index.ts'
-import { project } from './example/project.ts'
+import { project as original } from './example/project.ts'
+import { nightEdition } from './example/relay/edition.ts'
+import { nightCover } from './example/relay/cover.ts'
 import { theme } from './example/theme.ts'
 import { drawCover } from './example/map.ts'
 import { inspector } from './workshop/inspector.ts'
 declare const __WORKSHOP__: boolean
 import { settings } from './settings.ts'
 
+const night = document.documentElement.dataset.scenario === 'nightline'
+const project = night ? nightEdition(original) : original
 const adventure = document.documentElement.dataset.edition === 'game'
 const get = (id: string) => document.getElementById(id)!
 const screen = get('screen')
@@ -101,13 +105,15 @@ function start() {
 }
 function update(p: Player) {
   inspect?.()
-  const stage =
-    p.battle?.stage ??
-    (p.mode === 'practice'
-      ? 'practice'
-      : p.story.playing
-        ? 'scene'
-        : (p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map')))
+  const activity = p.activity?.id ?? ''
+  const stage = activity
+    ? 'activity'
+    : (p.battle?.stage ??
+      (p.mode === 'practice'
+        ? 'practice'
+        : p.story.playing
+          ? 'scene'
+          : (p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map'))))
   const id = [
     p.mode,
     stage,
@@ -121,8 +127,14 @@ function update(p: Player) {
     const active = p.input.held.has(button.dataset.key!)
     if (active !== button.hasAttribute('data-held')) button.toggleAttribute('data-held', active)
   }
-  if (last === id) return
-  last = id
+  const focus = stage === 'map' ? (p.game.world.nearby?.id ?? '') : ''
+  const state = [id, activity, focus, p.game.world.lineRevision].join('|')
+  if (last === state) return
+  last = state
+  screen.dataset.activity = activity
+  screen.dataset.stage = stage
+  screen.dataset.nearby = focus
+  screen.dataset.line = String(p.game.world.lineRevision)
   screen.dataset.state = id
   screen.dataset.touch =
     stage === 'wave' || stage === 'practice'
@@ -144,7 +156,8 @@ if (adventure) {
     if (game.input.pressed.has('ok')) return start()
     if (game.input.pressed.has('menu') && !get('continue').hidden) load()
     game.input.endStep()
-    drawCover(ctx, now * 0.001)
+    if (night) nightCover(ctx, now * 0.001)
+    else drawCover(ctx, now * 0.001)
     requestAnimationFrame(intro)
   }
   requestAnimationFrame(intro)

@@ -400,5 +400,7 @@
   "relay.replyFixed": "７つの空白に　にじんだ文字。「今度は私が母さんの言葉を覚えておくね。ミサキより」",
   "relay.replyKept": "「まだ聞いてない。先に朝ごはんを食べたよ。ミサキより」",
   "relay.incoming": "転送依頼",
-  "relay.daybreak": "夜勤明け"
+  "relay.daybreak": "夜勤明け",
+  "relay.title": "夜間回線",
+  "relay.subtitle": "03:17  ·  THE NIGHT LINE"
 }

@@ -72,9 +72,10 @@ export function cable(
   sag: number,
   tint: string,
 ) {
+  const steps = Math.max(1, Math.ceil(Math.abs(u - x)), Math.ceil(Math.abs(v - y) + 4 * Math.abs(sag)))
   for (const width of [3, 1]) {
-    for (let i = 0; i <= 48; i++) {
-      const s = i / 48
+    for (let i = 0; i <= steps; i++) {
+      const s = i / steps
       p.rect(
         x + (u - x) * s - (width >> 1),
         y + (v - y) * s + 4 * s * (1 - s) * sag - (width >> 1),

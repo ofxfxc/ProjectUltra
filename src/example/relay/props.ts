@@ -23,7 +23,8 @@ import {
   cable,
 } from './pose.ts'
 
-function phone(p: Pixel, t: number, silent: boolean) {
+/** @brief 标题与场景共享听筒和来电动作。 */
+export function phone(p: Pixel, t: number, silent: boolean) {
   p.rect(-5, -20, 11, 20, ink)
   p.rect(-3, -20, 7, 18, navy)
   p.rect(-9, -3, 19, 3, ink)

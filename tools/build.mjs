@@ -5,7 +5,8 @@ import { createServer } from 'node:http'
 
 /** @brief 内联入口脚本、授权、字体和样式。游戏剔除开发工具，调试版额外嵌入源码映射。 */
 async function bundle(minify, edition = 'workshop') {
-  const adventure = edition === 'game',
+  const night = edition === 'nightline'
+  const adventure = edition === 'game' || night,
     debug = edition === 'debug'
   const { outputFiles } = await build({
     entryPoints: ['src/main.ts'],
@@ -27,9 +28,10 @@ async function bundle(minify, edition = 'workshop') {
     sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
   })
-  const { 'title.name': name, 'title.subtitle': subtitle } = JSON.parse(
-    await readFile('src/example/locales/zh-CN.json', 'utf8'),
-  )
+  const key = night ? 'relay' : 'title'
+  const strings = JSON.parse(await readFile('src/example/locales/zh-CN.json', 'utf8'))
+  const name = strings[key + (night ? '.title' : '.name')],
+    subtitle = strings[key + '.subtitle']
   const { version } = JSON.parse(await readFile('package.json', 'utf8'))
   const labels = {
     ULTRA_PAGE_TITLE: adventure ? name : 'Project ULTRA · 同人 RPG 引擎',
@@ -44,7 +46,10 @@ async function bundle(minify, edition = 'workshop') {
   const panel = adventure ? '' : await readFile('src/workshop/panel.html', 'utf8')
   const style = adventure ? '' : await readFile('src/workshop/panel.css', 'utf8')
   const page = template
-    .replace('data-edition="workshop"', 'data-edition="' + edition + '"')
+    .replace(
+      'data-edition="workshop"',
+      night ? 'data-edition="game" data-scenario="nightline"' : 'data-edition="' + edition + '"',
+    )
     .replace('/* WORKSHOP_CSS */', () => style)
     .replace('<!-- PANEL -->', () => panel)
     .replace('<!-- INSPECT -->', () =>
@@ -63,6 +68,7 @@ const pages = {
   '/index.html': 'workshop',
   '/adventure.html': 'game',
   '/debug.html': 'debug',
+  '/nightline.html': 'nightline',
 }
 if (process.argv.includes('--serve')) {
   const port = Number(process.env.PORT ?? 5173)
