@@ -8,6 +8,8 @@ export function listPanel(s: Session) {
   const kind = select('list-source'),
     pick = select('list-entry'),
     page = input('list-note')
+  const box = el('list-preview')
+  let drawn: { kind: ListKind; draft: Session['draft']; who: string; entry: number } | undefined
   kind.onchange = () => {
     list.reset(kind.value as ListKind)
     s.refresh(false)
@@ -24,10 +26,15 @@ export function listPanel(s: Session) {
   return {
     draw() {
       const active = s.sample.part === 'list'
-      el('list-preview').hidden = !active
+      box.hidden = !active
       if (!active) return
       const personal = s.individual()
       if (personal && list.kind !== 'act') list.reset()
+      // 选项和说明页数由下一次战斗画面生成。刷新期间不能误选旧菜单。
+      box.setAttribute('aria-busy', 'true')
+      const stale = drawn?.draft !== s.draft || drawn.who !== s.foe || drawn.kind !== list.kind
+      pick.disabled = stale
+      page.disabled = stale || drawn?.entry !== list.index
       kind.value = list.kind
       kind.disabled = personal
       el('list-preview-tip').hidden = list.kind !== 'act' || !s.role().actSet
@@ -44,12 +51,16 @@ export function listPanel(s: Session) {
         pick.dataset.key = key
       }
       pick.value = String(list.index)
+      drawn = { kind: list.kind, draft: s.draft, who: s.foe, entry: list.index }
+      pick.disabled = !list.names.length
+      page.disabled = false
       el('list-note-box').hidden = list.pages <= 1
       page.max = String(list.pages)
       page.value = String(list.page)
       const note = list.page + ' / ' + list.pages
       setText(el('list-note-text'), note)
       page.setAttribute('aria-valuetext', note)
+      box.setAttribute('aria-busy', 'false')
     },
   }
 }
