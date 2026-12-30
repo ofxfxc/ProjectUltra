@@ -1,4 +1,5 @@
 /** @file 结算表。切换结果是浏览操作，只有改变奖励或开关才记一笔历史。 */
+import { findRole } from '../project/members.ts'
 import { lineupFor } from '../project/lineups.ts'
 import { grants, limits } from '../project/pieces.ts'
 import { endings, type Ending, type Payment } from '../project/settlement.ts'
@@ -8,21 +9,30 @@ import { numeric } from './numeric.ts'
 import type { Session } from './state.ts'
 
 export function settlementPanel(s: Session) {
-  const when = select('settle-when'),
+  const who = select('settle-who'),
+    when = select('settle-when'),
     gift = select('settle-pay'),
     letter = select('settle-letter'),
     send = select('settle-send'),
     repeat = input('settle-repeat')
   let key: Ending = 'won'
+  let actor = '',
+    lastBattle = ''
   function edit(update: (p: Payment) => void, group?: string) {
     s.edit((d) => {
       const g = lineupFor(d, s.battle)
-      if (!g) return
-      const table = (g.settlement ??= {})
+      if (!g || (actor && !g.actors.includes(actor))) return
+      const table = actor ? ((g.payouts ??= {})[actor] ??= {}) : (g.settlement ??= {})
       const p = (table[key] ??= {})
       update(p)
       if (!p.signal && !p.reward) delete table[key]
-      if (!Object.keys(table).length) delete g.settlement
+      if (!Object.keys(table).length) {
+        if (!actor) delete g.settlement
+        else if (g.payouts) {
+          delete g.payouts[actor]
+          if (!Object.keys(g.payouts).length) delete g.payouts
+        }
+      }
     }, group)
   }
   const amount = numeric(s, 'settle-amount', (n, group) =>
@@ -31,6 +41,11 @@ export function settlementPanel(s: Session) {
     }, group),
   )
   el('settle-amount-box').append(amount.node)
+  who.onchange = () => {
+    s.history.split()
+    actor = who.value
+    draw()
+  }
   when.onchange = () => {
     s.history.split()
     key = when.value as Ending
@@ -58,7 +73,10 @@ export function settlementPanel(s: Session) {
     })
   let locale = ''
   function draw() {
-    const table = lineupFor(s.draft, s.battle)?.settlement
+    const group = lineupFor(s.draft, s.battle)
+    if (lastBattle !== s.battle || !group?.actors.includes(actor)) actor = ''
+    lastBattle = s.battle
+    const table = actor ? group?.payouts?.[actor] : group?.settlement
     const row = table?.[key]
     const { tr } = s
     const lang = s.draft.locale
@@ -68,7 +86,21 @@ export function settlementPanel(s: Session) {
       options(send, pulses, (_, i) => tr(`send.${pulses[i]}`))
       locale = lang
     }
-    options(when, endings, (_, i) => (table?.[endings[i]] ? '● ' : '') + tr(`line.${endings[i]}`))
+    options(who, ['', ...(group?.actors ?? [])], (id, i) => {
+      const selected = id ? group?.payouts?.[id] : group?.settlement
+      const title = id
+        ? i + ' · ' + (findRole(s.draft, id)?.lines[lang].moth.trim() || id)
+        : tr('line.group')
+      return (selected && Object.keys(selected).length ? '● ' : '') + title
+    })
+    who.value = actor
+    options(
+      when,
+      endings,
+      (_, i) =>
+        (table?.[endings[i]] ? '● ' : '') +
+        (actor ? tr(`line.member.${endings[i]}`) : tr(`line.${endings[i]}`)),
+    )
     when.value = key
     gift.value = row?.reward?.gift ?? ''
     amount.node.disabled = !row?.reward || row.reward.gift === 'heal'
