@@ -15,7 +15,7 @@ import {
 import { actors } from '../../project/logic/references.ts'
 import { zoneLimits } from '../lens/geometry.ts'
 import type { Session } from '../state.ts'
-import { actorName } from './choices.ts'
+import { actorName } from '../actor-name.ts'
 import { Controls, part } from './controls.ts'
 
 type Key = (typeof keys)[number]

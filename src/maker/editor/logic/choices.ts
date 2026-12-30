@@ -3,19 +3,6 @@ import type { District } from '../../project/atlas.ts'
 import type { Channel } from '../../project/signals.ts'
 import { actors } from '../../project/logic/references.ts'
 import type { Fact, FactKind, Order, OrderKind } from '../../project/logic/model.ts'
-import type { Session } from '../state.ts'
-
-export function actorName(s: Session, id: string) {
-  if (id === '$hero') return s.tr('pin.leader')
-  if (id === '$ally1') return s.tr('pin.ally')
-  if (id === 'guide' || id === 'stray') return s.tr(`pin.${id}`)
-  const pieces = s.page.pieces ?? []
-  const index = pieces.findIndex((p) => p.id === id || p.id + '-prize' === id)
-  const p = pieces[index]
-  if (!p) return '× ' + id
-  const name = p.label?.[s.draft.locale]?.trim() || s.tr(`act.${p.act}`)
-  return index + 1 + ' · ' + name + (id === p.id ? '' : ' / ' + s.tr('trace.drop'))
-}
 
 export function canMake(page: District, type: FactKind | OrderKind) {
   if (type === 'shot' || type === 'focus') return !!page.lens?.shots.length
