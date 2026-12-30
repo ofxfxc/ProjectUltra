@@ -103,9 +103,13 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
       if (field.kind === 'color') hint(hex, name + ' · ' + tr('hexHint'))
     }
     const attrs = book.look()?.[part]
-    const inherited = draft.look?.[part]
+    const local = book.moveLook() && book.individual(part) ? book.role().localLook : undefined
+    const inherited = {
+      ...draft.look?.[part],
+      ...(local && (part === 'bubble' || part === 'target' || part === 'list') ? local[part] : {}),
+    }
     const value = attrs ? Reflect.get(attrs, key) : undefined
-    const flow = draft.look?.gauge?.flow
+    const flow = book.look()?.gauge?.flow ?? draft.look?.gauge?.flow
     const fallback =
       part === 'gauge' && key === 'y' && (flow === 'left' || flow === 'right') ? 12 : field.initial
     const raw = String(value ?? (inherited && Reflect.get(inherited, key)) ?? fallback)

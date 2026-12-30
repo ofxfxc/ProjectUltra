@@ -359,3 +359,30 @@
   color: var(--a);
   border-color: #377767;
 }
+#look-scope {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+#look-move-info:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  color: #c3bedb;
+  line-height: 1.6;
+}
+#look-move-info small {
+  font-size: 13px;
+}
+#look-back,
+#rule-look {
+  width: 100%;
+  color: var(--a);
+  justify-content: space-between;
+}
+#rule-look-count:not(:empty) {
+  color: var(--b);
+  font-variant-numeric: tabular-nums;
+}
+#look-scope-row:has(option[value^='move-']:checked) select {
+  color: var(--b);
+  border-color: #896431;
+}

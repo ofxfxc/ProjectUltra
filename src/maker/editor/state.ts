@@ -100,15 +100,25 @@ export class Session {
   }
   foe = firstId
   personal = false
-  /** @brief 选敌、行动列表与气泡可绑定单人。其它组件仍只编辑全局外观。 */
+  /** @brief 以稳定编号指向本人的招式。调整列表次序或复制时不会跟错对象。 */
+  moveLook(draft = this.draft) {
+    return this.role(draft).tactics?.rules.find((r) => r.id === this.sample.lookRule)
+  }
+  /** @brief 选敌、行动列表与气泡绑定本人。招式也能影响 TP 和判定。 */
   individual(part: LookPart = this.sample.part) {
-    return this.personal && (part === 'target' || part === 'bubble' || part === 'list')
+    return (
+      (this.personal || !!this.moveLook()) && (part === 'target' || part === 'bubble' || part === 'list')
+    )
   }
   look(draft = this.draft, part: LookPart = this.sample.part): BattleLook | undefined {
+    const move = this.moveLook(draft)
+    if (move) return move.look
     return this.individual(part) ? this.role(draft).localLook : draft.look
   }
   setLook(draft: Draft, value: BattleLook) {
-    if (this.individual()) this.role(draft).localLook = value
+    const move = this.moveLook(draft)
+    if (move) move.look = value
+    else if (this.individual()) this.role(draft).localLook = value
     else draft.look = value
   }
   role(draft = this.draft) {
@@ -123,6 +133,7 @@ export class Session {
     this.sample.tired = false
     this.sample.sealed = false
     this.sample.speakerRule = 0
+    this.sample.lookRule = 0
     this.sample.at.bubble = 1
     this.sample.list.reset()
     this.sample.captionPage = 1
@@ -153,6 +164,7 @@ export class Session {
     }
     if (!hasLineup(this.draft, this.battle)) this.battle = firstBattle
     if (!findRole(this.draft, this.foe)) this.focusFoe(firstId)
+    if (this.sample.lookRule && !this.moveLook()) this.sample.lookRule = 0
     this.sample.plain = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)
     this.persist()

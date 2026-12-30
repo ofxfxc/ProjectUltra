@@ -159,6 +159,26 @@ export class RulePanel {
       menu(r.menu)
       for (const show of pageFields) show(r)
     }
+    button('rule-look').onclick = () => {
+      const r = s.role().tactics?.rules[this.index]
+      if (!r) return
+      s.history.split()
+      s.personal = false
+      s.sample.lookRule = r.id
+      s.sample.part =
+        (['gauge', 'target', 'list', 'strike', 'bubble'] as const).find((p) => r.look?.[p]) ?? 'gauge'
+      s.sample.plain = false
+      s.sample.at.bubble = 1
+      s.pane = 'look'
+      s.refresh(true)
+      select('look-scope').focus()
+    }
+    button('look-back').onclick = () => {
+      const at = s.role().tactics?.rules.findIndex((r) => r.id === s.sample.lookRule) ?? -1
+      if (at < 0) return
+      this.focus(s.foe, at)
+      button('rule-look').focus()
+    }
     button('rule-base').onclick = () => this.open(false)
     button('rule-tab').onclick = () => this.open(true)
     button('rule-link').onclick = () => {
@@ -318,6 +338,7 @@ export class RulePanel {
     )
     this.list.value = String(rule.id)
     this.paint(rule)
+    setText(el('rule-look-count'), rule.look ? String(Object.keys(rule.look).length) : '')
     el('rule-always').hidden = !!rule.tests.length
     el('rule-tests').hidden = !rule.tests.length
     el('rule-opening').hidden = !rule.tests.some((c) =>

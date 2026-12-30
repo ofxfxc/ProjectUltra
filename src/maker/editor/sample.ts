@@ -33,6 +33,7 @@ export class LookSample {
   part: LookPart = 'gauge'
   plain = false
   speakerRule = 0
+  lookRule = 0
   remaining?: number
   phase = 0
   /** @brief 效果说明审阅页，从 1 开始，仅供静帧预览。 */
@@ -65,7 +66,7 @@ export class LookSample {
       cast.findIndex((a) => a.key === this.who),
     )
     const { key, role } = cast[index]
-    const rule = role.tactics?.rules.find((r) => r.id === this.speakerRule)
+    const rule = role.tactics?.rules.find((r) => r.id === (this.lookRule || this.speakerRule))
     const line = phraseKey(key, rule ? moveKey(rule.id) : 'taunt')
     const project = makeGame(
       this.plain
@@ -76,6 +77,7 @@ export class LookSample {
             foes: draft.foes?.map((foe) => ({ ...foe, localLook: undefined })),
           }
         : draft,
+      this.lookRule && !this.plain ? { lookPreview: { actor: key, rule: this.lookRule } } : undefined,
     )
     const scene = project.encounters[id]
     scene.tp = this.part === 'list' ? this.at.list : this.at.gauge

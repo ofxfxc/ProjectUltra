@@ -358,6 +358,10 @@
             </select>
           </label>
           <small id="look-local-info" hidden data-t="scope.personal"></small>
+          <div id="look-move-info" hidden>
+            <small data-t="scope.moveHint"></small>
+            <button id="look-back" data-t="scope.back"></button>
+          </div>
           <label id="look-speaker" hidden>
             <span id="look-speaker-label" data-t="rule.preview"></span>
             <select id="look-source"></select>
@@ -1076,6 +1080,10 @@
                   <select id="rule-listPage"></select>
                 </label>
               </div>
+              <button id="rule-look">
+                <span data-t="scope.editMove"></span>
+                <small id="rule-look-count"></small>
+              </button>
               <!-- RULE ORDER -->
               <label id="rule-explain" hidden>
                 <span data-t="rule.lockHint"></span>

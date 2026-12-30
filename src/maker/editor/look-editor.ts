@@ -23,6 +23,33 @@ function legible(fg: string, bg: string) {
 
 /** @brief 运行完整试战之前，可以在同一画布上调整开销、目标、攻击位置和对白页。 */
 export class LookEditor {
+  private scopes() {
+    const s = this.session,
+      { draft, tr } = s
+    const part = s.sample.part,
+      role = s.role(),
+      name = role.lines[draft.locale].moth || s.foe
+    const personal = part === 'target' || part === 'bubble' || part === 'list'
+    const move = s.moveLook(),
+      rules = role.tactics?.rules ?? []
+    const menu = select('look-scope')
+    el('look-scope-row').hidden = !personal && !rules.length
+    el('look-one').hidden = !personal
+    el('look-local-info').hidden = !s.individual() || !!move
+    el('look-move-info').hidden = !move
+    setText(el('look-one'), tr('scope.one') + ' · ' + name)
+    const entries = rules.map((r) => [
+      tr('scope.move') + ' · ' + tr('rule.title') + ' ' + r.id + ' · ' + name,
+      'move-' + r.id,
+    ])
+    const key = JSON.stringify(entries)
+    if (menu.dataset.choices !== key) {
+      while (menu.length > 2) menu.remove(2)
+      for (const [label, value] of entries) menu.add(new Option(label, value))
+      menu.dataset.choices = key
+    }
+    menu.value = move ? 'move-' + move.id : s.individual() ? 'personal' : 'all'
+  }
   private readonly session: Session
   private readonly list: ReturnType<typeof listPanel>
   private readonly blocking: () => void
@@ -47,7 +74,11 @@ export class LookEditor {
     }
     select('look-scope').onchange = () => {
       s.history.split()
-      s.personal = select('look-scope').value === 'personal'
+      const key = select('look-scope').value
+      s.personal = key === 'personal'
+      s.sample.lookRule = key.startsWith('move-') ? Number(key.slice(5)) : 0
+      s.sample.plain = false
+      s.sample.at.bubble = 1
       s.refresh(false)
     }
     button('look-clear').onclick = () => {
@@ -108,12 +139,9 @@ export class LookEditor {
     const { part } = sample
     const s = this.session,
       edited = s.look()
-    const personal = s.individual()
-    el('look-scope-row').hidden = part !== 'target' && part !== 'bubble' && part !== 'list'
-    el('look-local-info').hidden = !personal
-    const name = role.lines[draft.locale].moth || s.foe
-    setText(el('look-one'), tr('scope.one') + ' · ' + name)
-    select('look-scope').value = personal ? 'personal' : 'all'
+    const move = s.moveLook(),
+      rules = role.tactics?.rules ?? []
+    this.scopes()
     el('gauge-preview').hidden = part !== 'gauge'
     if (part === 'gauge') {
       const { gauge } = sample
@@ -168,9 +196,9 @@ export class LookEditor {
       )
     }
     const speaker = el('look-speaker')
-    const rules = role.tactics?.rules ?? []
     const speaking = part === 'bubble'
-    speaker.hidden = !(speaking ? rules.length : part === 'target' && rules.some((r) => r.notice))
+    speaker.hidden =
+      !!move || !(speaking ? rules.length : part === 'target' && rules.some((r) => r.notice))
     if (!speaker.hidden) {
       const field = select('look-source')
       setText(el('look-speaker-label'), tr(speaking ? 'rule.preview' : 'rule.showNotice'))
@@ -200,11 +228,12 @@ export class LookEditor {
     button('look-clear').disabled = !edited?.[part]
     button('look-export').disabled = button('look-plugin').disabled = !edited
     const compare = button('look-compare')
-    compare.disabled = !draft.look && !draft.localLook && !draft.foes?.some((f) => f.localLook)
+    compare.disabled =
+      !move?.look && !draft.look && !draft.localLook && !draft.foes?.some((f) => f.localLook)
     compare.setAttribute('aria-pressed', String(sample.plain))
     setText(compare, tr(sample.plain ? 'lookEdited' : 'lookDefault'))
     const { color, background } = lookFields.bubble
-    const style = { ...draft.look?.bubble, ...role.localLook?.bubble }
+    const style = { ...draft.look?.bubble, ...role.localLook?.bubble, ...move?.look?.bubble }
     el('look-alert').hidden =
       part !== 'bubble' ||
       legible(style?.color ?? color.initial, style?.background ?? background.initial)
