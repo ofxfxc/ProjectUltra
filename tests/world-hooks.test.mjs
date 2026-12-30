@@ -291,3 +291,54 @@ test('跳转和输入回调打开的对白不会被旧确认键跳过，也不�
   press(w)
   assert.equal(w.dialogue, undefined)
 })
+
+test('确认时某一选项刚好消失，不能借用相同的光标编号偷偷提交另一项', () => {
+  const w = new World([
+    {
+      ...room,
+      npcs: [
+        npc([
+          {
+            text: 'pick',
+            choices: [
+              { text: 'A', unless: 'gone', set: 'a' },
+              { text: 'B', set: 'b' },
+            ],
+          },
+        ]),
+      ],
+    },
+  ])
+  w.events.on('dialogue:before', () => w.record({ set: 'gone' }), { once: true })
+  press(w)
+  press(w)
+  assert.equal(w.dialogue.choices[0].text, 'B')
+  assert.ok(!w.has('a') && !w.has('b'))
+  press(w)
+  assert.ok(!w.has('a') && w.has('b'))
+  assert.equal(w.dialogue, undefined)
+})
+test('从互动、确认、剧本到对象变化与换房都能定位默认动作对应的请求', () => {
+  const w = new World([{ ...room, npcs: [npc([{ text: 'take', emit: 'user:collect' }])] }, far])
+  w.events.diagnostics.trace()
+  const trace = w.events.diagnostics
+  const causes = (type) =>
+    trace.causes(trace.history().findLast((r) => r.type === type).id).map((row) => row.type)
+  w.events.on('user:collect', () => {
+    w.remove('bell')
+  })
+  press(w)
+  assert.deepEqual(causes('dialogue:line'), ['npc:before', 'npc:interact', 'dialogue:line'])
+  press(w)
+  assert.deepEqual(causes('object:change'), [
+    'dialogue:before',
+    'script:before',
+    'user:collect',
+    'object:before',
+    'object:change',
+  ])
+  assert.deepEqual(causes('dialogue:end'), ['dialogue:before', 'dialogue:commit', 'dialogue:end'])
+  assert.ok(w.travel('far'))
+  assert.deepEqual(causes('room:enter'), ['room:before', 'room:enter'])
+  assert.equal(w.events.current, undefined)
+})

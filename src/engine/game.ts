@@ -298,32 +298,34 @@ export class Game extends Campaign {
       const battle = this.battle
       advanceTime(this.events, dt, 'result')
       if (this.battle !== battle || battle.scope.disposed) return
-      this.events.emit('battle:result', { battle, result: stage }, battle.id)
-      if (this.closing || this.battle !== battle || battle.scope.disposed) return
-      const exit = battle.departure
-      if (stage === 'won' || stage === 'escaped') {
-        if (exit?.keepMemory !== false) this.memory.replace(battle.memory)
-        if (exit?.keepHP !== false && combat.party.some((p) => p.hp > 0))
-          this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
-        if (exit?.keepItems !== false)
-          this.bag.forEach((item, i) => (item.count = combat.items[i].count))
-      }
-      battle.dispose()
-      this.battle = undefined
-      if (stage === 'lost' && this.checkpointSeed !== undefined)
-        this.events.dice.state = this.checkpointSeed
-      if (this.checkpointTimers && (stage === 'lost' || exit?.keepMemory === false))
-        this.timers.restore(this.checkpointTimers)
-      this.checkpointTimers = undefined
-      this.checkpointSeed = undefined
-      this.world.resume(
-        stage === 'won',
-        combat.enemies.every((enemy) => enemy.spared),
-        stage === 'won' ? victory(this.world, combat.enemies, this.project.recruits) : {},
-      )
-      if (!this.closing)
-        this.events.emit('battle:closed', { game: this, battle, result: stage }, battle.id)
-      return stage
+      const result = this.events.emit('battle:result', { battle, result: stage }, battle.id)
+      return this.events.causedBy(result.id, () => {
+        if (this.closing || this.battle !== battle || battle.scope.disposed) return
+        const exit = battle.departure
+        if (stage === 'won' || stage === 'escaped') {
+          if (exit?.keepMemory !== false) this.memory.replace(battle.memory)
+          if (exit?.keepHP !== false && combat.party.some((p) => p.hp > 0))
+            this.party.forEach((h, i) => (h.hp = combat.party[i].hp))
+          if (exit?.keepItems !== false)
+            this.bag.forEach((item, i) => (item.count = combat.items[i].count))
+        }
+        battle.dispose()
+        this.battle = undefined
+        if (stage === 'lost' && this.checkpointSeed !== undefined)
+          this.events.dice.state = this.checkpointSeed
+        if (this.checkpointTimers && (stage === 'lost' || exit?.keepMemory === false))
+          this.timers.restore(this.checkpointTimers)
+        this.checkpointTimers = undefined
+        this.checkpointSeed = undefined
+        this.world.resume(
+          stage === 'won',
+          combat.enemies.every((enemy) => enemy.spared),
+          stage === 'won' ? victory(this.world, combat.enemies, this.project.recruits) : {},
+        )
+        if (!this.closing)
+          this.events.emit('battle:closed', { game: this, battle, result: stage }, battle.id)
+        return stage
+      })
     }
     this.battle.step(dt, held, pressed, pointer)
   }

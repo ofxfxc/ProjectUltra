@@ -7,7 +7,7 @@ interface Hooks {
   revision: () => number
   read: StoryFacts['read']
   fault: (error: unknown) => void
-  before: (action: Event, verdict?: Verdict) => Event | undefined
+  submit: (action: Event, verdict: Verdict | undefined, commit: (event: Event) => void) => void
   after: (action: Event, verdict?: Verdict) => void
 }
 
@@ -69,8 +69,11 @@ export class Progress {
 
   /** @brief 结算一个事件。verdict 仅在战斗胜利时有值。 */
   apply(action: Event, verdict?: Verdict) {
-    const event = this.hooks ? this.hooks.before(action, verdict) : action
-    if (!event) return
+    if (this.hooks) this.hooks.submit(action, verdict, (event) => this.commit(event, verdict))
+    else this.commit(action, verdict)
+  }
+
+  private commit(event: Event, verdict?: Verdict) {
     for (const [name, amount] of Object.entries(event.add ?? {})) {
       if (!Number.isSafeInteger(amount)) throw new RangeError('剧情变量增量必须是整数 ' + name)
     }

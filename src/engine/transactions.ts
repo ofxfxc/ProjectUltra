@@ -45,18 +45,17 @@ export class Transactions {
     if (this.owner?.disposed || this.writing) return false
     const events = this.owner?.events
     this.writing = true
+    let cause: number | undefined
     try {
       Object.freeze(action)
-      if (
-        events?.emit('campaign:before', { campaign, action }, action.kind).cancelled ||
-        this.owner?.disposed
-      )
-        return false
-      if (!commit()) return false
+      const request = events?.emit('campaign:before', { campaign, action }, action.kind)
+      if (request?.cancelled || this.owner?.disposed) return false
+      cause = request?.id
+      if (!(events ? events.causedBy(cause, commit) : commit())) return false
     } finally {
       this.writing = false
     }
-    events?.emit('campaign:after', { campaign, action }, action.kind)
+    events?.causedBy(cause, () => events.emit('campaign:after', { campaign, action }, action.kind))
     return true
   }
 }

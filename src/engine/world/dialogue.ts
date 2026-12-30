@@ -133,8 +133,8 @@ export class Conversation {
     return true
   }
 
-  /** @brief 切换选项或确认。相反方向同时按下时选项保持不变。 */
-  step(pressed: ReadonlySet<string>, approve?: () => boolean) {
+  /** @brief 移动光标，返回本次是否请求确认。分支由宿主在拦截器放行后提交。 */
+  prepare(pressed: ReadonlySet<string>) {
     if (!this.frame || this.waiting) return
     const indices = this.available
     const count = indices.length
@@ -149,7 +149,12 @@ export class Conversation {
       const pos = Math.max(0, indices.indexOf(this.frame.selected))
       this.frame.selected = indices[(pos + Number(next) - Number(prev) + count) % count]
     }
-    if (!pressed.has('ok') || approve?.() === false) return
+    return pressed.has('ok')
+  }
+
+  /** @brief 仍指向本轮所选分支时，执行事件或挂起对白。 */
+  confirm() {
+    if (!this.frame || this.waiting) return
     if (this.request.encounter || this.request.shop) this.waiting = true
     else this.advance()
   }

@@ -3,7 +3,6 @@ import type { World } from '../world.ts'
 import type { Reward } from '../campaign.ts'
 import { synchronous } from '../events/diagnostics.ts'
 import { Conversation } from './dialogue.ts'
-import type { DialogueDecision } from './events.ts'
 import { Progress } from './progress.ts'
 import type { NPC, Verdict } from './model.ts'
 
@@ -31,11 +30,17 @@ export class Narration {
       revision: () => memory().revision,
       read: (space, key) => memory().space(space).get(key),
       fault: (error) => fail('condition', error),
-      before: (event, verdict) => {
-        if (!events.wants('script:before')) return event
+      submit: (event, verdict, commit) => {
+        if (!events.wants('script:before')) return commit(event)
         const npc = this.script?.id
-        const result = events.emit('script:before', { world, npc, event: { ...event }, verdict }, npc)
-        return result.cancelled ? undefined : result.data.event
+        events.request(
+          'script:before',
+          { world, npc, event: { ...event }, verdict },
+          (action) => {
+            if (action.event) commit(action.event)
+          },
+          npc,
+        )
       },
       after: (event, verdict) => {
         const npc = this.script?.id
@@ -79,13 +84,23 @@ export class Narration {
     this.busy = true
     try {
       const scene = world.scene
-      const event = world.events.emit('npc:before', { world, npc, source }, npc.id)
-      if (event.cancelled || scene.disposed) return false
-      const script = (this.script = new Conversation(npc, progress, true))
-      world.events.emit('npc:interact', { world, npc, source }, npc.id)
-      script.begin()
-      this.announce(script)
-      return true
+      return (
+        world.events.request(
+          'npc:before',
+          { world, npc, source },
+          () => {
+            if (scene.disposed) return false
+            const script = (this.script = new Conversation(npc, progress, true))
+            const start = world.events.emit('npc:interact', { world, npc, source }, npc.id)
+            world.events.causedBy(start.id, () => {
+              script.begin()
+              this.announce(script)
+            })
+            return true
+          },
+          npc.id,
+        ) ?? false
+      )
     } finally {
       this.busy = false
     }
@@ -108,25 +123,34 @@ export class Narration {
     const npc = script.id,
       before = script.current,
       from = script.dialogue?.selected
-    let decision: DialogueDecision | undefined
     this.busy = true
     try {
-      script.step(pressed, () => {
+      if (script.prepare(pressed)) {
         const line = script.current!,
-          index = script.dialogue!.selected
-        const event = world.events.emit(
+          index = script.dialogue!.selected,
+          choice = script.selected
+        const applied = world.events.request(
           'dialogue:before',
-          { world, npc, line, index, choice: script.selected },
+          { world, npc, line, index, choice },
+          (request) => {
+            if (this.script !== script || script.current !== line) return false
+            if (line.choices?.length) {
+              // 监听器可以改变可见条件。若原选项消失，不把相同序号的另一项当成玩家的决定。
+              const visible = script.dialogue?.choices
+              if (request.index === index && visible?.[index] !== choice) return false
+              if (!script.select(request.index)) return false
+            } else request.index = index
+            const decision = { ...request, choice: script.selected }
+            script.confirm()
+            const accepted = world.events.emit('dialogue:commit', decision, npc)
+            world.events.causedBy(accepted.id, () => this.announce(script))
+            return true
+          },
           npc,
         )
-        if (!line.choices?.length) event.data.index = index
-        if (event.cancelled || (event.data.index !== index && !script.select(event.data.index)))
-          return false
-        decision = { ...event.data, choice: script.selected }
-        return true
-      })
-      if (decision) world.events.emit('dialogue:commit', decision, npc)
-      if (decision || script.current !== before) this.announce(script)
+        if (applied) return
+      }
+      if (script.current !== before) this.announce(script)
       else {
         const index = script.dialogue?.selected
         if (index !== undefined && index !== from)

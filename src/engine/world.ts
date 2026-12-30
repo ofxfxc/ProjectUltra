@@ -245,29 +245,41 @@ export class World {
 
   private mutate(request: ObjectRequest): boolean {
     const { id, room, action } = request
-    if (this.events.emit('object:before', request, id).cancelled) return false
-    const find = (source: Objects) => source.room(room)?.npcs?.find((n) => n.id === id)
-    const before = find(this.objects)
-    if ((action === 'remove' && !before) || (action === 'reset' && !this.objects.get(room, id)))
-      return false
-    try {
-      if (request.instance && (request.instance.id !== id || request.instance.room !== room))
-        throw new Error('不能更改对象目标')
-      const next = this.objects.change(room, id, action, request.instance)
-      const field = new Field(next.room(room)!, this.progress)
-      if (room === this.room.id) {
-        field.patrols.inherit(this.patrols, id)
-        field.refresh(this.party)
-        if (this.script?.id === id && !this.origin) this.origin = this.entity(id, room) ?? 'base'
-        this.field = field
-      }
-      this.objects = next
-      this.events.emit('object:change', { ...request, id, room, action, before, after: find(next) }, id)
-      return true
-    } catch (error) {
-      this.events.diagnostics.fault('object', action, error, room + '/' + id, this.events.current)
-      return false
-    }
+    return (
+      this.events.request(
+        'object:before',
+        request,
+        () => {
+          const find = (source: Objects) => source.room(room)?.npcs?.find((n) => n.id === id)
+          const before = find(this.objects)
+          if ((action === 'remove' && !before) || (action === 'reset' && !this.objects.get(room, id)))
+            return false
+          try {
+            if (request.instance && (request.instance.id !== id || request.instance.room !== room))
+              throw new Error('不能更改对象目标')
+            const next = this.objects.change(room, id, action, request.instance)
+            const field = new Field(next.room(room)!, this.progress)
+            if (room === this.room.id) {
+              field.patrols.inherit(this.patrols, id)
+              field.refresh(this.party)
+              if (this.script?.id === id && !this.origin) this.origin = this.entity(id, room) ?? 'base'
+              this.field = field
+            }
+            this.objects = next
+            this.events.emit(
+              'object:change',
+              { ...request, id, room, action, before, after: find(next) },
+              id,
+            )
+            return true
+          } catch (error) {
+            this.events.diagnostics.fault('object', action, error, room + '/' + id, this.events.current)
+            return false
+          }
+        },
+        id,
+      ) ?? false
+    )
   }
 
   /** @brief 当前手动交互的对象、最终规则和实际距离。 */
@@ -439,33 +451,38 @@ export class World {
     const from = this.room.id
     this.moving = 'leaving'
     try {
-      const request = this.events.emit(
-        'room:before',
-        { world: this, from, to: id, spawn: spawn ? { ...spawn } : undefined, facing },
-        from,
+      return (
+        this.events.request(
+          'room:before',
+          { world: this, from, to: id, spawn: spawn ? { ...spawn } : undefined, facing },
+          (_, request) => {
+            if (this.location.disposed) return false
+            const room = this.objects.room(request.data.to)
+            if (!room) return false
+            const at = { ...(request.data.spawn ?? room.spawn) }
+            const dir = request.data.facing ?? room.facing ?? 'down'
+            const field = new Field(room, this.progress)
+            field.refresh()
+            if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir))
+              return false
+            const before = this.objects
+            this.events.emit('room:leave', request.data, from)
+            this.location.dispose()
+            // 离场监听和清理函数可以向目的地投递物体或切换地形。此后以新队伍占位判断延迟关门。
+            this.field =
+              before === this.objects ? field : new Field(this.objects.room(room.id)!, this.progress)
+            this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
+            this.field.refresh(this.party)
+            this.narration.script = undefined
+            this.location = new EventScope(this.events, 'room/' + room.id)
+            this.ready = false
+            this.moving = 'entering'
+            this.activate('travel', from)
+            return true
+          },
+          from,
+        ) ?? false
       )
-      if (request.cancelled) return false
-      const room = this.objects.room(request.data.to)
-      if (!room) return false
-      const at = { ...(request.data.spawn ?? room.spawn) }
-      const dir = request.data.facing ?? room.facing ?? 'down'
-      const field = new Field(room, this.progress)
-      field.refresh()
-      if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir)) return false
-      const before = this.objects
-      this.events.emit('room:leave', request.data, from)
-      this.location.dispose()
-      // 离场监听和清理函数可以向目的地投递物体或切换地形。此后以新队伍占位判断延迟关门。
-      this.field =
-        before === this.objects ? field : new Field(this.objects.room(room.id)!, this.progress)
-      this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
-      this.field.refresh(this.party)
-      this.narration.script = undefined
-      this.location = new EventScope(this.events, 'room/' + room.id)
-      this.ready = false
-      this.moving = 'entering'
-      this.activate('travel', from)
-      return true
     } finally {
       this.moving = undefined
     }
