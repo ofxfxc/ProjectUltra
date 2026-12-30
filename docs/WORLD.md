@@ -580,3 +580,59 @@ export const rest: Plugin = {
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。
 
 [Tiled 图层](TILED.md) · [事件与存档](CAMPAIGN.md) · [队伍测试](../tests/trail.test.mjs) · [追逐测试](../tests/pursuit.test.mjs)
+
+## 让雨和随身物跟着队伍
+
+在[海底气象台](WEATHER.md)中，雨、回程配乐与小红伞共用故事状态。下面是一段可以单独放进工程的插件。开启 `rain` 后开始下雨，同伴头顶多出一盏跟随走动的灯。退出房间时绘制回调、模拟监听和粒子池会一起清理。读档或进新房间时只读取故事进度，粒子无需写进存档。
+
+```ts
+import type { Plugin } from 'project-ultra'
+import { bindAttachment, layers } from 'project-ultra/player'
+import { WeatherField } from 'project-ultra/kit'
+
+export const rainLight: Plugin = {
+  id: 'example.rain-light',
+  api: 1,
+  setup(api) {
+    api.forRooms(({ room, world }, scope) => {
+      const sky = new WeatherField(scope, {
+        id: 'rain/' + room.id,
+        active: (phase) => phase === 'world' || phase === 'dialogue',
+      })
+      let last: boolean | undefined
+      function update() {
+        const rain = world.has('rain')
+        if (last === rain) return
+        const duration = last === undefined ? 0 : 1.2
+        last = rain
+        sky.change(rain
+          ? { kind: 'rain', density: 42, wind: -48, tint: '#364584', wash: 15 }
+          : { kind: 'clear' }, duration)
+      }
+      update()
+      scope.on('simulation:step', update)
+      scope.on('game:restore', update)
+      layers.map.wrap(scope, ({ c }, next) => {
+        next()
+        sky.draw(c)
+      })
+      bindAttachment(scope, 'walker', {
+        locate: ({ index, actor, time }) =>
+          index === 1 && sky.target.kind === 'rain'
+            ? { dx: actor.dir === 'left' ? -14 : 14, dy: -48 + 2 * Math.sin(time * 4) }
+            : undefined,
+        draw: ({ c }) => {
+          c.fillStyle = '#ffd974'
+          c.fillRect(-3, -4, 6, 8)
+          c.fillStyle = '#fffbd9'
+          c.fillRect(-1, -2, 2, 4)
+        },
+      })
+    })
+  },
+}
+```
+
+把 `rainLight` 注册到项目的插件列表，在地图交互中切换 `rain`。`WeatherField.change` 的时长单位为秒。用 `user:weather:before` 修改或取消即将发生的变化，`user:weather:change` 只在提交后发出。需要单独干预一滴雨时，使用粒子的出生、移动与结束事件。`draw` 不推进逻辑，重绘同一帧不会额外发射。
+
+挂件的 `angle` 是弧度，创作页用度数显示。角色层可选 `walker`、`npc`、`party` 和 `enemy`。通过 `locate` 选定目标和位置，返回 `undefined` 会跳过当前帧。`behind` 改变前后顺序。带碰撞或交互选项的物件请使用独立的地图对象。详见[挂件绘制](../src/player/attachment.ts)和[环境调度](../src/maker/project/weather.ts)。
