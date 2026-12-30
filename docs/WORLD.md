@@ -174,6 +174,37 @@ export const notices: Plugin = {
 
 [感知与清理测试](../tests/sensor-life.test.mjs)
 
+## 保存正在执行的组件
+
+跨房间的结果放在 `memory`、剧情变量或地图对象里。只需在当前位置续接的动态行为可用 `world.snapshots.bind`。它在实际存档时才调用 `save`。下例在恢复同一场景后继续灯塔转动的相位。
+
+```ts
+import type { World, GameScope } from 'project-ultra'
+
+export function beacon(world: World, life: GameScope) {
+  let angle = 0
+  world.snapshots.bind('harbour/lamp', {
+    save: () => angle,
+    restore(v) {
+      if (typeof v !== 'number' || v < 0 || v >= 2 * Math.PI) return false
+      angle = v
+      return true
+    },
+  }, life)
+  life.on('world:motion', ({ data }) => {
+    angle = (angle + data.dt) % (2 * Math.PI)
+  })
+  return () => angle
+}
+```
+
+读档前会检查 `world.components` 的 JSON 结构，旧档可省略此字段。组件绑定时只接收同名数据的独立副本。`restore` 先检查全部字段和格式版本再修改本地变量。返回 `false` 或抛错会产生 `snapshot-read` 诊断，保留旧数据以便兼容版本接手。`world.snapshots.waiting(id)` 查询尚无接收者的记录，`forget(id)` 仅丢弃这种未认领记录。
+
+- 回调都是同步的。写出期间请勿调用另一次存档。组件写出失败会中止本次保存，宿主应保留上次成功的存档。旧房间卸载时，绑定与未认领数据都会结束。
+- 标识在同一房间内唯一。通过 `api.forRooms` 在读档后挂回同一行为。加载插件只认代码里注册的 ID，存档内不包含可执行函数。
+
+[快照异常与兼容测试](../tests/scene-save.test.mjs)
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。

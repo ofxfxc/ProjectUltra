@@ -58,6 +58,7 @@ export {
   type PlatformJump,
   type PlatformContact,
 } from './physics/platform.ts'
+export { SceneSnapshots, type SceneSnapshot, type SceneData } from './world/snapshots.ts'
 export { walking, type Drive, type Velocity, type Movement } from './world/drive.ts'
 export { sightArea, canSee, type Observer } from './world/sight.ts'
 export * from './pattern.ts'

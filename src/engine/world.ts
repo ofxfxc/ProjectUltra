@@ -1,4 +1,5 @@
 /** @file 探索引擎入口。仅接受经过归一化的动作，独立于 DOM、绘图和战斗实现。 */
+import { SceneSnapshots, sceneData, type SceneData } from './world/snapshots.ts'
 import { Exclusive } from './events/exclusive.ts'
 import {
   routeActivity,
@@ -64,6 +65,7 @@ export interface WorldSave {
   variables?: Record<string, number>
   conversation?: Cursor
   agents?: AgentSave[]
+  components?: SceneData
   objects?: ObjectChange[]
   speaker?: Entity | 'base'
 }
@@ -97,6 +99,11 @@ export class World {
   /** @brief 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。 */
   readonly interactions: Pipeline<Interaction, { world: World; npc: NPC; distance: number }>
   private location: GameScope
+  private bindings: SceneSnapshots
+  /** @brief 绑定当前场景中需要在中途读档时恢复的控制器、动画或插件状态。 */
+  get snapshots() {
+    return this.bindings
+  }
   private readonly narration: Narration
   private moving?: 'leaving' | 'entering'
   /** @brief 当前场景是否已经派发入场事件且尚未释放。 */
@@ -173,6 +180,7 @@ export class World {
     this.party = new Party(followerCount, this.room, this.npcs)
     this.field.refresh(this.party)
     this.location = new EventScope(this.events, 'room/' + this.room.id)
+    this.bindings = new SceneSnapshots(this.location)
     if (!context.deferStart) this.activate()
   }
 
@@ -498,6 +506,7 @@ export class World {
             this.field.refresh(this.party)
             this.narration.script = undefined
             this.location = new EventScope(this.events, 'room/' + room.id)
+            this.bindings = new SceneSnapshots(this.location)
             this.ready = false
             this.moving = 'entering'
             this.activate('travel', from)
@@ -527,7 +536,9 @@ export class World {
   save(): WorldSave {
     const { x, y, dir } = this.hero
     const conversation = this.script?.save()
+    const components = this.snapshots.collect()
     return {
+      ...(components ? { components } : {}),
       version: 1,
       room: this.room.id,
       hero: { x, y, dir },
@@ -563,6 +574,7 @@ export class World {
     if (!value || typeof value !== 'object') return false
     const data = value as Partial<WorldSave>
     if (data.version !== 1 || typeof data.room !== 'string') return false
+    const components = data.components === undefined ? {} : sceneData(data.components)
     const objects = this.objects.load(data.objects === undefined ? [] : data.objects)
     const source = objects.room(data.room)
     if (!source) return false
@@ -627,6 +639,7 @@ export class World {
         this.narration.script = script
         this.narration.serial++
         this.location = new EventScope(this.events, 'room/' + this.room.id)
+        this.bindings = new SceneSnapshots(this.location, components)
         this.ready = false
       },
     }
