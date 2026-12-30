@@ -40,6 +40,30 @@ export const quay: Room = {
 - `auto: true` 会立即执行无选项事件。剧情奖励和 `passed` 要等玩家确认胜利才提交。若想先讲一句话，去掉 `auto` 并填入对白。
 - 没有 `waypoints` 时，角色在原地守望。路径会从最后一点返回出生点。`fov` 表示整个视角的度数。`alert` 给玩家反应时间。追击者丢失视线后会去最后看见玩家的位置搜索，超时返回巡逻。`world.agent('watch')` 可以读到 `patrol`、`alert`、`chase`、`search` 或 `return`，以及朝向、速度等运动数据。
 
+## 预判一条路能不能走
+
+`world.navigation` 和巡逻员共用当前房间的生效地形。用 `walkable(point)` 查落点，`clear(from, to)` 查两点之间能否直走，`reachable(from, to)` 只判断能否绕行，`route(from, to)` 返回从下一步到终点的折线。原地返回一个点，出界、起终点被挡或无路时返回空数组。数组和点可以交给自己的行为树修改，内部路网不会被改动。
+
+```ts
+import { Navigation, objectBody, type Point, type World } from 'project-ultra'
+
+export function survey(world: World, goal: Point) {
+  const now = world.navigation
+  if (!now.reachable(world.hero, goal)) return []
+  // 额外把眼前的静态实心物件算进去。换成召唤物或载具时可以改变脚印。
+  const props = world.npcs.filter(n => !n.patrol && !n.passable && !n.zone)
+  const map = new Navigation({
+    bounds: world.room.bounds,
+    solids: [...(world.room.solids ?? []), ...props.map(objectBody)],
+  }, { x: -7, y: -3, w: 14, h: 6 })
+  return map.route(world.hero, goal)
+}
+```
+
+`bounds` 限制移动锚点，第二个参数是相对锚点的局部矩形。障碍按角色占地扩张，贴边可通行。世界自带导航只计算静态墙和当前已生效的门、格子。示例额外考虑物件。门被占用而延迟关闭时，以当前实际碰撞为准。跨房间、存读档、改格或角色替换后重新读取 `world.navigation`，自建的地图也要在输入变化后重建。导航只给出几何结果，途中踩踏板、遇敌或改变通行条件时，请在新的状态上再次查询。
+
+直达的查询不建图。需要绕行时，导航将水平坐标相同的墙边归为一列，把可通行区间连成分量。墙角之间的可视边按需生成，A* 用堆维护候选代价。极端错列的长墙触及扫描上限后会改为直接检查可行角点，内存有界，查询可能更慢。[寻路测试](../tests/navigation.test.mjs) 用独立全图对照最短距离，`npm run bench:navigation` 可复测密集石柱场景。
+
 ## 跟随不能直接朝队长走
 
 房间设置 `follow: { formation: 'line', delay: 0.29 }` 时，第一名队友在路线上落后 0.29 秒的移动时间，第二名落后 0.58 秒。跑步时自然拉开距离，停步后队形保留。若更希望保持固定距离，改为 `follow: { formation: 'line', spacing: 32 }`。同时指定时优先使用 `delay`。
