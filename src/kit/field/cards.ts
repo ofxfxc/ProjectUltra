@@ -1,10 +1,13 @@
 /** @file 出场对象的投影、深度和临时裁片。布局为纯函数，便于离线检查遮挡。 */
 import type { Projection, Rect, Point3, Projected } from '../../engine/index.ts'
 import { foldPanel, type FieldPanel, type PanelPose } from './panels.ts'
+import type { Parallax, ParallaxItem } from './parallax.ts'
 import type { CastItem } from '../cast.ts'
 
 /** @brief 物件可以贴到地上、竖立、画在前景或暂时隐藏。bounds 以物件脚底为原点。 */
 export interface FieldAppearance {
+  /** @brief 提供视差参数时仅绘制屏幕图层，跳过空间遮挡和拾取。 */
+  parallax?: Parallax
   kind?: 'ground' | 'actor' | 'front' | 'hidden'
   /** @brief 指定后按物件锚点立起贴图，沿几何面逐像素处理遮挡。 */
   panel?: PanelPose
@@ -40,12 +43,17 @@ export function fieldCards(
 ) {
   const terrain: CastItem[] = [],
     cards: FieldCard[] = [],
-    panels: FieldPanel[] = []
+    panels: FieldPanel[] = [],
+    layers: ParallaxItem[] = []
   for (const item of cast) {
     if (!item.alpha) continue
     const look = appearance?.(item, camera) ?? {}
     const kind = look.kind ?? (item.plane < 0 ? 'ground' : item.plane > 0 ? 'front' : 'actor')
     if (kind === 'hidden') continue
+    if (look.parallax) {
+      layers.push({ item, layer: look.parallax, bounds: look.bounds })
+      continue
+    }
     if (kind === 'ground' && !look.panel) {
       terrain.push(item)
       continue
@@ -90,5 +98,5 @@ export function fieldCards(
       a.item.y - b.item.y,
   )
   panels.sort((a, b) => a.depth - b.depth || a.item.plane - b.item.plane || a.item.y - b.item.y)
-  return { terrain, cards, panels }
+  return { terrain, cards, panels, layers }
 }

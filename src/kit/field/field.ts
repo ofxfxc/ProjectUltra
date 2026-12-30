@@ -7,6 +7,7 @@ import { collectCast, paintCastItem, type Cast, type CastItem } from '../cast.ts
 import { fieldCards, type FieldAppearance } from './cards.ts'
 import { floorVersion, type StampKey } from './stamp.ts'
 import { backdrop } from './backdrop.ts'
+import { ParallaxPaint } from './parallax.ts'
 import { Scenery } from './scenery.ts'
 import { image, InkSheet, paper } from './sheet.ts'
 
@@ -31,6 +32,7 @@ export class ProjectedField {
   readonly stage: PixelStage
   private base?: Ink
   private batch?: InkSheet
+  private readonly curtains = new ParallaxPaint()
   private readonly scenery = new Scenery()
   private ready = false
   constructor(width = 768, height = 432, pixel = 2) {
@@ -49,7 +51,7 @@ export class ProjectedField {
     const base = (this.base ??= paper(w, h))
     const batch = (this.batch ??= new InkSheet(Math.max(w, 768), Math.max(h, 432)))
     const cast = collectCast(base, game, time, paint.cast, camera)
-    const { terrain, cards, panels } = fieldCards(camera, cast, paint.appearance)
+    const { terrain, cards, panels, layers } = fieldCards(camera, cast, paint.appearance)
     const floor = this.scenery.sample(floorVersion(paint.terrainKey, terrain, paint.stampKey), () => {
       base.clearRect(0, 0, w, h)
       base.save()
@@ -115,7 +117,11 @@ export class ProjectedField {
     } finally {
       batch.clear()
     }
+    for (const layer of layers)
+      if (!layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer)
     stage.present(c)
+    for (const layer of layers)
+      if (layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer)
     this.ready = true
   }
 }
