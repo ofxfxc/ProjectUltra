@@ -100,7 +100,7 @@ export function options(
         const hint = [
           a.cost ? a.cost + ' TP' : '',
           names ? tr.t('hint.team', { names }) : '',
-          a.hint ? tr.resolve(a.hint) : tr.t('hint.mercy', { amount: a.mercy }),
+          a.hint ? tr.resolve(a.hint) : a.mercy ? tr.t('hint.mercy', { amount: a.mercy }) : '',
         ]
           .filter(Boolean)
           .join(' · ')

@@ -90,5 +90,9 @@
   "error.busy": "{name} already has an action.",
   "error.down": "{name} is down.",
   "error.reserve": "{name} is on the bench.",
-  "error.missing": "A required ally is absent."
+  "error.missing": "A required ally is absent.",
+  "hint.apply": "Apply {name}",
+  "hint.dispel": "Remove {name}",
+  "hint.support": "Party gains {name}",
+  "hint.healAll": "Party HP +{amount}"
 }

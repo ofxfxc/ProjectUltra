@@ -78,5 +78,9 @@
   "error.busy": "{name}は行動が決まっている。",
   "error.down": "{name}は倒れている。",
   "error.reserve": "{name}は控えにいる。",
-  "error.missing": "必要な仲間がいない。"
+  "error.missing": "必要な仲間がいない。",
+  "hint.apply": "{name}を付与",
+  "hint.dispel": "{name}を解除",
+  "hint.support": "味方全員に{name}",
+  "hint.healAll": "味方全員 HP +{amount}"
 }

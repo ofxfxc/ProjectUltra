@@ -78,5 +78,9 @@
   "error.busy": "{name} 这回合已有安排。",
   "error.down": "{name} 倒下了。",
   "error.reserve": "{name} 不在场。",
-  "error.missing": "缺少配合的队员。"
+  "error.missing": "缺少配合的队员。",
+  "hint.apply": "施加 {name}",
+  "hint.dispel": "解除 {name}",
+  "hint.support": "全队获得 {name}",
+  "hint.healAll": "全队 HP +{amount}"
 }

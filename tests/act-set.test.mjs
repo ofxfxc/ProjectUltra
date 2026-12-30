@@ -222,3 +222,21 @@ test('模拟血量不触发开场效果倒数，护盾和持续扣血不会吞�
     assert.equal(tensionReadout(b).cost, 20)
   })
 })
+
+test('空的说明从声明效果生成，先写明解除和赋予，零饶恕不占行，自写译文优先', () => {
+  const d = make()
+  Object.assign(d.actSet.actions[1], { mercy: 0, hint: text('接住那一秒。') })
+  const { b, game } = battle(d)
+  b.choose(1)
+  b.choose(0)
+  assert.equal(b.options[1].hint, '7 TP · 接住那一秒。')
+  game.i18n.use('en')
+  const en = b.options[1].hint
+  for (const part of ['7 TP', 'Remove Blank frame', 'Party gains Glimmer', 'Party HP +2', '100'])
+    assert.ok(en.includes(part), part)
+  assert.ok(!en.includes('+0%'))
+  game.i18n.use('ja')
+  assert.match(b.options[1].hint, /コマ落ちを解除/u)
+  assert.match(b.options[1].hint, /味方全員に残光/u)
+  game.dispose()
+})

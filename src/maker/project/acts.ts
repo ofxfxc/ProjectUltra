@@ -1,6 +1,6 @@
 /** @file 把同一份行动表编译为引擎的 Act、BattleStatus 与字典。状态身份与译文、版面顺序无关。 */
-import type { Act, ActEffect, BattleStatus, Enemy } from '../../engine/index.ts'
-import type { ActSet, StatusSpec } from './act-set.ts'
+import { I18n, type Act, type ActEffect, type BattleStatus, type Enemy } from '../../engine/index.ts'
+import type { ActSet, ActSpec, StatusSpec } from './act-set.ts'
 import { phraseKey, type Role } from './members.ts'
 import type { Locale } from './schema.ts'
 
@@ -51,7 +51,7 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
       name: word(key, a.id, 'name'),
       cost: a.cost,
       mercy: a.mercy,
-      ...(a.hint && { hint: word(key, a.id, 'hint') }),
+      hint: word(key, a.id, 'hint'),
       ...(a.actor === 'team' && { helpers: 'all' }),
       ...(a.actor === 'lead' && { by: 0 }),
       ...(a.actor === 'partner' && { by: 1 }),
@@ -69,6 +69,19 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
 export function actWords(set: ActSet, key: string, locale: Locale) {
   const map: Record<string, string> = {}
   const stateName = (id: number) => set.statuses.find((s) => s.id === id)?.name[locale].trim() || '—'
+  const tr = new I18n(locale)
+  const describe = (a: ActSpec) =>
+    [
+      a.dispel ? tr.t('hint.dispel', { name: stateName(a.dispel) }) : '',
+      a.apply ? tr.t('hint.apply', { name: stateName(a.apply) }) : '',
+      a.support ? tr.t('hint.support', { name: stateName(a.support) }) : '',
+      a.heal ? tr.t('hint.healAll', { amount: a.heal }) : '',
+      a.damage ? tr.t('hint.damage', { amount: a.damage }) : '',
+      a.fatigue ? tr.t('hint.fatigue', { amount: a.fatigue }) : '',
+      a.mercy ? tr.t('hint.mercy', { amount: a.mercy }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
   const zh = locale === 'zh-CN',
     ja = locale === 'ja'
   for (const s of set.statuses) map[phraseKey(key, statusKey(s.id))] = stateName(s.id)
@@ -77,7 +90,7 @@ export function actWords(set: ActSet, key: string, locale: Locale) {
     const title = a.name[locale].trim() || '—'
     map[label('name')] = title
     if (a.message) map[label('message')] = a.message[locale].trim() || title
-    if (a.hint) map[label('hint')] = a.hint[locale].trim() || title
+    map[label('hint')] = a.hint?.[locale].trim() || describe(a) || title
     if (a.requires && a.lockedHint) {
       const name = stateName(a.requires.status)
       const fallback = a.requires.absent
