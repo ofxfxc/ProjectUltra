@@ -217,3 +217,67 @@ test('错误的敌方策略不影响同场的正常决策或下一轮，实例�
     [1],
   )
 })
+
+test('一个实例交出错误波次、对白或状态只剔除这个意图。队友仍正常出手，错误含实例 ID', () => {
+  for (const broken of [
+    { wave: 99 },
+    { lines: true },
+    { lines: [{ text: 'never', hold: NaN }] },
+    { wave: 0, inflict: { id: 'invalid' } },
+  ]) {
+    const b = new Encounter(
+      { enemies: [{ ...foe, brain: () => broken }, foe], waves: [safe], rules: { transition: {} } },
+      [hero],
+    )
+    defend(b)
+    assert.deepEqual(
+      b.intents.map((row) => row.source),
+      [1],
+    )
+    assert.equal(b.events.diagnostics.issues[0].owner, 'echo')
+    assert.equal(b.events.diagnostics.issues[0].code, 'intent')
+    step(b, 0.12)
+    assert.equal(b.stage, 'command')
+  }
+})
+test('非法编队与受击目标回退到独立行动、轮换受击，异步回调无法拖垮同场波次', async () => {
+  const hit = () => ({
+    ...safe(),
+    pattern(a) {
+      if (a.time === 0) a.emit({ x: 50, y: 50, dx: 0, dy: 0, damage: 10 })
+    },
+  })
+  const faulty = () => ({
+    ...safe(),
+    async pattern() {
+      throw Error('late')
+    },
+  })
+  const b = new Encounter(
+    {
+      enemies: [foe, foe],
+      waves: [faulty, hit],
+      rules: { transition: {} },
+      hitTarget() {
+        throw Error('no victim')
+      },
+    },
+    [hero],
+  )
+  b.events.on('team:intents', (e) => {
+    e.data.intents = null
+  })
+  b.events.on('wave:contact', (e) => {
+    e.data.contact = { kind: '?' }
+  })
+  defend(b)
+  step(b, 0.12)
+  await Promise.resolve()
+  assert.equal(b.stage, 'command')
+  assert.equal(b.lastWave.bySource[1].hit, 1)
+  assert.equal(b.lastWave.damage[0], 5)
+  assert.deepEqual(
+    b.events.diagnostics.issues.map((d) => d.code),
+    ['coordinate', 'arena', 'contact', 'hit-target'],
+  )
+})

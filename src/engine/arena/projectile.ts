@@ -1,3 +1,4 @@
+import { synchronous } from '../events/diagnostics.ts'
 import type { Removal } from './events.ts'
 import type { Arena } from '../arena.ts'
 import type { Box, Bullet, Contact, Shot, Emitter } from './model.ts'
@@ -159,7 +160,7 @@ export class Field {
     const previous = this.emitter
     this.emitter = scope
     try {
-      run()
+      synchronous(run())
     } finally {
       this.emitter = previous
     }
@@ -311,7 +312,7 @@ export class Field {
     this.emitter = b
     try {
       if (notify) a.events.emit('bullet:tick', { arena: a, bullet: b, dt }, b)
-      if (b.alive && b.tick) b.tick(b, a, dt)
+      if (b.alive && b.tick) synchronous(b.tick(b, a, dt))
       if (
         !(
           Number.isFinite(b.x) &&

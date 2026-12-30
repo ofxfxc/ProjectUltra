@@ -1,3 +1,4 @@
+import { synchronous } from '../events/diagnostics.ts'
 import type { Encounter } from '../encounter.ts'
 import type { Lifecycle } from './lifecycle.ts'
 import type { GameScope } from '../events/game-events.ts'
@@ -64,7 +65,15 @@ export class Opposition {
         agent?.id,
       )
       if (request.cancelled) return
-      event = request.data.contact
+      const next = request.data.contact
+      if (
+        next &&
+        Object.hasOwn(this.report.counts, next.kind) &&
+        Number.isFinite(next.amount) &&
+        next.amount >= 0
+      )
+        event = next
+      else this.life.fault('contact', agent?.id ?? 'wave', new TypeError('无效的接触事件'))
     }
     const { source, kind, target, amount } = event
     this.report.record(event)
@@ -87,7 +96,17 @@ export class Opposition {
       )
     if (!amount) return
     const live = b.party.flatMap((h, i) => (h.hp ? [i] : []))
-    const choice = target ?? this.spec.hitTarget?.(b, this.hits)
+    let choice = target
+    if (choice === undefined && this.spec.hitTarget) {
+      try {
+        const requested = this.spec.hitTarget(b, this.hits)
+        synchronous(requested)
+        if (!Number.isSafeInteger(requested) || !b.party[requested]) throw new RangeError('无效受击目标')
+        choice = requested
+      } catch (error) {
+        this.life.fault('hit-target', agent?.id ?? 'wave', error)
+      }
+    }
     const fallback = live[this.hits++ % live.length]
     const victims =
       choice === 'all' ? live : [typeof choice === 'number' && live.includes(choice) ? choice : fallback]
@@ -145,6 +164,7 @@ export class Opposition {
       for (const intent of this.intents) {
         try {
           const response = intent.respond?.(report, report.bySource[intent.source])
+          synchronous(response)
           if (response) this.combat.respond(intent.source, response)
         } catch (error) {
           this.life.fault('wave-response', String(intent.source), error)

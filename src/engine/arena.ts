@@ -1,5 +1,6 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
 import { advanceTime, EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
+import { synchronous } from './events/diagnostics.ts'
 import type { Volley } from './arena/events.ts'
 export type { Volley, ProjectileEvent, Removal, ArenaEvents } from './arena/events.ts'
 import type {
@@ -263,7 +264,7 @@ export class Arena {
         this.events.emit('arena:step', { arena: this, dt: step, held }, this)
       if (this.pattern) {
         try {
-          this.pattern(this, step)
+          synchronous(this.pattern(this, step))
         } catch (error) {
           this.fault('pattern', error, this.source)
           this.pattern = undefined

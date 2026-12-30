@@ -1,3 +1,4 @@
+import { validateStatus } from '../combat/rules.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { Lifecycle } from './lifecycle.ts'
 import { synchronous } from '../events/diagnostics.ts'
@@ -11,6 +12,7 @@ function targetOf(rule: Intent['target'], b: Combat, offset: number) {
   const fallback = living[offset % living.length]
   if (typeof rule === 'number') return living.includes(rule) ? rule : fallback
   if (rule === 'rotate') return fallback
+  if (rule !== 'weakest' && rule !== 'strongest') throw new RangeError('无效攻击目标')
   const rate = (i: number) => b.party[i].hp / b.party[i].maxHp
   return living.reduce((a, i) =>
     rule === 'weakest' ? (rate(i) < rate(a) ? i : a) : rate(i) > rate(a) ? i : a,
@@ -63,18 +65,50 @@ export function decide(
       arranged = intents
     }
   }
-  if (runtime) arranged = runtime.team(team, arranged)
-  if (!Array.isArray(arranged)) throw new TypeError('无效的攻击列表')
+  if (runtime) {
+    const next = runtime.team(team, arranged)
+    if (Array.isArray(next)) arranged = next
+    else runtime.fault('coordinate', 'team', new TypeError('无效的攻击列表'))
+  }
   return arranged.filter((intent: AttackIntent) => {
-    if (!b.agents[intent.source]?.active) return false
-    if (
-      (intent.wave !== undefined &&
-        typeof intent.wave !== 'function' &&
-        (!Number.isSafeInteger(intent.wave) || !spec.waves[intent.wave])) ||
-      (intent.delay !== undefined && (!Number.isFinite(intent.delay) || intent.delay < 0))
-    )
-      throw new RangeError('不存在的攻击波次或延迟无效 ' + intent.wave)
-    return true
+    let owner = 'team'
+    try {
+      const agent = b.agents[intent?.source]
+      if (!agent || !Number.isSafeInteger(intent.source)) throw new RangeError('不存在的攻击来源')
+      owner = agent.id
+      if (!agent.active) return false
+      if (
+        intent.target !== undefined &&
+        intent.target !== 'all' &&
+        (!Number.isSafeInteger(intent.target) || !b.party[intent.target])
+      )
+        throw new RangeError('无效攻击目标')
+      if (intent.inflict) validateStatus(intent.inflict)
+      if (intent.lines !== undefined) {
+        if (!Array.isArray(intent.lines)) throw new TypeError('发言列表必须是数组')
+        for (const line of intent.lines) {
+          if (
+            !line ||
+            (typeof line.text !== 'string' && typeof line.text?.key !== 'string') ||
+            (line.hold !== undefined && (!Number.isFinite(line.hold) || line.hold < 0)) ||
+            (line.speaker !== undefined && typeof line.speaker !== 'string')
+          )
+            throw new TypeError('无效的敌人发言')
+        }
+      }
+      if (
+        (intent.wave !== undefined &&
+          typeof intent.wave !== 'function' &&
+          (!Number.isSafeInteger(intent.wave) || !spec.waves[intent.wave])) ||
+        (intent.delay !== undefined && (!Number.isFinite(intent.delay) || intent.delay < 0))
+      )
+        throw new RangeError('不存在的攻击波次或延迟无效 ' + intent.wave)
+      return true
+    } catch (error) {
+      if (!runtime) throw error
+      runtime.fault('intent', owner, error)
+      return false
+    }
   })
 }
 
@@ -119,6 +153,7 @@ export function composeWaves(
     try {
       const make = typeof intent.wave === 'number' ? spec.waves[intent.wave] : intent.wave
       const options = make(b.round, b, b.agents[intent.source])
+      synchronous(options)
       if (!Number.isFinite(options.duration) || options.duration <= 0 || !options.box)
         throw new RangeError('无效波次时长或边界')
       pending.push({
