@@ -257,6 +257,12 @@ export const labels = {
     '下書きの JSON またはこのエディターから直接書き出したゲームの HTML を選んでください。',
   ],
   empty: ['这里还有空白。', 'Fill in this field.', 'この欄を入力してください。'],
+  'reel.missing': [
+    '分镜中的图集或动画标签已不存在。',
+    'A storyboard sprite or tag is missing.',
+    '絵コンテの画像かアニメタグがありません。',
+  ],
+  'reel.track': ['轨道', 'Track', 'トラック'],
   braces: [
     '请去掉花括号，使用文字效果选项。',
     'Remove braces and use the text effect control.',

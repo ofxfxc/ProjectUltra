@@ -5,6 +5,7 @@ import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
 import { actPhrases } from './project/act-set.ts'
 import { members, foeFields, castRules, verse } from './project/members.ts'
 import { districts, maxRooms, scenery } from './project/atlas.ts'
+import { reelSprites } from './project/reel.ts'
 import { phrases, maxSpeech, speechBytes } from './project/speech.ts'
 import { ruleLines } from './project/tactics.ts'
 import { starterLines } from './defaults.ts'
@@ -74,7 +75,8 @@ export function issue(d: Draft):
       piece?: number
       line?: number
       answer?: number
-      reason: 'empty' | 'braces'
+      track?: number
+      reason: 'empty' | 'braces' | 'reel.missing'
     }
   | undefined {
   for (const locale of d.multilingual ? languages : [d.locale]) {
@@ -103,6 +105,11 @@ export function issue(d: Draft):
         return { locale, key: 'piece.text', reason: 'braces', ...info }
       if (page.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
         return { locale, key: 'piece.label', reason: 'braces', ...info }
+      for (const { piece, line, track, source, clip } of reelSprites(page.pieces ?? [], true)) {
+        const asset = d.art?.sources.find((s) => s.id === source)?.asset
+        if (!asset || !Object.hasOwn(asset.clips, clip))
+          return { locale, key: 'piece.text', piece, line, track, reason: 'reel.missing', ...info }
+      }
       for (const [piece, p] of (page.pieces ?? []).entries()) {
         if (p.act !== 'talk' || !p.speech) continue
         for (const part of phrases(p.speech)) {
@@ -116,6 +123,7 @@ export function issue(d: Draft):
               reason,
               piece,
               line: part.index,
+              ...('track' in part ? { track: part.track } : {}),
               ...('answer' in part ? { answer: part.answer } : {}),
               ...info,
             }
@@ -144,6 +152,7 @@ function publicDraft(d: Draft) {
   // 未分配的草图只保留在编辑稿里。
   if (copy.art) {
     const used = new Set(Object.values(copy.art.bindings).map((row) => row.source))
+    for (const { source } of reelSprites(scenery(copy), true)) used.add(source)
     copy.art.sources = copy.art.sources.filter((row) => used.has(row.id))
     if (!copy.art.sources.length) delete copy.art
   }

@@ -1,4 +1,5 @@
 /** @file 可编排的地图对白。条件和动作同样适用于整行、某个选项或无声事件。 */
+import { readReel, type Reel } from './reel.ts'
 import { patchKeys, type PatchKey } from './ground.ts'
 import { ranges } from './limits.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
@@ -35,6 +36,8 @@ export interface Speech extends Decision {
   manner?: (typeof manners)[number]
   face?: (typeof speakers)[number]
   answers?: Answer[]
+  /** @brief 等待本行确认前播放的分镜。跳过时不会自动提交本行。 */
+  reel?: Reel
   /** @brief 不等待玩家确认。适用于改变场景和直接进入遭遇。 */
   auto?: boolean
 }
@@ -47,6 +50,8 @@ export function emptyWords(): Translation {
 export function* phrases(rows: Speech[]) {
   for (const [i, row] of rows.entries()) {
     yield { phrase: row.text, needed: !row.auto, index: i }
+    for (const [track, s] of (row.reel?.tracks ?? []).entries())
+      if (s.kind === 'caption') yield { phrase: s.text, needed: true, index: i, track }
     if (row.name) yield { phrase: row.name, needed: false, index: i }
     for (const [index, a] of (row.answers ?? []).entries()) {
       yield { phrase: a.text, needed: true, index: i, answer: index }
@@ -133,9 +138,10 @@ export function readSpeech(value: unknown, at: string): Speech[] {
     if (row.speed !== undefined) line.speed = integer(row.speed, ranges.rate, label + '.speed')
     if (row.manner !== undefined) line.manner = pick(manners, row.manner, label + '.manner')
     if (row.face !== undefined) line.face = pick(speakers, row.face, label + '.face')
+    if (row.reel !== undefined) line.reel = readReel(row.reel, label + '.reel')
     if (row.answers !== undefined) line.answers = answers(row.answers, label + '.answers')
     if (mark(row, 'auto', label)) {
-      valid(!line.answers, label + '.auto')
+      valid(!line.answers && !line.reel, label + '.auto')
       line.auto = true
     }
     return line

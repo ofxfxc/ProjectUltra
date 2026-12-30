@@ -64,6 +64,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           (why.room ? nameOfRoom(d, why.room, why.locale) + ' · ' : '') +
           (why.piece === undefined ? '' : t('piece.text') + ' ' + (why.piece + 1) + ' · ') +
           (why.line === undefined ? '' : t('speech.row') + ' ' + (why.line + 1) + ' · ') +
+          (why.track === undefined ? '' : t('reel.track') + ' ' + (why.track + 1) + ' · ') +
           (why.answer === undefined ? '' : t('speech.option') + ' ' + (why.answer + 1) + ' · ') +
           prefix +
           (why.actIndex === undefined ? '' : why.actIndex + 1 + ' · ') +

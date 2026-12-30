@@ -80,6 +80,11 @@ export const artLabels = {
     'PNG または .sprite.json をドロップ。Aseprite は PNG と JSON を一緒に選択します。',
   ],
   'art.action': ['触发动作', 'When', '動作'],
+  'art.err.reel': [
+    '仍有分镜使用它。请先替换或移除对应轨道。',
+    'Still in a storyboard. Replace or remove its track first.',
+    '絵コンテで使用中です。先にトラックを変更または削除してください。',
+  ],
   'art.clip': ['播放标签', 'Play tag', '再生タグ'],
   'art.auto': ['自动', 'Auto', '自動'],
   'art.flip': ['左右翻转', 'Flip horizontally', '左右反転'],

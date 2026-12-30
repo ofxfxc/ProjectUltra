@@ -7,6 +7,8 @@ import {
   type ArtSource,
 } from '../../../author/index.ts'
 import type { Draft } from '../../project/draft.ts'
+import { scenery } from '../../project/atlas.ts'
+import { reelSprites } from '../../project/reel.ts'
 import { assign, alias, register, resolveSource, removeSource } from '../../art/library.ts'
 import type { Imported } from '../../art/files.ts'
 import { cut, type Slice } from '../../art/grid.ts'
@@ -131,6 +133,8 @@ export class Workspace {
     this.change((_, row, d) => {
       const clips = { ...row.asset.clips }
       if (!Object.hasOwn(clips, name) || Object.keys(clips).length < 2) throw Error('art.tag')
+      for (const ref of reelSprites(scenery(d)))
+        if (ref.source === row.id && ref.clip === name) throw Error('art.reel')
       delete clips[name]
       if (Object.values(clips).some((clip) => clip.next === name)) throw Error('art.clip')
       row.asset = reviseSprite(row.asset, { clips })
@@ -145,7 +149,10 @@ export class Workspace {
   remove() {
     const id = this.current?.row.id
     if (!id) return
-    this.history.edit((d) => removeSource(d, id))
+    this.history.edit((d) => {
+      for (const ref of reelSprites(scenery(d))) if (ref.source === id) throw Error('art.reel')
+      removeSource(d, id)
+    })
     this.rebuild()
   }
 }

@@ -24,6 +24,7 @@ function report(e: unknown): Label {
     case 'art.routeLimit':
     case 'art.duration':
     case 'art.repeat':
+    case 'art.reel':
     case 'art.clip':
       return ('art.err.' + name.slice(4)) as Label
     case 'png.animated':
