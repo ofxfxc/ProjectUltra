@@ -155,6 +155,7 @@ export class Player {
   pauseOverlay = true
   private rate = 1
   private ticks = 0
+  private stopAfterTick = false
   /** @brief 已执行的逻辑帧总数，不包括暂停帧。 */
   get frames() {
     return this.ticks
@@ -403,8 +404,13 @@ export class Player {
     if (this.mode === 'practice') this.practice.cycle(0)
   }
 
-  /** @brief 设置暂停并清空尚未消费的按键。 */
+  /** @brief 在事件回调中请求断点。完整处理本逻辑帧的输入和结算后、下一帧开始前暂停。 */
+  pauseAfterFrame() {
+    if (!this.paused) this.stopAfterTick = true
+  }
+  /** @brief 设置暂停并清空尚未消费的按键。显式恢复会撤销尚未到达的断点。 */
   pause(value: boolean) {
+    this.stopAfterTick = false
     this.input.clear()
     this.pointer = undefined
     this.pointerId = undefined
@@ -553,6 +559,7 @@ export class Player {
       else this.test.step(dt, active, pressed, pointer)
     }
     this.input.endStep()
+    if (this.stopAfterTick) this.pause(true)
     if (this.paused) return
     const b = this.battle
     const score = b

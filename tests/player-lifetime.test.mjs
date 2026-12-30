@@ -158,3 +158,52 @@ test('宿主帧故障可定位、暂停、修复再试。出错时仍可查看�
       else delete globalThis[key]
   }
 })
+
+test('事件请求断点时仍处理本帧余下动作，低帧率下的同一批追帧不会越过断点', () => {
+  let next
+  const fake = {
+    window: new EventTarget(),
+    document: new EventTarget(),
+    requestAnimationFrame(fn) {
+      next = fn
+      return 1
+    },
+    cancelAnimationFrame() {
+      next = undefined
+    },
+  }
+  const old = new Map(Object.keys(fake).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]))
+  Object.assign(globalThis, fake)
+  let p
+  try {
+    const canvas = Object.assign(new EventTarget(), { getContext: () => ({ save() {}, restore() {} }) })
+    p = new Player(canvas, makeGame(fresh()), { drawMap() {} })
+    p.pauseOverlay = false
+    const seen = []
+    p.game.events.on('world:step', () => p.pauseAfterFrame(), { once: true, priority: 60 })
+    p.game.events.on('world:step', () => seen.push([p.frames, p.paused]), { priority: -30 })
+    p.start()
+    next(10)
+    next(110)
+    assert.equal(p.frames, 1)
+    assert.equal(p.paused, true)
+    assert.deepEqual(seen, [[1, false]])
+    next(210)
+    assert.equal(p.frames, 1)
+    p.stepFrame()
+    assert.equal(p.frames, 2)
+    assert.equal(p.paused, true)
+    p.pause(false)
+    p.pauseAfterFrame()
+    p.pause(false)
+    next(310)
+    assert.ok(p.frames >= 7)
+    assert.equal(p.paused, false)
+    assert.deepEqual(p.game.diagnostics.issues, [])
+  } finally {
+    p?.dispose()
+    for (const [key, d] of old)
+      if (d) Object.defineProperty(globalThis, key, d)
+      else delete globalThis[key]
+  }
+})
