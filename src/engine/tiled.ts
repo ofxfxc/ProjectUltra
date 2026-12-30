@@ -103,7 +103,7 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     y: number(map.parallaxoriginy ?? 0, 'parallaxoriginy'),
   }
   const layers: TileLayer[] = []
-  const solids: (Rect & Gate)[] = []
+  const solids: (Rect & Gate & { id?: string })[] = []
   const exits: Exit[] = []
   const npcs: NPC[] = []
   let spawn: Point | undefined
@@ -212,7 +212,11 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     const rect = { x, y, w: number(o.width, 'width'), h: number(o.height, 'height') }
     if (rect.w <= 0 || rect.h <= 0) throw RangeError('无效的矩形 ' + kind)
     if (kind === 'solid')
-      solids.push(requires || unless || when ? { ...rect, requires, unless, when } : rect)
+      solids.push({
+        ...rect,
+        ...(name ? { id: name } : {}),
+        ...(requires || unless || when ? { requires, unless, when } : {}),
+      })
     if (kind === 'bounds') {
       if (bounds) throw Error('地图中只能有一个 bounds')
       bounds = rect

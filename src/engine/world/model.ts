@@ -181,7 +181,7 @@ export interface Room {
   spawn: Point
   bounds?: Rect
   /** @brief 条件为真时才阻挡移动和视线，可实现门、开关和穿梭机关。 */
-  solids?: readonly (Rect & Gate)[]
+  solids?: readonly (Rect & Gate & { id?: string })[]
   exits?: readonly Exit[]
   npcs?: readonly NPC[]
 }

@@ -28,6 +28,7 @@ import type { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
 import { steering } from './world/steering.ts'
+import { PressureWatch, probe } from './world/pressure.ts'
 import { walking, drive } from './world/drive.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
 import type {
@@ -94,6 +95,7 @@ export class World {
   private readonly stepping = new Exclusive()
   readonly i18n: I18n
   private readonly rooms = new Map<string, Room>()
+  private readonly pressure = new PressureWatch()
   private field: Field
   private boards: Map<string, Board>
   private readonly refreshTiles = (board: Board) => {
@@ -299,6 +301,13 @@ export class World {
       )
     }
     return out
+  }
+
+  /** @brief 以主角脚底盒探测一点，返回首个阻挡来源。from 提供脱离已有重叠物件的位置。 */
+  obstacle(point: Point, from?: Point) {
+    if (![point.x, point.y, ...(from ? [from.x, from.y] : [])].every(Number.isFinite))
+      throw RangeError('探测点必须是有限坐标')
+    return probe(this.room, this.field.board, this.npcs, point, from)
   }
 
   /** @brief 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。 */
@@ -513,6 +522,7 @@ export class World {
       }
     }
     if (!Number.isFinite(dt) || dt < 0) return
+    const pressure = this.events.listening('world:pressure')
     const sample = this.events.listening('world:motion')
     const tiles = this.field.board
     const watch =
@@ -521,7 +531,9 @@ export class World {
     const base = walking(held)
     const idle: ReadonlySet<string> = new Set()
     const steps =
-      this.patrols.active || sample || control || watch ? Math.max(1, Math.ceil(dt * 120)) : 1
+      this.patrols.active || sample || control || watch || pressure
+        ? Math.max(1, Math.ceil(dt * 120))
+        : 1
     const delta = dt / steps
     let npcs = this.npcs
     const scene = this.scene
@@ -542,10 +554,16 @@ export class World {
             return interrupted() || this.room !== room
           }
         : undefined
-      const touched = this.party.move(delta, v, room, npcs, this.progress, cross)
-      if (watch) {
+      const stopped = this.pressure.begin(pressure ? scene : undefined)
+      let touched = this.party.move(delta, v, room, npcs, this.progress, cross, stopped)
+      if (watch || pressure) {
         if (interrupted()) return
+        if (pressure && this.room === room) {
+          this.pressure.finish(this, tiles, npcs, delta, interrupted)
+          if (interrupted()) return
+        }
         npcs = this.npcs
+        if (this.room !== room) touched = undefined
       }
       roster = this.patrols
       const exit = touched ?? roster.step(delta, this.hero, npcs, this.signal, pilot)

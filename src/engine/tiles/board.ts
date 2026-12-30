@@ -48,6 +48,7 @@ export class Board implements TileBoard {
   readonly room: string
   private version = 0
   private readonly layers = new Map<string, Surface>()
+  private readonly sources = new WeakMap<Rect, Surface>()
   private readonly world: World
   private readonly refresh: (board: Board) => void
   private readonly writing = new Exclusive()
@@ -177,8 +178,23 @@ export class Board implements TileBoard {
       }
   }
   append(solids: Rect[], progress: Progress, occupied: (r: Rect) => boolean) {
-    for (const layer of this.layers.values())
-      if (layer.plane.solid?.length && progress.allows(layer.plane)) layer.append(solids, occupied)
+    for (const layer of this.layers.values()) {
+      if (!layer.plane.solid?.length || !progress.allows(layer.plane)) continue
+      const index = solids.length
+      layer.append(solids, occupied)
+      for (let i = index; i < solids.length; i++) this.sources.set(solids[i], layer)
+    }
+  }
+  /** @internal 从合并后的横向碰撞条定位脚底最近的单格，含因占用而分裂的区间。 */
+  blocker(rect: Rect, at: Point) {
+    const surface = this.sources.get(rect)
+    if (!surface) return
+    const point = {
+      x: Math.min(rect.x + rect.w - 0.5, Math.max(rect.x, at.x)),
+      y: rect.y + rect.h * 0.5,
+    }
+    const key = surface.index(point)
+    return key === undefined ? undefined : surface.cell(key)
   }
   cross(from: Point, to: Point, interrupted: () => boolean) {
     const world = this.world

@@ -54,6 +54,7 @@ export class Party {
     npcs: readonly NPC[],
     progress: Progress,
     crossed?: (from: Point) => boolean,
+    stopped?: (from: Point, attempt: Point) => void,
   ): Exit | NPC | undefined {
     const { vx: dx, vy: dy } = motion
     if (motion.facing) this.hero.dir = motion.facing
@@ -80,16 +81,20 @@ export class Party {
     let moved = false
     for (let i = 0; i < steps; i++) {
       const { x, y } = hero
-      const nx = Math.max(b.x, Math.min(b.x + b.w, ox + dx * dt * ((ax + 1) / steps)))
-      const ny = Math.max(b.y, Math.min(b.y + b.h, oy + dy * dt * ((ay + 1) / steps)))
+      const aimX = ox + dx * dt * ((ax + 1) / steps),
+        aimY = oy + dy * dt * ((ay + 1) / steps)
+      const nx = Math.max(b.x, Math.min(b.x + b.w, aimX))
+      const ny = Math.max(b.y, Math.min(b.y + b.h, aimY))
       if (dx && free({ x: nx, y })) {
         hero.x = nx
         ax++
       }
+      if (stopped && dx && hero.x !== aimX) stopped(hero, { x: hero.x !== nx ? nx : aimX, y })
       if (dy && free({ x: hero.x, y: ny })) {
         hero.y = ny
         ay++
       }
+      if (stopped && dy && hero.y !== aimY) stopped(hero, { x: hero.x, y: hero.y !== ny ? ny : aimY })
       if (x === hero.x && y === hero.y) break
       moved = true
       const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))

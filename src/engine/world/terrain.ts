@@ -15,14 +15,16 @@ export function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
+/** @internal 取第一个与 14 × 6 脚底碰撞盒重叠的障碍。 */
+export function wall(room: Room, p: Point) {
+  return room.solids?.find(
+    (r) => p.x > r.x - 7 && p.x < r.x + r.w + 7 && p.y > r.y - 3 && p.y < r.y + r.h + 3,
+  )
+}
+
 /** @brief 检查脚底中心是否出界，以及 14 × 6 的脚底碰撞盒是否与地形重叠。 */
 export function walkable(room: Room, p: Point) {
-  return (
-    inside(p, room.bounds ?? screen) &&
-    !room.solids?.some(
-      (r) => p.x > r.x - 7 && p.x < r.x + r.w + 7 && p.y > r.y - 3 && p.y < r.y + r.h + 3,
-    )
-  )
+  return inside(p, room.bounds ?? screen) && !wall(room, p)
 }
 
 /** @brief 线段首次与矩形相交的位置，按全长的比例表示，未相交返回 undefined。 */

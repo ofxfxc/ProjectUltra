@@ -2,6 +2,7 @@
 import type { TileBoard, TileChange, TileRequest, TileCrossing } from '../tiles/board.ts'
 import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
 import type { NpcDrive, NpcMotion } from './steering.ts'
+import type { Pressure } from './pressure.ts'
 import type { Drive, Movement } from './drive.ts'
 import type { Detection } from './sensors.ts'
 import type { Entity } from './objects.ts'
@@ -96,6 +97,8 @@ export interface WorldEvents {
   'world:drive': Drive
   /** @brief 显式监听后，在每个移动子步采样队伍、实际位移和巡逻者。 */
   'world:motion': Movement
+  /** @brief 显式订阅后，在主角向障碍施压、持续推压和停止时按轴通知。目标是障碍物 ID。 */
+  'world:pressure': Pressure
   /** @brief 持续感知达到指定时长。scope 随本次相遇结束。 */
   'sense:enter': Detection
   /** @brief 目标仍在感知范围内。派发间隔由观察规则指定。 */

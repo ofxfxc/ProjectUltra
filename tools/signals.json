@@ -813,6 +813,13 @@
     "ja": "購読すると移動の細分ステップごとに隊列と巡回位置が届きます。",
     "direct": true
   },
+  "world:pressure": {
+    "target": "obstacle.id",
+    "cancel": false,
+    "en": "While directly subscribed, reports when party motion first meets, continues pressing or releases a blocking surface on either axis.",
+    "ja": "直接購読中、主人公が各軸で障害物を押し始めた時、押し続けた時、離れた時に通知します。",
+    "direct": true
+  },
   "world:step": {
     "target": "world.room.id",
     "cancel": false,

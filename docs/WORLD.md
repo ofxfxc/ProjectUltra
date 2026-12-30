@@ -187,6 +187,31 @@ world.scene.on('tile:enter', ({ data: { board, cell } }) => {
 - `tile:leave` 与 `tile:enter` 按图层声明顺序在移动中触发，目标为图层名。进入房间、读档和在原地改格不重放踩踏。出生点逻辑请用 `room:enter`。只在直接订阅移动事件时开启逐步取样。
 - 用 `world.grid('lock')` 修改其他房间。存档保留所有房间相对原始图层的差异。读档后重新查询格子板，旧引用不会再接受写入。
 
+## 碰到墙时识别阻挡物
+
+地板能走进去，用 `tile:enter`。整块墙挡住脚底，要用 `world:pressure`。下例给 `wall` 图层中编号为 7 的图块装上机关。玩家压住同一格 0.3 秒就能把它推开。图块有翻转标志也能命中，拆开的缺口跟随存档。
+
+```ts
+import type { World } from 'project-ultra'
+
+export function loosen(w: World) {
+  return w.scene.on('world:pressure', ({ data: d }) => {
+    if (d.phase === 'end' || d.duration < 0.3 || d.duration - d.dt >= 0.3) return
+    if (d.obstacle.kind !== 'tile' || d.obstacle.cell.gid !== 7) return
+    const { layer, row, col } = d.obstacle.cell
+    if (w.tiles.paint([{ layer, row, col, value: 0 }]))
+      w.scene.emit('user:chips', { at: d.at, direction: d.direction }, layer)
+  }, { target: 'wall' })
+}
+```
+
+- `begin`、`hold`、`end` 对应开始推压、保持和松开。斜向顶住墙角时，两轴分别计时。`duration` 包含本次移动子步，`end` 的 `dt` 是 0。停留不动不会持续加压。换房和读档时丢弃旧计时。
+- `obstacle.kind` 为 `npc` 时，`id` 是当前实例名。`wall` 是静态矩形，使用 `id` 或矩形坐标。`edge` 使用出界方向。`tile` 的 `id` 是图层名，`rect` 只覆盖离脚底最近的那一格。`at` 是被挡时的位置，`attempt` 是想走到的位置。
+- `world.obstacle(p)` 用主角脚底盒检查会挡住该点的第一个障碍物。第二个参数可传起点，允许角色走出已经重叠的物件。查询不会推进剧情或发出推压事件。自定义大物件的完整占地可以通过 `objectBody` 取得。
+- 移动约束在子步内生效。处理回调时可以使用 `world.place` 替换物件或用 `tiles.paint` 改地形。要取代整次行动，可以在 `world:drive` 调整速度。请在房间作用域里直接监听推压事件，只有全局跟踪时不会额外采样。
+
+[推压、读档、换房和细墙测试](../tests/pressure.test.mjs) · [地形与占用](../src/engine/world/field.ts)
+
 ## 让每个物件拥有自己的行为
 
 `api.forObjects` 按可见实例安装行为。手工放置的角色、触发区、动态生成的物品都用同一入口。给两盏灯都打上 `beacon` 标签，下面的插件会给它们各自一座钟。拿走其中一盏，另一盏的节奏不变。

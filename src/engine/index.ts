@@ -97,6 +97,7 @@ export {
 export { PlatformParty, type CompanionOptions } from './physics/companions.ts'
 export { SceneSnapshots, type SceneSnapshot, type SceneData } from './world/snapshots.ts'
 export type { NpcOrder, NpcDrive, NpcMotion, NpcOutcome } from './world/steering.ts'
+export type { Pressure, Obstacle } from './world/pressure.ts'
 export { walking, type Drive, type Velocity, type Movement } from './world/drive.ts'
 export { sightArea, canSee, type Observer } from './world/sight.ts'
 export * from './pattern.ts'
