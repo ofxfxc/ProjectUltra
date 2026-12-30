@@ -20,6 +20,7 @@ export interface Parallax {
   /** @brief 绘制在场景之前。画面视差层始终不遮挡世界拾取。 */
   front?: boolean
 }
+/** @brief 应用独立视差的场景笔画、滚动参数和可选裁切范围。 */
 export interface ParallaxItem {
   item: CastItem
   layer: Parallax

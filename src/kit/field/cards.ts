@@ -21,6 +21,7 @@ export interface FieldAppearance {
   id?: string
 }
 
+/** @brief 投影后的角色或道具。保留锚点、屏幕位置、排序深度以及拾取编号。 */
 export interface FieldCard {
   item: CastItem
   id?: string

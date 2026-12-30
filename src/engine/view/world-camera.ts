@@ -24,11 +24,13 @@ export interface WorldPick {
   object?: string
 }
 
+/** @brief 切换机位前的请求。方向 1 表示下一项，-1 表示上一项，可按输入来源过滤。 */
 export interface CameraInput {
   view: WorldCamera
   direction: 1 | -1
   source: 'key' | 'pointer' | 'script'
 }
+/** @brief 将房间相机接到当前绘制结果和表面拾取器，供指针交互使用。 */
 export interface ViewOptions {
   /** @brief 可返回当前屏幕已绘制的投影，避免在点击时重新采样镜头效果。 */
   projection?: () => Projection

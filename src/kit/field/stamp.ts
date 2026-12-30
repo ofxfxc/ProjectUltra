@@ -3,6 +3,7 @@ import type { Rect } from '../../engine/index.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
 import type { CastItem } from '../cast.ts'
 
+/** @brief 像素内容的稳定标识。帧或配色改变时需换用新的字符串或有限数值。 */
 export type InkVersion = string | number
 /** @brief 纯局部笔画的内容标识与绘制原点。框和原点同步平移时可以复用，不跟随世界坐标变化。 */
 export interface LocalStamp {
@@ -10,6 +11,7 @@ export interface LocalStamp {
   x: number
   y: number
 }
+/** @brief 按绘制对象选用世界或局部缓存键。返回 undefined 表示本次不复用。 */
 export type StampKey = (item: CastItem) => InkVersion | LocalStamp | undefined
 
 function usable(v: unknown) {

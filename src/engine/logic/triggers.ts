@@ -19,12 +19,14 @@ export interface TriggerRule<T> extends TriggerTiming {
   test: (context: Readonly<T>, state: Readonly<TriggerState>) => boolean
   run?: (edge: TriggerEdge, context: T) => void
 }
+/** @brief 触发器组及其执行顺序。指定 snapshots 后，组内所有规则共享一份计时快照。 */
 export interface TriggerOptions<T> {
   id: string
   rules: readonly TriggerRule<T>[]
   snapshots?: SceneSnapshots
   snapshotKey?: string
 }
+/** @brief 规则跨越时间门限时发出的前后通知。target 是规则编号，data.group 标明组。 */
 export interface TriggerEvents {
   /** @brief 拦截一次进入、周期或离开。取消时保留计时和边沿，不会在下一帧重新进入。 */
   'trigger:before': TriggerEdge

@@ -4,6 +4,7 @@ import type { Position3, Point3 } from './projection.ts'
 const axes = ['x', 'y', 'z'] as const
 type Axis = (typeof axes)[number]
 type Range = readonly [number, number]
+/** @brief 设置跟拍余量、平滑时间和各轴边界。距离使用世界坐标，时间使用秒。 */
 export interface FollowOptions {
   /** @brief 每个轴允许停留的半宽。目标仍在范围内时，理想焦点不动。 */
   margin?: Partial<Point3>

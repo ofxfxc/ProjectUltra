@@ -8,6 +8,7 @@ export type FollowerOrder =
   | { mode: 'stay'; facing?: Direction }
   | { mode: 'go'; target: Point; speed?: number; facing?: Direction }
   | { mode: 'return'; speed?: number }
+/** @brief 队员的跟随、等候、移动、到达、归队或受阻状态。受阻者保留目标等待通路。 */
 export type FollowerStatus = 'trail' | 'holding' | 'moving' | 'arrived' | 'returning' | 'blocked'
 /** @brief 跟随者编号从 0 开始。监听器可替换 order 或取消本次指令。 */
 export interface FollowerRequest {
@@ -15,16 +16,19 @@ export interface FollowerRequest {
   index: number
   order: FollowerOrder
 }
+/** @brief 指令被接受或移动改变状态后的通知。actor 是这一刻的站位副本。 */
 export interface FollowerChange extends FollowerRequest {
   from: FollowerStatus
   status: FollowerStatus
   actor: Readonly<Actor>
 }
+/** @brief 离队成员一次导航子步的位移和秒数，供脚步、动画或粒子读取。 */
 export interface FollowerMove extends FollowerChange {
   dt: number
   dx: number
   dy: number
 }
+/** @brief 离队成员的房间快照。用队伍序号关联站位、行走目标与进度。 */
 export interface FollowerSave {
   index: number
   actor: Actor

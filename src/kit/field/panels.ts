@@ -10,6 +10,7 @@ export interface PanelPose {
   dx?: number
   dy?: number
 }
+/** @brief 围绕锚点立起的贴图。包含取图范围、绘制深度和可拾取的几何面。 */
 export interface FieldPanel {
   bounds: Rect
   depth: number

@@ -4,26 +4,31 @@ import { layers } from '../layers.ts'
 import { styles } from '../styles.ts'
 import { text, type Ink } from '../paint.ts'
 
+/** @brief 换机位按钮的屏幕范围与配色。隐藏后不再接收点击。 */
 export interface ViewSwitchStyle extends Rect {
   hidden?: boolean
   accent?: string
   border?: string
   fill?: string
 }
+/** @brief 当前房间相机及可轮换的机位。index 从 0 开始，不在候选中时为 -1。 */
 export interface ViewSwitchContext {
   game: Game
   view: WorldCamera
   keys: readonly string[]
   index: number
 }
+/** @brief 样式插件处理后的按钮，绘制与触摸命中共用同一矩形。 */
 export interface ViewSwitch extends ViewSwitchContext {
   style: ViewSwitchStyle
 }
+/** @brief 提交给换机位按钮画笔的布局、画布与当前投影。 */
 export interface ViewSwitchPanel extends ViewSwitch {
   c: Ink
   camera: Projection
 }
 
+/** @brief 解析地图上的换机位按钮。对白、商店、战斗或不足两个候选时不显示。 */
 export function viewSwitch(game: Game, view: WorldCamera): ViewSwitch | undefined {
   if (view.scope.disposed || game.world.dialogue || game.shop || game.battle) return
   const keys = view.director.choices
