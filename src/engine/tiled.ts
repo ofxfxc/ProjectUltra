@@ -1,4 +1,6 @@
-/** @file 有限正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+/** @file 正交 Tiled JSON 导入。只处理传入的数据，不读取外部文件。 */
+import { layout, mapExtent } from './tiles/layer.ts'
+import type { TileChunks } from './tiles/chunks.ts'
 import { checkBody } from './world/body.ts'
 import type { TilePlane } from './tiles/surface.ts'
 import { object, entries, integer, number, string, type Json } from './tiles/format.ts'
@@ -45,7 +47,10 @@ export interface TileLayer {
   foreground: boolean
   /** @brief 读取运行时格子板上的变更。 */
   editable?: boolean
+  /** @brief 有限层的行主序原图。分块层为空数组，统一读取用 tileAt。 */
   data: readonly number[]
+  /** @brief 无限地图的有符号格号与原图。x/y 仍标记 (0,0) 的像素位置。 */
+  chunks?: TileChunks
   /** @brief 含父图层组的相乘结果，省略时为 (1, 1)。 */
   parallax?: Point
 }
@@ -53,6 +58,8 @@ export interface TileLayer {
 /** @brief room 交给游戏逻辑，其他字段供渲染。地图的宽高以像素为单位。 */
 export interface TileMap {
   room: Room
+  /** @brief 地图左上角世界像素，有限地图默认为 (0,0)。 */
+  origin?: Point
   width: number
   height: number
   tileWidth: number
@@ -83,13 +90,20 @@ function properties(raw: Json): TileProperties {
  */
 export function importTiled(data: unknown, options: TiledOptions): TileMap {
   const map = object(data)
-  if (map.orientation !== 'orthogonal' || map.infinite) throw Error('仅支持有限正交地图')
-  const cols = integer(map.width, 'width')
-  const rows = integer(map.height, 'height')
+  if (map.orientation !== 'orthogonal') throw Error('仅支持正交地图')
+  const infinite = map.infinite === true
+  const cols = integer(map.width, 'width', infinite ? 0 : 1)
+  const rows = integer(map.height, 'height', infinite ? 0 : 1)
   const tileWidth = integer(map.tilewidth, 'tilewidth')
   const tileHeight = integer(map.tileheight, 'tileheight')
-  const width = integer(cols * tileWidth, '地图像素宽')
-  const height = integer(rows * tileHeight, '地图像素高')
+  const fixed = infinite
+    ? undefined
+    : {
+        x: 0,
+        y: 0,
+        w: integer(cols * tileWidth, '地图像素宽'),
+        h: integer(rows * tileHeight, '地图像素高'),
+      }
   const tilesets = entries(map.tilesets ?? [])
     .map((raw) => tileset(raw, options, tileWidth, tileHeight))
     .sort((a, b) => a.firstgid - b.firstgid)
@@ -248,32 +262,21 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
         for (const o of entries(layer.objects)) if (o.visible !== false) addObject(o, x, y)
       }
       if (layer.type !== 'tilelayer') continue
-      const w = integer(layer.width ?? cols, '图层宽')
-      const h = integer(layer.height ?? rows, '图层高')
-      if (!Array.isArray(layer.data) || layer.compression || layer.chunks)
-        throw Error('图块层需要未压缩的 JSON 数字数组')
-      if (layer.data.length !== w * h) throw RangeError('图块层数据长度错误')
-      const data = layer.data.map((value) => {
-        const gid = integer(value, 'GID', 0)
-        if (gid > 0xffffffff) throw RangeError('GID 超出 32 位')
-        return gid
-      })
       layers.push({
+        ...layout(layer, cols, rows, infinite),
         name: string(layer.name) ?? '',
         x,
         y,
-        width: w,
-        height: h,
         opacity,
         parallax,
         foreground,
-        data,
       })
     }
   }
 
   visit(map.layers)
   if (!spawn) throw Error('地图缺少 spawn 出生点')
+  const area = fixed ?? mapExtent(layers, tileWidth, tileHeight, bounds)
   const tiles: TilePlane[] = []
   for (const [id, rule] of Object.entries(options.editable ?? {})) {
     const matching = layers.filter((l) => l.name === id)
@@ -282,9 +285,22 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     if (rule.solid?.length && layer.parallax && (layer.parallax.x !== 1 || layer.parallax.y !== 1))
       throw Error('带视差的图层不能作为碰撞层 ' + id)
     layer.editable = true
-    const { width: cols, height: rows, data, x, y } = layer
+    const { width: cols, height: rows, data, chunks, x, y } = layer
     const { solid, requires, unless, when } = rule
-    tiles.push({ id, cols, rows, tileWidth, tileHeight, x, y, data, solid, requires, unless, when })
+    tiles.push({
+      id,
+      cols,
+      rows,
+      tileWidth,
+      tileHeight,
+      x,
+      y,
+      ...(chunks ? { chunks } : { data }),
+      solid,
+      requires,
+      unless,
+      when,
+    })
   }
   const room = {
     id: options.id,
@@ -293,14 +309,42 @@ export function importTiled(data: unknown, options: TiledOptions): TileMap {
     solids,
     exits,
     npcs,
-    bounds: bounds ?? { x: 0, y: 0, w: width, h: height },
+    bounds: bounds ?? { ...area },
   }
-  return { room, width, height, tileWidth, tileHeight, layers, tilesets, parallaxOrigin }
+  return {
+    room,
+    width: area.w,
+    height: area.h,
+    ...(infinite ? { origin: { x: area.x, y: area.y } } : {}),
+    tileWidth,
+    tileHeight,
+    layers,
+    tilesets,
+    parallaxOrigin,
+  }
+}
+
+/** @brief 按原地图格号读取不可变图块，保留翻转位。范围外返回 undefined。运行中的改写值请读 world.tiles。 */
+export function tileAt(layer: TileLayer, col: number, row: number) {
+  if (layer.chunks) return layer.chunks.get(col, row)
+  if (
+    !Number.isInteger(col) ||
+    !Number.isInteger(row) ||
+    col < 0 ||
+    row < 0 ||
+    col >= layer.width ||
+    row >= layer.height
+  )
+    return
+  return layer.data[row * layer.width + col]
 }
 
 /** @brief 以目标为中心跟随，限制在地图边缘内，返回相机左上角整数像素位置。 */
 export function cameraFor(map: TileMap, target: Point, width = 768, height = 432): Point {
-  const clamp = (v: number, extent: number, span: number) =>
-    Math.max(0, Math.min(extent - span, Math.round(v - span / 2)))
-  return { x: clamp(target.x, map.width, width), y: clamp(target.y, map.height, height) }
+  const clamp = (v: number, extent: number, span: number, start = 0) =>
+    Math.max(Math.floor(start), Math.min(Math.ceil(start + extent - span), Math.round(v - span / 2)))
+  return {
+    x: clamp(target.x, map.width, width, map.origin?.x),
+    y: clamp(target.y, map.height, height, map.origin?.y),
+  }
 }

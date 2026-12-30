@@ -1,5 +1,5 @@
 import type { TileBoard } from '../engine/tiles/board.ts'
-import { tileFrame, type TileMap } from '../engine/tiled.ts'
+import { tileFrame, tileAt, type TileMap } from '../engine/tiled.ts'
 import type { Point } from '../engine/world.ts'
 
 /**
@@ -35,15 +35,16 @@ export function drawTiles(
     // 用视口中心相对于地图视差原点的位移计算每一层，最后一次性对齐像素。
     const x0 = Math.round(layer.x - camera.x + dxView * (1 - (layer.parallax?.x ?? 1)))
     const y0 = Math.round(layer.y - camera.y + dyView * (1 - (layer.parallax?.y ?? 1)))
-    const left = Math.max(0, Math.floor(-x0 / w))
-    const top = Math.max(0, Math.floor(-y0 / h))
-    const right = Math.min(layer.width, Math.ceil((ctx.canvas.width - x0) / w))
-    const bottom = Math.min(layer.height, Math.ceil((ctx.canvas.height - y0) / h))
+    const firstX = layer.chunks?.bounds.x ?? 0,
+      firstY = layer.chunks?.bounds.y ?? 0
+    const left = Math.max(firstX, Math.floor(-x0 / w))
+    const top = Math.max(firstY, Math.floor(-y0 / h))
+    const right = Math.min(firstX + layer.width, Math.ceil((ctx.canvas.width - x0) / w))
+    const bottom = Math.min(firstY + layer.height, Math.ceil((ctx.canvas.height - y0) / h))
     for (let row = top; row < bottom; row++) {
       for (let col = left; col < right; col++) {
         const raw =
-          (layer.editable ? board?.get(layer.name, col, row) : undefined) ??
-          layer.data[row * layer.width + col]
+          (layer.editable ? board?.get(layer.name, col, row) : undefined) ?? tileAt(layer, col, row) ?? 0
         // 清除四个高位，包括正交地图不使用的六边形旋转位。
         const gid = raw & 0x0fffffff
         if (!gid) continue
