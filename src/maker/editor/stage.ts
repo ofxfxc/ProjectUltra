@@ -163,7 +163,10 @@ export class Stage {
     if (pane === 'waves') {
       const w = draft.waves[index]
       const run = new WaveRun(p.project, 'dusk', index)
-      const at = 0.36 + (col * w.beat) / 1000 + (w.mode === 'guard' ? 21 : 32) / w.speed
+      const at =
+        w.chart && !w.chart.grid
+          ? Math.min(w.chart.duration / 3000, 1.35)
+          : 0.36 + (col * w.beat) / 1000 + (w.mode === 'guard' ? 21 : 32) / w.speed
       while (!run.done && run.arena.time < at) run.step(none)
       p.runWave(run, true)
     }

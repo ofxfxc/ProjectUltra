@@ -1,6 +1,8 @@
 /** @file 波次录像的保存、读回和定位。只在暂停或结束后校验，游戏逐帧运行时不反复模拟。 */
 import type { WaveRun, WaveTape } from '../../engine/index.ts'
 import { inspectTake, recordingFile, recordingLimit, Takes, type Take } from '../recording.ts'
+import { openChart } from './chart/panel.ts'
+import { title, translator } from './chart/ui.ts'
 import type { Matrix } from './matrix.ts'
 import type { Session } from './state.ts'
 import type { Label } from './labels.ts'
@@ -25,7 +27,15 @@ export class RunPanel {
     this.book = book
     this.grid = grid
     this.cue.onchange = () => this.locate()
-    button('run-cell').onclick = () => grid.focusTrace()
+    button('run-cell').onclick = () => {
+      const take = this.active ?? this.stored
+      const contact = take?.cues[this.cue.selectedIndex]
+      if (!take || !contact?.cue) return grid.focusTrace()
+      const { cue, frame } = contact
+      // 切回编辑时会重置当前录像控件。用已校验的独立按键快照重建接触，绝不复制运行中的实体。
+      book.refresh(false)
+      openChart(book, cue, { tape: take.tape, frame })
+    }
     button('run-replay').onclick = play
     button('run-keep').onclick = () => {
       if (!this.active) return
@@ -97,8 +107,10 @@ export class RunPanel {
     const contact = (this.active ?? this.stored)?.cues[this.cue.selectedIndex]
     const cell = this.grid.trace(contact?.cell)
     const button = el('run-cell')
-    button.hidden = !cell
-    if (cell) setText(button, this.book.tr('record.origin') + ' ' + cell)
+    const row = contact?.cue && this.book.score.chart?.cues.find((c) => c.id === contact.cue)
+    const name = row ? title(translator(this.book), row) : cell
+    button.hidden = !name
+    if (name) setText(button, this.book.tr('record.origin') + ' ' + name)
   }
 
   private draw(take: Take | undefined, live: boolean) {
