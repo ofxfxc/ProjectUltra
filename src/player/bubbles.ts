@@ -26,7 +26,7 @@ export interface BubbleStyle extends Typeface {
   maxWidth?: number
   padding?: number
   rows?: number
-  /** @brief 默认均衡单页短句，显式换行时始终尊重原稿。 */
+  /** @brief 默认按显式换行分段，均衡页内短段。不会把文字移到另一页。 */
   balance?: boolean
   align?: 'left' | 'center' | 'right'
   offset?: Partial<Point>

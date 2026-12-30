@@ -9,7 +9,7 @@ export interface TextArea {
   lineHeight: number
   rows: number
   measure: (value: string) => number
-  /** @brief 仅对无手动断行的单页短句均衡行宽，优先在句末换行。保留原页数和行数。 */
+  /** @brief 按作者手动断行分段，均衡页内短段的行宽。保留手动断点、页界和原有行数。 */
   balance?: boolean
 }
 
@@ -25,11 +25,10 @@ const join = (prev: string, next: string) =>
 
 /**
  * 在普通排版确定的行数内最小化行宽方差。句末可容许少量不等宽。
- * 只处理单页短句，长段旁白、超长词与手动断句沿用原有换行。
+ * 外层以手动换行分段，跨页旁白、超长词和作者手动指定的断点均保持原样。
  */
 function balance(glyphs: readonly Glyph[], sizes: number[], lines: number, area: TextArea) {
   const n = glyphs.length
-  if (lines < 2 || lines > 6 || n > 128 || glyphs.some((g) => g.value === '\n')) return
   const cuts = [0]
   const total = [0]
   for (let i = 0; i < n; i++) {
@@ -49,7 +48,8 @@ function balance(glyphs: readonly Glyph[], sizes: number[], lines: number, area:
       while (end && space.test(glyphs[end - 1].value)) end--
       if (!end) continue
       const mark = glyphs[end - 1].value
-      const bonus = endMark.test(mark) ? 6 : pauseMark.test(mark) ? 2 : 0
+      // 约一个半字的行宽偏差换取停顿处断句，仍不给长短悬殊的两行让路。
+    const bonus = endMark.test(mark) ? 10 : pauseMark.test(mark) ? 6 : 0
       for (const from of cuts) {
         if (from >= end) break
         const width = total[end] - total[from]
@@ -102,6 +102,24 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
   const pages: Letter[][] = [[]]
   let x = 0,
     row = 0
+  // 硬换行固定段落边界。只在同页、同行数内重排，字素序号仍指向整个原稿。
+  let first = 0,
+    firstRow = 0,
+    firstPage = pages[0],
+    offset = 0
+  function finish(end: number) {
+    const lines = row - firstRow + 1
+    if (!area.balance || pages.at(-1) !== firstPage || lines < 2 || lines > 6 || end - first > 128)
+      return
+    const part = balance(glyphs.slice(first, end), sizes.slice(first, end), lines, area)
+    if (!part) return
+    firstPage.length = offset
+    for (const letter of part) {
+      letter.index += first
+      letter.y += firstRow * lineHeight
+      firstPage.push(letter)
+    }
+  }
   function newline() {
     x = 0
     row++
@@ -113,8 +131,13 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
   for (let i = 0; i < glyphs.length; ) {
     const g = glyphs[i]
     if (g.value === '\n') {
+      finish(i)
       newline()
       i++
+      first = i
+      firstRow = row
+      firstPage = pages.at(-1)!
+      offset = firstPage.length
       continue
     }
     if (space.test(g.value) && (!x || x + sizes[i] > width)) {
@@ -136,7 +159,7 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
       x += sizes[i]
     }
   }
+  finish(glyphs.length)
   if (pages.length > 1 && !pages.at(-1)!.length) pages.pop()
-  if (area.balance && pages.length === 1) pages[0] = balance(glyphs, sizes, row + 1, area) ?? pages[0]
   return pages
 }

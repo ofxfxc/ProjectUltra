@@ -56,7 +56,7 @@ export const bubbles: BubbleTheme = {
 | `maxWidth` 与 `width` | 前者按最长一行收缩，后者指定固定宽度。尾尖另占空间。过大时被安全区约束 |
 | `height`、`rows`、`padding` | 固定高度、每页行数上限与内边距。设置过大时先限制到可读范围，再分页 |
 | `area`、`offset`、`tail` | 安全矩形、相对偏移与尾尖长度。默认避开队伍、下方菜单和说话者。自定义安全区后由作者检查遮挡 |
-| `balance`、`align` | 默认均衡不超过六行、128 个字素的单页短句。可关闭。长文、人工换行和多页内容保持原有顺序。对齐可选 `left`、`center`、`right` |
+| `balance`、`align` | 手动换行固定位置。默认在各段内均衡行宽，限同一页内不超过六行、128 个字素的小段。跨页段落仍逐行填满。可关闭。对齐可选 `left`、`center`、`right` |
 
 排版使用实际字体测量，尽量保留拉丁单词和中日标点组合。过长的单词按字素折行。按钮短标签使用 `fitLabel`，先缩小字号，仍放不下才省略。不要把整段译文塞进按钮，把解释放进提示或对白。
 
@@ -94,7 +94,7 @@ export function protectParty(scope: GameScope) {
 }
 ```
 
-这里假定场景与屏幕一一对应。相机滚动时先减去视口偏移，透视镜头使用 `Projection.project`。空的 `speaker` 或 `nameSize: 0` 会让出姓名行。默认均衡单页短句，保留手动换行和每个字的时序。需要逐行填满时可设 `balance: false`。
+这里假定场景与屏幕一一对应。相机滚动时先减去视口偏移，透视镜头使用 `Projection.project`。空的 `speaker` 或 `nameSize: 0` 会让出姓名行。默认分别均衡手动断行之间的短段，保留页界、原有行数与字素在原稿中的序号。需要逐行填满时可设 `balance: false`。
 
 自制宿主使用 `prepareSpeech` 把页界交给打字机，绘制时调用 `balloon`。只绘制不推进逻辑。更换字库后调用 `invalidateBubble(context)` 和 `DialogueBox.invalidate()`，下一次布局会重新测量。标准播放器会响应浏览器的字体加载完成事件。
 

@@ -246,6 +246,10 @@ test('短句均衡只移动合法断点，保留标点、字素、声线、显�
   assert.deepEqual(split('别挂。就再听七秒。'), ['别挂。', '就再听七秒。'])
   assert.deepEqual(split('别挂。就再听七秒。', { balance: false }), ['别挂。就再听七', '秒。'])
   assert.deepEqual(split('别挂。就再听七\n秒。'), ['别挂。就再听七', '秒。'])
+  assert.deepEqual(split('可这只灯蛾，每到第七声，就抱住钟舌不松爪。', { width: 19 }), [
+    '可这只灯蛾，每到第七声，',
+    '就抱住钟舌不松爪。',
+  ])
   assert.deepEqual(split('Hold on for me.', { width: 12 }), ['Hold on', 'for me.'])
   assert.deepEqual(split('つないで。あと七秒。'), ['つないで。', 'あと七秒。'])
   for (const value of [
@@ -264,4 +268,30 @@ test('短句均衡只移动合法断点，保留标点、字素、声线、显�
       assert.ok(g.x < area.width)
     }
   }
+})
+
+test('硬换行之间分别均衡，不吞掉空行、样式和页界，不给跨页段落重新分页', () => {
+  const area = { width: 8, lineHeight: 12, rows: 4, balance: true, measure: () => 1 }
+  const glyphs = typeset('喂。\n{color:#ac37eb}别挂。就再听七秒。\n\nHold on for me.\n好。')
+  const pages = paginate(glyphs, area)
+  const row = (p, y) =>
+    p
+      .filter((g) => g.y === y * 12)
+      .map((g) => g.value)
+      .join('')
+  assert.equal(pages.length, 2)
+  assert.deepEqual(
+    [0, 1, 2, 3].map((i) => row(pages[0], i)),
+    ['喂。', '别挂。', '就再听七秒。', ''],
+  )
+  assert.deepEqual(
+    [0, 1, 2].map((i) => row(pages[1], i)),
+    ['Hold on', 'for me.', '好。'],
+  )
+  for (const { index, x, y, ...g } of pages.flat()) {
+    assert.deepEqual(g, glyphs[index])
+    assert.ok(x >= 0 && x < 8 && y >= 0 && y < 48)
+  }
+  const long = typeset('上\n界\n之\n别挂。就再听七秒。\n下')
+  assert.deepEqual(paginate(long, area), paginate(long, { ...area, balance: false }))
 })

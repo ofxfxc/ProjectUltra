@@ -8,7 +8,7 @@ export interface DialogueStyle extends Typeface {
   bounds?: Partial<Rect>
   /** @brief 在上、下方选择遮挡面积较小的一侧。矩形用屏幕像素表示，显式 bounds.y 优先。 */
   avoid?: readonly Readonly<Rect>[]
-  /** @brief 均衡没有手工断行的单页短句。默认开启，false 沿用逐行填满。 */
+  /** @brief 均衡每个手动断行内部的短段。默认开启，false 沿用逐行填满。 */
   balance?: boolean
   portraitSize?: number
   /** @brief 设为零时隐藏姓名并让正文使用该行。 */
