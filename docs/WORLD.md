@@ -177,6 +177,23 @@ export function crossingWithFriends(world: World) {
 
 `world.focus` 同时提供当前的 NPC、命中规则和距离。默认交互距离为 68，优先级为 0。可在 `NPC.interaction` 修改 `reach`、`priority`、`promptX` 与 `promptY`，或注册 `world.interactions.patch` 查询当前进度后返回新规则。主动触发使用 `world.interact(id)`。进行中的对白不会被覆盖。
 
+`drawPrompt` 用 768 × 432 逻辑像素显示焦点位置的按键和名称。它先量取本地化字宽，再避开队伍、附近的 NPC 和你指定的区域。位置实在放不下时会优先保护角色。手填的 `promptX` 或 `promptY` 改用固定锚点，只做屏幕边界约束。把下面的函数接在自己的地图绘制末尾，可给目标栏留出空间。
+
+```ts
+import type { Game } from 'project-ultra'
+import { drawPrompt, type Ink } from 'project-ultra/kit'
+
+export function mapHint(c: Ink, game: Game) {
+  drawPrompt(c, game, {
+    key: 'Z',
+    maxWidth: 190,
+    avoid: [{ x: 10, y: 10, w: 184, h: 52 }],
+  })
+}
+```
+
+无按键的界面可传 `key: ''`。自绘时传 `draw(ctx, layout, game)`，其中 `layout` 带有已排好的文字、字体、框和 NPC。只需位置数据可用 `layoutPrompt`，或在其他 768 × 432 场景用 `placePrompt` 并自行提供脚底坐标与避让区。自定义画面应与实际绑定的交互按键一致。
+
 用 `Project.prefabs` 声明模板，再以 `world.place` 创建实例。模板可以生成对白、标签、巡逻行为和接触规则。ID 在房间内唯一，允许替换原对象。`world.remove` 写入离场标记，`world.resetObject` 恢复原配置。自定义地图要为新物件提供绘图逻辑。
 
 场景变化先发出 `room:before`。离开和进入分别使用 `room:leave` 与 `room:enter`。局部监听和动效挂在 `world.scene` 或 `api.forRooms` 传给你的作用域上。路人的视线、范围、持续停留和离开用 `watch` 描述。[可跨存档的投递例子](EVENTS.md) · [真实地图中的接线台](../src/example/relay/station.ts)。

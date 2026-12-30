@@ -1,7 +1,14 @@
 /** @file 可选的原创像素画素材与绘制工具。导入时不创建画布，不依赖示例剧本。 */
-import type { Game } from '../engine/index.ts'
+import { drawPrompt } from './prompt.ts'
+export {
+  drawPrompt,
+  layoutPrompt,
+  placePrompt,
+  type PromptOptions,
+  type PromptLayout,
+} from './prompt.ts'
 import type { Theme } from '../player/index.ts'
-import { text, frame, type Ink } from '../player/paint.ts'
+import type { Ink } from '../player/paint.ts'
 import { sky, twinkle } from './art/sky.ts'
 import { tower, light } from './art/tower.ts'
 import { island } from './art/island.ts'
@@ -49,17 +56,6 @@ export function drawHarbor(c: Ink, t: number, brightness = 1) {
   light(p, 274, 132, t, brightness)
   twinkle(p, t)
   c.restore()
-}
-
-/** @brief 在可交互对象上方显示本地化姓名。 */
-export function drawPrompt(c: Ink, g: Game) {
-  const target = g.world.focus
-  if (!target || g.world.dialogue || g.shop) return
-  const { npc: n, rules } = target
-  const x = Math.min(676, Math.max(92, n.x + (rules.promptX ?? 0))),
-    y = Math.max(23, Math.min(409, n.y + (rules.promptY ?? -103), g.world.hero.y - 95))
-  frame(c, x - 84, y - 18, 168, 36, '#fff', '#000', 3)
-  text(c, 'Z  ' + g.i18n.resolve(n.name), x, y, 19, '#ffdb63', 'center', 154)
 }
 
 /** @brief 可局部替换的主题。前三名角色有各自造型，更多成员使用旅人配色，NPC 头像键为 guide。 */
