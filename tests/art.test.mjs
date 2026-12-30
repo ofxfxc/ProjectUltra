@@ -1,6 +1,7 @@
 /** @file 自带像素和动作的离线图集。 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { drawAsset, sampleSprite, prepareSprite } from '../src/player/index.ts'
 import { Animator, spriteGrid } from '../src/engine/index.ts'
 import {
   createSpriteAsset,
@@ -86,5 +87,75 @@ test('错误定位到图集、标签和帧。拒绝非像素数据、超大图�
     const b = JSON.parse(JSON.stringify(a))
     b.clips.idle.frames[1][key] = invalid
     assert.throws(() => readSpriteAsset(b), /clips\.idle\.1\./)
+  }
+})
+
+test('按动作或时间采样。朝向、别名及回退独立，播到一次出招末尾不闪回', () => {
+  const { raster, clips } = artist()
+  clips.idle.pingPong = true
+  const asset = createSpriteAsset(raster, clips)
+  const request = [{ name: 'hurt', seconds: 0.25, mirror: true }, { name: 'idle' }]
+  const first = sampleSprite(asset, request, 0.11, { aliases: { hurt: 'hit' }, fit: { w: 25, h: 19 } })
+  assert.deepEqual(first.frame, { x: 12, y: 4, w: 4, h: 4 })
+  assert.equal(first.options.scale, 4)
+  assert.ok(first.options.flipX)
+  const next = sampleSprite(asset, request, 0.11)
+  assert.equal(next.name, 'idle')
+  assert.equal(next.frame.x, 4)
+  assert.equal(next.options.flipX, false)
+  assert.equal(sampleSprite(asset, [{ name: 'idle', progress: 1 }], 0).frame.x, 4)
+  assert.equal(sampleSprite(asset, [{ name: 'idle', progress: 0.69 }], 0).frame.x, 8)
+  assert.equal(sampleSprite(asset, [], 0.05, { rate: 2 }).frame.x, 4)
+  assert.equal(
+    sampleSprite(asset, request, 0, { flipX: true, aliases: { hurt: 'hit' } }).options.flipX,
+    false,
+  )
+  assert.throws(() => sampleSprite(asset, [], 0, { fit: { w: 0, h: 1 } }), /style/)
+})
+
+test('同图的多个对象只解一次纹理。脚底贴图和中心贴图共享纹理，透明裁切不改变缩放基准', () => {
+  const { raster, clips } = artist()
+  clips.hit.frames[1].value.trim = { x: 3, y: 4, w: 8, h: 12 }
+  const a = createSpriteAsset(raster, clips)
+  let count = 0
+  const calls = []
+  const c = {
+    save() {},
+    restore() {},
+    translate(...v) {
+      calls.push(v)
+    },
+    drawImage(image, ...v) {
+      calls.push(v)
+    },
+  }
+  const ctx = {
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: (p) => {
+      count++
+      assert.deepEqual(p.data, raster.data)
+    },
+  }
+  const old = globalThis.document
+  try {
+    globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
+    prepareSprite(a)
+    const fit = { w: 48, h: 40 }
+    for (const anchor of [
+      { x: 0.5, y: 1 },
+      { x: 0.5, y: 0.5 },
+    ]) {
+      drawAsset(c, a, 20, 31, [{ name: 'hit', seconds: 0.25 }], 3, { fit, anchor })
+    }
+    assert.equal(count, 1)
+    assert.deepEqual(calls, [
+      [20, 31],
+      [12, 4, 4, 4, -3, -24, 12, 12],
+      [20, 31],
+      [12, 4, 4, 4, -3, -6, 12, 12],
+    ])
+  } finally {
+    if (old === undefined) delete globalThis.document
+    else globalThis.document = old
   }
 })

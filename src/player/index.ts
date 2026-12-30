@@ -687,3 +687,11 @@ export {
   type InventoryCardContext,
   type InventoryCardView,
 } from './inventory-cards.ts'
+export {
+  prepareSprite,
+  sampleSprite,
+  drawAsset,
+  type AssetStyle,
+  type SpriteRequest,
+  type SpriteSample,
+} from './sprite-art.ts'

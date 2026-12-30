@@ -1,0 +1,155 @@
+/** @file 已验证的离线角色图集。只按时间采样，暂停、回放和多次重绘都不会改变剧情游标。 */
+import { readSpriteAsset, spritePixels, type SpriteAsset } from '../author/art.ts'
+import { Animator, type SpriteFrame } from '../engine/index.ts'
+import { drawSprite, type SpriteOptions } from './sheet.ts'
+import type { Ink } from './paint.ts'
+
+/** @brief 依次尝试一组姿势。seconds 是动作局部秒数，progress 可用于将一个完整周期对齐到出招阶段。 */
+export interface SpriteRequest {
+  name: string
+  seconds?: number
+  progress?: number
+  mirror?: boolean
+}
+
+/** @brief 每个对象的绘制参数。同一图集可以有不同的名称映射、翻转、速度与缩放。 */
+export interface AssetStyle extends SpriteOptions {
+  aliases?: Readonly<Record<string, string>>
+  rate?: number
+  /** @brief scale 未指定时，按未裁切帧在此区域内等比缩放。放大时取整数像素倍数。 */
+  fit?: { w: number; h: number }
+}
+
+/** @brief 已选中的动作、单帧和实际绘制参数。可供调试、点击检测和自定义层复用。 */
+export interface SpriteSample {
+  name: string
+  frame: SpriteFrame
+  seconds: number
+  options: SpriteOptions
+}
+
+type Compiled = {
+  defaultClip: string
+  animator: Animator<SpriteFrame>
+  lengths: Map<string, number>
+  width: number
+  height: number
+  image?: HTMLCanvasElement
+}
+const records = new WeakMap<SpriteAsset, Compiled>()
+
+function compiled(sheet: SpriteAsset) {
+  const cached = records.get(sheet)
+  if (cached) return cached
+  const { clips } = sheet
+  const lengths = new Map<string, number>()
+  let width = 1,
+    height = 1
+  for (const [name, clip] of Object.entries(clips)) {
+    let length = 0
+    for (const [i, f] of clip.frames.entries()) {
+      const size = f.value.trim ?? f.value
+      width = Math.max(width, size.w)
+      height = Math.max(height, size.h)
+      length += f.duration
+      if (clip.pingPong && i > 0 && i < clip.frames.length - 1) length += f.duration
+    }
+    lengths.set(name, length)
+  }
+  const defaultClip = lengths.has('idle')
+    ? 'idle'
+    : lengths.has('default')
+      ? 'default'
+      : Object.keys(clips)[0]
+  const record: Compiled = {
+    animator: new Animator(clips, defaultClip),
+    defaultClip,
+    width,
+    height,
+    lengths,
+  }
+  records.set(sheet, record)
+  return record
+}
+
+function surface(asset: SpriteAsset, record: Compiled) {
+  if (record.image) return record.image
+  const raster = spritePixels(asset)
+  const image = document.createElement('canvas')
+  image.width = raster.width
+  image.height = raster.height
+  const ctx = image.getContext('2d')
+  if (!ctx) throw new Error('sprite.canvas')
+  const pixels = ctx.createImageData(raster.width, raster.height)
+  pixels.data.set(raster.data)
+  ctx.putImageData(pixels, 0, 0)
+  return (record.image = image)
+}
+
+/** @brief 在加载场景内预热共享纹理。不会改变动作或逻辑时钟。 */
+export function prepareSprite(asset: SpriteAsset): void {
+  const sheet = readSpriteAsset(asset)
+  surface(sheet, compiled(sheet))
+}
+
+function fit(style: AssetStyle, width: number, height: number) {
+  if (style.scale !== undefined) return style.scale
+  if (!style.fit) return 1
+  const scale = Math.min(style.fit.w / width, style.fit.h / height)
+  return scale > 1 ? Math.floor(scale) : scale
+}
+
+/**
+ * @brief 选择第一个可用的动作。若都缺失，按 idle、default、首个标签的顺序回退。
+ * @details 每个请求可有不同的时钟。缺少受击图时，回退到待机图也能继续原本的呼吸节奏。
+ */
+export function sampleSprite(
+  asset: SpriteAsset,
+  poses: readonly SpriteRequest[],
+  time: number,
+  style: AssetStyle = {},
+): SpriteSample {
+  const sheet = readSpriteAsset(asset)
+  const record = compiled(sheet)
+  let name = record.defaultClip,
+    at = time * (style.rate ?? 1),
+    mirror = false
+  const { aliases, rate = 1 } = style
+  for (const req of poses) {
+    const key = aliases && Object.hasOwn(aliases, req.name) ? aliases[req.name] : req.name
+    const length = record.lengths.get(key)
+    if (length === undefined) continue
+    name = key
+    mirror = req.mirror ?? false
+    if (req.progress !== undefined) {
+      // 在阶段末端停在本周期末帧，避免一帧闪回起手或跳过命中。
+      at = Math.min(length - 1e-8, Math.max(0, req.progress) * length)
+    } else at = (req.seconds ?? time) * rate
+    break
+  }
+  const scale = fit(style, record.width, record.height)
+  if (!Number.isFinite(scale) || scale <= 0 || !Number.isFinite(rate) || rate <= 0)
+    throw new RangeError('sprite.style')
+  return {
+    name,
+    seconds: at,
+    frame: record.animator.sample(name, at),
+    options: { anchor: style.anchor, flipX: mirror !== !!style.flipX, flipY: style.flipY, scale },
+  }
+}
+
+/** @brief 在给定脚底或锚点绘制一帧。多个角色共享纹理和动画数据，姿势与时间互不影响。 */
+export function drawAsset(
+  c: Ink,
+  asset: SpriteAsset,
+  x: number,
+  y: number,
+  poses: readonly SpriteRequest[],
+  time: number,
+  style?: AssetStyle,
+): SpriteSample {
+  const sheet = readSpriteAsset(asset)
+  const pick = sampleSprite(sheet, poses, time, style)
+  drawSprite(c, surface(sheet, compiled(sheet)), pick.frame, x, y, pick.options)
+  return pick
+}
