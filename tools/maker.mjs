@@ -5,6 +5,21 @@ import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { createKit } from './maker/kit.mjs'
 
+/** @brief 将各面板样式按声明顺序内联，生成的创作页无需外部样式表。 */
+export async function makerStyles() {
+  const { outputFiles } = await build({
+    entryPoints: ['src/maker/maker.css'],
+    bundle: true,
+    minifyWhitespace: true,
+    charset: 'utf8',
+    legalComments: 'none',
+    write: false,
+  })
+  if (outputFiles.length !== 1 || /@import\b/.test(outputFiles[0].text))
+    throw Error('创作页样式必须全部内联')
+  return outputFiles[0].text
+}
+
 /** @brief 使用刚打好的本地 TGZ 和同提交源码组装单页。 */
 export async function buildMaker(tarball) {
   const kit = await createKit(tarball)
@@ -19,7 +34,7 @@ export async function buildMaker(tarball) {
     legalComments: 'none',
     write: false,
   })
-  const styles = await readFile('src/maker/maker.css', 'utf8')
+  const styles = await makerStyles()
   const markup = await readFile('src/maker/page.html', 'utf8')
   const page = markup
     .replace(
