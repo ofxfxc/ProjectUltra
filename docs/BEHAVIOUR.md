@@ -10,6 +10,51 @@
 | 这一刻实际往哪里走 | [npc:drive 与 npc:motion](WORLD.md#临时接管-npc) |
 | 换房后还留下什么东西 | [地图物件、格子、剧情变量](WORLD.md) |
 
+## 按需求选择行动
+
+用 `UtilityAI` 分别计算候选的分数。以下规则可以交给任何一个移动角色，每个角色拥有自己的选择、保持时间和冷却。用特定对象的作用域安装，以便在移除对象时自动解绑。
+
+```ts
+import { UtilityAI, type ObjectLife } from 'project-ultra'
+
+interface Senses {
+  distance: number
+  storm: boolean
+}
+
+export function attachScout(life: ObjectLife) {
+  const { scope, world } = life
+  const brain = new UtilityAI<Senses>(scope, {
+    id: 'scout/' + life.id,
+    snapshots: world.snapshots,
+    margin: 8,
+    actions: {
+      guard: { score: 40 },
+      greet: {
+        score: s => s.storm ? false : 120 - s.distance / 2,
+        hold: 0.6,
+        cooldown: 1.5,
+      },
+      shelter: { score: s => s.storm ? 150 : false },
+    },
+  })
+  scope.on('npc:drive', ({data}) => {
+    const { x, y } = data.actor
+    const action = brain.decide({
+      distance: Math.hypot(world.hero.x - x, world.hero.y - y),
+      storm: world.has('storm'),
+    }, data.dt)
+    if (action === 'greet') data.order = { facing: x < world.hero.x ? 'right' : 'left' }
+    if (action === 'shelter') data.order = { goal: { x: 460, y: 330 }, speed: 120 }
+  }, { target: life.id })
+  return brain
+}
+```
+
+`decide(input, dt)` 中 `dt` 是距上次决策经过的时间。地图可以用秒，回合制可每回合传 1。`hold` 是最短持续时间，候选返回 `false` 会立即失效，允许紧急中断。`cooldown` 从离开动作开始，`margin` 用于防止相近分数来回切换。相同分数优先当前动作，其次按声明顺序。没有可用项时返回 `undefined`。
+
+读取 `brain.scores` 可以区分正常、冷却、排除和评分错误。临时效果可用 `brain.scoring.patch` 叠加评分。在 `ai:before` 改选可用动作或取消切换，用 `ai:change` 监听真正改变的结果。评分函数只读取信息，副作用留给提交后的事件，动画就不会在每次评估时反复从第一帧开始。
+
 ## 把每段行为绑定到状态
 
 给地图里的移动角色加上 `tags: ['watch']` 和 `patrol: {}`。站岗时往返两个动作。任何一个站岗动作都能响应火警，离岗时撤销站岗期间创建的所有监听。

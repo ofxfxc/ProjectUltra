@@ -47,6 +47,18 @@
     "en": "The activity ended. Inspect its reason and result.",
     "ja": "一時イベントが終了しました。終了理由と結果を参照できます。"
   },
+  "ai:before": {
+    "target": "agent.id",
+    "cancel": true,
+    "en": "Change a proposed decision to another available action or veto it.",
+    "ja": "行動の変更を中止したり、選択可能な他の行動に変更したりできます。"
+  },
+  "ai:change": {
+    "target": "agent.id",
+    "cancel": false,
+    "en": "The chosen action changed. Inspect the final scores and previous action.",
+    "ja": "行動が切り替わりました。前の行動と評価結果を確認できます。"
+  },
   "arena:create": {
     "target": "arena",
     "cancel": false,
