@@ -13,7 +13,7 @@
 安装 Node.js 22.18 以上版本，推荐 24。在本目录打开终端，运行以下命令。
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -44,7 +44,7 @@ npm run dev
 
 To ship trusted standalone plugins, put them in `plugins/` and list the filenames in `plugins.json`, for example `["intercom.mjs"]`. Build and verify the offline page. Scripts run with page permissions. Save slots are separate for each set of plugin IDs. Check redistribution rights and retain notices.
 
-Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm install` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/map.ts` for map rendering. Run `npm run build` to bundle the offline page.
+Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm ci` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/map.ts` for map rendering. Run `npm run build` to bundle the offline page.
 
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
@@ -52,7 +52,7 @@ To check size and optionally compress the single HTML file, run `npm run build -
 
 配布許可がある信頼済みの単一ファイルプラグインを `plugins/` に置き、`plugins.json` に `["intercom.mjs"]` のように記入します。ビルド後にオフラインで起動を確認してください。プラグインはページと同じ権限で実行されます。セーブ枠はプラグイン ID の組み合わせごとに分かれます。
 
-ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm install`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、マップの描画は `src/map.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
+ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm ci`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、マップの描画は `src/map.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
 
 単一ページのサイズを調べて必要に応じて圧縮するには `npm run build -- --outdir=dist/web --inline=auto --report` を実行します。古いブラウザーには標準版を使います。関数名に依存する拡張を使う場合は `--minify=safe` を指定してください。
 

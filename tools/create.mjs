@@ -6,7 +6,7 @@ const target = process.argv[2] ?? 'my-game'
 try {
   const dir = await scaffold(target)
   console.log(
-    '已创建 ' + dir + '\n进入新目录后运行 npm install 和 npm run dev。使用 npm run build 生成离线单页。',
+    '已创建 ' + dir + '\n进入新目录后运行 npm ci 和 npm run dev。使用 npm run build 生成离线单页。',
   )
 } catch (error) {
   if (error.code !== 'EEXIST') throw error

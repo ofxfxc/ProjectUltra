@@ -55,6 +55,7 @@ export async function createKit(tarball) {
       '.gitignore',
       ...starterScripts,
       'package.json',
+      'package-lock.json',
     ]) {
       files[path] = await readFile(join(folder, path), 'utf8')
     }

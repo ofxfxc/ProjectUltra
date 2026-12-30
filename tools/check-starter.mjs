@@ -14,7 +14,7 @@ export async function checkStarter(tarball, onReady) {
     const target = await scaffold(join(temp, 'My Game'), tarball)
     await assert.rejects(scaffold(target), { code: 'EEXIST' })
     assert.match(await readFile(join(target, 'src/project.ts'), 'utf8'), /'ultra-my-game'/)
-    npm(['install', '--package-lock', '--prefer-offline', '--no-audit', '--no-fund'], target)
+    npm(['ci', '--prefer-offline', '--no-audit', '--no-fund'], target)
     npm(['run', 'build'], target)
     await playStarter(join(target, 'index.html'))
     npm(

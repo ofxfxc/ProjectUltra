@@ -143,7 +143,7 @@ async function maker({ page, dir, open, download, boot }) {
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, data)
   }
-  npm(['install', '--no-audit', '--no-fund', '--prefer-offline'], folder)
+  npm(['ci', '--no-audit', '--no-fund', '--prefer-offline'], folder)
   npm(['run', 'build', '--', '--inline=auto'], folder)
   const rebuilt = await readFile(join(folder, 'index.html'))
   assert.equal(await boot(rebuilt), id)

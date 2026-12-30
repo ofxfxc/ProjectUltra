@@ -105,5 +105,6 @@ export function gameArchive(d: Draft, kit: Kit, plugins: readonly PluginSource[]
       plugins.map(({ name }, i) => names[i] + '    ' + name).join('\n') + '\n',
     )
   }
-  return zipSync(files, { level: 3 })
+  // ZIP 用本地日历字段。相同稿件与工具链在不同时区或时刻导出应得到同一份字节。
+  return zipSync(files, { level: 3, mtime: new Date(2000, 0, 1) })
 }

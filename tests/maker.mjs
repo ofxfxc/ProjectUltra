@@ -1,4 +1,5 @@
 /** @file 浏览器操作创作页，全程封锁外网；导出文件用独立目录、独立浏览器验收。 */
+import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { join, dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -333,6 +334,13 @@ async function studio(page, html, root) {
   await open('export.html', file)
   await page.waitForFunction((t) => document.querySelector('#edit-title').value === t, title)
   const entries = unzipSync(zip)
+  const lock = JSON.parse(Buffer.from(entries['package-lock.json']).toString())
+  const library = lock.packages['node_modules/project-ultra']
+  const lib = entries[library.resolved.slice('file:'.length)]
+  assert.equal(library.integrity, 'sha512-' + createHash('sha512').update(lib).digest('base64'))
+  assert.deepEqual(Object.keys(lock.packages[''].devDependencies).sort(), ['esbuild', 'typescript'])
+  for (const platform of ['darwin-arm64', 'win32-x64', 'linux-arm64', 'linux-x64'])
+    assert.ok(lock.packages['node_modules/@esbuild/' + platform].integrity)
   assert.deepEqual(Buffer.from(entries['index.html']), file)
   assert.deepEqual(importFile(Buffer.from(entries['src/draft.json']).toString()), back)
   for (const [name, data] of Object.entries(entries)) {
@@ -362,7 +370,7 @@ try {
   }
   const game = join(tmp, 'index.html')
   await playStarter(game)
-  npm(['install', '--no-audit', '--no-fund', '--prefer-offline'], tmp)
+  npm(['ci', '--no-audit', '--no-fund', '--prefer-offline'], tmp)
   npm(['run', 'build'], tmp)
   await playStarter(game)
   console.log('PASS 浏览器导出的单页与重新编译的两波工程均已离线通关')

@@ -2,6 +2,7 @@
 import { access, copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { notices, fontPath } from './notices.mjs'
+import { starterLock } from './starter-lock.mjs'
 import { packTo } from './npm.mjs'
 
 /** @brief 源工程、浏览器导出和发行 ZIP 共用同一份构建脚本清单。 */
@@ -49,5 +50,7 @@ export async function scaffold(target, tarball) {
     devDependencies: { esbuild, typescript },
   }
   await writeFile(join(root, 'package.json'), JSON.stringify(config, null, 2) + '\n')
+  const lock = await starterLock(config, pkg, archive)
+  await writeFile(join(root, 'package-lock.json'), JSON.stringify(lock, null, 2) + '\n')
   return root
 }
