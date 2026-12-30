@@ -306,8 +306,10 @@ export function drawParty(
         for (let k = 0; k < row.length; k++) {
           const color = palette[row[k]]
           if (!color) continue
+          const start = k
+          while (row[k + 1] === row[start]) k++
           c.fillStyle = color
-          c.fillRect(x + k, y + j, 1, 1)
+          c.fillRect(x + start, y + j, k - start + 1, 1)
         }
       })
     }

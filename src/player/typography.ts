@@ -18,6 +18,8 @@ export function fontFace(size: number, font?: string) {
   return size + 'px ' + (font ? font + ',' : '') + fallbackFonts
 }
 
+const minimum = (size: number) => Math.min(size, Math.max(12, Math.floor(size * 0.75)))
+
 const splitter =
   typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
@@ -29,42 +31,46 @@ export function fitLabel(
   value: string,
   width: number,
   size: number,
-  min = Math.min(size, Math.max(12, Math.floor(size * 0.75))),
+  min = minimum(size),
   font?: string,
 ) {
   const original = c.font
-  let shown = limit(size, 18, 1, 256)
-  const lower = limit(min, 12, 1, shown)
   try {
-    c.font = fontFace(shown, font)
-    if (!(width > 0) || !value) return { value: '', size: shown, width: 0 }
-    let used = c.measureText(value).width
-    if (used > width && shown > lower) {
-      shown = limit(Math.floor((shown * width) / used), lower, lower, shown - 1)
-      c.font = fontFace(shown, font)
-      used = c.measureText(value).width
-      while (used > width && shown > lower) {
-        c.font = fontFace(--shown, font)
-        used = c.measureText(value).width
-      }
-    }
-    if (used <= width) return { value, size: shown, width: used }
-    const ellipsis = '…'
-    if (c.measureText(ellipsis).width > width) return { value: '', size: shown, width: 0 }
-    const chars = splitter ? Array.from(splitter.segment(value), (s) => s.segment) : Array.from(value)
-    let lo = 0,
-      hi = chars.length
-    const prefix = (n: number) => chars.slice(0, n).join('').trimEnd() + ellipsis
-    while (lo + 1 < hi) {
-      const mid = (hi + lo) >> 1
-      if (c.measureText(prefix(mid)).width <= width) lo = mid
-      else hi = mid
-    }
-    const result = prefix(lo)
-    return { value: result, size: shown, width: c.measureText(result).width }
+    return measure(c, value, width, size, min, font)
   } finally {
     c.font = original
   }
+}
+
+function measure(c: Ink, value: string, width: number, size: number, min: number, font?: string) {
+  let shown = limit(size, 18, 1, 256)
+  const lower = limit(min, 12, 1, shown)
+  c.font = fontFace(shown, font)
+  if (!(width > 0) || !value) return { value: '', size: shown, width: 0 }
+  let used = c.measureText(value).width
+  if (used > width && shown > lower) {
+    shown = limit(Math.floor((shown * width) / used), lower, lower, shown - 1)
+    c.font = fontFace(shown, font)
+    used = c.measureText(value).width
+    while (used > width && shown > lower) {
+      c.font = fontFace(--shown, font)
+      used = c.measureText(value).width
+    }
+  }
+  if (used <= width) return { value, size: shown, width: used }
+  const ellipsis = '…'
+  if (c.measureText(ellipsis).width > width) return { value: '', size: shown, width: 0 }
+  const chars = splitter ? Array.from(splitter.segment(value), (s) => s.segment) : Array.from(value)
+  let lo = 0,
+    hi = chars.length
+  const prefix = (n: number) => chars.slice(0, n).join('').trimEnd() + ellipsis
+  while (lo + 1 < hi) {
+    const mid = (hi + lo) >> 1
+    if (c.measureText(prefix(mid)).width <= width) lo = mid
+    else hi = mid
+  }
+  const result = prefix(lo)
+  return { value: result, size: shown, width: c.measureText(result).width }
 }
 
 /** @brief 使用与排版相同的字体栈和省略规则绘制一行。返回最终尺寸，供光标、装饰和命中区域使用。 */
@@ -79,8 +85,7 @@ export function label(
   font?: string,
   align: CanvasTextAlign = 'left',
 ) {
-  const fit = fitLabel(c, value, width, size, undefined, font)
-  c.font = fontFace(fit.size, font)
+  const fit = measure(c, value, width, size, minimum(size), font)
   c.fillStyle = color
   c.textAlign = align
   c.textBaseline = 'middle'

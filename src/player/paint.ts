@@ -52,10 +52,17 @@ export function stamp(
   color: string,
 ) {
   c.fillStyle = color
-  shape.forEach((row, j) => {
-    for (let i = 0; i < row.length; i++)
-      if (row[i] === '#') c.fillRect(Math.round(x + i * scale), Math.round(y + j * scale), scale, scale)
-  })
+  const runs = Number.isInteger(scale)
+  for (let j = 0; j < shape.length; j++) {
+    const row = shape[j]
+    const top = Math.round(y + j * scale)
+    for (let i = 0; i < row.length; i++) {
+      if (row[i] !== '#') continue
+      const start = i
+      if (runs) while (row[i + 1] === '#') i++
+      c.fillRect(Math.round(x + start * scale), top, (i - start + 1) * scale, scale)
+    }
+  }
 }
 
 /** @brief 绘制逐渐变细的四角星。 */

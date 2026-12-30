@@ -19,7 +19,7 @@ test('空心像素护盾有双峰、凹口与尖端，默认不画碰撞圆。�
   const c = new Proxy(
     {
       fillRect(x, y, w, h) {
-        if (w === 2 && h === 2) rects.push([x, y])
+        if (h === 2) for (let i = 0; i < w; i += 2) rects.push([x + i, y])
       },
       arc(x, y, r) {
         radii.push(r)
