@@ -28,6 +28,16 @@ const scriptLimit = 256 * 1024
 const extraLimit = 96 * 1024
 const libraryLimit = 3 * 1024 * 1024
 
+// 只按校验后能保留的内容增加导入额度。隐藏的冗余字段不能借时间轴突破旧剧本的限制。
+const chartsLimit = 768 * 1024
+function chartSpace(d: Draft) {
+  const charts = d.waves.flatMap((w) => (w.chart ? [w.chart] : []))
+  if (!charts.length) return 0
+  const bytes = strToU8(JSON.stringify(charts).replaceAll('<', '\\u003c')).length
+  if (bytes > chartsLimit) throw Error('size')
+  return bytes
+}
+
 function castSpace(d: Draft) {
   if (!d.lineups && !members(d).some((x) => x.role.actSet)) return d.foes?.length ? extraLimit : 0
   const bytes = strToU8(
@@ -45,11 +55,17 @@ export function importFile(source: string) {
   if (at < 0) throw Error('format')
   const end = start.indexOf(suffix, at + prefix.length)
   const size = end - at - prefix.length
-  if (end < 0 || size > scriptLimit * maxRooms + libraryLimit + maxSpeech.bytes + artLimits.bytes)
+  if (
+    end < 0 ||
+    size > scriptLimit * maxRooms + chartsLimit + libraryLimit + maxSpeech.bytes + artLimits.bytes
+  )
     throw Error('size')
   const copy = readDraft(JSON.parse(start.slice(at + prefix.length, end)))
   const limit =
-    scriptLimit * (1 + (copy.rooms?.length ?? 0)) + castSpace(copy) + speechBytes(scenery(copy))
+    scriptLimit * (1 + (copy.rooms?.length ?? 0)) +
+    castSpace(copy) +
+    chartSpace(copy) +
+    speechBytes(scenery(copy))
   if (size > limit && (!copy.art || size > limit + artBytes(copy.art))) throw Error('size')
   return copy
 }
@@ -198,6 +214,7 @@ export function gamePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = 
   const data = publicDraft(d)
   if (issue(data)) throw Error('text')
   castSpace(data)
+  chartSpace(data)
   const raw = JSON.stringify(data).replaceAll('<', '\\u003c')
   const title = d.lines[d.locale].title
     .replaceAll('&', '&amp;')

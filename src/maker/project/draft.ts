@@ -5,6 +5,8 @@ import type { Lineup } from './lineups.ts'
 import { readLineups } from './read-lineups.ts'
 import { readAtlas, type Atlas } from './atlas.ts'
 import { readBattleLook, type BattleLook } from '../../player/index.ts'
+import { controls, type Chart } from './chart/model.ts'
+import { readChart } from './chart/read.ts'
 import type { SoulMode } from '../../engine/index.ts'
 import { integer, valid, pick, object, languages, menus, type Locale } from './schema.ts'
 export { languages, menus, type Locale } from './schema.ts'
@@ -18,15 +20,7 @@ export { ranges, textLimits } from './limits.ts'
 export type Field = keyof typeof textLimits
 export type Lines = Record<Field, string>
 export const fields = Object.keys(textLimits) as Field[]
-export const modes = [
-  'free',
-  'gravity',
-  'shot',
-  'dash',
-  'rail',
-  'light',
-  'guard',
-] as const satisfies readonly SoulMode[]
+export const modes = controls
 export const delivery = ['plain', 'wave', 'shake', 'gold'] as const
 export const brushes = ['o', 'b', 'a', '+', '*', '.'] as const
 export type Brush = (typeof brushes)[number]
@@ -39,6 +33,8 @@ export interface Score {
   damage: number
   tilt: number
   columns: string[]
+  /** @brief 可选的发射、变框、能力与信号时间轴。未设置时只读八拍。 */
+  chart?: Chart
 }
 
 /** @brief 同一份数据用于编辑、实战和下载的 TypeScript 工程。 */
@@ -68,11 +64,12 @@ function number(source: Record<string, unknown>, key: keyof typeof ranges) {
   return integer(source[key], ranges[key], key)
 }
 
-function readScore(value: unknown): Score {
+function readScore(value: unknown, index: number): Score {
   const w = object(value, 'wave')
   const columns = w.columns
   valid(Array.isArray(columns) && columns.length === 8, 'columns')
   return {
+    ...(w.chart === undefined ? {} : { chart: readChart(w.chart, 'waves[' + index + '].chart') }),
     mode: pick(modes, w.mode, 'mode'),
     speed: number(w, 'speed'),
     beat: number(w, 'beat'),
