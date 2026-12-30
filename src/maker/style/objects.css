@@ -3,6 +3,9 @@
 #piece-fields {
   gap: 13px;
 }
+#piece-fields {
+  container: pieces / inline-size;
+}
 #piece-count {
   color: var(--b);
   font-size: 13px;
@@ -167,6 +170,17 @@
   }
   #object-sheet select {
     padding-inline: 4px;
+  }
+}
+
+/* 窄侧栏把外形与用途上下排列。物件图保持原始像素宽度，给译名留出完整的一列。 */
+@container pieces (max-width: 410px) {
+  #piece-art {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  #piece-sample {
+    grid-row: span 2;
   }
 }
 
