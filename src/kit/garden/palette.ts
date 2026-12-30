@@ -19,6 +19,7 @@ export const gardenTiles = Object.freeze([
   'switch',
   'light',
 ] as const)
+/** @brief 月池画笔的稳定名称。阻挡状态由 gardenId 的第二个参数单独设置。 */
 export type GardenTile = (typeof gardenTiles)[number]
 /** @brief 图块宽高均为 24 逻辑像素，每个美术像素占 2 × 2。 */
 export const gardenSize = 24
