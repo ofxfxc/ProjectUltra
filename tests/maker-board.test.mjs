@@ -85,3 +85,21 @@ test('新增物件优先避开实际队友的初始位置和角色的头部', ()
   }
   g.dispose()
 })
+
+test('物件可放到扩大的地图范围内，自动寻位会避开有阻挡的地面', async () => {
+  const { blankGround, cellAt, openFoot } = await import('../src/maker/project/ground.ts')
+  const { gardenId } = await import('../src/kit/index.ts')
+  const d = fresh(),
+    g = (d.map.ground = blankGround())
+  g.base.fill(gardenId('deep', true))
+  for (let i = 0; i < 32 * 18; i++) {
+    const row = Math.floor(i / 32)
+    if (row < 9 || (row >= 12 && row <= 14 && i % 32 >= 11 && i % 32 <= 14)) g.base[i] = gardenId('wood')
+  }
+  const p = makePiece(d, 'save')
+  assert.ok(openFoot(g, p))
+  assert.ok(p.y < 220)
+  assert.ok(cellAt(p) >= 0)
+  d.pieces = [p]
+  assert.deepEqual(readDraft(d), d)
+})

@@ -2,7 +2,7 @@
 import type { World } from '../../engine/index.ts'
 import { drawFixture, frame, text, type Ink } from '../../kit/index.ts'
 import type { Draft } from '../project/draft.ts'
-import { area } from '../project/placement.ts'
+import { travelArea } from '../project/placement.ts'
 import { footprint, type Piece } from '../project/pieces.ts'
 import { link, type Board } from './board.ts'
 
@@ -66,6 +66,7 @@ export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
   c.strokeStyle = '#edf0ff88'
   c.lineWidth = 2
   c.setLineDash([4, 6])
+  const area = travelArea(d.map)
   c.strokeRect(area.x, area.y, area.w, area.h)
   c.setLineDash([])
   for (const p of pieces)

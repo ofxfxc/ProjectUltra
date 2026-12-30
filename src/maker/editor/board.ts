@@ -2,7 +2,8 @@
 import type { Point, Game } from '../../engine/index.ts'
 import type { Draft } from '../project/draft.ts'
 import { wire } from '../project/fixtures.ts'
-import { mapLimits } from '../project/placement.ts'
+import { openFoot } from '../project/ground.ts'
+import { travelLimits } from '../project/placement.ts'
 import {
   clearStart,
   footprint,
@@ -24,6 +25,7 @@ export function link(from: Piece, to: Piece) {
 
 /** @brief 距离原物或玩家最近的空地。优先同一水平线，脚下与实心物件的实际宽度参与计算。 */
 export function freeSpot(d: Draft, item: Piece, followers: readonly Point[] = []) {
+  const mapLimits = travelLimits(d.map)
   const [x0, x1] = mapLimits.x,
     [y0, y1] = mapLimits.y
   const half = footprint(item).w / 2
@@ -52,6 +54,8 @@ export function freeSpot(d: Draft, item: Piece, followers: readonly Point[] = []
         // 地面放得下，但会遮住另一件物体的上半部。优先选择没有遮挡的空位。
         score += 1_000_000 + (half + p.half + 18 - dx) * (p.height - dy)
       }
+      // 满地是墙仍可添加装饰物，但只要有空地就优先落在那里。
+      if (d.map.ground && !openFoot(d.map.ground, { x, y })) score += 4_000_000
       if (score < cost) {
         best = { x, y }
         cost = score

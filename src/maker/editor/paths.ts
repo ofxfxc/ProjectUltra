@@ -1,7 +1,7 @@
 /** @file 把关卡里的实际轨迹、视野和接触半径叠到地图上。只供编辑器使用。 */
 import { sightArea, canSee, type Point, type World } from '../../engine/index.ts'
 import { frame, text, type Ink } from '../../kit/index.ts'
-import { area, targets, type Placement, type Target } from '../project/placement.ts'
+import { travelArea, targets, type Placement, type Target } from '../project/placement.ts'
 
 export const pinColors = {
   spawn: '#65f5e2',
@@ -54,6 +54,7 @@ export function drawPaths(c: Ink, w: World, map: Placement, selected?: Target) {
   if (selected) {
     c.strokeStyle = '#edf0ff99'
     c.setLineDash([4, 6])
+    const area = travelArea(map)
     c.strokeRect(area.x, area.y, area.w, area.h)
     c.setLineDash([])
   }

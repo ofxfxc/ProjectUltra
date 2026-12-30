@@ -3,7 +3,8 @@ import { stroke } from './stroke.ts'
 import type { Point } from '../../engine/index.ts'
 import {
   paths,
-  mapLimits,
+  travelLimits,
+  clearFloor,
   separated,
   targets,
   type Placement,
@@ -16,7 +17,7 @@ import { el, select, options, setText } from './dom.ts'
 import { markers, pinColors } from './paths.ts'
 import type { Session } from './state.ts'
 
-type Knob = keyof typeof mapLimits
+type Knob = keyof ReturnType<typeof travelLimits>
 const suffix = { x: ' px', y: ' px', delay: ' ms', pace: ' px/s', reach: ' px' }
 
 /** @brief 选择已有标记时保留鼠标与脚底的偏移，点击空地则直接移动选中项。 */
@@ -28,8 +29,8 @@ function hit(map: Placement, p: Point, selected: Target) {
   })
 }
 
-function constrain(n: number, axis: 'x' | 'y') {
-  const [lo, hi] = mapLimits[axis]
+function constrain(map: Placement, n: number, axis: 'x' | 'y') {
+  const [lo, hi] = travelLimits(map)[axis]
   return Math.min(hi, Math.max(lo, Math.round(n)))
 }
 
@@ -74,12 +75,13 @@ export class PlacementUI {
   private place(point: Point, group: string) {
     const s = this.book,
       k = s.target
-    const at = { x: constrain(point.x, 'x'), y: constrain(point.y, 'y') }
+    const at = { x: constrain(s.draft.map, point.x, 'x'), y: constrain(s.draft.map, point.y, 'y') }
     if (s.board.editing) return this.objects.move(at, group)
     const next = { ...s.draft.map, [k]: at }
     const blocked = s.draft.pieces?.some((p) => !clearStart(next, p))
-    const valid = !blocked && separated(next)
-    setText(el('overlap'), s.tr(blocked ? 'piece.blocked' : 'overlap'))
+    const wall = !clearFloor(next)
+    const valid = !wall && !blocked && separated(next)
+    setText(el('overlap'), s.tr(wall ? 'piece.wall' : blocked ? 'piece.blocked' : 'overlap'))
     el('overlap').hidden = valid
     if (!valid) return false
     s.edit((d) => {
@@ -97,9 +99,6 @@ export class PlacementUI {
     else label.dataset.t = key
     range.id = 'place-' + key
     range.type = 'range'
-    const [min, max] = mapLimits[key]
-    range.min = String(min)
-    range.max = String(max)
     output.htmlFor.add(range.id)
     caption.append(label, output)
     box.append(caption, range)
@@ -116,6 +115,9 @@ export class PlacementUI {
     }
     range.onchange = () => s.history.split()
     this.knobs.push(() => {
+      const [min, max] = travelLimits(s.draft.map)[key]
+      range.min = String(min)
+      range.max = String(max)
       const v = value()
       range.value = String(v)
       setText(output, v + suffix[key])
@@ -148,6 +150,7 @@ export class PlacementUI {
             : undefined,
           target = name ? map[name] : piece
         if (s.board.editing && !s.draft.pieces?.length) return false
+        const mapLimits = travelLimits(map)
         if (!target && (p.y < mapLimits.y[0] - 10 || p.y > mapLimits.y[1] + 10)) return false
         s.history.split()
         canvas.focus({ preventScroll: true })

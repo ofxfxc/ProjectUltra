@@ -102,11 +102,13 @@ export class PiecePanel {
     const uses = el('piece-rules')
     uses.hidden = !related.length
     if (related.length) setText(uses, tr('rule.links') + ' · ' + related.map((r) => r.id).join(', '))
+    const ground = this.book.draft.map.ground
     const missing = channels.filter(
       (c) =>
         watches(p, c) &&
         !pieces.some((q) => sends(q) && q.channel === c) &&
-        !rules.some((r) => r.send?.channel === c),
+        !rules.some((r) => r.send?.channel === c) &&
+        !ground?.plates.some((pad) => pad.channel === c),
     )
     const warning = el('piece-unwired')
     warning.hidden = !missing.length
@@ -117,7 +119,9 @@ export class PiecePanel {
       b.setAttribute('aria-pressed', String(board.on.has(key)))
       b.toggleAttribute(
         'data-used',
-        pieces.some((q) => (sends(q) && q.channel === key) || watches(q, key)) ||
+        !!ground?.layers[key] ||
+          !!ground?.plates.some((pad) => pad.channel === key) ||
+          pieces.some((q) => (sends(q) && q.channel === key) || watches(q, key)) ||
           rules.some((r) => r.send?.channel === key || r.tests.some((t) => t.fact === 'wire' + key)),
       )
     }

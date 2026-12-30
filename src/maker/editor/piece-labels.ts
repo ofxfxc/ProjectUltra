@@ -52,6 +52,11 @@ export const pieceLabels = {
   'piece.text': ['物件文本', 'Object text', 'オブジェクトの文'],
   'piece.save': ['存档标题', 'Save title', 'セーブ名'],
   'piece.noText': ['留空使用默认文本', 'Blank uses default text', '空欄なら初期の文を使用'],
+  'piece.wall': [
+    '队长或向导的脚下有阻挡。请检查各层的阻挡标记。',
+    'The leader or guide would stand on a blocked tile. Check each layer.',
+    '隊長か案内人の足元が塞がります。各レイヤーの通行設定を確認してください。',
+  ],
   'piece.blocked': [
     '实心物件不能挡住出发点或向导。',
     'Keep solid objects clear of the start and guide.',
@@ -76,9 +81,9 @@ export const pieceLabels = {
     '条件テストでこの設定を使います。最初からのプレイと書き出した作品は戦闘前、全信号オフで始まります。',
   ],
   'piece.noWire': [
-    '还没有物件向该通道发送信号。',
-    'No object sends to this channel yet.',
-    'この信号を送る物がまだありません。',
+    '没有物件、踏板或战斗规则向这个通道发送信号。',
+    'No object, plate or battle rule sends this signal yet.',
+    '信号を送る物、床スイッチ、戦闘ルールがありません。',
   ],
   'piece.outputs': ['联动物件', 'Linked objects', '連動する物'],
   'piece.slot': [

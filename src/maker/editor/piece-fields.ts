@@ -14,7 +14,7 @@ import {
   type Icon,
   type Piece,
 } from '../project/pieces.ts'
-import { mapLimits } from '../project/placement.ts'
+import { travelLimits } from '../project/placement.ts'
 import { languages } from '../project/draft.ts'
 import { listens, sends } from './board.ts'
 import { el, input, options, select, setText } from './dom.ts'
@@ -48,7 +48,9 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   function number(key: 'x' | 'y' | 'amount' | 'chance' | 'reach', container: string) {
     const field = numeric(s, 'piece-' + key, (n, group) => edit({ [key]: n }, group))
     el(container).append(field.node)
-    sync.push((p) => field.draw(p[key], key === 'x' || key === 'y' ? mapLimits[key] : limits[key]))
+    sync.push((p) =>
+      field.draw(p[key], key === 'x' || key === 'y' ? travelLimits(s.draft.map)[key] : limits[key]),
+    )
   }
   number('x', 'coord-x')
   number('y', 'coord-y')
