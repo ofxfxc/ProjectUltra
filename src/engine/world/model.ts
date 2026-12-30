@@ -117,6 +117,8 @@ export interface Line extends Event, Presentation, Gate {
 
 /** @brief 发现、追击、搜索与脱离参数。时间为秒，速度为像素/秒。 */
 export interface Pursuit {
+  /** @brief 没有设置 NPC.touch 时是否使用默认的 22 像素接触。关掉后可以只追随、按键交谈。 */
+  contact?: boolean
   /** @brief 警戒半径，墙体会遮挡视线。 */
   radius: number
   /** @brief 视野的总角度，以朝向为中心，默认 360。 */

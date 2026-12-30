@@ -307,3 +307,70 @@ test('运动回调临时修改目标副本时，不影响原有的指令与存�
   assert.deepEqual(at(w), [50, 80])
   assert.equal(w.save().agents[0].journey.plan.points[0].x, 50)
 })
+
+const lookout = (extra = {}) => ({
+  ...runner,
+  patrol: { ...runner.patrol, chase: { radius: 50, alert: 0.05, memory: 0.1, contact: false } },
+  interaction: { enabled: true, reach: 24 },
+  ...extra,
+})
+test('中途发现目标后暂停路程，失去视野、存档与读档不丢行程', () => {
+  const r = [{ ...level, npcs: [lookout()] }]
+  const w = new World(r)
+  const signals = []
+  w.events.on('npc:signal', (e) => signals.push(e.data.signal))
+  assert.ok(w.orderNpc('a', { ...path(step(260)), watch: true }))
+  run(w, 160)
+  assert.equal(w.agent('a').state, 'chase')
+  assert.equal(w.agent('a').journey.index, 0)
+  assert.equal(w.nearby.id, 'a')
+  assert.equal(w.dialogue, undefined)
+  assert.deepEqual(signals, ['notice'])
+  const next = new World(r)
+  assert.ok(next.restore(JSON.parse(JSON.stringify(w.save()))))
+  for (const scene of [w, next]) {
+    scene.hero.x = 38
+    run(scene, 2)
+    assert.equal(scene.agent('a').state, 'search')
+    run(scene, 150)
+    assert.equal(scene.agent('a').state, 'patrol')
+    assert.equal(scene.npcStatus('a'), 'arrived')
+    assert.deepEqual(at(scene), [260, 80])
+  }
+  assert.deepEqual(signals, ['notice', 'escape'])
+  assert.deepEqual(w.save(), next.save())
+})
+test('高优先级单步和暂停可压住寻敌，改派普通计划会清空旧的追击目标', () => {
+  const w = new World([{ ...level, spawn: step(65), npcs: [lookout()] }])
+  w.orderNpc('a', { mode: 'stay', watch: true })
+  w.orderNpc('a', { mode: 'pause' })
+  run(w, 20)
+  assert.equal(w.agent('a').state, 'patrol')
+  w.orderNpc('a', { mode: 'resume' })
+  const off = w.events.on('npc:drive', (e) => e.cancel())
+  run(w, 20)
+  assert.equal(w.agent('a').state, 'patrol')
+  off()
+  run(w, 4)
+  assert.equal(w.agent('a').state, 'alert')
+  assert.equal(w.orderNpc('a', { mode: 'stay', watch: 1 }), false)
+  assert.ok(w.orderNpc('a', { mode: 'stay', facing: 'up' }))
+  run(w, 50)
+  assert.equal(w.agent('a').state, 'patrol')
+  assert.equal(w.agent('a').lastSeen, undefined)
+  assert.equal(w.agent('a').dir, 'up')
+  assert.throws(
+    () => new World([{ ...level, npcs: [lookout({ patrol: { chase: { radius: 20, contact: 7 } } })] }]),
+  )
+})
+test('显式配置的接触半径优先于追兵默认接触，临时接触禁令也覆盖借用的追击', () => {
+  const w = new World([{ ...level, spawn: step(66), npcs: [lookout({ touch: 7 })] }])
+  w.orderNpc('a', { mode: 'stay', watch: true, contact: false })
+  run(w, 60)
+  assert.equal(w.agent('a').state, 'chase')
+  assert.deepEqual(at(w), [66, 80])
+  assert.equal(w.dialogue, undefined)
+  w.orderNpc('a', { mode: 'stay', watch: true })
+  run(w, 1)
+  assert.equal(w.dialogue.text, '停一停。')
+})

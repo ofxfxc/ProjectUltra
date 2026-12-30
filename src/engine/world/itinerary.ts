@@ -17,7 +17,11 @@ export interface NpcStop extends Point {
 export type NpcFinish = 'stay' | 'patrol' | 'loop' | 'bounce'
 
 /** @brief contact 只控制本次计划是否触发接触。手动交谈、可见和碰撞各用原条件。 */
-export type NpcPlan = { contact?: boolean } & (
+export type NpcPlan = {
+  contact?: boolean
+  /** @brief 开启时，看到主角会暂时让位给原有追击。丢失目标后继续未走完的路段。 */
+  watch?: boolean
+} & (
   | { mode: 'stay'; facing?: Direction }
   | { mode: 'path'; points: readonly NpcStop[]; finish?: NpcFinish }
   | {
@@ -116,9 +120,14 @@ export function copyNpcCommand(input: NpcCommand, room: Room, id: string): NpcCo
   if (!object(input)) throw TypeError('移动指令无效')
   const { mode } = input
   if (mode === 'patrol' || mode === 'pause' || mode === 'resume') return { mode }
-  if (input.contact === undefined) return copyPlan(input, room, id)
-  if (typeof input.contact !== 'boolean') throw TypeError('接触开关无效')
-  return { ...copyPlan(input, room, id), contact: input.contact }
+  const plan = copyPlan(input, room, id)
+  for (const key of ['contact', 'watch'] as const) {
+    const value = input[key]
+    if (value === undefined) continue
+    if (typeof value !== 'boolean') throw TypeError('行动开关无效 ' + key)
+    plan[key] = value
+  }
+  return plan
 }
 
 function copyPlan(input: NpcPlan, room: Room, id: string): NpcPlan {

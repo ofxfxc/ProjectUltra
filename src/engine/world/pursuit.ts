@@ -48,6 +48,7 @@ function validate(n: NPC, room: Room, s: Patrol) {
   const nonnegative = [s.pause, c?.memory, c?.alert, c?.grace]
   if (
     !valid(room, n) ||
+    (c?.contact !== undefined && typeof c.contact !== 'boolean') ||
     (s.facing !== undefined && !Object.hasOwn(sight, s.facing)) ||
     s.waypoints?.some((p) => !valid(room, p)) ||
     positive.some((x) => x !== undefined && (!Number.isFinite(x) || x <= 0)) ||
@@ -175,6 +176,16 @@ class Agent {
     return distance(a, goal) < 1e-6
   }
 
+  /** @brief 只允许主动开启警戒的计划暂借追击。等待、暂停与单步接管不会跳过路点。 */
+  intercept(hero: Point, room: Room) {
+    const { chase } = this.spec,
+      { state, journey, grace } = this.a
+    if (!chase || grace || !journey?.plan.watch || journey.paused) return false
+    return (
+      state === 'alert' || state === 'chase' || state === 'search' || canSee(this.a, chase, hero, room)
+    )
+  }
+
   private advance(dt: number, hero: Point, nav: Navigation, visible: boolean, signal: SignalSink) {
     const { spec, a } = this
     const chase = spec.chase
@@ -204,7 +215,10 @@ class Agent {
         }
         if (a.state === 'search' && a.wait <= 0) {
           this.retreat()
+          const resume = !!a.journey
+          if (resume) a.state = 'patrol'
           signal('escape', this.npc)
+          if (resume) return
         } else {
           a.speed = Math.min(
             chase.speed ?? 160,
@@ -253,7 +267,10 @@ class Agent {
   ) {
     const { a, spec, npc } = this
     const { chase } = spec
-    const radius = npc.touch ?? (chase ? 22 : 0)
+    const radius =
+      order === undefined && a.journey?.plan.contact === false
+        ? 0
+        : (npc.touch ?? (chase && chase.contact !== false ? 22 : 0))
     let touch = false
     if (order === false) {
       this.stop()
@@ -343,7 +360,7 @@ export class Patrols {
       const temporary = pilot.drive(n, unit.a, dt)
       if (pilot.interrupted()) return
       const owned =
-        temporary === undefined && unit.a.journey
+        temporary === undefined && unit.a.journey && !unit.intercept(hero, this.room)
           ? segment(pilot.world, unit.a, npcs, unit.a.journey)
           : undefined
       const order = owned?.order ?? temporary

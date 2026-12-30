@@ -62,6 +62,12 @@ export function orderAgent(w: World, a: AgentSave, command: NpcCommand) {
       if (!a.journey) return true
       delete a.journey
     } else {
+      if (!next.watch && a.state !== 'patrol') {
+        a.state = 'patrol'
+        a.wait = 0
+        a.speed = 0
+        delete a.lastSeen
+      }
       a.journey = {
         plan: next,
         index: 0,
