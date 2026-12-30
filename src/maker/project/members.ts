@@ -16,8 +16,19 @@ export type Verse = Pick<Lines, FoeField>
 /** @brief direction 指来弹从哪边入场。delay 使用毫秒，shift 表示沿 8 条发射道循环移位。 */
 export type Part = { direction: (typeof entrances)[number]; delay: number; shift: number }
 
-/** @brief 默认站位上的偏移、多人及独处时的显示百分比、留白半径与换位毫秒。 */
-export const defaultBlocking = { dx: 0, dy: 0, size: 100, alone: 100, edge: 116, travel: 240 }
+/** @brief 普通与弹幕站位的屏幕偏移、同台与独处的显示百分比、留白半径与换位毫秒。 */
+export const defaultBlocking = {
+  dx: 0,
+  dy: 0,
+  size: 100,
+  alone: 100,
+  waveX: 0,
+  waveY: 0,
+  waveSize: 100,
+  waveAlone: 100,
+  edge: 116,
+  travel: 240,
+}
 export type Blocking = Partial<typeof defaultBlocking>
 /** @brief 角色私有的选敌行、行动列表和对白样式。缺失字段从全局主题逐项继承。 */
 export type PersonalLook = Pick<BattleLook, 'target' | 'bubble' | 'list'>

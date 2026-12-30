@@ -37,6 +37,10 @@ export const blockingBounds = {
   dy: [-96, 128],
   size: [10, 240],
   alone: [10, 240],
+  waveX: [-200, 180],
+  waveY: [-96, 128],
+  waveSize: [10, 240],
+  waveAlone: [10, 240],
   edge: [0, 256],
   travel: [0, 3000],
 } as const

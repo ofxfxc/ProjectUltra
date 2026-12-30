@@ -204,3 +204,48 @@ test('TP 预演按本回合真实行动结算。正常、暗处和自定收益�
   assert.equal(read().cost, 0)
   assert.deepEqual(d.tuning, { defendTP: 70, darkness: true, immediateTP: false })
 })
+
+test('弹幕站位和普通站位分别存储，开框时平滑换位，独处比例不沿用组合', async () => {
+  const { enlist } = await import('../src/maker/casting.ts')
+  const { enemyPlacement, foeAnchor } = await import('../src/player/index.ts')
+  const { readDraft } = await import('../src/maker/project/draft.ts')
+  const d = fresh()
+  const sample = new LookSample()
+  sample.who = enlist(d)
+  const pose = {
+    dx: -30,
+    dy: 15,
+    size: 128,
+    alone: 92,
+    waveX: 17,
+    waveY: -6,
+    waveSize: 159,
+    waveAlone: 89,
+  }
+  d.foes[0].blocking = pose
+  const draft = readDraft(JSON.parse(JSON.stringify(d)))
+  assert.deepEqual(draft.foes[0].blocking, pose)
+  for (const [field, value] of [
+    ['waveX', 181],
+    ['waveY', NaN],
+    ['waveSize', 0],
+    ['waveAlone', 300],
+  ])
+    assert.throws(
+      () => readDraft({ ...d, blocking: { [field]: value } }),
+      new RegExp('blocking.' + field),
+    )
+  for (const alone of [true, false]) {
+    sample.alone = alone
+    sample.inspect(draft, (b) => {
+      for (const shift of [0, 0.25, 0.5, 0.85, 1]) {
+        const { x, y, scale } = enemyPlacement(b, 1, shift)
+        const ref = foeAnchor(alone ? 1 : 2, alone ? 0 : 1, shift)
+        assert.equal(x, Math.round(ref.x - 30 * (1 - shift) + 17 * shift))
+        assert.equal(y, Math.round(ref.y + 15 * (1 - shift) - 6 * shift))
+        const base = alone ? 1 - 0.25 * shift : 0.54 - 0.23 * shift
+        assert.ok(Math.abs(scale - base * (alone ? 0.92 - 0.03 * shift : 1.28 + 0.31 * shift)) < 1e-7)
+      }
+    })
+  }
+})

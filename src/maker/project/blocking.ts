@@ -24,13 +24,17 @@ export function stageBlocking(draft: Draft): Plugin | undefined {
           const settings = positions.get(battle.combat.agents[index]?.id)
           if (!settings) return p
           const { dx, dy, size, alone, edge, travel } = settings
-          // 弹幕阶段收回作者的偏移量和额外缩放，给场地让出空间。
-          const at = 1 - Math.max(0, Math.min(1, shift))
-          const scale = p.scale * (1 + ((count === 1 ? alone : size) / 100 - 1) * at)
+          const { waveX, waveY, waveSize, waveAlone } = settings
+          // 与玩家框共用进场和收场曲线。在当前画笔给出的比例上混合，保留更早安装的站位样式。
+          const opening = Math.max(0, Math.min(1, shift))
+          const at = 1 - opening
+          const start = count === 1 ? alone : size
+          const end = count === 1 ? waveAlone : waveSize
+          const scale = p.scale * (1 + (start / 100 - 1) * at + (end / 100 - 1) * opening)
           return {
             ...p,
-            x: Math.round(p.x + dx * at),
-            y: Math.round(p.y + dy * at),
+            x: Math.round(p.x + dx * at + waveX * opening),
+            y: Math.round(p.y + dy * at + waveY * opening),
             scale,
             clearance: Math.round(edge * scale),
             reflow: travel / 1000,
