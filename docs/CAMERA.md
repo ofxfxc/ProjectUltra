@@ -85,6 +85,41 @@ export function paint(c: CanvasRenderingContext2D) {
 
 `stage.pick(x, y)` 返回该位置可见像素的 ID、深度和交点。传入相对于场景左上角的逻辑像素，第二次绘制前始终使用最后一帧的相机。没有命名的遮挡物也会挡住后面的可点击物。文字和对白可以在 `present` 之后用原分辨率绘制。默认每个场景像素覆盖 2 × 2 个逻辑像素。想提高精度可设为 1。深度、颜色和拾取缓冲占用也会增加到四倍。
 
+### 让门、把手和灯一起转
+
+用 `PixelModel` 记录一次模型，可以在同一帧绘制多个实例。下面门板从左边门轴起算。把局部把手装在门上，打开时跟着门走。摄像机在世界中，门和把手各自拥有拾取名。
+
+```ts
+import { Transform3 } from 'project-ultra'
+import { PixelModel, type PixelStage } from 'project-ultra/player'
+
+const door = new PixelModel((m) => {
+  m.box({ x: 0, y: -2, z: 0 }, { x: 48, y: 4, z: 92 }, { top: 0x925753, front: 0x744269 }, 'panel')
+})
+const knob = new PixelModel((m) => {
+  m.box({ x: -3, y: 0, z: -3 }, { x: 6, y: 4, z: 6 }, 0xffc13e)
+})
+
+export function drawDoor(stage: PixelStage, angle: number, lit: boolean) {
+  const hinge = new Transform3({ x: 410, y: 256, z: 0, rotation: { z: angle } })
+  const handle = hinge.child({ x: 41, y: 2, z: 44 })
+  door.draw(stage, { transform: hinge })
+  knob.draw(stage, {
+    id: 'handle',
+    transform: handle,
+    color: (rgb) => (lit ? 0xfff2a0 : rgb),
+  })
+  return (x: number, y: number) => {
+    const hit = stage.pick(x, y)
+    if (hit?.id === 'handle') return handle.inverse(hit.world)
+  }
+}
+```
+
+先 `stage.begin(camera)`，再画场景，在绘制完所有遮挡物之后调用返回的拾取函数。`angle` 可以接[姿势轨道](BEHAVIOUR.md#关键姿势命中帧和动画中断)。`pivot` 允许把轴放在模型任意一点，`scale` 使用统一正缩放。`rotation` 依次绕 x、y、z 转动，单位是弧度。`apply` 把挂点转到世界空间，`rotate` 只改变方向。`color` 可按部件名重着色，返回 `null` 跳过当前面。已有造型函数只依赖 `PixelGeometry` 时，可以直接画到舞台，也可以作为模型构造回调。
+
+[变换测试](../tests/transform3.test.mjs) · [模型与展开面逐像素比对](../tests/model.test.mjs)
+
 ### 缓存行走与动作帧
 
 频繁生成纹理时，`new PixelFrames(80,80,48)` 让所有帧复用同一张临时画布，并最多保留最近访问的 48 帧。`frames.draw(key, paint)` 返回可交给 `stage.sprite` 的像素纹理。可以用 `walkerFrame(i, actor, time)` 得到的原始画布本身作键。左右方向复用一张纹理，绘制时传 `flip`。装备、服装变化时将不同造型纳入键或调用 `invalidate(key)`。逐帧改变的插件特效可以传 `undefined` 作键跳过缓存。

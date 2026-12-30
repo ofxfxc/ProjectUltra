@@ -21,6 +21,7 @@ import { drawTiles } from './tiles.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
 import { PixelFrames } from './space/frames.ts'
+import { PixelModel } from './space/model.ts'
 import { PixelStage } from './space/stage.ts'
 import { pixelTexture, bakePixels } from './space/billboard.ts'
 import { SpriteCache } from './cache.ts'
@@ -62,6 +63,7 @@ export function pluginKit() {
     SpriteCache,
     PixelFrames,
     PixelStage,
+    PixelModel,
     pixelTexture,
     bakePixels,
   })

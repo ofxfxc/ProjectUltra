@@ -1,6 +1,7 @@
 /** @file 像素分辨率软件渲染器。不依赖 WebGL，衔接已有的 Canvas、像素画和组件画笔。 */
 import { Projection, type Point3, type Position3, type Projected } from '../../engine/view/projection.ts'
 import type { Point } from '../../engine/world/model.ts'
+import { boxFaces, high, visible } from './faces.ts'
 import { allocate, packed, raster, type Buffers } from './raster.ts'
 import { billboard, type BillboardOptions, type PixelTexture } from './billboard.ts'
 import type { Ink } from '../paint.ts'
@@ -113,41 +114,9 @@ export class PixelStage {
 
   /** @brief 以最小坐标和三个方向的长度绘制长方体，各面共享同一可选对象 ID。 */
   box(min: Point3, size: Point3, colors: FaceColors | number, id?: string) {
-    if (![size.x, size.y, size.z].every((n) => Number.isFinite(n) && n > 0))
-      throw new RangeError('长方体边长必须为正')
-    const paint = typeof colors === 'number' ? { top: colors } : colors
-    const { x, y, z } = min,
-      u = x + size.x,
-      v = y + size.y,
-      h = z + size.z
-    const a = { x, y, z },
-      b = { x: u, y, z },
-      c = { x: u, y: v, z },
-      d = { x, y: v, z }
-    const e = { x, y, z: h },
-      f = { x: u, y, z: h },
-      g = { x: u, y: v, z: h },
-      j = { x, y: v, z: h }
-    // 封闭物体只光栅化朝向观察者的面。与近裁剪面相交时保留内侧，避免切开后出现空洞。
-    const eye = this.eye,
-      focus = this.lens.pose,
-      k = focus.perspective
-    const near =
-      k > 0 &&
-      k *
-        ((eye.x >= 0 ? u - focus.x : x - focus.x) * eye.x +
-          (eye.y >= 0 ? v - focus.y : y - focus.y) * eye.y +
-          (eye.z >= 0 ? h - focus.z : z - focus.z) * eye.z) >=
-        31 / 32
-    if (near || eye.z + k * (focus.z - z) < 0) this.face([a, b, c, d], paint.bottom ?? paint.top, id)
-    if (near || eye.y + k * (focus.y - y) < 0)
-      this.face([a, b, f, e], paint.back ?? paint.front ?? paint.top, id)
-    if (near || eye.y + k * (focus.y - v) > 0) this.face([d, c, g, j], paint.front ?? paint.top, id)
-    if (near || eye.x + k * (focus.x - x) < 0)
-      this.face([a, d, j, e], paint.left ?? paint.right ?? paint.top, id)
-    if (near || eye.x + k * (focus.x - u) > 0)
-      this.face([b, c, g, f], paint.right ?? paint.front ?? paint.top, id)
-    if (near || eye.z + k * (focus.z - h) > 0) this.face([e, f, g, j], paint.top, id)
+    const max = high(min, size)
+    const camera = this.lens.pose
+    boxFaces(this, min, max, visible(min, max, this.eye, camera, camera.perspective), colors, id)
   }
 
   /** @brief 面向镜头的透明像素贴图。避开无效深度，按脚底和其他几何体逐像素判遮挡。 */
