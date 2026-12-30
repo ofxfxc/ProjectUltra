@@ -1,7 +1,18 @@
 /** @file 把物件的信号与美术请求对接。只改变绘制，不更改碰撞、状态或掉落。 */
 import type { ArtBook } from '../../author/index.ts'
-import type { Encounter, World, Plugin } from '../../engine/index.ts'
-import { applyArt, type SpriteDirector, type Costume, type CostumeView } from '../../player/index.ts'
+import type { CastItem } from '../../kit/index.ts'
+import type { Encounter, World, Plugin, GameBus, GameScope } from '../../engine/index.ts'
+import {
+  applyArt,
+  layers,
+  sampleSprite,
+  lookupArt,
+  artStyle,
+  costumeFrame,
+  type SpriteDirector,
+  type Costume,
+  type CostumeView,
+} from '../../player/index.ts'
 import { fixturePose } from './receipt.ts'
 
 const directions = new WeakMap<World | Encounter, SpriteDirector>()
@@ -24,18 +35,56 @@ export function fixtureArt(pick: Costume, view: Readonly<CostumeView>) {
     pick.poses.unshift({ name: active ? 'turnOn' : 'turnOff', progress: changed / 0.4 })
 }
 
+const painters = new WeakMap<GameBus, GameScope>()
+const frames = new WeakMap<object, number>()
+let serial = 0
+function identity(obj: object) {
+  if (!frames.has(obj)) frames.set(obj, ++serial)
+  return frames.get(obj)!
+}
+
+/**
+ * @brief 只缓存当前房间可确定像素完全相同的独立物件。
+ * @details 必须是剧本唯一的地图造型层。动画轨、挂件、插件、追击、交谈或开关接管后逐帧绘制。
+ */
+export function artStamp({ who }: CastItem) {
+  if (who.kind !== 'npc') return
+  const { game, npc, time } = who
+  const painter = painters.get(game.events)
+  if (!painter || !layers.npc.sole(painter) || !npc.tags?.includes('pier-piece')) return
+  const world = game.world
+  if (
+    world.agent(npc.id) ||
+    world.interlocutor === npc.id ||
+    fixturePose(world, npc).active !== undefined
+  )
+    return
+  const slot = 'npc/' + npc.id
+  if (directions.get(world)?.stance(slot)) return
+  const art = lookupArt(game.events, slot)
+  if (!art || art.binding.routes?.length) return
+  const style = artStyle(costumeFrame('npc'), art.binding)
+  const { frame } = sampleSprite(art.source.asset, [{ name: 'idle' }], time, style)
+  return JSON.stringify([identity(painter), slot, identity(frame), npc.x, npc.y])
+}
+
 /** @brief 与美术编辑器和 DOM 无关的游戏内插件。优先级较低，便于作者覆盖。 */
 export function costumes(book: ArtBook): Plugin {
   return {
     id: 'pier/art',
     api: 1,
-    setup: (api) =>
-      applyArt(api, book, {
+    setup(api) {
+      painters.set(api.events, api)
+      api.own(() => {
+        if (painters.get(api.events) === api) painters.delete(api.events)
+      })
+      return applyArt(api, book, {
         priority: -10,
         plan(pick, view) {
           fixtureArt(pick, view)
           directions.get('battle' in view ? view.battle : view.game.world)?.adapt(pick)
         },
-      }),
+      })
+    },
   }
 }

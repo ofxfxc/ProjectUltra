@@ -69,6 +69,12 @@ export class PaintLayer<T extends { c: Ink }> {
     return this.stacks.has(events)
   }
 
+  /** @brief 指定作用域是此画层的唯一画笔。叠加插件或轨道时会立刻失效。 */
+  sole(scope: GameScope) {
+    const list = this.stacks.get(scope.events)
+    return !!list && list.length === 1 && list[0].scope === scope && list[0].active
+  }
+
   /** @brief 在当前画布栈上绘制。失效的自定义层自动注销，默认内容最多补画一次。 */
   draw(events: GameBus, view: T, base: () => void) {
     const passes = this.stacks.get(events)
