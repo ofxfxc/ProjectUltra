@@ -16,6 +16,7 @@ import type {
   Cancel,
 } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
+import type { InventoryCardView } from './inventory-cards.ts'
 import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
 import type { StrikeView } from './battle/timing.ts'
@@ -115,6 +116,7 @@ export const layers = {
   scene: new PaintLayer<WorldView>('scene'),
   dialogue: new PaintLayer<WorldView & { line: Dialogue }>('dialogue'),
   inventory: new PaintLayer<WorldView>('inventory'),
+  bagCard: new PaintLayer<InventoryCardView>('bagCard'),
   battle: new PaintLayer<BattleView>('battle'),
   background: new PaintLayer<BattleView>('background'),
   strike: new PaintLayer<StrikeView>('strike'),

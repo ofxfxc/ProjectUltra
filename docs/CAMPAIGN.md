@@ -103,6 +103,27 @@ const game = new Game(story)
 
 开启 `armorSlots: 2` 后，角色可同时穿戴 `weapon`、`armor`、`armor2`。两个防具槽使用同一类目录。给单件装备加 `wearers: ['loy']` 可以限制使用者。`game.fits(0, 1, 'armor2')` 只检查适用性。`game.outfit(0, 'armor2', 1)` 预览穿戴结果，省略末项预览卸下。用 `game.equip(0, 1, 'armor2')` 消耗一件库存。装备的 `grazeBonus` 会与全队和本波的设置合并。
 
+### 让背包识别一支更大的队伍
+
+左侧卡片按每组三人翻页，右侧每页五条。进入装备页时跟随当前成员。治疗页按 `PanelEntry.member` 指定的**固定队伍下标**定位卡片，调整选项顺序也不会把药用给另一人。点左卡只移动治疗焦点，按确认或点右侧条目才会使用物品。在背包页点队员卡直接进入装备页。插件增添的列表也可以填写 `member`。
+
+```ts
+import type { Game } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function outfit(game: Game) {
+  const scope = game.world.scene
+  scope.on('panel:tab', ({ data, cancel }) => {
+    if (data.to === 'gear' && game.party[data.member].hp === 0) cancel()
+  })
+  styles.bagCard.patch(scope, (card, { focused }) =>
+    focused ? { ...card, x: card.x + 5, color: '#ffda6a' } : card,
+  )
+}
+```
+
+`panel:tab` 可修改 `to` 和 `member`。取消后原页和选项保留，切换成功时按先后顺序收到原成员的 `panel:close` 和新成员的 `panel:open`。`styles.bagCard` 计算的位置同时影响绘制和指针。可用 `layers.bagCard.wrap` 和 `paintInventoryCard` 替换一张卡的全部内容。`player.story.inventory.cards(game)` 只读出当前能点到的卡片，不触发选择。
+
 ### 交易、报价和子页
 
 `game.quote` 和 `game.prices.patch` 共用同一套报价，展示价格和最终扣费应从相同上下文计算。使用 `campaign:before` 取消一项交易或奖励，成功后才会发出 `campaign:after`。手动授予资源使用 `game.award`。不要在同一结算回调中递归发起另一笔交易。

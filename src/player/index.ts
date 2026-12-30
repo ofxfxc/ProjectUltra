@@ -674,3 +674,12 @@ export { actionPose, type ActionPose } from './effects/windup.ts'
 export { drawParticles, type ParticlePainter } from './effects/particles.ts'
 export { pluginKit, readPlugin, type PluginKit, type PluginModule } from './plugin-file.ts'
 export { pluginTag, readPluginSource, startPacked, type PluginSource } from './plugin-pack.ts'
+
+export {
+  inventoryCards,
+  paintInventoryCard,
+  type InventoryCard,
+  type InventoryCardStyle,
+  type InventoryCardContext,
+  type InventoryCardView,
+} from './inventory-cards.ts'

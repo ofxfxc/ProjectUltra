@@ -1,5 +1,6 @@
 /** @file 探索面板的键盘、触屏共用行距与五项分页。 */
 import type { Game, Panel, PanelPage, Text } from '../engine/index.ts'
+import { drawCards, type InventoryCard } from './inventory-cards.ts'
 import type { Skin } from './battle.ts'
 import { frame, text, stamp, type Ink } from './paint.ts'
 
@@ -10,7 +11,7 @@ export function drawInventory(
   t: number,
   panel: Panel,
   page: PanelPage,
-  member: number,
+  cards: InventoryCard[],
   item: number,
   selected: number,
   notice: Text,
@@ -24,32 +25,7 @@ export function drawInventory(
   const tabs = page === 'gear' || page === 'bag' || page === 'recruits'
   text(c, tabs ? '◀   ' + title + '   ▶' : (title ?? ''), 332, 73, 24, gold, 'center', 458)
   text(c, g.gold + ' G', 681, 73, 22, gold, 'right', 106)
-  g.party.slice(0, 3).forEach((h, i) => {
-    const y = 109 + i * 78
-    const color = skin.colors[i] ?? '#eee'
-    frame(
-      c,
-      76,
-      y,
-      242,
-      72,
-      (page === 'gear' || page === 'slot') && i === member ? color : '#39314f',
-      '#0d0b17',
-    )
-    skin.drawParty(c, i, 117, y + 67, t, h.hp ? 'idle' : 'ko')
-    text(c, tr.resolve(h.name), 158, y + 23, 21, color, 'left', 76)
-    text(c, h.hp + '/' + h.maxHp, 306, y + 23, 18, 'white', 'right', 70)
-    text(
-      c,
-      tr.t('bag.stats', { atk: h.attack, def: h.defense ?? 0 }),
-      158,
-      y + 50,
-      18,
-      '#c2b9d9',
-      'left',
-      148,
-    )
-  })
+  drawCards(c, g, cards, skin, t)
   const start = 5 * Math.floor(selected / 5)
   const rows = panel.items
   if (!rows.length) text(c, tr.t('bag.empty'), 514, 156, 22)

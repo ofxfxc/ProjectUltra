@@ -549,6 +549,12 @@
     "en": "An exploration menu or subpage opened.",
     "ja": "探索メニューまたは子ページを開きました。"
   },
+  "panel:tab": {
+    "target": "to",
+    "cancel": true,
+    "en": "Before switching the field menu tab. Cancel or redirect the page or party member.",
+    "ja": "フィールドメニューのタブ切替前。移動先のページや仲間を変更、または取り消せます。"
+  },
   "particle:before": {
     "target": "group",
     "cancel": true,

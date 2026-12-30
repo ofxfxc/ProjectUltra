@@ -9,10 +9,12 @@ import type {
   PanelPage as Page,
   PanelControls,
   PanelSelection,
+  PanelTab,
 } from '../engine/index.ts'
 import type { Skin } from './battle.ts'
 import { sfx, type Cue } from './audio.ts'
 import type { Ink } from './paint.ts'
+import { inventoryCards } from './inventory-cards.ts'
 import { drawInventory } from './inventory-view.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 
@@ -22,6 +24,7 @@ export class Inventory {
   private selected = 0
   private hero = 0
   private item = 0
+  private browse = 0
   private notice: Text = ''
   private parent = 0
   private key?: string
@@ -40,7 +43,7 @@ export class Inventory {
     this.store = undefined
     this.stack.length = 0
     this.notice = ''
-    this.selected = this.hero = this.item = this.parent = 0
+    this.selected = this.hero = this.item = this.parent = this.browse = 0
   }
 
   private context(game: Game): PanelContext {
@@ -77,10 +80,11 @@ export class Inventory {
     this.notice = ''
     if (entry) g.events.emit('panel:focus', { ...this.context(g), entry, index }, entry.key)
   }
-  private enter(g: Game, page: Page, selected = 0, key?: string) {
+  private enter(g: Game, page: Page, selected = 0, key?: string, member = this.hero) {
     if (this.page) g.events.emit('panel:close', this.context(g), this.page)
     else this.store = g.shop
     this.page = page
+    this.hero = this.browse = member
     this.selected = selected
     this.key = undefined
     this.notice = ''
@@ -244,6 +248,7 @@ export class Inventory {
     if (this.page === 'target')
       return g.party.map((h, i) => ({
         key: 'target/' + i,
+        member: i,
         label: tr.resolve(h.name),
         meta: h.hp + ' / ' + h.maxHp,
         accept: () => {
@@ -318,8 +323,82 @@ export class Inventory {
     const index = this.page === 'bag' ? 0 : this.page === 'recruits' ? count - 1 : this.hero + 1
     const next = (index + dir + count) % count
     const guide = next > g.party.length
-    this.hero = guide ? 0 : Math.max(0, next - 1)
-    this.enter(g, next === 0 ? 'bag' : guide ? 'recruits' : 'gear')
+    this.tab(g, next === 0 ? 'bag' : guide ? 'recruits' : 'gear', guide ? 0 : Math.max(0, next - 1))
+  }
+
+  private tab(g: Game, to: PanelTab['to'], member: number) {
+    const ctx = this.context(g)
+    g.events.request(
+      'panel:tab',
+      { ...ctx, to, member },
+      (next) => {
+        if (
+          this.page !== ctx.page ||
+          this.hero !== ctx.hero ||
+          g.battle ||
+          g.shop !== this.store ||
+          g.world.dialogue
+        )
+          return
+        if (
+          !['gear', 'bag', 'recruits'].includes(next.to) ||
+          (next.to === 'gear' && (!Number.isSafeInteger(next.member) || !g.party[next.member])) ||
+          (next.to === 'recruits' && !g.recruits.length)
+        )
+          return this.result(false, '', 'error')
+        this.enter(g, next.to, 0, undefined, next.to === 'gear' ? next.member : 0)
+      },
+      to,
+    )
+  }
+
+  private visible(g: Game, list: readonly Entry[]) {
+    const equipment = this.page === 'gear' || this.page === 'slot'
+    const focus = equipment ? this.hero : list[this.position(list)]?.member
+    return inventoryCards(g, this.page!, focus, this.browse)
+  }
+
+  /** @brief 当前可见卡片。单纯读取不会切换页面、改变选项或发出事件。 */
+  cards(g: Game) {
+    return this.page ? this.visible(g, this.read(g).items) : []
+  }
+
+  private pickCard(g: Game, list: readonly Entry[], point: Point) {
+    const cards = this.visible(g, list)
+    const { x, y } = point
+    const turn = g.party.length > 3 && x >= 76 && x < 318 && y >= 316 && y <= 350
+    const target = cards
+      .reverse()
+      .find(({ style: r }) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)
+    if (!turn && !target) return false
+    const count = Math.ceil(g.party.length / 3)
+    const dir = x < 197 ? -1 : 1
+    const page = ((cards[0]?.first ?? 0) / 3 + dir + count) % count
+    const index = target?.index ?? page * 3
+    if (this.page === 'gear' || (target && (this.page === 'bag' || this.page === 'recruits'))) {
+      if (this.page !== 'gear' || index !== this.hero) this.tab(g, 'gear', index)
+    } else if (this.page !== 'slot') {
+      if (!target && list[this.position(list)]?.member === undefined) {
+        this.browse = index
+        sfx('move')
+        return true
+      }
+      // 插件可以重排或隐藏部分队员。跳过没有关联行的页，不用可见行号推断成员。
+      for (let skip = 0; skip < (target ? 1 : count - 1); skip++) {
+        const group = (page + skip * dir + count) % count
+        const row = list.findIndex(
+          (r) =>
+            r.member !== undefined &&
+            !!g.party[r.member] &&
+            (target ? r.member === index : Math.floor(r.member / 3) === group),
+        )
+        if (row < 0) continue
+        this.focus(g, list, row)
+        sfx('move')
+        break
+      }
+    }
+    return true
   }
 
   /** @brief 面板打开期间消费动作，阻止角色移动。 */
@@ -340,6 +419,13 @@ export class Inventory {
       }
       return false
     }
+    if (
+      point &&
+      !pressed.has('back') &&
+      !pressed.has('menu') &&
+      this.pickCard(g, this.read(g).items, point)
+    )
+      return true
     if (pressed.has('back') || pressed.has('menu') || (point && point.y > 350)) {
       this.back(g)
       return true
@@ -407,7 +493,7 @@ export class Inventory {
       t,
       panel,
       this.page,
-      this.hero,
+      this.visible(g, panel.items),
       this.item,
       this.position(panel.items),
       this.notice,

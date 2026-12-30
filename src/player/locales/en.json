@@ -91,5 +91,6 @@
   "practice.replay": "REPLAY",
   "practice.record": "REC",
   "pause.fault": "Paused on error",
-  "pause.retry": "Press P or tap to retry"
+  "pause.retry": "Press P or tap to retry",
+  "bag.members": "Party {first}–{last} / {total}"
 }

@@ -49,6 +49,7 @@ export type {
   PanelContext,
   PanelControls,
   PanelEntry,
+  PanelTab,
   Panel,
   PanelSelection,
   PanelEvents,

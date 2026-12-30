@@ -36,6 +36,8 @@ export interface PanelControls extends PanelContext {
 export interface PanelEntry {
   readonly key: string
   readonly label: Text
+  /** @brief 关联队伍的稳定下标。重排或翻页时，左侧队员卡跟随此人。 */
+  readonly member?: number
   readonly meta?: Text
   readonly hint?: Text
   readonly muted?: boolean
@@ -55,8 +57,16 @@ export interface PanelSelection extends PanelContext {
   readonly entry: PanelEntry
 }
 
+/** @brief 切换地图菜单页签前的请求。page 和 hero 是出发点，可修改 to 与 member。 */
+export interface PanelTab extends PanelContext {
+  to: 'bag' | 'gear' | 'recruits'
+  member: number
+}
+
 /** @brief open / close 以页面为目标。before 可取消。after 表示回调执行完成，具体资源是否支付见 campaign:after。 */
 export interface PanelEvents {
+  /** @brief 装备、背包和招募页签切换前。可取消或重定向到另一队员。 */
+  'panel:tab': PanelTab
   /** @brief 探索面板或子页已打开。 */
   'panel:open': PanelContext
   /** @brief 离开当前面板，可能即将进入其他页面。 */
@@ -86,6 +96,7 @@ export function panelPipeline(owner: GameScope) {
         !entry.key ||
         seen.has(entry.key) ||
         !validText(entry.label) ||
+        (entry.member !== undefined && (!Number.isSafeInteger(entry.member) || entry.member < 0)) ||
         (entry.meta !== undefined && !validText(entry.meta)) ||
         (entry.hint !== undefined && !validText(entry.hint)) ||
         typeof entry.accept !== 'function'

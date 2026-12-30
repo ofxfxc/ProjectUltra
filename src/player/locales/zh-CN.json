@@ -91,5 +91,6 @@
   "practice.replay": "回放",
   "practice.record": "录制",
   "pause.fault": "出错了，已暂停",
-  "pause.retry": "按 P 或点画面重试"
+  "pause.retry": "按 P 或点画面重试",
+  "bag.members": "队员 {first}–{last} / {total}"
 }

@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 137 个具名事件，其中 45 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 138 个具名事件，其中 46 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -257,11 +257,12 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L69) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L67) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L63) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
-| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L65) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L61) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L79) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L77) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L73) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L75) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L71) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-tab"></a>[`panel:tab`](../src/engine/panels.ts#L69) | 装备、背包和招募页签切换前。可取消或重定向到另一队员。 | 是 | `to` | `PanelTab` |
 
 <a id="signal-particle"></a>
 

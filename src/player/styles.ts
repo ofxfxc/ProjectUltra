@@ -19,6 +19,7 @@ import type {
 import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
+import type { InventoryCardStyle, InventoryCardContext } from './inventory-cards.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
 import type { BubbleStyle } from './bubbles.ts'
 
@@ -88,6 +89,16 @@ function validateTarget(style: TargetStyle) {
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  bagCard: new StyleLayer<InventoryCardStyle, InventoryCardContext>('bagCard', (s) => {
+    if (
+      ![s.x, s.y, s.w, s.h].every(Number.isFinite) ||
+      s.w <= 0 ||
+      s.h <= 0 ||
+      typeof s.color !== 'string' ||
+      typeof s.name !== 'string'
+    )
+      throw new RangeError('背包队员卡的尺寸、名称或颜色无效')
+  }),
   party: new StyleLayer<PartyPlacement, PartyFormationContext>('party', (p) => {
     if (![p.x, p.y, p.scale].every(Number.isFinite) || p.scale <= 0)
       throw new RangeError('队员站位或缩放无效')

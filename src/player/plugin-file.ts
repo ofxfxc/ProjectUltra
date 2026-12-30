@@ -5,6 +5,7 @@ import { paintStrike } from './battle/timing.ts'
 import { paintTargetBadge } from './battle/badges.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
 import { traceBoundary } from './arena/border.ts'
+import { inventoryCards, paintInventoryCard } from './inventory-cards.ts'
 import { partyCards } from './battle/hud.ts'
 import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
 import { paintTension } from './battle/gauge.ts'
@@ -36,6 +37,8 @@ export function pluginKit() {
     styles,
     traceBoundary,
     partyCards,
+    inventoryCards,
+    paintInventoryCard,
     enemyPlacement,
     enemySlots,
     partyAnchor,
