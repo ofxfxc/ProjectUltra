@@ -1,10 +1,13 @@
 /** @file 出场对象的投影、深度和临时裁片。布局为纯函数，便于离线检查遮挡。 */
 import type { Projection, Rect, Point3, Projected } from '../../engine/index.ts'
+import { foldPanel, type FieldPanel, type PanelPose } from './panels.ts'
 import type { CastItem } from '../cast.ts'
 
 /** @brief 物件可以贴到地上、竖立、画在前景或暂时隐藏。bounds 以物件脚底为原点。 */
 export interface FieldAppearance {
   kind?: 'ground' | 'actor' | 'front' | 'hidden'
+  /** @brief 指定后按物件锚点立起贴图，沿几何面逐像素处理遮挡。 */
+  panel?: PanelPose
   bounds?: Rect
   lift?: number
   scale?: number
@@ -31,29 +34,40 @@ const standard = { x: -72, y: -112, w: 144, h: 144 }
 export function fieldCards(
   camera: Projection,
   cast: readonly CastItem[],
-  appearance?: (item: CastItem) => FieldAppearance | undefined,
+  appearance?: (item: CastItem, camera: Projection) => FieldAppearance | undefined,
 ) {
   const terrain: CastItem[] = [],
-    cards: FieldCard[] = []
+    cards: FieldCard[] = [],
+    panels: FieldPanel[] = []
   for (const item of cast) {
     if (!item.alpha) continue
-    const look = appearance?.(item) ?? {}
+    const look = appearance?.(item, camera) ?? {}
     const kind = look.kind ?? (item.plane < 0 ? 'ground' : item.plane > 0 ? 'front' : 'actor')
     if (kind === 'hidden') continue
-    if (kind === 'ground') {
+    if (kind === 'ground' && !look.panel) {
       terrain.push(item)
       continue
     }
     const { x, y, foot, who } = item
     const point = { x, y: foot, z: look.lift ?? 0 }
-    const screen = camera.project(point)
-    if (!screen) continue
     const order = { x, y, z: 0 }
     const area = look.bounds ?? standard
     const bounds = { x: Math.floor(x + area.x), y: Math.floor(foot + area.y), w: area.w, h: area.h }
     const id =
       look.id ??
       (who.kind === 'npc' ? who.npc.id : who.kind === 'walker' ? 'walker/' + who.index : who.id)
+    if (look.panel) {
+      panels.push({
+        item,
+        id,
+        bounds,
+        depth: camera.local(point).z,
+        face: foldPanel(point, bounds, look.panel, look.scale, look.flip),
+      })
+      continue
+    }
+    const screen = camera.project(point)
+    if (!screen) continue
     cards.push({
       item,
       id,
@@ -73,5 +87,6 @@ export function fieldCards(
       a.depth - b.depth ||
       a.item.y - b.item.y,
   )
-  return { terrain, cards }
+  panels.sort((a, b) => a.depth - b.depth || a.item.plane - b.item.plane || a.item.y - b.item.y)
+  return { terrain, cards, panels }
 }

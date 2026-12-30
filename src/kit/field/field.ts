@@ -19,7 +19,7 @@ export interface FieldPaint {
   /** @brief build 的内容版本。与 terrainKey 同时提供才会缓存投影，镜头和背景色变化自动失效。 */
   buildKey?: string | number
   cast?: Cast
-  appearance?: (item: CastItem) => FieldAppearance | undefined
+  appearance?: (item: CastItem, camera: Projection) => FieldAppearance | undefined
 }
 
 /** @brief 复用画布、深度和动态演员图集。一次 draw、随后任意次 pick 均对应同一镜头快照。 */
@@ -45,7 +45,7 @@ export class ProjectedField {
     const base = (this.base ??= paper(w, h))
     const batch = (this.batch ??= new InkSheet(Math.max(w, 768), Math.max(h, 432)))
     const cast = collectCast(base, game, time, paint.cast)
-    const { terrain, cards } = fieldCards(camera, cast, paint.appearance)
+    const { terrain, cards, panels } = fieldCards(camera, cast, paint.appearance)
     const floor = this.scenery.sample(terrain.length ? undefined : paint.terrainKey, () => {
       base.clearRect(0, 0, w, h)
       base.save()
@@ -62,6 +62,11 @@ export class ProjectedField {
       paint.build?.(stage, floor),
     )
     try {
+      for (const { item, bounds, id, face } of panels) {
+        batch.add(bounds, item.draw, (atlas, source) =>
+          stage.surface(face, atlas, id, { source, cutoff: 1, opacity: item.alpha }),
+        )
+      }
       for (const { point, screen, id, bounds, order, front, item, appearance } of cards) {
         const { x, y, w: sw, h: sh } = bounds
         const { scale = 1, flip } = appearance

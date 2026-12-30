@@ -23,6 +23,7 @@ import { keeper } from './sprites.ts'
 
 export { type Ink, stamp, glint, frame, text, grid, outlined, glow } from '../player/paint.ts'
 export { ProjectedField, type FieldPaint } from './field/field.ts'
+export { foldPanel, type FieldPanel, type PanelPose } from './field/panels.ts'
 export { fieldCards, type FieldCard, type FieldAppearance } from './field/cards.ts'
 export { drawCast, collectCast, paintCastItem, type CastItem, type Prop, type Cast } from './cast.ts'
 export { drawParty, envoyInks } from './party.ts'
