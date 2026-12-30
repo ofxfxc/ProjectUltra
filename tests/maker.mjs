@@ -30,6 +30,7 @@ import { authorAtlas } from './atlas-browser.mjs'
 import { authorRoster } from './roster-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
 import { artBrowser } from './art-browser.mjs'
+import { authorMoveLook } from './move-look-browser.mjs'
 import { editLook } from './look-browser.mjs'
 import { playStarter } from './starter.mjs'
 import { nextInputStep } from './input-step.mjs'
@@ -400,6 +401,7 @@ async function studio(page, html, root) {
   await authorPhases(page)
   await authorFilm(page)
   await authorHoliday(page)
+  await authorMoveLook(page)
   const shotChart = await authorChart(page)
   await playChart(page.context().browser(), shotChart)
   await authorWires(page)
