@@ -10,6 +10,7 @@ import { maxPieces, messageLength, promptLength, newPiece } from '../src/maker/p
 import { lookFields } from '../src/player/index.ts'
 import { enlist } from '../src/maker/casting.ts'
 import { maxWaves } from '../src/maker/project/limits.ts'
+import { shelf } from '../src/maker/examples/shelf.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { gamePage, gameArchive, importFile, issue } from '../src/maker/files.ts'
 
@@ -24,6 +25,13 @@ const kit = {
   library: 'ultra.tgz',
   script: '/* compiled */',
 }
+
+test('正式范例没有依赖私有草稿，发布后重新打开不丢词条或图集', () => {
+  for (const work of shelf) {
+    const d = work.create('zh-CN')
+    assert.deepEqual(importFile(gamePage(d, kit)), d, work.id)
+  }
+})
 
 test('单语发行保留当前稿，另两份未发布的稿子不进入网页或 ZIP', () => {
   const d = fresh('ja')

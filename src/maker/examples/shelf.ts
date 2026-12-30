@@ -1,4 +1,6 @@
 /** @file 示例目录只提供新副本的来源和入口，场景与行为全部在各自的剧本内。 */
+import { dayOff } from './holiday.ts'
+import { holidayLines } from './holiday-lines.ts'
 import { oneMoreFrame } from './film.ts'
 import { filmLines } from './film-lines.ts'
 import { weatherBelow } from './depth.ts'
@@ -14,6 +16,7 @@ import { moonLines } from './moon-lines.ts'
 
 /** @brief 增加一项即可在剧本页生成新入口。每个副本保留各自的历史、附件和试玩记录。 */
 export const shelf = [
+  { id: 'holiday', art: 'tang', lines: holidayLines, create: dayOff },
   { id: 'film', art: 'film', lines: filmLines, create: oneMoreFrame },
   { id: 'weather', art: 'phone', lines: weatherLines, create: weatherBelow },
   { id: 'duet', art: 'ticket', lines: duetLines, create: applauseForTwo },
