@@ -1,7 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Encounter, cursorPoint } from '../src/engine/index.ts'
-import { layers, styles, drawBattle, playerMessages } from '../src/player/index.ts'
+import {
+  layers,
+  styles,
+  drawBattle,
+  playerMessages,
+  enemyPlacement,
+  layoutBubble,
+} from '../src/player/index.ts'
 import { I18n } from '../src/engine/index.ts'
 const enemies = ['east', 'west', 'north'].map((id) => ({
   id,
@@ -153,4 +160,39 @@ test('自定义大编队的两列目标与第二页共享每行属性区和触�
     assert.equal(b.pick(hit.x + hit.w - 1, hit.y + hit.h - 1), index)
     assert.equal(hit.w, index > 5 ? 724 : 368)
   }
+})
+
+test('阵型作用域让立绘、选取箭头和气泡共享站位及留白。非法缩放被拒绝', () => {
+  const { b, draw } = fresh('en')
+  const temp = b.scope.fork()
+  const initial = enemyPlacement(b, 0)
+  styles.formation.patch(temp, (point, { index }) =>
+    index ? point : { ...point, x: 603, y: 72, scale: 0.6, clearance: 98 },
+  )
+  styles.formation.patch(temp, (point) => ({ ...point, scale: 0 }))
+  const art = [],
+    aim = []
+  layers.enemy.wrap(temp, ({ index, x, y, scale }, next) => {
+    art.push([index, x, y, scale])
+    next()
+  })
+  layers.aim.wrap(
+    temp,
+    ({ index, x, y }, next) => {
+      aim.push([index, x, y])
+      next()
+    },
+    10,
+  )
+  b.choose(0)
+  draw()
+  assert.deepEqual(art[0], [0, 603, 72, 0.6])
+  assert.deepEqual(aim[0], [0, 603, 72])
+  assert.equal(b.events.diagnostics.issues[0].site, 'style.formation')
+  const at = enemyPlacement(b, 0)
+  const c = { font: '16px', save() {}, restore() {}, measureText: () => ({ width: 8 }) }
+  const layout = layoutBubble(c, { full: '', glyphs: [], shown: 0, page: 0 }, at, 1, 3)
+  assert.equal(layout.tip.x, at.x - at.clearance)
+  temp.dispose()
+  assert.deepEqual(enemyPlacement(b, 0), initial)
 })

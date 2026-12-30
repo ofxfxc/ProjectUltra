@@ -2,7 +2,8 @@ import { actionPose, type ActionPose } from './effects/windup.ts'
 import { layers } from './layers.ts'
 import { ease, entrance } from './battle/entrance.ts'
 import { reaction, overprint } from './effects/reaction.ts'
-import { balloon, foeAnchor, type BubbleTheme } from './bubbles.ts'
+import { enemyPlacement } from './battle/formation.ts'
+import { balloon, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose } from '../engine/index.ts'
 import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
@@ -197,18 +198,15 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
   const foes = b.combat.enemies
   const single = foes.length === 1
   const shift = ease(b.waveFrame?.open ?? 0)
-  const mini = shift > 0.55
   const option = b.stage === 'target' ? b.options[b.cursor] : undefined
   const selecting = option?.side === 'enemy'
   return foes.map((_e, i) => {
     const entrance = Math.max(0, 1 - (time - s.opening) * 4)
-    const at = foeAnchor(foes.length, i, shift, entrance)
-    const { x, y } = at
+    const at = enemyPlacement(b, i, shift, entrance)
+    const { x, y, scale } = at
     const pose = s.pose.foes[i]
     const { x: dx, y: dy, opacity } = reaction(pose)
     if (!opacity) return at
-    const rest = single ? 1 : foes.length < 3 ? 0.54 : 0.37
-    const scale = rest + ((single ? 0.75 : 0.31) - rest) * shift
     c.save()
     c.globalAlpha = opacity * (selecting && option.id !== i ? 0.66 : 1)
     c.translate(x + dx, y + dy)
@@ -230,13 +228,13 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
       const visible =
         skin.labels === 'always' ||
         (skin.labels !== 'never' && b.stage === 'log' && age >= 0 && age < 1.25)
-      const lx = single ? x : Math.round(655 + 30 * shift)
+      const lx = single ? x : Math.min(692, Math.round(x + scale * 121 + 65))
       const ly = single ? Math.round(211 + 21 * shift) : y - 9
       layers.label.draw(b.events, { c, battle: b, time, index: i, pose, x: lx, y: ly, visible }, () => {
         if (!visible) return
         c.save()
         if (skin.labels !== 'always') c.globalAlpha *= Math.min(1, (1.25 - age) * 5)
-        enemyLabel(c, b, s, time, i, lx, ly, !single && mini)
+        enemyLabel(c, b, s, time, i, lx, ly, !single)
         c.restore()
       })
     }

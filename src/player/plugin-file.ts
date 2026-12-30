@@ -2,6 +2,7 @@
 import * as engine from '../engine/index.ts'
 import * as paint from './paint.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
+import { enemyPlacement } from './battle/formation.ts'
 import { paintTension } from './battle/gauge.ts'
 import { styles } from './styles.ts'
 import { present } from './activity.ts'
@@ -20,6 +21,7 @@ export function pluginKit() {
     paint,
     layers,
     styles,
+    enemyPlacement,
     paintTension,
     paintTarget,
     paintTargetStat,

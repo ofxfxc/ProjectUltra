@@ -4,7 +4,7 @@ import { layer, Pixel, random } from '../../kit/art/pixel.ts'
 import { drawParticles } from '../../player/effects/particles.ts'
 import { layers } from '../../player/layers.ts'
 import { type Ink } from '../../player/paint.ts'
-import { foeAnchor } from '../../player/bubbles.ts'
+import { enemyPlacement } from '../../player/battle/formation.ts'
 
 let sky: HTMLCanvasElement | undefined
 function coast(p: Pixel) {
@@ -100,7 +100,7 @@ export function lightStage(owner: GameScope, b: Encounter) {
       const lost = ev.kind === 'defeated' || ev.kind === 'frozen'
       broken ||= lost
       if (moment === 'skip' || (!lost && ev.kind !== 'damage' && ev.kind !== 'spared')) continue
-      const pos = foeAnchor(b.combat.enemies.length, ev.target)
+      const pos = enemyPlacement(b, ev.target)
       debris.burst(lost ? 32 : 12, (i, dice) => {
         const angle = dice.roll() * Math.PI * 2
         const v = 85 + dice.roll() * 160

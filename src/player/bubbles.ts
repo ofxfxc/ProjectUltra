@@ -10,6 +10,8 @@ import {
   type Rect,
   type SpeechFrame,
 } from '../engine/index.ts'
+import { enemyPlacement, foeAnchor } from './battle/formation.ts'
+export { foeAnchor } from './battle/formation.ts'
 import { styles } from './styles.ts'
 import { layers } from './layers.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
@@ -69,15 +71,6 @@ export interface BubbleView extends BubbleLayout {
 
 /** @brief 自定义组件通过参数访问画布与实时说话者。 */
 export type BubblePainter = (c: Ink, view: BubbleView) => void
-
-/** @brief 敌人立绘与台词指向使用同一个锚点。 */
-export function foeAnchor(count: number, index: number, shift = 0, entrance = 0): Point {
-  const single = count === 1
-  return {
-    x: Math.round((single ? 560 + 83 * shift : 468 + 111 * shift) + 28 * entrance * entrance),
-    y: single ? Math.round(102 + 11 * shift) : Math.round(((index + 0.5) * 260) / count),
-  }
-}
 
 interface Typesetting {
   glyphs: readonly Glyph[]
@@ -157,7 +150,7 @@ function resolveStyle(theme: BubbleTheme | undefined, b: Encounter, line: Speech
 export function layoutBubble(
   c: Ink,
   line: SpeechFrame,
-  anchor: Point,
+  anchor: Point & { clearance?: number },
   party: number,
   foes: number,
   style: BubbleStyle = {},
@@ -165,7 +158,7 @@ export function layoutBubble(
   const a = style.area
   const x = limit(a?.x, party > 1 ? 236 : 188, 0, 768 - 64),
     y = limit(a?.y, 12, 0, 432 - 40)
-  const gap = foes === 1 ? 114 : foes === 2 ? 64 : 46
+  const gap = anchor.clearance ?? (foes === 1 ? 114 : foes === 2 ? 64 : 46)
   const area = {
     x,
     y,
@@ -212,7 +205,7 @@ export function prepareSpeech(c: Ink, b: Encounter, theme?: BubbleTheme) {
   const line = b.speech
   if (!line) return
   const count = b.combat.enemies.length
-  const anchor = foeAnchor(count, line.source)
+  const anchor = enemyPlacement(b, line.source)
   b.setSpeechPages(
     layoutBubble(c, line, anchor, b.combat.party.length, count, resolveStyle(theme, b, line)).ends,
   )

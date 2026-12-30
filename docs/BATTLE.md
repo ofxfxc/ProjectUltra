@@ -167,6 +167,25 @@ export function hidden(life: EnemyLife) {
 
 [目标行与命中测试](../tests/targets.test.mjs) · [独立界面组件](../src/player/battle/targets.ts)
 
+### 改变站位时对齐气泡和攻击
+
+`enemyPlacement(battle, index, shift, entrance)` 给出当前敌人的中心、缩放和气泡留白。`shift` 从站定时的 0 变到闪避期间的 1。`entrance` 从入场的 1 变到站稳时的 0。只给某个人加位移时，可以使用它自己的作用域。在下例中，部署的敌人每一轮交替前进、后退。进入闪避框时平滑回到预留位置。
+
+```ts
+import type { EnemyLife } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function deploy({ scope, agent }: EnemyLife) {
+  styles.formation.patch(scope, (p, { battle, index, shift }) => {
+    if (index !== agent.index) return p
+    const dx = battle.round % 2 ? -35 : 0
+    return { ...p, x: p.x + dx * (1 - shift), clearance: 84 }
+  })
+}
+```
+
+内置画笔把同一坐标传给敌人、准星、命中效果与气泡。自定义表演可参照[拦截轨迹](../src/example/relay/intercept.ts)。对白分页也会测量站位，建议让说话者在同一句期间保留足够的横向空间，或为气泡给定固定 `area`。
+
 ## 怪物如何一起行动
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。

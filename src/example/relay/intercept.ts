@@ -1,7 +1,7 @@
 /** @file 索影只在打开上级菜单的瞬间动手。禁令挂在它的实例上，目标由稳定键定位。 */
 import type { EnemyLife, GameScope } from '../../engine/index.ts'
 import { present } from '../../player/activity.ts'
-import { foeAnchor } from '../../player/bubbles.ts'
+import { enemyPlacement } from '../../player/battle/formation.ts'
 import { frame, glint, text, type Ink } from '../../player/paint.ts'
 import { clickReceiver } from './receiver.ts'
 
@@ -24,7 +24,7 @@ function cord(c: Ink, x0: number, y0: number, x1: number, y1: number, t: number)
 }
 
 function pull({ agent, battle: b }: EnemyLife, lock: GameScope, origin: { x: number; y: number }) {
-  const start = foeAnchor(b.combat.agents.length, agent.index)
+  const start = enemyPlacement(b, agent.index)
   present(lock, {
     id: 'nightline/unplug',
     duration: 1.84,
