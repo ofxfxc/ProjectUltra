@@ -7,12 +7,15 @@ import {
   keys,
   stocks,
   states,
+  escortStates,
+  escortSpeed,
   sounds,
   limits,
   type Fact,
   type Order,
 } from '../../project/logic/model.ts'
 import { actors } from '../../project/logic/references.ts'
+import { travelLimits } from '../../project/placement.ts'
 import { zoneLimits } from '../lens/geometry.ts'
 import type { Session } from '../state.ts'
 import { actorName } from '../actor-name.ts'
@@ -102,6 +105,37 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       (v) => write(v === 'yes'),
     )
   switch (item.type) {
+    case 'escort':
+      c.select(
+        'state',
+        tr('logic.escort'),
+        escortStates,
+        item.state,
+        (v) => tr(`logic.escort.${v}`),
+        (state) => change({ state }),
+      )
+      return
+    case 'depart':
+    case 'hold':
+    case 'recall': {
+      if (item.type === 'depart') {
+        const limits = travelLimits(s.page.map)
+        for (const k of ['x', 'y'] as const)
+          c.number(k, k.toUpperCase(), item[k], limits[k], (v, g) => change({ [k]: v }, g))
+      }
+      if (item.type !== 'hold')
+        c.number('speed', tr('logic.pace'), item.speed, escortSpeed, (speed, g) => change({ speed }, g))
+      if (item.type !== 'recall')
+        c.select(
+          'dir',
+          tr('logic.facing'),
+          ['keep', ...facings] as const,
+          item.dir,
+          (v) => (v === 'keep' ? tr('logic.keep') : tr(`door.${v}`)),
+          (dir) => change({ dir }),
+        )
+      return
+    }
     case 'area':
       return area(c, s, item, change)
     case 'gate':

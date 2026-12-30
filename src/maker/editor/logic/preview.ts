@@ -14,6 +14,7 @@ import { actorName } from '../actor-name.ts'
 import type { RuleBook } from './book.ts'
 import type { Refresh } from './rows.ts'
 import { Sample } from './sample.ts'
+import { destination } from './destination.ts'
 import { simulate } from './simulate.ts'
 
 /** @brief 独立背景仅在进度被修改时重绘。玩家位置和条件标记始终以地图坐标计算。 */
@@ -22,6 +23,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   const game = rehearsal(s)
   signal.addEventListener('abort', () => game.dispose(), { once: true })
   const probe = new Sample(game)
+  const dest = destination(s, b)
   const canvas = el<HTMLCanvasElement>('logic-map')
   const background = document.createElement('canvas')
   background.width = canvas.width
@@ -49,23 +51,39 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     if (!test()) i = 0
     const item = test()
     draw.disabled = item?.type !== 'area'
-    const edit = drawing && !draw.disabled
+    const goal = dest.point()
+    const edit = !goal && drawing && !draw.disabled
     draw.setAttribute('aria-pressed', String(edit))
-    stand.setAttribute('aria-pressed', String(!edit))
-    canvas.dataset.mode = edit ? 'area' : 'actor'
-    setText(el('logic-note'), tr(edit ? 'logic.drawNote' : 'logic.standNote'))
+    stand.setAttribute('aria-pressed', String(!goal && !edit))
+    canvas.dataset.mode = goal ? 'goal' : edit ? 'area' : 'actor'
     const frame = probe.read()
     const actor = frame.actors.get(target.value)
     face.disabled = !actor
     face.value = actor?.dir ?? ''
-    const pos = edit && item?.type === 'area' ? item.box : actor
+    const pos = goal ?? (edit && item?.type === 'area' ? item.box : actor)
     setText(
       el('logic-pos'),
       pos
         ? `${Math.round(pos.x)}, ${Math.round(pos.y)}` + ('w' in pos ? ` · ${pos.w} × ${pos.h}` : '')
         : tr('logic.empty'),
     )
-    layer(canvas.getContext('2d')!, background, frame, item, target.value, edit)
+    const c = canvas.getContext('2d')!
+    layer(c, background, frame, goal ? undefined : item, target.value, edit)
+    const open = dest.draw(c, frame)
+    if (open === undefined) delete canvas.dataset.route
+    else canvas.dataset.route = open ? 'open' : 'blocked'
+    setText(
+      el('logic-note'),
+      tr(
+        goal
+          ? open
+            ? 'logic.routeNote'
+            : 'logic.noRoute'
+          : edit
+            ? 'logic.drawNote'
+            : 'logic.standNote',
+      ),
+    )
     const result = el('logic-result')
     const r = b.rule
     result.hidden = !r
@@ -77,6 +95,12 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
       notice,
       [tr('logic.missing'), ...lost.map((k) => (k === 'ground' ? tr('logic.ground') : k))].join(' · '),
     )
+    for (const [n, row] of r.actions.entries())
+      if (row.type === 'depart') {
+        document
+          .getElementById('logic-action-' + n + '-place')
+          ?.setAttribute('aria-pressed', String(dest.pressed(n)))
+      }
     const pass = matches(r, frame) && !lost.length
     result.dataset.pass = String(pass)
     setText(result, tr(!r.enabled || lost.length ? 'logic.off' : pass ? 'logic.true' : 'logic.false'))
@@ -85,11 +109,12 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
       const on = condition(row, frame)
       status.dataset.pass = String(on)
       setText(status, (on ? '✓ ' : '· ') + tr(on ? 'logic.true' : 'logic.false'))
-      button(`logic-test-${n}-inspect`).setAttribute('aria-pressed', String(n === i))
-      el(`logic-test-${n}`).dataset.inspect = String(n === i)
+      button(`logic-test-${n}-inspect`).setAttribute('aria-pressed', String(!goal && n === i))
+      el(`logic-test-${n}`).dataset.inspect = String(!goal && n === i)
     }
   }
   function inspect(n: number, box?: boolean) {
+    dest.select()
     const changed = i !== n
     i = n
     const row = test()
@@ -98,6 +123,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     drawing = box ?? (changed ? row?.type === 'area' : drawing)
   }
   function reset() {
+    dest.select()
     probe.reset()
     target.value = '$hero'
     simulate(s, probe, refresh)
@@ -106,10 +132,12 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   button('logic-reset').onclick = reset
   target.onchange = stand.onclick = () => {
     drawing = false
+    dest.select()
     refresh()
   }
   draw.onclick = () => {
     drawing = true
+    dest.select()
     refresh()
   }
   face.onchange = () => {
@@ -119,6 +147,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   let from: Point
   function update(e: MouseEvent) {
     const point = cursor(canvas, e)
+    if (dest.move(point)) return ui.preview()
     if (drawing && test()?.type === 'area') {
       const box = drawZone(from, point, e.shiftKey ? 1 : 24)
       b.edit((r) => Object.assign(r.tests[i], { box }), 'zone')
@@ -139,7 +168,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
       release: update,
       end() {
         b.split()
-        if (!signal.aborted && drawing && test()?.type === 'area') ui.form()
+        if (!signal.aborted && (dest.point() || (drawing && test()?.type === 'area'))) ui.form()
       },
     },
     signal,
@@ -150,6 +179,12 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     if (!x && !y) return
     e.preventDefault()
     const n = e.shiftKey ? 8 : 1
+    const pin = dest.point()
+    if (pin) {
+      dest.move({ x: pin.x + x * n, y: pin.y + y * n })
+      ui.form()
+      return
+    }
     const row = test()
     if (drawing && row?.type === 'area') {
       const { box } = row
@@ -173,5 +208,13 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   }
   canvas.onkeyup = canvas.onblur = () => b.split()
   simulate(s, probe, refresh)
-  return { refresh, inspect }
+  function mark(n: number) {
+    drawing = false
+    target.value = '$ally1'
+    dest.select(n)
+    b.split()
+    refresh()
+    canvas.focus()
+  }
+  return { refresh, inspect, mark }
 }

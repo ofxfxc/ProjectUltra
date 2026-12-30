@@ -1,6 +1,6 @@
 /** @file 随时可复位的测试输入。仅测试值，不写入事件或草稿。 */
 import { patchKeys } from '../../project/ground.ts'
-import { keys, limits, states, stocks } from '../../project/logic/model.ts'
+import { keys, limits, states, stocks, escortStates } from '../../project/logic/model.ts'
 import { el } from '../dom.ts'
 import type { Session } from '../state.ts'
 import { shots, flagName, keyName, shotName } from './arguments.ts'
@@ -60,6 +60,18 @@ export function simulate(s: Session, probe: Sample, redraw: (scene?: boolean) =>
       },
       'logic-ref',
     )
+  controls.select(
+    'escort',
+    tr('logic.escort'),
+    escortStates,
+    probe.escort ?? 'trail',
+    (v) => tr(`logic.escort.${v}`),
+    (v) => {
+      probe.escort = v
+      redraw()
+    },
+    'logic-ref',
+  )
   const counts = part('div', 'logic-box')
   const fields = controls.child(counts)
   for (const k of stocks)

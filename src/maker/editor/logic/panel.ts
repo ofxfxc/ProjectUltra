@@ -40,6 +40,7 @@ function open(s: Session) {
   const list = select('logic-list')
   const ui: Refresh = {
     preview: paint,
+    mark: (i) => stage.mark(i),
     form,
     inspect(i, draw) {
       stage.inspect(i, draw)

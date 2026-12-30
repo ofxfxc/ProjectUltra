@@ -15,6 +15,7 @@ export interface Refresh {
   form: (focus?: string) => void
   /** @brief 在左侧显示一个条件的可视范围。 */
   inspect: (i: number, draw?: boolean) => void
+  mark: (i: number) => void
 }
 
 function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number) {
@@ -111,6 +112,12 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     if (!action && 'actor' in data) ui.inspect(i, false)
     ui.preview()
   })
+  if (item.type === 'depart') {
+    const title = tr('logic.selectMark')
+    const dest = keycap(title, title, () => ui.mark(i))
+    dest.id = prefix + '-place'
+    box.append(dest)
+  }
   host.append(top)
   if (box.childElementCount) host.append(box)
   return host

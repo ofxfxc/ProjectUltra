@@ -18,6 +18,7 @@ export class Sample {
   moving = false
   key: Press = ''
   held = false
+  escort: ObservationFrame['escort']
   state: Step = ''
 
   constructor(game: Game) {
@@ -38,6 +39,7 @@ export class Sample {
   reset() {
     this.pose.clear()
     this.key = this.state = ''
+    this.escort = undefined
     this.moving = this.held = false
     for (const k of patchKeys) this.flag(k, this.original.has(k))
     const frame = observation(this.game)
@@ -58,6 +60,7 @@ export class Sample {
     const state = this.state
     return {
       ...frame,
+      escort: this.escort ?? frame.escort,
       shot: this.shot,
       moving: this.moving,
       stock: this.stock,

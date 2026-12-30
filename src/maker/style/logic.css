@@ -184,6 +184,9 @@
   touch-action: none;
   cursor: crosshair;
 }
+#logic-map[data-route='blocked'] {
+  outline: 1px solid #ff7892;
+}
 #logic-map[data-mode='actor'] {
   cursor: move;
 }

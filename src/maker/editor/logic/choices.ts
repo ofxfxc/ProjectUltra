@@ -44,6 +44,8 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
       return { type, ...inv, key: 'A' }
     case 'stock':
       return { type, ...inv, stock: 'money', min: 1 }
+    case 'escort':
+      return { type, ...inv, state: 'arrived' }
     case 'always':
       return { type, ...inv }
     case 'shot':
@@ -54,6 +56,12 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
 export function makeOrder(page: District, type: OrderKind, old?: Order, channel: Channel = 'A'): Order {
   const phase = old?.phase ?? 'enter'
   switch (type) {
+    case 'depart':
+      return { type, phase, x: page.map.spawn.x, y: page.map.spawn.y, speed: 128, dir: 'keep' }
+    case 'hold':
+      return { type, phase, dir: 'keep' }
+    case 'recall':
+      return { type, phase, speed: 248 }
     case 'wire':
       return { type, phase, channel, write: 'on' }
     case 'call':
