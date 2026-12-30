@@ -6,6 +6,7 @@ import { button, el, input, options, select, setText } from '../dom.ts'
 import type { Session } from '../state.ts'
 import { ChartBook, earliest, snap } from './book.ts'
 import { inspect } from './inspector.ts'
+import { transfer } from './transfer.ts'
 import { Palette } from './palette.ts'
 import { preview } from './preview.ts'
 import { ruler } from './ruler.ts'
@@ -178,6 +179,10 @@ export function openChart(
     if (!b.add('fire', 0, cause(id, 'age', Math.min(520, Math.floor(life * 0.5))))) return status(b, tr)
     tab = 'timing'
     renew(true, false)
+  }
+  button('chart-file').onclick = () => {
+    stage.pause()
+    transfer(b, ui, stage.ms, index, renew)
   }
   button('chart-undo').onclick = () => history()
   button('chart-redo').onclick = () => history(true)

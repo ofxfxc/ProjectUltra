@@ -151,6 +151,46 @@ export async function authorChart(p, photo = async () => {}) {
   assert.equal(await tracks(), 3)
   await edit('begin')
   await frame(0)
+  await edit('file')
+  await fill('credit', '月灯 <a> · CC0')
+  const [pattern] = await Promise.all([p.waitForEvent('download'), edit('save-file')])
+  assert.ok(pattern.suggestedFilename().endsWith('.chart.json'))
+  const bytes = await readFile(await pattern.path())
+  const data = JSON.parse(bytes)
+  assert.equal(data.chart.credit, '月灯 <a> · CC0')
+  assert.equal(data.sources.length, 1)
+  assert.equal(data.sources[0].asset.clips.token.frames.length, 4)
+  const upload = (buffer) =>
+    p.setInputFiles('#chart-file-input', {
+      name: '<x>.chart.json',
+      mimeType: 'application/json',
+      buffer,
+    })
+  await upload(Buffer.from('{"format":"ultra.chart/1"}'))
+  await p.waitForSelector('#chart-file-state:not(:empty)')
+  assert.ok(await p.isHidden('#chart-incoming'))
+  await upload(bytes)
+  await p.waitForSelector('#chart-incoming')
+  assert.equal(await p.textContent('#chart-ports'), 'H')
+  assert.ok(!(await p.isChecked('#chart-connect')))
+  assert.equal(await p.locator('#chart-transfer a, #chart-transfer x').count(), 0)
+  await photo('file')
+  await edit('file-join')
+  assert.equal(await tracks(), 6)
+  await select(5)
+  assert.notEqual(await v('channel'), 'H')
+  await edit('undo')
+  assert.equal(await tracks(), 3)
+  await edit('file')
+  await upload(bytes)
+  await p.waitForSelector('#chart-incoming')
+  await edit('connect')
+  await edit('file-replace')
+  assert.equal(await tracks(), 3)
+  await select(2)
+  assert.equal(await v('channel'), 'H')
+  await edit('begin')
+  await frame(0)
   await edit('next')
   await frame(1)
   await edit('back')
@@ -170,6 +210,7 @@ export async function authorChart(p, photo = async () => {}) {
   const d = await cache(),
     chart = d.waves[0].chart
   assert.equal(chart.grid, false)
+  assert.equal(chart.credit, '月灯 <a> · CC0')
   assert.deepEqual(
     chart.cues.map((c) => c.id),
     ['cue-1', 'cue-2', 'cue-3'],

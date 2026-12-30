@@ -1,0 +1,131 @@
+/* 时间轴交换窗口。窄屏上标题行保留文件夹图标和可访问名称。 */
+#chart-file {
+  color: var(--a);
+}
+@media (max-width: 760px) {
+  #chart-file span {
+    display: none;
+  }
+}
+@media (min-width: 421px) and (max-width: 560px) {
+  #chart-title {
+    display: none;
+  }
+  #chart-dialog #chart-wave {
+    display: block;
+    max-width: 78px;
+    line-height: 1.3;
+  }
+  #chart-dialog .chart-history {
+    gap: 3px;
+  }
+  #chart-dialog .chart-head {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+}
+#chart-transfer {
+  width: min(510px, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+#chart-transfer[open] {
+  display: grid;
+  gap: 12px;
+}
+#chart-transfer small {
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+#chart-transfer h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#chart-transfer h3 {
+  margin: 5px 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#chart-transfer p {
+  margin: 0;
+  font-size: 13px;
+  color: #c0c0d7;
+  line-height: 1.6;
+}
+#chart-transfer textarea {
+  display: block;
+  resize: vertical;
+  margin-top: 6px;
+  width: 100%;
+  min-height: 48px;
+  max-height: 140px;
+  padding: 8px;
+}
+#chart-transfer .chart-path {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#chart-transfer .chart-path button {
+  flex: auto;
+}
+#chart-transfer #chart-save-file {
+  border-bottom: 1px solid #42706f;
+  color: var(--a);
+  margin-bottom: 8px;
+}
+#chart-incoming {
+  padding: 14px;
+  background: #0c0c18;
+  border: 1px solid #474561;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+#chart-incoming p {
+  margin-top: 8px;
+}
+#chart-incoming .chart-path {
+  margin-top: 12px;
+}
+#chart-transfer #chart-file-credit {
+  white-space: pre-wrap;
+  max-height: 104px;
+  overflow: auto;
+  margin-bottom: 4px;
+}
+#chart-switches:not([hidden]) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 12px;
+}
+#chart-connect {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--a);
+}
+#chart-ports {
+  color: var(--b);
+  margin-left: auto;
+}
+#chart-transfer #chart-file-state {
+  color: #ff9392;
+  overflow-wrap: anywhere;
+}
+#chart-transfer :is(#chart-file-state, #chart-file-credit):empty {
+  display: none;
+}
+@media (max-width: 520px) {
+  #chart-transfer {
+    padding: 16px;
+    gap: 10px;
+  }
+  #chart-transfer button {
+    padding: 8px;
+    font-size: 13px;
+  }
+}

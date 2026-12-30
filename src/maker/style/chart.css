@@ -1,5 +1,6 @@
 /* 弹幕时间轴。大屏让预演、刻度和属性同时可见，小屏滚动从预演进入属性。 */
 @import './chart-ruler.css';
+@import './chart-transfer.css';
 
 #chart-open {
   width: 100%;

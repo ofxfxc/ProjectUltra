@@ -5,6 +5,10 @@
       <h2 id="chart-title" data-t="chart.title"></h2>
     </div>
     <div class="chart-history">
+      <button id="chart-file" data-hint="chart.file" aria-haspopup="dialog">
+        <svg viewBox="0 0 20 20"><path d="M2 6V3h6l2 2h8v11H2V6ZM2 8h16" /></svg>
+        <span data-t="chart.file"></span>
+      </button>
       <button id="chart-undo" data-hint="undo">
         <svg viewBox="0 0 20 20"><path d="M7 4 2 9l5 5M2 9h10q5 0 5 6" /></svg>
       </button>
@@ -200,4 +204,37 @@
       </div>
     </div>
   </div>
+</dialog>
+<dialog id="chart-transfer" aria-labelledby="chart-file-title">
+  <small>.chart.json</small>
+  <h2 id="chart-file-title" data-t="chart.file"></h2>
+  <p data-t="chart.fileInfo"></p>
+  <label>
+    <span data-t="chart.credit"></span>
+    <textarea id="chart-credit" rows="2" maxlength="1024"></textarea>
+  </label>
+  <button id="chart-save-file" data-t="chart.exportFile"></button>
+  <div class="chart-path">
+    <button id="chart-pick" class="primary" data-t="chart.chooseFile"></button>
+    <input type="file" id="chart-file-input" accept=".json,application/json" hidden />
+    <small id="chart-file-place"></small>
+  </div>
+  <section id="chart-incoming" hidden>
+    <small data-t="chart.fileNew"></small>
+    <h3 id="chart-filename"></h3>
+    <div id="chart-file-stats"></div>
+    <p id="chart-file-credit"></p>
+    <label id="chart-switches">
+      <input type="checkbox" id="chart-connect" />
+      <span data-t="chart.fileConnect"></span>
+      <strong id="chart-ports"></strong>
+    </label>
+    <p data-t="chart.fileUndo"></p>
+    <div class="chart-path">
+      <button id="chart-file-replace" data-t="chart.fileReplace"></button>
+      <button class="primary" id="chart-file-join" data-t="chart.fileJoin"></button>
+    </div>
+  </section>
+  <p role="status" id="chart-file-state"></p>
+  <button id="chart-file-back" data-t="chart.fileBack"></button>
 </dialog>
