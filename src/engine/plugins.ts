@@ -5,6 +5,7 @@ import type { EnemyLife, BattleEvents } from './encounter/events.ts'
 import type { Encounter } from './encounter.ts'
 import type { GameScope } from './events/game-events.ts'
 import type { Game } from './game.ts'
+import type { MemorySpace } from './events/memory.ts'
 import type { Cancel } from './events/lifetime.ts'
 import { EventScope } from './events/scope.ts'
 import type { GameEvents } from './events/game-events.ts'
@@ -28,11 +29,18 @@ export class PluginContext extends EventScope<GameEvents> {
   constructor(game: Game, id: string) {
     super(game.events, id, game.scope)
     this.game = game
+    const shared = game.memory.space(this.owner)
+    const resolve = () => this.game.battle?.memory.space(this.owner) ?? shared
+    this.memory = {
+      get: (key) => resolve().get(key),
+      set: (key, value) => resolve().set(key, value),
+      has: (key) => resolve().has(key),
+      delete: (key) => resolve().delete(key),
+      keys: () => resolve().keys(),
+    }
   }
-  /** @brief 当前剧情战斗使用战斗草稿，否则写入全局记忆。独立试战请使用 battle.memory。 */
-  get memory() {
-    return (this.game.battle?.memory ?? this.game.memory).space(this.owner)
-  }
+  /** @brief 可长期保留的插件数据视图。剧情战斗中每次操作都访问当前草稿，独立试战请使用 battle.memory。 */
+  readonly memory: MemorySpace
 
   /** @brief 立即接管当前和后续房间。首次激活前安装的插件只收到一次 start。 */
   forRooms(install: (visit: RoomVisit, scope: GameScope) => void | Cancel): Cancel {
@@ -178,7 +186,8 @@ export class PluginHost {
         if (missing) return this.fail(id, 'plugin-dependency', '无法加载依赖 ' + missing)
         const scope = new PluginContext(this.game, id)
         const before = this.game.memory.fork()
-        const draft = this.game.battle?.memory.fork()
+        const seed = this.game.events.dice.state
+        const drafts = this.game.battles.map((battle) => ({ battle, before: battle.memory.fork() }))
         try {
           const release = plugin.setup(scope)
           synchronous(release)
@@ -189,7 +198,8 @@ export class PluginHost {
         } catch (error) {
           scope.dispose()
           this.game.memory.replace(before)
-          if (draft) this.game.battle?.memory.replace(draft)
+          this.game.events.dice.state = seed
+          for (const draft of drafts) draft.battle.memory.replace(draft.before)
           return this.fail(id, 'plugin-setup', error)
         }
         this.installed.set(id, { scope, requires })

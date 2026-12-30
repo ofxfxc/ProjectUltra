@@ -141,6 +141,7 @@ test('独立试战、剧情检查点、读档和胜利各有准确的记忆与�
     starts = [],
     releases = []
   const ledger = plugin('ledger', (api) => {
+    const memory = api.memory
     api.on('battle:start', ({ data: { battle } }) => {
       starts.push(battle.id)
       const scope = api.fork(battle.scope)
@@ -151,11 +152,11 @@ test('独立试战、剧情检查点、读档和胜利各有准确的记忆与�
       battle.memory.space('ledger').set('heard', true)
       if (battle.story) {
         assert.equal(api.game.battle, battle)
-        api.memory.set('count', (api.memory.get('count') ?? 0) + 1)
+        memory.set('count', (memory.get('count') ?? 0) + 1)
         rolls.push(api.events.dice.roll())
       }
     })
-    api.on('battle:result', ({ data: { result } }) => api.memory.set('result', result))
+    api.on('battle:result', ({ data: { result } }) => memory.set('result', result))
   })
   const g = new Game({ ...project, plugins: [ledger], seed: 19 })
   const trial = g.encounter('moth')
@@ -313,5 +314,22 @@ test('热装到波次中，插件、敌人与弹幕任意一方结束都会释�
   assert.equal(enemy.size, 0)
   assert.equal(b.scope.disposed, false)
   assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+
+test('安装中断会复原所有已运行的独立战斗草稿和事件随机流', () => {
+  const g = new Game(project)
+  const battles = [g.encounter('relay'), g.encounter('moth')]
+  const seed = g.events.dice.state
+  const bad = plugin('bad', (api) => {
+    api.forBattles((b) => {
+      b.memory.space('ext').set('pollution', true)
+      b.events.dice.roll()
+    })
+    throw Error('incompatible')
+  })
+  assert.deepEqual(g.plugins.install(bad), [])
+  assert.equal(g.events.dice.state, seed)
+  for (const b of battles) assert.equal(b.memory.space('ext').has('pollution'), false)
   g.dispose()
 })

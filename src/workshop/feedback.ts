@@ -21,7 +21,7 @@ const denseTypes = [
   'particle:before',
   'particle:born',
   'particle:end',
-  'npc:stay',
+  'sense:stay',
 ]
 const description = (r: EventRecord) =>
   [
