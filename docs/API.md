@@ -14551,6 +14551,8 @@ export function pluginKit(): Readonly<{
     sfx: typeof sfx;
     playEffect: typeof playEffect;
     voiceBank: import("./index.ts").VoiceBank;
+    voicePCM: typeof voicePCM;
+    voices: readonly import("./index.ts").Voice[];
     decodeAudio: typeof decodeAudio;
     drawSprite: typeof drawSprite;
     drawTiles: typeof drawTiles;
@@ -15013,6 +15015,11 @@ export interface Voice {
   interval: number;
   steps: number;
   gain: number;
+  ring?: readonly [
+      hz: number,
+      mix: number,
+      decay: number
+  ];
 }
 ```
 
@@ -15048,13 +15055,17 @@ export interface Voice {
 
 最大振幅，0 至 1。
 
+#### `ring`
+
+可选的短促余响，依次为频率 Hz、混合强度 0~1、振幅衰减至 1/e 的秒数。
+
 <a id="player-voices"></a>
 
 ### `voices`
 
 来自 `project-ultra/player`
 
-0~7 依次为领队、拳手、术士、守夜人、向导、检票员、广播员与指挥。
+0~7 沿用初版编号，8~15 加入纸张、钟铃、磁带和深水音色。
 
 ```ts
 export const voices: readonly Voice[];
@@ -15105,6 +15116,7 @@ export interface RecordedVoice {
 export class VoiceBank {
   set(id: number, source: Voice | RecordedVoice): void;
   decode(id: number, context: BaseAudioContext, files: readonly ArrayBuffer[], options?: Omit<RecordedVoice, 'samples'>): Promise<void>;
+  has(id: number): boolean;
   remove(id: number): void;
   reset(): void;
   play(bus: Bus, time: number, id: number): boolean;
@@ -15118,6 +15130,10 @@ export class VoiceBank {
 #### `decode`
 
 并行解码宿主传入的文件，不触发网络请求。全部成功后才替换现有声线。
+
+#### `has`
+
+明确区分已注册的声线与缺失时的默认音色，供作者工具预检。
 
 #### `remove`
 

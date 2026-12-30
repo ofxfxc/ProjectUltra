@@ -17,6 +17,7 @@ import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
 import { actionPose } from './effects/windup.ts'
 import { sfx, playEffect, voiceBank, decodeAudio } from './audio.ts'
+import { voicePCM, voices } from './sound/voice.ts'
 import { drawTiles } from './tiles.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
@@ -55,6 +56,8 @@ export function pluginKit() {
     sfx,
     playEffect,
     voiceBank,
+    voicePCM,
+    voices,
     decodeAudio,
     drawSprite,
     drawTiles,

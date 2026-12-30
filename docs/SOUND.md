@@ -1,6 +1,6 @@
 # 声音与配乐
 
-声音模块通过浏览器的 Web Audio API 实时合成。四首场景配乐、34 个事件音与 8 种角色声线都随游戏脚本打包，离线打开单页即可使用。没有音频下载，也没有使用参考项目的录音、旋律或素材文件。
+声音模块通过浏览器的 Web Audio API 实时合成。四首场景配乐、34 个事件音与 16 种角色声线都随游戏脚本打包，离线打开单页即可使用。没有音频下载，也没有使用参考项目的录音、旋律或素材文件。
 
 ## 接入
 
@@ -24,7 +24,7 @@ sfx('talk', 2)
 
 - `unlock()` 在用户手势中申请浏览器音频权限。授权前可预选场景，瞬时音效则直接略过。无法取得音频设备时，游戏仍可继续。
 - `music(scene)` 切换场景。连续选择同一场景保持原进度。旧曲在 120 毫秒内淡出，新曲从第一小节进入。选择 `off` 仅关闭配乐。
-- `sfx(cue, voice?)` 触发一次操作音。对话声线按编号循环选取，每个音节有细微音高变化。
+- `sfx(cue, voice?)` 触发一次操作音。对白按编号选取声线，在六个音节间轮换。找不到的编号会回退到 0。可先用 `voiceBank.has(id)` 检查内置声线和自定义采样。
 - `setMix(music, sound, dialogue)` 分别调整配乐、音效与对白，范围为 0 到 1。默认值依次为 0.62、0.86 和 0.8。省略第三项时对白跟随音效。
 - `pauseAudio(true)` 停止当前声音和调度。恢复时调用 `pauseAudio(false)`，合成配乐从下一次待调度的十六分音符继续，录音从暂停点继续。
 - `toggleAudio()` 切换总开关并返回当前是否启用声音。建议在用户手势内开启。
@@ -59,21 +59,26 @@ sfx('talk', 2)
 
 ## 角色对话
 
-声线 0–7 对应领队、拳手、术士、守夜人、向导、检票员、广播员与指挥。每种声线由基频、收音时的音高变化、两组共振峰、气声、时长、最小间隔和量化精度决定。音节在首次使用时合成并缓存。标点与空格不会发声，快速跳过整句也不会把多次起音挤在一起。
+声线 0–7 对应领队、拳手、术士、守夜人、向导、检票员、广播员与指挥。声线 8–15 依次为退件戳、零点、小折、钟尾、索影、岬、白鸥号和夜钓灯。
+
+每种声线由基频、收音时的音高变化、两组共振峰、气声、时长、最小间隔和量化精度决定。音节在首次使用时合成并缓存。标点与空格不会发声，快速跳过整句也不会把多次起音挤在一起。
 
 ```ts
 import { voices, voiceBank } from 'project-ultra/player'
 
-voiceBank.set(8, {
+voiceBank.set(42, {
   ...voices[1],
   pitch: 182,
   formants: [580, 1320],
   length: 0.065,
   interval: 0.052,
+  ring: [940, 0.35, 0.042],
 })
 ```
 
-现在可以给地图台词或敌方发言设置 `voice: 8`，或在文中使用 `{voice:8}`。`{voice:off}` 让某一段安静，`{reset}` 恢复台词的默认声线。`voiceBank.remove(8)` 删除覆盖。详见[对白与过场](SCENES.md)。
+`ring` 模拟发音时物体本身的余响。三个数分别控制频率（Hz）、混合强度（0–1）和衰减时间（秒）。余响频率固定，超过采样频率一半时省略。项目外部插件也可用 `kit.voices`、`kit.voicePCM` 和 `kit.voiceBank` 试听或替换。
+
+现在可以给地图台词或敌方发言设置 `voice: 42`，或在文中使用 `{voice:42}`。`{voice:off}` 让某一段安静，`{reset}` 恢复台词的默认声线。`voiceBank.remove(42)` 删除覆盖。详见[对白与过场](SCENES.md)。
 
 ## 自定义事件声
 
@@ -96,7 +101,7 @@ export async function soundtrack(): Promise<NonNullable<Theme['score']>> {
   )
   const track = { buffer: room, loopStart: 2, loopEnd: 18, gain: 0.4 }
   setEffect('step', { buffer: step, gain: 0.35, rate: 1.05 })
-  voiceBank.set(8, { samples: [a, i], rates: [1, 0.98, 1.04], interval: 0.06 })
+  voiceBank.set(42, { samples: [a, i], rates: [1, 0.98, 1.04], interval: 0.06 })
   return (game, fallback) => (fallback === 'world' && game.world.room.id === 'pier' ? track : undefined)
 }
 ```

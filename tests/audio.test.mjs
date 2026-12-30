@@ -41,7 +41,7 @@ test('自定义合成片段和录音整组校验，未解锁不会提前创建�
   }
 })
 
-test('四首完整乐曲循环及八种对话声线的音色参数有效', () => {
+test('四首完整乐曲循环及全部对话声线的音色参数有效', () => {
   let tones = []
   const bus = {
     play(time, tone) {
@@ -71,7 +71,8 @@ test('四首完整乐曲循环及八种对话声线的音色参数有效', () =>
     assert.notDeepEqual(pcm, voicePCM(style, 1))
     voices.add(JSON.stringify(pcm))
   })
-  assert.equal(voices.size, 8)
+  assert.equal(voices.size, profiles.length)
+  assert.equal(voices.size, 16)
 })
 
 test(
@@ -273,4 +274,25 @@ test('自定义声线、限流、缓存、采样轮播和解码错误回滚', as
   assert.throws(() => bank.set(17, { samples: [] }), RangeError)
   assert.throws(() => bank.set(17, { samples, rates: [0] }), RangeError)
   assert.throws(() => voicePCM(custom, 999, 100000000), RangeError)
+})
+
+test('声库预检不会把缺少的编号算成默认音色，余响配置独立于作者输入', () => {
+  const bank = new VoiceBank()
+  for (const id of [-1, 0.5, profiles.length, NaN]) assert.equal(bank.has(id), false)
+  for (const id of profiles.keys()) assert.ok(bank.has(id))
+  const dry = { ...profiles[1] }
+  const ring = [1120, 0.7, 0.04]
+  const wet = { ...dry, ring }
+  const a = voicePCM(wet)
+  assert.notDeepEqual(a, voicePCM(dry))
+  assert.deepEqual(voicePCM({ ...dry, ring: [4100, 0.7, 0.04] }, 0, 8000), voicePCM(dry, 0, 8000))
+  bank.set(87, wet)
+  assert.ok(bank.has(87))
+  ring[0] = -1
+  assert.ok(bank.play({ buffer: (data) => data, sample: (_, data) => assert.deepEqual(data, a) }, 0, 87))
+  for (const value of [ring, [], [1000, 2, 0.03], [1000, 0.7, NaN]]) {
+    assert.throws(() => bank.set(87, { ...wet, ring: value }), RangeError)
+  }
+  bank.remove(87)
+  assert.equal(bank.has(87), false)
 })
