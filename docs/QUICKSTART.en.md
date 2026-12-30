@@ -4,19 +4,23 @@
 
 Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party commands and real-time bullet dodging with maps, branching dialogue, cutscenes and persistent encounters. The included game, *Borrowed Tomorrow*, tells an original story in two short chapters. Each build runs from a single HTML file with an embedded font, artwork, sound effects and music.
 
+[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes a short game, a map and battle editor, an asset library and two independent TypeScript projects. In the manual, press `/` to find an API, event or code file. The detailed technical reference is mostly in Chinese.
+
+In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-plugin-starter.zip) to write your own.
+
 ![The Maestro's battle menu in English](images/english.png)
 
 ## Try The Night Line
 
-[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
+[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
 
 ![Reel speaking with the party clear of the speech bubble](images/en-speech3.png)
 
-To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
+To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
 
 ## Make a short adventure in your browser
 
-Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
 
 [Watch the 80-second lesson and get both editable drafts](lesson/README.md). Open `NightShift.json` for the full story in three languages, or `Lesson.json` to continue the video exercise. After importing, choose English again. Try taking over at frame 232 and changing just two cells to reverse the dodge.
 

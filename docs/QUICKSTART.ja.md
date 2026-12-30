@@ -4,19 +4,23 @@
 
 ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作るための非公式エンジンです。フィールドの探索、仲間との会話、ターン制のコマンド選択、リアルタイムの弾幕を一つの作品にまとめられます。サンプル『借りものの明日』は全二章のオリジナル作品です。
 
+[オフライン制作キット](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-CreatorKit.zip)をすべて展開し、`index.html` を開いて右上で日本語を選びます。短編、制作ツール、素材の一覧、ゲームと拡張用の TypeScript プロジェクトが入っています。マニュアルでは `/` キーでイベント、API、ファイルを検索できます。技術資料の本文は主に中国語です。
+
+ワークショップで F3 を押して「イベント索引」を開き、`menu:open` を選びます。「このイベントを記録」を押して戦闘中に攻撃を選ぶと、相手を選ぶ画面が開くまでの経緯を確認できます。「カウンターを書き出す」で作ったファイルはローカルプラグインから読み込めます。[TypeScript 拡張のサンプル](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-plugin-starter.zip)も利用できます。
+
 ![パッチン２体との戦闘。敵のセリフと攻撃対象が表示される](images/double.png)
 
 ## 短編『夜間回線』を遊ぶ
 
-[短編の HTML をダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-nightline.html)して開き、設定で日本語を選びます。当直日誌を読んでから交換台へ進み、最初に「みのがす」を開いてみてください。「にげる」を取り戻すには、行動の「つなぐ」を選び、ベルに合わせて Z を押すか画面をタップします。２回成功するとターンの終了後に再び選べます。戦闘後は郵便配達員の動きにも注目してください。
+[短編の HTML をダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline.html)して開き、設定で日本語を選びます。当直日誌を読んでから交換台へ進み、最初に「みのがす」を開いてみてください。「にげる」を取り戻すには、行動の「つなぐ」を選び、ベルに合わせて Z を押すか画面をタップします。２回成功するとターンの終了後に再び選べます。戦闘後は郵便配達員の動きにも注目してください。
 
 ![味方の立ち位置を避けて表示される吹き出し](images/ja-speech3.png)
 
-[ワークショップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-workshop.html)で F3 を押すと、吹き出しの書体や大きさ、余白を調整してプラグインに書き出せます。プラグインはページと同じ権限で動く JavaScript です。信頼できるファイルだけを読み込んでください。[サンプル](../addons) · [イベント](EVENTS.md) · [戦闘の実装](../src/example/relay/encounter.ts) · [ビルド設定](BUILD.md)
+[ワークショップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-workshop.html)で F3 を押すと、吹き出しの書体や大きさ、余白を調整してプラグインに書き出せます。プラグインはページと同じ権限で動く JavaScript です。信頼できるファイルだけを読み込んでください。[サンプル](../addons) · [イベント](EVENTS.md) · [戦闘の実装](../src/example/relay/encounter.ts) · [ビルド設定](BUILD.md)
 
 ## ブラウザーで短い物語を作る
 
-[ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-maker.html)をダウンロードし、ブラウザーで開いて右上で「日本語」を選びます。書き出しまでオフラインで使えます。舞台は桟橋ひとつ。主人公と仲間が、案内人と敵一体に出会います。部屋や敵を増やすときは、ソースを書き出して TypeScript で続きを作れます。
+[ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-maker.html)をダウンロードし、ブラウザーで開いて右上で「日本語」を選びます。書き出しまでオフラインで使えます。舞台は桟橋ひとつ。主人公と仲間が、案内人と敵一体に出会います。部屋や敵を増やすときは、ソースを書き出して TypeScript で続きを作れます。
 
 [80 秒の動画と下書き 2 本](lesson/README.md)をダウンロードできます。3 言語の短編『灯り番の休暇届』は `NightShift.json`、動画の続きを作るなら `Lesson.json` を開き、右上で「日本語」に切り替えてください。短編の第 1 波で 232 コマ目から操作し、弾を 2 マスだけ塗り替えて避け方の違いを試せます。
 

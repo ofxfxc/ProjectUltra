@@ -24,6 +24,8 @@
 
 ### 扩展与故障
 
+「事件索引」列出所有具名的 `GameEvents`。选择一种事件就能跟踪或生成计数插件。见[分步示例](EVENTS.md)与[事件表](SIGNALS.md)。新增事件时，请在声明前写 `@brief` 并在 [tools/signals.json](../tools/signals.json) 补充英文、日文、目标及取消标记。只有显式监听才会派发的事件需标记 `direct`。执行 `npm run docs` 后重新生成手册。
+
 按 F3 打开事件与错误诊断。打开跟踪后再执行一次按键，选择合适的目标、事件名或插件名筛选。导出的 JSON 保存有界事件链、取消原因和重复异常。涉及单弹时才开启高频记录。分享前检查调用栈和消息。宿主最后一层保护会在帧错误后暂停，定位错误、撤掉出错扩展后可以尝试单步或按 P 继续。逻辑回调不支持 Promise。离线插件的信任边界见[插件指南](PLUGINS.md)。
 
 录制在创建时锁定本地扩展列表。分享录像时注明引擎、项目和扩展版本。播放文件不会从中读取任何插件脚本。核对画面以外，也要确认命中次数和结束摘要。
@@ -78,12 +80,18 @@ git diff --check
 
 验证作业只读仓库。写入发行版权限只交给发布作业。工作流固定到 action 提交，升级时一并更新旁边的版本注释。发布使用 GitHub 自带的作业令牌。库作为本地安装包随发行版交付，不会上传到 npm 注册表。
 
+## 交付离线创作套件
+
+[组装入口](../tools/creator.mjs)在发布阶段读取刚通过验证的附件。模板、插件、素材和引擎源码来自各自的 ZIP，游戏页保持原字节。手册工具使用开发依赖 `marked` 解析本仓库受信任的文档，TypeScript 负责声明、源码定位与着色。`Manual/manual.js` 中的查找索引和静态跳转可在本地文件协议下使用。手册不依赖远程字体、CDN 或站点后台。
+
+发布前会重新解压套件，逐项核对内部校验表、图片、目录、脚本、文档和源码行号，再用断网浏览器验证三语首页、窄屏、搜索、事件跳转和短篇启动。外部资料链接需要联网。套件的 `Engine` 是当前 Git 提交的源码快照，日常开发和发版应在克隆的 Git 仓库中进行。若新增手册，请在[导航清单](../tools/creator/layout.mjs)登记。
+
 ## 发版清单
 
-1. 在干净的 Git 分支上运行 `npm version 0.6.0 --no-git-tag-version`。这里用 0.6.0 举例。准备 `docs/releases/0.6.0.md`，更新 README 的示例文件名与迁移说明。
-2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html` 和 `docs/API.md` 已提交。工作区应当干净，包括未跟踪文件。
-3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.6.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
-4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.6.0 -m "ProjectUltra v0.6.0"` 标记已验证的提交，再运行 `git push origin v0.6.0`。标签和包版本不一致时打包会停止。
-5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对六个 HTML、三个示例插件、源码 ZIP、模板 ZIP、素材 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
+1. 在干净的 Git 分支上运行 `npm version 0.6.1 --no-git-tag-version`。这里用 0.6.1 举例。准备 `docs/releases/0.6.1.md`，更新 README 的示例文件名与迁移说明。
+2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html`、`docs/API.md` 和 `docs/SIGNALS.md` 已提交。工作区应当干净，包括未跟踪文件。
+3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.6.1/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.6.1 -m "ProjectUltra v0.6.1"` 标记已验证的提交，再运行 `git push origin v0.6.1`。标签和包版本不一致时打包会停止。
+5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对六个 HTML、四个示例插件、源码 ZIP、游戏与插件模板 ZIP、素材 ZIP、完整创作套件 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)

@@ -4,7 +4,9 @@
 
 用 TypeScript 制作《三角符文》风格的同人 RPG。一个项目可以同时包含可探索的地图、角色对白、分支过场、小队回合战和实时弹幕。编译后只要分发一份 HTML，玩家就能离线游玩。
 
-**[玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-nightline.html)**　·　**[打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-maker.html)**　·　**[下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-starter.zip)**
+**[下载完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-CreatorKit.zip)**　·　**[玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline.html)**　·　**[打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-maker.html)**　·　**[下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-starter.zip)**
+
+第一次使用可以完整解压创作套件，打开根目录的 `index.html`。首页有游戏、短篇编辑器、工作台和素材图鉴。打开手册按 `/`，用中文、英语或日语搜索事件，点击事件名能看到对应版本的源码。游戏和手册可离线使用，首次安装 TypeScript 开发工具需要网络或依赖缓存。
 
 [![夜里三点十七分，邮差在等一通迟到了很久的电话](docs/images/station-open.png)](docs/NIGHTLINE.md)
 
@@ -30,16 +32,17 @@
 
 | 目标 | 入口 |
 | --- | --- |
-| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.6.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
-| 独立短篇 | `ProjectUltra-v0.6.0-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
-| 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.6.0.html`。按 Z 开始 |
+| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [94 个事件的触发时机与目标](docs/SIGNALS.md) |
+| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.6.1-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
+| 独立短篇 | `ProjectUltra-v0.6.1-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
+| 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.6.1.html`。按 Z 开始 |
 | 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可查看判定、放慢速度、逐帧回放、接手示范或试读新译文 |
-| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
-| 想写一个独立插件 | 在主分支运行 `npm ci` 和 `npm run plugin`。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
-| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.6.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
-| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.6.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
-| 接入其他项目 | 安装发行版的 `project-ultra-0.6.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
-| 调试源码 | 在发行版下载 `ProjectUltra-v0.6.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
+| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
+| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
+| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.6.1-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
+| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.6.1-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
+| 接入其他项目 | 安装发行版的 `project-ultra-0.6.1.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
+| 调试源码 | 在发行版下载 `ProjectUltra-v0.6.1-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
 
 GitHub 文件页展示的是源码。请先下载原文件再用现代浏览器打开。若本地文件的存储受到限制，可启动下面的开发服务器。单页无需 CDN、外部音频或后端服务。第一次键盘或指针操作会启用声音。
 
@@ -114,18 +117,18 @@ npm run dev
 | `npm run resources -- "../My Assets"` | 在新目录导出图集、声音、录像、词典与三语预览页 |
 | `npm run validate` | 检查 6 张地图、8 组遭遇、34 个独立波次和 6 个实战情境，重演全部 40 份无伤示范 |
 | `npm run demo -- wave.json` | 在本地重新播放导出的输入，核验通过后[登记无伤示范](docs/DEVELOPMENT.md) |
-| `npm run locale -- export en fr.json` | 导出完整的 713 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
+| `npm run locale -- export en fr.json` | 导出完整的 723 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
 | `npm test` | 规则、剧情分支、输入、动画、栅格、音频、回放和存档测试 |
 | `npm run smoke` | 对剧情、工作台和调试版执行真实浏览器测试，页面载入后断网 |
 | `npm run test:addons` | 断网加载第三方插件，导出气泡、诊断与翻译，验证卸载和故障恢复 |
 | `npm run test:nightline` / `npm run test:compact` | 用键盘和触屏通关普通与压缩单页，验收存读档和后续剧情 |
 | `npm run test:maker` | 断网编辑、预览追击、回放、导出，验收单页和用 ZIP 重新构建的游戏 |
 | `npm run test:starter` | 在临时目录安装实际引擎包，编译独立项目并断网通关 |
-| `npm run docs` | 从公开声明与 Doxygen 风格的注释生成 [API 手册](docs/API.md) |
+| `npm run docs` | 从公开声明与 Doxygen 风格的注释生成 [API 手册](docs/API.md)与[事件索引](docs/SIGNALS.md) |
 | `npm run check:guides` | 编译创作指南中的 TypeScript 示例并检查仓库内链接，需要先构建库 |
 | `npm run verify` | 执行格式、构建、文档、测试、浏览器、独立模板和素材接入验收 |
 | `npm run bench:game` / `npm run bench:browser` / `npm run bench` | 分别测整页、弹幕加画布和独立模拟。见[实测条件](docs/PERFORMANCE.md) |
-| `npm run release:pack` | 在干净的 Git 提交上执行检查并打包，输出到 `artifacts/v版本号/` |
+| `npm run release:pack` | 从干净的 Git 提交验证并打包全部单页、库、模板、插件和离线套件，输出到 `artifacts/v版本号/` |
 
 浏览器测试需要 Chromium 或 Chrome，可用环境变量 `CHROME_PATH` 指定可执行文件。提交改动前请运行 `npm run format`、`npm run build` 和 `npm run docs`。请修改 `src/`、`starter/` 和 `tools/` 中的源文件，根目录纳入 Git 的两个 HTML 会自动重建。
 
