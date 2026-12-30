@@ -20,11 +20,13 @@ export async function launch(browser, path) {
       new Promise((resolve, reject) => {
         if (receive) return reject(Error('不能重叠采样'))
         const data = []
+        let pressedAt
         const guard = setTimeout(() => reject(Error('浏览器渲染没有按时完成')), 30000)
         receive = (time, cost) => {
           if (warmup > 0 || last === undefined) {
             warmup--
             if (turn && warmup === 0) {
+              pressedAt = time
               // 在预热和采样之间按一次键。实际游戏的第一帧转场连同所有后续开销都在样本内。
               for (const type of ['keydown', 'keyup'])
                 window.dispatchEvent(
@@ -34,7 +36,8 @@ export async function launch(browser, path) {
             return
           }
           data.push({ cost, delta: time - last })
-          if (data.length === frames) {
+          // 高刷新率下也要覆盖整段转场，包含结束后首次回到静态缓存的开销。
+          if (data.length >= frames && (pressedAt === undefined || time - pressedAt >= 900)) {
             receive = undefined
             clearTimeout(guard)
             resolve(data)
@@ -57,12 +60,12 @@ export async function launch(browser, path) {
     const data = await page.evaluate((a) => window.measure(...a), [warmup, frames, turn])
     const delays = summarize(data.map((r) => r.delta))
     const costs = summarize(data.map((r) => r.cost))
-    assert.equal(data.length, frames)
+    assert.ok(turn ? data.length >= frames : data.length === frames)
     assert.ok(data.every((r) => r.delta > 0))
     rows.push({
       scene,
       warmup,
-      frames,
+      frames: data.length,
       fps: +(1000 / delays.meanMs).toFixed(1),
       raf95: delays.p95Ms,
       raf99: delays.p99Ms,

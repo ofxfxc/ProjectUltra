@@ -28,10 +28,10 @@ try {
     ['deep', 'perspective'],
     ['pier', 'oblique'],
   ]) {
-    await sample('turn to ' + title, 45, 40, true)
-    if (view !== 'pier') await sample(title)
-    else await page.evaluate(() => window.measure(45, 1))
+    // 0.78 秒的镜头在 60 Hz 要经过约 47 帧，采完立即验证到达，不用后续的预热掩盖停顿。
+    await sample('turn to ' + title, 45, 60, true)
     await verify(view)
+    if (view !== 'pier') await sample(title)
   }
   report()
 } finally {
