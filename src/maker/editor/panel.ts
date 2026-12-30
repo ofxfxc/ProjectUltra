@@ -14,6 +14,8 @@ import {
 import { button, el, options, select, setText, translate } from './dom.ts'
 import { PlacementUI } from './placement.ts'
 import { LookEditor } from './look-editor.ts'
+import { changeWave } from '../project/tactics.ts'
+import { RulePanel } from './rules.ts'
 import { Matrix } from './matrix.ts'
 import type { Session } from './state.ts'
 import type { Pane } from './stage.ts'
@@ -119,6 +121,7 @@ function message(box: HTMLElement, key: Field, book: Session) {
 /** @brief 页面布局由模板决定，所有文案按语言即时替换。 */
 export class Panel {
   readonly look: LookEditor
+  readonly rules: RulePanel
   readonly matrix: Matrix
   private readonly placement: PlacementUI
   private readonly book: Session
@@ -127,6 +130,7 @@ export class Panel {
   constructor(s: Session) {
     this.book = s
     this.look = new LookEditor(s)
+    this.rules = new RulePanel(s)
     this.matrix = new Matrix(s)
     this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
@@ -165,7 +169,7 @@ export class Panel {
     button('remove').onclick = () => {
       if (s.draft.waves.length > 1)
         s.edit((d) => {
-          d.waves.splice(s.index, 1)
+          changeWave(d, s.index)
         })
     }
     for (const key of ['add', 'copy']) {
@@ -175,7 +179,7 @@ export class Panel {
           key === 'copy' ? s.score : preset(modes[(modes.indexOf(s.score.mode) + 1) % modes.length])
         s.index++
         s.edit((d) => {
-          d.waves.splice(s.index, 0, next)
+          changeWave(d, s.index, next)
         })
       }
     }
@@ -228,7 +232,7 @@ export class Panel {
       )
       wave.value = String(s.index)
       button('add').disabled = button('copy').disabled = n >= 4
-      button('remove').disabled = n <= 1
+      this.rules.draw()
     }
     for (const fn of this.numbers) fn()
     if (s.pane === 'look') this.look.draw()

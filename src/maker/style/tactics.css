@@ -1,0 +1,182 @@
+/* 角色设定与选招规则共用战斗面板。 */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.switcher.pair {
+  gap: 6px;
+  align-items: stretch;
+}
+.switcher button {
+  padding: 6px 4px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.switcher [aria-pressed='true'] {
+  color: var(--a);
+  border-color: #318d82;
+  background: #142b2e;
+}
+#rule-count {
+  font-size: 13px;
+  color: var(--b);
+  font-variant-numeric: tabular-nums;
+}
+#rule-count:empty {
+  display: none;
+}
+#rule-sheet {
+  gap: 13px;
+}
+#rule-form {
+  gap: 14px;
+}
+.rule-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rule-line select {
+  flex: 1;
+}
+#rule-sheet select,
+#rule-sheet input,
+#rule-sheet button,
+#rule-link {
+  padding: 6px 8px;
+  min-height: 36px;
+  font-size: 14px;
+}
+#rule-add,
+#rule-link {
+  color: var(--a);
+  border-color: #32756f;
+}
+#rule-empty {
+  line-height: 1.8;
+}
+#rule-empty::before {
+  content: '✦ ';
+  color: var(--b);
+}
+.rule-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding-block: 12px;
+  border-block: 1px solid var(--edge);
+}
+.rule-group small {
+  font-size: 13px;
+  line-height: 1.55;
+}
+#rule-tests {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+#rule-tests > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 54px 77px 34px;
+  gap: 6px;
+}
+#rule-tests button {
+  color: var(--dim);
+  font-size: 20px;
+  padding: 2px;
+}
+#rule-tests select {
+  padding-inline: 4px;
+}
+#rule-tests select[id^='op-'] {
+  text-align: center;
+  font-size: 16px;
+}
+#rule-tests input,
+#rule-weights input {
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+#rule-sheet input[aria-invalid='true'] {
+  color: var(--pink);
+  border-color: var(--pink);
+}
+#rule-weights {
+  gap: 8px 14px;
+}
+#rule-weights label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+#rule-weights input {
+  width: 68px;
+  flex: none;
+}
+#rule-weights span {
+  margin: 0;
+}
+#rule-link {
+  text-align: left;
+  line-height: 1.45;
+}
+#pick-report {
+  margin-top: 12px;
+  min-width: 0;
+}
+#pick-last {
+  color: var(--a);
+}
+#pick-list {
+  margin: 5px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#pick-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 5px;
+  border-top: 1px solid #24243c;
+}
+#pick-list span {
+  text-align: right;
+}
+#pick-list li[data-reason='won'] {
+  color: var(--b);
+}
+@media (max-width: 410px) {
+  #rule-sheet .pair,
+  #rule-weights {
+    column-gap: 9px;
+  }
+  #rule-sheet select,
+  #rule-sheet input,
+  #rule-sheet button,
+  #rule-sheet label > span {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  #rule-sheet label > span {
+    padding-inline: 0;
+  }
+  #rule-sheet input {
+    width: 100%;
+  }
+  #rule-weights input {
+    width: 54px;
+  }
+  #rule-tests > div {
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) 41px 53px 32px;
+  }
+  #rule-tests button {
+    font-size: 18px;
+  }
+}

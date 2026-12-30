@@ -93,6 +93,10 @@ export async function editLook(page) {
   assert.ok((await ink('ebf0fe')) > 500)
   const pages = Number(await page.getAttribute('#look-at', 'max'))
   assert.ok(pages > 2)
+  await select('source', '1')
+  await page.waitForFunction((n) => Number(document.querySelector('#look-at').max) < n, pages)
+  await select('source', '0')
+  await page.waitForFunction((n) => Number(document.querySelector('#look-at').max) === n, pages)
   await page.press('#look-at', 'End')
   await page.waitForFunction(
     (n) => document.querySelector('#at-result').textContent === n + ' / ' + n,

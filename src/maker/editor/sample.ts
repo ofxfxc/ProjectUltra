@@ -8,6 +8,7 @@ import {
   type Skin,
 } from '../../player/index.ts'
 import { motion } from '../../player/effects/motion.ts'
+import { remarks, moveKey } from '../project/reactions.ts'
 import { makeGame } from '../project/game.ts'
 import type { Draft } from '../project/draft.ts'
 
@@ -18,12 +19,30 @@ const ok = new Set(['ok'])
 export class LookSample {
   part: LookPart = 'gauge'
   plain = false
+  speakerRule = 0
   at: Record<LookPart, number> = { gauge: 62, target: 42, strike: 70, bubble: 1 }
 
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
     // 示例中的队员动作只用于取景，避免触发作者编写的应对策略。
-    const project = makeGame({ ...draft, tactics: undefined, look: this.plain ? undefined : draft.look })
+    const tag = draft.locale
+    const text =
+      this.part === 'bubble' && this.speakerRule
+        ? remarks(draft, tag)[moveKey(this.speakerRule)]
+        : undefined
+    const lines =
+      text === undefined
+        ? draft.lines
+        : {
+            ...draft.lines,
+            [tag]: { ...draft.lines[tag], taunt: text },
+          }
+    const project = makeGame({
+      ...draft,
+      lines,
+      tactics: undefined,
+      look: this.plain ? undefined : draft.look,
+    })
     project.encounters.dusk.tp = this.at.gauge
     const tr = new I18n(project.locale, playerMessages, project.locales)
     const game = new Game(project, undefined, tr, { role: 'trial' })

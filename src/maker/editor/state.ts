@@ -62,6 +62,8 @@ export class Session {
   }
   replace(draft: Draft) {
     this.history.replace(draft)
+    this.sample.speakerRule = 0
+    this.sample.at.bubble = 1
     this.index = 0
     this.column = 2
     this.line = 'hello'

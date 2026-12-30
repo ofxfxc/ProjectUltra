@@ -1,0 +1,223 @@
+/** @file 选招页。编辑选中项与试战记录不进入剧本。 */
+import {
+  aim,
+  combine,
+  linked,
+  maxRules,
+  maxTests,
+  nextMenu,
+  nextRule,
+  remarkLength,
+  seals,
+  type Fallback,
+  type Outcome,
+  type Rule,
+} from '../project/tactics.ts'
+import { button, el, options, select, setText } from './dom.ts'
+import { ruleFields, type ChangeRule } from './rule-fields.ts'
+import type { Session } from './state.ts'
+import type { Label } from './labels.ts'
+
+function result(v: string): Outcome {
+  return v === 'rest' ? v : Number(v)
+}
+
+function choice<T extends string>(
+  id: string,
+  keys: readonly T[],
+  label: (v: T) => Label,
+  s: Session,
+  change: (key: T) => void,
+) {
+  const list = select('rule-' + id)
+  list.onchange = () => change(list.value as T)
+  return (key: T) => {
+    options(list, keys, (_, i) => s.tr(label(keys[i])))
+    list.value = key
+  }
+}
+
+/** @brief 展示稳定的招式编号。支持从弹幕页回查引用这波的规则。 */
+export class RulePanel {
+  private readonly book: Session
+  private readonly paint: (r: Rule) => void
+  private readonly speech = el<HTMLTextAreaElement>('rule-say')
+  private readonly list = select('rule')
+  private index = 0
+  private opened = false
+
+  constructor(s: Session) {
+    this.book = s
+    const edit: ChangeRule = (fn, group) => {
+      if (s.draft.tactics?.rules[this.index]) s.edit((d) => fn(d.tactics!.rules[this.index]), group)
+    }
+    const values = ruleFields(s, edit)
+    const mode = choice(
+      'mode',
+      combine,
+      (k) => `rule.${k}`,
+      s,
+      (v) =>
+        edit((r) => {
+          r.mode = v
+        }),
+    )
+    const target = choice(
+      'target',
+      aim,
+      (k) => `aim.${k}`,
+      s,
+      (v) =>
+        edit((r) => {
+          r.target = v
+        }),
+    )
+    const lock = choice(
+      'lock',
+      seals,
+      (k) => `seal.${k}`,
+      s,
+      (v) =>
+        edit((r) => {
+          r.lock = v
+        }),
+    )
+    const menu = choice(
+      'menu',
+      nextMenu,
+      (k) => (k === 'reverse' || k === 'inherit' ? `rule.${k}` : k),
+      s,
+      (v) =>
+        edit((r) => {
+          r.menu = v
+        }),
+    )
+    this.paint = (r) => {
+      values(r)
+      mode(r.mode)
+      target(r.target)
+      lock(r.lock)
+      menu(r.menu)
+    }
+    button('rule-base').onclick = () => this.open(false)
+    button('rule-tab').onclick = () => this.open(true)
+    button('rule-link').onclick = () => {
+      this.index = Math.max(0, s.draft.tactics?.rules.findIndex((r) => r.wave === s.index) ?? 0)
+      this.open(true)
+    }
+    this.list.onchange = () => {
+      this.index = this.list.selectedIndex
+      this.open(true)
+    }
+    button('rule-add').onclick = () => this.add(false)
+    button('rule-copy').onclick = () => this.add(true)
+    button('rule-remove').onclick = () => {
+      s.edit((d) => {
+        d.tactics?.rules.splice(this.index, 1)
+        if (!d.tactics?.rules.length) delete d.tactics
+      })
+    }
+    button('rule-test').onclick = () => {
+      edit((r) => {
+        if (r.tests.length < maxTests) r.tests.push({ fact: 'round', op: 'gte', value: 2 })
+      })
+      const i = s.draft.tactics!.rules[this.index].tests.length - 1
+      select('fact-' + i).focus({ preventScroll: true })
+    }
+    select('rule-wave').onchange = () =>
+      edit((r) => {
+        r.wave = result(select('rule-wave').value)
+      })
+    select('rule-fallback').onchange = () =>
+      s.edit((d) => {
+        const key = select('rule-fallback').value
+        d.tactics!.fallback = key === 'cycle' ? key : result(key)
+      })
+    this.speech.maxLength = remarkLength
+    this.speech.oninput = () =>
+      edit((r) => {
+        r.say[s.draft.locale] = this.speech.value
+      }, 'rule-say')
+    this.speech.onblur = () => s.history.split()
+  }
+
+  private open(value: boolean) {
+    this.opened = value
+    this.book.pane = 'battle'
+    this.book.history.split()
+    this.book.refresh(true)
+  }
+
+  private add(copy: boolean) {
+    const s = this.book
+    const all = s.draft.tactics?.rules ?? []
+    if (all.length >= maxRules) return
+    const source = copy ? all[this.index] : undefined
+    const rule = nextRule(all, s.index)
+    this.index = all.length
+    s.edit((d) => {
+      const table = (d.tactics ??= { rules: [], fallback: 'cycle' })
+      table.rules.push(source ? { ...source, id: rule.id } : rule)
+    })
+  }
+
+  private waveList(id: string, wave: Fallback) {
+    const { draft, tr } = this.book
+    const node = select('rule-' + id)
+    const keys = draft.waves.map((_, i) => String(i))
+    keys.push('rest')
+    if (id === 'fallback') keys.push('cycle')
+    options(node, keys, (v, i) =>
+      v === 'rest' || v === 'cycle'
+        ? tr(`rule.${v}`)
+        : tr('pattern') + ' ' + (i + 1) + ' · ' + tr(draft.waves[i].mode),
+    )
+    node.value = String(wave)
+  }
+
+  draw() {
+    const s = this.book
+    const { tr, draft } = s
+    const table = draft.tactics
+    const all = table?.rules ?? []
+    this.index = Math.min(this.index, Math.max(0, all.length - 1))
+    const rule = all[this.index]
+    const bound = linked(table, s.index)
+    el('rule-link').hidden = !bound
+    button('remove').disabled = draft.waves.length === 1 || bound
+    if (s.pane !== 'battle') {
+      this.opened = false
+      return
+    }
+    el('enemy-sheet').hidden = this.opened
+    el('rule-sheet').hidden = !this.opened
+    button('rule-tab').setAttribute('aria-pressed', String(this.opened))
+    button('rule-base').setAttribute('aria-pressed', String(!this.opened))
+    setText(el('rule-count'), all.length ? String(all.length) : '')
+    if (!this.opened) return
+    el('rule-form').hidden = !rule
+    el('rule-empty').hidden = !!rule
+    this.list.hidden = button('rule-copy').hidden = button('rule-remove').hidden = !rule
+    button('rule-add').disabled = button('rule-copy').disabled = all.length >= maxRules
+    if (!table || !rule) return
+    options(
+      this.list,
+      all.map((r) => String(r.id)),
+      (id) => tr('rule.title') + ' ' + id,
+    )
+    this.list.value = String(rule.id)
+    this.paint(rule)
+    el('rule-always').hidden = !!rule.tests.length
+    el('rule-tests').hidden = !rule.tests.length
+    el('rule-opening').hidden = !rule.tests.some((c) =>
+      ['hits', 'grazes', 'purifies', 'parries'].includes(c.fact),
+    )
+    button('rule-test').disabled = rule.tests.length >= maxTests
+    this.waveList('wave', rule.wave)
+    this.waveList('fallback', table.fallback)
+    const text = rule.say[draft.locale]
+    if (this.speech.value !== text) this.speech.value = text
+    this.speech.placeholder = tr('rule.sayTip')
+    this.speech.lang = draft.locale
+  }
+}

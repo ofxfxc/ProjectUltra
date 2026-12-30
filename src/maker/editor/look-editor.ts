@@ -1,6 +1,6 @@
 /** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
 import { lookFields, type LookPart } from '../../player/index.ts'
-import { button, el, input, setText } from './dom.ts'
+import { button, el, input, options, select, setText } from './dom.ts'
 import { lookField } from './look-field.ts'
 import type { Session } from './state.ts'
 
@@ -33,6 +33,11 @@ export class LookEditor {
         s.history.split()
         s.refresh(false)
       }
+    select('look-source').onchange = () => {
+      s.sample.speakerRule = Number(select('look-source').value)
+      s.sample.at.bubble = 1
+      s.refresh(false)
+    }
     button('look-clear').onclick = () => {
       s.edit((d) => {
         if (d.look) delete d.look[s.sample.part]
@@ -51,6 +56,19 @@ export class LookEditor {
   draw() {
     const { draft, sample, tr } = this.session
     const { part } = sample
+    const speaker = el('look-speaker')
+    const rules = draft.tactics?.rules ?? []
+    speaker.hidden = part !== 'bubble' || !rules.length
+    if (!speaker.hidden) {
+      const field = select('look-source')
+      const ids = ['0', ...rules.map((r) => String(r.id))]
+      if (!ids.includes(String(sample.speakerRule))) sample.speakerRule = 0
+      if (field.dataset.keys !== draft.locale + ids.join(',')) {
+        options(field, ids, (id) => (id === '0' ? tr('taunt') : tr('rule.title') + ' ' + id))
+        field.dataset.keys = draft.locale + ids.join(',')
+      }
+      field.value = String(sample.speakerRule)
+    }
     if (part !== this.part) {
       this.part = part
       this.controls = Object.entries(lookFields[part]).map(([key, field]) =>

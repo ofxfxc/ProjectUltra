@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { authorRules } from './tactics-browser.mjs'
 import { editLook } from './look-browser.mjs'
 import { playStarter } from './starter.mjs'
 import { nextInputStep } from './input-step.mjs'
@@ -20,11 +21,13 @@ async function layouts(page) {
       await page.selectOption('#lang', lang)
       const issues = await page.evaluate(async () => {
         const errors = []
-        const buttons = document.querySelectorAll('[data-tab], [data-look]')
+        const buttons = Array.from(document.querySelectorAll('[data-tab], [data-look]')).flatMap((b) =>
+          b.dataset.tab === 'battle' ? [b, document.querySelector('#rule-tab')] : [b],
+        )
         for (const tab of buttons) {
           tab.click()
           await new Promise((resolve) => requestAnimationFrame(resolve))
-          const name = tab.dataset.tab || tab.dataset.look
+          const name = tab.dataset.tab || tab.dataset.look || tab.id
           const canvas = document.querySelector('#game')
           const fits =
             Math.round(canvas.getBoundingClientRect().width * devicePixelRatio) >= canvas.width
@@ -32,7 +35,7 @@ async function layouts(page) {
             errors.push([name, 'scale', canvas.style.imageRendering])
           const pane = document.querySelector('.desk').getBoundingClientRect()
           for (const e of document.querySelectorAll(
-            'button, label, .pair, #matrix, select, #game, #frame, summary, .look-field input, #look-preview output, .look-field output',
+            'button, label, .pair, #matrix, select, #game, #frame, summary, .look-field input, #look-preview output, .look-field output, #rule-form input, #rule-form textarea',
           )) {
             if (!e.offsetWidth) continue
             const r = e.getBoundingClientRect()
@@ -40,7 +43,11 @@ async function layouts(page) {
             const right = e.closest('.desk') ? pane.right : innerWidth
             if (r.left < left - 1 || r.right > right + 1)
               errors.push([name, e.id || e.dataset.cell || e.tagName, r.left, r.right])
-            if (e.closest('#look') && e.tagName !== 'INPUT' && e.scrollWidth > e.clientWidth + 1)
+            if (
+              e.closest('#look, #rule-sheet') &&
+              e.tagName !== 'INPUT' &&
+              e.scrollWidth > e.clientWidth + 1
+            )
               errors.push([name, e.id || e.htmlFor || e.tagName, e.scrollWidth, e.clientWidth])
           }
         }
@@ -255,9 +262,14 @@ async function studio(page, html, root) {
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Space')
   assert.equal(await page.getAttribute('[data-cell="1"]', 'data-ink'), '.')
+  await authorRules(page)
   const look = await editLook(page)
   const draft = await download('json')
   const saved = importFile(draft.toString('utf8'))
+  assert.equal(saved.tactics.rules.length, 2)
+  assert.equal(saved.tactics.rules[0].wave, 1)
+  assert.equal(saved.tactics.rules[0].cooldown, 1)
+  assert.equal(saved.tactics.rules[0].say['zh-CN'], '两个人都收起剑了？好，那就试试这样。')
   assert.deepEqual(saved.look, look)
   assert.equal(saved.voice, 2)
   assert.equal(saved.enemyVoice, 15)

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { targetReadout, tensionReadout } from '../src/engine/index.ts'
 import { styles } from '../src/player/index.ts'
 import { fresh } from '../src/maker/defaults.ts'
+import { nextRule } from '../src/maker/project/tactics.ts'
 import { LookSample } from '../src/maker/editor/sample.ts'
 
 test('四个取景点使用独立试战，预览与对照均不改变剧本', () => {
@@ -47,4 +48,21 @@ test('四个取景点使用独立试战，预览与对照均不改变剧本', ()
     assert.equal(styles.gauge.resolve(b.events, { width: 26 }, { battle: b }).width, 26)
   })
   assert.deepEqual(before, d)
+})
+
+test('预览可直接排版指定规则的发言，无译文时回落到本语言的默认发言', () => {
+  const d = fresh()
+  const rule = { ...nextRule([], 0), id: 9, say: { 'zh-CN': '亮灯了。', en: '', ja: '' } }
+  d.tactics = { rules: [rule], fallback: 'rest' }
+  const sample = new LookSample()
+  sample.part = 'bubble'
+  const text = () => sample.inspect(d, (b) => b.speech.full)
+  assert.equal(text(), d.lines[d.locale].taunt)
+  sample.speakerRule = 9
+  assert.equal(text(), '亮灯了。')
+  d.locale = 'ja'
+  assert.equal(text(), d.lines.ja.taunt)
+  d.locale = 'zh-CN'
+  sample.speakerRule = 4
+  assert.equal(text(), d.lines[d.locale].taunt)
 })

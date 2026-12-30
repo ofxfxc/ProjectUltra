@@ -7,6 +7,7 @@ import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
 import { audition } from './editor/audition.ts'
+import { PickLog } from './editor/pick-log.ts'
 import { Panel } from './editor/panel.ts'
 import { files } from './editor/share.ts'
 import { Stage, type Mode } from './editor/stage.ts'
@@ -28,6 +29,7 @@ if (lang) {
     })
 }
 const panel = new Panel(book)
+const picks = new PickLog()
 const stopSample = audition(book)
 const frame = input('frame')
 fitPixels(el('game'))
@@ -45,7 +47,10 @@ function update(p: Player) {
   const pause = button('pause')
   setText(pause, t(p.paused ? 'resume' : 'pause'))
   pause.disabled = !!r?.done
-  if (!r) return
+  if (!r) {
+    picks.update(book, p.battle?.combat.agents[0]?.lastDecision)
+    return
+  }
   const total = r.total ?? r.frames
   if (frame.max !== String(total)) frame.max = String(total)
   if (frame.value !== String(r.frames)) frame.value = String(r.frames)
@@ -92,6 +97,7 @@ book.refresh = (full) => {
   stopSample()
   stage.stop()
   cancelAnimationFrame(painting)
+  picks.reset(book.draft)
   panel.draw(full)
   view(false)
   painting = requestAnimationFrame(() => {
@@ -102,6 +108,7 @@ book.refresh = (full) => {
 function run(mode: Mode) {
   stopSample()
   cancelAnimationFrame(painting)
+  picks.reset()
   stage.play(book, mode)
   view(true)
   const screen = el('stage')

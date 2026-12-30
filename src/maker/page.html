@@ -141,6 +141,14 @@
           <span aria-hidden="true">✦</span>
           <p id="hint"></p>
         </div>
+        <details id="pick-report" hidden open>
+          <summary>
+            <span data-t="pick.title"></span>
+            ·
+            <span id="pick-last" aria-live="polite"></span>
+          </summary>
+          <ol id="pick-list"></ol>
+        </details>
         <div class="status">
           <small id="cache"></small>
           <small id="version"></small>
@@ -177,6 +185,10 @@
             <button data-look="strike" data-t="look.strike"></button>
             <button data-look="bubble" data-t="look.bubble"></button>
           </div>
+          <label id="look-speaker" hidden>
+            <span data-t="rule.preview"></span>
+            <select id="look-source"></select>
+          </label>
           <div id="look-fields"></div>
           <div id="look-alert" hidden role="status" data-t="lookContrast"></div>
           <div class="look-foot">
@@ -242,25 +254,84 @@
           <small id="paths-tip"></small>
         </div>
         <div class="pane" id="battle" hidden>
-          <div class="pair">
-            <label data-field="moth"></label>
-            <label data-scale="hp"></label>
-          </div>
-          <label data-field="flavor" data-rows="2"></label>
-          <label data-field="taunt" data-rows="2"></label>
-          <div class="voice-row">
-            <label data-choice="enemyVoice"></label>
-            <button type="button" id="hearEnemy" data-hint="hearEnemy">
-              <span aria-hidden="true">▶</span>
-              <span data-t="hear"></span>
+          <div class="pair switcher">
+            <button id="rule-base" data-t="rule.base"></button>
+            <button id="rule-tab">
+              <span data-t="rule.tab"></span>
+              <span id="rule-count"></span>
             </button>
           </div>
-          <div class="pair">
-            <label data-field="dance"></label>
-            <label data-field="sing"></label>
+          <div id="enemy-sheet" class="sheet">
+            <div class="pair">
+              <label data-field="moth"></label>
+              <label data-scale="hp"></label>
+            </div>
+            <label data-field="flavor" data-rows="2"></label>
+            <label data-field="taunt" data-rows="2"></label>
+            <div class="voice-row">
+              <label data-choice="enemyVoice"></label>
+              <button type="button" id="hearEnemy" data-hint="hearEnemy">
+                <span aria-hidden="true">▶</span>
+                <span data-t="hear"></span>
+              </button>
+            </div>
+            <div class="pair">
+              <label data-field="dance"></label>
+              <label data-field="sing"></label>
+            </div>
+            <label data-scale="mercy"></label>
+            <label data-choice="menu"></label>
           </div>
-          <label data-scale="mercy"></label>
-          <label data-choice="menu"></label>
+          <div id="rule-sheet" class="sheet" hidden>
+            <div class="rule-line">
+              <select id="rule" data-hint="rule.title"></select>
+              <button id="rule-add" data-t="rule.add"></button>
+              <button id="rule-copy" data-t="copy"></button>
+              <button id="rule-remove" data-t="remove"></button>
+            </div>
+            <small id="rule-empty" data-t="rule.empty"></small>
+            <div id="rule-form" class="sheet" hidden>
+              <div class="rule-group">
+                <div class="rule-line">
+                  <select id="rule-mode" data-hint="rule.conditions"></select>
+                  <button id="rule-test" data-t="rule.test"></button>
+                </div>
+                <small id="rule-always" data-t="rule.always"></small>
+                <div id="rule-tests"></div>
+                <small id="rule-opening" hidden data-t="rule.opening"></small>
+              </div>
+              <div class="pair">
+                <label>
+                  <span data-t="rule.wave"></span>
+                  <select id="rule-wave"></select>
+                </label>
+                <label>
+                  <span data-t="rule.aim"></span>
+                  <select id="rule-target"></select>
+                </label>
+                <label>
+                  <span data-t="rule.next"></span>
+                  <select id="rule-menu"></select>
+                </label>
+                <label>
+                  <span data-t="rule.lock"></span>
+                  <select id="rule-lock"></select>
+                </label>
+              </div>
+              <label>
+                <span data-t="rule.say"></span>
+                <textarea id="rule-say" rows="2"></textarea>
+              </label>
+              <div class="rule-group">
+                <div id="rule-weights" class="pair"></div>
+                <small data-t="rule.help"></small>
+              </div>
+              <label>
+                <span data-t="rule.fallback"></span>
+                <select id="rule-fallback"></select>
+              </label>
+            </div>
+          </div>
         </div>
         <div class="pane" id="waves" hidden>
           <div id="wave-tabs">
@@ -269,6 +340,7 @@
             <button id="copy" data-t="copy"></button>
             <button id="remove" data-t="remove"></button>
           </div>
+          <button id="rule-link" hidden data-t="rule.link"></button>
           <div class="pair">
             <label data-field="rain"></label>
             <label data-choice="mode"></label>
