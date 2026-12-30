@@ -51,7 +51,8 @@ export function attendant(
 function operator(c: Ink, i: number, x: number, y: number, scale: number, m: Movement) {
   const key = [
     i,
-    m.frame,
+    // 只有卷盘需要连续角度。铜铃可复用具有相同摆幅与表情的早期帧。
+    i ? m.frame : 0,
     m.float,
     m.sway,
     m.cast,
@@ -76,21 +77,12 @@ function operator(c: Ink, i: number, x: number, y: number, scale: number, m: Mov
 }
 
 export const relayKinds = ['jack', 'clapper']
-export function callBullet(c: Ink, b: Bullet) {
-  if (!relayKinds.includes(b.kind)) return false
-  const bell = b.kind === 'clapper'
-  c.save()
-  c.translate(Math.round(b.x), Math.round(b.y))
+// 只缓存不透明弹身。闪烁的半透明预警在目标画布直接混色，避免两次取整。
+const projectiles = new SpriteCache(20, 20, 3)
+function projectile(c: Ink, bell: boolean, heavy: boolean) {
+  c.translate(10, 10)
   const p = new Pixel(c)
-  if (b.age < b.warning) {
-    const f = b.age / b.warning
-    c.globalAlpha = 0.6 + 0.38 * Math.sin(b.age * 39)
-    if (!bell) c.rotate(b.angle - Math.PI / 2)
-    for (let n = 0; n < 3; n++) {
-      const y = 1 + n * 6 + Math.floor(f * 4)
-      for (let i = -5; i <= 5; i++) p.rect(i, y - Math.abs(i), 1, 3, bell ? gold : mint)
-    }
-  } else if (bell) {
+  if (bell) {
     p.oval(0, -2, 7, 7, cream)
     p.oval(0, -2, 6, 6, brass)
     p.oval(-1, -3, 5, 5, gold)
@@ -100,7 +92,6 @@ export function callBullet(c: Ink, b: Bullet) {
     p.rect(-6, 3, 12, 1, gold)
     p.rect(-2, 6, 4, 3, white)
   } else {
-    c.rotate(b.angle)
     p.rect(-8, -6, 11, 12, white)
     p.rect(-7, -5, 9, 10, navy)
     p.rect(-7, -4, 6, 8, cyan)
@@ -108,7 +99,27 @@ export function callBullet(c: Ink, b: Bullet) {
     p.rect(2, -3, 7, 6, cream)
     p.rect(2, 1, 7, 2, gold)
     p.rect(5, -3, 1, 6, navy)
-    if (b.blocks && b.blocks > 1) p.star(-3, 0, 5, '#ff679a')
+    if (heavy) p.star(-3, 0, 5, '#ff679a')
+  }
+}
+
+/** @brief 预警到发射沿用同一位置。仅弹种和耐久参与缓存键。 */
+export function callBullet(c: Ink, b: Bullet) {
+  if (!relayKinds.includes(b.kind)) return false
+  const bell = b.kind === 'clapper'
+  const warning = b.age < b.warning
+  const heavy = (b.blocks ?? 0) > 1
+  c.save()
+  c.translate(Math.round(b.x), Math.round(b.y))
+  if (!bell) c.rotate(b.angle - (warning ? Math.PI / 2 : 0))
+  if (warning) {
+    c.globalAlpha = 0.6 + 0.38 * Math.sin(b.age * 39)
+    const shift = Math.floor((b.age / b.warning) * 4)
+    c.fillStyle = bell ? gold : mint
+    for (let n = 0; n < 3; n++)
+      for (let i = -5; i <= 5; i++) c.fillRect(i, shift + 1 + n * 6 - Math.abs(i), 1, 3)
+  } else {
+    projectiles.draw(c, bell ? 0 : heavy ? 1 : 2, -10, -10, (ctx) => projectile(ctx, bell, heavy))
   }
   c.restore()
   return true

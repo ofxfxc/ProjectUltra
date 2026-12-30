@@ -20,16 +20,21 @@ export class Pixel {
 
   /** @brief 用水平扫描线填充椭圆。 */
   oval(x: number, y: number, a: number, b: number, color: string) {
+    const c = this.c
+    c.fillStyle = color
     for (let i = -b; i <= b; i++) {
       const dx = Math.floor(a * Math.sqrt(1 - (i / (b + 0.4)) ** 2))
-      this.rect(x - dx, y + i, 1 + dx * 2, 1, color)
+      c.fillRect(Math.round(x - dx), Math.round(y + i), 1 + dx * 2, 1)
     }
   }
 
   /** @brief 绘制单像素线段。 */
   line(x: number, y: number, ex: number, ey: number, color: string) {
     const n = Math.ceil(Math.max(Math.abs(ex - x), Math.abs(ey - y))) || 1
-    for (let i = 0; i <= n; i++) this.rect(x + ((ex - x) * i) / n, y + ((ey - y) * i) / n, 1, 1, color)
+    const c = this.c
+    c.fillStyle = color
+    for (let i = 0; i <= n; i++)
+      c.fillRect(Math.round(x + ((ex - x) * i) / n), Math.round(y + ((ey - y) * i) / n), 1, 1)
   }
 
   /** @brief 绘制柔光，传入六位十六进制色值。 */

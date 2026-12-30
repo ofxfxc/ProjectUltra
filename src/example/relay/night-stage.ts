@@ -73,8 +73,10 @@ function horizon(c: Ink, t: number, scarred: boolean) {
   const p = new Pixel(c)
   for (let i = 0; i < 88; i++) {
     const x = (i * 139 + Math.floor(t * 18)) % 384
-    const y = (i * 79 + t * (56 + (i % 7))) % 130
-    p.line(x, y, x - 1, y + 3, i % 6 ? '#7866c42f' : '#ac71d352')
+    const y = Math.round((i * 79 + t * (56 + (i % 7))) % 130)
+    c.fillStyle = i % 6 ? '#7866c42f' : '#ac71d352'
+    c.fillRect(x, y, 1, 2)
+    c.fillRect(x - 1, y + 2, 1, 2)
   }
   // 示波器只占据舞台中段，给两端的状态留出纯色衬底。
   for (let x = 109; x < 192; x += 2) {
