@@ -3,6 +3,7 @@ import type { World } from '../../../engine/index.ts'
 import { gardenKind, gardenSize, type GardenTile } from '../../../kit/index.ts'
 import type { PixelStage, PixelTexture } from '../../../player/index.ts'
 import { cols, rows, groundLayer } from '../ground.ts'
+import { siding } from './sides.ts'
 import type { LensPlan } from './model.ts'
 
 export interface Ridge {
@@ -44,44 +45,24 @@ export function buildRelief(stage: PixelStage, texture: PixelTexture, plan: Lens
   stage.box(
     base,
     { x: texture.width, y: texture.height, z: 17.98 },
-    { top: 0x161730, front: 0x302541, right: 0x18152f, left: 0x251e46 },
+    { top: 0x161730, ...siding('base', 18, texture.width, texture.height) },
     'field/base',
   )
   if (!Object.keys(plan.relief).length || !world.tiles.at(groundLayer, { x: 2, y: 2 })) return
   const blocks = ridges(plan, world)
-  const bytes = new Uint8Array(
-    texture.pixels.buffer,
-    texture.pixels.byteOffset,
-    texture.pixels.byteLength,
-  )
   for (const b of blocks) {
     const x = b.col * gardenSize,
       y = b.row * gardenSize,
       width = b.span * gardenSize
     const z = b.height * rise
-    const at = 4 * ((y + 12) * texture.width + x + 12)
-    function mix(f: number) {
-      const color = (step: number, tint: number) =>
-        Math.min(255, Math.floor(bytes[at + step] * f + tint))
-      return (color(0, 6) << 16) | (color(1, 4) << 8) | color(2, 15)
-    }
-    const id = 'ground/' + b.col + '/' + b.row
-    const size = { x: width, y: gardenSize, z }
     stage.box(
       { x, y, z: 0 },
-      size,
-      { top: mix(0.9), front: mix(0.65), left: mix(0.44), right: mix(0.42), back: mix(0.54) },
-      id,
-    )
-    stage.surface(
+      { x: width, y: gardenSize, z },
       {
-        at: { x, y, z: z + 0.001 },
-        across: { x: width, y: 0, z: 0 },
-        down: { x: 0, y: gardenSize, z: 0 },
+        ...siding(b.tile, b.height, width),
+        top: { texture, source: { x, y, w: width, h: gardenSize } },
       },
-      texture,
-      id,
-      { source: { x, y, w: width, h: gardenSize } },
+      'ground/' + b.col + '/' + b.row,
     )
   }
 }
