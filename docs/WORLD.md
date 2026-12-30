@@ -233,6 +233,8 @@ export function mapHint(c: Ink, game: Game) {
 }
 ```
 
+使用 `applyArt` 安装的目标会自动预留图集范围，包括位置偏移、缩放和镜像。斜视、透视场景还可以传 `visible: (npc) => field.visibleBounds(npc.id)`。`ProjectedField` 与 `PixelStage` 的 `visibleBounds(id)` 在当前帧的拾取缓冲上求出可见范围，完全被遮挡时返回 `undefined`。建议只在需要时查询选中对象。隐藏提示仍可用返回空值的 `project`。
+
 无按键的界面可传 `key: ''`。自绘时传 `draw(ctx, layout, game)`，其中 `layout` 带有已排好的文字、字体、框和 NPC。只需位置数据可用 `layoutPrompt`，或在其他 768 × 432 场景用 `placePrompt` 并自行提供脚底坐标与避让区。自定义画面应与实际绑定的交互按键一致。
 
 用 `Project.prefabs` 声明模板，再以 `world.place` 创建实例。模板可以生成对白、标签、巡逻行为和接触规则。ID 在房间内唯一，允许替换原对象。`world.remove` 写入离场标记，`world.resetObject` 恢复原配置。自定义地图要为新物件提供绘图逻辑。

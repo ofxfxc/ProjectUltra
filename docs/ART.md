@@ -125,6 +125,10 @@ export async function dress(png: Uint8Array, tags: unknown): Promise<Plugin> {
 
 名字要与工程中的 ID 匹配。后缀 `lan`、`guide`、`enemy-0` 是一幕剧场的示例值。切换语言保持 ID 不变。
 
+### 给会动的角色放标记
+
+`spriteBounds(asset, style)` 从所有动作的未裁切帧计算一个稳定的矩形。它使用绘制参数中的 `fit`、`scale`、`anchor`、`flipX` 和 `flipY`。`x`、`y` 相对于绘图锚点，`w`、`h` 是像素宽高。以脚底为原点时，角色的名字适合放在 `feet.y + bounds.y` 上方。贴图留白会参与排版。只想跟随角色实际露出的部分，可在绘制完成后读 [地图拾取范围](WORLD.md)。
+
 ### 临时接管角色
 
 `bindSpriteTrack` 返回普通的 `PoseTrack`。下面用同一个逻辑游标驱动动作和上下位移。图像按帧切换，位移按每段的缓动插值。
