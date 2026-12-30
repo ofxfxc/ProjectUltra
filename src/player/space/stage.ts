@@ -2,6 +2,7 @@
 import { Projection, type Point3, type Position3, type Projected } from '../../engine/view/projection.ts'
 import type { Point } from '../../engine/world/model.ts'
 import { boxFaces, high, visible } from './faces.ts'
+import { surface, type Surface, type SurfaceStyle } from './surface.ts'
 import { allocate, packed, raster, type Buffers } from './raster.ts'
 import { billboard, type BillboardOptions, type PixelTexture } from './billboard.ts'
 import type { Ink } from '../paint.ts'
@@ -117,6 +118,11 @@ export class PixelStage {
     const max = high(min, size)
     const camera = this.lens.pose
     boxFaces(this, min, max, visible(min, max, this.eye, camera, camera.perspective), colors, id)
+  }
+
+  /** @brief 给地面、斜坡、墙面或活动布景贴上像素图。方向、裁片和重复次数互相独立。 */
+  surface(plane: Surface, texture: PixelTexture, id?: string, style: SurfaceStyle = {}) {
+    surface(this.buffer, this.lens, this.pixel, plane, texture, this.tag(id), style)
   }
 
   /** @brief 面向镜头的透明像素贴图。避开无效深度，按脚底和其他几何体逐像素判遮挡。 */

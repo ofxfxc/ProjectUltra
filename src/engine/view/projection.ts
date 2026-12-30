@@ -59,7 +59,9 @@ export function validatePose(value: CameraPose) {
 function dot(v: Point3, x: number, y: number, z: number) {
   return x * v.x + y * v.y + z * v.z
 }
-const margin = 1 / 32
+/** @internal 近面限制透视放大倍数。裁切、拾取和采样共用。 */
+export const projectionLimit = 32
+const margin = 1 / projectionLimit
 const mix = (a: Point3, b: Point3, t: number): Point3 => ({
   x: a.x + (b.x - a.x) * t,
   y: a.y + (b.y - a.y) * t,

@@ -1,0 +1,174 @@
+/** @file 在任意空间平行四边形上绘制像素纹理。屏幕到贴图只算一次逆变换。 */
+import { projectionLimit, type Point3, type Projection } from '../../engine/view/projection.ts'
+import type { Rect } from '../../engine/world/model.ts'
+import type { PixelTexture } from './billboard.ts'
+import { area, type Buffers } from './raster.ts'
+
+/** @brief at 是纹理左上角，across 和 down 是两条边向量。交换方向可用于镜像。 */
+export interface Surface {
+  at: Point3
+  across: Point3
+  down: Point3
+}
+
+/** @brief source 是像素图集上的整数裁片。透明像素不会写入深度或覆盖可拾取对象。 */
+export interface SurfaceStyle {
+  source?: Rect
+  cutoff?: number
+  /** @brief 沿两条边平铺的次数，1 表示刚好铺满。 */
+  repeatX?: number
+  repeatY?: number
+}
+
+const plus = (a: Point3, b: Point3) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z })
+const cross = (a: Point3, b: Point3) => ({
+  x: a.y * b.z - a.z * b.y,
+  y: a.z * b.x - a.x * b.z,
+  z: a.x * b.y - a.y * b.x,
+})
+const dot = (p: Point3, q: Point3) => p.x * q.x + p.y * q.y + p.z * q.z
+const length = (p: Point3) => Math.hypot(p.x, p.y, p.z)
+const finite = (p: Point3) => [p.x, p.y, p.z].every(Number.isFinite)
+
+function basis(camera: Projection, corners: Point3[]) {
+  const { perspective: k, zoom } = camera.pose
+  const o = camera.local(corners[0])
+  function edge(p: Point3) {
+    const b = camera.local(p)
+    return { x: zoom * (b.x - o.x), y: zoom * (b.y - o.y), z: -k * (b.z - o.z) }
+  }
+  const x = edge(corners[1]),
+    y = edge(corners[3]),
+    base = { x: zoom * o.x, y: zoom * o.y, z: 1 - k * o.z }
+  const v = cross(base, x),
+    u = cross(y, base),
+    w = cross(x, y)
+  const det = dot(base, w)
+  // 镜头恰好沿着墙面观察时没有可覆盖的像素。
+  if (
+    !Number.isFinite(det) ||
+    Math.abs(det) <= length(x) * length(y) * length(base) * Number.EPSILON * 8
+  )
+    return
+  function normalize(p: Point3) {
+    return { x: p.x / det, y: p.y / det, z: p.z / det }
+  }
+  const dz = zoom * (camera.local(corners[1]).z - o.z),
+    ez = zoom * (camera.local(corners[3]).z - o.z)
+  const depth = (i: keyof Point3) => (dz * u[i] + ez * v[i] + zoom * o.z * w[i]) / det
+  return {
+    u: normalize(u),
+    v: normalize(v),
+    w: normalize(w),
+    z: { x: depth('x'), y: depth('y'), z: depth('z') },
+  }
+}
+
+const sample = (p: Point3, x: number, y: number) => p.x * x + p.y * y + p.z
+
+/** @brief 使用齐次纹理坐标做透视校正。深度和其它多边形、精灵共用一个缓冲。 */
+export function surface(
+  target: Buffers,
+  camera: Projection,
+  pixel: number,
+  plane: Surface,
+  texture: PixelTexture,
+  id: number,
+  style: SurfaceStyle,
+) {
+  const { at, across, down } = plane
+  if (!finite(at) || !finite(across) || !finite(down) || !length(cross(across, down)))
+    throw new RangeError('贴图需要有限坐标和两条不平行的边')
+  const {
+    cutoff = 128,
+    source = { x: 0, y: 0, w: texture.width, h: texture.height },
+    repeatX = 1,
+    repeatY = 1,
+  } = style
+  if (
+    area(texture.width, texture.height) !== texture.pixels.length ||
+    ![source.x, source.y, source.w, source.h].every(Number.isSafeInteger) ||
+    source.w <= 0 ||
+    source.h <= 0 ||
+    source.x < 0 ||
+    source.y < 0 ||
+    source.x + source.w > texture.width ||
+    source.y + source.h > texture.height
+  )
+    throw new RangeError('贴图裁片超出像素范围')
+  if (
+    ![cutoff, repeatX, repeatY].every(Number.isFinite) ||
+    cutoff < 1 ||
+    cutoff > 255 ||
+    repeatX <= 0 ||
+    repeatY <= 0 ||
+    repeatX > 65536 ||
+    repeatY > 65536
+  )
+    throw new RangeError('贴图透明度或重复次数超出范围')
+  const { width, height, pixels, tags, depths } = target
+  const right = plus(at, across)
+  const corners = [at, right, plus(right, down), plus(at, down)]
+  if (!corners.every(finite)) throw new RangeError('贴图坐标溢出')
+  const poly = camera.polygon(corners, { x: 0, y: 0, w: width * pixel, h: height * pixel })
+  if (!poly.length) return
+  const inv = basis(camera, corners)
+  if (!inv) return
+  const { u, v, w, z } = inv
+  const xs = poly.map((p) => p.x / pixel),
+    ys = poly.map((p) => p.y / pixel)
+  const start = Math.max(0, Math.floor(Math.min(...ys))),
+    end = Math.min(height, Math.ceil(Math.max(...ys)))
+  const left = Math.max(0, Math.floor(Math.min(...xs))),
+    rightEdge = Math.min(width, Math.ceil(Math.max(...xs)))
+  const bytes = new Uint8Array(
+    texture.pixels.buffer,
+    texture.pixels.byteOffset,
+    texture.pixels.byteLength,
+  )
+  const { cx, cy } = camera.pose
+  // 半开区间。像素中心恰好落在图素边界时向右下取整，避免逐列累加的舍入误差。
+  const edge = 1e-12
+  const sx = (left + 0.5) * pixel - cx
+  const du = u.x * pixel,
+    dv = v.x * pixel,
+    dw = w.x * pixel,
+    dz = z.x * pixel
+  const x0 = source.x,
+    y0 = source.y,
+    sw = source.w,
+    sh = source.h,
+    stride = texture.width
+  for (let row = start; row < end; row++) {
+    const sy = (row + 0.5) * pixel - cy
+    let a = sample(u, sx, sy),
+      b = sample(v, sx, sy),
+      d = sample(w, sx, sy),
+      depth = sample(z, sx, sy)
+    for (
+      let j = row * width + left, last = row * width + rightEdge;
+      j < last;
+      j++, a += du, b += dv, d += dw, depth += dz
+    ) {
+      if (
+        depth < depths[j] ||
+        d <= 0 ||
+        d > projectionLimit + 1e-9 ||
+        a < -edge * d ||
+        b < -edge * d ||
+        a >= (1 - edge) * d ||
+        b >= (1 - edge) * d
+      )
+        continue
+      const i = (a / d + edge) * repeatX,
+        k = (b / d + edge) * repeatY
+      const tx = Math.floor((i - Math.floor(i)) * sw),
+        ty = Math.floor((k - Math.floor(k)) * sh)
+      const index = (y0 + ty) * stride + x0 + tx
+      if (bytes[index * 4 + 3] < cutoff) continue
+      pixels[j] = texture.pixels[index]
+      depths[j] = depth
+      tags[j] = id
+    }
+  }
+}
