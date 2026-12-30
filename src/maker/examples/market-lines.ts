@@ -1,4 +1,5 @@
 /** @file 《鲸灯夜市》里的署名、招牌和通道。图集和剧情都只引用稳定键。 */
+import { starterLines } from '../defaults.ts'
 import { languages, type Locale, type Translation } from '../project/schema.ts'
 import type { Lines } from '../project/draft.ts'
 
@@ -60,8 +61,6 @@ const copy = {
   no: t('折张船票', 'Fold a boat', '舟を折る'),
   safe: t('锅开了，鼓也开了。', 'Steam rises. So does the beat.', '湯気も太鼓も上がった。'),
   quiet: t('团子还热着。', 'The dumplings are still warm.', 'だんごはまだ温かい。'),
-  dance: t('转竹签', 'Twirl', 'ひと回し'),
-  sing: t('接一拍', 'Answer beat', '返し打ち'),
   taunt: t('一串三颗。\n别烫着！', 'Three to\na stick.\nHot!', '一本三つ。\n熱いよ！'),
   flavor: t(
     '鼓点一停，团子就会掉进海里。',
@@ -69,12 +68,15 @@ const copy = {
     '太鼓が止まったら、だんごは海へまっさかさま。',
   ),
   rain: t('团子雨', 'Dumpling rain', 'だんご雨'),
-} satisfies Record<keyof Lines, Translation>
+} satisfies Record<Exclude<keyof Lines, 'dance' | 'sing'>, Translation>
 
 export const marketLines = Object.fromEntries(
   languages.map((locale) => [
     locale,
-    Object.fromEntries(Object.entries(copy).map(([key, line]) => [key, line[locale]])),
+    {
+      ...starterLines(locale),
+      ...Object.fromEntries(Object.entries(copy).map(([key, line]) => [key, line[locale]])),
+    },
   ]),
 ) as Record<Locale, Lines>
 
