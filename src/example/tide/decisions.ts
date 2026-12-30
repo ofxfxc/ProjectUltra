@@ -1,4 +1,5 @@
 /** @file 零点和退件戳独立选招。按上次回合的具体表现、同伴是否还在以及同伴离开的原因决定。 */
+import { speakerVoice } from '../voices.ts'
 import {
   UtilityAI,
   type EnemyLife,
@@ -10,7 +11,13 @@ import {
 type Delivery = 'sort' | 'dial' | 'fold'
 const choices = new WeakMap<EnemyAgent, UtilityAI<EnemyTurn, Delivery>>()
 const talk = (text: string, stamp = false): Speech[] => [
-  { text, bubble: stamp ? 'seal' : 'post', voice: stamp ? 8 : 3, speed: stamp ? 28 : 20, hold: 1.1 },
+  {
+    text,
+    bubble: stamp ? 'seal' : 'post',
+    voice: stamp ? speakerVoice.stamp : speakerVoice.tock,
+    speed: stamp ? 28 : 20,
+    hold: 1.1,
+  },
 ]
 const upset = (agent: EnemyAgent) => ['defeated', 'frozen'].includes(String(agent.memory.get('parting')))
 

@@ -1,4 +1,5 @@
 /** @file 折潮岬。开场控制交给玩家，信件从灯塔投下，来路和归路都不强制战斗。 */
+import { speakerVoice } from '../voices.ts'
 import type { NPC, Prefabs, Room } from '../../engine/index.ts'
 import { foot, landings, seal, stepPlate, steps } from './layout.ts'
 
@@ -78,7 +79,7 @@ const slip: NPC = {
     },
   ],
 }
-const messenger = { speaker: '@tide.gull', portrait: 'paper', voice: 6 }
+const messenger = { speaker: '@tide.gull', portrait: 'paper', voice: speakerVoice.paper }
 const gull: NPC = {
   id: 'gull',
   name: '@tide.gull',
@@ -95,7 +96,7 @@ const gull: NPC = {
   ],
 }
 
-const usher = { speaker: '@tide.keeper', voice: 3, portrait: 'tock' }
+const usher = { speaker: '@tide.keeper', voice: speakerVoice.tock, portrait: 'tock' }
 const keeper: NPC = {
   id: 'keeper',
   name: '@tide.keeper',

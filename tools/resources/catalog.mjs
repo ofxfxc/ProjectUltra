@@ -26,6 +26,13 @@ export async function catalog(save) {
     warden: 'warden.name',
     maestro: 'maestro.name',
     angler: 'angler.name',
+    stamp: 'tide.stamper',
+    tock: 'tide.keeper',
+    paper: 'tide.gull',
+    cloche: 'relay.bell',
+    reel: 'relay.reel',
+    courier: 'relay.misaki',
+    record: 'relay.record',
   }
   for (const tag of Object.keys(project.locales)) {
     const file = readTranslation(reference, exportTranslation(project.id, tr, tag))

@@ -1,4 +1,5 @@
 /** @file 素材索引显示名，原始 ID 供创作者匹配文件、动作与 API。 */
+import { speakerVoice } from '../../src/example/voices.ts'
 const labels: Record<string, [string, string, string]> = {
   announcer: ['广播员', 'Announcer', '車内放送'],
   field: ['地图', 'Map', 'マップ'],
@@ -81,4 +82,6 @@ export function spriteLabel(key: string) {
   const cut = key.indexOf('-')
   return label(key.slice(0, cut)) + ' · ' + label(key.slice(cut + 1))
 }
-export const roles = ['loy', 'fei', 'miru', 'warden', 'guide', 'sniplet', 'announcer', 'maestro']
+export const roles = Object.entries(speakerVoice)
+  .sort(([, a], [, b]) => a - b)
+  .map(([role]) => role)

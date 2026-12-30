@@ -1,4 +1,5 @@
 /** @file 演示关卡。敌人、命令、关系和活动都由项目组装，无需更改引擎规则。 */
+import { speakerVoice } from '../voices.ts'
 import type { Act, Enemy, EnemyLife, EnemyStrategy, EncounterSpec } from '../../engine/index.ts'
 import { lightStage } from './night-stage.ts'
 import { listenForSignal } from './switchboard.ts'
@@ -33,7 +34,7 @@ function brain(copper: boolean): EnemyStrategy {
     const angry = missing === 'defeated' || missing === 'frozen'
     const answer = previous?.bySource[index]?.perfect ?? 0
     const guard = round % 2 === 1
-    const voice = copper ? 3 : 5
+    const voice = copper ? speakerVoice.cloche : speakerVoice.reel
     const text = angry
       ? copper
         ? '@relay.lossA'

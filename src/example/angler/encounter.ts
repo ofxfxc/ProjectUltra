@@ -1,4 +1,5 @@
 /** @file 钟底隐藏遭遇。追光、挡钩和避开渔线都可促成和平结局。 */
+import { speakerVoice } from '../voices.ts'
 import type { EncounterSpec, Line } from '../../engine/index.ts'
 import { bloom, coils, haul } from './waves.ts'
 
@@ -66,7 +67,7 @@ export const angler: EncounterSpec = {
               : '@angler.third'
     return {
       wave,
-      lines: [{ text, voice: 3, speed: 19 }],
+      lines: [{ text, voice: speakerVoice.angler, speed: 19 }],
       target: wave === 2 ? 'all' : 'rotate',
       respond: (_, n) => ({
         mercy: Math.min(20, n.pickup * 2 + n.perfect * 2 + n.guard),
@@ -91,7 +92,7 @@ export const invitation: Line = {
           text: '@angler.call',
           speaker: '@angler.name',
           portrait: 'angler',
-          voice: 3,
+          voice: speakerVoice.angler,
           scene: 'undertow',
           encounter: 'angler',
           set: 'fished',
@@ -105,7 +106,7 @@ export const invitation: Line = {
           requires: 'lantern',
           portrait: 'angler',
           speaker: '@angler.name',
-          voice: 3,
+          voice: speakerVoice.angler,
         },
         { text: '@angler.break', requires: 'fishbone', unless: 'icedLamp' },
         { text: '@angler.cold', requires: 'icedLamp' },

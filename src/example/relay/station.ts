@@ -1,11 +1,12 @@
 /** @file 码头的公用电话、夜班记录和录音带。所有决定和后续反应均通过剧情条件与对象模板组合。 */
+import { speakerVoice } from '../voices.ts'
 import type { Condition, Line, NPC, Prefabs, Room } from '../../engine/index.ts'
 
-const cloche = { speaker: '@relay.bell', portrait: 'cloche', voice: 3 }
-const reel = { speaker: '@relay.reel', portrait: 'reel', voice: 5 }
-const raincoat = { portrait: 'courier', voice: 6 }
+const cloche = { speaker: '@relay.bell', portrait: 'cloche', voice: speakerVoice.cloche }
+const reel = { speaker: '@relay.reel', portrait: 'reel', voice: speakerVoice.reel }
+const raincoat = { portrait: 'courier', voice: speakerVoice.courier }
 const courier = { ...raincoat, speaker: '@relay.misaki' }
-const tape = { portrait: 'record', speaker: '@relay.record', voice: 4, speed: 17 }
+const tape = { portrait: 'record', speaker: '@relay.record', voice: speakerVoice.record, speed: 17 }
 const route = (value: string): Condition => ({
   test: ({ read }) => read('nightline', 'route') === value,
 })
@@ -21,7 +22,7 @@ export const payphone: NPC = {
   lines: [
     { text: '@relay.phoneAfter', requires: 'relay.final' },
     { text: '@relay.phoneAgain', requires: 'relay.arrived', unless: 'relay.final' },
-    { text: '@relay.phoneIntro', unless: 'relay.arrived', voice: 5 },
+    { text: '@relay.phoneIntro', unless: 'relay.arrived', voice: speakerVoice.record },
     {
       text: '@relay.phoneAsk',
       choices: [{ text: '@relay.pick', set: 'relay.ring' }, { text: '@relay.no' }],
@@ -37,7 +38,7 @@ const arrival: NPC = {
   unless: 'relay.arrived',
   zone: { x: 108, y: 310, w: 41, h: 38 },
   lines: [
-    { text: '@relay.entry', scene: 'incoming', voice: 3, speed: 22 },
+    { text: '@relay.entry', scene: 'incoming', voice: speakerVoice.cloche, speed: 22 },
     { text: '@relay.opening', ...raincoat, speaker: '@relay.rider', set: 'relay.arrived' },
   ],
 }
