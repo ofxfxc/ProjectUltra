@@ -1,5 +1,6 @@
 /** @file 小型连通地图。首张地图保留旧版位置，其余地图与它共用同一套结构和校验。 */
 import type { Draft, Locale } from './draft.ts'
+import { readClimate, type Climate } from './climate.ts'
 import { maxSpeech, speechBytes } from './speech.ts'
 import { homeId } from './route.ts'
 import { readPieces, type Piece } from './pieces.ts'
@@ -14,6 +15,7 @@ export interface District {
   /** @brief 仅用于界面、过场和存档。改名不影响已有连接和剧情进度。 */
   place?: Translation
   map: Placement
+  climate?: Climate[]
   pieces?: Piece[]
 }
 export interface Annex extends District {
@@ -59,7 +61,13 @@ function readPage(src: Record<string, unknown>): District {
   const pieces = src.pieces === undefined ? [] : readPieces(src.pieces, map)
   const place = src.place === undefined ? undefined : translated(src.place, roomTitleLimit, 'place')
   if (place) valid(!Object.values(place).some((t) => t.includes('\n')), 'place')
-  return { map, ...(place ? { place } : {}), ...(pieces.length ? { pieces } : {}) }
+  const climate = src.climate === undefined ? undefined : readClimate(src.climate)
+  return {
+    map,
+    ...(climate ? { climate } : {}),
+    ...(place ? { place } : {}),
+    ...(pieces.length ? { pieces } : {}),
+  }
 }
 
 /** @brief 旧稿不必转换。先构建所有房间，再核对跨房间的目标。 */

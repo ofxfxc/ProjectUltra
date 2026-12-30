@@ -1,4 +1,5 @@
 /** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
+import { weatherIn } from './weather.ts'
 import { drawReveal } from './reveal.ts'
 import { groundLayer } from './ground.ts'
 import { drawReceipts, fixturePose } from './receipt.ts'
@@ -26,6 +27,7 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false) {
     drawGarden(c, (col, row) => gardenKind(board.get(groundLayer, col, row) ?? 0), t)
   } else drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
   drawPeople(c, g, t)
+  weatherIn(g.world)?.draw(c)
   if (!hidePrompt) drawPrompt(c, g)
   drawReveal(c, g)
 }
