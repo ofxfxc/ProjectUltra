@@ -6,7 +6,9 @@ import { basename, join, resolve } from 'node:path'
 import { tryResources } from './resources/upgrade.mjs'
 import { withResources } from './resources.mjs'
 import { packTo } from './npm.mjs'
-import { buildMaker } from './maker.mjs'
+import { makerPage } from './maker.mjs'
+import { createKit } from './maker/kit.mjs'
+import { packBell } from './maker/bell.mjs'
 import { starterScripts } from './scaffold.mjs'
 import { checkStarter } from './check-starter.mjs'
 import { packPlugin } from './pack-plugin.mjs'
@@ -44,8 +46,10 @@ try {
   }
   const tgz = await packTo(stage)
   // 已通过浏览器验收的页面必须恰好包含本次发行的库包，不能在上传前静默换包。
-  if ((await buildMaker(tgz)) !== (await readFile(join(stage, name + '-maker.html'), 'utf8')))
+  const kit = await createKit(tgz)
+  if ((await makerPage(kit)) !== (await readFile(join(stage, name + '-maker.html'), 'utf8')))
     throw Error('创作页和当前发行包不一致，请重新构建')
+  await packBell(stage, name, kit)
   await packPlugin(stage, tgz)
   const starter = join(stage, name + '-starter.zip')
   await checkStarter(tgz, async (cwd) => {

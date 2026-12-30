@@ -50,6 +50,7 @@ export async function assemble(stage, version, commit) {
   }
   for (const [suffix, page] of [
     ['', 'Play/Adventure'],
+    ['-EighthBell', 'Play/EighthBell'],
     ['-tidefold', 'Play/Tidefold'],
     ['-tidefold-compact', 'Play/Tidefold-small'],
     ['-nightline', 'Play/Nightline'],
@@ -60,6 +61,8 @@ export async function assemble(stage, version, commit) {
     ['-maker', 'Tools/Maker'],
   ])
     await include(suffix + '.html', page + '.html')
+  unpack(files, await read('-EighthBell.zip'), 'EighthBell/')
+  links.set(name + '-EighthBell.zip', 'Manual/docs/MAKER.html')
   for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow'])
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
   const bundled = Buffer.from(files.get('Play/Nightline-plugins.html')).toString()
@@ -84,6 +87,8 @@ export async function assemble(stage, version, commit) {
   const tarball = 'vendor/project-ultra-' + version + '.tgz'
   for (const [a, b] of [
     ['MyGame/' + tarball, 'MyPlugin/' + tarball],
+    ['MyGame/' + tarball, 'EighthBell/' + tarball],
+    ['Play/EighthBell.html', 'EighthBell/index.html'],
     ['MyPlugin/dist/recall.mjs', 'Plugins/recall.mjs'],
   ])
     if (digest(files.get(a)) !== digest(files.get(b))) throw Error('示例与配套附件不一致 ' + a)

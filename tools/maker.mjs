@@ -22,7 +22,11 @@ export async function makerStyles() {
 
 /** @brief 使用刚打好的本地 TGZ 和同提交源码组装单页。 */
 export async function buildMaker(tarball) {
-  const kit = await createKit(tarball)
+  return makerPage(await createKit(tarball))
+}
+
+/** @brief 发行时与范例工程共用一份本地包、字体和游戏运行时。 */
+export async function makerPage(kit) {
   const license = await readFile('node_modules/fflate/LICENSE', 'utf8')
   const { outputFiles } = await build({
     entryPoints: ['src/maker/main.ts'],

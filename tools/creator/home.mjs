@@ -59,6 +59,7 @@ export async function home(version, api, events) {
    .map(([path, meta, ...labels]) => {
      const state = [
        'Play/Adventure.html',
+       'Play/EighthBell.html',
        'Play/Nightline.html',
        'Play/Nightline-plugins.html',
        'MyGame/index.html',
@@ -94,6 +95,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/EighthBell.html', 'Maker', '等到第八声', 'The Eighth Bell', '八つ目の鐘を待って'],
     ['Play/Nightline.html', '03:17', '夜间回线', 'The Night Line', '夜間回線'],
     ['Play/Adventure.html', 'RPG', '借来的明天 · 两章', 'Borrowed Tomorrow', '借りものの明日'],
     [

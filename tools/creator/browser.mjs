@@ -1,6 +1,7 @@
 /** @file 在断网 Chromium 里从解压后的字节检查入口、手册查找和实际跳转。 */
 import assert from 'node:assert/strict'
 import { openChrome } from '../chrome.mjs'
+import { nextInputStep } from '../../tests/input-step.mjs'
 import { posix } from 'node:path'
 
 const types = {
@@ -46,6 +47,24 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Play/EighthBell.html"]')
+    await page.waitForSelector('canvas[data-state=map]')
+    assert.equal(await page.title(), 'The Eighth Bell')
+    await page.selectOption('select', 'ja')
+    assert.equal(await page.title(), '八つ目の鐘を待って')
+    await page.selectOption('select', 'zh-CN')
+    assert.equal(await page.title(), '等到第八声')
+    await page.keyboard.press('z')
+    await page.waitForSelector('canvas[data-state=dialogue]')
+    // 对白可随字体换页。只在页面仍为对白时翻页，不能把多余的确认键传入战斗。
+    for (let i = 0; i < 4 && (await page.locator('canvas[data-state=dialogue]').count()); i++) {
+      await page.keyboard.press('x')
+      await page.evaluate(nextInputStep)
+      await page.keyboard.press('z')
+      await page.evaluate(nextInputStep)
+    }
+    await page.waitForSelector('canvas[data-state=command]')
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Play/Nightline-plugins.html"]')
     await page.waitForSelector('html[data-boot="ready"] #begin')
     assert.equal(await page.locator('#inspector').count(), 0)
