@@ -5,6 +5,8 @@ import type { Translation } from '../project/schema.ts'
 
 export const t = (zh: string, en: string, ja: string): Translation => ({ 'zh-CN': zh, en, ja })
 export const sign = {
+  windfin: t('风向鱼 · 飞行服', 'Windfin · pilot', 'カゼノコイ・操縦士'),
+  punch: t('打卡钟 · 值勤', 'Punchclock · work', 'タイムくん・当番'),
   scarf: t('流光围巾', 'Trailing scarf', '光のマフラー'),
   umbrella: t('折伞', 'Umbrella', '折りたたみ傘'),
   fixtures: t('天台杂物', 'Rooftop props', '屋上の小物'),

@@ -4,6 +4,8 @@ import type { Locale } from '../project/draft.ts'
 import { sign } from './holiday-lines.ts'
 import { horizon, cirrus } from '../art/holiday/sky.ts'
 import { skyline, blocks } from '../art/holiday/city.ts'
+import { windfin } from '../art/holiday/fish.ts'
+import { punch } from '../art/holiday/clock.ts'
 import { umbrella, scarf } from '../art/holiday/fighter.ts'
 import { fixtures } from '../art/holiday/fixtures.ts'
 import { linen } from '../art/holiday/linen.ts'
@@ -15,6 +17,8 @@ import { tang, mica } from '../art/holiday/walk.ts'
 
 export const skies = ['horizon', 'cirrus', 'skyline', 'blocks', 'cable'] as const
 const sources = {
+  windfin,
+  punch,
   umbrella,
   scarf,
   fixtures,
@@ -67,6 +71,34 @@ export function holidayArt(locale: Locale): ArtBook {
   for (const [i, source] of (['tangFace', 'micaFace'] as const).entries()) {
     bindings['portrait/' + i] = { source, scale: 2, flip: !!i }
     bindings['card/' + (i ? 'ember' : 'lan')] = { source, scale: 1 }
+  }
+  for (const [i, source] of (['windfin', 'punch'] as const).entries()) {
+    const role = i ? 'clock' : 'wind'
+    put(role, source, {
+      scale: 1,
+      dy: i ? 5 : 13,
+      ...(i ? {} : { routes: [{ input: 'interact', clip: 'alert' }] }),
+    })
+    put(role + 'off', source, { scale: 1, dy: i ? 5 : 13, aliases: { idle: 'ready' } })
+    bindings['portrait/prop-' + role] = { source, scale: 1 }
+    bindings['enemy/enemy-' + i] = {
+      source,
+      scale: 2,
+      routes: [
+        {
+          input: 'act',
+          clip: 'bow',
+          outputs: [{ cue: 'nod', signal: i ? 'sound/bellHigh' : 'sound/evade' }],
+        },
+        { input: 'volley', clip: 'volley' },
+        { input: 'targetAttack', clip: 'alert', until: 'targetExit' },
+        { input: 'targetAct', clip: 'bow', until: 'targetExit' },
+        { input: 'mateSpared', clip: 'bow', stance: 'ready' },
+        { input: 'matePacified', clip: 'bow', stance: 'ready' },
+        { input: 'mateDefeated', clip: 'hurt', stance: 'alone' },
+        { input: 'mateFrozen', clip: 'hurt', stance: 'alone' },
+      ],
+    }
   }
   bindings['party/lan'] = { source: 'umbrella', scale: 2 }
   bindings['party/ember'] = { source: 'scarf', scale: 2 }
