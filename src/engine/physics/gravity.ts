@@ -85,6 +85,64 @@ export class Gravity {
     return this.facing === 'left' || this.facing === 'right'
   }
 
+  /** @brief 只记录物理状态和支撑物 ID。轨迹函数、角色位置、时钟与场地由宿主保管。 */
+  save() {
+    return {
+      pull: this.pull,
+      velocity: this.velocity,
+      queue: this.queue,
+      edge: this.edge,
+      held: this.held,
+      rising: this.rising,
+      grounded: this.grounded,
+      support: this.support ?? null,
+      jumps: this.jumps,
+    }
+  }
+
+  /** @brief 按保存时刻重新采样平台。无效数据或缺失的支撑面不会更改现有状态。 */
+  restore(data: unknown, time: number, box: Box) {
+    if (!data || typeof data !== 'object' || !Number.isFinite(time) || time < 0) return false
+    const s = data as ReturnType<Gravity['save']>
+    if (
+      typeof s.pull !== 'string' ||
+      !Object.hasOwn(direction, s.pull) ||
+      ![s.velocity, s.queue, s.edge].every(Number.isFinite) ||
+      s.queue > this.grace ||
+      s.edge > this.grace ||
+      ![s.held, s.rising, s.grounded].every((v) => typeof v === 'boolean') ||
+      !Number.isSafeInteger(s.jumps) ||
+      s.jumps < 0 ||
+      Math.abs(s.velocity) > 4e5
+    )
+      return false
+    const support = this.frames.find((p) => p.id === s.support)
+    if (s.support !== null && (!support || !s.grounded || support.pull !== s.pull)) return false
+    const before = this.frames.map((f) => ({
+      x: f.x,
+      y: f.y,
+      active: f.active,
+      previous: { ...f.previous },
+    }))
+    try {
+      this.sample(time, box)
+      if (support && !support.active) throw new RangeError('落脚平台未激活')
+    } catch {
+      this.frames.forEach((f, i) => Object.assign(f, before[i]))
+      return false
+    }
+    this.facing = s.pull
+    this.touching = s.grounded
+    this.floor = support
+    this.velocity = s.velocity
+    this.queue = s.queue
+    this.edge = s.edge
+    this.held = s.held
+    this.rising = s.rising
+    this.jumps = s.jumps
+    return true
+  }
+
   /** @brief 离开重力形态时丢弃上一次轨迹，重新出现时不会扫过整幅画面。 */
   release() {
     for (const f of this.frames) f.active = false

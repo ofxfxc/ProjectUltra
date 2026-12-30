@@ -155,3 +155,58 @@ test('轨迹拒绝异步回调，贴着小数高度的表面一秒不会反复�
   )
   assert.equal(w.events.listening('world:drive'), false)
 })
+
+test('在上升、下落或搭乘移动平台时保存，恢复后平台相位、输入缓冲和队伍轨迹与连续游玩一致', () => {
+  const moving = {
+    id: 'lift',
+    x: 83,
+    y: 210,
+    length: 178,
+    offset: (t) => ({ x: 25 * t, y: 9 * Math.sin(3 * t) }),
+  }
+  const options = { platforms: [moving], snapshot: 'crossing' }
+  for (const frames of [9, 60, 95]) {
+    const { w, p, run } = scene({}, options)
+    run(frames, ['up'], ['up'])
+    const checkpoint = JSON.parse(JSON.stringify(w.save()))
+    const supported = p.support
+    if (frames === 95) assert.equal(supported, 'lift')
+    const history = () => {
+      const samples = []
+      for (let i = 0; i < 80; i++) {
+        run(1, i < 30 ? ['up'] : ['right'], i === 6 ? ['up'] : [])
+        samples.push([w.hero.x, w.hero.y, w.hero.dir])
+      }
+      return samples
+    }
+    const reference = history(),
+      next = JSON.parse(JSON.stringify(w.save()))
+    assert.ok(w.restore(checkpoint))
+    const motor = new PlatformMotion(w, options)
+    const contacts = []
+    w.scene.on('platform:contact', ({ data }) => contacts.push(data.kind))
+    assert.equal(motor.support, supported)
+    assert.deepEqual(history(), reference)
+    if (supported) assert.notEqual(contacts[0], 'land')
+    assert.deepEqual(JSON.parse(JSON.stringify(w.save())), next)
+    assert.deepEqual(w.events.diagnostics.issues, [])
+  }
+})
+test('动态控制器有稳定的快照名，损坏的局部速度不会污染队伍，重复安装可回滚', () => {
+  const { w, p, run } = scene()
+  run(7)
+  const before = w.scene.size
+  assert.throws(() => new PlatformMotion(w))
+  assert.equal(w.scene.size, before)
+  const data = w.save()
+  data.components['platform/pier'].gravity.velocity = 'oops'
+  assert.ok(w.restore(data))
+  const controller = new PlatformMotion(w)
+  assert.equal(controller.gravity.speedAlongPull, 0)
+  assert.equal(w.events.diagnostics.issues.at(-1).code, 'snapshot-read')
+  assert.ok(p.scope.disposed)
+  controller.dispose()
+  w.snapshots.forget('platform/pier')
+  new PlatformMotion(w, { snapshot: false })
+  assert.equal(w.save().components, undefined)
+})

@@ -105,7 +105,7 @@ export const crossing: Plugin = {
 - 横版默认左右移动，按上或 `jump` 起跳，松手提早下落，向下穿过单向平台。`drop: false` 防止下穿。`jumpWindow` 同时定义提前输入和离开平台后的补跳时间。用 `platform:jump` 改起跳速度或取消，`motor.redirect('down', -440)` 实现向上的弹射。
 - 画移动平台时读 `motor.gravity.surfaces` 的 `active`、`x`、`y` 和 `length`。平台中心指表面中心。`offset` 是相对初始位置的位移，返回 `undefined` 就暂时隐藏。重力向下时脚底中心距离落脚面 3 像素，沿水平方向的脚底半宽为 7 像素。实体地形还检查 `height` 对应的头部空间。
 - 用 `motor.controls.patch` 改切向速度、跳跃按下沿、长按和穿透。`motor.redirect` 支持四个方向的重力。`world.interactions` 可暂停某类物件的常规交互。切换按键、物理、对话、镜头各自有独立作用域，避免一段小游戏结束后留下旧控制。
-- 同一时间只给队长装一个主动控制器。离开或重新读取房间会释放旧控制。跨房间保存哪些玩法由作者决定。参见[横版测试](../tests/sideview.test.mjs)和[弹幕平台测试](../tests/platforms.test.mjs)。
+- 同一时间只给队长装一个主动控制器。离开或重新读取房间会释放旧控制。默认保存平台时间、速度、重力方向、落脚面和跳跃缓冲。通过 `snapshot: 'harbour/lift'` 指定稳定的组件名。动态安装时可在 `api.forRooms` 中检查 `world.snapshots.waiting('harbour/lift')`，读档时重新安装同名控制器，自动接回空中的那一帧。`snapshot: false` 可关闭保存。跨房间保存哪些玩法由作者决定。参见[横版测试](../tests/sideview.test.mjs)和[弹幕平台测试](../tests/platforms.test.mjs)。
 
 ## 让地图在剧情中变化
 

@@ -12,6 +12,8 @@ import { platformSpan } from './terrain.ts'
 /** @brief 坐标和高度为像素，速度与加速度以秒计。默认按重力反方向或 jump 起跳，按重力方向下穿。 */
 export interface PlatformOptions extends Omit<GravityOptions, 'box'> {
   id?: string
+  /** @brief 默认随房间保存。可指定跨版本稳定的组件名，false 禁止保存此控制器。 */
+  snapshot?: string | false
   height?: number
   speed?: number
   runSpeed?: number
@@ -83,6 +85,18 @@ export class PlatformMotion {
     this.facing = world.hero.dir
     this.scope = world.scene.fork(...(owner ? [owner] : []))
     this.controls = new Pipeline(this.scope, 'platform.controls', check)
+    if (options.snapshot !== false) {
+      try {
+        world.snapshots.bind(
+          options.snapshot ?? 'platform/' + this.id,
+          { save: () => this.save(), restore: (s) => this.restore(s) },
+          this.scope,
+        )
+      } catch (error) {
+        this.scope.dispose()
+        throw error
+      }
+    }
     this.scope.on('world:drive', (event) => {
       if (!event.cancelled && event.data.world === world) this.step(event.data)
     })
@@ -97,6 +111,35 @@ export class PlatformMotion {
       },
       { priority: 50 },
     )
+  }
+
+  private save() {
+    return {
+      version: 1,
+      time: this.time,
+      tangent: this.tangent,
+      facing: this.facing,
+      gravity: this.gravity.save(),
+    }
+  }
+
+  private restore(raw: unknown) {
+    if (!raw || typeof raw !== 'object') return false
+    const d = raw as ReturnType<PlatformMotion['save']>
+    if (
+      d.version !== 1 ||
+      !Number.isFinite(d.tangent) ||
+      Math.abs(d.tangent) > 4e5 ||
+      !['up', 'down', 'left', 'right'].includes(d.facing) ||
+      !this.gravity.restore(d.gravity, d.time, bounds(this.world))
+    )
+      return false
+    this.clock = d.time
+    this.lateral = d.tangent
+    this.facing = d.facing
+    this.floor = this.support
+    this.onFloor = this.grounded
+    return true
   }
 
   /** @brief 地图移动模拟秒。暂停、对话和离开地图后的战斗不推进这个时钟。 */

@@ -7014,6 +7014,18 @@ export class Gravity {
   get support(): string | undefined;
   get grounded(): boolean;
   get horizontal(): boolean;
+  save(): {
+      pull: Pull;
+      velocity: number;
+      queue: number;
+      edge: number;
+      held: boolean;
+      rising: boolean;
+      grounded: boolean;
+      support: string | null;
+      jumps: number;
+  };
+  restore(data: unknown, time: number, box: Box): boolean;
   release(): void;
   redirect(pull: Pull, impulse: number): void;
   input(held: ReadonlySet<string>, active: boolean): void;
@@ -7034,6 +7046,14 @@ export class Gravity {
 #### `grounded`
 
 上一物理步结束时是否踩在落脚边界或平台上。
+
+#### `save`
+
+只记录物理状态和支撑物 ID。轨迹函数、角色位置、时钟与场地由宿主保管。
+
+#### `restore`
+
+按保存时刻重新采样平台。无效数据或缺失的支撑面不会更改现有状态。
 
 #### `release`
 
@@ -7072,6 +7092,7 @@ export class Gravity {
 ```ts
 export interface PlatformOptions extends Omit<GravityOptions, 'box'> {
   id?: string;
+  snapshot?: string | false;
   height?: number;
   speed?: number;
   runSpeed?: number;
@@ -7079,6 +7100,10 @@ export interface PlatformOptions extends Omit<GravityOptions, 'box'> {
   brake?: number;
 }
 ```
+
+#### `snapshot`
+
+默认随房间保存。可指定跨版本稳定的组件名，false 禁止保存此控制器。
 
 <a id="engine-PlatformControl"></a>
 
