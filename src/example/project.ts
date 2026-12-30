@@ -1,3 +1,5 @@
+import { payphone, relayStation, relics } from './relay/station.ts'
+import { nightline } from './relay/connections.ts'
 import { relay } from './relay/encounter.ts'
 import { angler } from './angler/encounter.ts'
 import { station, coach } from './railway/chapter.ts'
@@ -18,6 +20,8 @@ const bounds = { x: 48, y: 278, w: 672, h: 102 }
 export const project: Project = {
   id: 'ultra-demo-1',
   locales: { ...exampleMessages, ...imports },
+  plugins: [nightline],
+  prefabs: relics,
   armorSlots: 2,
   migrations: [
     (save) => {
@@ -282,6 +286,7 @@ export const project: Project = {
             { text: '@pier.clear', requires: 'clear' },
           ],
         },
+        payphone,
         {
           id: 'lamp',
           name: '@npc.beacon',
@@ -359,5 +364,6 @@ export const project: Project = {
     { ...vault.room, follow, facing: 'right' },
     { ...station.room, follow, facing: 'right' },
     { ...coach.room, follow, facing: 'right' },
+    relayStation,
   ],
 }

@@ -127,8 +127,12 @@ const reel: Enemy = {
       name: '@relay.whisper',
       hint: '@relay.whisperHint',
       mercy: 21,
-      perform: (_, __, { enemies }) =>
-        enemies[0].outcome ? { mercy: 100, message: '@relay.listen' } : { message: '@relay.notYet' },
+      perform: (_, __, { enemies, data }) =>
+        data === 'ext-317'
+          ? { mercy: 100, message: '@relay.called' }
+          : enemies[0].outcome
+            ? { mercy: 100, message: '@relay.listen' }
+            : { message: '@relay.notYet' },
     },
   ],
 }

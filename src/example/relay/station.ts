@@ -1,0 +1,222 @@
+/** @file 码头的公用电话、夜班记录和录音带。所有决定和后续反应均通过剧情条件与对象模板组合。 */
+import type { Condition, Line, NPC, Prefabs, Room } from '../../engine/index.ts'
+
+const cloche = { speaker: '@relay.bell', portrait: 'cloche', voice: 3 }
+const reel = { speaker: '@relay.reel', portrait: 'reel', voice: 5 }
+const raincoat = { portrait: 'courier', voice: 6 }
+const courier = { ...raincoat, speaker: '@relay.misaki' }
+const tape = { portrait: 'record', speaker: '@relay.record', voice: 4, speed: 17 }
+const route = (value: string): Condition => ({
+  test: ({ read }) => read('nightline', 'route') === value,
+})
+
+/** @brief 老地图只需一台电话即可接入。也能从独立短篇返回码头继续原有章节。 */
+export const payphone: NPC = {
+  id: 'hotline',
+  name: '@relay.phone',
+  x: 552,
+  y: 294,
+  passable: true,
+  lines: [
+    { text: '@relay.phoneAfter', requires: 'relay.final' },
+    { text: '@relay.phoneAgain', requires: 'relay.arrived', unless: 'relay.final' },
+    { text: '@relay.phoneIntro', unless: 'relay.arrived', voice: 5 },
+    {
+      text: '@relay.phoneAsk',
+      choices: [{ text: '@relay.pick', set: 'relay.ring' }, { text: '@relay.no' }],
+    },
+  ],
+}
+
+const arrival: NPC = {
+  id: 'arrival',
+  name: '@relay.station',
+  x: 129,
+  y: 332,
+  unless: 'relay.arrived',
+  zone: { x: 108, y: 310, w: 41, h: 38 },
+  lines: [
+    { text: '@relay.entry', scene: 'incoming', voice: 3, speed: 22 },
+    { text: '@relay.opening', ...raincoat, speaker: '@relay.rider', set: 'relay.arrived' },
+  ],
+}
+
+const ledger: NPC = {
+  id: 'ledger',
+  name: '@relay.book',
+  x: 230,
+  y: 291,
+  passable: true,
+  lines: [
+    { text: '@relay.logbook', unless: 'relay.final', set: 'relay.read' },
+    { text: '@relay.extension', unless: 'relay.done', speaker: '@hero.miru', portrait: '2', voice: 2 },
+    { text: '@relay.duplicate', requires: 'relay.done', unless: 'relay.final' },
+    { text: '@relay.signed', requires: 'relay.final' },
+  ],
+}
+
+const consoleDesk: NPC = {
+  id: 'exchange',
+  name: '@relay.desk',
+  x: 447,
+  y: 306,
+  passable: true,
+  lines: [
+    {
+      text: '@relay.returned',
+      when: { test: ({ read }) => read('nightline', 'left') === true },
+      unless: 'relay.done',
+      ...reel,
+    },
+    { text: '@relay.offDuty', requires: 'relay.done' },
+    {
+      text: '@relay.warn',
+      ...cloche,
+      unless: 'relay.done',
+      choices: [
+        {
+          text: '@relay.connect',
+          encounter: 'relay',
+          set: 'relay.done',
+          lines: [
+            { text: '@relay.recording', ...tape, when: route('tape'), scene: 'playback' },
+            { text: '@relay.crystal', when: route('ice') },
+            { text: '@relay.damage', when: route('spring') },
+            { text: '@relay.where', speaker: '@hero.loy', portrait: '0', voice: 0 },
+          ],
+        },
+        {
+          text: '@relay.question',
+          lines: [
+            { text: '@relay.answerDesk', ...reel },
+            { text: '@relay.reassure', ...cloche },
+          ],
+        },
+        { text: '@relay.no' },
+      ],
+    },
+  ],
+}
+
+const delivery: Line[] = [
+  {
+    text: '@relay.claim',
+    ...courier,
+    choices: [
+      {
+        text: '@relay.play',
+        when: route('tape'),
+        set: 'relay.heard',
+        lines: [
+          { text: '@relay.recording', ...tape, scene: 'playback' },
+          { text: '@relay.onion', ...courier },
+        ],
+      },
+      {
+        text: '@relay.recover',
+        when: {
+          test: ({ read, has }) =>
+            read('nightline', 'route') !== 'tape' && has('relay.read') && has('relay.copied'),
+        },
+        set: 'relay.recovered',
+        lines: [
+          { text: '@relay.partial', ...tape, scene: 'playback' },
+          { text: '@relay.memory', ...courier },
+        ],
+      },
+      { text: '@relay.hand', lines: [{ text: '@relay.private', ...courier }] },
+      { text: '@relay.later', set: 'relay.waiting' },
+    ],
+  },
+  {
+    text: '@relay.sign',
+    ...courier,
+    unless: 'relay.waiting',
+    set: 'relay.final',
+    emit: 'user:nightline/mail',
+  },
+  { text: '@relay.final', requires: 'relay.final', scene: 'daybreak' },
+]
+
+const post: NPC = {
+  id: 'courier',
+  name: '@relay.rider',
+  x: 668,
+  y: 348,
+  passable: true,
+  patrol: {
+    facing: 'left',
+    speed: 42,
+    pause: 1.2,
+    waypoints: [
+      { x: 500, y: 348 },
+      { x: 306, y: 351 },
+      { x: 671, y: 348 },
+    ],
+  },
+  lines: [
+    { text: '@relay.shift', ...raincoat, unless: 'relay.done' },
+    { text: '@relay.missed', ...raincoat, requires: 'relay.done', unless: 'relay.seen' },
+    { text: '@relay.morning', ...courier, requires: 'relay.final' },
+    {
+      text: '@relay.found',
+      ...courier,
+      requires: 'relay.seen',
+      unless: 'relay.final',
+      clear: 'relay.waiting',
+      choices: [{ text: '@relay.askName', lines: delivery }, { text: '@relay.no' }],
+    },
+  ],
+}
+
+/** @brief 使用同一模板还原本场留下的物证。读取物证和查阅日志的先后次序不受限制。 */
+export const relics: Prefabs = {
+  trace: ({ data }) => {
+    const title = data === 'tape' ? '@relay.tape' : data === 'ice' ? '@relay.ice' : '@relay.spring'
+    return {
+      name: title,
+      tags: ['lost-mail'],
+      passable: true,
+      lines: [
+        {
+          text:
+            data === 'tape'
+              ? '@relay.turnTape'
+              : data === 'ice'
+                ? '@relay.turnIce'
+                : '@relay.turnSpring',
+          unless: 'relay.final',
+          set: 'relay.copied',
+        },
+        {
+          text: '@relay.restoreHint',
+          when: { test: ({ read, has }) => read('nightline', 'route') !== 'tape' && !has('relay.read') },
+          unless: 'relay.final',
+        },
+        { text: '@relay.postmark', requires: 'relay.final' },
+      ],
+    }
+  },
+  delivery: {
+    name: '@relay.package',
+    passable: true,
+    lines: [
+      { text: '@relay.replyHeard', requires: 'relay.heard' },
+      { text: '@relay.replyFixed', requires: 'relay.recovered' },
+      {
+        text: '@relay.replyKept',
+        when: { test: ({ has }) => !has('relay.heard') && !has('relay.recovered') },
+      },
+    ],
+  },
+}
+
+export const relayStation: Room = {
+  id: 'relay',
+  follow: { formation: 'line', delay: 0.29 },
+  facing: 'right',
+  bounds: { x: 38, y: 278, w: 692, h: 108 },
+  spawn: { x: 128, y: 332 },
+  exits: [{ x: 38, y: 278, w: 18, h: 108, to: 'pier', spawn: { x: 515, y: 330 }, facing: 'left' }],
+  npcs: [arrival, ledger, consoleDesk, post],
+}
