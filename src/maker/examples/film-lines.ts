@@ -5,6 +5,11 @@ import type { Translation } from '../project/schema.ts'
 
 export const t = (zh: string, en: string, ja: string): Translation => ({ 'zh-CN': zh, en, ja })
 export const label = {
+  wanFace: t('阿晚 · 近景', 'Wan · Portrait', 'ヨイ・顔'),
+  kipFace: t('阿剪 · 近景', 'Kip · Portrait', 'キリ・顔'),
+  usherFace: t('检票鹭 · 近景', 'Ticket Heron · Portrait', 'もぎりサギ・顔'),
+  crabFace: t('留声蟹 · 近景', 'Phonocrab · Portrait', '蓄音ガニ・顔'),
+  operatorFace: t('放映员 · 近景', 'Projectionist · Portrait', '映写技師・顔'),
   facade: t('星星电影院', 'The Aster', '星座キネマ'),
   audience: t('七排七座', 'Row 7, Seat 7', '七列七番'),
   booth: t('剪辑室', 'Cutting room', '編集室'),

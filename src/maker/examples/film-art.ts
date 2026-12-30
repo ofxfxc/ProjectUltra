@@ -12,7 +12,14 @@ import { seat } from '../art/film/seat.ts'
 import { echo } from '../art/film/echo.ts'
 import { operator } from '../art/film/operator.ts'
 import { portal, lamp, tin, remnants } from '../art/film/props.ts'
+import { wanFace, kipFace } from '../art/film/auditors.ts'
+import { usherFace, crabFace, operatorFace } from '../art/film/staff.ts'
 const sources = {
+  wanFace,
+  kipFace,
+  usherFace,
+  crabFace,
+  operatorFace,
   facade,
   audience,
   booth,
@@ -73,12 +80,15 @@ export function filmArt(locale: Locale): ArtBook {
   }
   for (const [i, id] of (['heron', 'seat', 'echo', 'operator'] as const).entries()) {
     put(id, id, 1, { routes: [{ input: 'interact', clip: 'bow' }] })
-    bindings['portrait/prop-' + id] = { source: id, scale: 0 }
+    const face = ['usherFace', 'seat', 'crabFace', 'operatorFace'][i]
+    bindings['portrait/prop-' + id] = { source: face, scale: i === 1 ? 1 : 2 }
     bindings['enemy/enemy-' + i] = cast(id, i)
   }
   put('waiting', 'seat')
   put('return', 'heron', 1, { aliases: { idle: 'ready' } })
-  bindings['portrait/prop-return'] = { source: 'heron', scale: 0 }
+  bindings['portrait/prop-return'] = { source: 'usherFace', scale: 2 }
+  bindings['portrait/0'] = { source: 'wanFace', scale: 2 }
+  bindings['portrait/1'] = { source: 'kipFace', scale: 2 }
   put('tin', 'tin', 2)
   put('bolts', 'remnants')
   put('lost', 'remnants', 1, { aliases: { idle: 'crack' } })

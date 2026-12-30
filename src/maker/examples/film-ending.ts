@@ -29,6 +29,7 @@ function finishes(): Speech[] {
     },
     {
       ...kip,
+      expression: 'shock',
       tests: [on('G'), off('E'), on('A')],
       reel: print(false, true),
       text: t(
@@ -39,6 +40,7 @@ function finishes(): Speech[] {
     },
     {
       ...wan,
+      expression: 'smile',
       tests: [on('G'), on('E'), off('A')],
       reel: print(true, false),
       text: t(
@@ -49,6 +51,7 @@ function finishes(): Speech[] {
     },
     {
       ...wan,
+      expression: 'smile',
       tests: [on('G'), on('E'), on('A')],
       reel: print(true, true),
       text: t(
@@ -59,6 +62,7 @@ function finishes(): Speech[] {
     },
     {
       ...kip,
+      expression: 'sad',
       tests: [off('G'), on('E')],
       text: t(
         '唱片还在。你拿着。\n我替你记住她挥手的样子。',
@@ -92,11 +96,13 @@ export function projection(): Speech[] {
     },
     {
       ...kip,
+      expression: 'sad',
       tests: [off('F'), off('E')],
       text: t('没有声音，也能接吗？', 'Can you fix it without the sound?', '音がなくても、つなげる？'),
     },
     {
       ...show,
+      expression: 'smile',
       tests: [off('F')],
       challenge: true,
       battle: 'battle-2',
@@ -116,6 +122,7 @@ export function curtainCall(): Speech[] {
     ...finishes(),
     {
       ...kip,
+      expression: 'smile',
       tests: [on('G'), off('H'), off('N')],
       text: t(
         '天快亮了。散场之前，还想给谁看一遍？',

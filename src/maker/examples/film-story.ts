@@ -19,6 +19,7 @@ export function tickets(): Speech[] {
   return [
     {
       ...kip,
+      expression: 'shock',
       tests: [off('done')],
       reel: opening(),
       text: t(
@@ -29,6 +30,7 @@ export function tickets(): Speech[] {
     },
     {
       ...wan,
+      expression: 'sad',
       tests: [off('done')],
       text: t(
         '妈走的时候留下了两张票。背面是她的字。',
@@ -48,6 +50,7 @@ export function tickets(): Speech[] {
     },
     {
       ...usher,
+      expression: 'smile',
       tests: [off('done')],
       text: t(
         '正好。七号座天天跑来问，你们什么时候到。\n挑个位置吧。',
@@ -93,6 +96,7 @@ export function atExit(): Speech[] {
   return [
     {
       ...usher,
+      expression: 'smile',
       tests: [on('J'), on('I')],
       text: t(
         '往右走，亮灯以后找七号座。我得在这里等最后一位。',
@@ -102,6 +106,7 @@ export function atExit(): Speech[] {
     },
     {
       ...usher,
+      expression: 'sad',
       tests: [on('J'), off('I')],
       text: t(
         '往右走。七号座的票留在这儿吧。它跟我要了好多年。',
@@ -132,6 +137,7 @@ export function matinee(): Speech[] {
     },
     {
       ...kip,
+      expression: 'smile',
       tests: [on('B'), off('C'), on('I')],
       text: t(
         '它把扶手抬起来了。好像在给谁让座。',
@@ -149,6 +155,7 @@ export function matinee(): Speech[] {
     },
     {
       ...wan,
+      expression: 'sad',
       tests: [on('B'), off('C')],
       text: t(
         '这是爸给妈拍的。他从来没出现在镜头里。\n我连他笑起来什么样都不记得了。',
@@ -167,6 +174,7 @@ export function matinee(): Speech[] {
     },
     {
       ...wan,
+      expression: 'shock',
       tests: [on('B')],
       reel: firstPrint(),
       send: flip('C'),
@@ -184,6 +192,7 @@ export function recording(): Speech[] {
   return [
     {
       ...crab,
+      expression: 'shock',
       tests: [off('D'), off('F')],
       text: t(
         '这卷只有七秒。可唱片有八秒！\n最后那一秒，卡在我的钳子里了。',
@@ -204,6 +213,7 @@ export function recording(): Speech[] {
     },
     {
       ...crab,
+      expression: 'smile',
       tests: [on('E')],
       text: t(
         '带上它，给放映员听。\n我后来想想，多一秒也不算什么坏事。',
