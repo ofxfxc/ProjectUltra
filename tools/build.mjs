@@ -5,12 +5,11 @@ import { signals } from './signals.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 
-/** @brief 内联入口脚本、授权、字体和样式。游戏剔除开发工具，调试版额外嵌入源码映射。 */
-async function bundle(edition = 'workshop') {
-  const night = edition === 'nightline'
-  const adventure = edition === 'game' || night,
-    debug = edition === 'debug'
-  const { outputFiles, metafile } = await build({
+/** @brief 发行页与工作台分别裁剪，只有供作者打包的副本需要模块加载器。 */
+async function compile(edition, packed = false) {
+  const adventure = edition === 'game' || edition === 'nightline'
+  const debug = edition === 'debug'
+  return build({
     entryPoints: ['src/main.ts'],
     bundle: true,
     write: false,
@@ -25,14 +24,20 @@ async function bundle(edition = 'workshop') {
     },
     target: 'es2020',
     charset: 'utf8',
-    ...optimization(profile, debug || profile.serve),
+    ...optimization(profile, debug || (!packed && profile.serve)),
     define: {
       __WORKSHOP__: String(!adventure),
+      __PACKED__: String(packed),
       __SIGNALS__: adventure ? '[]' : JSON.stringify(signals()),
     },
     sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
   })
+}
+
+async function pageFor(edition, packed = false) {
+  const night = edition === 'nightline'
+  const adventure = edition === 'game' || night
   const key = night ? 'relay' : 'title'
   const strings = JSON.parse(await readFile('src/example/locales/zh-CN.json', 'utf8'))
   const name = strings[key + (night ? '.title' : '.name')],
@@ -44,7 +49,10 @@ async function bundle(edition = 'workshop') {
     ULTRA_SUBTITLE: subtitle,
     ULTRA_VERSION: version,
   }
-  const pageTemplate = await embedFont(await readFile('src/page.html', 'utf8'))
+  const pageTemplate = await embedFont(
+    await readFile('src/page.html', 'utf8'),
+    packed ? 'ULTRA_FONT_DATA' : undefined,
+  )
   const template = pageTemplate.replace(/ULTRA_(?:PAGE_TITLE|GAME_NAME|SUBTITLE|VERSION)/g, (key) =>
     labels[key].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
   )
@@ -62,9 +70,32 @@ async function bundle(edition = 'workshop') {
         ? ''
         : '<button id="inspect" aria-controls="inspector" aria-expanded="false" title="F3">F3</button>',
     )
+  return page
+}
+
+/** @brief 单独编译无检查器的成品，两个场景共享脚本和字库。导出时不复制工作台 DOM、存档或调试状态。 */
+async function exportKit() {
+  const [{ outputFiles }, game, nightline] = await Promise.all([
+    compile('game', true),
+    pageFor('game', true),
+    pageFor('nightline', true),
+  ])
+  const script = inlineScript(outputFiles[0].text, profile.inline)
+  const data = JSON.stringify({ game, nightline, script }).replaceAll('<', '\\u003c')
+  return '<script type="application/json" id="ultra-export">' + data + '</script>'
+}
+
+async function bundle(edition = 'workshop') {
+  const debug = edition === 'debug'
+  const [{ outputFiles, metafile }, page, kit] = await Promise.all([
+    compile(edition),
+    pageFor(edition),
+    edition === 'workshop' || debug ? exportKit() : '',
+  ])
   return {
-    html: page.replace('<!-- SCRIPT -->', () =>
-      inlineScript(outputFiles[0].text, debug ? 'plain' : profile.inline),
+    html: page.replace(
+      '<!-- SCRIPT -->',
+      () => kit + inlineScript(outputFiles[0].text, debug ? 'plain' : profile.inline),
     ),
     metafile,
   }

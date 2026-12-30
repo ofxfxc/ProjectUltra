@@ -13,10 +13,10 @@ export async function notices() {
 }
 
 /** @brief 将字体和上游许可一起封入游戏或素材预览页，离线时不依赖系统已安装的中日文字体。 */
-export async function embedFont(template) {
+export async function embedFont(template, fontOverride) {
   if (!template.includes('ULTRA_FONT_DATA') || !template.includes('<!-- LICENSE -->'))
     throw new Error('缺少内嵌字体或许可占位符')
-  const [font, license] = await Promise.all([readFile(fontPath, 'base64'), notices()])
+  const [font, license] = await Promise.all([fontOverride ?? readFile(fontPath, 'base64'), notices()])
   return template
     .replace('ULTRA_FONT_DATA', () => font)
     .replace('<!-- LICENSE -->', () => '<!--\n' + license + '-->')
