@@ -1,4 +1,5 @@
 /** @file 《散场以后》的片名、角色和物件用语。短标签供编辑器和游戏场景共用。 */
+import { starterLines } from '../defaults.ts'
 import type { Locale, Lines } from '../project/draft.ts'
 import type { Translation } from '../project/schema.ts'
 
@@ -14,6 +15,10 @@ export const label = {
   seat: t('七号座', 'Seat Seven', '七番シート'),
   echo: t('留声蟹', 'Phonocrab', '蓄音ガニ'),
   operator: t('放映员', 'Projectionist', '映写技師'),
+  portal: t('出口灯牌', 'Exit light', '出口灯'),
+  remnants: t('场记道具', 'Stage dressing', '舞台の小道具'),
+  bolts: t('两枚螺钉', 'Two bolts', 'ねじ二本'),
+  lost: t('破唱片', 'Broken record', '割れたレコード'),
   lamp: t('留灯', 'Ghost light', '残り灯'),
   departure: t('末班车', 'Last train', '終電'),
   reflection: t('车窗', 'Reflection', '窓の影'),
@@ -44,8 +49,6 @@ const base = {
   friend: label.friend,
   guide: label.heron,
   moth: label.heron,
-  dance: label.stamp,
-  sing: label.fold,
   hello: t(
     '两张票，一卷七秒的胶片。开场时间写在票背面。',
     'Two tickets. Seven seconds of film. Showtime on the back.',
@@ -62,11 +65,14 @@ const base = {
     '切符の数とお客の数。何度数えても合わない。',
   ),
   rain: t('换卷', 'Changeover', '巻き替え'),
-} satisfies Record<keyof Lines, Translation>
+} satisfies Record<Exclude<keyof Lines, 'dance' | 'sing'>, Translation>
 
 export const filmLines = Object.fromEntries(
   (['zh-CN', 'en', 'ja'] as const).map((tag) => [
     tag,
-    Object.fromEntries(Object.entries(base).map(([key, line]) => [key, line[tag]])),
+    {
+      ...starterLines(tag),
+      ...Object.fromEntries(Object.entries(base).map(([key, line]) => [key, line[tag]])),
+    },
   ]),
 ) as Record<Locale, Lines>

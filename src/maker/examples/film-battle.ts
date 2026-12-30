@@ -7,14 +7,9 @@ import { heronPlan, crabPlan, seatPlan, lastPlan } from './film-ai.ts'
 import { usherActs, seatActs, crabActs, projectionActs } from './film-acts.ts'
 import { filmWaves } from './film-waves.ts'
 
-function verse(
-  name: Translation,
-  dance: Translation,
-  sing: Translation,
-  taunt: Translation,
-): Guest['lines'] {
+function verse(name: Translation, taunt: Translation): Guest['lines'] {
   function line(tag: keyof Translation) {
-    return { moth: name[tag], dance: dance[tag], sing: sing[tag], taunt: taunt[tag] }
+    return { moth: name[tag], dance: filmLines[tag].dance, sing: filmLines[tag].sing, taunt: taunt[tag] }
   }
   return { 'zh-CN': line('zh-CN'), en: line('en'), ja: line('ja') }
 }
@@ -28,8 +23,6 @@ function armchair(): Guest {
     tiredAt: 25,
     lines: verse(
       l.seat,
-      l.hush,
-      l.pair,
       t('请勿在座位上\n放座位。', 'Do not put\nseats on\nthe seats.', '席に席を\n置かないで。'),
     ),
     actSet: seatActs(),
@@ -50,12 +43,7 @@ function record(): Guest {
     enemyVoice: 2,
     spareGain: 18,
     tiredAt: 28,
-    lines: verse(
-      l.echo,
-      l.song,
-      l.wind,
-      t('请把这句话\n倒过来听。', 'Play me\nbackwards.', '逆に再生\nしてください。'),
-    ),
+    lines: verse(l.echo, t('请把这句话\n倒过来听。', 'Play me\nbackwards.', '逆に再生\nしてください。')),
     actSet: crabActs(),
     tactics: crabPlan(),
     part: { direction: 'right', delay: 0, shift: 0 },
@@ -76,8 +64,6 @@ function showman(): Guest {
     tiredAt: 12,
     lines: verse(
       l.operator,
-      l.crank,
-      l.splice,
       t('我只负责\n把光送过去。', 'I’m just\nhere to let\nthe light in.', '私は光を\n通すだけ。'),
     ),
     actSet: projectionActs(),
@@ -131,6 +117,10 @@ export function movieBattles() {
         conduct: 'together',
         actors: ['enemy-0', 'enemy-1'],
         settlement: { won: { reward: { gift: 'gold', amount: 7 } } },
+        payouts: {
+          'enemy-0': { safe: { signal: { channel: 'J', write: 'on' } } },
+          'enemy-1': { safe: { signal: { channel: 'I', write: 'on' } } },
+        },
       },
       {
         id: 'battle-1',
@@ -145,6 +135,7 @@ export function movieBattles() {
         song: 'quiet',
         settlement: {
           won: { signal: { channel: 'D', write: 'on' } },
+          quiet: { signal: { channel: 'K', write: 'on' } },
           safe: { signal: { channel: 'E', write: 'on' }, reward: { gift: 'tea', amount: 1 } },
         },
       },
@@ -161,6 +152,7 @@ export function movieBattles() {
         song: 'boss',
         settlement: {
           won: { signal: { channel: 'F', write: 'on' } },
+          quiet: { signal: { channel: 'L', write: 'on' } },
           safe: { signal: { channel: 'G', write: 'on' } },
         },
       },
