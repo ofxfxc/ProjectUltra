@@ -2,6 +2,7 @@
 import type { WorldPick } from '../view/world-camera.ts'
 import type { TileBoard, TileChange, TileRequest, TileCrossing } from '../tiles/board.ts'
 import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
+import type { FollowerRequest, FollowerChange, FollowerMove } from './orders.ts'
 import type { NpcDrive, NpcMotion } from './steering.ts'
 import type { Pressure } from './pressure.ts'
 import type { Drive, Movement } from './drive.ts'
@@ -100,6 +101,12 @@ export interface WorldEvents {
   'world:drive': Drive
   /** @brief 显式监听后，在每个移动子步采样队伍、实际位移和巡逻者。 */
   'world:motion': Movement
+  /** @brief 离队、停步或归队前改写或取消指令。 */
+  'follower:order': FollowerRequest
+  /** @brief 接受新指令、受阻、重新起步、抵达或归队时通知。 */
+  'follower:state': FollowerChange
+  /** @brief 正在独立行走的队员本子步的真实位移，含受阻与抵达。 */
+  'follower:motion': FollowerMove
   /** @brief 显式订阅后，在主角向障碍施压、持续推压和停止时按轴通知。目标是障碍物 ID。 */
   'world:pressure': Pressure
   /** @brief 持续感知达到指定时长。scope 随本次相遇结束。 */

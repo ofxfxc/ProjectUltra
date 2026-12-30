@@ -427,6 +427,24 @@
     "en": "A foe temporarily leaves the field. Its current scope is about to close.",
     "ja": "敵が一時離脱し、今回の参加に対応するスコープが閉じられます。"
   },
+  "follower:motion": {
+    "target": "$allyN",
+    "cancel": false,
+    "en": "Read a detached follower’s movement in this simulation substep.",
+    "ja": "単独行動中の仲間の移動量と結果を読みます。"
+  },
+  "follower:order": {
+    "target": "$allyN",
+    "cancel": true,
+    "en": "Replace or cancel a request to leave formation, wait or rejoin.",
+    "ja": "隊列を離れる指示、待機、合流を変更または取り消します。"
+  },
+  "follower:state": {
+    "target": "$allyN",
+    "cancel": false,
+    "en": "A follower received an order, stopped, resumed or caught up.",
+    "ja": "仲間が指示を受けたとき、停止、再開、到着、合流したときの通知です。"
+  },
   "game:dispose": {
     "target": "game.project.id",
     "cancel": false,

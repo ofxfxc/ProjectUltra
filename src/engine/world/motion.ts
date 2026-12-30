@@ -3,6 +3,7 @@ import type { Actor, Direction, Exit, NPC, Point, Room, Footprint } from './mode
 import { occupied } from './body.ts'
 import { inside, facing, distance, screen, touchesAlong, walkable } from './terrain.ts'
 import type { Velocity } from './drive.ts'
+import { Escorts } from './escorts.ts'
 import { Trail } from './trail.ts'
 export { nearest, walkable } from './terrain.ts'
 
@@ -10,6 +11,7 @@ export { nearest, walkable } from './terrain.ts'
 export class Party {
   readonly hero: Actor
   readonly followers: Actor[]
+  readonly escorts: Escorts
   private route: Trail
   get trail() {
     return this.route.path
@@ -27,6 +29,7 @@ export class Party {
     const { x, y } = spawn
     this.hero = { x, y, dir, walk: -1 }
     this.followers = Array.from({ length: count }, () => ({ ...this.hero }))
+    this.escorts = new Escorts(this.followers)
     this.route = new Trail(this.hero, count, room, npcs, trail)
     this.route.sample(this.followers, 0)
     this.stop()
@@ -34,12 +37,14 @@ export class Party {
 
   /** @brief 恢复房间的默认队形。不会移动队长或改变其朝向。 */
   regroup(room: Room, npcs: readonly NPC[], dir: Direction) {
+    this.escorts.reset()
     this.route = new Trail({ ...this.hero, dir }, this.followers.length, room, npcs)
     this.route.sample(this.followers, 0)
   }
 
   /** @brief 使全队停止步行动画。 */
-  stop() {
+  stop(all = true) {
+    if (all) this.escorts.stop()
     for (const unit of [this.hero, ...this.followers]) {
       unit.walk = -1
       unit.running = false
@@ -60,7 +65,7 @@ export class Party {
     if (motion.facing) this.hero.dir = motion.facing
     const magnitude = Math.hypot(dx, dy)
     if (!magnitude || dt <= 0 || !Number.isFinite(dt)) {
-      this.stop()
+      this.stop(false)
       return
     }
     const hero = this.hero

@@ -52,6 +52,7 @@ export class Field {
       if (
         (party &&
           (occupied(party.hero) ||
+            party.escorts.occupied(occupied) ||
             (party.followers.length > 0 &&
               party.trail
                 .slice(0, -1)

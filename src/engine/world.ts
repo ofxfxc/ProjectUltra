@@ -27,6 +27,7 @@ export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/purs
 import type { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
+import type { FollowerOrder, FollowerSave } from './world/orders.ts'
 import { steering } from './world/steering.ts'
 import { PressureWatch, probe } from './world/pressure.ts'
 import { walking, drive } from './world/drive.ts'
@@ -67,6 +68,8 @@ export interface WorldSave {
   room: string
   hero: Point & { dir: Direction }
   trail: Footprint[]
+  /** @brief 当前房间内暂离队列的成员。缺省时全部按足迹跟随。 */
+  escorts?: FollowerSave[]
   flags: string[]
   variables?: Record<string, number>
   conversation?: Cursor
@@ -260,7 +263,18 @@ export class World {
 
   /** @brief 跟随队伍，索引零的角色距离主角最近。 */
   get followers(): readonly Readonly<Actor>[] {
-    return this.formation.size ? this.formation.sample(this.party.followers, this) : this.party.followers
+    const actors = this.party.escorts.visible
+    return this.formation.size ? this.formation.sample(actors, this) : actors
+  }
+
+  /** @brief 指挥一名队员离开足迹、原地等候或自动归队。索引从零开始，不包括队长。跨房间时全员重新集合。 */
+  orderFollower(index: number, order: FollowerOrder): boolean {
+    return this.party.escorts.order(this, index, order)
+  }
+
+  /** @brief 队员当前移动状态。编号不存在时返回 undefined。 */
+  followerStatus(index: number) {
+    return this.party.escorts.state(index)
   }
 
   /** @brief 用脚底所在位置和当前地形重新排队，保留队长与队员实例，不触发进出房间。 */
@@ -573,7 +587,7 @@ export class World {
     const base = walking(held)
     const idle: ReadonlySet<string> = new Set()
     const steps =
-      this.patrols.active || sample || control || watch || pressure
+      this.patrols.active || this.party.escorts.active || sample || control || watch || pressure
         ? Math.max(1, Math.ceil(dt * 120))
         : 1
     const delta = dt / steps
@@ -606,6 +620,11 @@ export class World {
         }
         npcs = this.npcs
         if (this.room !== room) touched = undefined
+      }
+      if (this.party.escorts.active) {
+        this.party.escorts.step(this, delta, interrupted)
+        if (interrupted()) return
+        npcs = this.npcs
       }
       roster = this.patrols
       const exit = touched ?? roster.step(delta, this.hero, npcs, this.signal, pilot)
@@ -742,6 +761,7 @@ export class World {
       room: this.room.id,
       hero: { x, y, dir },
       trail: this.party.trail.map((p) => ({ ...p })),
+      ...(this.party.escorts.active ? { escorts: this.party.escorts.save() } : {}),
       flags: [...this.progress.flags],
       variables: Object.fromEntries(this.progress.variables),
       ...(conversation ? { conversation } : {}),
@@ -824,6 +844,7 @@ export class World {
     const field = new Field(source, restored, boards.get(source.id)!)
     if (data.agents !== undefined && !field.patrols.restore(data.agents)) return false
     const party = new Party(this.party.followers.length, room, [], hero, hero.dir, points)
+    if (data.escorts !== undefined && !party.escorts.restore(data.escorts, room)) return false
     field.refresh(party)
     return {
       encounter: script?.encounter,
