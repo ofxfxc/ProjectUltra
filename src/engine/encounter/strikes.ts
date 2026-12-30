@@ -23,7 +23,7 @@ export interface StrikeGrade {
   quality: number
 }
 
-/** @brief 按原作配置建立默认时间轴，丢弃整组非法覆盖。 */
+/** @brief 按遭遇配置建立默认时间轴，丢弃整组非法覆盖。 */
 export function prepareStrikes(battle: Encounter, actors: number[]) {
   const { events, id } = battle
   const pattern = battle.spec.rules?.timing
@@ -76,7 +76,7 @@ function score(battle: Encounter, track: AttackTrack, row: Readonly<StrikeLane>)
 }
 
 /** @brief 同一击可以包含多个演员。每人只处理一次。过早、失误和命中是独立信号。 */
-export function stepStrikes(input: BattleInput) {
+export function stepStrikes(input: BattleInput, unchanged: () => boolean) {
   const { battle } = input
   const { timing: track, events, id } = battle
   if (!track?.next) return
@@ -85,7 +85,14 @@ export function stepStrikes(input: BattleInput) {
   if (events.wants('timing:input')) {
     const attempt = { ...input, confirm }
     const event = events.emit('timing:input', attempt, id)
-    if (event.cancelled || battle.scope.disposed || battle.finished || topActivity(events)) return
+    if (
+      event.cancelled ||
+      battle.scope.disposed ||
+      battle.finished ||
+      topActivity(events) ||
+      !unchanged()
+    )
+      return
     if (!Number.isFinite(attempt.dt) || attempt.dt < 0 || typeof attempt.confirm !== 'boolean') {
       events.diagnostics.fault('timing', 'timing:input', '判定输入或时间增量无效', id, event.id)
     } else {
@@ -97,7 +104,7 @@ export function stepStrikes(input: BattleInput) {
   if (events.wants('timing:judge') || events.wants('timing:result')) {
     for (const row of changes) {
       score(battle, track, row)
-      if (battle.finished || battle.scope.disposed) return
+      if (battle.finished || battle.scope.disposed || !unchanged()) return
     }
   }
   if (track.premature && track.next) {

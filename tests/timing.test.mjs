@@ -70,3 +70,10 @@ test('早按过滤支持同拍、迟到和大步长，省略 early 保持旧行�
   assert.equal(new AttackTrack([0], { lead: 2 }).advance(0, true).length, 1)
   for (const early of [NaN, 0, -1, 0.02]) assert.throws(() => new AttackTrack([0], { early }), /时序/)
 })
+
+test('满伤边界容忍浮点误差，恶意或溢出间隔不会生成卡死的轨道', () => {
+  for (const t of [0.95, 1.05])
+    assert.equal(new AttackTrack([0], { lead: 1, perfect: 0.05 }).advance(t, true)[0].quality, 1)
+  assert.throws(() => new AttackTrack([0], { spacing: { length: 2 ** 30 } }), /间隔/)
+  assert.throws(() => new AttackTrack([0, 1], { lead: 1e308, spacing: 1e308 }), /溢出/)
+})

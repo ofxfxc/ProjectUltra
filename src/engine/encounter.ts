@@ -182,6 +182,7 @@ export class Encounter {
   private target = 0
   /** @brief 当前攻击时序。保留到下一次结算，方便回看各队员成绩。 */
   timing?: AttackTrack
+  private chartOrders: readonly Plan[] = []
   private readonly opposition: Opposition
   private readonly lifecycle: Lifecycle
   private readonly queue: BattleLineup
@@ -419,13 +420,13 @@ export class Encounter {
       return false
     }
     this.history = []
-    const accepted = this.combat.plans.length
+    const accepted = this.combat.plans.at(-1)
     this.events.emit('plan:after', request, request.command.kind)
     // 插件可以在确认后接管后续队员。最内层操作若已进入下一阶段，外层不重复结算。
     if (
       this.finished ||
       this.scope.disposed ||
-      this.combat.plans.length !== accepted ||
+      this.combat.plans.at(-1) !== accepted ||
       this.combat.phase !== 'plan'
     )
       return true
@@ -438,10 +439,11 @@ export class Encounter {
     if (
       this.finished ||
       this.scope.disposed ||
-      this.combat.plans.length !== accepted ||
+      this.combat.plans.at(-1) !== accepted ||
       this.combat.phase !== 'plan'
     )
       return true
+    this.chartOrders = track ? [...this.combat.plans] : []
     this.timing = track
     if (!this.timing) return this.resolve()
     this.enter('timing')
@@ -664,12 +666,35 @@ export class Encounter {
 
   private judge(input: BattleInput) {
     const timing = this.timing!
-    const changes = stepStrikes(input)
-    if (!changes || this.finished || this.scope.disposed) return
+    // 撤回后重交同样数量的指令也会让旧成绩失效。失效时回到选令阶段并释放预算。
+    const unchanged = () =>
+      this.chartOrders.length === this.combat.plans.length &&
+      this.chartOrders.every((p, i) => this.combat.plans[i] === p)
+    const changes = unchanged() ? stepStrikes(input, unchanged) : undefined
+    if (this.finished || this.scope.disposed || this.stage !== 'timing' || this.timing !== timing) return
+    if (!unchanged()) {
+      this.events.diagnostics.fault(
+        'timing',
+        'timing:orders',
+        '判定途中行动已改变，请重新选令',
+        this.id,
+        this.events.current,
+      )
+      while (this.combat.undo()) {
+        /* 清空过期的预留。 */
+      }
+      this.timing = undefined
+      this.chartOrders = []
+      this.enter('command')
+      this.warning = '@error.plan'
+      this.notify('error')
+      return
+    }
+    if (!changes) return
     if (changes.length) {
       const score = changes.at(-1)!.quality!
       this.notify(!score ? 'error' : score > 0.94 ? 'critical' : 'attack')
-    }
+    } else if (timing.premature) this.notify('move')
     if (!timing.next) this.resolve()
   }
 

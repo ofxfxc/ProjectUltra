@@ -113,3 +113,51 @@ test('一次大步跨过的未命中逐人通知。判定中途离场不会再�
     g.dispose()
   }
 })
+
+test('撤回并替换同数目的指令，外层回调不会二次排拍或覆盖新时间轴', () => {
+  for (const type of ['plan:after', 'timing:chart']) {
+    const { g, b, plan, tick } = scenario()
+    let swapped = false
+    const stages = []
+    b.scope.on('battle:stage', ({ data }) => {
+      if (data.stage === 'timing') stages.push(data.stage)
+    })
+    b.scope.on(type, () => {
+      if (swapped || b.combat.actor !== -1) return
+      swapped = true
+      b.back()
+      assert.ok(b.submit({ kind: 'defend', target: 0 }))
+    })
+    plan()
+    assert.ok(swapped)
+    assert.equal(b.timing.rows.length, 2)
+    assert.deepEqual(stages, ['timing'])
+    tick(4)
+    assert.equal(b.stage, 'log')
+    assert.equal(b.combat.results.length, 3)
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+  }
+})
+test('扩展误删正在判定的指令，恢复到本轮开始，不将旧分数套到新指令', () => {
+  for (const phase of ['timing:input', 'timing:result']) {
+    const { g, b, plan, tick } = scenario()
+    b.scope.on('timing:chart', ({ data }) => {
+      data.pattern = { lead: 1, spacing: 0 }
+    })
+    b.scope.on(phase, () => b.combat.undo(), { once: true })
+    const hp = b.combat.enemies[0].hp
+    plan()
+    tick(1)
+    assert.equal(b.stage, 'command')
+    assert.equal(b.timing, undefined)
+    assert.equal(b.combat.actor, 0)
+    assert.equal(b.combat.plans.length, 0)
+    assert.equal(b.combat.enemies[0].hp, hp)
+    assert.equal(g.diagnostics.issues.at(-1)?.site, 'timing:orders')
+    plan()
+    tick(1)
+    assert.equal(b.stage, 'log')
+    g.dispose()
+  }
+})

@@ -29,6 +29,7 @@ export function attackPattern(pattern?: AttackPattern) {
   const early = pattern?.early ?? Number.MAX_VALUE
   const late = pattern?.late ?? (pattern ? 0.2 : 0.325)
   const gap = pattern?.spacing ?? 0.4
+  if (typeof gap !== 'number' && !Array.isArray(gap)) throw new RangeError('无效的攻击判定间隔')
   const spacing = typeof gap === 'number' ? [gap] : Array.from(gap)
   if (
     ![lead, early, perfect, late, ...spacing].every(Number.isFinite) ||
@@ -71,6 +72,7 @@ export class AttackTrack {
     let at = lead
     this.lanes = actors.map((actor, i) => {
       if (i > 0) at += shared ? spacing[(i - 1) % spacing.length] : lead
+      if (!Number.isFinite(at + this.config.late)) throw new RangeError('攻击判定时刻溢出')
       return { actor, at }
     })
   }
@@ -134,6 +136,7 @@ export class AttackTrack {
   /** @brief 按时间依次处理超时和确认，返回本步刚完成的各行。 */
   advance(dt: number, pressed: boolean): readonly Readonly<StrikeLane>[] {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的攻击判定步长')
+    if (!Number.isFinite(this.clock + dt)) throw new RangeError('攻击判定时钟溢出')
     this.clock += dt
     const first = this.head
     const { shared, perfect, late, lead } = this.config
@@ -146,7 +149,7 @@ export class AttackTrack {
       const at = this.next.at
       const distance = Math.abs(this.time - at)
       const score = shared
-        ? Math.max(0.15, 1 - Math.max(0, distance - perfect) * 1.38)
+        ? Math.max(0.15, distance <= perfect + epsilon ? 1 : 1 - (distance - perfect) * 1.38)
         : Math.max(0.15, 1 - Math.abs(this.meter - 0.75) * 1.7)
       do this.record(this.lanes[this.head], score)
       while (this.next && Math.abs(this.next.at - at) < epsilon)
