@@ -71,3 +71,17 @@ test('取景器模拟战后状态与信号。实玩重新生成世界，草稿�
   assert.equal(board.selected(d), undefined)
   assert.deepEqual(frame(), start)
 })
+
+test('新增物件优先避开实际队友的初始位置和角色的头部', () => {
+  const d = fresh()
+  const g = new Game(makeGame(d))
+  const board = new Board()
+  board.id = ''
+  board.preview(g)
+  assert.equal(board.followers.length, 1)
+  const p = makePiece(d, 'save', undefined, board.followers)
+  for (const n of [g.world.hero, ...g.world.followers, ...g.world.npcs]) {
+    assert.ok(Math.abs(n.x - p.x) >= 47 || Math.abs(n.y - p.y) >= 68)
+  }
+  g.dispose()
+})

@@ -24,25 +24,36 @@ export function link(from: Piece, to: Piece) {
 }
 
 /** @brief 距离原物或玩家最近的空地。优先同一水平线，脚下与实心物件的实际宽度参与计算。 */
-export function freeSpot(d: Draft, item: Piece) {
+export function freeSpot(d: Draft, item: Piece, followers: readonly Point[] = []) {
   const [x0, x1] = mapLimits.x,
     [y0, y1] = mapLimits.y
   const half = footprint(item).w / 2
-  const people = [d.map.spawn, d.map.post]
+  const people = [d.map.spawn, d.map.post, ...followers]
   if (d.map.behavior !== 'absent') people.push(d.map.rover)
   const busy = [
-    ...people.map(({ x, y }) => ({ x, y, half: 14 })),
-    ...(d.pieces ?? []).map((p) => ({ x: p.x, y: p.y, half: footprint(p).w / 2 })),
+    ...people.map(({ x, y }) => ({ x, y, half: 17, height: 68 })),
+    ...(d.pieces ?? []).map((p) => ({ x: p.x, y: p.y, half: footprint(p).w / 2, height: 52 })),
   ]
-  const open = ({ x, y }: Point) =>
-    busy.every((p) => Math.abs(p.x - x) >= half + p.half + 16 || Math.abs(p.y - y) >= 32)
+
   // 选点用整数网格，按距离比较；最后才允许美术重叠，始终保护出发点和向导。
   let best: Point | undefined
   let cost = Infinity
   for (let y = y0; y <= y1; y += 2)
     for (let x = x0; x <= x1; x += 4) {
-      const score = (x - item.x) ** 2 + 2.25 * (y - item.y) ** 2
-      if (score < cost && open({ x, y })) {
+      let score = (x - item.x) ** 2 + 2.25 * (y - item.y) ** 2
+      if (score >= cost) continue
+      for (const p of busy) {
+        const dx = Math.abs(p.x - x),
+          dy = Math.abs(p.y - y)
+        if (dx >= half + p.half + 18 || dy >= p.height) continue
+        if (dx < half + p.half + 8 && dy < 28) {
+          score = Infinity
+          break
+        }
+        // 地面放得下，但会遮住另一件物体的上半部。优先选择没有遮挡的空位。
+        score += 1_000_000 + (half + p.half + 18 - dx) * (p.height - dy)
+      }
+      if (score < cost) {
         best = { x, y }
         cost = score
       }
@@ -56,14 +67,14 @@ export function freeSpot(d: Draft, item: Piece) {
 }
 
 /** @brief 复制时分配新身份，持久剧情与掉落归属不会互相覆盖。 */
-export function makePiece(d: Draft, act: Operation, source?: Piece) {
+export function makePiece(d: Draft, act: Operation, source?: Piece, followers?: readonly Point[]) {
   let id = ''
   do {
     const bytes = crypto.getRandomValues(new Uint8Array(8))
     id = 'prop-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
   } while (d.pieces?.some((p) => p.id === id))
   const item = source ? { ...source, id, text: { ...source.text } } : newPiece(id, d.map.spawn, act)
-  return { ...item, ...freeSpot(d, item) }
+  return { ...item, ...freeSpot(d, item, followers) }
 }
 
 /** @brief 重叠时优先选中已经抓住的物件，其次是画在前景的一件。 */
@@ -84,6 +95,7 @@ export class Board {
   id?: string
   ending: (typeof endings)[number] = 'start'
   readonly on = new Set<Channel>()
+  followers: Point[] = []
   get editing() {
     return this.id !== undefined
   }
@@ -92,6 +104,7 @@ export class Board {
     this.id = undefined
     this.ending = 'start'
     this.on.clear()
+    this.followers = []
   }
 
   selected(d: Draft) {
@@ -99,12 +112,14 @@ export class Board {
     return d.pieces?.find((p) => p.id === this.id) ?? d.pieces?.[0]
   }
 
-  /** @brief 只替换用于静态取景的进度。按开始试玩后始终回到游戏自己的初始状态。 */
+  /** @brief 只替换取景或指定条件试玩的进度。从头试玩和发布时始终回到游戏自己的初始状态。 */
   preview(game: Game) {
-    if (!this.editing || (!this.on.size && this.ending === 'start')) return
-    const save = game.save()
-    if (this.ending !== 'start') save.world.flags.push('done', this.ending)
-    for (const name of this.on) save.world.flags.push(wire(name))
-    game.restore(save)
+    if (this.editing && (this.on.size || this.ending !== 'start')) {
+      const save = game.save()
+      if (this.ending !== 'start') save.world.flags.push('done', this.ending)
+      for (const name of this.on) save.world.flags.push(wire(name))
+      game.restore(save)
+    }
+    this.followers = game.world.followers.map(({ x, y }) => ({ x, y }))
   }
 }

@@ -52,7 +52,7 @@ export class PiecePanel {
   private add(source?: Piece) {
     const s = this.book
     if ((s.draft.pieces?.length ?? 0) >= maxPieces) return
-    const p = makePiece(s.draft, this.template.value as Operation, source)
+    const p = makePiece(s.draft, this.template.value as Operation, source, s.board.followers)
     s.board.id = p.id
     s.edit((d) => {
       ;(d.pieces ??= []).push(p)
