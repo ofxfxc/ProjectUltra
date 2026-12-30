@@ -2,7 +2,8 @@
 import type { Arena, Point, WaveFrame } from '../../engine/index.ts'
 import { soulColors } from '../arena/abilities.ts'
 import { heart, soulAngle } from '../arena/view.ts'
-import { frame, stamp, type Ink } from '../paint.ts'
+import { shell } from '../arena/border.ts'
+import { stamp, type Ink } from '../paint.ts'
 
 /** @brief 敌人让出场地时的加减速曲线。 */
 export function ease(t: number) {
@@ -33,16 +34,9 @@ export function entrance(c: Ink, a: Arena, p: WaveFrame, from: Point) {
     c.rotate(angle)
     c.scale(size, size)
     const edge = i === 0 && p.open > 0.9 ? '#fff' : '#36ff62'
-    if (i) {
-      c.globalAlpha = (5 - i) * 0.104
-      c.lineWidth = 3
-      c.strokeStyle = edge
-      c.strokeRect(-w / 2 - 2.5, -h / 2 - 2.5, w + 5, h + 5)
-    } else {
-      c.globalAlpha = 0.58 + 0.42 * u
-      frame(c, -w / 2 - 7, -h / 2 - 7, w + 14, h + 14, '#000', '#000', 2)
-      frame(c, -w / 2 - 5, -h / 2 - 5, w + 10, h + 10, edge, '#000', 5)
-    }
+    c.globalAlpha = i ? (5 - i) * 0.104 : 0.58 + 0.42 * u
+    c.translate(-x, -y)
+    shell(c, a.board, edge, !!i)
     c.restore()
   }
   c.restore()

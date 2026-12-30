@@ -1,6 +1,7 @@
 /** @file 弹幕场的可选事件。高频逐弹信号只在对应类型有直接订阅时构造。 */
 import type { Arena } from '../arena.ts'
 import type { Bullet, Shot, Contact, SoulMode } from './model.ts'
+import type { Outline } from './outline.ts'
 import type { BoardPose } from './board.ts'
 
 /** @brief 同一个物理场中的活动弹体。id 不因弹体数组压缩而改变。 */
@@ -32,6 +33,10 @@ export interface ArenaEvents {
   'arena:mode': { arena: Arena; previous: SoulMode; mode: SoulMode }
   /** @brief 战斗框准备变形。可改位置、尺寸、角度和过渡时长。 */
   'arena:reshape': { arena: Arena; pose: Partial<BoardPose>; seconds: number }
+  /** @brief 变换凸轮廓之前。可改写归一化顶点、持续时间或取消。 */
+  'arena:morph': { arena: Arena; outline?: Outline; seconds: number }
+  /** @brief 轮廓已到达目标且灵魂已进入边界。被替换的轮廓不会发出此事件。 */
+  'arena:morphed': { arena: Arena; outline?: Outline }
   /** @brief 创建弹体之前。修改 shot 影响本次发射。 */
   'bullet:before': { arena: Arena; shot: Shot }
   /** @brief 弹体实例已创建。可为单发安装独立行为。 */

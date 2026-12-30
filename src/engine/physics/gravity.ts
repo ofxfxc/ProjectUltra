@@ -10,6 +10,8 @@ export type GravityOptions = Pick<
 
 /** @brief 将单向平台与宿主的实体地形合并。side 是沿平台方向的坐标，lo 和 hi 是沿重力轴的合法中心范围。 */
 export interface GravityContact {
+  /** @brief 本步从实体边界起跑时沿斜面行走。独立移动平台仍由轨迹接管。 */
+  followBoundary?: boolean
   reach?: number
   limits?: (next: Readonly<Point>) => { side: number; lo: number; hi: number }
   jump?: (speed: number) => number | false
@@ -235,6 +237,8 @@ export class Gravity {
       if (![span.side, lo, hi].every(Number.isFinite) || lo > hi)
         throw new RangeError('重力碰撞范围无效')
       p[side] = span.side
+      if (contact?.followBoundary && this.touching && !this.floor && this.velocity === 0)
+        p[axis] = sign === 1 ? hi : lo
     }
     const atEdge = Math.abs(p[axis] - (sign === 1 ? hi : lo)) <= eps
     if (riding && drop && base.drop !== false) this.edge = -1

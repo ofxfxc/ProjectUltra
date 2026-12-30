@@ -133,6 +133,7 @@ export const layers = {
   button: new PaintLayer<BattleView & { button: MenuButton }>('button'),
   cursor: new PaintLayer<BattleView & { button: MenuButton }>('cursor'),
   arena: new PaintLayer<BoardView>('arena'),
+  border: new PaintLayer<BoardView & { edge: string }>('border'),
   field: new PaintLayer<BoardView>('field'),
   particle: new PaintLayer<{ c: Ink; particle: Particle; progress: number }>('particle'),
   projectile: new PaintLayer<BoardView & { bullet: Bullet }>('projectile'),

@@ -101,6 +101,18 @@
     "en": "Change or block a new soul control mode before it applies.",
     "ja": "ハートの操作モードを切り替える前に mode を変更できます。"
   },
+  "arena:morph": {
+    "target": "arena",
+    "cancel": true,
+    "en": "Before changing the convex outline. Edit the normalized points or duration.",
+    "ja": "凸輪郭を変更する前に正規化座標や所要時間を調整できます。"
+  },
+  "arena:morphed": {
+    "target": "arena",
+    "cancel": false,
+    "en": "The new contour is active and the soul is inside. Vertices are local pixels.",
+    "ja": "輪郭変更が完了し、ソウルが内側に収まりました。頂点はローカルのピクセル座標です。"
+  },
   "arena:reshape": {
     "target": "arena",
     "cancel": true,

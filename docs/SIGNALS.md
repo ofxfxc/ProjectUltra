@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 128 个具名事件，其中 41 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 130 个具名事件，其中 42 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -73,12 +73,14 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-arena-create"></a>[`arena:create`](../src/engine/arena/events.ts#L24) | 弹幕场已创建。可安装本场的控制和运动规则。 | — | `arena` | `{ arena: Arena }` |
-| <a id="signal-arena-dispose"></a>[`arena:dispose`](../src/engine/arena/events.ts#L26) | 场地正在清理。应集中释放本场数据。 | — | `arena` | `{ arena: Arena }` |
-| <a id="signal-arena-mode"></a>[`arena:mode`](../src/engine/arena/events.ts#L32) | 切换心的控制模式之前。可替换 mode。 | 是 | `arena` | `{ arena: Arena; previous: SoulMode; mode: SoulMode }` |
-| <a id="signal-arena-reshape"></a>[`arena:reshape`](../src/engine/arena/events.ts#L34) | 战斗框准备变形。可改位置、尺寸、角度和过渡时长。 | 是 | `arena` | `{ arena: Arena; pose: Partial<BoardPose>; seconds: number }` |
-| <a id="signal-arena-step"></a>[`arena:step`](../src/engine/arena/events.ts#L30) | 每个物理步运行弹幕脚本之前。适合批量处理。 | — | `arena` | `{ arena: Arena; dt: number; held: ReadonlySet<string> }` |
-| <a id="signal-arena-volley"></a>[`arena:volley`](../src/engine/arena/events.ts#L28) | 同一来源的一组发射刚开始。可用来触发敌人抬手和后坐。 | — | `volley.source` | `ProjectileEvent & { volley: Readonly<Volley> }` |
+| <a id="signal-arena-create"></a>[`arena:create`](../src/engine/arena/events.ts#L25) | 弹幕场已创建。可安装本场的控制和运动规则。 | — | `arena` | `{ arena: Arena }` |
+| <a id="signal-arena-dispose"></a>[`arena:dispose`](../src/engine/arena/events.ts#L27) | 场地正在清理。应集中释放本场数据。 | — | `arena` | `{ arena: Arena }` |
+| <a id="signal-arena-mode"></a>[`arena:mode`](../src/engine/arena/events.ts#L33) | 切换心的控制模式之前。可替换 mode。 | 是 | `arena` | `{ arena: Arena; previous: SoulMode; mode: SoulMode }` |
+| <a id="signal-arena-morph"></a>[`arena:morph`](../src/engine/arena/events.ts#L37) | 变换凸轮廓之前。可改写归一化顶点、持续时间或取消。 | 是 | `arena` | `{ arena: Arena; outline?: Outline; seconds: number }` |
+| <a id="signal-arena-morphed"></a>[`arena:morphed`](../src/engine/arena/events.ts#L39) | 轮廓已到达目标且灵魂已进入边界。被替换的轮廓不会发出此事件。 | — | `arena` | `{ arena: Arena; outline?: Outline }` |
+| <a id="signal-arena-reshape"></a>[`arena:reshape`](../src/engine/arena/events.ts#L35) | 战斗框准备变形。可改位置、尺寸、角度和过渡时长。 | 是 | `arena` | `{ arena: Arena; pose: Partial<BoardPose>; seconds: number }` |
+| <a id="signal-arena-step"></a>[`arena:step`](../src/engine/arena/events.ts#L31) | 每个物理步运行弹幕脚本之前。适合批量处理。 | — | `arena` | `{ arena: Arena; dt: number; held: ReadonlySet<string> }` |
+| <a id="signal-arena-volley"></a>[`arena:volley`](../src/engine/arena/events.ts#L29) | 同一来源的一组发射刚开始。可用来触发敌人抬手和后坐。 | — | `volley.source` | `ProjectileEvent & { volley: Readonly<Volley> }` |
 
 <a id="signal-battle"></a>
 
@@ -107,12 +109,12 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-bullet-before"></a>[`bullet:before`](../src/engine/arena/events.ts#L36) | 创建弹体之前。修改 shot 影响本次发射。 | 是 | `shot.source / arena.source` | `{ arena: Arena; shot: Shot }` |
-| <a id="signal-bullet-contact"></a>[`bullet:contact`](../src/engine/arena/events.ts#L44) | 物理接触已确认。检查命中、擦弹、格挡或拾取等种类。 | — | `bullet` | `ProjectileEvent & { contact: Contact }` |
-| <a id="signal-bullet-overlap"></a>[`bullet:overlap`](../src/engine/arena/events.ts#L42) 直订 | 预判进入判定区域。可略过本次接触检查，不代表已经命中。 | 是 | `bullet` | `ProjectileEvent & { dt: number; moving: boolean; distanceSquared: number }` |
-| <a id="signal-bullet-remove"></a>[`bullet:remove`](../src/engine/arena/events.ts#L46) | 单发弹体即将移除。整场释放时请使用场地作用域。 | — | `bullet` | `ProjectileEvent & { reason: Removal }` |
-| <a id="signal-bullet-spawn"></a>[`bullet:spawn`](../src/engine/arena/events.ts#L38) | 弹体实例已创建。可为单发安装独立行为。 | — | `bullet` | `ProjectileEvent` |
-| <a id="signal-bullet-tick"></a>[`bullet:tick`](../src/engine/arena/events.ts#L40) 直订 | 显式监听后，每个活动弹体自身更新之前触发。 | — | `bullet` | `ProjectileEvent & { dt: number }` |
+| <a id="signal-bullet-before"></a>[`bullet:before`](../src/engine/arena/events.ts#L41) | 创建弹体之前。修改 shot 影响本次发射。 | 是 | `shot.source / arena.source` | `{ arena: Arena; shot: Shot }` |
+| <a id="signal-bullet-contact"></a>[`bullet:contact`](../src/engine/arena/events.ts#L49) | 物理接触已确认。检查命中、擦弹、格挡或拾取等种类。 | — | `bullet` | `ProjectileEvent & { contact: Contact }` |
+| <a id="signal-bullet-overlap"></a>[`bullet:overlap`](../src/engine/arena/events.ts#L47) 直订 | 预判进入判定区域。可略过本次接触检查，不代表已经命中。 | 是 | `bullet` | `ProjectileEvent & { dt: number; moving: boolean; distanceSquared: number }` |
+| <a id="signal-bullet-remove"></a>[`bullet:remove`](../src/engine/arena/events.ts#L51) | 单发弹体即将移除。整场释放时请使用场地作用域。 | — | `bullet` | `ProjectileEvent & { reason: Removal }` |
+| <a id="signal-bullet-spawn"></a>[`bullet:spawn`](../src/engine/arena/events.ts#L43) | 弹体实例已创建。可为单发安装独立行为。 | — | `bullet` | `ProjectileEvent` |
+| <a id="signal-bullet-tick"></a>[`bullet:tick`](../src/engine/arena/events.ts#L45) 直订 | 显式监听后，每个活动弹体自身更新之前触发。 | — | `bullet` | `ProjectileEvent & { dt: number }` |
 
 <a id="signal-camera"></a>
 

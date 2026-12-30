@@ -176,6 +176,8 @@ export interface ArenaOptions {
   box: Box
   duration: number
   rotation?: number
+  /** @brief 归一化凸轮廓。未指定时使用矩形。旋转、指针、画面、碰撞共用此边界。 */
+  outline?: import('./outline.ts').Outline
   pattern?: Pattern
   /** @brief 先变换输入，可颠倒方向或重新映射按键。合击时由主框提供。 */
   controls?: Transform<ArenaInput, Arena>

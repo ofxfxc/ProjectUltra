@@ -297,6 +297,39 @@ export function moveCrew(b: Encounter) {
 
 内置模式可以再叠加控制规则。`ArenaOptions.controls` 和 `arena.controls.patch` 接收屏幕输入。`ArenaOptions.motion` 和 `arena.motion.patch` 在每个物理步修改局部坐标，之后仍会限制边界并做连续碰撞。见[风场例子](PLUGINS.md)。要处理每个物体，按需订阅 `bullet:before`、`bullet:spawn`、`bullet:tick`、`bullet:overlap`、`bullet:contact` 与 `bullet:remove`。只有全场风力或统计需求时，按场遍历通常更快。[性能数据](PERFORMANCE.md)
 
+### 会变形的战斗框
+
+`ArenaOptions.outline` 接受沿边排列的 3 至 64 个顶点，范围为左上角 `(0, 0)` 到右下角 `(1, 1)`。首尾不用重复，正反时针均可。默认矩形无需传参。下面用同一套坐标制作一只信封。它打开后变成钟面，随后转动，再折回矩形。
+
+```ts
+import { regularOutline, sequence, type WaveFactory } from 'project-ultra'
+
+export const fold: WaveFactory = () => ({
+  box: { left: 294, top: 34, right: 474, bottom: 214 },
+  duration: 5,
+  outline: [
+    { x: 0, y: 0.32 },
+    { x: 0.5, y: 0 },
+    { x: 1, y: 0.32 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+  ],
+  pattern: sequence(
+    { at: 0.8, fire: (a) => a.morph(regularOutline(32), 0.6) },
+    { at: 1.6, fire: (a) => a.reshape({ rotation: Math.PI / 4 }, 0.5) },
+    { at: 2.2, fire: (a) => a.morph(regularOutline(4), 0.5) },
+    { at: 3.6, fire: (a) => a.morph(undefined, 0.5) },
+  ),
+})
+```
+
+- `morph` 改轮廓，`reshape` 改外框尺寸、位置和旋转。两者可以同时进行，也可打断。变形使用凸多边形的加权闵可夫斯基和，两个形状不需要相同顶点数。过渡中若持续打断，边数会增长。超过 256 条过渡边时，先让当前变形结束。
+- 请用**严格凸**的轮廓，不要提供重复点、共线点或自交边。战斗框的中心需要能容纳灵魂的碰撞圆。位于顶点外侧的内容会被裁剪，弹体仍可在外部运动后进入。重力模式按当前受力方向寻找落脚边，支持斜面起跳。
+- `arena:morph` 在提交前可拦截，传入的是归一化顶点。`arena:morphed` 只报告确实完成的变形，`outline` 与 `board.outline` 都是未旋转的本地**像素**坐标。普通矩形为 `undefined`。测试一个屏幕上的圆是否在框内可用 `a.board.contains(a.board.local(pointer), radius)`。
+- 默认播放器的 `layers.border` 可以替换外框和时间条。`traceBoundary(c, a.board)` 只创建路径，描边和裁剪交给作者。`layers.field` 内已经应用旋转和裁剪。合击各方须使用相同初始轮廓。
+
+[几何、重力、打断与合击测试](../tests/outline.test.mjs)
+
 ## 擦弹与暗战
 
 普通画面显示短暂的空心心形，先画余辉再画弹体和灵魂。精确半径只在调试显示。可以通过 `layers.graze` 包装或替换，效果层不会改变近擦判定。

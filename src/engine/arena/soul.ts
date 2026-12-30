@@ -1,7 +1,7 @@
 import type { ArenaOptions, Box, Point, Pull, SoulMode } from './model.ts'
 import { clamp } from './geometry.ts'
 import { Powers } from './powers.ts'
-import { Gravity } from '../physics/gravity.ts'
+import { Gravity, type GravityContact } from '../physics/gravity.ts'
 import { Rails } from './rail.ts'
 
 /** @brief 灵魂运动控制器。输入边沿在短于一个物理步的帧之间仍会保留。 */
@@ -90,7 +90,13 @@ export class Soul {
   }
 
   /** @brief 按屏幕方向移动。重力、轨道、冲刺模式的方向锁定至局部坐标轴。 */
-  move(box: Box & { rotation: number }, dt: number, held: ReadonlySet<string>, target?: Point) {
+  move(
+    box: Box & { rotation: number },
+    dt: number,
+    held: ReadonlySet<string>,
+    target?: Point,
+    contact?: GravityContact,
+  ) {
     this.elapsed += dt
     this.confine(box)
     const speed = this.speed * dt * (held.has('back') ? 0.5 : 1)
@@ -119,7 +125,16 @@ export class Soul {
       this.y += dy * factor
     }
     if (mode === 'gravity')
-      this.gravity.move(this, previousSide, box, this.radius, dt, this.elapsed, held.has(this.pull))
+      this.gravity.move(
+        this,
+        previousSide,
+        box,
+        this.radius,
+        dt,
+        this.elapsed,
+        held.has(this.pull),
+        contact,
+      )
     this.confine(box)
   }
 }

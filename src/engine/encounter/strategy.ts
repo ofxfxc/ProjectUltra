@@ -1,3 +1,4 @@
+import { equivalentOutline, validateOutline } from '../arena/outline.ts'
 import { validateStatus } from '../combat/rules.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { Lifecycle } from './lifecycle.ts'
@@ -159,7 +160,10 @@ export function composeWaves(
       if (!Number.isFinite(options.duration) || options.duration <= 0 || !options.box)
         throw new RangeError('无效波次时长或边界')
       pending.push({
-        options: { ...options },
+        options: {
+          ...options,
+          outline: options.outline === undefined ? undefined : validateOutline(options.outline),
+        },
         intent,
         start: Math.round((intent.delay ?? 0) * 120) / 120,
       })
@@ -173,6 +177,7 @@ export function composeWaves(
     const layers = pending.filter(
       ({ options }) =>
         (base.mode ?? 'free') === (options.mode ?? 'free') &&
+        equivalentOutline(base.outline, options.outline) &&
         (base.rotation ?? 0) === (options.rotation ?? 0) &&
         (base.guardSides ?? 4) === (options.guardSides ?? 4) &&
         (base.dashControl ?? 'repeat') === (options.dashControl ?? 'repeat') &&

@@ -16,6 +16,8 @@ import type {
   Shot,
   SoulMode,
 } from './arena/model.ts'
+import type { Outline } from './arena/outline.ts'
+export { regularOutline, type Outline } from './arena/outline.ts'
 import { Soul } from './arena/soul.ts'
 import { Board, type BoardPose } from './arena/board.ts'
 import { Field } from './arena/projectile.ts'
@@ -83,8 +85,9 @@ export class Arena {
       throw RangeError('弹幕参数无效')
     for (const rule of [options.controls, options.motion])
       if (rule !== undefined && typeof rule !== 'function') throw TypeError('控制规则必须是函数')
-    this.board = new Board(options.box, this.radius, options.rotation)
+    this.board = new Board(options.box, this.radius, options.rotation, options.outline)
     this.soul = new Soul(options, this.radius)
+    if (this.board.outline) this.board.confine(this.soul)
     this.field = new Field(options.capacity ?? 16384, options.invincibility ?? 1)
     this.graze = new Graze(options)
     this.scope = parent ? parent.fork() : new EventScope(this.events, 'arena')
@@ -173,6 +176,7 @@ export class Arena {
       mode = e.data.mode
     }
     this.soul.change(mode, this.box)
+    if (this.board.outline) this.board.confine(this.soul)
   }
 
   /** @brief 改变框的绝对位置、形状或旋转角。 */
@@ -184,6 +188,27 @@ export class Arena {
       seconds = e.data.seconds
     }
     this.board.reshape(pose, seconds)
+    if (!seconds && this.board.outline) this.board.confine(this.soul)
+  }
+
+  /** @brief 发起可拦截的轮廓渐变。顶点在单位矩形内，清空轮廓时恢复默认战斗框。 */
+  morph(outline?: Outline, seconds = 0) {
+    if (this.events.wants('arena:morph')) {
+      const e = this.events.emit('arena:morph', { arena: this, outline, seconds }, this)
+      if (e.cancelled) return
+      outline = e.data.outline
+      seconds = e.data.seconds
+    }
+    this.board.morph(outline, seconds)
+    if (!this.board.morphing) {
+      this.board.confine(this.soul)
+      this.morphed()
+    }
+  }
+
+  private morphed() {
+    if (this.events.wants('arena:morphed'))
+      this.events.emit('arena:morphed', { arena: this, outline: this.board.outline }, this)
   }
 
   /** @brief 按给定初始状态创建弹体，默认半径 5、伤害 1。 */
@@ -303,10 +328,17 @@ export class Arena {
           this.pattern = undefined
         }
       }
+      const morphing = this.board.morphing
       this.board.update(step)
       const { x, y } = this.soul
       const local = target && this.board.local(target)
-      this.soul.move(this.board.current, step, held, local)
+      this.soul.move(
+        this.board.current,
+        step,
+        held,
+        local,
+        this.board.contact(this.soul.gravity.horizontal),
+      )
       if (this.motion.size) {
         const destination = this.motion.sample(
           { x: this.x, y: this.y },
@@ -316,6 +348,8 @@ export class Arena {
         this.soul.y = destination.y
         this.soul.confine(this.board.current)
       }
+      if (this.board.outline) this.board.confine(this.soul)
+      if (morphing && !this.board.morphing) this.morphed()
       damage += this.field.advance(this, step, x, y)
       this.ticks++
       this.elapsed = Math.min(this.duration - this.graze.saved, this.ticks / hz)

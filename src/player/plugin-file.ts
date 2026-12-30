@@ -2,6 +2,7 @@
 import * as engine from '../engine/index.ts'
 import * as paint from './paint.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
+import { traceBoundary } from './arena/border.ts'
 import { partyCards } from './battle/hud.ts'
 import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
 import { paintTension } from './battle/gauge.ts'
@@ -29,6 +30,7 @@ export function pluginKit() {
     paint,
     layers,
     styles,
+    traceBoundary,
     partyCards,
     enemyPlacement,
     enemySlots,

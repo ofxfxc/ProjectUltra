@@ -6,7 +6,8 @@ import { drawSoul, grazeLayer, type SoulPainter } from './heart.ts'
 export { heart, soulAngle } from './heart.ts'
 import { drawPowers, drawUnderlay } from './abilities.ts'
 import type { Arena, Bullet } from '../../engine/index.ts'
-import { frame, type Ink } from '../paint.ts'
+import type { Ink } from '../paint.ts'
+import { shell, traceBoundary } from './border.ts'
 
 /** @brief 调试层和自定义弹体画笔。画笔返回 true 时接管默认绘制。 */
 export interface ArenaView {
@@ -177,8 +178,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
   const view = { c, arena: a, time: a.time }
   layers.arena.draw(a.events, view, () => {
     const { left, right, top, bottom, rotation } = a.board.current
-    const w = right - left,
-      h = bottom - top
+    const w = right - left
     c.save()
     if (rotation) {
       c.translate((left + right) * 0.5, (top + bottom) * 0.5)
@@ -186,14 +186,14 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
       c.translate(-(left + right) * 0.5, -(top + bottom) * 0.5)
     }
     const edge = a.time < 0.12 ? '#fff' : '#39f56a'
-    frame(c, left - 7, top - 7, w + 14, h + 14, '#000', '#000', 2)
-    frame(c, left - 5, top - 5, w + 10, h + 10, edge, '#000', 5)
-    c.fillStyle = '#242438'
-    c.fillRect(left - 4, bottom + 10, w + 8, 3)
-    c.fillStyle = edge
-    c.fillRect(left - 4, bottom + 10, Math.round((w + 8) * a.remaining), 3)
-    c.beginPath()
-    c.rect(left, top, w, h)
+    layers.border.draw(a.events, { ...view, edge }, () => {
+      shell(c, a.board, edge)
+      c.fillStyle = '#242438'
+      c.fillRect(left - 4, bottom + 10, w + 8, 3)
+      c.fillStyle = edge
+      c.fillRect(left - 4, bottom + 10, Math.round((w + 8) * a.remaining), 3)
+    })
+    traceBoundary(c, a.board)
     c.clip()
     layers.field.draw(a.events, view, () => {
       drawUnderlay(c, a)
