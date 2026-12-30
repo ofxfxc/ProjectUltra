@@ -1,3 +1,6 @@
+import { readJourney, type NpcCommand, type NpcJourney } from './itinerary.ts'
+import { orderAgent, segment, settle } from './journey.ts'
+import type { World } from '../world.ts'
 import { advanceGait, restGait, validGait } from './gait.ts'
 import type { NpcOrder, NpcOutcome, steering } from './steering.ts'
 import { sight, canSee } from './sight.ts'
@@ -22,6 +25,8 @@ export interface AgentSave extends Actor {
   speed: number
   lastSeen?: Point
   touching: boolean
+  /** @brief 仅在安排了临时路线时存在。切回原巡逻后清除。 */
+  journey?: NpcJourney
 }
 
 function position(p: Point) {
@@ -31,7 +36,11 @@ function valid(room: Room, p: Point) {
   return !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && walkable(room, p)
 }
 function clone(a: AgentSave) {
-  return { ...a, ...(a.lastSeen ? { lastSeen: position(a.lastSeen) } : {}) }
+  return {
+    ...a,
+    ...(a.journey ? { journey: structuredClone(a.journey) } : {}),
+    ...(a.lastSeen ? { lastSeen: position(a.lastSeen) } : {}),
+  }
 }
 function validate(n: NPC, room: Room, s: Patrol) {
   const c = s.chase
@@ -102,7 +111,9 @@ class Agent {
       (s.lastSeen !== undefined && !valid(room, s.lastSeen))
     )
       return false
-    this.a = clone(s)
+    const { journey, ...base } = s
+    this.a = clone(base)
+    if (journey !== undefined) this.a.journey = readJourney(journey, room, s.id)
     Object.assign(this.npc, position(s))
     return true
   }
@@ -307,6 +318,10 @@ export class Patrols {
   read(id: string): Readonly<AgentSave> | undefined {
     return this.agents.get(id)?.a
   }
+  order(w: World, id: string, command: NpcCommand) {
+    const a = this.agents.get(id)?.a
+    return a ? orderAgent(w, a, command) : false
+  }
   resolve(n: NPC) {
     return this.agents.get(n.id)?.npc ?? n
   }
@@ -315,20 +330,29 @@ export class Patrols {
     hero: Point,
     npcs: readonly NPC[],
     signal: SignalSink,
-    pilot?: ReturnType<typeof steering>,
+    pilot: ReturnType<typeof steering>,
   ) {
     for (const n of npcs) {
       const unit = this.agents.get(n.id)
       if (!unit) continue
-      if (!pilot) {
+      if (!pilot.active && !unit.a.journey) {
         if (unit.step(dt, hero, this.nav, this.room, signal)) return n
         continue
       }
       const from = position(unit.a)
-      const order = pilot.drive(n, unit.a, dt)
+      const temporary = pilot.drive(n, unit.a, dt)
       if (pilot.interrupted()) return
+      const owned =
+        temporary === undefined && unit.a.journey
+          ? segment(pilot.world, unit.a, npcs, unit.a.journey)
+          : undefined
+      const order = owned?.order ?? temporary
       const hit = unit.step(dt, hero, this.nav, this.room, signal, order)
       if (pilot.interrupted()) return
+      if (owned) {
+        settle(pilot.world, unit.a, owned, unit.outcome, dt)
+        if (pilot.interrupted()) return
+      }
       pilot.done(n, unit.a, dt, order, from, unit.outcome, hit)
       if (pilot.interrupted()) return
       if (hit) return n

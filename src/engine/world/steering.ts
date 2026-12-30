@@ -52,18 +52,20 @@ export function steering(world: World, interrupted: () => boolean) {
   const bus = world.events
   const control = bus.listening('npc:drive')
   const report = bus.listening('npc:motion')
-  if (!control && !report) return
   return {
+    world,
+    active: control || report || bus.listening('npc:state'),
     interrupted,
     drive(npc: NPC, actor: AgentSave, dt: number) {
+      if (!control) return
       const data: NpcDrive = { world, npc, actor, dt }
-      const signal = control ? bus.emit('npc:drive', data, npc.id) : undefined
-      if (signal?.cancelled) return false
+      const signal = bus.emit('npc:drive', data, npc.id)
+      if (signal.cancelled) return false
       if (data.order === undefined) return
       try {
         return checked(data.order)
       } catch (error) {
-        bus.diagnostics.fault('motion', 'npc:drive', error, npc.id, signal?.id)
+        bus.diagnostics.fault('motion', 'npc:drive', error, npc.id, signal.id)
         return false
       }
     },

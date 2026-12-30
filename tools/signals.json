@@ -587,6 +587,18 @@
     "ja": "移動した距離、到着、通行不可、接触の結果が届きます。",
     "direct": true
   },
+  "npc:order": {
+    "target": "npc.id",
+    "cancel": true,
+    "en": "Replace or cancel an incoming route, follow or control command.",
+    "ja": "経路・追従・制御の指示を確定前に変更または中止できます。"
+  },
+  "npc:state": {
+    "target": "npc.id",
+    "cancel": false,
+    "en": "A mobile actor accepted an order, reached a waypoint or changed route state.",
+    "ja": "指示の受理、経由地点への到着、移動状態の変化を通知します。"
+  },
   "npc:signal": {
     "target": "npc.id",
     "cancel": false,

@@ -3,6 +3,7 @@ import type { WorldPick } from '../view/world-camera.ts'
 import type { TileBoard, TileChange, TileRequest, TileCrossing } from '../tiles/board.ts'
 import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
 import type { FollowerRequest, FollowerChange, FollowerMove } from './orders.ts'
+import type { NpcChange, NpcRequest } from './itinerary.ts'
 import type { NpcDrive, NpcMotion } from './steering.ts'
 import type { Pressure } from './pressure.ts'
 import type { Drive, Movement } from './drive.ts'
@@ -77,6 +78,10 @@ export interface WorldEvents {
   'npc:drive': NpcDrive
   /** @brief 移动角色完成子步。可以检查抵达、受阻与接触。 */
   'npc:motion': NpcMotion
+  /** @brief 一段新路线或控制命令生效前，允许重写或取消。 */
+  'npc:order': NpcRequest
+  /** @brief 临时路线的接受、状态变化与到点通知。point 与 cue 对应刚刚抵达的点。 */
+  'npc:state': NpcChange
   /** @brief 整批改格前可重写 edits 或取消。目标为房间。 */
   'tile:before': TileRequest
   /** @brief 格子、地形与巡逻路径已同步更新。目标为房间。 */

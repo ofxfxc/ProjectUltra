@@ -23,6 +23,8 @@ import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
 import { base as defaultBody, checkBody } from './world/body.ts'
 import { checkInteraction } from './world/terrain.ts'
+import type { NpcCommand } from './world/itinerary.ts'
+import { npcStatus } from './world/journey.ts'
 import type { AgentSave, SignalSink } from './world/pursuit.ts'
 export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
 import type { Progress } from './world/progress.ts'
@@ -365,6 +367,16 @@ export class World {
     return this.patrols.read(id)
   }
 
+  /** @brief 给有 patrol 的角色安排一段路线、持续跟随、停步或恢复巡逻。npc:drive 仍可单步接管。 */
+  orderNpc(id: string, command: NpcCommand) {
+    return this.patrols.order(this, id, command)
+  }
+  /** @brief 查询临时行动的进度。没有移动代理时返回 undefined，警觉状态另外读取 agent(id).state。 */
+  npcStatus(id: string) {
+    const actor = this.agent(id)
+    return actor ? npcStatus(actor) : undefined
+  }
+
   /** @brief 注册额外的模板，注销后现有实例仍能使用，包含它的存档需要对应插件才能载入。 */
   registerPrefab(key: string, factory: Prefab) {
     if (!key || this.forms.has(key)) throw new RangeError('对象模板名无效或重复 ' + key)
@@ -635,7 +647,7 @@ export class World {
       }
       roster = this.patrols
       const exit = touched ?? roster.step(delta, this.hero, npcs, this.signal, pilot)
-      if (pilot) npcs = this.npcs
+      if (pilot.active) npcs = this.npcs
       if (scene.disposed || this.script?.active || topActivity(this.events)) return
       if (sample) {
         this.events.emit(

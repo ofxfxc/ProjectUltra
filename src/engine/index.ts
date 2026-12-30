@@ -121,6 +121,16 @@ export type {
   FollowerMove,
   FollowerSave,
 } from './world/orders.ts'
+export type {
+  NpcCommand,
+  NpcPlan,
+  NpcStop,
+  NpcJourney,
+  NpcFinish,
+  NpcStatus,
+  NpcRequest,
+  NpcChange,
+} from './world/itinerary.ts'
 export type { NpcOrder, NpcDrive, NpcMotion, NpcOutcome } from './world/steering.ts'
 export type { Pressure, Obstacle } from './world/pressure.ts'
 export { advanceGait, restGait } from './world/gait.ts'
