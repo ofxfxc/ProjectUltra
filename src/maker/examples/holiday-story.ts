@@ -55,7 +55,7 @@ export function ring(): Speech[] {
       face: 'ally',
       text: t(
         '……它数到我了。\n我去踩月亮。你站在太阳上，等我。',
-        '…It counted me.\nI’ll take the moon. Wait for me on the sun.',
+        '…It counted me.\nI’ll take the moon. You take the sun.',
         '……ぼくも、数に入ってる。\n月を踏んでくる。太陽の上で待ってて。',
       ),
       send: { channel: 'A', write: 'on' },
@@ -102,7 +102,7 @@ export function shift(clockFirst = false): Speech[] {
     ...desk.clock,
     text: t(
       '下一位！\n谁在一张卡上打了三百六十五个上班孔？',
-      'Next!\n…Who punched in 365 times on the same card?',
+      'Next!\n365 punches in. Not one punch out?',
       '次の方！\nこのカード、出勤の穴が三百六十五個！',
     ),
   }
@@ -183,7 +183,7 @@ export function offDuty(clock: boolean): Speech[] {
       text: clock
         ? t(
             '以前每到整点，就有条尾巴帮我敲铃。\n今天，能帮我敲一下吗？',
-            'A little tail used to ring my bell on the hour.\nCould you ring it today?',
+            'A little tail used to ring my bell.\nCould you ring it today?',
             '時報はいつも、あのしっぽが鳴らしてた。\n今日は、きみが鳴らしてくれる？',
           )
         : t('……现在，几点了？', '…What time is it?', '……いま、何時？'),
