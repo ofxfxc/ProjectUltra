@@ -77,5 +77,7 @@
   "bag.wear": "Equip",
   "bag.page": "◀   {page} / {total}   ▶",
   "practice.replay": "REPLAY",
-  "practice.record": "REC"
+  "practice.record": "REC",
+  "pause.fault": "Paused on error",
+  "pause.retry": "Press P or tap to retry"
 }

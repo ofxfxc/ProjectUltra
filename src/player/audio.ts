@@ -166,6 +166,8 @@ export function sfx(cue: Cue, voice = 0): void {
  */
 export function music(value: Score): void {
   if (scene === value) return
+  if (typeof value === 'string' && value !== 'off' && !Object.hasOwn(tempo, value))
+    throw new TypeError('无效的场景音轨')
   if (typeof value !== 'string') {
     if (
       typeof scene !== 'string' &&

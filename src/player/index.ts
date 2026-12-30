@@ -1,4 +1,5 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { synchronous } from '../engine/events/diagnostics.ts'
 import { drawActivity } from './activity.ts'
 export { present, drawActivity, type ActivityView } from './activity.ts'
 import { Extensions } from './extensions.ts'
@@ -29,6 +30,7 @@ import {
   type Project,
   type Point,
   type Encounter,
+  type Incident,
   type WaveRun,
 } from '../engine/index.ts'
 import { sfx, unlock, toggleAudio, music, pauseAudio } from './audio.ts'
@@ -120,6 +122,11 @@ export class Player {
   private last = 0
   private lag = 0
   private request?: number
+  private halted?: Readonly<Incident>
+  /** @brief 当前运行循环暂停的异常。恢复播放或单步调试会重试，历史记录仍留在相应实例的诊断中。 */
+  get failure() {
+    return this.halted
+  }
   private listeners = new AbortController()
 
   /**
@@ -254,9 +261,10 @@ export class Player {
   stepFrame(keys: readonly string[] = []) {
     if (!this.paused) this.pause(true)
     for (const key of keys) if (!['pause', 'mute'].includes(key)) this.input.tap(key)
-    this.step(1 / 60, true)
+    this.halted = undefined
+    this.guard('step', () => this.step(1 / 60, true))
     if (!this.paused) this.pause(true)
-    this.draw()
+    this.guard('draw', () => this.draw())
   }
 
   /** @brief 正在地图试跑时，宿主应禁用覆盖正式存档的操作。 */
@@ -334,6 +342,7 @@ export class Player {
     this.pendingPoint = undefined
     this.practice.cancelInput()
     this.paused = value
+    if (!value) this.halted = undefined
     pauseAudio(value)
   }
 
@@ -353,7 +362,7 @@ export class Player {
       (e) => {
         unlock()
         if (this.paused) {
-          if (this.pauseOverlay) this.pause(false)
+          if (this.pauseOverlay || this.halted) this.pause(false)
           return
         }
         if (e.button === 2) {
@@ -445,7 +454,10 @@ export class Player {
     this.input.poll(dt, navigating && !this.paused)
     const { held, pressed } = this.input
     if (pressed.has('mute')) this.sound = toggleAudio()
-    if (!once && (pressed.has('pause') || (this.paused && this.pauseOverlay && pressed.has('ok'))))
+    if (
+      !once &&
+      (pressed.has('pause') || (this.paused && (this.pauseOverlay || this.halted) && pressed.has('ok')))
+    )
       this.pause(!this.paused)
     if (!this.paused || once) {
       this.ticks++
@@ -471,6 +483,8 @@ export class Player {
       } else if (!this.activity && this.test.finished && pressed.has('ok')) this.reset()
       else this.test.step(dt, active, pressed, pointer)
     }
+    this.input.endStep()
+    if (this.paused) return
     const b = this.battle
     const score = b
       ? b.finished
@@ -482,30 +496,72 @@ export class Player {
         ? 'battle'
         : this.game.shop
           ? 'quiet'
-          : (this.skin.worldMusic?.(this.game) ?? 'world')
-    music(this.skin.score?.(this.game, score, b) ?? score)
-    this.input.endStep()
+          : 'world'
+    try {
+      const track = score === 'world' ? (this.skin.worldMusic?.(this.game) ?? score) : score
+      synchronous(track)
+      const selected = this.skin.score?.(this.game, track, b) ?? track
+      synchronous(selected)
+      music(selected)
+    } catch (error) {
+      this.bus.diagnostics.fault('audio', 'score', error, b?.id ?? this.game.world.room.id)
+      music(score)
+    }
+  }
+
+  private get bus() {
+    return this.battle?.events ?? this.arena?.events ?? this.game.events
+  }
+
+  /** @brief 宿主帧的最后一道边界。不推测坏脚本已改过哪些字段，保留现场以供检查。 */
+  private guard(site: 'step' | 'draw' | 'afterDraw', work: () => void) {
+    try {
+      synchronous(work())
+    } catch (error) {
+      if (this.listeners.signal.aborted) return
+      const bus = this.bus
+      this.halted = bus.diagnostics.fault('frame', site, error, this.mode, bus.current)
+      this.pause(true)
+      this.lag = 0
+      if (site !== 'step') {
+        // 清理第三方代码遗留的裁剪区、变换矩阵或没有配对的 save()。
+        this.canvas.width = 768
+        this.ink.imageSmoothingEnabled = false
+      }
+    }
   }
 
   /** @brief 立即重绘当前状态，不推进逻辑帧、不读取按键。可在调用 start 前绘制静态预览。 */
   draw() {
     const c = this.ink
+    if (this.halted) {
+      c.fillStyle = '#090817'
+      c.fillRect(0, 0, 768, 432)
+      text(c, this.i18n.t('pause.fault'), 384, 145, 28, '#ffca65')
+      text(c, this.halted.owner + ' / ' + this.halted.site, 384, 192, 17, '#bfaeff')
+      text(c, this.halted.message.split('\n')[0], 384, 224, 18, '#fbf5ff', 'center', 670)
+      text(c, this.i18n.t('pause.retry'), 384, 297, 17)
+      return
+    }
     const b = this.battle
     c.save()
-    if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
-    else if (this.mode === 'practice') this.practice.draw(c, this.clock, this.skin.arena)
-    else {
-      const game = this.game,
-        time = this.clock
-      const view = { c, game, time }
-      layers.world.draw(game.events, view, () => {
-        layers.map.draw(game.events, view, () => this.skin.drawMap(c, game, time))
-        this.story.draw(game)
-      })
+    try {
+      if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
+      else if (this.mode === 'practice') this.practice.draw(c, this.clock, this.skin.arena)
+      else {
+        const game = this.game,
+          time = this.clock
+        const view = { c, game, time }
+        layers.world.draw(game.events, view, () => {
+          layers.map.draw(game.events, view, () => this.skin.drawMap(c, game, time))
+          this.story.draw(game)
+        })
+      }
+      if (b && this.mode === 'world') this.story.draw(this.game)
+    } finally {
+      c.restore()
     }
-    if (b && this.mode === 'world') this.story.draw(this.game)
-    c.restore()
-    drawActivity(c, this.battle?.events ?? this.arena?.events ?? this.game.events)
+    drawActivity(c, this.bus)
     if (this.paused && this.pauseOverlay) {
       c.fillStyle = '#060313dc'
       c.fillRect(0, 0, 768, 432)
@@ -517,15 +573,19 @@ export class Player {
   /** @brief 使用固定逻辑步长运行；切换标签页后不追赶长时间积压的帧。 */
   start(afterDraw?: (p: Player) => void) {
     if (this.request !== undefined || this.listeners.signal.aborted) return
+    const step = () => this.step(1 / 60)
+    const draw = () => this.draw()
+    const inspect = () => afterDraw?.(this)
     const loop = (now: number) => {
       this.lag += Math.min(0.1, (now - (this.last || now)) * 0.001) * (this.paused ? 1 : this.rate)
       this.last = now
       while (this.lag >= 1 / 60) {
         this.lag -= 1 / 60
-        this.step(1 / 60)
+        this.guard('step', step)
       }
-      this.draw()
-      afterDraw?.(this)
+      if (!this.listeners.signal.aborted) this.guard('draw', draw)
+      if (afterDraw && !this.listeners.signal.aborted && this.halted?.site !== 'afterDraw')
+        this.guard('afterDraw', inspect)
       // 宿主可以在 afterDraw 中卸载页面或切换到另一份预览。
       if (!this.listeners.signal.aborted) this.request = requestAnimationFrame(loop)
     }
