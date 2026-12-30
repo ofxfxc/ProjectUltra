@@ -164,6 +164,6 @@ Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http:
 | Animate a scene | [Cutscenes](../src/example/railway/scenes.ts) and [drawing hooks](../src/example/theme.ts) |
 | Translate or add a language | [Localization](I18N.md) and [language tests](../tests/i18n.test.mjs) |
 
-Run `npm run verify` with Chromium or Chrome installed. Set `CHROME_PATH` if necessary. To use the ESM library in another project, install the release tarball locally. Import the rules from `project-ultra`, Canvas and Web Audio from `project-ultra/player`, the sample theme from `project-ultra/kit` and validators from `project-ultra/author`. The 768 × 432 layout condenses party cards as the group grows and paginates long target lists.
+Run `npm run verify` with Chromium or Chrome installed. Set `CHROME_PATH` if necessary. To use the ESM library in another project, install the release tarball locally. Import the rules from `project-ultra`, Canvas and Web Audio from `project-ultra/player`, the sample theme from `project-ultra/kit`, pattern timelines from `project-ultra/chart` and validators from `project-ultra/author`. The 768 × 432 layout condenses party cards as the group grows and paginates long target lists.
 
 ProjectUltra is an unofficial fan tool. Original code and content use the [MIT license](../LICENSE). See the [font license](../src/fonts/OFL.txt) and [notices](../src/fonts/LICENSES) before redistributing assets.

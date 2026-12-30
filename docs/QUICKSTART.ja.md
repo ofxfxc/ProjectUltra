@@ -165,6 +165,8 @@ main ブランチで `npm ci` と `npm run plugin` を実行します。`dist/pl
 | 演出を作る | [カットシーン](../src/example/railway/scenes.ts)・[描画](../src/example/theme.ts) |
 | 分岐を確かめる | [三言語・四つの結末の通しテスト](../tests/journey.test.mjs) |
 
+弾幕のタイムラインは `project-ultra/chart` から読み込めます。エディターを開かずに Node で検証し、そのまま戦闘に組み込めます。
+
 `npm run verify` でコンパイル、テスト、ブラウザーでの動作、独立したテンプレートを検証できます。Chrome または Chromium を用意し、必要に応じて `CHROME_PATH` を設定してください。
 
 コードとオリジナルのサンプルは [MIT ライセンス](../LICENSE) で公開しています。再配布の際は[フォントのライセンス](../src/fonts/OFL.txt)と[権利表記](../src/fonts/LICENSES)も確認してください。

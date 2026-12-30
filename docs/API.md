@@ -1,18 +1,22 @@
 # ProjectUltra API
 
-从四个公开入口的 TypeScript 声明和 Doxygen 注释生成。修改源码后运行 `npm run docs` 更新。
+从公开入口的 TypeScript 声明和 Doxygen 注释生成。修改源码后运行 `npm run docs` 更新。
 
 ## 核心规则　`project-ultra`
 
-[`Act`](#engine-Act) · [`ActCheck`](#engine-ActCheck) · [`ActContext`](#engine-ActContext) · [`ActEffect`](#engine-ActEffect) · [`ActObstacle`](#engine-ActObstacle) · [`ActionCue`](#engine-ActionCue) · [`ActionResult`](#engine-ActionResult) · [`Activity`](#engine-Activity) · [`ActivityEnd`](#engine-ActivityEnd) · [`ActivityEvents`](#engine-ActivityEvents) · [`ActivityInput`](#engine-ActivityInput) · [`ActivityOptions`](#engine-ActivityOptions) · [`Actor`](#engine-Actor) · [`ActorTrack`](#engine-ActorTrack) · [`AgentSave`](#engine-AgentSave) · [`Alarm`](#engine-Alarm) · [`AnimationCursor`](#engine-AnimationCursor) · [`AnimationEvents`](#engine-AnimationEvents) · [`Animator`](#engine-Animator) · [`Arena`](#engine-Arena) · [`ArenaEvents`](#engine-ArenaEvents) · [`ArenaInput`](#engine-ArenaInput) · [`ArenaOptions`](#engine-ArenaOptions) · [`AttackIntent`](#engine-AttackIntent) · [`AttackPattern`](#engine-AttackPattern) · [`AttackTrack`](#engine-AttackTrack) · [`BattleChange`](#engine-BattleChange) · [`BattleEvents`](#engine-BattleEvents) · [`BattleInput`](#engine-BattleInput) · [`BattleRules`](#engine-BattleRules) · [`BattleStatus`](#engine-BattleStatus) · [`BattleStatusDelta`](#engine-BattleStatusDelta) · [`Beam`](#engine-Beam) · [`Behaviour`](#engine-Behaviour) · [`Binding`](#engine-Binding) · [`Blend`](#engine-Blend) · [`Board`](#engine-Board) · [`BoardPose`](#engine-BoardPose) · [`Bounce`](#engine-Bounce) · [`BounceRules`](#engine-BounceRules) · [`Box`](#engine-Box) · [`Bullet`](#engine-Bullet) · [`ButtonBox`](#engine-ButtonBox) · [`CameraDirector`](#engine-CameraDirector) · [`CameraEvents`](#engine-CameraEvents) · [`CameraFollow`](#engine-CameraFollow) · [`CameraFrame`](#engine-CameraFrame) · [`CameraInput`](#engine-CameraInput) · [`CameraMove`](#engine-CameraMove) · [`CameraOptions`](#engine-CameraOptions) · [`CameraPose`](#engine-CameraPose) · [`CameraRig`](#engine-CameraRig) · [`CameraShot`](#engine-CameraShot) · [`Campaign`](#engine-Campaign) · [`CampaignEvents`](#engine-CampaignEvents) · [`CampaignOptions`](#engine-CampaignOptions) · [`CampaignSave`](#engine-CampaignSave) · [`Cancel`](#engine-Cancel) · [`CastPose`](#engine-CastPose) · [`CastTiming`](#engine-CastTiming) · [`Catalog`](#engine-Catalog) · [`Change`](#engine-Change) · [`CheckpointEvents`](#engine-CheckpointEvents) · [`CheckpointInfo`](#engine-CheckpointInfo) · [`CheckpointRequest`](#engine-CheckpointRequest) · [`CheckpointResult`](#engine-CheckpointResult) · [`CheckpointStore`](#engine-CheckpointStore) · [`Checkpoints`](#engine-Checkpoints) · [`Choice`](#engine-Choice) · [`Clip`](#engine-Clip) · [`Combat`](#engine-Combat) · [`CombatPhase`](#engine-CombatPhase) · [`Command`](#engine-Command) · [`CommandContext`](#engine-CommandContext) · [`CommandEntry`](#engine-CommandEntry) · [`CommandNode`](#engine-CommandNode) · [`CommandSource`](#engine-CommandSource) · [`CommandTransform`](#engine-CommandTransform) · [`CommandTree`](#engine-CommandTree) · [`CompanionOptions`](#engine-CompanionOptions) · [`Condition`](#engine-Condition) · [`Contact`](#engine-Contact) · [`ContactCounts`](#engine-ContactCounts) · [`Cutscene`](#engine-Cutscene) · [`Decision`](#engine-Decision) · [`DecisionView`](#engine-DecisionView) · [`DelayedSignal`](#engine-DelayedSignal) · [`DelayedSignals`](#engine-DelayedSignals) · [`Departure`](#engine-Departure) · [`Deployment`](#engine-Deployment) · [`DeploymentResult`](#engine-DeploymentResult) · [`Detection`](#engine-Detection) · [`Diagnostics`](#engine-Diagnostics) · [`Dialogue`](#engine-Dialogue) · [`DialogueDecision`](#engine-DialogueDecision) · [`Dice`](#engine-Dice) · [`Dictionary`](#engine-Dictionary) · [`Direction`](#engine-Direction) · [`Discover`](#engine-Discover) · [`Drive`](#engine-Drive) · [`DropEntry`](#engine-DropEntry) · [`DropEvents`](#engine-DropEvents) · [`DropRequest`](#engine-DropRequest) · [`DropResult`](#engine-DropResult) · [`Effect`](#engine-Effect) · [`Emission`](#engine-Emission) · [`Emitter`](#engine-Emitter) · [`Encounter`](#engine-Encounter) · [`EncounterContext`](#engine-EncounterContext) · [`EncounterSpec`](#engine-EncounterSpec) · [`EndReason`](#engine-EndReason) · [`Enemy`](#engine-Enemy) · [`EnemyAgent`](#engine-EnemyAgent) · [`EnemyLife`](#engine-EnemyLife) · [`EnemyMove`](#engine-EnemyMove) · [`EnemyOpening`](#engine-EnemyOpening) · [`EnemyPose`](#engine-EnemyPose) · [`EnemyState`](#engine-EnemyState) · [`EnemyStrategy`](#engine-EnemyStrategy) · [`EnemyTurn`](#engine-EnemyTurn) · [`Entity`](#engine-Entity) · [`Event`](#engine-Event) · [`EventBus`](#engine-EventBus) · [`EventKey`](#engine-EventKey) · [`EventRecord`](#engine-EventRecord) · [`EventScope`](#engine-EventScope) · [`EventTargetId`](#engine-EventTargetId) · [`Exit`](#engine-Exit) · [`Feedback`](#engine-Feedback) · [`FeedbackSink`](#engine-FeedbackSink) · [`FieldSignal`](#engine-FieldSignal) · [`Flow`](#engine-Flow) · [`FollowOptions`](#engine-FollowOptions) · [`FollowRules`](#engine-FollowRules) · [`FollowerChange`](#engine-FollowerChange) · [`FollowerMove`](#engine-FollowerMove) · [`FollowerOrder`](#engine-FollowerOrder) · [`FollowerRequest`](#engine-FollowerRequest) · [`FollowerSave`](#engine-FollowerSave) · [`FollowerStatus`](#engine-FollowerStatus) · [`Footprint`](#engine-Footprint) · [`Game`](#engine-Game) · [`GameBus`](#engine-GameBus) · [`GameEvents`](#engine-GameEvents) · [`GameOptions`](#engine-GameOptions) · [`GameRole`](#engine-GameRole) · [`GameSave`](#engine-GameSave) · [`GameScope`](#engine-GameScope) · [`Gate`](#engine-Gate) · [`Gear`](#engine-Gear) · [`Gesture`](#engine-Gesture) · [`Glyph`](#engine-Glyph) · [`Gravity`](#engine-Gravity) · [`GravityContact`](#engine-GravityContact) · [`GravityOptions`](#engine-GravityOptions) · [`Graze`](#engine-Graze) · [`GrazeBonus`](#engine-GrazeBonus) · [`GrazeRules`](#engine-GrazeRules) · [`GroundSearch`](#engine-GroundSearch) · [`Hero`](#engine-Hero) · [`HeroState`](#engine-HeroState) · [`HitRule`](#engine-HitRule) · [`HitShape`](#engine-HitShape) · [`I18n`](#engine-I18n) · [`Incident`](#engine-Incident) · [`Input`](#engine-Input) · [`InputRun`](#engine-InputRun) · [`Intent`](#engine-Intent) · [`Interaction`](#engine-Interaction) · [`Item`](#engine-Item) · [`KeyPose`](#engine-KeyPose) · [`Keyframe`](#engine-Keyframe) · [`Letter`](#engine-Letter) · [`Lifetime`](#engine-Lifetime) · [`Line`](#engine-Line) · [`Lineup`](#engine-Lineup) · [`LineupPoint`](#engine-LineupPoint) · [`LineupRequest`](#engine-LineupRequest) · [`LineupTicket`](#engine-LineupTicket) · [`Listen`](#engine-Listen) · [`Loadout`](#engine-Loadout) · [`Loot`](#engine-Loot) · [`LootEvents`](#engine-LootEvents) · [`Marker`](#engine-Marker) · [`Match`](#engine-Match) · [`MemberRef`](#engine-MemberRef) · [`Memory`](#engine-Memory) · [`MemorySave`](#engine-MemorySave) · [`MemorySpace`](#engine-MemorySpace) · [`MenuButton`](#engine-MenuButton) · [`MenuChange`](#engine-MenuChange) · [`MenuContact`](#engine-MenuContact) · [`MenuContext`](#engine-MenuContext) · [`MenuEntryChange`](#engine-MenuEntryChange) · [`MenuEntryState`](#engine-MenuEntryState) · [`MenuFrame`](#engine-MenuFrame) · [`MenuHazard`](#engine-MenuHazard) · [`MenuMove`](#engine-MenuMove) · [`MenuPage`](#engine-MenuPage) · [`MenuPlacement`](#engine-MenuPlacement) · [`MenuReadout`](#engine-MenuReadout) · [`MenuRepeat`](#engine-MenuRepeat) · [`MenuScript`](#engine-MenuScript) · [`MenuSelection`](#engine-MenuSelection) · [`Message`](#engine-Message) · [`Migration`](#engine-Migration) · [`Moment`](#engine-Moment) · [`MoveDecision`](#engine-MoveDecision) · [`MoveObservation`](#engine-MoveObservation) · [`MoveProbe`](#engine-MoveProbe) · [`MoveRating`](#engine-MoveRating) · [`Movement`](#engine-Movement) · [`NPC`](#engine-NPC) · [`NativeAction`](#engine-NativeAction) · [`Navigation`](#engine-Navigation) · [`NpcDrive`](#engine-NpcDrive) · [`NpcMotion`](#engine-NpcMotion) · [`NpcOrder`](#engine-NpcOrder) · [`NpcOutcome`](#engine-NpcOutcome) · [`ObjectChange`](#engine-ObjectChange) · [`ObjectLife`](#engine-ObjectLife) · [`ObjectRequest`](#engine-ObjectRequest) · [`Observation`](#engine-Observation) · [`Observer`](#engine-Observer) · [`Obstacle`](#engine-Obstacle) · [`Option`](#engine-Option) · [`Outline`](#engine-Outline) · [`PadSample`](#engine-PadSample) · [`Panel`](#engine-Panel) · [`PanelContext`](#engine-PanelContext) · [`PanelControls`](#engine-PanelControls) · [`PanelEntry`](#engine-PanelEntry) · [`PanelEvents`](#engine-PanelEvents) · [`PanelPage`](#engine-PanelPage) · [`PanelSelection`](#engine-PanelSelection) · [`PanelTab`](#engine-PanelTab) · [`Particle`](#engine-Particle) · [`ParticleEvents`](#engine-ParticleEvents) · [`ParticleOptions`](#engine-ParticleOptions) · [`ParticleSeed`](#engine-ParticleSeed) · [`Particles`](#engine-Particles) · [`Patrol`](#engine-Patrol) · [`Pattern`](#engine-Pattern) · [`Payload`](#engine-Payload) · [`PhaseCrossing`](#engine-PhaseCrossing) · [`PhaseGate`](#engine-PhaseGate) · [`PickRay`](#engine-PickRay) · [`PickTilesOptions`](#engine-PickTilesOptions) · [`Pickup`](#engine-Pickup) · [`PickupRequest`](#engine-PickupRequest) · [`PickupResult`](#engine-PickupResult) · [`Pipeline`](#engine-Pipeline) · [`Plan`](#engine-Plan) · [`PlanRequest`](#engine-PlanRequest) · [`Platform`](#engine-Platform) · [`PlatformContact`](#engine-PlatformContact) · [`PlatformControl`](#engine-PlatformControl) · [`PlatformJump`](#engine-PlatformJump) · [`PlatformMotion`](#engine-PlatformMotion) · [`PlatformOptions`](#engine-PlatformOptions) · [`PlatformParty`](#engine-PlatformParty) · [`PlayRequest`](#engine-PlayRequest) · [`Playlist`](#engine-Playlist) · [`PlaylistOrder`](#engine-PlaylistOrder) · [`Plugin`](#engine-Plugin) · [`PluginContext`](#engine-PluginContext) · [`PluginHost`](#engine-PluginHost) · [`Plural`](#engine-Plural) · [`Point`](#engine-Point) · [`Point3`](#engine-Point3) · [`Pose`](#engine-Pose) · [`Pose3`](#engine-Pose3) · [`PoseOptions`](#engine-PoseOptions) · [`PoseTrack`](#engine-PoseTrack) · [`PoseView`](#engine-PoseView) · [`Position3`](#engine-Position3) · [`Powers`](#engine-Powers) · [`PracticeScenario`](#engine-PracticeScenario) · [`PracticeTurn`](#engine-PracticeTurn) · [`Prefab`](#engine-Prefab) · [`Prefabs`](#engine-Prefabs) · [`Presentation`](#engine-Presentation) · [`Pressure`](#engine-Pressure) · [`Product`](#engine-Product) · [`Project`](#engine-Project) · [`Projected`](#engine-Projected) · [`ProjectileEvent`](#engine-ProjectileEvent) · [`Projection`](#engine-Projection) · [`Pull`](#engine-Pull) · [`Pursuit`](#engine-Pursuit) · [`Query`](#engine-Query) · [`QueryTriggers`](#engine-QueryTriggers) · [`Quote`](#engine-Quote) · [`RailMap`](#engine-RailMap) · [`Rails`](#engine-Rails) · [`Reaction`](#engine-Reaction) · [`ReadyIntent`](#engine-ReadyIntent) · [`Recruit`](#engine-Recruit) · [`RecruitEntry`](#engine-RecruitEntry) · [`Recruits`](#engine-Recruits) · [`Rect`](#engine-Rect) · [`Removal`](#engine-Removal) · [`Resolution`](#engine-Resolution) · [`Response`](#engine-Response) · [`Retry`](#engine-Retry) · [`RetryAid`](#engine-RetryAid) · [`Reward`](#engine-Reward) · [`Rhythm`](#engine-Rhythm) · [`Room`](#engine-Room) · [`RoomVisit`](#engine-RoomVisit) · [`RosterDelta`](#engine-RosterDelta) · [`Rotation`](#engine-Rotation) · [`Round`](#engine-Round) · [`SaveValue`](#engine-SaveValue) · [`SceneData`](#engine-SceneData) · [`SceneSnapshot`](#engine-SceneSnapshot) · [`SceneSnapshots`](#engine-SceneSnapshots) · [`Schedule`](#engine-Schedule) · [`ScoreInput`](#engine-ScoreInput) · [`Sensor`](#engine-Sensor) · [`Shop`](#engine-Shop) · [`Shot`](#engine-Shot) · [`Signal`](#engine-Signal) · [`SignalSink`](#engine-SignalSink) · [`SimulationPhase`](#engine-SimulationPhase) · [`Skill`](#engine-Skill) · [`Slot`](#engine-Slot) · [`Soul`](#engine-Soul) · [`SoulMode`](#engine-SoulMode) · [`SoulMotion`](#engine-SoulMotion) · [`Speech`](#engine-Speech) · [`SpeechFrame`](#engine-SpeechFrame) · [`Spread`](#engine-Spread) · [`SpriteClips`](#engine-SpriteClips) · [`SpriteFrame`](#engine-SpriteFrame) · [`Stage`](#engine-Stage) · [`StageActor`](#engine-StageActor) · [`StateChange`](#engine-StateChange) · [`StateContext`](#engine-StateContext) · [`StateEvents`](#engine-StateEvents) · [`StateMachine`](#engine-StateMachine) · [`StateNode`](#engine-StateNode) · [`StateOptions`](#engine-StateOptions) · [`StateRule`](#engine-StateRule) · [`StateView`](#engine-StateView) · [`StoryAction`](#engine-StoryAction) · [`StoryFacts`](#engine-StoryFacts) · [`Strike`](#engine-Strike) · [`StrikeGrade`](#engine-StrikeGrade) · [`StrikeLane`](#engine-StrikeLane) · [`Subject`](#engine-Subject) · [`SubjectFilter`](#engine-SubjectFilter) · [`SurfaceHit`](#engine-SurfaceHit) · [`TargetReadout`](#engine-TargetReadout) · [`Task`](#engine-Task) · [`TeamTurn`](#engine-TeamTurn) · [`TensionReadout`](#engine-TensionReadout) · [`Text`](#engine-Text) · [`TextArea`](#engine-TextArea) · [`TileAnimation`](#engine-TileAnimation) · [`TileBinding`](#engine-TileBinding) · [`TileBoard`](#engine-TileBoard) · [`TileCell`](#engine-TileCell) · [`TileChange`](#engine-TileChange) · [`TileChunk`](#engine-TileChunk) · [`TileChunks`](#engine-TileChunks) · [`TileCrossing`](#engine-TileCrossing) · [`TileDelta`](#engine-TileDelta) · [`TileEdit`](#engine-TileEdit) · [`TileHit`](#engine-TileHit) · [`TileLayer`](#engine-TileLayer) · [`TileMap`](#engine-TileMap) · [`TilePlane`](#engine-TilePlane) · [`TileProperties`](#engine-TileProperties) · [`TileRequest`](#engine-TileRequest) · [`TileRule`](#engine-TileRule) · [`TileSet`](#engine-TileSet) · [`TiledDecoding`](#engine-TiledDecoding) · [`TiledOptions`](#engine-TiledOptions) · [`Timeline`](#engine-Timeline) · [`TimingChart`](#engine-TimingChart) · [`Topic`](#engine-Topic) · [`Track`](#engine-Track) · [`Transaction`](#engine-Transaction) · [`Transform`](#engine-Transform) · [`Transform3`](#engine-Transform3) · [`Travel`](#engine-Travel) · [`TriggerEdge`](#engine-TriggerEdge) · [`TriggerEvents`](#engine-TriggerEvents) · [`TriggerOptions`](#engine-TriggerOptions) · [`TriggerRule`](#engine-TriggerRule) · [`TriggerSet`](#engine-TriggerSet) · [`TriggerState`](#engine-TriggerState) · [`TriggerTiming`](#engine-TriggerTiming) · [`UtilityAI`](#engine-UtilityAI) · [`UtilityAction`](#engine-UtilityAction) · [`UtilityEvents`](#engine-UtilityEvents) · [`UtilityOptions`](#engine-UtilityOptions) · [`UtilityScore`](#engine-UtilityScore) · [`Velocity`](#engine-Velocity) · [`Verdict`](#engine-Verdict) · [`ViewOptions`](#engine-ViewOptions) · [`Volley`](#engine-Volley) · [`WaveFactory`](#engine-WaveFactory) · [`WaveFrame`](#engine-WaveFrame) · [`WaveMark`](#engine-WaveMark) · [`WaveReport`](#engine-WaveReport) · [`WaveRun`](#engine-WaveRun) · [`WaveTape`](#engine-WaveTape) · [`WaveTransition`](#engine-WaveTransition) · [`World`](#engine-World) · [`WorldCamera`](#engine-WorldCamera) · [`WorldContext`](#engine-WorldContext) · [`WorldEvents`](#engine-WorldEvents) · [`WorldInput`](#engine-WorldInput) · [`WorldPick`](#engine-WorldPick) · [`WorldSave`](#engine-WorldSave) · [`advanceTime`](#engine-advanceTime) · [`allyEffect`](#engine-allyEffect) · [`beam`](#engine-beam) · [`beat`](#engine-beat) · [`bindEach`](#engine-bindEach) · [`bindQuery`](#engine-bindQuery) · [`bindTiles`](#engine-bindTiles) · [`bindWhen`](#engine-bindWhen) · [`cameraFor`](#engine-cameraFor) · [`canSee`](#engine-canSee) · [`castPose`](#engine-castPose) · [`combineGraze`](#engine-combineGraze) · [`composeWaves`](#engine-composeWaves) · [`continuousGraze`](#engine-continuousGraze) · [`copyValue`](#engine-copyValue) · [`createArena`](#engine-createArena) · [`cursorPoint`](#engine-cursorPoint) · [`curve`](#engine-curve) · [`departureSeal`](#engine-departureSeal) · [`drop`](#engine-drop) · [`easeValue`](#engine-easeValue) · [`engineMessages`](#engine-engineMessages) · [`flatView`](#engine-flatView) · [`gamepadActions`](#engine-gamepadActions) · [`gearSlots`](#engine-gearSlots) · [`glyphOffset`](#engine-glyphOffset) · [`impactTime`](#engine-impactTime) · [`importTiled`](#engine-importTiled) · [`layout`](#engine-layout) · [`loadTiled`](#engine-loadTiled) · [`matchLocale`](#engine-matchLocale) · [`menuPage`](#engine-menuPage) · [`menuReadout`](#engine-menuReadout) · [`objectBody`](#engine-objectBody) · [`openGround`](#engine-openGround) · [`padDirection`](#engine-padDirection) · [`paginate`](#engine-paginate) · [`partyBand`](#engine-partyBand) · [`pickTiles`](#engine-pickTiles) · [`playback`](#engine-playback) · [`playlistOrders`](#engine-playlistOrders) · [`pluginAPI`](#engine-pluginAPI) · [`practiceArena`](#engine-practiceArena) · [`practiceCount`](#engine-practiceCount) · [`practiceName`](#engine-practiceName) · [`practiceTop`](#engine-practiceTop) · [`recruits`](#engine-recruits) · [`regularOutline`](#engine-regularOutline) · [`ring`](#engine-ring) · [`routeActivity`](#engine-routeActivity) · [`sampleCast`](#engine-sampleCast) · [`sceneSubjects`](#engine-sceneSubjects) · [`sequence`](#engine-sequence) · [`sightArea`](#engine-sightArea) · [`spokenBetween`](#engine-spokenBetween) · [`spread`](#engine-spread) · [`spriteGrid`](#engine-spriteGrid) · [`statusReadout`](#engine-statusReadout) · [`targetReadout`](#engine-targetReadout) · [`tensionReadout`](#engine-tensionReadout) · [`tileAt`](#engine-tileAt) · [`tileFrame`](#engine-tileFrame) · [`tileWindow`](#engine-tileWindow) · [`topActivity`](#engine-topActivity) · [`typeset`](#engine-typeset) · [`walking`](#engine-walking) · [`watch`](#engine-watch) · [`worldCamera`](#engine-worldCamera)
+[`Act`](#engine-Act) · [`ActCheck`](#engine-ActCheck) · [`ActContext`](#engine-ActContext) · [`ActEffect`](#engine-ActEffect) · [`ActObstacle`](#engine-ActObstacle) · [`ActionCue`](#engine-ActionCue) · [`ActionResult`](#engine-ActionResult) · [`Activity`](#engine-Activity) · [`ActivityEnd`](#engine-ActivityEnd) · [`ActivityEvents`](#engine-ActivityEvents) · [`ActivityInput`](#engine-ActivityInput) · [`ActivityOptions`](#engine-ActivityOptions) · [`Actor`](#engine-Actor) · [`ActorTrack`](#engine-ActorTrack) · [`AgentSave`](#engine-AgentSave) · [`Alarm`](#engine-Alarm) · [`AnimationCursor`](#engine-AnimationCursor) · [`AnimationEvents`](#engine-AnimationEvents) · [`Animator`](#engine-Animator) · [`Arena`](#engine-Arena) · [`ArenaEvents`](#engine-ArenaEvents) · [`ArenaInput`](#engine-ArenaInput) · [`ArenaOptions`](#engine-ArenaOptions) · [`AttackIntent`](#engine-AttackIntent) · [`AttackPattern`](#engine-AttackPattern) · [`AttackTrack`](#engine-AttackTrack) · [`BattleChange`](#engine-BattleChange) · [`BattleEvents`](#engine-BattleEvents) · [`BattleInput`](#engine-BattleInput) · [`BattleRules`](#engine-BattleRules) · [`BattleStatus`](#engine-BattleStatus) · [`BattleStatusDelta`](#engine-BattleStatusDelta) · [`Beam`](#engine-Beam) · [`Behaviour`](#engine-Behaviour) · [`Binding`](#engine-Binding) · [`Blend`](#engine-Blend) · [`Board`](#engine-Board) · [`BoardPose`](#engine-BoardPose) · [`Bounce`](#engine-Bounce) · [`BounceRules`](#engine-BounceRules) · [`Box`](#engine-Box) · [`Bullet`](#engine-Bullet) · [`ButtonBox`](#engine-ButtonBox) · [`CameraDirector`](#engine-CameraDirector) · [`CameraEvents`](#engine-CameraEvents) · [`CameraFollow`](#engine-CameraFollow) · [`CameraFrame`](#engine-CameraFrame) · [`CameraInput`](#engine-CameraInput) · [`CameraMove`](#engine-CameraMove) · [`CameraOptions`](#engine-CameraOptions) · [`CameraPose`](#engine-CameraPose) · [`CameraRig`](#engine-CameraRig) · [`CameraShot`](#engine-CameraShot) · [`Campaign`](#engine-Campaign) · [`CampaignEvents`](#engine-CampaignEvents) · [`CampaignOptions`](#engine-CampaignOptions) · [`CampaignSave`](#engine-CampaignSave) · [`Cancel`](#engine-Cancel) · [`CastPose`](#engine-CastPose) · [`CastTiming`](#engine-CastTiming) · [`Catalog`](#engine-Catalog) · [`Change`](#engine-Change) · [`CheckpointEvents`](#engine-CheckpointEvents) · [`CheckpointInfo`](#engine-CheckpointInfo) · [`CheckpointRequest`](#engine-CheckpointRequest) · [`CheckpointResult`](#engine-CheckpointResult) · [`CheckpointStore`](#engine-CheckpointStore) · [`Checkpoints`](#engine-Checkpoints) · [`Choice`](#engine-Choice) · [`Clip`](#engine-Clip) · [`Combat`](#engine-Combat) · [`CombatPhase`](#engine-CombatPhase) · [`Command`](#engine-Command) · [`CommandContext`](#engine-CommandContext) · [`CommandEntry`](#engine-CommandEntry) · [`CommandNode`](#engine-CommandNode) · [`CommandSource`](#engine-CommandSource) · [`CommandTransform`](#engine-CommandTransform) · [`CommandTree`](#engine-CommandTree) · [`CompanionOptions`](#engine-CompanionOptions) · [`Condition`](#engine-Condition) · [`Contact`](#engine-Contact) · [`ContactCounts`](#engine-ContactCounts) · [`Cutscene`](#engine-Cutscene) · [`Decision`](#engine-Decision) · [`DecisionView`](#engine-DecisionView) · [`DelayedSignal`](#engine-DelayedSignal) · [`DelayedSignals`](#engine-DelayedSignals) · [`Departure`](#engine-Departure) · [`Deployment`](#engine-Deployment) · [`DeploymentResult`](#engine-DeploymentResult) · [`Detection`](#engine-Detection) · [`Diagnostics`](#engine-Diagnostics) · [`Dialogue`](#engine-Dialogue) · [`DialogueDecision`](#engine-DialogueDecision) · [`Dice`](#engine-Dice) · [`Dictionary`](#engine-Dictionary) · [`Direction`](#engine-Direction) · [`Discover`](#engine-Discover) · [`Drive`](#engine-Drive) · [`DropEntry`](#engine-DropEntry) · [`DropEvents`](#engine-DropEvents) · [`DropRequest`](#engine-DropRequest) · [`DropResult`](#engine-DropResult) · [`Effect`](#engine-Effect) · [`Emission`](#engine-Emission) · [`Emitter`](#engine-Emitter) · [`Encounter`](#engine-Encounter) · [`EncounterContext`](#engine-EncounterContext) · [`EncounterSpec`](#engine-EncounterSpec) · [`EndReason`](#engine-EndReason) · [`Enemy`](#engine-Enemy) · [`EnemyAgent`](#engine-EnemyAgent) · [`EnemyLife`](#engine-EnemyLife) · [`EnemyMove`](#engine-EnemyMove) · [`EnemyOpening`](#engine-EnemyOpening) · [`EnemyPose`](#engine-EnemyPose) · [`EnemyState`](#engine-EnemyState) · [`EnemyStrategy`](#engine-EnemyStrategy) · [`EnemyTurn`](#engine-EnemyTurn) · [`Entity`](#engine-Entity) · [`Event`](#engine-Event) · [`EventBus`](#engine-EventBus) · [`EventKey`](#engine-EventKey) · [`EventRecord`](#engine-EventRecord) · [`EventScope`](#engine-EventScope) · [`EventTargetId`](#engine-EventTargetId) · [`Exit`](#engine-Exit) · [`Feedback`](#engine-Feedback) · [`FeedbackSink`](#engine-FeedbackSink) · [`FieldSignal`](#engine-FieldSignal) · [`Flow`](#engine-Flow) · [`FollowOptions`](#engine-FollowOptions) · [`FollowRules`](#engine-FollowRules) · [`FollowerChange`](#engine-FollowerChange) · [`FollowerMove`](#engine-FollowerMove) · [`FollowerOrder`](#engine-FollowerOrder) · [`FollowerRequest`](#engine-FollowerRequest) · [`FollowerSave`](#engine-FollowerSave) · [`FollowerStatus`](#engine-FollowerStatus) · [`Footprint`](#engine-Footprint) · [`ForecastStep`](#engine-ForecastStep) · [`Game`](#engine-Game) · [`GameBus`](#engine-GameBus) · [`GameEvents`](#engine-GameEvents) · [`GameOptions`](#engine-GameOptions) · [`GameRole`](#engine-GameRole) · [`GameSave`](#engine-GameSave) · [`GameScope`](#engine-GameScope) · [`Gate`](#engine-Gate) · [`Gear`](#engine-Gear) · [`Gesture`](#engine-Gesture) · [`Glyph`](#engine-Glyph) · [`Gravity`](#engine-Gravity) · [`GravityContact`](#engine-GravityContact) · [`GravityOptions`](#engine-GravityOptions) · [`Graze`](#engine-Graze) · [`GrazeBonus`](#engine-GrazeBonus) · [`GrazeRules`](#engine-GrazeRules) · [`GroundSearch`](#engine-GroundSearch) · [`Hero`](#engine-Hero) · [`HeroState`](#engine-HeroState) · [`HitRule`](#engine-HitRule) · [`HitShape`](#engine-HitShape) · [`I18n`](#engine-I18n) · [`Incident`](#engine-Incident) · [`Input`](#engine-Input) · [`InputRun`](#engine-InputRun) · [`Intent`](#engine-Intent) · [`Interaction`](#engine-Interaction) · [`Item`](#engine-Item) · [`KeyPose`](#engine-KeyPose) · [`Keyframe`](#engine-Keyframe) · [`Letter`](#engine-Letter) · [`Lifetime`](#engine-Lifetime) · [`Line`](#engine-Line) · [`Lineup`](#engine-Lineup) · [`LineupPoint`](#engine-LineupPoint) · [`LineupRequest`](#engine-LineupRequest) · [`LineupTicket`](#engine-LineupTicket) · [`Listen`](#engine-Listen) · [`Loadout`](#engine-Loadout) · [`Loot`](#engine-Loot) · [`LootEvents`](#engine-LootEvents) · [`Marker`](#engine-Marker) · [`Match`](#engine-Match) · [`MemberRef`](#engine-MemberRef) · [`Memory`](#engine-Memory) · [`MemorySave`](#engine-MemorySave) · [`MemorySpace`](#engine-MemorySpace) · [`MenuButton`](#engine-MenuButton) · [`MenuChange`](#engine-MenuChange) · [`MenuContact`](#engine-MenuContact) · [`MenuContext`](#engine-MenuContext) · [`MenuEntryChange`](#engine-MenuEntryChange) · [`MenuEntryState`](#engine-MenuEntryState) · [`MenuFrame`](#engine-MenuFrame) · [`MenuHazard`](#engine-MenuHazard) · [`MenuMove`](#engine-MenuMove) · [`MenuPage`](#engine-MenuPage) · [`MenuPlacement`](#engine-MenuPlacement) · [`MenuReadout`](#engine-MenuReadout) · [`MenuRepeat`](#engine-MenuRepeat) · [`MenuScript`](#engine-MenuScript) · [`MenuSelection`](#engine-MenuSelection) · [`Message`](#engine-Message) · [`Migration`](#engine-Migration) · [`Moment`](#engine-Moment) · [`MoveDecision`](#engine-MoveDecision) · [`MoveObservation`](#engine-MoveObservation) · [`MoveProbe`](#engine-MoveProbe) · [`MoveRating`](#engine-MoveRating) · [`Movement`](#engine-Movement) · [`NPC`](#engine-NPC) · [`NativeAction`](#engine-NativeAction) · [`Navigation`](#engine-Navigation) · [`NpcDrive`](#engine-NpcDrive) · [`NpcMotion`](#engine-NpcMotion) · [`NpcOrder`](#engine-NpcOrder) · [`NpcOutcome`](#engine-NpcOutcome) · [`ObjectChange`](#engine-ObjectChange) · [`ObjectLife`](#engine-ObjectLife) · [`ObjectRequest`](#engine-ObjectRequest) · [`Observation`](#engine-Observation) · [`Observer`](#engine-Observer) · [`Obstacle`](#engine-Obstacle) · [`Option`](#engine-Option) · [`Outline`](#engine-Outline) · [`PadSample`](#engine-PadSample) · [`Panel`](#engine-Panel) · [`PanelContext`](#engine-PanelContext) · [`PanelControls`](#engine-PanelControls) · [`PanelEntry`](#engine-PanelEntry) · [`PanelEvents`](#engine-PanelEvents) · [`PanelPage`](#engine-PanelPage) · [`PanelSelection`](#engine-PanelSelection) · [`PanelTab`](#engine-PanelTab) · [`Particle`](#engine-Particle) · [`ParticleEvents`](#engine-ParticleEvents) · [`ParticleOptions`](#engine-ParticleOptions) · [`ParticleSeed`](#engine-ParticleSeed) · [`Particles`](#engine-Particles) · [`Patrol`](#engine-Patrol) · [`Pattern`](#engine-Pattern) · [`Payload`](#engine-Payload) · [`PhaseCrossing`](#engine-PhaseCrossing) · [`PhaseGate`](#engine-PhaseGate) · [`PickRay`](#engine-PickRay) · [`PickTilesOptions`](#engine-PickTilesOptions) · [`Pickup`](#engine-Pickup) · [`PickupRequest`](#engine-PickupRequest) · [`PickupResult`](#engine-PickupResult) · [`Pipeline`](#engine-Pipeline) · [`Plan`](#engine-Plan) · [`PlanRequest`](#engine-PlanRequest) · [`Platform`](#engine-Platform) · [`PlatformContact`](#engine-PlatformContact) · [`PlatformControl`](#engine-PlatformControl) · [`PlatformJump`](#engine-PlatformJump) · [`PlatformMotion`](#engine-PlatformMotion) · [`PlatformOptions`](#engine-PlatformOptions) · [`PlatformParty`](#engine-PlatformParty) · [`PlayRequest`](#engine-PlayRequest) · [`Playlist`](#engine-Playlist) · [`PlaylistOrder`](#engine-PlaylistOrder) · [`Plugin`](#engine-Plugin) · [`PluginContext`](#engine-PluginContext) · [`PluginHost`](#engine-PluginHost) · [`Plural`](#engine-Plural) · [`Point`](#engine-Point) · [`Point3`](#engine-Point3) · [`Pose`](#engine-Pose) · [`Pose3`](#engine-Pose3) · [`PoseOptions`](#engine-PoseOptions) · [`PoseTrack`](#engine-PoseTrack) · [`PoseView`](#engine-PoseView) · [`Position3`](#engine-Position3) · [`Powers`](#engine-Powers) · [`PracticeScenario`](#engine-PracticeScenario) · [`PracticeTurn`](#engine-PracticeTurn) · [`Prefab`](#engine-Prefab) · [`Prefabs`](#engine-Prefabs) · [`Presentation`](#engine-Presentation) · [`Pressure`](#engine-Pressure) · [`Product`](#engine-Product) · [`Project`](#engine-Project) · [`Projected`](#engine-Projected) · [`ProjectileEvent`](#engine-ProjectileEvent) · [`Projection`](#engine-Projection) · [`Pull`](#engine-Pull) · [`Pursuit`](#engine-Pursuit) · [`Query`](#engine-Query) · [`QueryTriggers`](#engine-QueryTriggers) · [`Quote`](#engine-Quote) · [`RailMap`](#engine-RailMap) · [`Rails`](#engine-Rails) · [`Reaction`](#engine-Reaction) · [`ReadyIntent`](#engine-ReadyIntent) · [`Recruit`](#engine-Recruit) · [`RecruitEntry`](#engine-RecruitEntry) · [`Recruits`](#engine-Recruits) · [`Rect`](#engine-Rect) · [`Removal`](#engine-Removal) · [`Resolution`](#engine-Resolution) · [`Response`](#engine-Response) · [`Retry`](#engine-Retry) · [`RetryAid`](#engine-RetryAid) · [`Reward`](#engine-Reward) · [`Rhythm`](#engine-Rhythm) · [`Room`](#engine-Room) · [`RoomVisit`](#engine-RoomVisit) · [`RosterDelta`](#engine-RosterDelta) · [`Rotation`](#engine-Rotation) · [`Round`](#engine-Round) · [`SaveValue`](#engine-SaveValue) · [`SceneData`](#engine-SceneData) · [`SceneSnapshot`](#engine-SceneSnapshot) · [`SceneSnapshots`](#engine-SceneSnapshots) · [`Schedule`](#engine-Schedule) · [`ScoreInput`](#engine-ScoreInput) · [`Sensor`](#engine-Sensor) · [`Shop`](#engine-Shop) · [`Shot`](#engine-Shot) · [`Signal`](#engine-Signal) · [`SignalSink`](#engine-SignalSink) · [`SimulationPhase`](#engine-SimulationPhase) · [`Skill`](#engine-Skill) · [`Slot`](#engine-Slot) · [`Soul`](#engine-Soul) · [`SoulMode`](#engine-SoulMode) · [`SoulMotion`](#engine-SoulMotion) · [`Speech`](#engine-Speech) · [`SpeechFrame`](#engine-SpeechFrame) · [`Spread`](#engine-Spread) · [`SpriteClips`](#engine-SpriteClips) · [`SpriteFrame`](#engine-SpriteFrame) · [`Stage`](#engine-Stage) · [`StageActor`](#engine-StageActor) · [`StateChange`](#engine-StateChange) · [`StateContext`](#engine-StateContext) · [`StateEvents`](#engine-StateEvents) · [`StateMachine`](#engine-StateMachine) · [`StateNode`](#engine-StateNode) · [`StateOptions`](#engine-StateOptions) · [`StateRule`](#engine-StateRule) · [`StateView`](#engine-StateView) · [`StoryAction`](#engine-StoryAction) · [`StoryFacts`](#engine-StoryFacts) · [`Strike`](#engine-Strike) · [`StrikeGrade`](#engine-StrikeGrade) · [`StrikeLane`](#engine-StrikeLane) · [`Subject`](#engine-Subject) · [`SubjectFilter`](#engine-SubjectFilter) · [`SurfaceHit`](#engine-SurfaceHit) · [`TargetReadout`](#engine-TargetReadout) · [`Task`](#engine-Task) · [`TeamTurn`](#engine-TeamTurn) · [`TensionReadout`](#engine-TensionReadout) · [`Text`](#engine-Text) · [`TextArea`](#engine-TextArea) · [`TileAnimation`](#engine-TileAnimation) · [`TileBinding`](#engine-TileBinding) · [`TileBoard`](#engine-TileBoard) · [`TileCell`](#engine-TileCell) · [`TileChange`](#engine-TileChange) · [`TileChunk`](#engine-TileChunk) · [`TileChunks`](#engine-TileChunks) · [`TileCrossing`](#engine-TileCrossing) · [`TileDelta`](#engine-TileDelta) · [`TileEdit`](#engine-TileEdit) · [`TileHit`](#engine-TileHit) · [`TileLayer`](#engine-TileLayer) · [`TileMap`](#engine-TileMap) · [`TilePlane`](#engine-TilePlane) · [`TileProperties`](#engine-TileProperties) · [`TileRequest`](#engine-TileRequest) · [`TileRule`](#engine-TileRule) · [`TileSet`](#engine-TileSet) · [`TiledDecoding`](#engine-TiledDecoding) · [`TiledOptions`](#engine-TiledOptions) · [`Timeline`](#engine-Timeline) · [`TimingChart`](#engine-TimingChart) · [`Topic`](#engine-Topic) · [`Track`](#engine-Track) · [`Transaction`](#engine-Transaction) · [`Transform`](#engine-Transform) · [`Transform3`](#engine-Transform3) · [`Travel`](#engine-Travel) · [`TriggerEdge`](#engine-TriggerEdge) · [`TriggerEvents`](#engine-TriggerEvents) · [`TriggerOptions`](#engine-TriggerOptions) · [`TriggerRule`](#engine-TriggerRule) · [`TriggerSet`](#engine-TriggerSet) · [`TriggerState`](#engine-TriggerState) · [`TriggerTiming`](#engine-TriggerTiming) · [`TurnForecast`](#engine-TurnForecast) · [`UtilityAI`](#engine-UtilityAI) · [`UtilityAction`](#engine-UtilityAction) · [`UtilityEvents`](#engine-UtilityEvents) · [`UtilityOptions`](#engine-UtilityOptions) · [`UtilityScore`](#engine-UtilityScore) · [`Velocity`](#engine-Velocity) · [`Verdict`](#engine-Verdict) · [`ViewOptions`](#engine-ViewOptions) · [`Volley`](#engine-Volley) · [`WaveFactory`](#engine-WaveFactory) · [`WaveFrame`](#engine-WaveFrame) · [`WaveMark`](#engine-WaveMark) · [`WaveReport`](#engine-WaveReport) · [`WaveRun`](#engine-WaveRun) · [`WaveTape`](#engine-WaveTape) · [`WaveTransition`](#engine-WaveTransition) · [`World`](#engine-World) · [`WorldCamera`](#engine-WorldCamera) · [`WorldContext`](#engine-WorldContext) · [`WorldEvents`](#engine-WorldEvents) · [`WorldInput`](#engine-WorldInput) · [`WorldPick`](#engine-WorldPick) · [`WorldSave`](#engine-WorldSave) · [`advanceTime`](#engine-advanceTime) · [`allyEffect`](#engine-allyEffect) · [`beam`](#engine-beam) · [`beat`](#engine-beat) · [`bindEach`](#engine-bindEach) · [`bindQuery`](#engine-bindQuery) · [`bindTiles`](#engine-bindTiles) · [`bindWhen`](#engine-bindWhen) · [`cameraFor`](#engine-cameraFor) · [`canSee`](#engine-canSee) · [`castPose`](#engine-castPose) · [`combineGraze`](#engine-combineGraze) · [`composeWaves`](#engine-composeWaves) · [`continuousGraze`](#engine-continuousGraze) · [`copyValue`](#engine-copyValue) · [`createArena`](#engine-createArena) · [`cursorPoint`](#engine-cursorPoint) · [`curve`](#engine-curve) · [`departureSeal`](#engine-departureSeal) · [`drop`](#engine-drop) · [`easeValue`](#engine-easeValue) · [`engineMessages`](#engine-engineMessages) · [`flatView`](#engine-flatView) · [`gamepadActions`](#engine-gamepadActions) · [`gearSlots`](#engine-gearSlots) · [`glyphOffset`](#engine-glyphOffset) · [`impactTime`](#engine-impactTime) · [`importTiled`](#engine-importTiled) · [`layout`](#engine-layout) · [`loadTiled`](#engine-loadTiled) · [`matchLocale`](#engine-matchLocale) · [`menuPage`](#engine-menuPage) · [`menuReadout`](#engine-menuReadout) · [`objectBody`](#engine-objectBody) · [`openGround`](#engine-openGround) · [`padDirection`](#engine-padDirection) · [`paginate`](#engine-paginate) · [`partyBand`](#engine-partyBand) · [`pickTiles`](#engine-pickTiles) · [`playback`](#engine-playback) · [`playlistOrders`](#engine-playlistOrders) · [`pluginAPI`](#engine-pluginAPI) · [`practiceArena`](#engine-practiceArena) · [`practiceCount`](#engine-practiceCount) · [`practiceName`](#engine-practiceName) · [`practiceTop`](#engine-practiceTop) · [`recruits`](#engine-recruits) · [`regularOutline`](#engine-regularOutline) · [`ring`](#engine-ring) · [`routeActivity`](#engine-routeActivity) · [`sampleCast`](#engine-sampleCast) · [`sceneSubjects`](#engine-sceneSubjects) · [`sequence`](#engine-sequence) · [`sightArea`](#engine-sightArea) · [`spokenBetween`](#engine-spokenBetween) · [`spread`](#engine-spread) · [`spriteGrid`](#engine-spriteGrid) · [`statusReadout`](#engine-statusReadout) · [`targetReadout`](#engine-targetReadout) · [`tensionReadout`](#engine-tensionReadout) · [`tileAt`](#engine-tileAt) · [`tileFrame`](#engine-tileFrame) · [`tileWindow`](#engine-tileWindow) · [`topActivity`](#engine-topActivity) · [`typeset`](#engine-typeset) · [`walking`](#engine-walking) · [`watch`](#engine-watch) · [`worldCamera`](#engine-worldCamera)
 
 ## Canvas 播放器　`project-ultra/player`
 
-[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`ArtMatch`](#player-ArtMatch) · [`ArtSignal`](#player-ArtSignal) · [`AssetStyle`](#player-AssetStyle) · [`Attachment`](#player-Attachment) · [`AttachmentLayer`](#player-AttachmentLayer) · [`AttachmentPose`](#player-AttachmentPose) · [`AttachmentView`](#player-AttachmentView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleLook`](#player-BattleLook) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BoxSkin`](#player-BoxSkin) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Costume`](#player-Costume) · [`CostumeOptions`](#player-CostumeOptions) · [`CostumeView`](#player-CostumeView) · [`Cue`](#player-Cue) · [`DepthContext`](#player-DepthContext) · [`DepthStyle`](#player-DepthStyle) · [`DescriptionView`](#player-DescriptionView) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`DirectorOptions`](#player-DirectorOptions) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FaceMaterial`](#player-FaceMaterial) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`HealthNumberView`](#player-HealthNumberView) · [`HelperView`](#player-HelperView) · [`InventoryCard`](#player-InventoryCard) · [`InventoryCardContext`](#player-InventoryCardContext) · [`InventoryCardStyle`](#player-InventoryCardStyle) · [`InventoryCardView`](#player-InventoryCardView) · [`ListRow`](#player-ListRow) · [`ListStyle`](#player-ListStyle) · [`ListView`](#player-ListView) · [`LookContext`](#player-LookContext) · [`LookOptions`](#player-LookOptions) · [`LookPart`](#player-LookPart) · [`MenuHit`](#player-MenuHit) · [`Mode`](#player-Mode) · [`ModelGeometry`](#player-ModelGeometry) · [`ModelOptions`](#player-ModelOptions) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyFormationContext`](#player-PartyFormationContext) · [`PartyPlacement`](#player-PartyPlacement) · [`PartyPose`](#player-PartyPose) · [`PixelFrames`](#player-PixelFrames) · [`PixelGeometry`](#player-PixelGeometry) · [`PixelHit`](#player-PixelHit) · [`PixelModel`](#player-PixelModel) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`ProjectedView`](#player-ProjectedView) · [`RecordedVoice`](#player-RecordedVoice) · [`ReliefView`](#player-ReliefView) · [`SaveLayout`](#player-SaveLayout) · [`SavePage`](#player-SavePage) · [`SavePointOptions`](#player-SavePointOptions) · [`SceneMotion`](#player-SceneMotion) · [`SceneTrack`](#player-SceneTrack) · [`SceneTrackView`](#player-SceneTrackView) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteAxis`](#player-SpriteAxis) · [`SpriteCache`](#player-SpriteCache) · [`SpriteDirector`](#player-SpriteDirector) · [`SpriteOptions`](#player-SpriteOptions) · [`SpriteRequest`](#player-SpriteRequest) · [`SpriteSample`](#player-SpriteSample) · [`SpriteTrackOptions`](#player-SpriteTrackOptions) · [`SpriteView`](#player-SpriteView) · [`Storyboard`](#player-Storyboard) · [`StoryboardHost`](#player-StoryboardHost) · [`StrikeContext`](#player-StrikeContext) · [`StrikeStyle`](#player-StrikeStyle) · [`StrikeView`](#player-StrikeView) · [`StyleLayer`](#player-StyleLayer) · [`Surface`](#player-Surface) · [`SurfaceStyle`](#player-SurfaceStyle) · [`TargetBadge`](#player-TargetBadge) · [`TargetBadgeView`](#player-TargetBadgeView) · [`TargetCaptionView`](#player-TargetCaptionView) · [`TargetColumn`](#player-TargetColumn) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionLayout`](#player-TensionLayout) · [`TensionPart`](#player-TensionPart) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`ViewSwitch`](#player-ViewSwitch) · [`ViewSwitchContext`](#player-ViewSwitchContext) · [`ViewSwitchPanel`](#player-ViewSwitchPanel) · [`ViewSwitchStyle`](#player-ViewSwitchStyle) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WalkerContext`](#player-WalkerContext) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`applyArt`](#player-applyArt) · [`applyBattleLook`](#player-applyBattleLook) · [`artStyle`](#player-artStyle) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`bindAttachment`](#player-bindAttachment) · [`bindSpriteTrack`](#player-bindSpriteTrack) · [`captionSpace`](#player-captionSpace) · [`costumeFrame`](#player-costumeFrame) · [`createStoryboard`](#player-createStoryboard) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawAsset`](#player-drawAsset) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`drawViewSwitch`](#player-drawViewSwitch) · [`enemyPlacement`](#player-enemyPlacement) · [`enemyPoses`](#player-enemyPoses) · [`enemySlots`](#player-enemySlots) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`fitPixels`](#player-fitPixels) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`inventoryCards`](#player-inventoryCards) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`localSlots`](#player-localSlots) · [`lookFields`](#player-lookFields) · [`lookupArt`](#player-lookupArt) · [`menuHit`](#player-menuHit) · [`music`](#player-music) · [`paintDescription`](#player-paintDescription) · [`paintEntry`](#player-paintEntry) · [`paintHealthNumber`](#player-paintHealthNumber) · [`paintHelper`](#player-paintHelper) · [`paintInventoryCard`](#player-paintInventoryCard) · [`paintSavePoint`](#player-paintSavePoint) · [`paintSceneTrack`](#player-paintSceneTrack) · [`paintStrike`](#player-paintStrike) · [`paintTarget`](#player-paintTarget) · [`paintTargetBadge`](#player-paintTargetBadge) · [`paintTargetCaption`](#player-paintTargetCaption) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`paintTensionFill`](#player-paintTensionFill) · [`paintTensionLabel`](#player-paintTensionLabel) · [`paintViewSwitch`](#player-paintViewSwitch) · [`partyAnchor`](#player-partyAnchor) · [`partyCards`](#player-partyCards) · [`partyPlacement`](#player-partyPlacement) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`prepareSprite`](#player-prepareSprite) · [`present`](#player-present) · [`readBattleLook`](#player-readBattleLook) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`sampleSprite`](#player-sampleSprite) · [`saveHit`](#player-saveHit) · [`saveLayout`](#player-saveLayout) · [`savePoint`](#player-savePoint) · [`scenePose`](#player-scenePose) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`spriteCostume`](#player-spriteCostume) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`switchHit`](#player-switchHit) · [`targetLayout`](#player-targetLayout) · [`tensionLayout`](#player-tensionLayout) · [`tensionLevel`](#player-tensionLevel) · [`toggleAudio`](#player-toggleAudio) · [`traceBoundary`](#player-traceBoundary) · [`unlock`](#player-unlock) · [`viewSwitch`](#player-viewSwitch) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices) · [`walkingPoses`](#player-walkingPoses)
+[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`ArtMatch`](#player-ArtMatch) · [`ArtSignal`](#player-ArtSignal) · [`AssetStyle`](#player-AssetStyle) · [`Attachment`](#player-Attachment) · [`AttachmentLayer`](#player-AttachmentLayer) · [`AttachmentPose`](#player-AttachmentPose) · [`AttachmentView`](#player-AttachmentView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleLook`](#player-BattleLook) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BoxSkin`](#player-BoxSkin) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Costume`](#player-Costume) · [`CostumeOptions`](#player-CostumeOptions) · [`CostumeView`](#player-CostumeView) · [`Cue`](#player-Cue) · [`DepthContext`](#player-DepthContext) · [`DepthStyle`](#player-DepthStyle) · [`DescriptionView`](#player-DescriptionView) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`DirectorOptions`](#player-DirectorOptions) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FaceMaterial`](#player-FaceMaterial) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`HealthNumberView`](#player-HealthNumberView) · [`HelperView`](#player-HelperView) · [`InventoryCard`](#player-InventoryCard) · [`InventoryCardContext`](#player-InventoryCardContext) · [`InventoryCardStyle`](#player-InventoryCardStyle) · [`InventoryCardView`](#player-InventoryCardView) · [`ListRow`](#player-ListRow) · [`ListStyle`](#player-ListStyle) · [`ListView`](#player-ListView) · [`LookContext`](#player-LookContext) · [`LookOptions`](#player-LookOptions) · [`LookPart`](#player-LookPart) · [`MenuHit`](#player-MenuHit) · [`Mode`](#player-Mode) · [`ModelGeometry`](#player-ModelGeometry) · [`ModelOptions`](#player-ModelOptions) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyFormationContext`](#player-PartyFormationContext) · [`PartyPlacement`](#player-PartyPlacement) · [`PartyPose`](#player-PartyPose) · [`PixelFrames`](#player-PixelFrames) · [`PixelGeometry`](#player-PixelGeometry) · [`PixelHit`](#player-PixelHit) · [`PixelModel`](#player-PixelModel) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`ProjectedView`](#player-ProjectedView) · [`ProjectileView`](#player-ProjectileView) · [`RecordedVoice`](#player-RecordedVoice) · [`ReliefView`](#player-ReliefView) · [`SaveLayout`](#player-SaveLayout) · [`SavePage`](#player-SavePage) · [`SavePointOptions`](#player-SavePointOptions) · [`SceneMotion`](#player-SceneMotion) · [`SceneTrack`](#player-SceneTrack) · [`SceneTrackView`](#player-SceneTrackView) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteAxis`](#player-SpriteAxis) · [`SpriteCache`](#player-SpriteCache) · [`SpriteDirector`](#player-SpriteDirector) · [`SpriteOptions`](#player-SpriteOptions) · [`SpriteRequest`](#player-SpriteRequest) · [`SpriteSample`](#player-SpriteSample) · [`SpriteTrackOptions`](#player-SpriteTrackOptions) · [`SpriteView`](#player-SpriteView) · [`Storyboard`](#player-Storyboard) · [`StoryboardHost`](#player-StoryboardHost) · [`StrikeContext`](#player-StrikeContext) · [`StrikeStyle`](#player-StrikeStyle) · [`StrikeView`](#player-StrikeView) · [`StyleLayer`](#player-StyleLayer) · [`Surface`](#player-Surface) · [`SurfaceStyle`](#player-SurfaceStyle) · [`TargetBadge`](#player-TargetBadge) · [`TargetBadgeView`](#player-TargetBadgeView) · [`TargetCaptionView`](#player-TargetCaptionView) · [`TargetColumn`](#player-TargetColumn) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionFlow`](#player-TensionFlow) · [`TensionLayout`](#player-TensionLayout) · [`TensionPart`](#player-TensionPart) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`ViewSwitch`](#player-ViewSwitch) · [`ViewSwitchContext`](#player-ViewSwitchContext) · [`ViewSwitchPanel`](#player-ViewSwitchPanel) · [`ViewSwitchStyle`](#player-ViewSwitchStyle) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WalkerContext`](#player-WalkerContext) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`applyArt`](#player-applyArt) · [`applyBattleLook`](#player-applyBattleLook) · [`artStyle`](#player-artStyle) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`bindAttachment`](#player-bindAttachment) · [`bindSpriteTrack`](#player-bindSpriteTrack) · [`captionSpace`](#player-captionSpace) · [`costumeFrame`](#player-costumeFrame) · [`createStoryboard`](#player-createStoryboard) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawAsset`](#player-drawAsset) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`drawViewSwitch`](#player-drawViewSwitch) · [`enemyPlacement`](#player-enemyPlacement) · [`enemyPoses`](#player-enemyPoses) · [`enemySlots`](#player-enemySlots) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`fitPixels`](#player-fitPixels) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`inventoryCards`](#player-inventoryCards) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`localSlots`](#player-localSlots) · [`lookFields`](#player-lookFields) · [`lookupArt`](#player-lookupArt) · [`menuHit`](#player-menuHit) · [`music`](#player-music) · [`paintDescription`](#player-paintDescription) · [`paintEntry`](#player-paintEntry) · [`paintHealthNumber`](#player-paintHealthNumber) · [`paintHelper`](#player-paintHelper) · [`paintInventoryCard`](#player-paintInventoryCard) · [`paintSavePoint`](#player-paintSavePoint) · [`paintSceneTrack`](#player-paintSceneTrack) · [`paintStrike`](#player-paintStrike) · [`paintTarget`](#player-paintTarget) · [`paintTargetBadge`](#player-paintTargetBadge) · [`paintTargetCaption`](#player-paintTargetCaption) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`paintTensionFill`](#player-paintTensionFill) · [`paintTensionLabel`](#player-paintTensionLabel) · [`paintViewSwitch`](#player-paintViewSwitch) · [`partyAnchor`](#player-partyAnchor) · [`partyCards`](#player-partyCards) · [`partyPlacement`](#player-partyPlacement) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`prepareSprite`](#player-prepareSprite) · [`present`](#player-present) · [`readBattleLook`](#player-readBattleLook) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`sampleSprite`](#player-sampleSprite) · [`saveHit`](#player-saveHit) · [`saveLayout`](#player-saveLayout) · [`savePoint`](#player-savePoint) · [`scenePose`](#player-scenePose) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`spriteCostume`](#player-spriteCostume) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`switchHit`](#player-switchHit) · [`targetLayout`](#player-targetLayout) · [`tensionLayout`](#player-tensionLayout) · [`tensionLevel`](#player-tensionLevel) · [`tensionPoint`](#player-tensionPoint) · [`tensionRange`](#player-tensionRange) · [`toggleAudio`](#player-toggleAudio) · [`traceBoundary`](#player-traceBoundary) · [`unlock`](#player-unlock) · [`viewSwitch`](#player-viewSwitch) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices) · [`walkingPoses`](#player-walkingPoses) · [`wrapProjectile`](#player-wrapProjectile)
 
 ## 创作校验　`project-ultra/author`
 
-[`ArtBinding`](#author-ArtBinding) · [`ArtBook`](#author-ArtBook) · [`ArtOutput`](#author-ArtOutput) · [`ArtRoute`](#author-ArtRoute) · [`ArtSource`](#author-ArtSource) · [`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`Raster`](#author-Raster) · [`ReviewOptions`](#author-ReviewOptions) · [`SpriteAsset`](#author-SpriteAsset) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`artBytes`](#author-artBytes) · [`artLimits`](#author-artLimits) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`copyBinding`](#author-copyBinding) · [`createSpriteAsset`](#author-createSpriteAsset) · [`decodePng`](#author-decodePng) · [`decodeQoi`](#author-decodeQoi) · [`encodePng`](#author-encodePng) · [`encodeQoi`](#author-encodeQoi) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`readArtBook`](#author-readArtBook) · [`readSpriteAsset`](#author-readSpriteAsset) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`reviseSprite`](#author-reviseSprite) · [`routeLimits`](#author-routeLimits) · [`spriteLimits`](#author-spriteLimits) · [`spritePixels`](#author-spritePixels) · [`validateProject`](#author-validateProject)
+[`ArtBinding`](#author-ArtBinding) · [`ArtBook`](#author-ArtBook) · [`ArtOutput`](#author-ArtOutput) · [`ArtRoute`](#author-ArtRoute) · [`ArtSource`](#author-ArtSource) · [`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`Raster`](#author-Raster) · [`ReviewOptions`](#author-ReviewOptions) · [`SpriteAsset`](#author-SpriteAsset) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`artBytes`](#author-artBytes) · [`artLimits`](#author-artLimits) · [`assertInput`](#author-assertInput) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`copyBinding`](#author-copyBinding) · [`createSpriteAsset`](#author-createSpriteAsset) · [`decodePng`](#author-decodePng) · [`decodeQoi`](#author-decodeQoi) · [`encodePng`](#author-encodePng) · [`encodeQoi`](#author-encodeQoi) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`inputChoice`](#author-inputChoice) · [`inputInteger`](#author-inputInteger) · [`inputObject`](#author-inputObject) · [`readArtBook`](#author-readArtBook) · [`readSpriteAsset`](#author-readSpriteAsset) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`reviseSprite`](#author-reviseSprite) · [`routeLimits`](#author-routeLimits) · [`spriteLimits`](#author-spriteLimits) · [`spritePixels`](#author-spritePixels) · [`validateProject`](#author-validateProject)
+
+## 弹幕时间轴　`project-ultra/chart`
+
+[`Channel`](#chart-Channel) · [`Chart`](#chart-Chart) · [`ChartEvent`](#chart-ChartEvent) · [`ChartOptions`](#chart-ChartOptions) · [`Cue`](#chart-Cue) · [`CueKind`](#chart-CueKind) · [`Fire`](#chart-Fire) · [`Frame`](#chart-Frame) · [`Heart`](#chart-Heart) · [`Impact`](#chart-Impact) · [`Mark`](#chart-Mark) · [`Picture`](#chart-Picture) · [`Played`](#chart-Played) · [`Schedule`](#chart-Schedule) · [`Source`](#chart-Source) · [`Write`](#chart-Write) · [`budget`](#chart-budget) · [`channels`](#chart-channels) · [`chartPattern`](#chart-chartPattern) · [`controls`](#chart-controls) · [`createChart`](#chart-createChart) · [`inkForShots`](#chart-inkForShots) · [`newCue`](#chart-newCue) · [`pictureOf`](#chart-pictureOf) · [`readChart`](#chart-readChart) · [`soundKeys`](#chart-soundKeys) · [`writes`](#chart-writes)
 
 ## 可选绘制工具　`project-ultra/kit`
 
@@ -281,6 +285,59 @@ export function readArtBook(value: unknown): ArtBook;
 
 ```ts
 export function checkCatalogs(packs: Readonly<Record<string, Catalog>>, content: unknown, langs?: readonly string[], hasVoice?: (id: number) => boolean): string[];
+```
+
+## [src/author/fields.ts](../src/author/fields.ts)
+
+<a id="author-assertInput"></a>
+
+### `assertInput`
+
+来自 `project-ultra/author`
+
+校验失败时用字段路径抛出 RangeError，并向 TypeScript 传递已知的窄化条件。
+
+```ts
+export function assertInput(ok: unknown, key: string): asserts ok;
+```
+
+<a id="author-inputObject"></a>
+
+### `inputObject`
+
+来自 `project-ultra/author`
+
+读取 JSON 对象，排除数组与空值。保留原引用供调用方逐字段复制。
+
+```ts
+export function inputObject(value: unknown, key: string): Record<string, unknown>;
+```
+
+<a id="author-inputChoice"></a>
+
+### `inputChoice`
+
+来自 `project-ultra/author`
+
+读取指定字符串选项，保留字面量类型。
+
+```ts
+export function inputChoice<T extends string>(list: readonly T[], value: unknown, key: string): T;
+```
+
+<a id="author-inputInteger"></a>
+
+### `inputInteger`
+
+来自 `project-ultra/author`
+
+校验闭区间内的安全整数，不转换字符串、不作四舍五入。
+
+```ts
+export function inputInteger(value: unknown, bounds: readonly [
+    number,
+    number
+], key: string): number;
 ```
 
 ## [src/author/index.ts](../src/author/index.ts)
@@ -655,6 +712,499 @@ export function exportTranslation(project: string, tr: I18n, tag?: string): Tran
 
 ```ts
 export function readTranslation(reference: TranslationFile, data: unknown): TranslationFile;
+```
+
+## [src/chart/aim.ts](../src/chart/aim.ts)
+
+签名中使用的本地类型
+
+```ts
+export type Aim = {
+    x: number;
+    y: number;
+    angle: number;
+    mirror: boolean;
+};
+```
+
+<a id="chart-Impact"></a>
+
+### `Impact`
+
+来自 `project-ultra/chart`
+
+触发一刻的母弹位置与行进方向。angle 使用弧度。
+
+```ts
+export interface Impact extends Point {
+  id: number;
+  angle: number;
+}
+```
+
+## [src/chart/events.ts](../src/chart/events.ts)
+
+<a id="chart-Played"></a>
+
+### `Played`
+
+来自 `project-ultra/chart`
+
+实际执行结果。部分弹体或变形被拒绝时为 partial。
+
+```ts
+export type Played = 'applied' | 'blocked' | 'partial';
+```
+
+<a id="chart-ChartEvent"></a>
+
+### `ChartEvent`
+
+来自 `project-ultra/chart`
+
+user:pier.cue 请求和 user:pier.cued 通知的内容。只有通知含 result。
+
+```ts
+export interface ChartEvent {
+  arena: Arena;
+  source?: number;
+  wave?: number;
+  part: number;
+  origin?: number;
+  impact?: Impact;
+  cue: Cue;
+  result?: Played;
+}
+```
+
+#### `part`
+
+本组编号从零开始。origin 为触发本次反应的母弹编号。
+
+#### `impact`
+
+反应发生时的碰撞坐标与朝向。按值传递，监听器不会改写母弹或其他待发轨。
+
+## [src/chart/image.ts](../src/chart/image.ts)
+
+<a id="chart-Picture"></a>
+
+### `Picture`
+
+来自 `project-ultra/chart`
+
+相对判定框等比适配后再乘缩放。朝向只影响图像，不能用来改变实际撞击和擦弹范围。
+
+```ts
+export interface Picture {
+  source: string;
+  clip: string;
+  turn: (typeof orientations)[number];
+  draw: (typeof blends)[number];
+  scale: number;
+  rate: number;
+}
+```
+
+<a id="chart-pictureOf"></a>
+
+### `pictureOf`
+
+来自 `project-ultra/chart`
+
+查询实际弹体的造型。未绑定图集时返回 undefined。
+
+```ts
+export function pictureOf(b: Bullet): Picture | undefined;
+```
+
+## [src/chart/model.ts](../src/chart/model.ts)
+
+签名中使用的本地类型
+
+```ts
+type Params<T> = Record<keyof T, number>;
+```
+
+<a id="chart-controls"></a>
+
+### `controls`
+
+来自 `project-ultra/chart`
+
+内置心形控制模式。轨道可随接触、定时或其他插件改变控制方式。
+
+```ts
+export const controls: readonly [
+    "free",
+    "gravity",
+    "shot",
+    "dash",
+    "rail",
+    "light",
+    "guard"
+];
+```
+
+<a id="chart-soundKeys"></a>
+
+### `soundKeys`
+
+来自 `project-ultra/chart`
+
+标记轨可传出的音效键。宿主订阅完成事件后自行播放。
+
+```ts
+export const soundKeys: readonly [
+    "none",
+    "bellHigh",
+    "bellLow",
+    "magic",
+    "freeze",
+    "chest",
+    "pulse",
+    "notice",
+    "step",
+    "chuckle",
+    "projector",
+    "shutter",
+    "filmBreak",
+    "railway",
+    "jump",
+    "door",
+    "evade"
+];
+```
+
+<a id="chart-Source"></a>
+
+### `Source`
+
+来自 `project-ultra/chart`
+
+只监听同一攻击者的一条发射轨。每颗母弹只触发此动作一次，limit 是全波上限。
+
+```ts
+export interface Source extends Params<typeof conditionKeys> {
+  from: string;
+  on: (typeof causes)[number];
+  consume: boolean;
+}
+```
+
+<a id="chart-Schedule"></a>
+
+### `Schedule`
+
+来自 `project-ultra/chart`
+
+所有轨道的标识、标题和触发计划。at 用毫秒，chance 用整数百分比。
+
+```ts
+export interface Schedule extends Params<typeof timeKeys> {
+  id: string;
+  title: string;
+  enabled: boolean;
+  when?: Source;
+}
+```
+
+#### `when`
+
+没有来源时 at 从本角色开火前的延迟结束后起算。有来源时 at 表示收到事件后再等多久。
+
+<a id="chart-Fire"></a>
+
+### `Fire`
+
+来自 `project-ultra/chart`
+
+每组从固定位置或移动的起点发射。end 在末组抵达，step 是每组额外旋转角。
+
+```ts
+export interface Fire extends Schedule, Params<typeof fireKeys> {
+  kind: 'fire';
+  anchor: (typeof anchors)[number];
+  aim: (typeof aims)[number];
+  end?: Params<typeof focusKeys>;
+  shape: (typeof shapes)[number];
+  rule: HitRule;
+  paint: (typeof paints)[number];
+  image?: Picture;
+  persistent: boolean;
+  outside: boolean;
+  graze: boolean;
+}
+```
+
+#### `persistent`
+
+保留穿透的弹体，供激光与旋转障碍物使用。
+
+<a id="chart-Frame"></a>
+
+### `Frame`
+
+来自 `project-ultra/chart`
+
+轮廓边数为 0 时恢复矩形。移动、缩放、旋转与轮廓在同一物理场里插值。
+
+```ts
+export interface Frame extends Schedule, Params<typeof frameKeys> {
+  kind: 'frame';
+}
+```
+
+<a id="chart-Heart"></a>
+
+### `Heart`
+
+来自 `project-ultra/chart`
+
+切换控制方式，进入重力模式时还可以设置方向和初速度。
+
+```ts
+export interface Heart extends Schedule, Params<typeof heartKeys> {
+  kind: 'heart';
+  mode: SoulMode;
+  pull: Pull;
+}
+```
+
+<a id="chart-Mark"></a>
+
+### `Mark`
+
+来自 `project-ultra/chart`
+
+在选定的模拟步触发插件、可选声音和一条战斗信号。
+
+```ts
+export interface Mark extends Schedule {
+  kind: 'mark';
+  sound: (typeof soundKeys)[number];
+  send?: {
+      channel: Channel;
+      write: Write;
+  };
+}
+```
+
+<a id="chart-Cue"></a>
+
+### `Cue`
+
+来自 `project-ultra/chart`
+
+一次发射、边界变形、切换控制方式或传出剧情标记。
+
+```ts
+export type Cue = Fire | Frame | Heart | Mark;
+```
+
+<a id="chart-CueKind"></a>
+
+### `CueKind`
+
+来自 `project-ultra/chart`
+
+newCue 接受的轨道种类。
+
+```ts
+export type CueKind = Cue['kind'];
+```
+
+<a id="chart-Chart"></a>
+
+### `Chart`
+
+来自 `project-ultra/chart`
+
+时间轴的可交换表示。duration 用毫秒。多个敌人可以共用一份数据，执行状态相互独立。
+
+```ts
+export interface Chart {
+  grid: boolean;
+  duration: number;
+  cues: Cue[];
+}
+```
+
+#### `grid`
+
+可选的八拍格与时间轴并行。开启时，整波时长取两者较长者。
+
+<a id="chart-createChart"></a>
+
+### `createChart`
+
+来自 `project-ultra/chart`
+
+创建没有轨道的时间轴，默认六秒。grid 留给宿主决定是否同时演奏节拍轨。
+
+```ts
+export const createChart: (duration?: number) => Chart;
+```
+
+<a id="chart-newCue"></a>
+
+### `newCue`
+
+来自 `project-ultra/chart`
+
+用现有列表中尚未使用的标识创建一条轨道。调用方自行修改并插入列表。
+
+```ts
+export function newCue<K extends CueKind>(kind: K, rows: readonly Cue[], at?: number): Extract<Cue, {
+    kind: K;
+}>;
+```
+
+## [src/chart/painter.ts](../src/chart/painter.ts)
+
+<a id="chart-inkForShots"></a>
+
+### `inkForShots`
+
+来自 `project-ultra/chart`
+
+用原画库给发射轨安装可释放的造型插件，缺少图像时保留默认形状。
+
+```ts
+export function inkForShots(book: ArtBook): Plugin;
+```
+
+## [src/chart/read.ts](../src/chart/read.ts)
+
+<a id="chart-budget"></a>
+
+### `budget`
+
+来自 `project-ultra/chart`
+
+按每条来源的最大触发数估算。编辑器可在应用前显示实际超限的对象。
+
+```ts
+export function budget(cues: readonly Cue[]): {
+    shots: number;
+    events: number;
+};
+```
+
+<a id="chart-readChart"></a>
+
+### `readChart`
+
+来自 `project-ultra/chart`
+
+从外部数据构建独立副本。检查字段、循环引用、触发上限和同一波内的最大发射数。失败时用字段路径抛出 RangeError。
+
+```ts
+export function readChart(raw: unknown, path?: string): Chart;
+```
+
+## [src/chart/runtime.ts](../src/chart/runtime.ts)
+
+<a id="chart-ChartOptions"></a>
+
+### `ChartOptions`
+
+来自 `project-ultra/chart`
+
+合奏时由领奏决定空间和能力，所有人仍有各自的子弹、时钟与标记。
+
+```ts
+export interface ChartOptions {
+  damage: number;
+  round: number;
+  actor?: string;
+  wave?: number;
+  mirror?: boolean;
+  lead?: boolean;
+}
+```
+
+<a id="chart-chartPattern"></a>
+
+### `chartPattern`
+
+来自 `project-ultra/chart`
+
+即使复用同一个 Pattern，多次试跑和多个发射来源也不会共享执行进度。
+
+```ts
+export function chartPattern(chart: Chart, o: ChartOptions): Pattern;
+```
+
+## [src/chart/signals.ts](../src/chart/signals.ts)
+
+<a id="chart-channels"></a>
+
+### `channels`
+
+来自 `project-ultra/chart`
+
+标记轨与一幕剧场共用的可选通道名。自定义信号也可直接按轨道标识分派。
+
+```ts
+export const channels: readonly [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P"
+];
+```
+
+<a id="chart-writes"></a>
+
+### `writes`
+
+来自 `project-ultra/chart`
+
+标记携带的三种开关操作。
+
+```ts
+export const writes: readonly [
+    "on",
+    "off",
+    "toggle"
+];
+```
+
+<a id="chart-Channel"></a>
+
+### `Channel`
+
+来自 `project-ultra/chart`
+
+标记传出的通道标识。
+
+```ts
+export type Channel = (typeof channels)[number];
+```
+
+<a id="chart-Write"></a>
+
+### `Write`
+
+来自 `project-ultra/chart`
+
+打开、关闭或反转。读取标记本身没有副作用。
+
+```ts
+export type Write = (typeof writes)[number];
 ```
 
 ## [src/engine/animation.ts](../src/engine/animation.ts)
@@ -1056,9 +1606,9 @@ export class Arena {
   get remaining(): number;
   get shield(): number;
   random(): number;
-  setMode(mode: SoulMode): void;
-  reshape(pose: Partial<BoardPose>, seconds?: number): void;
-  morph(outline?: Outline, seconds?: number): void;
+  setMode(mode: SoulMode): boolean;
+  reshape(pose: Partial<BoardPose>, seconds?: number): boolean;
+  morph(outline?: Outline, seconds?: number): boolean;
   emit(shot: Shot): import("./arena.ts").Bullet;
   get source(): number | undefined;
   within(emitter: Emitter, run: () => void, localTime?: number | undefined): void;
@@ -1132,15 +1682,15 @@ export class Arena {
 
 #### `setMode`
 
-波次中途改变灵魂能力。切换到重力后可用 soul.redirect 重新指定落脚边。
+波次中途改变灵魂能力。请求被拦截时返回 false。切换到重力后可用 soul.redirect 重新指定落脚边。
 
 #### `reshape`
 
-改变框的绝对位置、形状或旋转角。
+改变框的绝对位置、形状或旋转角，返回是否已接受。
 
 #### `morph`
 
-发起可拦截的轮廓渐变。顶点在单位矩形内，清空轮廓时恢复默认战斗框。
+发起可拦截的轮廓渐变。顶点在单位矩形内，清空轮廓时恢复默认战斗框。返回是否已接受。
 
 #### `emit`
 
@@ -1737,6 +2287,7 @@ export type Shot = Point & Emitter & {
     damage?: number;
     reward?: number;
     kind?: string;
+    brush?: string;
     shape?: HitShape;
     angle?: number;
     spin?: number;
@@ -2624,6 +3175,7 @@ export class Combat {
   } | undefined;
   assistants(act: Act): number[];
   preview(command: Command): Plan | undefined;
+  previewTurn(command?: Command, quality?: number | readonly number[]): import("./combat.ts").TurnForecast | undefined;
   canPlan(command: Command): boolean;
   plan(command: Command): boolean;
   undo(): boolean;
@@ -2766,6 +3318,13 @@ export class Combat {
 #### `preview`
 
 不消耗资源地获取计划，包括需要的队友和 TP。
+
+#### `previewTurn`
+
+在副本上试算已选队列，按需追加当前队员的一个候选指令。未调用行动条件、行动、拒绝或受击脚本。
+
+- 参数 `command`　省略时只计算已有队列。无效指令、非选令状态或结果取决于脚本时返回 undefined。
+- 参数 `quality`　本次试算假设的攻击精度。可以传全队单值或按固定队员下标的列表，默认全部正中。
 
 #### `canPlan`
 
@@ -2979,6 +3538,57 @@ export interface RosterDelta {
 export interface DeploymentResult {
   party: RosterDelta;
   enemy: RosterDelta;
+}
+```
+
+## [src/engine/combat/forecast.ts](../src/engine/combat/forecast.ts)
+
+<a id="engine-ForecastStep"></a>
+
+### `ForecastStep`
+
+来自 `project-ultra`
+
+按结算顺序记录一次行动，不返回原始命令的可变参数。
+
+```ts
+export interface ForecastStep {
+  readonly actor: number;
+  readonly action: Command['kind'];
+  readonly target: number;
+  readonly cost: number;
+  readonly gain: number;
+  readonly blocked?: ActionResult['blocked'];
+  readonly changes: readonly Readonly<BattleChange>[];
+}
+```
+
+<a id="engine-TurnForecast"></a>
+
+### `TurnForecast`
+
+来自 `project-ultra`
+
+本次输入及已经确认的指令全部执行后的战场。不包含还没选择的行动、敌方回合和回合末的持续结算。
+
+```ts
+export interface TurnForecast {
+  readonly party: readonly {
+      readonly hp: number;
+      readonly defending: boolean;
+      readonly statuses: readonly Readonly<BattleStatus>[];
+  }[];
+  readonly enemies: readonly {
+      readonly hp: number;
+      readonly mercy: number;
+      readonly tired: boolean;
+      readonly outcome?: Resolution;
+      readonly statuses: readonly Readonly<BattleStatus>[];
+  }[];
+  readonly items: readonly number[];
+  readonly tp: number;
+  readonly won: boolean;
+  readonly steps: readonly ForecastStep[];
 }
 ```
 
@@ -3998,6 +4608,7 @@ export class Encounter {
   get departure(): Readonly<Departure> | undefined;
   get finished(): boolean;
   get targetAction(): "item" | "attack" | "act" | "magic" | "spare" | "defend" | undefined;
+  previewTarget(option?: Option, quality?: number | readonly number[]): import("./combat.ts").TurnForecast | undefined;
   timing?: AttackTrack;
   get lineup(): Lineup;
   get enemies(): readonly import("./index.ts").EnemyLife[];
@@ -4099,6 +4710,13 @@ export class Encounter {
 #### `targetAction`
 
 正在为哪项行动选人。离开选取页面时返回 undefined。
+
+#### `previewTarget`
+
+在选敌或选队友时试算当前目标。传入已显示的选项可以省去重复查询。尚未选择具体行动时没有结果。
+
+- 参数 `option`　目标行，省略时读取光标所在项。
+- 参数 `quality`　普攻假设的准确度，默认正中。
 
 #### `timing`
 
@@ -8203,6 +8821,8 @@ export const engineMessages: {
         "log.restoreTP": string;
         "log.onlyTP": string;
         "error.action": string;
+        "hint.ifPerfect": string;
+        "hint.projected": string;
         "hint.phase": string;
         "hint.phaseWait": {
             other: string;
@@ -8297,6 +8917,8 @@ export const engineMessages: {
         "log.restoreTP": string;
         "log.onlyTP": string;
         "error.action": string;
+        "hint.ifPerfect": string;
+        "hint.projected": string;
         "hint.phase": string;
         "hint.phaseWait": {
             one: string;
@@ -8395,6 +9017,8 @@ export const engineMessages: {
         "log.restoreTP": string;
         "log.onlyTP": string;
         "error.action": string;
+        "hint.ifPerfect": string;
+        "hint.projected": string;
         "hint.phase": string;
         "hint.phaseWait": {
             other: string;
@@ -15665,6 +16289,40 @@ export function drawActivity(c: Ink, events: GameBus): void;
 export function traceBoundary(c: Ink, board: Board): void;
 ```
 
+## [src/player/arena/brushes.ts](../src/player/arena/brushes.ts)
+
+<a id="player-ProjectileView"></a>
+
+### `ProjectileView`
+
+来自 `project-ultra/player`
+
+某一颗弹体和它所在战场的绘制上下文。
+
+```ts
+export type ProjectileView = BoardView & {
+    bullet: Bullet;
+};
+```
+
+<a id="player-wrapProjectile"></a>
+
+### `wrapProjectile`
+
+来自 `project-ultra/player`
+
+只为指定 kind 的弹体包一层画笔。该作用域结束或调用返回函数后自动撤销。
+
+- 参数 `scope`　当前游戏、战斗或插件的作用域。
+- 参数 `kind`　精确匹配 Shot.brush，缺省时匹配 Shot.kind。
+- 参数 `paint`　在战斗框局部坐标中绘制，调用 next() 继续下一层或默认图形。
+- 参数 `priority`　同类画笔中数值高者先执行。全局 layers.projectile 在最外层。
+- **返回值**　解除本次绑定的函数，可反复调用。
+
+```ts
+export function wrapProjectile(scope: GameScope, kind: string, paint: Painter<ProjectileView>, priority?: number): Cancel;
+```
+
 ## [src/player/arena/contacts.ts](../src/player/arena/contacts.ts)
 
 <a id="player-ContactPainter"></a>
@@ -16364,6 +17022,18 @@ export function enemyPlacement(battle: Encounter, index: number, shift?: number,
 
 ## [src/player/battle/gauge-geometry.ts](../src/player/battle/gauge-geometry.ts)
 
+<a id="player-TensionFlow"></a>
+
+### `TensionFlow`
+
+来自 `project-ultra/player`
+
+TP 增加时前沿移动的方向。
+
+```ts
+export type TensionFlow = 'up' | 'down' | 'left' | 'right';
+```
+
 <a id="player-TensionLayout"></a>
 
 ### `TensionLayout`
@@ -16378,11 +17048,16 @@ export interface TensionLayout {
   fill: Rect;
   label?: Rect;
   side: 'left' | 'right' | 'hidden';
+  flow?: TensionFlow;
   baseline: number;
   line: number;
   size: number;
 }
 ```
+
+#### `flow`
+
+省略时自下向上。读数无论朝向都保持正立。
 
 <a id="player-tensionLevel"></a>
 
@@ -16390,10 +17065,34 @@ export interface TensionLayout {
 
 来自 `project-ultra/player`
 
-计算任意百分数对应的水平线。0 在内框底边，100 在顶部。
+把百分数转换为画布上的像素位置。竖槽返回 Y，横槽返回 X。超出范围时取最近端点。
 
 ```ts
-export function tensionLevel({ fill }: TensionLayout, percent: number): number;
+export function tensionLevel({ fill, flow }: TensionLayout, percent: number): number;
+```
+
+<a id="player-tensionPoint"></a>
+
+### `tensionPoint`
+
+来自 `project-ultra/player`
+
+取前沿的中点。例如将跳动的数字、粒子起点或点击区与运动中的槽体绑定。
+
+```ts
+export function tensionPoint(layout: TensionLayout, percent: number): Point;
+```
+
+<a id="player-tensionRange"></a>
+
+### `tensionRange`
+
+来自 `project-ultra/player`
+
+两个读数之间的实际占位，包括反向、空区间和入场中途。
+
+```ts
+export function tensionRange(layout: TensionLayout, from: number, to: number): Rect;
 ```
 
 <a id="player-tensionLayout"></a>
@@ -16436,6 +17135,7 @@ x、y 指槽的左上角。默认预留 36 像素给侧标。时长为秒，0 �
 export interface TensionStyle extends Typeface {
   x?: number;
   y?: number;
+  flow?: TensionFlow;
   width?: number;
   height?: number;
   enter?: number;
@@ -16457,6 +17157,18 @@ export interface TensionStyle extends Typeface {
   meterOnly?: boolean;
 }
 ```
+
+#### `flow`
+
+填充方向。默认 up，横置时沿用同一组厚度与长度，读数仍然正立。
+
+#### `width`
+
+槽体厚度。
+
+#### `height`
+
+槽体长度。竖槽最多 267，横槽最多 544。
 
 #### `income`
 
@@ -16748,6 +17460,8 @@ export interface TargetMeter {
   id: string;
   title: string;
   fraction: number;
+  next?: number;
+  previewNote?: string;
   text: string;
   fill: string;
   empty: string;
@@ -16756,6 +17470,14 @@ export interface TargetMeter {
   locked?: string;
 }
 ```
+
+#### `next`
+
+可选的新位置。按 0 到 1 表达本栏的试算值，主动填写时优先于内置的回合试算。
+
+#### `previewNote`
+
+聚焦此行时加入名牌的预览说明。
 
 #### `limit`
 
@@ -16780,6 +17502,9 @@ export interface TargetStyle extends Typeface {
   accent?: string | false;
   badges?: readonly TargetBadge[];
   meters?: readonly TargetMeter[];
+  forecast?: 'hidden' | 'focused' | 'candidates';
+  gainColor?: string;
+  lossColor?: string;
   meterWidth?: number;
   meterHeight?: number;
   valueSize?: number;
@@ -16801,6 +17526,14 @@ export interface TargetStyle extends Typeface {
 #### `accent`
 
 名字底部的第二种颜色。false 保持纯色。
+
+#### `forecast`
+
+试算当前行动和已选队列。focused 只算选中行，candidates 分别假定选中每个候选。默认关闭。
+
+#### `gainColor`
+
+试算后增加和减少的条纹色。
 
 #### `lockColor`
 
@@ -18771,6 +19504,16 @@ type Value<T> = T extends {
 ```ts
 export const lookFields: Readonly<{
     gauge: Readonly<{
+        flow: Readonly<{
+            readonly kind: "choice";
+            readonly initial: string;
+            readonly values: readonly [
+                "up",
+                "down",
+                "right",
+                "left"
+            ];
+        }>;
         labelSide: Readonly<{
             readonly kind: "choice";
             readonly initial: string;
@@ -18872,6 +19615,23 @@ export const lookFields: Readonly<{
         }>;
     }>;
     target: Readonly<{
+        forecast: Readonly<{
+            readonly kind: "choice";
+            readonly initial: string;
+            readonly values: readonly [
+                "hidden",
+                "focused",
+                "candidates"
+            ];
+        }>;
+        gainColor: Readonly<{
+            readonly kind: "color";
+            readonly initial: string;
+        }>;
+        lossColor: Readonly<{
+            readonly kind: "color";
+            readonly initial: string;
+        }>;
         readout: Readonly<{
             readonly kind: "choice";
             readonly initial: string;
@@ -19483,6 +20243,16 @@ export function pluginKit(): Readonly<{
     readBattleLook: typeof readBattleLook;
     lookFields: Readonly<{
         gauge: Readonly<{
+            flow: Readonly<{
+                readonly kind: "choice";
+                readonly initial: string;
+                readonly values: readonly [
+                    "up",
+                    "down",
+                    "right",
+                    "left"
+                ];
+            }>;
             labelSide: Readonly<{
                 readonly kind: "choice";
                 readonly initial: string;
@@ -19584,6 +20354,23 @@ export function pluginKit(): Readonly<{
             }>;
         }>;
         target: Readonly<{
+            forecast: Readonly<{
+                readonly kind: "choice";
+                readonly initial: string;
+                readonly values: readonly [
+                    "hidden",
+                    "focused",
+                    "candidates"
+                ];
+            }>;
+            gainColor: Readonly<{
+                readonly kind: "color";
+                readonly initial: string;
+            }>;
+            lossColor: Readonly<{
+                readonly kind: "color";
+                readonly initial: string;
+            }>;
             readout: Readonly<{
                 readonly kind: "choice";
                 readonly initial: string;
@@ -19900,6 +20687,8 @@ export function pluginKit(): Readonly<{
     paintTensionLabel: typeof paintTensionLabel;
     tensionLayout: typeof tensionLayout;
     tensionLevel: typeof tensionLevel;
+    tensionPoint: typeof tensionPoint;
+    tensionRange: typeof tensionRange;
     paintStrike: typeof paintStrike;
     paintTarget: typeof paintTarget;
     paintTargetStat: typeof paintTargetStat;
