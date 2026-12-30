@@ -182,6 +182,7 @@
   color: var(--b);
 }
 #talk-results span {
+  overflow-wrap: anywhere;
   margin-right: auto;
   color: var(--b);
 }

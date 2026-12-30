@@ -1,4 +1,5 @@
 /** @file 所有预览都由 Player 绘制。静帧不运行 requestAnimationFrame，试玩不写剧情存档。 */
+import { challenge } from '../project/lineups.ts'
 import { Trials } from './trial.ts'
 import { topActivity, WaveRun, type WaveTape } from '../../engine/index.ts'
 import { Player, unlock, pauseAudio } from '../../player/index.ts'
@@ -72,7 +73,9 @@ function firstRoom(game: ReturnType<typeof makeGame>, id: string) {
 function dialogue(p: Player, line: Line, instant: boolean) {
   if (line !== 'hello') {
     const save = p.game.save()
-    save.world.flags.push('done', line)
+    const guide = p.game.world.room.npcs?.find((n) => n.id === 'guide')
+    const state = challenge(guide?.lines[0]?.choices?.[0]?.encounter)
+    save.world.flags.push(state.set, line === 'safe' ? state.onSpare : state.onDefeat)
     p.game.restore(save)
   }
   const post = p.game.world.npcs.find((n) => n.id === 'guide')!
@@ -129,6 +132,7 @@ export class Stage {
       this.canvas,
       project(draft, pane, view.board.room),
       skin(draft, pane, view.target, view.board),
+      pane === 'battle' ? view.sample.battle : undefined,
     )
     if (pane === 'map') view.board.preview(p.game)
     p.pauseOverlay = false
@@ -153,7 +157,7 @@ export class Stage {
   }
 
   /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
-  play({ draft, index, line, board }: Shot, mode: Mode, resume = false, recording?: WaveTape) {
+  play({ draft, index, line, board, sample }: Shot, mode: Mode, resume = false, recording?: WaveTape) {
     this.stop()
     if (mode === 'record' && !recording) return false
     const fieldTest = mode === 'map' && (board.editing || board.floor.editing)
@@ -161,6 +165,7 @@ export class Stage {
       this.canvas,
       project(draft, mode, board.room),
       fieldTest ? theme : skin(draft, mode),
+      mode === 'battle' ? sample.battle : undefined,
     )
     this.mode = mode
     this.live = p

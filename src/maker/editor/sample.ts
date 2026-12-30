@@ -11,7 +11,8 @@ import {
 } from '../../player/index.ts'
 import { GaugeSample } from './gauge-sample.ts'
 import { motion } from '../../player/effects/motion.ts'
-import { members, firstId, phraseKey } from '../project/members.ts'
+import { firstBattle, hasLineup, onstage, lineupFor } from '../project/lineups.ts'
+import { findRole, firstId, phraseKey } from '../project/members.ts'
 import { showNotices } from '../project/notices.ts'
 import { moveKey } from '../project/reactions.ts'
 import { makeGame } from '../project/game.ts'
@@ -23,6 +24,7 @@ const ok = new Set(['ok'])
 /** @brief 只有取景状态随面板保留。示例中的 TP、伤害、饶恕进度和对白页不会进入剧本。 */
 export class LookSample {
   who = firstId
+  battle = firstBattle
   part: LookPart = 'gauge'
   plain = false
   speakerRule = 0
@@ -43,7 +45,15 @@ export class LookSample {
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
     // 示例中的队员动作只用于取景，避免触发作者编写的应对策略。
-    const cast = members(draft)
+    const id = hasLineup(draft, this.battle) ? this.battle : firstBattle
+    const group = lineupFor(draft, id)
+    // 库中未上场的角色只为取景临时单人试演，保留原场次的规则与配色。
+    if (group && !group.actors.includes(this.who) && findRole(draft, this.who))
+      draft = {
+        ...draft,
+        lineups: draft.lineups!.map((g) => (g.id === id ? { ...g, actors: [this.who] } : g)),
+      }
+    const cast = onstage(draft, id)
     const index = Math.max(
       0,
       cast.findIndex((a) => a.key === this.who),
@@ -61,7 +71,7 @@ export class LookSample {
           }
         : draft,
     )
-    const scene = project.encounters.dusk
+    const scene = project.encounters[id]
     scene.tp = this.at.gauge
     // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
     if (this.part === 'target' || this.part === 'bubble') scene.rules = { ...scene.rules, defendTP: 0 }
@@ -82,7 +92,7 @@ export class LookSample {
     const tr = new I18n(project.locale, playerMessages, project.locales)
     const game = new Game(project, undefined, tr, { role: 'trial' })
     try {
-      const battle = game.encounter('dusk')
+      const battle = game.encounter(id)
       if (this.part === 'target' && rule?.notice)
         showNotices(battle.scope, draft, { actor: key, rule: rule.id })
       this.arrange(battle, index)

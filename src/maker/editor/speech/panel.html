@@ -39,9 +39,11 @@
         <div id="talk-flags"></div>
       </div>
       <div id="talk-results" hidden>
-        <span data-t="talk.state"></span>
+        <span id="talk-result-title" data-t="talk.state"></span>
         <button id="talk-safe" data-t="talk.safe"></button>
         <button id="talk-quiet" data-t="talk.quiet"></button>
+        <button id="talk-pacified" data-t="line.pacified"></button>
+        <button id="talk-frozen" data-t="line.frozen"></button>
         <button id="talk-lost" data-t="talk.lost"></button>
       </div>
       <div id="talk-picks"></div>
@@ -143,6 +145,10 @@
         <label class="talk-check">
           <input id="talk-fight" type="checkbox" />
           <span data-t="talk.challenge"></span>
+        </label>
+        <label id="talk-battle-box" hidden>
+          <span data-t="line.choice"></span>
+          <select id="talk-battle"></select>
         </label>
         <small id="talk-fight-tip" data-t="talk.after"></small>
       </div>

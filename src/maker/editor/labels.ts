@@ -4,6 +4,7 @@ import { climateWords } from './climate-words.ts'
 import { speechLabels } from './speech/words.ts'
 import { roomLabels } from './room-labels.ts'
 import { tuneLabels } from './tune-labels.ts'
+import { lineupLabels } from './lineup-labels.ts'
 import { castLabels } from './cast-labels.ts'
 import { eventLabels } from './art/event-labels.ts'
 import { artLabels } from './art/labels.ts'
@@ -17,6 +18,7 @@ import { languages, type Locale } from '../project/draft.ts'
 
 export const labels = {
   ...castLabels,
+  ...lineupLabels,
   ...tuneLabels,
   ...artLabels,
   ...eventLabels,

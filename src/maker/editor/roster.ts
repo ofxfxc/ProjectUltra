@@ -1,4 +1,6 @@
 /** @file 角色选择是编辑器状态。所有实际编队调整均进入创作器的撤销栈。 */
+import { lineupPanel } from './lineup-panel.ts'
+import { maxCast } from '../project/lineups.ts'
 import { enlist, moveRole, releaseRole, usedBy } from '../casting.ts'
 import { capacity, firstId, members, parts, entrances, staging, type Part } from '../project/members.ts'
 import { partBounds } from '../project/limits.ts'
@@ -11,6 +13,7 @@ import { numeric } from './numeric.ts'
 /** @brief 同名角色也能通过当前位置区分。切换面板时仍用固定 ID 跟踪对象。 */
 export function rosterPanel(s: Session, rules: RulePanel) {
   const tune = tuningPanel(s)
+  const schedule = lineupPanel(s)
   const selectors = [select('foe'), select('look-foe')]
   const direction = select('foe-direction'),
     conduct = select('conduct')
@@ -24,7 +27,7 @@ export function rosterPanel(s: Session, rules: RulePanel) {
     const current = s.foe
     try {
       s.edit((d) => {
-        const id = enlist(d, copy)
+        const id = enlist(d, copy, s.battle)
         if (id) s.focusFoe(id)
       })
     } catch (error) {
@@ -60,6 +63,7 @@ export function rosterPanel(s: Session, rules: RulePanel) {
   })
   let prior = ''
   return () => {
+    schedule()
     tune()
     const { draft: d, tr, foe } = s
     const cast = members(d)
@@ -76,11 +80,13 @@ export function rosterPanel(s: Session, rules: RulePanel) {
     fault.hidden = true
     for (const node of selectors) node.value = foe
     el('look-foe-row').hidden = el('foe-group').hidden = keys.length === 1
-    button('foe-add').disabled = button('foe-copy').disabled = keys.length >= capacity
+    button('foe-add').disabled = button('foe-copy').disabled =
+      keys.length >= (d.lineups ? maxCast : capacity)
     button('foe-earlier').disabled = at <= 0
     button('foe-later').disabled = at >= keys.length - 1
     const ref = usedBy(d, foe)
-    button('foe-remove').disabled = foe === firstId || !!ref
+    button('foe-remove').disabled =
+      foe === firstId || !!ref || !!d.lineups?.some((g) => g.actors.includes(foe))
     el('foe-main').hidden = foe !== firstId
     const link = button('foe-ref')
     link.hidden = !ref

@@ -5,6 +5,7 @@ import { district, type District } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
+import { firstBattle, hasLineup } from '../project/lineups.ts'
 import { firstId, findRole } from '../project/members.ts'
 import type { Draft } from '../project/draft.ts'
 import type { Target } from '../project/placement.ts'
@@ -88,6 +89,12 @@ export class Session {
   }
 
   /** @brief 只保留选中的编号，撤销、重做或换位后重新取得对应的角色实例。 */
+  get battle() {
+    return this.sample.battle
+  }
+  set battle(id: string) {
+    this.sample.battle = id
+  }
   foe = firstId
   personal = false
   /** @brief 选敌与气泡可绑定单人。其它组件仍只编辑全局外观。 */
@@ -110,6 +117,7 @@ export class Session {
     this.sample.who = id
     this.sample.remaining = undefined
     this.sample.tired = false
+    this.sample.sealed = false
     this.sample.speakerRule = 0
     this.sample.at.bubble = 1
   }
@@ -137,6 +145,7 @@ export class Session {
       this.board.reset(homeId)
       this.target = 'spawn'
     }
+    if (!hasLineup(this.draft, this.battle)) this.battle = firstBattle
     if (!findRole(this.draft, this.foe)) this.focusFoe(firstId)
     this.sample.plain = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)
@@ -169,6 +178,7 @@ export class Session {
 
   private selectStory() {
     this.personal = false
+    this.battle = firstBattle
     this.sample.alone = false
     this.board.reset()
     this.focusFoe(firstId)

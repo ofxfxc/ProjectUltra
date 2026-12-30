@@ -1,0 +1,82 @@
+<div id="lineup-head" class="rule-line" hidden>
+  <select id="lineup" data-hint="line.select"></select>
+  <button id="lineup-add" data-t="line.add"></button>
+</div>
+<details id="lineups">
+  <summary data-t="line.tab"></summary>
+  <div class="sheet" id="lineup-start">
+    <small data-t="line.auto"></small>
+    <button id="lineup-enable" data-t="line.enable"></button>
+  </div>
+  <div class="sheet" id="lineup-editor" hidden>
+    <div class="rule-line">
+      <label>
+        <span data-t="line.name"></span>
+        <input id="lineup-name" type="text" />
+      </label>
+      <button data-t="remove" id="lineup-remove"></button>
+    </div>
+    <small id="lineup-ref" hidden></small>
+    <div class="line-header">
+      <span data-t="line.order"></span>
+      <output id="line-count"></output>
+    </div>
+    <div id="lineup-slots"></div>
+    <div class="rule-line" id="lineup-more">
+      <select id="lineup-choice" data-hint="line.addRole"></select>
+      <button id="lineup-include" data-t="line.more"></button>
+    </div>
+    <small data-t="line.shift"></small>
+    <div class="pair">
+      <label>
+        <span data-t="line.mode"></span>
+        <select id="lineup-mode"></select>
+      </label>
+      <label>
+        <span data-t="line.menu"></span>
+        <select id="lineup-menu"></select>
+      </label>
+    </div>
+    <label>
+      <span data-t="line.tp"></span>
+      <select id="lineup-tp"></select>
+    </label>
+    <details id="settle">
+      <summary data-t="line.after"></summary>
+      <div class="sheet">
+        <label>
+          <span data-t="line.when"></span>
+          <select id="settle-when"></select>
+        </label>
+        <div class="pair">
+          <label>
+            <span data-t="piece.gift"></span>
+            <select id="settle-pay"></select>
+          </label>
+          <label id="settle-amount-box"><span data-t="piece.amount"></span></label>
+        </div>
+        <div class="pair">
+          <label>
+            <span data-t="piece.write"></span>
+            <select id="settle-send"></select>
+          </label>
+          <label>
+            <span data-t="piece.channel"></span>
+            <select id="settle-letter"></select>
+          </label>
+        </div>
+        <label class="line-check">
+          <input type="checkbox" id="settle-repeat" />
+          <span data-t="line.repeat"></span>
+        </label>
+        <small data-t="line.once"></small>
+      </div>
+    </details>
+    <small data-t="line.next"></small>
+  </div>
+</details>
+<div id="lineup-cast" class="line-header" hidden>
+  <span data-t="line.cast"></span>
+  <output id="cast-count"></output>
+</div>
+<small id="lineup-lock" hidden></small>

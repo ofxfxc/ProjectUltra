@@ -92,9 +92,12 @@ export class Recital {
     this.world.step(1 / 60, idle, tap)
     return true
   }
-  finish(result: 'safe' | 'quiet' | 'lost') {
+  finish(result: 'safe' | 'quiet' | 'lost' | 'pacified' | 'frozen') {
     if (this.preview || !this.world.encounter) return false
-    this.world.resume(result !== 'lost', result === 'safe')
+    this.world.resume(result !== 'lost', result === 'safe' || result === 'pacified', {
+      pacified: result === 'pacified',
+      frozen: result === 'frozen',
+    })
     return true
   }
   dispose() {

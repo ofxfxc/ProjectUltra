@@ -172,3 +172,76 @@ body[data-look]:has(#blocking[open]) #game:active {
   color: var(--dim);
   opacity: 0.66;
 }
+
+#lineups summary {
+  font-size: 14px;
+  color: var(--dim);
+  cursor: pointer;
+}
+#lineups[open] > summary,
+#settle[open] > summary {
+  margin-bottom: 10px;
+  color: var(--a);
+}
+#lineup-head select,
+#lineup-enable {
+  color: var(--a);
+}
+#lineup-editor label,
+#lineup-editor .rule-line {
+  min-width: 0;
+}
+#lineup-editor .rule-line > label {
+  flex: 1;
+}
+#lineup-editor .rule-line {
+  align-items: end;
+}
+#lineup-editor select,
+#lineup-editor input[type='text'] {
+  width: 100%;
+  min-width: 0;
+}
+#lineup-slots {
+  display: grid;
+  gap: 4px;
+}
+.line-seat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 36px);
+  gap: 4px;
+}
+.line-seat button:first-child {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line-seat [aria-pressed='true'] {
+  color: var(--a);
+  border-color: var(--a);
+}
+.line-header,
+.cast .line-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.line-header {
+  justify-content: space-between;
+}
+.line-header output {
+  color: var(--a);
+}
+.cast .line-check input {
+  margin: 0;
+}
+#settle {
+  padding-block: 10px;
+  border-block: 1px solid var(--edge);
+}
+#lineup-ref {
+  color: var(--b);
+}

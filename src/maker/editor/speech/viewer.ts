@@ -2,6 +2,7 @@
 import { advanceTime } from '../../../engine/index.ts'
 import { DialogueBox, pauseAudio, unlock } from '../../../player/index.ts'
 import { createTheme } from '../../../kit/index.ts'
+import { battleTitle, lineupFor } from '../../project/lineups.ts'
 import { channels, type Channel } from '../../project/signals.ts'
 import { drawMap } from '../../project/map.ts'
 import { button, el, select, options, setText } from '../dom.ts'
@@ -58,7 +59,7 @@ export class Viewer {
     button('talk-test').onclick = () => this.load(true, true)
     button('talk-edit').onclick = () => this.load()
     button('talk-step').onclick = () => this.continue()
-    for (const result of ['safe', 'quiet', 'lost'] as const)
+    for (const result of ['safe', 'quiet', 'pacified', 'frozen', 'lost'] as const)
       button('talk-' + result).onclick = () => {
         if (this.run?.finish(result)) this.play()
       }
@@ -104,7 +105,7 @@ export class Viewer {
     this.canvas.onclick = null
     this.canvas.onkeydown = null
     this.ending.onchange = null
-    for (const id of ['hear', 'test', 'edit', 'step', 'safe', 'quiet', 'lost'])
+    for (const id of ['hear', 'test', 'edit', 'step', 'safe', 'quiet', 'pacified', 'frozen', 'lost'])
       button('talk-' + id).onclick = null
     el('talk-flags').replaceChildren()
     el('talk-picks').replaceChildren()
@@ -209,6 +210,15 @@ export class Viewer {
       node.setAttribute('aria-pressed', String(current ? r.active(c) : this.flags.has(c)))
     }
     el('talk-results').hidden = !fight
+    if (r.world.encounter) {
+      const d = this.session.draft
+      const table = lineupFor(d, r.world.encounter)?.settlement
+      setText(
+        el('talk-result-title'),
+        tr('talk.state') + ' · ' + battleTitle(d, r.world.encounter, this.book.locale),
+      )
+      for (const id of ['pacified', 'frozen'] as const) button('talk-' + id).hidden = !table?.[id]
+    }
     const choices = current && line && this.box.complete ? line.choices : []
     el('talk-picks').replaceChildren(
       ...choices.map((v, i) => {

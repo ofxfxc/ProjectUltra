@@ -1,4 +1,6 @@
 /** @file 右侧编辑栏。重复输入只更新计数器、导航和试样，不替换正在使用输入法的控件。 */
+import { battlePicker } from '../lineup-choice.ts'
+import { firstBattle } from '../../project/lineups.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { ranges } from '../../project/limits.ts'
 import { channels, writes, type Channel, type Write } from '../../project/signals.ts'
@@ -180,9 +182,18 @@ export function fields(s: Session, b: Book, sync: Sync) {
     })
     sync()
   }
+  const choose = select('talk-battle')
+  choose.onchange = () => {
+    b.act((d) => {
+      if (choose.value === firstBattle) delete d.battle
+      else d.battle = choose.value
+    })
+    sync()
+  }
   fight.onchange = () => {
     b.act((d) => {
       d.challenge = fight.checked
+      if (!fight.checked) delete d.battle
     })
     sync()
   }
@@ -220,6 +231,9 @@ export function fields(s: Session, b: Book, sync: Sync) {
     wire.value = b.action.send?.channel ?? 'A'
     wire.disabled = !b.action.send
     fight.checked = !!b.action.challenge
+    const multiple = (s.draft.lineups?.length ?? 0) > 1
+    el('talk-battle-box').hidden = !multiple || !fight.checked
+    if (multiple) battlePicker(choose, s.draft, b.action.battle)
     el('talk-fight-tip').hidden = !row.challenge && !a?.challenge
   }
 }

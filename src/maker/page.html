@@ -606,6 +606,14 @@
               <span data-t="behavior"></span>
               <select id="behavior"></select>
             </label>
+            <label id="hunt-battle-box" hidden>
+              <span data-t="line.hunt"></span>
+              <select id="hunt-battle"></select>
+            </label>
+            <label id="talkBattle-battle-box" hidden>
+              <span data-t="line.guide"></span>
+              <select id="talkBattle-battle"></select>
+            </label>
             <div>
               <small data-t="location"></small>
               <div id="positions" class="pair"></div>
@@ -839,6 +847,7 @@
         </div>
         <div class="pane" id="battle" hidden>
           <div class="cast">
+            <!-- LINEUPS -->
             <div class="rule-line">
               <select id="foe" data-hint="cast.who"></select>
               <button id="foe-add" data-t="cast.add"></button>

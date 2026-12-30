@@ -48,8 +48,10 @@ export async function makerPage(kit) {
   })
   const styles = await makerStyles()
   const art = await readFile('src/maker/editor/art/panel.html', 'utf8')
+  const lineups = await readFile('src/maker/editor/lineup.html', 'utf8')
   const speech = await readFile('src/maker/editor/speech/panel.html', 'utf8')
   const markup = (await readFile('src/maker/page.html', 'utf8'))
+    .replace('<!-- LINEUPS -->', () => lineups)
     .replace('<!-- ART -->', () => art)
     .replace('<!-- SPEECH -->', () => speech)
   const page = markup

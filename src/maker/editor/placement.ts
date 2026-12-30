@@ -1,4 +1,6 @@
 /** @file 地图编辑。指针操作按整次拖动撤销，滑杆也能完全通过键盘操作。 */
+import { battlePicker } from './lineup-choice.ts'
+import { firstBattle } from '../project/lineups.ts'
 import { stroke } from './stroke.ts'
 import type { Point } from '../../engine/index.ts'
 import {
@@ -49,6 +51,14 @@ export class PlacementUI {
     this.rooms = roomPanel(s)
     this.floor = new FloorPanel(s)
     this.objects = new PiecePanel(s)
+    for (const key of ['hunt', 'talkBattle'] as const) {
+      const field = select(key + '-battle')
+      field.onchange = () =>
+        s.editPage(({ map }) => {
+          if (field.value === firstBattle) delete map[key]
+          else map[key] = field.value
+        })
+    }
     const behavior = select('behavior')
     behavior.onchange = () =>
       s.editPage(({ map }) => {
@@ -221,6 +231,13 @@ export class PlacementUI {
       setText(pin.lastElementChild as HTMLElement, s.tr(k))
     }
     el('overlap').hidden = true
+    for (const key of ['hunt', 'talkBattle'] as const) {
+      const show =
+        (s.draft.lineups?.length ?? 0) > 1 &&
+        (key === 'hunt' ? map.behavior !== 'absent' : map.guide !== false)
+      el(key + '-battle-box').hidden = !show
+      if (show) battlePicker(select(key + '-battle'), s.draft, map[key])
+    }
     el('pursuit').hidden = map.behavior !== 'chase'
     setText(
       el('paths-tip'),
