@@ -86,6 +86,31 @@ export const beacon: EncounterSpec = {
 - **阶段**　每个 `gate` 限制当前生命下限与饶恕上限。达到任一门槛并满足 `rounds` 后，在这一波结束时最多前进一段。门槛解除前不会进入疲倦。`enemy.stage` 和 `stageTurns` 从 0 开始。
 - **状态**　同一 `id` 的状态会刷新。`turns` 按敌方回合计数，`shield` 抵消伤害，`regen` 正数回复、负数持续扣血，`harmful` 允许净化。`downTurns` 大于零时倒地成员可在若干轮后重新起身。
 
+### 在选敌和 TP 变化时触发演出
+
+`targetReadout(battle)` 给出当前的行动、选令者、目标阵营、原始索引、实例 ID、HP、饶恕和疲惫。传入第二个参数 `battle.options[i]` 可以读取另一行。`menu:target` 在首次打开、换人、读数改变和退出时发出，离开时 `current` 为空，事件目标为刚离开的 ID。同名敌人可以独立响应。要拦截打开和确认，用 `menu:open` 与 `menu:before`。
+
+`tensionReadout(battle)` 分开提供已结算量 `total`、逐条扣费和封顶后的可用量 `available`、当前光标预览 `cost` 和黑暗状态 `darkness`。`battle:tp` 报告初值和后续变化。判断某个数值是否跨过门槛时，比较前后值，防止预览变化重复触发。这里在第一次选中指定敌人时播放一次提示，在预算跨过 50 时通知其他组件。
+
+```ts
+import type { Encounter } from 'project-ultra'
+
+export function react(b: Encounter) {
+  const scope = b.scope
+  scope.on('menu:target', ({ data: { current, previous } }) => {
+    if (current?.side !== 'enemy' || current.id !== 'west') return
+    if (previous?.side !== current.side || previous.id !== current.id)
+      scope.emit('user:notice', { action: current.action }, current.id)
+  })
+  scope.on('battle:tp', ({ data: { current, previous } }) => {
+    if (previous && previous.available < 50 && current.available >= 50)
+      scope.emit('user:charged', { actor: b.combat.actor }, b.id)
+  })
+}
+```
+
+在 `battle:start` 或更早安装监听就能收到初始读数。晚安装可直接读取快照。逻辑读数跟随操作与模拟步提交。绘制和查询没有事件副作用。逐条演出中，画面可滞后于实际结算。[选敌与预算测试](../tests/readout.test.mjs)
+
 ## 怪物如何一起行动
 
 0.6 版让每名活跃敌人各自决定一次。先查敌人自身的 `brain`，然后是 `moves`，再到遭遇的 `strategy`。第一个已定义的来源负责决策，显式返回 `undefined` 表示休息，只给 `lines` 可以单独发言。都没有配置时按回合与原始敌人索引轮换 `waves`，同波重复的攻击每路错开 0.25 秒。旧项目若希望没有策略时只由一人发起攻击，设置 `wavePolicy: 'shared'`。

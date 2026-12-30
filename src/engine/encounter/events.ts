@@ -1,4 +1,5 @@
 /** @file 战斗各阶段的拦截点与通知。 */
+import type { TensionReadout, TargetReadout } from './readout.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../combat.ts'
 import type { Intent, AttackIntent, TeamTurn, WaveReport } from './model.ts'
@@ -70,6 +71,10 @@ export interface EnemyLife {
 
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
+  /** @brief 进入战斗或已结算 TP、预留余额、消耗预览、黑暗状态变化。重绘不触发。 */
+  'battle:tp': { battle: Encounter; previous?: TensionReadout; current: TensionReadout }
+  /** @brief 打开目标页、移动至另一目标、目标读数变化或退出选取。离开时 current 为空。 */
+  'menu:target': { battle: Encounter; previous?: TargetReadout; current?: TargetReadout }
   /** @brief 敌人实例已完成初始化。可挂载当前个体的行为。 */
   'enemy:enter': EnemyLife
   /** @brief 敌人离场，个体作用域即将清理。可读取离场原因。 */

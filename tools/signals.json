@@ -161,6 +161,12 @@
     "en": "The battle update completed.",
     "ja": "戦闘の更新が終わりました。"
   },
+  "battle:tp": {
+    "target": "battle.id",
+    "cancel": false,
+    "en": "Battle starts or TP, committed balance, cost preview or darkness changes.",
+    "ja": "戦闘開始時や TP、予約後の残高、消費予告、暗闇の変化を通知します。"
+  },
   "bullet:before": {
     "target": "shot.source / arena.source",
     "cancel": true,
@@ -336,6 +342,12 @@
     "cancel": true,
     "en": "Before a parent command opens a list. Intercept or change its children.",
     "ja": "親コマンドの一覧を開く直前。中止や子項目の変更ができます。"
+  },
+  "menu:target": {
+    "target": "actor / agent.id",
+    "cancel": false,
+    "en": "A target is selected, its readings change or selection ends. The final current is absent.",
+    "ja": "対象を選び、数値が変わり、または選択を終えると通知します。終了時は current が空です。"
   },
   "npc:before": {
     "target": "npc.id",

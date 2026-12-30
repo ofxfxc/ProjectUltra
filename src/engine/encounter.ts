@@ -1,3 +1,10 @@
+import { Readouts } from './encounter/readout.ts'
+export {
+  targetReadout,
+  tensionReadout,
+  type TensionReadout,
+  type TargetReadout,
+} from './encounter/readout.ts'
 import { Exclusive } from './events/exclusive.ts'
 import { Lifecycle } from './encounter/lifecycle.ts'
 import { CommandTree, type Row } from './encounter/tree.ts'
@@ -70,6 +77,7 @@ export interface EncounterContext {
  */
 export class Encounter {
   private readonly stepping = new Exclusive()
+  private readonly readouts = new Readouts()
   readonly combat: Combat
   readonly events: GameBus
   readonly scope: GameScope
@@ -158,6 +166,10 @@ export class Encounter {
     return this.stage === 'won' || this.stage === 'lost' || this.stage === 'escaped'
   }
   private action: (typeof actions)[number] = 'attack'
+  /** @brief 正在为哪项行动选人。离开选取页面时返回 undefined。 */
+  get targetAction() {
+    return this.stage === 'target' ? this.action : undefined
+  }
   private detail = 0
   private target = 0
   /** @brief 当前攻击时序。保留到下一次结算，方便回看各队员成绩。 */
@@ -216,6 +228,7 @@ export class Encounter {
     if (this.started || this.scope.disposed) return
     this.started = true
     this.lifecycle.start()
+    this.readouts.publish(this)
   }
 
   /** @brief 释放此战斗注册的临时监听与计时器。 */
@@ -333,6 +346,7 @@ export class Encounter {
       )
     } finally {
       this.leaving = false
+      this.readouts.publish(this)
     }
   }
 
@@ -341,7 +355,7 @@ export class Encounter {
     if (this.scope.disposed || !['command', 'branch', 'detail', 'target'].includes(this.stage))
       return false
     const actor = this.combat.actor
-    return (
+    const accepted =
       this.events.request(
         'plan:before',
         { battle: this, actor, command: { ...command } },
@@ -351,7 +365,8 @@ export class Encounter {
         },
         command.kind,
       ) ?? false
-    )
+    this.readouts.publish(this)
+    return accepted
   }
 
   private acceptPlan(request: PlanRequest) {
@@ -464,6 +479,7 @@ export class Encounter {
       this.cursor = index
       const event = this.selection(index, option)
       this.events.emit('menu:focus', event, event.key)
+      this.readouts.publish(this)
     }
     return true
   }
@@ -559,6 +575,7 @@ export class Encounter {
       } else this.submit({ kind: this.action, target: this.target })
     }
     this.events.emit('menu:after', event, event.key)
+    this.readouts.publish(this)
   }
 
   /** @brief 逐级后退，到达根菜单后尝试撤回上一位队员的计划。 */
@@ -586,6 +603,7 @@ export class Encounter {
       },
       path.at(-1) ?? stage,
     )
+    this.readouts.publish(this)
   }
 
   private judge(dt: number, confirmed: boolean) {
@@ -651,6 +669,7 @@ export class Encounter {
       return
     if (!Number.isFinite(input.dt) || input.dt < 0 || interrupted()) return
     this.advance(input)
+    this.readouts.publish(this)
     if (this.events.wants('battle:step')) this.events.emit('battle:step', input, this.id)
   }
 
