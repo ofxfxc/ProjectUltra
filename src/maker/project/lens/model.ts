@@ -1,6 +1,7 @@
 /** @file 剧本镜头以逻辑像素、角度和毫秒记录，编译时换成核心相机使用的弧度与秒。 */
 import type { CameraMove, Rect } from '../../../engine/index.ts'
 import type { GardenTile } from '../../../kit/index.ts'
+import type { TrackSettings } from './track.ts'
 import type { PatchKey } from '../ground.ts'
 
 export const lensLimits = {
@@ -31,6 +32,8 @@ export type Shot = Record<keyof typeof lensLimits, number> & {
   when?: PatchKey
   unless?: boolean
   lock?: boolean
+  /** @brief 省略时直接跟随领队。follow 控制该目标在构图中的权重。 */
+  track?: TrackSettings
 }
 
 /** @brief 同一套物件、地面和碰撞在几个视角间共用。抬高只改外观，碰撞由地图画笔选择。 */

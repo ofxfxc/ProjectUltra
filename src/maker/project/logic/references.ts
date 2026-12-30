@@ -31,10 +31,16 @@ export function missing(page: District, rule: RoomRule) {
   return [...absent]
 }
 
-/** @brief 复制房间时，条件和动作都跟随新物件，包括箱中生成的奖励。 */
-export function remapRules(rules: RoomRule[], ids: ReadonlyMap<string, string>) {
+/** @brief 复制房间时，跟拍对象、条件与动作一同改用新物件的标识。 */
+export function remapRules(
+  rules: RoomRule[],
+  ids: ReadonlyMap<string, string>,
+  lens?: District['lens'],
+) {
   const swaps = new Map(ids)
   for (const [a, b] of ids) swaps.set(a + '-prize', b + '-prize')
+  for (const { track } of lens?.shots ?? [])
+    if (track) track.actor = swaps.get(track.actor) ?? track.actor
   for (const rule of rules)
     for (const item of [...rule.tests, ...rule.actions]) {
       if ('actor' in item) item.actor = swaps.get(item.actor) ?? item.actor

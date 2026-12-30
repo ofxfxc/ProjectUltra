@@ -1,4 +1,5 @@
 /** @file 校验嵌在房间里的镜头清单。只保留受支持的数值和颜色，不执行剧本脚本。 */
+import { readTrack } from './track.ts'
 import { gardenTiles } from '../../../kit/index.ts'
 import { integer, object, pick, valid } from '../schema.ts'
 import { patchKeys } from '../ground.ts'
@@ -42,6 +43,7 @@ function readShot(v: unknown, i: number, used: Set<string>): Shot {
       h: integer(z.h, [1, 432 - y], at + '.zone.h'),
     }
   }
+  if (row.track !== undefined) shot.track = readTrack(row.track, at + '.track')
   const conditional = !!(shot.when || shot.zone)
   valid(i > 0 || !conditional, at + '.default')
   if (row.unless !== undefined) {

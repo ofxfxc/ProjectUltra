@@ -74,7 +74,7 @@ function duplicate(d: Draft, from: string, origin: District, room: Annex) {
     route.to = room.id
     if (route.anchor) route.anchor = ids.get(route.anchor)
   }
-  if (room.logic) remapRules(room.logic, ids)
+  remapRules(room.logic ?? [], ids, room.lens)
   room.pieces = copied
 }
 export type BuildRoom = 'pair' | 'blank' | 'copy'

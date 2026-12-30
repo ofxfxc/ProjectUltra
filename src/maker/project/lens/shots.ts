@@ -9,6 +9,7 @@ import {
   type GameScope,
 } from '../../../engine/index.ts'
 import type { LensPlan, Shot } from './model.ts'
+import { LensAim } from './aim.ts'
 import { gateName } from '../ground-story.ts'
 
 const rad = Math.PI / 180
@@ -49,15 +50,19 @@ export function watchShots(plan: LensPlan, w: World, scope: GameScope) {
   const rig = new CameraRig(scope, { id: 'pier/' + w.room.id, phases: ['world', 'dialogue', 'scene'] })
   const d = new CameraDirector(rig, plan.shots.map(compile))
   const lookup = new Map(plan.shots.map((s) => [s.id, s]))
+  let aim = new LensAim(w, rig)
   let from = 0,
     follow = 0
   const sample = (id: string, t: number) => {
     const s = lookup.get(id)
-    follow = from + ((s?.follow ?? 0) / 100 - from) * easeValue(t, s?.ease ?? 'smooth')
+    const k = easeValue(t, s?.ease ?? 'smooth')
+    follow = from + ((s?.follow ?? 0) / 100 - from) * k
+    aim.blend(k)
   }
   scope.on('camera:start', ({ data }) => {
     if (data.camera !== rig) return
     from = follow
+    aim.start(lookup.get(data.id))
     sample(data.id, data.progress)
   })
   scope.on('camera:step', ({ data }) => {
@@ -67,21 +72,26 @@ export function watchShots(plan: LensPlan, w: World, scope: GameScope) {
     if (data.camera === rig && data.reason === 'complete') sample(data.id, 1)
   })
   rig.effects.patch(
-    (p) =>
-      !follow
-        ? p
-        : {
-            ...p,
-            x: p.x + (w.hero.x - p.x) * follow,
-            y: p.y + (w.hero.y - p.y) * follow,
-          },
+    (p) => {
+      if (!follow) return p
+      const point = aim.point
+      return {
+        ...p,
+        x: p.x + (point.x - p.x) * follow,
+        y: p.y + (point.y - p.y) * follow,
+        z: p.z + (point.z - p.z) * follow,
+      }
+    },
     scope,
     -100,
   )
   w.snapshots.bind(
     'pier/camera',
     {
-      save: () => ({ version: 1, from, follow, camera: d.save() }),
+      save: () => {
+        const tracking = aim.save()
+        return { version: 1, from, follow, camera: d.save(), ...(tracking ? { tracking } : {}) }
+      },
       restore: (value) => {
         if (
           !value ||
@@ -92,7 +102,10 @@ export function watchShots(plan: LensPlan, w: World, scope: GameScope) {
         )
           return false
         const fraction = (n: unknown): n is number => typeof n === 'number' && n >= 0 && n <= 1
-        if (!fraction(value.from) || !fraction(value.follow) || !d.restore(value.camera)) return false
+        const next = aim.decode(value.tracking, lookup)
+        if (!next || !fraction(value.from) || !fraction(value.follow) || !d.restore(value.camera))
+          return false
+        aim = next
         from = value.from
         follow = value.follow
         return true
@@ -105,6 +118,14 @@ export function watchShots(plan: LensPlan, w: World, scope: GameScope) {
     d.update(w)
   }
   scope.on('world:step', update, { priority: 50 })
+  scope.on('world:step', ({ data }) => aim.tick(data.dt), { priority: 40 })
+  scope.on(
+    'simulation:step',
+    ({ data }) => {
+      if (data.phase === 'scene' || data.phase === 'dialogue') aim.tick(data.dt)
+    },
+    { priority: -50 },
+  )
   scope.on('script:after', update)
   scope.on('game:restore', update)
   scope.on(

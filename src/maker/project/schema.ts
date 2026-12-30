@@ -35,3 +35,13 @@ export function translated(value: unknown, length: number, key: string): Transla
   }
   return result
 }
+
+/** @brief 房间里可由规则、镜头和物件引用的角色标识。发起交互时排除队伍本身。 */
+export function readActor(value: unknown, path: string, target = false) {
+  const call = typeof value === 'string' && /^(guide|stray|prop-[a-z0-9]{1,24}(-prize)?)$/.test(value)
+  valid(
+    typeof value === 'string' && (call || (!target && (value === '$hero' || value === '$ally1'))),
+    path,
+  )
+  return value
+}

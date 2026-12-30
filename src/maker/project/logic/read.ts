@@ -1,6 +1,6 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
 import { gardenTiles } from '../../../kit/index.ts'
-import { object, valid, pick, integer } from '../schema.ts'
+import { object, valid, pick, integer, readActor as actor } from '../schema.ts'
 import { channels, writes } from '../signals.ts'
 import { patchKeys } from '../ground.ts'
 import { facings } from '../route.ts'
@@ -29,14 +29,6 @@ function bool(value: unknown, path: string) {
 }
 function id(value: unknown, path: string) {
   valid(typeof value === 'string' && /^[a-z][a-z0-9_-]{0,39}$/.test(value), path)
-  return value
-}
-function actor(value: unknown, path: string, target = false) {
-  const call = typeof value === 'string' && /^(guide|stray|prop-[a-z0-9]{1,24}(-prize)?)$/.test(value)
-  valid(
-    typeof value === 'string' && (call || (!target && (value === '$hero' || value === '$ally1'))),
-    path,
-  )
   return value
 }
 function box(raw: unknown, at: string) {
