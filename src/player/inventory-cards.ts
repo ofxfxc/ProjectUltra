@@ -1,4 +1,5 @@
 /** @file 地图菜单的队员卡与翻页。当前成员来自面板条目的关联，不假设列表顺序等于队伍下标。 */
+import { memberInk } from './battle/colors.ts'
 import type { Game, PanelPage } from '../engine/index.ts'
 import type { Skin } from './battle.ts'
 import { frame, text, type Ink } from './paint.ts'
@@ -53,7 +54,7 @@ export function inventoryCards(game: Game, page: PanelPage, focus = -1, browse =
 export function paintInventoryCard(c: Ink, card: InventoryCard, skin: Skin, t: number) {
   const { game: g, index, focused, style } = card
   const hero = g.party[index]
-  const color = style.color || skin.colors[index] || '#eee'
+  const color = style.color || memberInk(skin, index) || '#eee'
   const { x, y, w, h } = style
   c.save()
   try {

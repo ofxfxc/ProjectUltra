@@ -40,6 +40,9 @@ export const colors: Palette[] = [
   { ...steel, a: '#14636c', b: '#119e83', m: '#5df5b5', w: '#ccffcf', z: '#fe833b' },
 ]
 
+/** @brief 对应三套风帽的状态栏、战斗与换装界面主色。 */
+export const envoyInks = ['#ffab79', '#beadff', '#67e4ef'] as const
+
 const guestColors: Palette[] = [
   { ...steel, a: '#6e337c', b: '#95488e', m: '#ef9269', w: '#ffe3a5', z: '#ffeb9e' },
   { ...steel, a: '#252b67', b: '#5a5fc0', m: '#a796f4', w: '#ffcfff', z: '#68f1ff' },

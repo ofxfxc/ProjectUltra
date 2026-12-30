@@ -1,3 +1,4 @@
+import { memberInk } from './battle/colors.ts'
 import { actionPose, type ActionPose } from './effects/windup.ts'
 import { layers } from './layers.ts'
 import { ease, entrance } from './battle/entrance.ts'
@@ -30,6 +31,8 @@ export type PartyPose =
 /** @brief 可替换的美术接口。默认战斗布局按在场人数排列，超过三人使用多列。 */
 export interface Skin {
   colors: string[]
+  /** @brief 超出 colors 长度的队员依次循环使用这些颜色，可用于临时援军。 */
+  extraColors?: readonly string[]
   /** @brief 自定义绘制弹体或叠加调试判定。训练与剧情共用。 */
   arena?: ArenaView
   bubbles?: BubbleTheme
@@ -83,7 +86,7 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
     const slot = slots.indexOf(i)
     if (slot < 0) return { x: -256, y: 0 }
     const hero = s.pose.heroes[i]
-    const color = skin.colors[i] ?? '#f2fbff'
+    const color = memberInk(skin, i) ?? '#f2fbff'
     const active =
       i === s.actor &&
       (b.stage === 'command' ||
@@ -269,6 +272,10 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
         else grid(c, time, 272)
       })
       const s = motion(b, time)
+      const colors =
+        skin.extraColors?.length && b.combat.party.length > skin.colors.length
+          ? b.combat.party.map((_, i) => memberInk(skin, i) ?? '#fff')
+          : skin.colors
       c.save()
       c.beginPath()
       c.rect(0, 0, 768, 271)
@@ -276,9 +283,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       drawGauge(view, s, skin.gauge)
       const heroes = members(c, b, s, time, skin)
       const foes = enemies(c, b, s, time, skin)
-      layers.impact.draw(b.events, { ...view, heroes, foes }, () =>
-        impact(c, b, heroes, foes, skin.colors),
-      )
+      layers.impact.draw(b.events, { ...view, heroes, foes }, () => impact(c, b, heroes, foes, colors))
       if (b.stage === 'speech') balloon(c, b, foes, skin.bubbles)
       const wave = b.waveFrame
       if (wave && b.arena) {
@@ -292,7 +297,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
           partyCard(c, b, s, skin, time, band.index, band),
         )
       layers.commands.draw(b.events, view, () =>
-        commands(c, b, story, s.pose.lines, skin.colors, time, skin.targets, skin.strike),
+        commands(c, b, story, s.pose.lines, colors, time, skin.targets, skin.strike),
       )
     } finally {
       c.restore()

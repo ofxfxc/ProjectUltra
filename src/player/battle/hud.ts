@@ -1,3 +1,4 @@
+import { memberInk } from './colors.ts'
 import { partyBand, type Encounter } from '../../engine/index.ts'
 import type { Skin } from '../battle.ts'
 import { actionSymbol } from '../commands.ts'
@@ -36,7 +37,7 @@ export function partyCard(
   const active = i === s.actor
   const picking = active && b.stage === 'command'
   const hit = b.injuredParty.includes(i) && b.flash > 0
-  const color = hit ? '#ff5e73' : !hero.hp ? '#a387b2' : (skin.colors[i] ?? '#fff')
+  const color = hit ? '#ff5e73' : !hero.hp ? '#a387b2' : (memberInk(skin, i) ?? '#fff')
   const y = picking ? 237 : active ? 263 : 271
   const h = 326 - y
   c.fillStyle = hit ? '#360617' : '#000'

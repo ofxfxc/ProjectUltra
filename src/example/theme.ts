@@ -3,7 +3,7 @@ import { mailKinds, paperBullet } from './tide/paper.ts'
 import { drawPost, postalBubbles } from './tide/operators.ts'
 import { callBullet, drawOperator, relayBubbles, relayKinds } from './relay/art.ts'
 import type { Skin, Theme } from '../player/index.ts'
-import { drawParty } from '../kit/party.ts'
+import { drawParty, envoyInks } from '../kit/party.ts'
 import { drawEnemy } from '../kit/moth.ts'
 import { drawMap, portrait } from './map.ts'
 import { scene } from './scenes.ts'
@@ -68,4 +68,5 @@ export const theme: Theme = {
   drawMap,
   worldMusic: (g) => (g.world.room.id === 'vault' ? 'quiet' : 'world'),
   colors: ['#42eaff', '#ff56b1', '#63f4a6'],
+  extraColors: envoyInks,
 }

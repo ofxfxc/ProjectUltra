@@ -16,7 +16,7 @@
 
 ## 可选绘制工具　`project-ultra/kit`
 
-[`Cast`](#kit-Cast) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`facet`](#kit-facet) · [`frame`](#kit-frame) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle) · [`walkerFrame`](#kit-walkerFrame)
+[`Cast`](#kit-Cast) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`envoyInks`](#kit-envoyInks) · [`facet`](#kit-facet) · [`frame`](#kit-frame) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle) · [`walkerFrame`](#kit-walkerFrame)
 
 ## [src/author/aseprite.ts](../src/author/aseprite.ts)
 
@@ -12092,7 +12092,7 @@ export function drawPrompt(c: Ink, g: Game): void;
 
 来自 `project-ultra/kit`
 
-可局部替换的三人小队主题，角色槽位 0–2，NPC 头像键 guide。
+可局部替换的主题。前三名角色有各自造型，更多成员使用旅人配色，NPC 头像键为 guide。
 
 ```ts
 export function createTheme(overrides?: Partial<Theme>): Theme;
@@ -12124,6 +12124,22 @@ export function drawEnemy(c: Ctx, _i: number, x: number, y: number, time: number
 
 ```ts
 type Palette = Readonly<Record<string, string>>;
+```
+
+<a id="kit-envoyInks"></a>
+
+### `envoyInks`
+
+来自 `project-ultra/kit`
+
+对应三套风帽的状态栏、战斗与换装界面主色。
+
+```ts
+export const envoyInks: readonly [
+    "#ffab79",
+    "#beadff",
+    "#67e4ef"
+];
 ```
 
 <a id="kit-drawParty"></a>
@@ -12515,6 +12531,7 @@ export type PartyPose = 'idle' | 'guard' | 'hit' | 'attack' | 'ko' | 'walk' | 'c
 ```ts
 export interface Skin {
   colors: string[];
+  extraColors?: readonly string[];
   arena?: ArenaView;
   bubbles?: BubbleTheme;
   gauge?: TensionStyle;
@@ -12527,6 +12544,10 @@ export interface Skin {
   background?(c: Ink, time: number, encounter: Encounter): void;
 }
 ```
+
+#### `extraColors`
+
+超出 colors 长度的队员依次循环使用这些颜色，可用于临时援军。
 
 #### `arena`
 

@@ -57,3 +57,15 @@ test('访客的地图帧与肖像使用战斗配色，四向、眨眼、说话�
     else globalThis.document = original
   }
 })
+
+test('显式指定的队员颜色优先，未覆盖的访客按可选配色表循环', async () => {
+  const { memberInk } = await import('../src/player/battle/colors.ts')
+  const { createTheme } = await import('../src/kit/index.ts')
+  const theme = createTheme()
+  assert.equal(memberInk(theme, 0), theme.colors[0])
+  assert.notEqual(memberInk(theme, 3), memberInk(theme, 4))
+  assert.equal(memberInk(theme, 3), memberInk(theme, 9))
+  assert.equal(memberInk({ colors: ['red', 'blue'], extraColors: ['gold'] }, 1), 'blue')
+  assert.equal(memberInk({ colors: ['red', 'blue'], extraColors: ['gold'] }, 2), 'gold')
+  assert.equal(memberInk({ colors: ['#fff'] }, 2), undefined)
+})

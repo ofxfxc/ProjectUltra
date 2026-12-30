@@ -7,14 +7,14 @@ import { tower, light } from './art/tower.ts'
 import { island } from './art/island.ts'
 import { Pixel, layer } from './art/pixel.ts'
 import { drawCast } from './cast.ts'
-import { drawParty } from './party.ts'
+import { drawParty, envoyInks } from './party.ts'
 import { drawPortrait } from './walkers.ts'
 import { drawEnemy } from './moth.ts'
 import { keeper } from './sprites.ts'
 
 export { type Ink, stamp, glint, frame, text, grid, outlined, glow } from '../player/paint.ts'
 export { drawCast, type Prop, type Cast } from './cast.ts'
-export { drawParty } from './party.ts'
+export { drawParty, envoyInks } from './party.ts'
 export { drawEnemy } from './moth.ts'
 export { walkerFrame, drawWalker, drawPortrait } from './walkers.ts'
 export { keeper, beacon } from './sprites.ts'
@@ -52,10 +52,11 @@ export function drawPrompt(c: Ink, g: Game) {
   text(c, 'Z  ' + g.i18n.resolve(n.name), x, y, 19, '#ffdb63', 'center', 154)
 }
 
-/** @brief 可局部替换的三人小队主题，角色槽位 0–2，NPC 头像键 guide。 */
+/** @brief 可局部替换的主题。前三名角色有各自造型，更多成员使用旅人配色，NPC 头像键为 guide。 */
 export function createTheme(overrides: Partial<Theme> = {}): Theme {
   return {
     colors: ['#42eaff', '#ff56b1', '#63f4a6'],
+    extraColors: envoyInks,
     drawParty,
     drawEnemy(c, i, x, y, t, mercy, _b, pose) {
       drawEnemy(c, i, x, y, t, mercy, ['hurt', 'frozen', 'defeated'].includes(pose.state), pose.tired)
@@ -73,7 +74,7 @@ export function createTheme(overrides: Partial<Theme> = {}): Theme {
       if (key === 'guide') {
         c.scale(1.9, 1.9)
         keeper(c, 0, speaking ? 30 + Math.round(Math.sin(t * 22) * 2) : 30, t)
-      } else drawPortrait(c, Math.max(0, Math.min(2, Number.parseInt(key, 10) || 0)), t, speaking, mood)
+      } else drawPortrait(c, Math.max(0, Number.parseInt(key, 10) || 0), t, speaking, mood)
       c.restore()
     },
     ...overrides,
