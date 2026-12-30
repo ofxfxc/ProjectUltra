@@ -24,14 +24,7 @@ function extension(battle: Encounter, scope: GameScope) {
 }
 
 function stationRoom(w: World, scope: GameScope) {
-  if (!w.has('relay.arrived'))
-    scope.on(
-      'world:step',
-      () => {
-        if (!w.dialogue && !w.has('relay.arrived')) w.interact('arrival')
-      },
-      { once: true },
-    )
+  if (!w.dialogue && !w.has('relay.arrived')) w.interact('arrival')
   // 物证可能稍后才出现，也可能从存档恢复。进入视野才触发，不能隔空读出战果。
   watch(
     w,

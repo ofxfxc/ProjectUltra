@@ -62,7 +62,14 @@ export class Narration {
     else if (script.shop) world.events.emit('shop:open', { world, id: script.shop }, script.shop)
     else if (!script.active) {
       this.script = undefined
-      world.events.emit('dialogue:end', { world, npc }, npc)
+      // 前一段脚本已经退出，结束回调可以安全地把发言权交给另一个对象。
+      const busy = this.busy
+      this.busy = false
+      try {
+        world.events.emit('dialogue:end', { world, npc }, npc)
+      } finally {
+        this.busy = busy
+      }
     }
   }
 
@@ -71,8 +78,9 @@ export class Narration {
     const world = this.world
     this.busy = true
     try {
+      const scene = world.scene
       const event = world.events.emit('npc:before', { world, npc, source }, npc.id)
-      if (event.cancelled) return false
+      if (event.cancelled || scene.disposed) return false
       const script = (this.script = new Conversation(npc, progress, true))
       world.events.emit('npc:interact', { world, npc, source }, npc.id)
       script.begin()

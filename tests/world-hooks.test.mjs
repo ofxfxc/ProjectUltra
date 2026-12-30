@@ -237,3 +237,57 @@ test('损坏进度按阶段报告故障，拒绝时保持原来的房间、战�
     assert.equal(scene.disposed, false)
   }
 })
+
+test('离场、撤销和入场连续修改目的地。关门不会卡住落点，进门可立即开始对话', () => {
+  const w = new World([room, { ...far, solids: [{ x: 27, y: 95, w: 6, h: 10, requires: 'barrier' }] }])
+  const log = []
+  w.registerPrefab('parcel', { name: 'Mail', lines: [{ text: 'New owner' }] })
+  w.events.on(
+    'room:leave',
+    ({ data: { to } }) => {
+      log.push(w.place({ id: 'gift', prefab: 'parcel', x: 62, y: 100, room: to }))
+      w.record({ set: 'barrier' })
+    },
+    { once: true },
+  )
+  w.scene.own(() => log.push(w.place({ id: 'receipt', prefab: 'parcel', x: 80, y: 100, room: 'far' })))
+  w.events.on(
+    'room:enter',
+    () => {
+      log.push(w.interact('gift'))
+      log.push(w.travel('dock'))
+    },
+    { once: true },
+  )
+  w.events.on('dialogue:end', () => log.push(w.interact('receipt')), { once: true })
+  assert.ok(w.travel('far'))
+  assert.equal(w.dialogue.text, 'New owner')
+  assert.deepEqual(
+    w.npcs.map((n) => n.id),
+    ['gift', 'receipt'],
+  )
+  assert.equal(w.room.solids.length, 0)
+  press(w)
+  assert.deepEqual(log, [true, true, true, false, true])
+  assert.equal(w.dialogue.text, 'New owner')
+  press(w)
+  assert.equal(w.dialogue, undefined)
+  w.step(0.4, new Set(['right']), none)
+  assert.equal(w.room.solids.length, 1)
+  assert.deepEqual(w.events.diagnostics.issues, [])
+})
+test('跳转和输入回调打开的对白不会被旧确认键跳过，也不会重新激活离场角色', () => {
+  const w = new World([
+    { ...room, npcs: [npc([{ text: 'old' }])] },
+    { ...far, npcs: [npc([{ text: 'new' }])] },
+  ])
+  w.scene.on('npc:before', () => w.travel('far'))
+  press(w)
+  assert.equal(w.room.id, 'far')
+  assert.equal(w.dialogue, undefined)
+  w.scene.on('world:input', () => w.interact('bell'), { once: true })
+  press(w)
+  assert.equal(w.dialogue.text, 'new')
+  press(w)
+  assert.equal(w.dialogue, undefined)
+})

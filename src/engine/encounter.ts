@@ -577,13 +577,21 @@ export class Encounter {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('无效的战斗步长')
     if (this.scope.disposed) return
     if (routeActivity(this.events, dt, held, pressed, pointer)) return
+    const stage = this.stage,
+      path = this.path,
+      actor = this.combat.actor
+    const interrupted = () =>
+      this.scope.disposed ||
+      !!topActivity(this.events) ||
+      this.stage !== stage ||
+      this.path !== path ||
+      this.combat.actor !== actor
     advanceTime(this.events, dt, 'battle')
-    if (topActivity(this.events)) return
-    if (this.scope.disposed) return
+    if (interrupted()) return
     const input: BattleInput = { battle: this, dt, held, pressed, pointer }
     if (this.events.wants('battle:input') && this.events.emit('battle:input', input, this.id).cancelled)
       return
-    if (!Number.isFinite(input.dt) || input.dt < 0 || this.scope.disposed) return
+    if (!Number.isFinite(input.dt) || input.dt < 0 || interrupted()) return
     this.advance(input)
     if (this.events.wants('battle:step')) this.events.emit('battle:step', input, this.id)
   }

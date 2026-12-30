@@ -157,3 +157,21 @@ test('本地定时器完成活动时撤销同一长帧后面的回调；多次�
   assert.deepEqual(log, [])
   assert.equal(topActivity(b.events), undefined)
 })
+
+test('在输入事件中压入活动时，原界面不会处理启动它的同一次确认', () => {
+  const b = enter()
+  b.scope.on('battle:input', () => new Activity(b.scope, { id: 'gate', duration: 0.1 }), { once: true })
+  b.step(0.04, off, ok)
+  assert.equal(topActivity(b.events).id, 'gate')
+  assert.equal(b.stage, 'command')
+  b.step(0.2, off, ok)
+  assert.equal(b.stage, 'command')
+  b.step(0.1, off, ok)
+  assert.equal(b.stage, 'target')
+  const g = new Game(project)
+  const x = g.world.hero.x
+  g.scope.on('world:input', () => new Activity(g.scope, { id: 'alarm', duration: 0.1 }), { once: true })
+  g.step(0.1, new Set(['left']), off)
+  assert.equal(g.world.hero.x, x)
+  assert.equal(topActivity(g.events).id, 'alarm')
+})

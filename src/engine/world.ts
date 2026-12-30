@@ -95,7 +95,11 @@ export class World {
   readonly interactions: Pipeline<Interaction, { world: World; npc: NPC; distance: number }>
   private location: GameScope
   private readonly narration: Narration
-  private moving = false
+  private moving?: 'leaving' | 'entering'
+  /** @brief 当前场景是否已经派发入场事件且尚未释放。 */
+  get active() {
+    return this.ready && !this.location.disposed
+  }
   private ready = false
   /** @brief 房间切换和读档时自动结束的本地作用域。 */
   get scene() {
@@ -149,21 +153,22 @@ export class World {
       for (const n of room.npcs ?? []) if (n.interaction !== undefined) checkInteraction(n.interaction)
       const ids = room.npcs?.map((n) => n.id) ?? []
       if (new Set(ids).size !== ids.length) throw Error('房间中有重复的 NPC ID ' + room.id)
-      if (!validPoint(room, room.spawn)) throw Error('出生点越界或被遮挡 ' + room.id)
+      if (!validPoint(permanent(room), room.spawn)) throw Error('出生点越界或被遮挡 ' + room.id)
       this.rooms.set(room.id, room)
     }
     for (const room of rooms) {
       for (const exit of room.exits ?? []) {
         const destination = this.rooms.get(exit.to)
         if (!destination) throw Error('找不到目标房间 ' + exit.to)
-        if (exit.spawn && !validPoint(destination, exit.spawn)) throw Error('出口落点无效 ' + exit.to)
+        if (exit.spawn && !validPoint(permanent(destination), exit.spawn))
+          throw Error('出口落点无效 ' + exit.to)
       }
     }
     this.forms = new Map(Object.entries(context.prefabs ?? {}))
     this.objects = new Objects(this.rooms, this.forms)
     this.field = new Field(rooms[0], this.progress)
-    this.field.refresh()
     this.party = new Party(followerCount, this.room, this.npcs)
+    this.field.refresh(this.party)
     this.location = new EventScope(this.events, 'room/' + this.room.id)
     if (!context.deferStart) this.activate()
   }
@@ -346,15 +351,18 @@ export class World {
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void {
     if (!Number.isFinite(dt) || dt < 0 || this.location.disposed) return
     if (routeActivity(this.events, dt, held, pressed)) return
+    const scene = this.scene,
+      line = this.lineRevision
+    const interrupted = () => scene.disposed || line !== this.lineRevision || !!topActivity(this.events)
     advanceTime(this.events, dt, 'world')
-    if (topActivity(this.events)) return
+    if (interrupted()) return
     const input = { world: this, dt, held, pressed }
     if (
       this.events.wants('world:input') &&
       this.events.emit('world:input', input, this.room.id).cancelled
     )
       return
-    if (!Number.isFinite(input.dt) || input.dt < 0) return
+    if (!Number.isFinite(input.dt) || input.dt < 0 || interrupted()) return
     this.advance(input.dt, input.held, input.pressed)
     this.field.refresh(this.party)
     if (this.events.wants('world:step')) this.events.emit('world:step', input, this.room.id)
@@ -385,9 +393,10 @@ export class World {
       const exit =
         this.party.move(delta, held, this.room, npcs, this.progress) ??
         this.patrols.step(delta, this.hero, npcs, this.signal)
+      if (scene.disposed || this.script?.active || topActivity(this.events)) return
       if (sample) {
         this.events.emit('world:motion', { world: this, dt: delta }, this.room.id)
-        if (scene.disposed || this.script?.active) return
+        if (scene.disposed || this.script?.active || topActivity(this.events)) return
         npcs = this.npcs
       }
       if (!exit) continue
@@ -405,7 +414,7 @@ export class World {
   /** @brief 由脚本主动与可见对象交互。距离和按键限制只作用于手动交互。 */
   interact(id: string) {
     const npc = this.npcs.find((n) => n.id === id)
-    if (!npc || this.moving || this.script?.active) return false
+    if (!npc || this.moving === 'leaving' || this.script?.active || this.scene.disposed) return false
     this.party.stop()
     this.origin = undefined
     const ok = this.narration.interact(npc, 'script', this.progress)
@@ -422,7 +431,7 @@ export class World {
   travel(id: string, spawn?: Point, facing?: Direction) {
     if (this.moving || this.script?.active || this.location.disposed) return false
     const from = this.room.id
-    this.moving = true
+    this.moving = 'leaving'
     try {
       const request = this.events.emit(
         'room:before',
@@ -432,22 +441,27 @@ export class World {
       if (request.cancelled) return false
       const room = this.objects.room(request.data.to)
       if (!room) return false
-      const at = request.data.spawn ?? room.spawn
+      const at = { ...(request.data.spawn ?? room.spawn) }
       const dir = request.data.facing ?? room.facing ?? 'down'
       const field = new Field(room, this.progress)
       field.refresh()
       if (!validPoint(field.room, at) || !['left', 'right', 'up', 'down'].includes(dir)) return false
+      const before = this.objects
       this.events.emit('room:leave', request.data, from)
       this.location.dispose()
-      this.field = field
+      // 离场监听和清理函数可以向目的地投递物体或切换地形。此后以新队伍占位判断延迟关门。
+      this.field =
+        before === this.objects ? field : new Field(this.objects.room(room.id)!, this.progress)
       this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
+      this.field.refresh(this.party)
       this.narration.script = undefined
       this.location = new EventScope(this.events, 'room/' + room.id)
       this.ready = false
+      this.moving = 'entering'
       this.activate('travel', from)
       return true
     } finally {
-      this.moving = false
+      this.moving = undefined
     }
   }
 
