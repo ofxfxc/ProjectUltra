@@ -58,3 +58,23 @@ test('无效网页或未来格式不能替换剧本，空白台词只保存在�
   assert.equal(issue(d).reason, 'braces')
   assert.deepEqual(importFile(JSON.stringify(d)), d)
 })
+test('显式携带的插件与剧本分离，导入时只取剧本，重名文件按导出顺序写入工程', () => {
+  const draft = fresh('zh-CN')
+  const files = [
+    { name: '同名.js', code: 'export default {} // secret-01 </ScRiPt>' },
+    { name: '同名.js', code: '// secret-02\nexport default () => []' },
+  ]
+  const html = gamePage(draft, kit, files)
+  const copy = importFile(html)
+  assert.ok(!JSON.stringify(copy).includes('secret-'))
+  assert.ok(!gamePage(copy, kit).includes('secret-'))
+  assert.ok(html.includes('secret-01'))
+  assert.ok(!html.includes('</ScRiPt>'))
+  const archive = unzipSync(gameArchive(draft, kit, files))
+  const paths = JSON.parse(strFromU8(archive['plugins.json']))
+  assert.deepEqual(paths, ['001.mjs', '002.mjs'])
+  assert.equal(strFromU8(archive['index.html']), html)
+  assert.ok(!strFromU8(archive['src/draft.json']).includes('secret-'))
+  paths.forEach((name, i) => assert.equal(strFromU8(archive['plugins/' + name]), files[i].code))
+  assert.throws(() => gameArchive(draft, kit, [{ name: '../src/main.js', code: 'fail' }]))
+})
