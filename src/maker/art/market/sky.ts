@@ -20,7 +20,7 @@ import {
 } from './ink.ts'
 
 export const moonX = 224
-const colours = [
+const twilight = [
   '#110f32',
   '#191344',
   '#221a58',
@@ -36,7 +36,22 @@ const colours = [
   '#ffce87',
 ]
 const line = [0, 7, 14, 21, 28, 34, 42, 49, 57, 64, 69, 74, 79, 89]
-function canopy(p: Pixel) {
+const midnight = [
+  '#080921',
+  '#090b28',
+  '#0b0e31',
+  '#101239',
+  '#11133f',
+  '#141646',
+  '#191b50',
+  '#22205d',
+  '#302867',
+  '#41357b',
+  '#53408c',
+  '#685099',
+  '#8361a2',
+]
+function canopy(p: Pixel, colours: string[], late: boolean) {
   for (let n = 0; n < colours.length; n++) {
     const y = line[n],
       end = line[n + 1]
@@ -48,16 +63,17 @@ function canopy(p: Pixel) {
       }
   }
   const rnd = random(937)
-  for (let i = 0; i < 253; i++) {
+  for (let i = 0; i < (late ? 119 : 253); i++) {
     const x = 3 + Math.floor(rnd() * 378),
       y = 3 + Math.floor(rnd() * 57)
-    const color = rnd() < 0.45 ? colours[5 + Math.floor(y / 11)] : [lilac, mist, sky, rose][i % 4]
+    const color =
+      rnd() < (late ? 0.72 : 0.45) ? colours[5 + Math.floor(y / 11)] : [lilac, mist, sky, rose][i % 4]
     if (i % 16 === 1) p.star(x, y, i % 3 ? 1 : 2, color)
     else p.rect(x, y, 1, 1, color)
   }
 }
 
-function moon(p: Pixel, x: number, y: number) {
+function moon(p: Pixel, x: number, y: number, colours: string[]) {
   for (const [i, c] of [
     '#674098',
     '#9553a1',
@@ -97,10 +113,10 @@ function moon(p: Pixel, x: number, y: number) {
   p.star(x + 28, y - 12, 1, white)
 }
 
-function bank(p: Pixel) {
+function bank(p: Pixel, late: boolean) {
   const rnd = random(5328)
   for (let i = 0; i <= 1; i++) {
-    const color = i ? '#413579' : '#794990'
+    const color = late ? (i ? '#241e53' : '#312965') : i ? '#413579' : '#794990'
     for (let x = 0; x < 384; x++) {
       const ridge =
         Math.sin(x / 18 + i * 4) * 0.14 + Math.cos(x / 7 - i) * 0.12 + Math.sin(x / 39) * 0.29
@@ -121,10 +137,12 @@ function bank(p: Pixel) {
   for (let i = 0; i < 125; i++)
     p.rect(Math.floor(rnd() * 382), 90 + (i % 4), (i % 2) + 1, 1, i % 3 ? pink : gold)
 }
-function sunset(p: Pixel) {
-  canopy(p)
-  moon(p, moonX, 41)
-  bank(p)
+function sunset(p: Pixel, frame: number) {
+  const late = frame === 1,
+    colours = late ? midnight : twilight
+  canopy(p, colours, late)
+  moon(p, moonX, late ? 38 : 41, colours)
+  bank(p, late)
   const tones = ['#565397', '#354d90', '#224383', '#173578', '#192963', '#131c45', navy, ink]
   let y = 94
   for (const [i, color] of tones.entries()) {
@@ -151,5 +169,5 @@ function sunset(p: Pixel) {
   }
 }
 export function evening() {
-  return sheet({ w: 384, h: 216, count: 1, paint: sunset }, { idle: [[0], 1] })
+  return sheet({ w: 384, h: 216, count: 2, paint: sunset }, { idle: [[0], 1], night: [[1], 1] })
 }
