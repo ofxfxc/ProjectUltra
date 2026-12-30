@@ -79,3 +79,48 @@ test('长标签优先缩字号，再按字素裁切。组合字符、旗帜和�
   assert.equal(fitLabel(c, 'abc', 5, 20).value, '')
   assert.equal(c.font, '10px sans-serif')
 })
+
+test('对白在上下方避开角色，作者坐标优先。没有发言人时正文可利用姓名行', () => {
+  const avoid = [{ x: 202, y: 102, w: 80, h: 71 }]
+  const bottom = layoutDialogue(line, true, { avoid })
+  assert.equal(bottom.bounds.y, 432 - 21 - 178)
+  assert.ok(bottom.buttons.every((r) => r.y > bottom.bounds.y))
+  const pinned = layoutDialogue(line, true, { avoid, bounds: { y: 5 } })
+  assert.equal(pinned.bounds.y, 5)
+  const high = layoutDialogue(line, true, { avoid: [...avoid, { x: 140, y: 241, w: 96, h: 108 }] })
+  assert.equal(high.bounds.y, 21)
+  const plain = layoutDialogue({ ...line, speaker: '' }, true)
+  assert.equal(plain.nameSize, 0)
+  assert.ok(plain.body.y < high.body.y)
+  assert.equal(layoutDialogue(line, true, { nameSize: 0 }).nameSize, 0)
+})
+test('短句均衡与紧排在同一框内可切换，保留已显字素和手动换行', () => {
+  const c = context(),
+    box = new DialogueBox()
+  const d = { ...line, text: '这个问题。请回答。', choices: [] }
+  let rendered
+  const style = {
+    size: 24,
+    bounds: { w: 275 },
+    draw: (ctx, p) => {
+      rendered = p
+    },
+  }
+  const sample = () => {
+    box.layout(c, d, undefined, style)
+    box.draw(c, d, 0)
+    return rendered.letters
+      .filter((g) => !g.y)
+      .map((g) => g.value)
+      .join('')
+  }
+  const first = sample()
+  assert.equal(first, '这个问题。')
+  box.advance(0, new Set(['ok']), new Set())
+  style.balance = false
+  assert.ok(sample().length > first.length)
+  assert.equal(rendered.complete, true)
+  style.balance = true
+  d.text = '这个问题。请\n回答。'
+  assert.equal(sample(), '这个问题。请')
+})

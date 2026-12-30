@@ -79,6 +79,23 @@ export const readable: Plugin = {
 }
 ```
 
+如果镜头会转动，可以把角色的**屏幕矩形**放进 `avoid`。排版会比较上下两种位置遮住的面积，同分时选上方。显式的 `bounds.y` 优先。地图脚本可以用 `world.interlocutor` 查找发起对话的物件，不必依赖翻译后的发言人名字。
+
+```ts
+import type { GameScope } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function protectParty(scope: GameScope) {
+  styles.dialogue.patch(scope, (style, { game: { world } }) => ({
+    ...style, bounds: { h: 146, ...style.bounds },
+    avoid: [world.hero, ...world.followers].map(a =>
+      ({ x: a.x - 24, y: a.y - 72, w: 48, h: 74 })),
+  }))
+}
+```
+
+这里假定场景与屏幕一一对应。相机滚动时先减去视口偏移，透视镜头使用 `Projection.project`。空的 `speaker` 或 `nameSize: 0` 会让出姓名行。默认均衡单页短句，保留手动换行和每个字的时序。需要逐行填满时可设 `balance: false`。
+
 自制宿主使用 `prepareSpeech` 把页界交给打字机，绘制时调用 `balloon`。只绘制不推进逻辑。更换字库后调用 `invalidateBubble(context)` 和 `DialogueBox.invalidate()`，下一次布局会重新测量。标准播放器会响应浏览器的字体加载完成事件。
 
 [测量与页界测试](../tests/bubbles.test.mjs) · [头像、触控与标签测试](../tests/typography.test.mjs) · [三种语言的换行测试](../tests/i18n.test.mjs)

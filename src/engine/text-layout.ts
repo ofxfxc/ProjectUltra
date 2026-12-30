@@ -25,7 +25,7 @@ const join = (prev: string, next: string) =>
 
 /**
  * 在普通排版确定的行数内最小化行宽方差。句末可容许少量不等宽。
- * 只处理小气泡，正文、整段旁白、超长词与手动断句沿用原有换行。
+ * 只处理单页短句，长段旁白、超长词与手动断句沿用原有换行。
  */
 function balance(glyphs: readonly Glyph[], sizes: number[], lines: number, area: TextArea) {
   const n = glyphs.length

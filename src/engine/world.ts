@@ -137,6 +137,10 @@ export class World {
   get scene() {
     return this.location
   }
+  /** @brief 当前发起剧本的地图实例 ID。独立于台词上的发言人，也不受翻译影响。 */
+  get interlocutor(): string | undefined {
+    return this.script?.active ? this.script.id : undefined
+  }
   /** @brief 对话游标每次切换时增加，可区分文案相同的连续台词。 */
   get lineRevision() {
     return this.narration.serial

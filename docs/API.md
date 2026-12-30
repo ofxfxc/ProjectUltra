@@ -9774,6 +9774,7 @@ export class World {
   get snapshots(): SceneSnapshots;
   get active(): boolean;
   get scene(): GameScope;
+  get interlocutor(): string | undefined;
   get lineRevision(): number;
   constructor(rooms: readonly Room[], followerCount?: number, grant?: (reward: Reward) => void, i18n?: I18n, signal?: SignalSink, context?: WorldContext);
   activate(reason?: 'start' | 'travel' | 'restore', from?: string): void;
@@ -9881,6 +9882,10 @@ export class World {
 #### `scene`
 
 房间切换和读档时自动结束的本地作用域。
+
+#### `interlocutor`
+
+当前发起剧本的地图实例 ID。独立于台词上的发言人，也不受翻译影响。
 
 #### `lineRevision`
 
@@ -12793,6 +12798,8 @@ export class SpriteCache {
 ```ts
 export interface DialogueStyle extends Typeface {
   bounds?: Partial<Rect>;
+  avoid?: readonly Readonly<Rect>[];
+  balance?: boolean;
   portraitSize?: number;
   nameSize?: number;
   choiceSize?: number;
@@ -12804,6 +12811,18 @@ export interface DialogueStyle extends Typeface {
   draw?: (c: Ink, panel: DialoguePanel) => void;
 }
 ```
+
+#### `avoid`
+
+在上、下方选择遮挡面积较小的一侧。矩形用屏幕像素表示，显式 bounds.y 优先。
+
+#### `balance`
+
+均衡没有手工断行的单页短句。默认开启，false 沿用逐行填满。
+
+#### `nameSize`
+
+设为零时隐藏姓名并让正文使用该行。
 
 <a id="player-DialogueTheme"></a>
 
@@ -12885,7 +12904,7 @@ export interface DialogueLayout {
 
 来自 `project-ultra/player`
 
-在对话框范围内计算页面、光标、选项与左右箭头。所有按钮只占用文字栏。
+为对话、肖像和选择行分配空间，触摸命中与实际画面共享结果。
 
 ```ts
 export function layoutDialogue(line: Dialogue, hasFace: boolean, style?: DialogueStyle): DialogueLayout;

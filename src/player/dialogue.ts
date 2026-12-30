@@ -77,7 +77,14 @@ export class DialogueBox {
     const style = game ? styles.dialogue.resolve(game.events, { ...base }, { game, line: d }) : base
     this.style = style
     const plan = (this.plan = layoutDialogue(d, !!(portrait && d.portrait), style))
-    const metrics = [style.font, plan.size, plan.lineHeight, plan.rows, plan.body.w].join('|')
+    const metrics = [
+      style.font,
+      style.balance !== false,
+      plan.size,
+      plan.lineHeight,
+      plan.rows,
+      plan.body.w,
+    ].join('|')
     if (this.metrics === metrics) return
     const seen = this.letters[this.shown - 1]?.index ?? (this.letters[0]?.index ?? 0) - 1
     const finished = this.complete
@@ -87,6 +94,7 @@ export class DialogueBox {
     c.font = fontFace(plan.size, style.font)
     this.pages = paginate(typeset(d.text, d.speed, d.voice), {
       width: plan.body.w,
+      balance: style.balance !== false,
       rows: plan.rows,
       lineHeight: plan.lineHeight,
       measure: (v) => Math.round(c.measureText(v).width),
@@ -210,16 +218,17 @@ export class DialogueBox {
         c.restore()
       }
     }
-    label(
-      c,
-      d.speaker,
-      left,
-      plan.nameY,
-      right - left,
-      plan.nameSize,
-      style.speakerColor ?? '#ffd76e',
-      style.font,
-    )
+    if (plan.nameSize)
+      label(
+        c,
+        d.speaker,
+        left,
+        plan.nameY,
+        right - left,
+        plan.nameSize,
+        style.speakerColor ?? '#ffd76e',
+        style.font,
+      )
     label(c, '*', left, body.y + 1, size, size, '#fff', style.font)
     c.textAlign = 'left'
     c.textBaseline = 'middle'

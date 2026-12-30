@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { typeset, spokenBetween, glyphOffset, I18n } from '../src/engine/index.ts'
 import { SpeechTrack } from '../src/engine/encounter/speech.ts'
 import { balloon } from '../src/player/speech.ts'
-import { Game } from '../src/engine/index.ts'
+import { Game, World } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
 import { styles, DialogueBox } from '../src/player/index.ts'
 import { StoryUI } from '../src/player/story.ts'
@@ -145,4 +145,20 @@ test('世界主题热替换后头像和选项同步排版，损坏的画笔只�
   g.world.travel('cape')
   box.layout(c, line, broken, {}, g)
   assert.equal(box.geometry.face.w, 88)
+})
+
+test('脚本交谈对象使用稳定 ID，即使台词改成他人代读', () => {
+  const w = new World([
+    {
+      id: 'dock',
+      spawn: { x: 12, y: 25 },
+      npcs: [{ id: 'wood', x: 51, y: 24, name: '木牌', lines: [{ speaker: '队长', text: '船期' }] }],
+    },
+  ])
+  assert.equal(w.interlocutor, undefined)
+  assert.ok(w.interact('wood'))
+  assert.equal(w.interlocutor, 'wood')
+  assert.equal(w.dialogue.speaker, '队长')
+  w.step(1 / 60, none, new Set(['ok']))
+  assert.equal(w.interlocutor, undefined)
 })

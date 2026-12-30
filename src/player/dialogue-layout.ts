@@ -6,7 +6,12 @@ import { limit, type Typeface } from './typography.ts'
 /** @brief 对话卡片的外观。bounds 按 768 × 432 的逻辑像素给出。 */
 export interface DialogueStyle extends Typeface {
   bounds?: Partial<Rect>
+  /** @brief 在上、下方选择遮挡面积较小的一侧。矩形用屏幕像素表示，显式 bounds.y 优先。 */
+  avoid?: readonly Readonly<Rect>[]
+  /** @brief 均衡没有手工断行的单页短句。默认开启，false 沿用逐行填满。 */
+  balance?: boolean
   portraitSize?: number
+  /** @brief 设为零时隐藏姓名并让正文使用该行。 */
   nameSize?: number
   choiceSize?: number
   choicesPerRow?: number
@@ -55,7 +60,25 @@ export interface DialogueLayout {
   buttons: ChoiceArea[]
 }
 
-/** @brief 在对话框范围内计算页面、光标、选项与左右箭头。所有按钮只占用文字栏。 */
+/** @brief 累计与角色矩形重叠的面积。同分时保留顶部，避免在两侧来回闪动。 */
+function dock(x: number, w: number, h: number, areas: DialogueStyle['avoid']) {
+  const top = Math.min(21, Math.floor((432 - h) / 2))
+  if (!Array.isArray(areas) || !areas.length) return 21
+  const bottom = 432 - top - h
+  const cost = (y: number) => {
+    let occupied = 0
+    for (const a of areas) {
+      if (!a || ![a.x, a.y, a.w, a.h].every(Number.isFinite)) continue
+      const width = Math.max(0, Math.min(x + w, a.x + a.w) - Math.max(x, a.x))
+      const height = Math.max(0, Math.min(y + h, a.y + a.h) - Math.max(y, a.y))
+      occupied += width * height
+    }
+    return occupied
+  }
+  return cost(bottom) < cost(top) ? bottom : top
+}
+
+/** @brief 为对话、肖像和选择行分配空间，触摸命中与实际画面共享结果。 */
 export function layoutDialogue(
   line: Dialogue,
   hasFace: boolean,
@@ -65,7 +88,7 @@ export function layoutDialogue(
   const w = limit(box?.w, 688, 256, 768),
     h = limit(box?.h, 178, 128, 432)
   const x = limit(box?.x, (768 - w) / 2, 0, 768 - w),
-    y = limit(box?.y, 21, 0, 432 - h)
+    y = limit(box?.y, dock(x, w, h, style.avoid), 0, 432 - h)
   const portrait = limit(style.portraitSize, 88, 0, Math.min(h - 32, Math.floor(w / 3)))
   const face =
     hasFace && portrait
@@ -73,11 +96,14 @@ export function layoutDialogue(
       : undefined
   const left = face ? face.x + face.w + 24 : x + 32,
     right = x + w - 28
-  const nameSize = limit(style.nameSize, 20, 10, Math.min(40, Math.floor(h / 5)))
+  const nameSize =
+    !line.speaker || style.nameSize === 0
+      ? 0
+      : limit(style.nameSize, 20, 10, Math.min(40, Math.floor(h / 5)))
   const choiceSize = limit(style.choiceSize, 22, 10, Math.min(38, Math.floor(h / 5)))
   const nameY = y + 15 + Math.floor(nameSize / 2)
   const choiceY = y + h - 18 - Math.floor(choiceSize / 2)
-  const top = nameY + Math.ceil(nameSize / 2) + 6
+  const top = nameSize ? nameY + Math.ceil(nameSize / 2) + 6 : y + 19
   const bottom = choiceY - Math.ceil(choiceSize / 2) - 6
   const size = limit(style.size, 24, 10, Math.min(64, bottom - top, Math.floor((right - left) / 3)))
   const lineHeight = limit(style.lineHeight, size + 6, size, bottom - top)
