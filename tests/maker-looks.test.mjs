@@ -87,6 +87,8 @@ test('交换文件拒绝脚本、混入字段和畸形标识', () => {
   }
   assert.throws(() => importLook(JSON.stringify({ format: 'ultra.look/1', look, code: 'void 0' })))
   assert.throws(() => lookModule({ id: '" + foo', look }), /id/)
+  assert.throws(() => lookModule({ id: [id], look }), /id/)
+  assert.throws(() => lookModule({ id, look }, ['enemy-0'], 1), /subject/)
   assert.throws(() => lookModule({ id, look: {} }), /look.empty/)
 })
 
@@ -146,6 +148,72 @@ test('个人样式按稳定身份生效，私有 HP 可以覆盖全局问号。�
   assert.equal(color(1), 'blue')
   g.plugins.uninstall(mod.id)
   assert.equal(color(0), 'blue')
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+test('预演招式时个人和全场样式都能覆盖。导出的独立插件只跟随指定角色获准使用的招式', async () => {
+  const { nextRule } = await import('../src/maker/project/tactics.ts')
+  const { enlist } = await import('../src/maker/casting.ts')
+  const { LookSample } = await import('../src/maker/editor/sample.ts')
+  const d = fresh()
+  const actor = enlist(d)
+  const effect = {
+    gauge: { ticks: 6 },
+    target: { columns: 'native', readout: 'hp' },
+    bubble: { size: 23 },
+  }
+  const move = { ...nextRule([], 0), limit: 1, look: effect }
+  d.look = { target: { columns: 'names' }, gauge: { ticks: 1 } }
+  d.foes[0].localLook = { bubble: { color: '#ffee88' } }
+  d.foes[0].tactics = { rules: [move], fallback: 'cycle' }
+  const draft = readDraft(d)
+  const sample = new LookSample()
+  sample.who = actor
+  sample.lookRule = move.id
+  sample.part = 'bubble'
+  sample.inspect(draft, (b) => {
+    const style = styles.bubble.resolve(b.events, {}, { battle: b, line: b.speech })
+    assert.deepEqual(style, { color: '#ffee88', size: 23 })
+    assert.deepEqual(b.events.diagnostics.issues, [])
+  })
+  const gauge = (b) => styles.gauge.resolve(b.events, {}, { battle: b }).ticks
+  sample.part = 'gauge'
+  sample.inspect(draft, (b) => assert.equal(gauge(b), 6))
+  sample.plain = true
+  sample.inspect(draft, (b) => assert.equal(gauge(b), undefined))
+  delete d.foes[0].tactics.rules[0].look
+  const g = new Game(makeGame(readDraft(d)))
+  const b = g.encounter('dusk')
+  const src = lookModule({ id: d.id, look: effect }, actor, 1)
+  assert.throws(() => lookModule({ id: d.id, look: effect }, actor, '1);'), /rule/)
+  const factory = (await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(src))).default
+  const mod = factory(pluginKit())
+  assert.deepEqual(g.plugins.install(mod), [mod.id])
+  assert.equal(gauge(b), 1)
+  const idle = new Set(),
+    ok = new Set(['ok'])
+  const round = () => {
+    for (let k = 0; k < 2; k++) assert.ok(b.submit({ kind: 'defend', target: 0 }))
+    for (let i = 0; i < 720 && b.stage !== 'command'; i++)
+      b.step(1 / 60, idle, b.stage === 'log' || b.stage === 'speech' ? ok : idle)
+    assert.equal(b.stage, 'command')
+  }
+  round()
+  assert.equal(gauge(b), 6)
+  const bars = (id) =>
+    styles.target.resolve(
+      b.events,
+      { meters: [{ id: 'hp', fraction: 1, title: 'HP', text: '100%', empty: '#000', fill: '#3f3' }] },
+      { battle: b, target: { side: 'enemy', id, hp: 10, maxHp: 10 } },
+    ).meters
+  assert.equal(bars(actor)[0].text, '10/10')
+  assert.deepEqual(bars('enemy-0'), [])
+  assert.equal(g.plugins.uninstall(mod.id), true)
+  assert.equal(gauge(b), 1)
+  g.plugins.install(mod)
+  assert.equal(gauge(b), 6)
+  round()
+  assert.equal(gauge(b), 1)
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })

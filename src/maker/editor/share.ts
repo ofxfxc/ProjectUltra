@@ -89,8 +89,12 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     }
   }
   const lookPicker = input('look-file')
-  const subject = () => (s.individual() ? s.foe : undefined)
-  const lookBase = () => s.draft.id + '-look' + (subject() ? '-' + subject() : '')
+  const subject = () => (s.individual() || s.moveLook() ? s.foe : undefined)
+  const lookBase = () =>
+    s.draft.id +
+    '-look' +
+    (subject() ? '-' + subject() : '') +
+    (s.moveLook() ? '-rule-' + s.sample.lookRule : '')
   const issueBox = el('look-issue')
   button('look-import').onclick = () => {
     settle()
@@ -103,17 +107,18 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     if (!file) return
     issueBox.hidden = true
     const original = s.draft
-    const owner = subject()
+    const owner = subject(),
+      rule = s.moveLook()?.id
     const request = ++pending
     try {
       if (file.size > 32768) throw Error('look.size')
       const look = importLook(await file.text())
       if (request !== pending) return
-      if (s.draft !== original || owner !== subject()) {
+      if (s.draft !== original || owner !== subject() || rule !== s.moveLook()?.id) {
         toast('lookChanged')
         return
       }
-      if (owner) {
+      if (owner && !rule) {
         delete look.gauge
         delete look.strike
         if (!look.bubble && !look.target && !look.list) {
@@ -141,7 +146,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     if (look)
       send(
         lookBase() + '.mjs',
-        lookModule({ id: s.draft.id, look }, subject()),
+        lookModule({ id: s.draft.id, look }, subject(), s.moveLook()?.id),
         'text/javascript;charset=utf-8',
       )
   }
