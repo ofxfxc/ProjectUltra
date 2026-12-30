@@ -36,6 +36,7 @@ test('单语发行保留当前稿，另两份未发布的稿子不进入网页�
   other.lines.en.taunt = 'PRIVATE NOTE'
   const move = nextRule([], 0)
   move.say['zh-CN'] = 'PRIVATE NOTE'
+  move.notice = { en: 'PRIVATE NOTE', ja: '準備中', 'zh-CN': 'PRIVATE NOTE' }
   move.tests = [{ fact: 'hurt', who: 'enemy-0', op: 'gte', value: 10 }]
   other.tactics = { rules: [move], fallback: 'cycle' }
   const html = gamePage(d, kit)
@@ -44,6 +45,7 @@ test('单语发行保留当前稿，另两份未发布的稿子不进入网页�
   assert.ok(!html.includes('PRIVATE NOTE'))
   const copy = importFile(html)
   assert.deepEqual(copy.lines.ja, d.lines.ja)
+  assert.deepEqual(copy.foes[0].tactics.rules[0].notice, { en: '', ja: '準備中', 'zh-CN': '' })
   assert.equal(copy.id, d.id)
   const zip = gameArchive(d, kit)
   assert.deepEqual(gameArchive(d, kit), zip)

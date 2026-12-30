@@ -9,6 +9,8 @@ export const maxRules = 16
 export const maxTests = 4
 export const remarkLength = 112
 export const noticeLength = 32
+/** @brief 需要一起检查、翻译和裁剪的逐招文本字段。 */
+export const ruleLines = ['say', 'notice'] as const
 export interface Transmission {
   channel: Channel
   write: (typeof writes)[number]

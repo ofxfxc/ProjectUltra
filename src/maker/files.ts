@@ -3,6 +3,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
 import { foeFields, castRules, verse } from './project/members.ts'
+import { ruleLines } from './project/tactics.ts'
 import { starterLines } from './defaults.ts'
 import { readDraft, languages, type Draft, fields, type Field, type Locale } from './project/draft.ts'
 
@@ -62,10 +63,10 @@ export function issue(d: Draft):
         if (!value.trim()) return { locale, key, foe: foe.id, reason: 'empty' }
         if (/[{}]/.test(value)) return { locale, key, foe: foe.id, reason: 'braces' }
       }
-      if (foe.tactics?.rules.some((r) => /[{}]/.test(r.say[locale])))
+      if (foe.tactics?.rules.some((r) => ruleLines.some((key) => /[{}]/.test(r[key]?.[locale] ?? ''))))
         return { locale, key: 'taunt', foe: foe.id, reason: 'braces' }
     }
-    if (d.tactics?.rules.some((r) => /[{}]/.test(r.say[locale])))
+    if (d.tactics?.rules.some((r) => ruleLines.some((key) => /[{}]/.test(r[key]?.[locale] ?? ''))))
       return { locale, key: 'taunt', reason: 'braces' }
   }
 }
@@ -88,7 +89,11 @@ function publicDraft(d: Draft) {
         if (piece.label) piece.label[tag] = ''
       }
       for (const foe of copy.foes ?? []) foe.lines[tag] = verse(copy.lines[tag])
-      for (const rule of castRules(copy)) rule.say[tag] = ''
+      for (const rule of castRules(copy))
+        for (const key of ruleLines) {
+          const lines = rule[key]
+          if (lines) lines[tag] = ''
+        }
     }
   }
   return copy
