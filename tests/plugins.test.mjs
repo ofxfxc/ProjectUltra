@@ -227,10 +227,13 @@ test('战败重试重放同一随机序列，战斗局部状态与监听随战�
       },
     },
   })
+  g.timers.set({ id: 'baseline', event: 'user:world', after: 10 })
   key(g)
   key(g)
   const checkpoint = snap(g)
   const lose = () => {
+    g.timers.cancel('baseline')
+    g.timers.set({ id: 'transient', event: 'user:battle', after: 2 })
     g.battle.choose(5)
     key(g)
     g.step(0.02, free, free)
@@ -238,10 +241,12 @@ test('战败重试重放同一随机序列，战斗局部状态与监听随战�
   }
   lose()
   assert.ok(g.retry())
+  assert.deepEqual(g.timers.save(), checkpoint.timers)
   assert.equal(rolls[0], rolls[1])
   assert.deepEqual(snap(g), checkpoint)
   lose()
   assert.equal(key(g), 'lost')
+  assert.deepEqual(g.timers.save(), checkpoint.timers)
   assert.ok(g.memory.empty)
   assert.ok(!g.events.wants('user:alarm'))
   assert.equal(g.events.dice.state, 1)

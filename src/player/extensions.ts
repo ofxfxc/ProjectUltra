@@ -40,6 +40,7 @@ export class Extensions {
       game,
       memory: game.memory.fork(),
       dice: game.events.dice.state,
+      delayed: game.timers.save(),
       drafts: game.battles.map((b) => ({ b, memory: b.memory.fork() })),
       installed: [] as string[],
     }))
@@ -58,10 +59,11 @@ export class Extensions {
       for (const plugin of plugins) this.modules.set(plugin.id, plugin)
       return checkpoints[0].installed
     } catch (error) {
-      for (const { game, memory, dice, drafts, installed } of checkpoints.reverse()) {
+      for (const { game, memory, dice, drafts, installed, delayed } of checkpoints.reverse()) {
         for (const id of installed.reverse()) game.plugins.uninstall(id, true)
         game.memory.replace(memory)
         game.events.dice.state = dice
+        game.timers.restore(delayed)
         for (const row of drafts) row.b.memory.replace(row.memory)
       }
       throw error

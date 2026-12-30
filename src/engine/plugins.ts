@@ -187,6 +187,7 @@ export class PluginHost {
         const scope = new PluginContext(this.game, id)
         const before = this.game.memory.fork()
         const seed = this.game.events.dice.state
+        const delayed = this.game.timers.save()
         const drafts = this.game.battles.map((battle) => ({ battle, before: battle.memory.fork() }))
         try {
           const release = plugin.setup(scope)
@@ -199,6 +200,7 @@ export class PluginHost {
           scope.dispose()
           this.game.memory.replace(before)
           this.game.events.dice.state = seed
+          this.game.timers.restore(delayed)
           for (const draft of drafts) draft.battle.memory.replace(draft.before)
           return this.fail(id, 'plugin-setup', error)
         }

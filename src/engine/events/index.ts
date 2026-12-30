@@ -1,4 +1,5 @@
 /** @file 可独立于战斗和地图使用的事件系统。 */
+export { DelayedSignals, type DelayedSignal } from './delayed.ts'
 export { Diagnostics, type Incident, type EventRecord } from './diagnostics.ts'
 export { Dice } from './dice.ts'
 export { Timeline, type Moment, type Alarm, type Schedule, type Rhythm } from './clock.ts'

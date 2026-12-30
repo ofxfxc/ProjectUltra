@@ -7,6 +7,7 @@ import {
   Memory,
   type GameEvents,
 } from './events/index.ts'
+import { DelayedSignals, decodeTimers, type DelayedSignal } from './events/delayed.ts'
 import { upgrade, type GameSave, type Migration } from './checkpoint.ts'
 export type { GameSave, Migration } from './checkpoint.ts'
 import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
@@ -61,6 +62,9 @@ export class Game extends Campaign {
   readonly scope: EventScope<GameEvents>
   readonly plugins: PluginHost
   readonly memory: Memory
+  /** @brief 可跨房间与存档的延迟信号。战斗中读写使用当前尝试的队列。 */
+  readonly timers: DelayedSignals
+  private checkpointTimers?: DelayedSignal[]
   private checkpointSeed?: number
   private closing = false
   readonly project: Project
@@ -81,6 +85,7 @@ export class Game extends Campaign {
     this.role = options.role ?? 'story'
     this.events = new EventBus<GameEvents>(project.seed)
     this.scope = new EventScope(this.events, 'game')
+    this.timers = new DelayedSignals(this.scope)
     this.plugins = new PluginHost(this)
     this.memory = new Memory((change) => {
       this.events.emit('memory:change', change, change.space)
@@ -222,6 +227,7 @@ export class Game extends Campaign {
     if (this.events.emit('battle:retry', { battle, attempt, assisted }, id).cancelled) return false
     const next = this.startBattle(id, this.party, this.bag, { losses: battle.attempt, assisted }, true)
     battle.dispose()
+    if (this.checkpointTimers) this.timers.restore(this.checkpointTimers)
     this.events.dice.state = this.checkpointSeed ?? this.events.dice.state
     this.battle = next
     next.start()
@@ -240,6 +246,7 @@ export class Game extends Campaign {
       this.world.step(dt, held, pressed)
       if (this.world.encounter) {
         this.checkpointSeed = this.events.dice.state
+        this.checkpointTimers = this.timers.save()
         this.battle = this.startBattle(this.world.encounter, this.party, this.bag, undefined, true)
         this.battle.start()
       }
@@ -263,6 +270,9 @@ export class Game extends Campaign {
       this.battle = undefined
       if (stage === 'lost' && this.checkpointSeed !== undefined)
         this.events.dice.state = this.checkpointSeed
+      if (this.checkpointTimers && (stage === 'lost' || exit?.keepMemory === false))
+        this.timers.restore(this.checkpointTimers)
+      this.checkpointTimers = undefined
       this.checkpointSeed = undefined
       this.world.resume(
         stage === 'won',
@@ -277,7 +287,9 @@ export class Game extends Campaign {
   /** @brief 返回可 JSON 序列化的存档。战斗中保存的是战前检查点。 */
   save(): GameSave {
     const seed = this.checkpointSeed ?? this.events.dice.state
+    const timers = this.checkpointTimers ? structuredClone(this.checkpointTimers) : this.timers.save()
     return {
+      ...(timers.length ? { timers } : {}),
       ...(!this.memory.empty ? { memory: this.memory.save() } : {}),
       ...(seed !== (this.project.seed ?? 1) ? { seed } : {}),
       version: 1,
@@ -340,6 +352,12 @@ export class Game extends Campaign {
     const seed = s.seed === undefined ? (this.project.seed ?? 1) : s.seed
     if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
       return this.invalid('seed', '无效的随机种子')
+    let timers: DelayedSignal[]
+    try {
+      timers = decodeTimers(s.timers === undefined ? [] : s.timers)
+    } catch (error) {
+      return this.invalid('timers', error)
+    }
     const memory = new Memory()
     try {
       if (s.memory !== undefined) memory.load(s.memory)
@@ -374,6 +392,8 @@ export class Game extends Campaign {
     this.battle?.dispose()
     check.commit()
     this.events.restart(seed)
+    this.timers.restore(timers)
+    this.checkpointTimers = pending ? timers : undefined
     this.memory.replace(memory)
     this.checkpointSeed = pending ? seed : undefined
     this.loadAccount(account, party)

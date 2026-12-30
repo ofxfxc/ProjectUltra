@@ -17,6 +17,8 @@ export interface Schedule {
   count?: number
   scope?: Lifetime
   label?: string
+  /** @brief 计时完成、手动取消或时钟重置时恰好执行一次。 */
+  cleanup?: Cancel
 }
 /** @brief 每拍可细分。mask 循环控制音符和休止，count 包括休止步。 */
 export interface Rhythm extends Omit<Schedule, 'interval'> {
@@ -42,6 +44,7 @@ export class Timeline {
   readonly diagnostics: Diagnostics
   private now = 0
   private stepping = false
+  private resetting = false
   private readonly queue: Entry[] = []
   constructor(diagnostics = new Diagnostics()) {
     this.diagnostics = diagnostics
@@ -74,6 +77,7 @@ export class Timeline {
       after = interval,
       count = interval ? Infinity : 1,
     } = options
+    if (this.resetting) throw new Error('时钟重置期间不能重新安排回调')
     const start = this.now + after
     if (
       !Number.isFinite(start) ||
@@ -97,9 +101,17 @@ export class Timeline {
       cancel: () => {},
     }
     const remove = () => {
+      if (entry.closed) return
       entry.closed = true
       const at = this.queue.indexOf(entry)
       if (at >= 0) this.queue.splice(at, 1)
+      if (options.cleanup) {
+        try {
+          synchronous(options.cleanup())
+        } catch (error) {
+          this.diagnostics.fault('timer-cleanup', label, error, entry.owner)
+        }
+      }
     }
     entry.cancel = scope ? scope.own(remove) : remove
     if (!entry.closed) this.add(entry)
@@ -127,15 +139,21 @@ export class Timeline {
 
   /** @brief 清空回调并移动到给定时刻。重建存档时不会把旧场景的闭包带入新进度。 */
   reset(time = 0) {
-    if (!Number.isFinite(time) || time < 0 || this.stepping) throw new RangeError('无法重置时间轴')
-    while (this.queue.length) this.queue.at(-1)!.cancel()
-    this.now = time
+    if (!Number.isFinite(time) || time < 0 || this.stepping || this.resetting)
+      throw new RangeError('无法重置时间轴')
+    this.resetting = true
+    try {
+      while (this.queue.length) this.queue.at(-1)!.cancel()
+      this.now = time
+    } finally {
+      this.resetting = false
+    }
   }
 
   /** @brief 按真实到期时间补发。每步最多处理 4096 次回调，防止零延迟自循环。 */
   advance(dt: number) {
     const until = this.now + dt
-    if (!Number.isFinite(until) || dt < 0 || this.stepping)
+    if (!Number.isFinite(until) || dt < 0 || this.stepping || this.resetting)
       throw new RangeError('无效的时间轴步长或重入')
     this.stepping = true
     let budget = 4096

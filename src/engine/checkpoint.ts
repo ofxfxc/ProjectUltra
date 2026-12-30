@@ -1,4 +1,5 @@
 /** @file 存档格式和增量迁移。格式版本与单个游戏的内容修订号分别管理。 */
+import type { DelayedSignal } from './events/delayed.ts'
 import type { MemorySave } from './events/memory.ts'
 import type { CampaignSave } from './campaign.ts'
 import type { WorldSave } from './world.ts'
@@ -15,6 +16,7 @@ export interface GameSave {
   items: number[]
   memory?: MemorySave
   seed?: number
+  timers?: DelayedSignal[]
 }
 
 /** @brief 在副本上调整旧进度，按声明顺序逐步升级。数据可能受损，无法升级时抛错。 */
