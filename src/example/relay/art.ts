@@ -108,7 +108,7 @@ export function callBullet(c: Ink, b: Bullet) {
   if (!relayKinds.includes(b.kind)) return false
   const bell = b.kind === 'clapper'
   const warning = b.age < b.warning
-  const heavy = (b.blocks ?? 0) > 1
+  const heavy = typeof b.blocks === 'number' && b.blocks > 1
   c.save()
   c.translate(Math.round(b.x), Math.round(b.y))
   if (!bell) c.rotate(b.angle - (warning ? Math.PI / 2 : 0))
