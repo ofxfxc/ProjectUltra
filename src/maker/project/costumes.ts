@@ -1,11 +1,12 @@
 /** @file 把物件的信号与美术请求对接。只改变绘制，不更改碰撞、状态或掉落。 */
 import type { ArtBook } from '../../author/index.ts'
-import type { CastItem } from '../../kit/index.ts'
+import { walkerFrame, type CastItem, type LocalStamp } from '../../kit/index.ts'
 import type { Encounter, World, Plugin, GameBus, GameScope } from '../../engine/index.ts'
 import {
   applyArt,
   layers,
   sampleSprite,
+  walkingPoses,
   lookupArt,
   artStyle,
   costumeFrame,
@@ -66,6 +67,43 @@ export function artStamp({ who }: CastItem) {
   const style = artStyle(costumeFrame('npc'), art.binding)
   const { frame } = sampleSprite(art.source.asset, [{ name: 'idle' }], time, style)
   return JSON.stringify([identity(painter), slot, identity(frame), npc.x, npc.y])
+}
+
+/**
+ * @brief 步行的落脚点与纹理独立。一帧换方向、倒地、镜像或切换素材时会生成另一份局部印记。
+ * @details 造型层的额外挂件或运行时插件可能自行改变像素，有此类画笔时交还逐帧合成。
+ */
+export function mapStamp(item: CastItem): LocalStamp | string | undefined {
+  const { who } = item
+  if (who.kind !== 'walker') return artStamp(item)
+  const { game, index, actor, time } = who
+  const painter = painters.get(game.events)
+  if (layers.walker.active(game.events) && (!painter || !layers.walker.sole(painter))) return
+  const member = game.party[index]
+  const slot = 'walker/' + (member.id ?? index)
+  const art = painter && lookupArt(game.events, slot)
+  if (art && painter) {
+    if (art.binding.routes?.length || directions.get(game.world)?.stance(slot)) return
+    const poses = walkingPoses(actor)
+    if (!member.hp) poses.unshift({ name: 'ko' })
+    const { frame, options } = sampleSprite(
+      art.source.asset,
+      poses,
+      time,
+      artStyle(costumeFrame('walker'), art.binding),
+    )
+    return {
+      local: JSON.stringify([identity(painter), slot, identity(frame), options.flipX]),
+      x: Math.round(actor.x + (art.binding.dx ?? 0)),
+      y: Math.round(actor.y + (art.binding.dy ?? 0)),
+    }
+  }
+  const frame = walkerFrame(index, actor, time, !member.hp)
+  return {
+    local: JSON.stringify(['walker', identity(frame), actor.dir === 'left']),
+    x: Math.round(actor.x),
+    y: Math.round(actor.y),
+  }
 }
 
 /** @brief 与美术编辑器和 DOM 无关的游戏内插件。优先级较低，便于作者覆盖。 */

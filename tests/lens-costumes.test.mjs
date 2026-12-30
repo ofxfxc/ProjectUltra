@@ -30,3 +30,40 @@ test('布景重复帧可复用。作者在运行中插入另一层、标记或�
   game.dispose()
   assert.equal(artStamp(item), undefined)
 })
+
+test('角色相对画幅复用，换向、倒地和插件插入时更新。新像素锚点包含图集偏移', async () => {
+  const { mapStamp } = await import('../src/maker/project/costumes.ts')
+  const { library } = await import('./art-helper.mjs')
+  const { fresh } = await import('../src/maker/defaults.ts')
+  const draft = fresh()
+  const art = library()
+  art.bindings = {
+    'walker/lan': {
+      source: 'art-1',
+      dx: -10,
+      dy: 8,
+      flip: true,
+      aliases: { ko: '挨打', 'idle.left': '高兴' },
+    },
+  }
+  draft.art = art
+  const g = new Game(makeGame(draft))
+  const actor = { ...g.world.hero, x: 33.24, y: 40.82, dir: 'right' }
+  const item = { who: { kind: 'walker', game: g, actor, index: 0, time: 0 } }
+  const original = mapStamp(item)
+  assert.equal(original.x, 23)
+  assert.equal(original.y, 49)
+  actor.x += 17
+  assert.deepEqual(mapStamp(item), { ...original, x: 40 })
+  actor.dir = 'left'
+  assert.notEqual(mapStamp(item).local, original.local)
+  actor.dir = 'right'
+  g.party[0].hp = 0
+  assert.notEqual(mapStamp(item).local, original.local)
+  const layer = g.scope.fork()
+  layers.walker.wrap(layer, () => {})
+  assert.equal(mapStamp(item), undefined)
+  layer.dispose()
+  assert.ok(mapStamp(item))
+  g.dispose()
+})

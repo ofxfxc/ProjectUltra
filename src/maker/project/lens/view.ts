@@ -2,7 +2,7 @@
 import type { Game, Projection } from '../../../engine/index.ts'
 import { drawViewSwitch, layers, viewSwitch } from '../../../player/index.ts'
 import { drawPrompt, ProjectedField, type Cast, type Ink } from '../../../kit/index.ts'
-import { artStamp } from '../costumes.ts'
+import { mapStamp } from '../costumes.ts'
 import { groundLayer } from '../ground.ts'
 import { drawReceipts } from '../receipt.ts'
 import type { RoomLens } from './binding.ts'
@@ -55,7 +55,7 @@ export function paintField(
       : undefined
   field.draw(c, game, time, camera, {
     terrainKey: sample,
-    stampKey: artStamp,
+    stampKey: mapStamp,
     buildKey: layers.relief.active(game.events) ? undefined : JSON.stringify(plan.relief),
     terrain: (ctx) => layers.terrain.draw(game.events, { c: ctx, ...shared }, () => terrain(ctx)),
     build: (stage, floor) =>
