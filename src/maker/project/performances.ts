@@ -138,14 +138,14 @@ function fight(book: ArtBook, scope: GameScope, world: World, b: Encounter) {
 }
 
 /** @brief 不含连接的旧稿无需安装任何监听器。重新读档不会重复播放入场消息。 */
-export function performances(book: ArtBook): Plugin {
+export function performances(book: ArtBook, arrival = true): Plugin {
   return {
     id: 'pier/reels',
     api: 1,
     setup(api) {
       api.forRooms(({ world, reason }, scope) => {
         const d = scene(book, scope, world)
-        if (reason === 'start' || reason === 'travel') d.fire('arrive')
+        if (arrival && (reason === 'start' || reason === 'travel')) d.fire('arrive')
       })
       api.forBattles((battle, scope) => fight(book, scope, api.game.world, battle))
     },

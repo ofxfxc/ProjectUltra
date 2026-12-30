@@ -38,14 +38,12 @@ function skin(draft: Draft, mode: Mode, target?: Target, board?: Board) {
   })
 }
 const none = new Set<string>(),
-  ok = new Set(['ok']),
   back = new Set(['back'])
 
-// 独立试听时暂时撤下巡逻员和摆件，防止它挡在向导和队长之间抢走交互。
+// 独立试听时让巡逻员休息。保留布景、物件与开关的可见状态。
 function project(draft: Draft, mode: Mode) {
-  return makeGame(
-    mode === 'story' ? { ...draft, pieces: [], map: { ...draft.map, behavior: 'absent' } } : draft,
-  )
+  if (mode !== 'story') return makeGame(draft)
+  return makeGame({ ...draft, map: { ...draft.map, behavior: 'absent' } }, { arrival: false })
 }
 
 function dialogue(p: Player, line: Line, instant: boolean) {
@@ -59,9 +57,8 @@ function dialogue(p: Player, line: Line, instant: boolean) {
     const right = post.x < 390
     p.game.world.travel('pier', { x: post.x + (right ? 52 : -52), y: post.y }, right ? 'left' : 'right')
   }
-  p.game.world.step(1 / 60, ok, ok)
-  // 即使作者暂时把向导封在墙内，试听仍然能独立检查对白。
-  if (!p.game.world.dialogue) p.game.world.interact('guide')
+  // 定向触发，身边的拾取物、门与自动机关不抢对白。即使向导被临时封在墙内也可试听。
+  p.game.world.interact('guide')
   if (instant) p.story.step(p.game, 1 / 60, back, back)
 }
 

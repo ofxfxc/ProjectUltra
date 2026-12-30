@@ -17,7 +17,7 @@ import { remarks, repertoire } from './reactions.ts'
 const effect = { plain: '', shake: '{shake:1}', wave: '{wave:2}', gold: '{color:#ffcd57}' }
 
 /** @brief 作品、编辑预览、正式单页与独立工程共用的游戏入口。 */
-export function makeGame(draft: Draft): Project {
+export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Project {
   const { locale, voice, rate: speed } = draft
   const locales = Object.fromEntries(
     (draft.multilingual ? languages : [locale]).map((tag) => {
@@ -48,7 +48,7 @@ export function makeGame(draft: Draft): Project {
   if (pieces?.length) plugins.push(scenePieces(pieces))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
   if (draft.tactics || reels) plugins.push(battleCircuit(draft.tactics?.rules ?? []))
-  if (reels && draft.art) plugins.push(performances(draft.art))
+  if (reels && draft.art) plugins.push(performances(draft.art, options.arrival))
   const guide = { portrait: 'guide', voice, speed }
   return {
     id: draft.id,

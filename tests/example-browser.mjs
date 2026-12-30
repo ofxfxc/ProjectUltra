@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { importFile } from '../src/maker/files.ts'
 import { bowlOfMoonlight } from '../src/maker/examples/moon.ts'
+import { returnPost } from '../src/maker/examples/post.ts'
 import { eighthBell } from '../src/maker/examples/bell.ts'
 
 export async function exampleCopy(page) {
@@ -24,6 +25,20 @@ export async function exampleCopy(page) {
   await page.waitForSelector('#modules-list code')
   await hit('close')
 
+  await hit('post-open')
+  await state('edit/story')
+  assert.equal(await title(), returnPost().lines['zh-CN'].title)
+  await hit('art-open')
+  await hit('art-event-mode')
+  assert.equal(await page.inputValue('#art-action'), 'targetAttack')
+  assert.equal(await page.inputValue('#art-until'), 'targetExit')
+  assert.equal(await page.inputValue('#art-output-1'), 'switch/F/on')
+  await page.selectOption('#art-role', 'npc/prop-station')
+  await hit('art-actual')
+  await hit('art-actual')
+  await hit('art-cancel')
+  await hit('sample-back')
+  assert.deepEqual(await cache(), main)
   await hit('sample-open')
   await state('edit/map')
   assert.ok(await page.isVisible('#sample-bar'))

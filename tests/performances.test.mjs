@@ -19,7 +19,7 @@ const route = (input, ...signals) => ({
   outputs: signals.map((signal) => ({ cue: 'drop', signal })),
 })
 const bind = (...routes) => ({ source: 'art-1', routes })
-function project(bindings) {
+function project(bindings, options) {
   const d = fresh()
   const art = library(),
     old = art.sources[0].asset
@@ -43,7 +43,7 @@ function project(bindings) {
     wave.beat = 300
   }
   d.pieces = [{ ...newPiece('prop-gift', { x: 494, y: 334 }, 'take'), show: 'on', watch: 'B' }]
-  return makeGame(readDraft(d))
+  return makeGame(readDraft(d), options)
 }
 function tick(g, n = 5) {
   for (let i = 0; i < n; i++) g.step(1 / 60, off, off)
@@ -174,6 +174,26 @@ test('退出选敌时可中断尚未到达标记的演出，已经触发的音�
   b.step(0.01, off, back)
   tick(b, 50)
   assert.equal(actor.memory.get(wire('E')), true)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+
+test('隔离试听跳过入场演出，保留交谈本身的动作和定向交互', () => {
+  const g = new Game(
+    project(
+      {
+        [guide]: bind(route('arrive', 'switch/A/on'), route('interact', 'switch/C/on')),
+      },
+      { arrival: false },
+    ),
+  )
+  tick(g)
+  assert.ok(g.world.travel('pier'))
+  tick(g)
+  assert.ok(g.world.interact('guide'))
+  tick(g)
+  assert.equal(g.world.has(wire('A')), false)
+  assert.equal(g.world.has(wire('C')), true)
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
