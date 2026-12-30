@@ -1,5 +1,8 @@
 /** @file 连接面板。标签与事件键分离，切换语言不改变行为。 */
 export const eventLabels = {
+  'fire.targetExit': ['移开敌方目标', 'Leave target', '対象から外す'],
+  'art.until': ['提前中止条件', 'Stop early on', '途中で止める条件'],
+  'art.never': ['不中止', 'No interruption', 'なし'],
   'art.automatic': ['常规姿势', 'Poses', '通常動作'],
   'art.reactive': ['事件反应', 'Events', 'イベント'],
   'art.trigger': ['收到事件', 'On event', 'きっかけ'],

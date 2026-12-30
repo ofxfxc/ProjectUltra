@@ -9,6 +9,7 @@ export const battleTriggers = [
   'targetAttack',
   'targetAct',
   'targetSpare',
+  'targetExit',
   'attack',
   'act',
   'magic',

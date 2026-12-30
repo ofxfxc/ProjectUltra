@@ -155,3 +155,25 @@ test('选择攻击对象先触发选敌动作。查看目标本身不扣血也�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+test('退出选敌时可中断尚未到达标记的演出，已经触发的音效和开关不会被回滚或补发', () => {
+  const p = project({
+    [foe]: bind({ ...route('targetAttack', 'switch/E/toggle'), until: 'targetExit' }),
+  })
+  const g = new Game(p),
+    b = g.encounter('dusk')
+  const back = new Set(['back'])
+  const actor = b.combat.agents[0]
+  b.step(0.01, off, ok)
+  assert.equal(b.stage, 'target')
+  b.step(0.01, off, back)
+  assert.equal(b.stage, 'command')
+  tick(b, 50)
+  assert.equal(actor.memory.get(wire('E')), false)
+  b.step(0.01, off, ok)
+  tick(b, 6)
+  b.step(0.01, off, back)
+  tick(b, 50)
+  assert.equal(actor.memory.get(wire('E')), true)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

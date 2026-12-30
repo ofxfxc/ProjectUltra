@@ -112,6 +112,7 @@ export async function artBrowser(page) {
   await choose('clip', 'salute')
   await click('next')
   assert.equal(await get('flag').innerText(), '◆ doorbell')
+  await choose('until', 'targetExit')
   await choose('output-0', 'sound/bellLow')
   await choose('output-1', 'switch/F/toggle')
   await choose('clip', 'idle')
@@ -141,6 +142,7 @@ export async function artBrowser(page) {
   assert.deepEqual(book.bindings['enemy/enemy-0'].routes, [
     {
       input: 'targetAttack',
+      until: 'targetExit',
       clip: 'salute',
       outputs: [
         { cue: 'doorbell', signal: 'sound/bellLow' },

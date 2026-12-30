@@ -83,7 +83,17 @@ function fight(book: ArtBook, scope: GameScope, world: World, b: Encounter) {
     if (data.battle === b) d.fire('menu')
   })
   scope.on('menu:target', ({ data: { battle, current, previous } }) => {
-    if (battle !== b || !current || current.side !== 'enemy') return
+    if (battle !== b) return
+    if (
+      previous?.side === 'enemy' &&
+      (!current ||
+        previous.side !== current.side ||
+        previous.id !== current.id ||
+        previous.action !== current.action ||
+        previous.actor !== current.actor)
+    )
+      d.fire('targetExit')
+    if (!current || current.side !== 'enemy') return
     if (
       current.action === previous?.action &&
       current.id === previous.id &&

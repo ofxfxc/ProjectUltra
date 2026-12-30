@@ -146,6 +146,14 @@ export function connections(change: Change) {
     input('art-cue').focus()
     input('art-cue').select()
   }
+  const until = select('art-until')
+  until.onchange = () =>
+    change((w) =>
+      w.editRoute((r) => {
+        if (until.value) r.until = until.value
+        else delete r.until
+      }),
+    )
   chain.onchange = () =>
     change((w) =>
       w.editRoute((r) => {
@@ -172,12 +180,18 @@ export function connections(change: Change) {
     trigger.value = w.input
     trigger.title = w.input
     const tip = el('art-event-tip')
-    edit.hidden = chain.parentElement!.hidden = !route
+    edit.hidden = chain.parentElement!.hidden = until.parentElement!.hidden = !route
     if (!route) {
       el('art-output-list').replaceChildren()
       setText(tip, tr('art.chooseTag'))
       return
     }
+    if (route.until && !options.has(route.until)) options.set(route.until, route.until)
+    until.replaceChildren(
+      new Option(tr('art.never'), ''),
+      ...[...options].map(([key, label]) => new Option(label, key)),
+    )
+    until.value = route.until ?? ''
     chain.checked = !!route.follow
     const { cues, loop } = collectCues(match.row.asset, route)
     const orphan = route.outputs?.some((o) => !cues.has(o.cue))

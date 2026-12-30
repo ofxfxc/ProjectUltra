@@ -81,8 +81,12 @@ export class SpriteDirector {
   /** @brief 把输入转发给指定目标或全组。返回实际启动的动作数。 */
   fire(input: string, targets?: readonly string[]) {
     const list = this.routes.get(input)
-    if (!list || this.scope.disposed) return 0
+    if (this.scope.disposed || (!list && !this.active.size)) return 0
     return this.starting.run(this.scope.events, 'SpriteDirector.fire', 0, () => {
+      for (const [slot, { shot }] of this.active) {
+        if (shot.route.until === input && (!targets || targets.includes(slot))) this.stop(slot)
+      }
+      if (!list) return 0
       let count = 0
       for (const shot of list) {
         if (this.scope.disposed) break
