@@ -623,6 +623,18 @@
     "ja": "共有時計が進むたびに発生。購読中のシミュレーション更新単位で届きます。",
     "direct": true
   },
+  "state:before": {
+    "target": "machine.id",
+    "cancel": true,
+    "en": "Redirect or veto the destination before exiting an active state.",
+    "ja": "現在の状態を離れる前に遷移先を変更、または取り消せます。"
+  },
+  "state:change": {
+    "target": "machine.id",
+    "cancel": false,
+    "en": "The new branch and its scoped bindings are ready.",
+    "ja": "新しい状態の経路と処理が有効になりました。"
+  },
   "team:intents": {
     "target": "battle.id",
     "cancel": true,

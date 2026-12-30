@@ -12,6 +12,16 @@ export {
   type Projected,
 } from './view/projection.ts'
 export * from './animation.ts'
+export { StateMachine } from './logic/machine.ts'
+export type {
+  StateChange,
+  StateContext,
+  StateEvents,
+  StateView,
+  StateOptions,
+  StateNode,
+  StateRule,
+} from './logic/model.ts'
 export * from './choreography.ts'
 export * from './combat.ts'
 export * from './campaign.ts'
