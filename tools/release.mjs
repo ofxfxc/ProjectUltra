@@ -7,6 +7,7 @@ import { tryResources } from './resources/upgrade.mjs'
 import { withResources } from './resources.mjs'
 import { packTo } from './npm.mjs'
 import { buildMaker } from './maker.mjs'
+import { starterScripts } from './scaffold.mjs'
 import { checkStarter } from './check-starter.mjs'
 import { packPlugin } from './pack-plugin.mjs'
 import { packCreator } from './creator.mjs'
@@ -54,8 +55,7 @@ try {
         starter,
         'README.md',
         '.gitignore',
-        'build.mjs',
-        'output.mjs',
+        ...starterScripts,
         'index.html',
         'package.json',
         'package-lock.json',

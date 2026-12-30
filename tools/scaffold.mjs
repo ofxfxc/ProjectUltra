@@ -4,6 +4,9 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { notices, fontPath } from './notices.mjs'
 import { packTo } from './npm.mjs'
 
+/** @brief 源工程、浏览器导出和发行 ZIP 共用同一份构建脚本清单。 */
+export const starterScripts = ['build.mjs', 'modules.mjs', 'output.mjs']
+
 /** @brief 生成项目。可传入已打包的引擎，保证独立工程与对应发行版使用同一份库。 */
 export async function scaffold(target, tarball) {
   const root = resolve(target)
@@ -22,7 +25,7 @@ export async function scaffold(target, tarball) {
   await mkdir(vendor)
   const archive = tarball ?? (await packTo(vendor))
   if (tarball) await copyFile(tarball, join(vendor, basename(tarball)))
-  for (const file of ['src', 'tsconfig.json', 'build.mjs', 'modules.mjs', 'output.mjs', 'README.md'])
+  for (const file of ['src', 'tsconfig.json', ...starterScripts, 'README.md'])
     await cp(join('starter', file), join(root, file), { recursive: true })
   const file = join(root, 'src', 'project.ts')
   const source = await readFile(file, 'utf8')

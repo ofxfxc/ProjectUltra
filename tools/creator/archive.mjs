@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import { unzipSync, zipSync } from 'fflate'
+import { starterScripts } from '../scaffold.mjs'
 import { handbook } from './handbook.mjs'
 
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -60,6 +61,11 @@ export async function assemble(stage, version, commit) {
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
   const pkg = JSON.parse(Buffer.from(files.get('Engine/package.json')).toString())
   if (pkg.version !== version) throw Error('源码版本不一致')
+  for (const file of starterScripts) {
+    const script = files.get('MyGame/' + file)
+    if (!script || digest(script) !== digest(files.get('Engine/starter/' + file)))
+      throw Error('模板缺少构建脚本或内容不一致 ' + file)
+  }
   const tarball = 'vendor/project-ultra-' + version + '.tgz'
   for (const [a, b] of [
     ['MyGame/' + tarball, 'MyPlugin/' + tarball],

@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
-import { scaffold } from '../scaffold.mjs'
+import { scaffold, starterScripts } from '../scaffold.mjs'
 import { packTo } from '../npm.mjs'
 
 async function gameScript() {
@@ -53,9 +53,7 @@ export async function createKit(tarball) {
       'vendor/NOTICES.txt',
       'tsconfig.json',
       '.gitignore',
-      'build.mjs',
-      'modules.mjs',
-      'output.mjs',
+      ...starterScripts,
       'package.json',
     ]) {
       files[path] = await readFile(join(folder, path), 'utf8')
