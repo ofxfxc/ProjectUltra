@@ -8,6 +8,7 @@ import { wire } from '../src/maker/project/signals.ts'
 import { languages, readDraft } from '../src/maker/project/draft.ts'
 import { issue } from '../src/maker/files.ts'
 import { assertProject } from '../src/author/index.ts'
+import { Journal } from '../src/maker/editor/monitor/journal.ts'
 import { ok, off } from './one-act.mjs'
 const tap = (g) => g.step(1 / 60, off, ok)
 const has = (g, k) => g.world.has(wire(k))
@@ -188,6 +189,10 @@ function round(g, ...actions) {
     assert.equal(b.stage, 'command')
     assert.ok(b.submit(a), 'invalid ' + JSON.stringify(a) + ' by ' + b.combat.actor)
   }
+  resolveOrders(g)
+}
+function resolveOrders(g) {
+  const b = g.battle
   assert.notEqual(b.stage, 'command')
   for (let i = 0; i < 870 && !b.finished && b.stage !== 'command'; i++) {
     if (b.stage === 'timing') g.step(b.timing.next.at - b.timing.time, off, ok)
@@ -366,3 +371,57 @@ test('在检票门边折返，回到月台可继续同一趟行程', () => {
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+for (const locale of languages)
+  test('实际光标走到个人结算。第一项隐藏后，第二回合仍选当前首行 · ' + locale, () => {
+    const g = start(locale),
+      b = reach(g)
+    const journal = new Journal()
+    const stops = []
+    let frame = 0
+    g.events.on('simulation:step', () => frame++)
+    journal.watch = 'J'
+    journal.attach(
+      g,
+      g.scope.fork(),
+      () => frame,
+      () => stops.push(frame),
+    )
+    const press = (...keys) => keys.forEach((k) => tick(g, 3, k))
+    for (let n = 0; n < 3; n++) {
+      for (let actor = 0; actor < 2; actor++) {
+        assert.equal(b.stage, 'command')
+        assert.equal(b.cursor, 0)
+        assert.equal(b.combat.actor, actor)
+        if (n === 2) press('left', 'left')
+        else press('right')
+        press('ok')
+        assert.equal(b.stage, 'target')
+        assert.equal(b.cursor, 0)
+        if (actor) press('down')
+        assert.equal(b.options[b.cursor].id, actor)
+        press('ok')
+        if (n < 2) {
+          assert.equal(b.stage, 'detail')
+          assert.equal(b.options[b.cursor].id, n)
+          assert.equal(b.cursor, 0)
+          press('ok')
+        }
+      }
+      resolveOrders(g)
+    }
+    outcome(g, true, true)
+    const exits = journal.recent.filter((x) => x.kind === 'enemy')
+    assert.deepEqual(
+      exits.map((x) => [x.foe, x.result]),
+      [
+        ['enemy-0', 'spared'],
+        ['enemy-1', 'spared'],
+      ],
+    )
+    const changes = journal.recent.filter((r) => r.kind === 'map')
+    assert.deepEqual(changes.map((r) => r.channel).sort(), ['J', 'K'])
+    assert.equal(stops.length, 1)
+    assert.ok(exits.every((r) => r.frame <= stops[0]))
+    g.dispose()
+  })
