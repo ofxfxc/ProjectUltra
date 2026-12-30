@@ -26,7 +26,8 @@ import {
   white,
 } from './ink.ts'
 
-function small(p: Pixel, k: number, state: number) {
+/** @brief 以 64 × 56 画板为参照，可嵌到船舱里。 */
+export function small(p: Pixel, k: number, state: number) {
   const flap = swing[k & 7]
   const open = state === 1 && k % 3 !== 1
   const grin = state === 2 || state === 3

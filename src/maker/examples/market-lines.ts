@@ -29,6 +29,7 @@ export const label = {
   cook: t('团团', 'Puff', 'モチ'),
   drummer: t('锵仔', 'Clack', 'カン吉'),
   whale: t('鲸灯', 'Whalelight', 'クジラ灯'),
+  boat: t('票根船', 'Ticket boat', '半券の舟'),
   pocket: t('鲸灯 · 掌心', 'Pocket whale', '手のひらの灯り'),
   fixtures: t('招财猫与扭蛋机', 'Lucky cat and capsules', '招き猫とカプセル'),
   save: t('招财猫 · 存档', 'Lucky cat · Save', '招き猫・セーブ'),

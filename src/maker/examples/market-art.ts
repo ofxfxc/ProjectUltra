@@ -18,6 +18,7 @@ import { cook } from '../art/market/cook.ts'
 import { drummer } from '../art/market/drum.ts'
 import { whale } from '../art/market/whale.ts'
 import { pocket } from '../art/market/pocket.ts'
+import { boat } from '../art/market/fold.ts'
 import { fireworks } from '../art/market/stars.ts'
 
 const sources = {
@@ -43,6 +44,7 @@ const sources = {
   whale,
   pocket,
   fireworks,
+  boat,
 }
 type Key = keyof typeof sources
 const cache: Partial<Record<Key, SpriteAsset>> = {}
@@ -93,7 +95,7 @@ function mapArt(bindings: Record<string, ArtBinding>) {
   }
   prop('whale', 'whale', { routes: [{ input: 'interact', clip: 'alert' }] })
   prop('guest', 'pocket', { dy: -4, ...alias('ready') })
-  prop('boat', 'pocket', { dy: -3 })
+  prop('boat', 'boat', { ...alias('passenger'), dy: -8 })
   prop('wick', 'pocket', { dy: -4, ...alias('dim') })
 }
 
