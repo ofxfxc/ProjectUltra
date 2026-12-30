@@ -120,3 +120,28 @@ test('练习情境单独报告错误。未配置情境不改变正式战斗轮�
   }
   assert.equal(bad.waves.length, 2)
 })
+
+test('预检按独立训练角色应用控制插件并定位首个故障波次', () => {
+  const chosen = project.encounters.warden
+  const c = {
+    ...project,
+    encounters: { warden: { ...chosen, waves: chosen.waves.slice(0, 1), scenarios: [] } },
+    plugins: [
+      {
+        id: 'test/wind',
+        api: 1,
+        setup(api) {
+          if (api.game.role === 'practice')
+            api.forArenas((a, scope) =>
+              a.motion.patch(() => {
+                throw Error('bad gust')
+              }, scope),
+            )
+        },
+      },
+    ],
+  }
+  const report = validateProject(c, { simulate: 0.1 })
+  assert.equal(report.simulated, 0)
+  assert.match(report.issues.join('\n'), /encounters.warden.waves\[0\].*soul.motion.*bad gust/)
+})

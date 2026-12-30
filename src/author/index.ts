@@ -5,6 +5,8 @@ import {
   Game,
   practiceCount,
   practiceArena,
+  advanceTime,
+  routeActivity,
   engineMessages,
   type Project,
   type Catalog,
@@ -126,17 +128,27 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
         const position =
           i < spec.waves.length ? '.waves[' + i + ']' : '.scenarios[' + (i - spec.waves.length) + ']'
         check(path + position, () => {
-          const battle = game.encounter(id)
+          const host = new Game(project, undefined, undefined, { role: 'practice' })
           try {
-            const combat = battle.combat
-            const arena = practiceArena(battle.spec, combat, i)
+            const battle = host.encounter(id)
+            const arena = practiceArena(battle.spec, battle.combat, i, battle.scope)
             const limit = Math.min(seconds, arena.duration)
-            for (let n = 0; n / 60 < limit && arena.remaining; n++)
-              arena.update(Math.min(1 / 60, limit - n / 60), none)
-            if (seconds > 0) report.simulated++
+            for (let n = 0; n / 60 < limit && arena.remaining; n++) {
+              const dt = Math.min(1 / 60, limit - n / 60)
+              if (routeActivity(host.events, dt)) continue
+              advanceTime(host.events, dt, 'practice')
+              arena.update(dt, none)
+            }
           } finally {
-            battle.dispose()
+            host.dispose()
+            for (const problem of host.diagnostics.issues)
+              issues.push(
+                [path + position, problem.owner, problem.code, problem.site, problem.message]
+                  .filter(Boolean)
+                  .join(' · '),
+              )
           }
+          if (seconds > 0 && !host.diagnostics.issues.length) report.simulated++
         })
       }
     })
