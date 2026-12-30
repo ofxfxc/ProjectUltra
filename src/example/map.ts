@@ -10,6 +10,7 @@ import {
   drawHarbor,
 } from '../kit/index.ts'
 import { drawHeadland } from './tide/landscape.ts'
+import { ferry } from './tide/cast.ts'
 import { mailPortrait } from './tide/figures.ts'
 import { drawExchange } from './relay/dock.ts'
 import { stationProps, operatorPortrait } from './relay/props.ts'
@@ -86,6 +87,14 @@ function objects(c: Canvas, npc: NPC, world: World, time: number) {
     return stationProps(c, npc, world, time)
   if (id === 'prismfriend') return butterflies(c, npc, time)
   if (world.room.id === 'station' || world.room.id === 'coach') return railwayActor(c, npc, world, time)
+  if (id === 'sailboard') {
+    c.save()
+    c.translate(x, y)
+    c.scale(2, 2)
+    ferry(p)
+    c.restore()
+    return
+  }
   if (id === 'guide') return keeper(c, x, y, time)
   if (id === 'shop') return vendor(c, x, y, time)
   if (id === 'chest') {

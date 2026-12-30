@@ -6,6 +6,18 @@ export const address = { x: steps[2].x + 18, y: steps[2].y - 3 }
 
 /** @brief 只有侧视时能从折起的纸页上取信。隐藏只是暂时离开可交互集合。 */
 export const tideObjects: Prefabs = {
+  postmark: {
+    name: '@tide.remnant',
+    tags: ['postal', 'found'],
+    passable: true,
+    interaction: { reach: 49 },
+    lines: [
+      { text: '@tide.coldStamp', requires: 'tide.return.frozen' },
+      { text: '@tide.crackedStamp', requires: 'tide.return.defeated' },
+      { text: '@tide.napping', requires: 'tide.return.pacified' },
+      { text: '@tide.cleanStamp', requires: 'tide.return.spared' },
+    ],
+  },
   stamped: {
     name: '@tide.letter',
     tags: ['post', 'sealed'],
@@ -15,6 +27,22 @@ export const tideObjects: Prefabs = {
     touch: 36,
     lines: [],
   },
+}
+
+/** @brief 码头侧的接驳点。把往返航线写进对话，在选择结束后才卸载当前场景。 */
+export const sailboard: NPC = {
+  id: 'sailboard',
+  name: '@tide.sign',
+  x: 644,
+  y: 351,
+  passable: true,
+  interaction: { reach: 51, promptY: -86 },
+  lines: [
+    {
+      text: '@tide.crossing',
+      choices: [{ text: '@tide.ride', set: 'tide.sail' }, { text: '@tide.wait' }],
+    },
+  ],
 }
 
 const bell: NPC = {
@@ -82,11 +110,29 @@ const keeper: NPC = {
       text: '@tide.ask',
       unless: 'tide.done',
       choices: [
-        { text: '@tide.deliver', set: 'tide.done', lines: [{ ...usher, text: '@tide.received' }] },
+        {
+          text: '@tide.send',
+          encounter: 'post',
+          set: 'tide.done',
+          onSpare: 'tide.sent',
+          onDefeat: 'tide.missed',
+          lines: [
+            { ...messenger, text: '@tide.clearSky', scene: 'postflight', requires: 'tide.sent' },
+            { ...messenger, text: '@tide.wetPaper', scene: 'postflight', requires: 'tide.missed' },
+          ],
+        },
+        {
+          text: '@tide.deliver',
+          set: 'tide.done',
+          lines: [{ ...usher, text: '@tide.received', scene: 'postflight' }],
+        },
         { text: '@tide.wait' },
       ],
     },
-    { ...usher, text: '@tide.after', requires: 'tide.done' },
+    { ...usher, text: '@tide.after', requires: 'tide.done', unless: 'tide.quiet' },
+    { text: '@tide.frost', requires: 'tide.tock.frozen' },
+    { text: '@tide.hat', requires: 'tide.tock.defeated' },
+    { text: '@tide.dream', requires: 'tide.tock.pacified' },
   ],
 }
 

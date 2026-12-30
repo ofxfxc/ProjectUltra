@@ -5,7 +5,8 @@ import { Pixel, facet } from '../../kit/art/pixel.ts'
 import { PixelFrames } from '../../player/space/frames.ts'
 import { layers } from '../../player/layers.ts'
 import type { PixelStage } from '../../player/space/stage.ts'
-import { gold, gull, ink, mint, navy, orange, paper, pink, red, steel, tock, white } from './figures.ts'
+import { gold, gull, ink, mint, navy, orange, paper, pink, red, steel, white } from './figures.ts'
+import { attendant, impression } from './remnants.ts'
 import { posture } from './messenger.ts'
 import { stand } from './layout.ts'
 import { Mason } from './solid.ts'
@@ -34,7 +35,8 @@ function hero(stage: PixelStage, game: Game, time: number, index: number, actor:
   stage.sprite(at, tex, id, { anchorY: yOrigin / 128 })
 }
 
-function stamped(p: Pixel, bright: boolean) {
+/** @brief 飘落和收起使用同一张信封图。 */
+export function stamped(p: Pixel, bright: boolean) {
   p.rect(-12, -15, 24, 16, ink)
   p.rect(-11, -16, 22, 18, ink)
   p.rect(-10, -14, 20, 14, orange)
@@ -82,7 +84,8 @@ function star(p: Pixel, k: number) {
   p.rect(x + 4, y + 4, 2, 2, gold)
 }
 
-function ferry(p: Pixel) {
+/** @brief 码头、折潮岬两侧的同款渡船牌。 */
+export function ferry(p: Pixel) {
   p.rect(-3, -32, 6, 32, ink)
   p.rect(-1, -31, 2, 31, orange)
   p.rect(-14, -30, 28, 20, ink)
@@ -102,6 +105,7 @@ function object(stage: PixelStage, game: Game, time: number, npc: NPC, fold: num
   const wing = posture(w)
   const feathers = Math.round((wing?.wing ?? 0) * 6)
   const bob = Math.round(Math.sin(time * 3.6))
+  let result = ''
   let height = 0,
     frame = 0
   switch (npc.id) {
@@ -113,7 +117,12 @@ function object(stage: PixelStage, game: Game, time: number, npc: NPC, fold: num
       frame = feathers * 2 + Number(blink)
       break
     case 'keeper':
-      frame = bob * 2 + Number(blink)
+      result = ['pacified', 'defeated', 'frozen'].find((tag) => w.has('tide.tock.' + tag)) ?? ''
+      frame = k * 10 + bob * 2 + Number(blink)
+      break
+    case 'postmark':
+      result = String(npc.data)
+      frame = k * 2 + Number(blink)
       break
     case 'letter':
       height = 11 + bob * 3
@@ -124,7 +133,7 @@ function object(stage: PixelStage, game: Game, time: number, npc: NPC, fold: num
   }
   const at = stand(npc, fold, height)
   const changing = layers.npc.active(game.events)
-  const shape = sprites.draw(changing ? undefined : npc.id + ':' + frame, (c) => {
+  const shape = sprites.draw(changing ? undefined : npc.id + ':' + result + ':' + frame, (c) => {
     c.translate(56 - npc.x, yOrigin - npc.y)
     layers.npc.draw(game.events, { c, game, time, npc }, () => {
       c.translate(npc.x, npc.y)
@@ -133,7 +142,8 @@ function object(stage: PixelStage, game: Game, time: number, npc: NPC, fold: num
       if (npc.id === 'gull') gull(p, feathers / 6, false, blink)
       else if (npc.id === 'letter') stamped(p, !!frame)
       else if (npc.id === 'tide-star') star(p, k)
-      else if (npc.id === 'keeper') tock(p, blink, bob)
+      else if (npc.id === 'keeper') attendant(p, result, k, blink, bob)
+      else if (npc.id === 'postmark') impression(p, result, k, blink)
       else if (npc.id === 'boat') ferry(p)
     })
   })

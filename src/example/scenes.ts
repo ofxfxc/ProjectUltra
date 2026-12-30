@@ -1,6 +1,7 @@
 /** @file 码头篇过场脚本。分轨控制背景、角色、音效、字幕与转场。 */
 import { Cutscene, type Track, type Game, type I18n } from '../engine/index.ts'
 import { relayScene } from './relay/film.ts'
+import { postflight } from './tide/flight.ts'
 import { undertow } from './angler/scene.ts'
 import { railScene } from './railway/scenes.ts'
 import { sfx } from '../player/index.ts'
@@ -143,6 +144,7 @@ function ending(sun: boolean, tr: I18n) {
 
 /** @brief 每次进入含 scene 字段的台词创建一条独立时间线。 */
 export function scene(id: string, g: Game) {
+  if (id === 'postflight') return postflight(g)
   if (id === 'undertow') return undertow(g.i18n)
   if (id === 'strike') return strike(g.i18n)
   if (id === 'sunrise' || id === 'midnight') return ending(id === 'sunrise', g.i18n)

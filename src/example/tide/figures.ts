@@ -76,6 +76,11 @@ export function tockFace(p: Pixel, blink: boolean, speaking: boolean, tilt = 0) 
   } else p.rect(-1, 4, 2, 1, sky)
   p.rect(-9, 6, 3, 1, orange)
   p.rect(6, 6, 3, 1, orange)
+  cap(p, tilt)
+}
+
+/** @brief 红色邮帽可单独留在栈桥上。 */
+export function cap(p: Pixel, tilt: number) {
   const c = p.c
   c.save()
   c.translate(tilt, -4)

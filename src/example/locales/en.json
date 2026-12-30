@@ -479,5 +479,21 @@
   "tide.clockHands": "One to midnight",
   "tide.ink": "Return to sender",
   "tide.crease": "Standing crease",
-  "tide.duet": "Duet · Wrong date"
+  "tide.duet": "Duet · Wrong date",
+  "tide.sign": "Mail boat",
+  "tide.crossing": "Three seats left on the mail boat for Tidefold. Just enough.",
+  "tide.send": "Mail it",
+  "tide.clearSky": "All signed. Be at the window tomorrow. I’m coming in fast.",
+  "tide.wetPaper": "The ink was still wet. Now I’ve got “tomorrow” on my wing.",
+  "tide.remnant": "Return Stamp",
+  "tide.coldStamp": "A stamp floats in the ice. Its imprint on the surface reads the right way around.",
+  "tide.crackedStamp": "The handle bends to one side. “FAIR WINDS” now just says “WIND”.",
+  "tide.napping": "It snores. Another red flower blooms on the deck.",
+  "tide.cleanStamp": "With great ceremony, it stamps a little sun on the back of your hand.",
+  "tide.frost": "Tock is sealed in ice. With each tick a pinpoint of light pierces the fog.",
+  "tide.hat": "The wind turns Tock’s cap inside out. A paper feather is sewn into the lining.",
+  "tide.dream": "Tock mutters in his sleep. It sounds like a very long postal code.",
+  "tide.held": "A reply waits on the sill.",
+  "tide.carried": "A window seat for tomorrow.",
+  "tide.smudged": "The date has run."
 }

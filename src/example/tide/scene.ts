@@ -161,6 +161,31 @@ export const tidefold: Plugin = {
   api: 1,
   setup(api) {
     const game = api.game
+    api.on(
+      'dialogue:end',
+      () => {
+        const w = game.world
+        if (w.room.id !== 'pier' || !w.has('tide.sail')) return
+        w.record({ clear: 'tide.sail' })
+        w.travel('tidefold')
+      },
+      { target: 'sailboard' },
+    )
+    // 以各自离场时的结果写回。两名敌人的结局互不覆盖，败退、训练、独立试战都不能写入。
+    api.forBattles((b, scope) => {
+      const w = game.world
+      if (!b.story || b.id !== 'post' || w.room.id !== 'tidefold') return
+      scope.on('battle:result', ({ data }) => {
+        if (data.battle !== b || data.result !== 'won') return
+        for (const { id, state } of b.combat.agents) {
+          if (!state.outcome) continue
+          w.record({ set: 'tide.' + id + '.' + state.outcome })
+          if (id === 'tock' && state.outcome !== 'spared') w.record({ set: 'tide.quiet' })
+          if (id === 'return')
+            w.place({ id: 'postmark', prefab: 'postmark', data: state.outcome, x: 482, y: 331 })
+        }
+      })
+    })
     api.forRooms(({ world: w, room }, scope) => {
       if (room.id !== 'tidefold') return
       const scene = build(game, scope)
@@ -170,7 +195,7 @@ export const tidefold: Plugin = {
         () => {
           if (!w.has('tide.leave')) return
           w.record({ clear: 'tide.leave' })
-          w.travel('pier')
+          w.travel('pier', { x: 605, y: 337 }, 'left')
         },
         { target: 'boat' },
       )

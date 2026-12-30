@@ -479,5 +479,21 @@
   "tide.clockHands": "零点差一分",
   "tide.ink": "原件退回",
   "tide.crease": "竖起的折痕",
-  "tide.duet": "合击 · 错日邮戳"
+  "tide.duet": "合击 · 错日邮戳",
+  "tide.sign": "邮航站牌",
+  "tide.crossing": "去折潮岬的邮船还差三位。正好。",
+  "tide.send": "寄往明天",
+  "tide.clearSky": "写好啦。明天你记得到窗边，接一下我。",
+  "tide.wetPaper": "糟糕。墨还没干。我把「明天」蹭到翅膀上了。",
+  "tide.remnant": "退件戳",
+  "tide.coldStamp": "冰块里浮着一方印章。印在冰面上的字是正的。",
+  "tide.crackedStamp": "木柄歪了。「一路顺风」只能盖出个「风」。",
+  "tide.napping": "它睡着了。每打一个呼噜，底下就多一朵红花。",
+  "tide.cleanStamp": "它郑重地在你手背上盖了一个小太阳。",
+  "tide.frost": "零点结在冰里。秒针还在动，每走一格，雾里就透出一点光。",
+  "tide.hat": "零点的帽子被风吹得翻了个面。里面缝着一根白纸羽毛。",
+  "tide.dream": "零点在说梦话。听起来像一长串邮编。",
+  "tide.held": "回信留在了窗台。",
+  "tide.carried": "明天，靠窗的座位。",
+  "tide.smudged": "看不清日期。"
 }
