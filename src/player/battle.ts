@@ -79,7 +79,7 @@ function pad(c: Ink, x: number, y: number, color: string, active: boolean, time:
   if (active) stamp(c, arrow, x - 57 + Math.round(Math.sin(time * 7) * 3), y - 40, 3, color)
 }
 
-function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Point[] {
+function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, occupied?: Rect[]): Point[] {
   const party = b.combat.party
   const act = actionPose(b)
   const performing = act?.result.plan
@@ -185,6 +185,10 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin): Poi
       },
     )
     c.restore()
+    if (occupied) {
+      const r = Math.ceil(52 * scale)
+      occupied.push({ x: x - r - 12, y: y - 2 * r + 6, w: 2 * r + 20, h: 2 * r + 6 })
+    }
     return { x, y: y - Math.round(32 * scale) }
   })
 }
@@ -229,7 +233,15 @@ function enemyLabel(
   text(c, pose.mercy + '%', mercyX + w + 3, base + 5, mini ? 12 : 14, '#ffe17d', 'left', mini ? 27 : 38)
 }
 
-function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, labels: Rect[]): Point[] {
+function enemies(
+  c: Ink,
+  b: Encounter,
+  s: Motion,
+  time: number,
+  skin: Skin,
+  labels: Rect[],
+  occupied?: Rect[],
+): Point[] {
   const foes = b.combat.enemies
   const slots = enemySlots(b)
   const follow = advanceStage(b, slots, time)
@@ -258,6 +270,17 @@ function enemies(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, labe
       overprint(c, pose, b.i18n, time)
     })
     c.restore()
+    if (occupied) {
+      const w = Math.max(Math.ceil(108 * scale), Math.ceil(at.clearance ?? 0))
+      const h = Math.ceil(92 * scale)
+      const aim = selecting && option.id === i ? 42 : 0
+      occupied.push({
+        x: x + Math.floor(dx) - w - 6 - aim,
+        y: y + Math.floor(dy) - h - 6,
+        w: 2 * w + 12 + aim,
+        h: 2 * h + 12,
+      })
+    }
     if (selecting && option.id === i) {
       layers.aim.draw(b.events, { c, battle: b, time, index: i, pose, x, y, scale }, () => {
         const left =
@@ -308,10 +331,12 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       c.beginPath()
       c.rect(0, 0, 768, 271)
       c.clip()
-      drawGauge(view, s, skin.gauge)
-      const heroes = members(c, b, s, time, skin)
+      const occupied: Rect[] | undefined = b.stage === 'target' ? [] : undefined
+      drawGauge(view, s, skin.gauge, occupied)
+      const heroes = members(c, b, s, time, skin, occupied)
       const labels: Rect[] = []
-      const foes = enemies(c, b, s, time, skin, labels)
+      const foes = enemies(c, b, s, time, skin, labels, occupied)
+      occupied?.push(...labels)
       layers.impact.draw(b.events, { ...view, heroes, foes }, () => impact(c, b, heroes, foes, colors))
       drawNumbers(view, s, heroes, foes, labels)
       if (b.stage === 'speech') balloon(c, b, foes, skin.bubbles)
@@ -327,7 +352,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
           partyCard(c, b, s, skin, time, band.index, band),
         )
       layers.commands.draw(b.events, view, () =>
-        commands(c, b, story, s.pose.lines, colors, time, skin.targets, skin.strike),
+        commands(c, b, story, s.pose.lines, colors, time, skin.targets, skin.strike, occupied),
       )
     } finally {
       c.restore()

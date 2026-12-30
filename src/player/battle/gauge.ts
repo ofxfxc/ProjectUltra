@@ -1,5 +1,5 @@
 /** @file 悬在战场侧边的 TP 条。数值来自结算，前沿与尾迹只用表现时钟。 */
-import { tensionReadout, type TensionReadout } from '../../engine/index.ts'
+import { tensionReadout, type Rect, type TensionReadout } from '../../engine/index.ts'
 import { shown, type Motion } from '../effects/motion.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
@@ -149,8 +149,11 @@ export function paintTensionFill(view: Readonly<TensionPart>) {
 
 /** @brief 既可替换整个 TP 组件，也可以通过 gaugeFill 和 gaugeLabel 只替换一个部分。 */
 export function paintTension(view: Readonly<TensionView>) {
+  return paintGauge(view, tensionLayout(view.style, view.opening))
+}
+
+function paintGauge(view: Readonly<TensionView>, layout: TensionLayout) {
   const { style, battle, amount, readout } = view
-  const layout = tensionLayout(style, view.opening)
   const full = amount === 100
   const color = readout.darkness
     ? full
@@ -165,7 +168,7 @@ export function paintTension(view: Readonly<TensionView>) {
 }
 
 /** @brief 先应用主题和插件样式，再交给可替换的组件。 */
-export function drawGauge(view: BattleView, motion: Motion, theme?: TensionStyle) {
+export function drawGauge(view: BattleView, motion: Motion, theme?: TensionStyle, occupied?: Rect[]) {
   const { battle, time } = view
   const readout = tensionReadout(battle)
   const style = styles.gauge.resolve(battle.events, { ...theme }, { battle, time, readout })
@@ -185,5 +188,11 @@ export function drawGauge(view: BattleView, motion: Motion, theme?: TensionStyle
     opening,
     pulse: Math.max(0, 1 - age / 0.25),
   }
-  layers.gauge.draw(battle.events, gauge, () => paintTension(gauge))
+  const layout = tensionLayout(style, opening)
+  if (occupied)
+    for (const rect of [layout.track, layout.label]) {
+      if (!rect) continue
+      occupied.push({ x: rect.x - 8, y: rect.y - 6, w: rect.w + 16, h: rect.h + 12 })
+    }
+  layers.gauge.draw(battle.events, gauge, () => paintGauge(gauge, layout))
 }

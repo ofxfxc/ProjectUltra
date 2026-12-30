@@ -5,7 +5,14 @@ import { targetMessage, targetRow, type TargetStyle } from './battle/targets.ts'
 import { drawRetry } from './battle/retry.ts'
 import { timing, type StrikeStyle } from './battle/timing.ts'
 import { tell } from './speech.ts'
-import { paginate, typeset, cursorPoint, type Encounter, type MenuButton } from '../engine/index.ts'
+import {
+  paginate,
+  typeset,
+  cursorPoint,
+  type Encounter,
+  type Rect,
+  type MenuButton,
+} from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
 import { beat } from './effects/motion.ts'
 
@@ -305,6 +312,7 @@ export function commands(
   time = b.elapsed,
   targets?: TargetStyle,
   strike?: StrikeStyle,
+  occupied?: readonly Rect[],
 ) {
   const { stage } = b
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
@@ -370,7 +378,7 @@ export function commands(
   if (buttons[0]?.table) {
     const notice = targetMessage(view, buttons[0], headingRight)
     if (focused && focused.clipped !== undefined)
-      drawTargetCaption(focused.view, buttons, focused.clipped, notice)
+      drawTargetCaption(focused.view, buttons, focused.clipped, notice, occupied)
   } else footer(c, b, time)
   const selected = buttons.find((slot) => slot.index === b.cursor)
   if (selected && (selected.list || selected.marker || b.menu.hazards?.length))

@@ -1,8 +1,7 @@
-/** @file 目标说明。只读取样式层允许展示的名称和标记，避开默认站位与移动过的按钮。 */
-import type { Rect, MenuButton } from '../../engine/index.ts'
+/** @file 目标说明。只读取样式层允许展示的名称和标记，避开本帧的实际站位与移动过的按钮。 */
+import type { Rect, Point, MenuButton } from '../../engine/index.ts'
 import { layers } from '../layers.ts'
 import { fitLabel, label } from '../typography.ts'
-import { enemySlots, enemyPlacement, partyPlacement } from './formation.ts'
 import type { TargetView } from './targets.ts'
 
 /** @brief 名称被截短、属性受限或说明栏空间不足时的目标说明。 */
@@ -13,47 +12,55 @@ export interface TargetCaptionView extends TargetView {
   warning: boolean
 }
 
-/** @brief 枚举上下两行与场地中段的横向空位。留给人物的范围取自当前阵型。 */
-export function captionSpace(blocks: readonly Rect[], width: number, height: number): Rect | undefined {
+/** @brief 在战场内寻找最接近期望中心的横向空位。按整宽优先，保留左边栏，空间不足时允许缩短。 */
+export function captionSpace(
+  blocks: readonly Rect[],
+  width: number,
+  height: number,
+  center: Point = { x: 334, y: 240 },
+): Rect | undefined {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1 || height > 246)
+    return
+  width = Math.ceil(width)
+  height = Math.ceil(height)
+  const x0 = Number.isFinite(center.x) ? Math.round(center.x) : 334
+  const y0 = Number.isFinite(center.y) ? Math.round(center.y) : 240
+  const rows = new Set<number>([
+    Math.max(8, Math.min(254 - height, Math.round(y0 - height / 2))),
+    254 - height,
+    8,
+  ])
+  // 在相邻障碍边缘之间，所有空档的宽度保持不变。只需考察边缘和首选位置。
+  const sorted = blocks
+    .filter((b) => b.w > 0 && b.h > 0 && b.x < 762 && b.x + b.w > 76 && b.y < 254 && b.y + b.h > 8)
+    .sort((a, b) => a.x - b.x)
+  for (const b of sorted) {
+    rows.add(Math.floor(b.y - height))
+    rows.add(Math.ceil(b.y + b.h))
+  }
   let best: Rect | undefined
-  for (const y of [254 - height, 8, 129 - Math.round(height / 2)]) {
-    const row = blocks.filter((b) => b.y < y + height && b.y + b.h > y).sort((a, b) => a.x - b.x)
+  let distance = Infinity
+  for (const y of rows) {
+    if (y < 8 || y + height > 254) continue
     let left = 76
-    for (const b of [...row, { x: 762, w: 0 }]) {
-      const free = b.x - left
-      const w = Math.min(width, free)
-      if (w >= 56 && (!best || w > best.w)) {
-        const x = Math.min(b.x - w, Math.max(left, Math.round(334 - w / 2)))
-        best = { x, y, w, h: height }
-        if (w === width) return best
+    for (let i = 0; i <= sorted.length; i++) {
+      const b = sorted[i]
+      if (b && (b.y >= y + height || b.y + b.h <= y)) continue
+      const right = b ? Math.floor(b.x) : 762
+      const w = Math.min(width, right - left)
+      if (w >= Math.min(56, width) && (!best || w >= best.w)) {
+        const x = Math.min(right - w, Math.max(left, Math.round(x0 - w / 2)))
+        const d = (x + w / 2 - x0) ** 2 + (y + height / 2 - y0) ** 2
+        if (!best || w > best.w || d < distance) {
+          distance = d
+          best = { x, y, w, h: height }
+          if (w === width && d <= 0.5) return best
+        }
       }
-      left = Math.max(left, b.x + b.w)
+      if (b) left = Math.max(left, Math.ceil(b.x + b.w))
     }
   }
   return best
-}
-
-function bodies({ battle: b }: TargetView, buttons: readonly MenuButton[]) {
-  const slots = enemySlots(b)
-  const occupied: Rect[] = buttons.map(({ x, y, w, h }) => ({
-    x: x - 2,
-    y: y - 20,
-    w: w + 4,
-    h: h + 24,
-  }))
-  for (const i of slots) {
-    const { x, y, scale, clearance } = enemyPlacement(b, i, 0, 0, slots)
-    const width = Math.max(Math.ceil(108 * scale), Math.ceil(clearance ?? 0))
-    const h = Math.ceil(92 * scale)
-    occupied.push({ x: x - width - 44, y: y - h - 6, w: width * 2 + 50, h: h * 2 + 12 })
-  }
-  const members = b.combat.fielded
-  for (const i of members) {
-    const { x, y, scale } = partyPlacement(b, i, 0, members)
-    const r = Math.ceil(52 * scale)
-    occupied.push({ x: x - r - 8, y: y - 2 * r + 6, w: 2 * r + 16, h: 2 * r + 6 })
-  }
-  return occupied
 }
 
 /** @brief 绘制一个可单独替换的目标名牌。只压缩到整数小字号，过长时在字素间省略。 */
@@ -90,6 +97,7 @@ export function drawTargetCaption(
   buttons: readonly MenuButton[],
   clipped: boolean,
   notice: string,
+  occupied: readonly Rect[] = [],
 ) {
   const { c, style, battle } = view
   const warning = !!notice
@@ -101,7 +109,9 @@ export function drawTargetCaption(
   const measure = (s: string, size: number) =>
     Math.ceil(fitLabel(c, s, 424, size, size, style.font).width)
   const width = Math.max(76, measure(name, 20) + 20, measure(note, 16) + 20)
-  const rect = captionSpace(bodies(view, buttons), width, note ? 48 : 28)
+  const blocks = buttons.map(({ x, y, w, h }) => ({ x: x - 2, y: y - 20, w: w + 4, h: h + 24 }))
+  blocks.push(...occupied)
+  const rect = captionSpace(blocks, width, note ? 48 : 28)
   if (!rect) return
   const panel = { ...view, name, note, rect, warning }
   layers.targetCaption.draw(battle.events, panel, () => paintTargetCaption(panel))

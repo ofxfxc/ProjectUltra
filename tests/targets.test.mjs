@@ -9,6 +9,7 @@ import {
   playerMessages,
   enemyPlacement,
   layoutBubble,
+  captionSpace,
 } from '../src/player/index.ts'
 import { I18n } from '../src/engine/index.ts'
 const enemies = ['east', 'west', 'north'].map((id) => ({
@@ -432,6 +433,76 @@ test('每名敌人独立隐藏读数，生命始终对准生命。新加的属�
   assert.equal(columns[2].rect.x, columns[0].rect.x)
   assert.ok(!columns[2].inline)
   assert.equal(columns[3].inline, true)
+  assert.equal(b.events.diagnostics.issues.length, 0)
+  b.dispose()
+})
+
+function overlap(a, b) {
+  return a.x < b.x + b.w && a.y < b.y + b.h && b.x < a.x + a.w && b.y < a.y + a.h
+}
+test('名牌可贴近指定中心，找出上下和正中都放不下的夹缝，边界使用整数像素', () => {
+  const blocks = [
+    { x: 6, y: 0, w: 780, h: 36.1 },
+    { x: 0, y: 65.2, w: 768, h: 189 },
+  ]
+  assert.deepEqual(captionSpace(blocks, 90, 28, { x: 685, y: 8 }), { x: 640, y: 37, w: 90, h: 28 })
+  assert.equal(captionSpace(blocks, 88, 29), undefined)
+  assert.equal(captionSpace([], 80, 247), undefined)
+  assert.equal(captionSpace([], NaN, 42), undefined)
+  for (let n = 1; n < 201; n++) {
+    const obstacles = Array.from({ length: n % 12 }, (_, i) => ({
+      x: (((n + i) * 383) % 720) + 0.3,
+      y: (((n + i) * 151) % 260) + 0.4,
+      w: 60 + (n % 115),
+      h: 70 + (n % 33),
+    }))
+    const rect = captionSpace(obstacles, 240, 48)
+    if (!rect) continue
+    assert.ok(
+      rect.x >= 76 && rect.x + rect.w <= 762 && rect.y >= 8 && rect.y + rect.h <= 254 && rect.w <= 240,
+    )
+    assert.ok(!obstacles.some((b) => overlap(rect, b)))
+  }
+})
+test('名牌沿用实际阵型和TP侧标，本帧样式函数只运行一次', () => {
+  const { b, draw } = fresh('zh-CN', [{ ...enemies[0], name: '桃花树下' }])
+  b.choose(0)
+  const hits = [],
+    obstacles = [],
+    frames = []
+  styles.target.patch(b.scope, (s) => ({ ...s, caption: 'always' }))
+  styles.gauge.patch(b.scope, (s) => {
+    hits.push('tp')
+    return { ...s, x: 325, width: 70, y: 10, height: 255, enter: 0, labelSide: 'right' }
+  })
+  styles.party.patch(b.scope, (s) => {
+    hits.push('friend')
+    return { ...s, x: 220, y: 222 }
+  })
+  styles.formation.patch(b.scope, (s) => {
+    hits.push('foe')
+    return { ...s, x: 610, y: 120 }
+  })
+  layers.gaugeFill.wrap(b.scope, (v, next) => {
+    obstacles.push(v.layout.track, v.layout.label)
+    next()
+  })
+  layers.party.wrap(b.scope, (v, next) => {
+    obstacles.push({ x: v.x - 50, y: v.y - 90, w: 100, h: 90 })
+    next()
+  })
+  layers.enemy.wrap(b.scope, (v, next) => {
+    obstacles.push({ x: v.x - 152, y: v.y - 90, w: 257, h: 180 })
+    next()
+  })
+  layers.targetCaption.wrap(b.scope, (v, next) => {
+    frames.push(v.rect)
+    next()
+  })
+  draw()
+  assert.equal(frames.length, 1)
+  assert.deepEqual(hits, ['tp', 'friend', 'foe'])
+  assert.ok(!obstacles.some((o) => overlap(frames[0], o)))
   assert.equal(b.events.diagnostics.issues.length, 0)
   b.dispose()
 })
