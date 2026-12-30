@@ -2,7 +2,7 @@
 import { Player, fitPixels, localSlots, populateLanguages, startPacked } from 'project-ultra/player'
 import { createTheme } from 'project-ultra/kit'
 import { project as original } from './project.ts'
-import type { Project } from 'project-ultra'
+import { worldCamera, type Project } from 'project-ultra'
 import { drawMap } from './map.ts'
 
 const canvas = document.querySelector('canvas')!
@@ -62,5 +62,14 @@ function mount(player: Player) {
     const state =
       p.battle?.stage ?? p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map')
     if (canvas.dataset.state !== state) canvas.dataset.state = state
+    const w = p.game.world
+    if (canvas.dataset.room !== w.room.id) canvas.dataset.room = w.room.id
+    const d = worldCamera(w)?.director
+    if (canvas.dataset.camera !== d?.current) {
+      if (d) canvas.dataset.camera = d.current
+      else delete canvas.dataset.camera
+    }
+    if (canvas.hasAttribute('data-moving') !== !!d?.rig.moving)
+      canvas.toggleAttribute('data-moving', !!d?.rig.moving)
   })
 }

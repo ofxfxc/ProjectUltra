@@ -20,6 +20,7 @@ async function gameScript() {
     alias: {
       'project-ultra/kit': './src/kit/index.ts',
       'project-ultra/player': './src/player/index.ts',
+      'project-ultra': './src/engine/index.ts',
     },
     plugins: [
       {
