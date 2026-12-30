@@ -26,6 +26,8 @@ export interface Role {
   hp: number
   mercy: number
   enemyVoice: number
+  spareGain?: number
+  tiredAt?: number
   tactics?: Tactics
   part?: Part
   blocking?: Blocking

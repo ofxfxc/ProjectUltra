@@ -7,6 +7,7 @@ import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
 import { groundStory, plane } from './ground-story.ts'
 import { travelArea, wandering } from './placement.ts'
+import { battleSettings, skills, spellName } from './tuning.ts'
 import { ensemble } from './ensemble.ts'
 import { fieldText, fixture, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
@@ -26,6 +27,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
         tag,
         {
           ...messages[tag],
+          pierSoothe: spellName(tag),
           ...lines,
           ...remarks(draft, tag),
           ...(draft.pieces?.length ? fieldText(draft, tag) : {}),
@@ -61,11 +63,11 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
         name: '@friend',
         hp: 70,
         attack: 21,
-        skills: [{ name: '@heal', cost: 16, effect: { heal: 35 } }],
+        skills: skills(draft.tuning),
       },
     ],
     items: [{ name: '@tea', count: 2, heal: 30, tp: 8 }],
-    battleRules: { attackTP: true, transition: { enter: 0.5, exit: 0.28 }, downTurns: 3 },
+    battleRules: battleSettings(draft.tuning),
     encounters: { dusk: ensemble(draft) },
     rooms: [
       {

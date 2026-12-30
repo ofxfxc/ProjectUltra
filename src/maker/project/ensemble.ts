@@ -35,6 +35,7 @@ export function ensemble(d: Draft): EncounterSpec {
   const cast = members(d)
   return {
     flavor: '@flavor',
+    ...(d.tuning?.tp === undefined ? {} : { tp: d.tuning.tp }),
     menu: menuFor(d),
     waveNames: d.waves.map(() => '@rain'),
     waves: d.waves.map((w) => scoreWave(w)),
@@ -43,6 +44,8 @@ export function ensemble(d: Draft): EncounterSpec {
       seed: ((Number(key.slice(6)) + 1) * 2654435761) >>> 0,
       name: '@' + phraseKey(key, 'moth'),
       hp: role.hp,
+      ...(role.spareGain === undefined ? {} : { spareGain: role.spareGain }),
+      ...(role.tiredAt === undefined ? {} : { tiredAt: role.tiredAt / 100 }),
       moves: repertoire(d, key, role),
       acts: [
         { name: '@' + phraseKey(key, 'dance'), mercy: role.mercy },

@@ -9,6 +9,7 @@ export { languages, menus, type Locale } from './schema.ts'
 
 import type { Role, Roster } from './members.ts'
 import { readRoster } from './formation.ts'
+import { readTuning, type Tuning } from './tuning.ts'
 import { ranges, textLimits, maxWaves } from './limits.ts'
 export { ranges, textLimits } from './limits.ts'
 
@@ -50,6 +51,7 @@ export interface Draft extends Role, Roster {
   effect: (typeof delivery)[number]
   menu: (typeof menus)[number]
   /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
+  tuning?: Tuning
   look?: BattleLook
   /** @brief 可选的离线原画与分配表。没有绑定的角色使用默认美术。 */
   art?: ArtBook
@@ -129,6 +131,7 @@ export function readDraft(value: unknown): Draft {
     hp: number(src, 'hp'),
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
+    ...(src.tuning === undefined ? {} : { tuning: readTuning(src.tuning) }),
     ...(src.art === undefined ? {} : { art: readArtBook(src.art) }),
     ...(look && Object.keys(look).length ? { look } : {}),
     map,

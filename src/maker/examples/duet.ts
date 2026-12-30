@@ -122,6 +122,8 @@ export function applauseForTwo(locale: Locale = 'zh-CN', id?: string): Draft {
   d.waves = numbers()
   d.tactics = repertoire(true)
   d.voice = 2
+  d.tuning = { ranks: { spare: 1, pacify: 1, attack: 2 }, pacify: true }
+  d.spareGain = 10
   d.hp = 72
   d.mercy = 55
   d.enemyVoice = 4
@@ -132,6 +134,7 @@ export function applauseForTwo(locale: Locale = 'zh-CN', id?: string): Draft {
     {
       id: 'enemy-1',
       hp: 66,
+      spareGain: 10,
       blocking: { dx: 18, size: 134, alone: 118, edge: 74, travel: 360 },
       mercy: 60,
       enemyVoice: 11,

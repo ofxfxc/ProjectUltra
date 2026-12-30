@@ -120,3 +120,21 @@ test('先请昼先生离场再击败弦小姐。保留鼓掌时点亮的过道�
   )
   close(g, false, 'zh-CN', 'E')
 })
+
+test('同轮先选饶恕、后选行动。先击伤弦小姐再用安眠魔法也能触发另一人的鼓掌体态', () => {
+  const { g, b, voices } = house('ja')
+  const hit = { ...attack, target: 1 }
+  turn(g, hit, hit)
+  assert.equal(b.combat.enemies[1].tired, true)
+  turn(g, defend, { kind: 'magic', target: 1, index: 1 })
+  assert.equal(b.combat.enemies[1].outcome, 'pacified')
+  assert.deepEqual(voices[1], [duetText.dayRelief.ja])
+  turn(g, spare, act(0))
+  assert.equal(b.combat.enemies[0].mercy, 65)
+  turn(g, spare, act(1))
+  assert.deepEqual(
+    b.combat.results.map((r) => r.plan.actor),
+    [1, 0],
+  )
+  close(g, true, 'ja')
+})

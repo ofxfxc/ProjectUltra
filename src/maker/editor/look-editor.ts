@@ -93,7 +93,7 @@ export class LookEditor {
       setText(el('health-text'), caption)
       range.setAttribute('aria-valuetext', caption)
       const tired = input('look-tired')
-      tired.disabled = hp <= role.hp / 2
+      tired.disabled = hp <= (role.hp * (role.tiredAt ?? 50)) / 100
       tired.checked = tired.disabled || sample.tired
       el('look-condition').title = tr('preview.fatigue')
       setText(el('tired-text'), tr(tired.disabled ? 'preview.low' : 'preview.tired'))

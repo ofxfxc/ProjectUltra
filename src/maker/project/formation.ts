@@ -52,6 +52,10 @@ export function readRoster(src: Record<string, unknown>, count: number) {
     const local = raw.localLook === undefined ? undefined : readBattleLook(raw.localLook)
     valid(!local?.gauge && !local?.strike, 'localLook')
     return {
+      ...(raw.spareGain === undefined
+        ? {}
+        : { spareGain: integer(raw.spareGain, [0, 100], 'spareGain') }),
+      ...(raw.tiredAt === undefined ? {} : { tiredAt: integer(raw.tiredAt, [0, 100], 'tiredAt') }),
       ...(local && Object.keys(local).length ? { localLook: local } : {}),
       ...(raw.blocking === undefined ? {} : { blocking: readBlocking(raw.blocking) }),
       ...(raw.part === undefined ? {} : { part: readPart(raw.part) }),
