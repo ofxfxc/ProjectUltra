@@ -9,7 +9,7 @@ export { nearest, walkable } from './terrain.ts'
 export class Party {
   readonly hero: Actor
   readonly followers: Actor[]
-  private readonly route: Trail
+  private route: Trail
   get trail() {
     return this.route.path
   }
@@ -29,6 +29,12 @@ export class Party {
     this.route = new Trail(this.hero, count, room, npcs, trail)
     this.route.sample(this.followers, 0)
     this.stop()
+  }
+
+  /** @brief 恢复房间的默认队形。不会移动队长或改变其朝向。 */
+  regroup(room: Room, npcs: readonly NPC[], dir: Direction) {
+    this.route = new Trail({ ...this.hero, dir }, this.followers.length, room, npcs)
+    this.route.sample(this.followers, 0)
   }
 
   /** @brief 使全队停止步行动画。 */

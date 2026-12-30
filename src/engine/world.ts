@@ -114,6 +114,8 @@ export class World {
   readonly memory: Memory
   /** @brief 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。 */
   readonly interactions: Pipeline<Interaction, { world: World; npc: NPC; distance: number }>
+  /** @brief 覆盖同伴位置和动作，索引和人数保持不变。绘图、感知和脚本读取同一结果。 */
+  readonly formation: Pipeline<readonly Readonly<Actor>[], World>
   private location: GameScope
   private bindings: SceneSnapshots
   /** @brief 绑定当前场景中需要在中途读档时恢复的控制器、动画或插件状态。 */
@@ -161,10 +163,23 @@ export class World {
     this.events = context.events ?? new EventBus()
     this.memory = context.memory ?? new Memory()
     this.narration = new Narration(this, grant)
-    this.interactions = new Pipeline(
-      context.owner ?? new EventScope(this.events, 'world'),
-      'world.interactions',
-      checkInteraction,
+    const owner = context.owner ?? new EventScope(this.events, 'world')
+    this.interactions = new Pipeline(owner, 'world.interactions', checkInteraction)
+    this.formation = new Pipeline<readonly Readonly<Actor>[], World>(
+      owner,
+      'world.formation',
+      (items) => {
+        if (!Array.isArray(items) || items.length !== followerCount) throw RangeError('队员数量不匹配')
+        for (const item of items) {
+          if (
+            !item ||
+            ![item.x, item.y, item.walk].every(Number.isFinite) ||
+            !['up', 'down', 'left', 'right'].includes(item.dir) ||
+            (item.running !== undefined && typeof item.running !== 'boolean')
+          )
+            throw new TypeError('队形含无效角色')
+        }
+      },
     )
     this.signal = (cue, npc) => {
       this.events.emit('npc:signal', { world: this, signal: cue, npc }, npc.id)
@@ -220,7 +235,13 @@ export class World {
 
   /** @brief 跟随队伍，索引零的角色距离主角最近。 */
   get followers(): readonly Readonly<Actor>[] {
-    return this.party.followers
+    return this.formation.size ? this.formation.sample(this.party.followers, this) : this.party.followers
+  }
+
+  /** @brief 用脚底所在位置和当前地形重新排队，保留队长与队员实例，不触发进出房间。 */
+  regroup(direction: Direction = this.hero.dir): void {
+    if (!['up', 'down', 'left', 'right'].includes(direction)) throw RangeError('无效的队形朝向')
+    this.party.regroup(this.room, this.npcs, direction)
   }
 
   /** @brief 当前保留的队伍移动轨迹，第一项是最近的足迹。 */
@@ -583,7 +604,7 @@ export class World {
               before === this.objects
                 ? field
                 : new Field(this.objects.room(room.id)!, this.progress, this.boards.get(room.id)!)
-            this.party = new Party(this.followers.length, this.room, this.npcs, at, dir)
+            this.party = new Party(this.party.followers.length, this.room, this.npcs, at, dir)
             this.field.refresh(this.party)
             this.narration.script = undefined
             this.location = new EventScope(this.events, 'room/' + room.id)
@@ -708,7 +729,7 @@ export class World {
     const boards = buildBoards(this, this.rooms, this.refreshTiles, data.tiles)
     const field = new Field(source, restored, boards.get(source.id)!)
     if (data.agents !== undefined && !field.patrols.restore(data.agents)) return false
-    const party = new Party(this.followers.length, room, [], hero, hero.dir, points)
+    const party = new Party(this.party.followers.length, room, [], hero, hero.dir, points)
     field.refresh(party)
     return {
       encounter: script?.encounter,

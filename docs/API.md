@@ -9417,6 +9417,7 @@ export class World {
       npc: NPC;
       distance: number;
   }>;
+  readonly formation: Pipeline<readonly Readonly<Actor>[], World>;
   get snapshots(): SceneSnapshots;
   get active(): boolean;
   get scene(): GameScope;
@@ -9426,6 +9427,7 @@ export class World {
   get room(): Room;
   get hero(): Readonly<Actor>;
   get followers(): readonly Readonly<Actor>[];
+  regroup(direction?: Direction): void;
   get trail(): readonly Readonly<Footprint>[];
   get npcs(): readonly NPC[];
   selectObjects<T>(map: (npc: NPC, definition: Readonly<NPC>) => T): T[];
@@ -9507,6 +9509,10 @@ export class World {
 
 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。
 
+#### `formation`
+
+覆盖同伴位置和动作，索引和人数保持不变。绘图、感知和脚本读取同一结果。
+
 #### `snapshots`
 
 绑定当前场景中需要在中途读档时恢复的控制器、动画或插件状态。
@@ -9546,6 +9552,10 @@ export class World {
 #### `followers`
 
 跟随队伍，索引零的角色距离主角最近。
+
+#### `regroup`
+
+用脚底所在位置和当前地形重新排队，保留队长与队员实例，不触发进出房间。
 
 #### `trail`
 

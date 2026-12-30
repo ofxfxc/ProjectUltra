@@ -103,3 +103,46 @@ test('传送与普通入口都重建有朝向的队伍。未知地点、墙内�
   assert.equal(w.hero.dir, 'right')
   assert.equal(w.hero.x, 275)
 })
+
+test('脚本队形按作用域组合，传感器与脚本读取投影；原脚印、队长和队员实例可以重新使用', () => {
+  const w = new World([room], 2)
+  const life = w.scene.fork()
+  const [one, two] = w.followers,
+    leader = w.hero
+  const first = w.trail.map((p) => ({ ...p }))
+  w.formation.patch(
+    (members, world) =>
+      members.map((p, i) => ({ ...p, x: world.hero.x, y: world.hero.y + (i + 1) * 21 })),
+    life,
+  )
+  assert.deepEqual(
+    w.followers.map(({ x, y }) => [x, y]),
+    [
+      [250, 221],
+      [250, 242],
+    ],
+  )
+  assert.deepEqual(w.trail, first)
+  w.formation.patch(() => [], life)
+  w.formation.patch((items) => items.map((p) => ({ ...p, x: NaN })), life)
+  assert.equal(w.followers[0].y, 221)
+  assert.equal(w.events.diagnostics.issues.filter((it) => it.site === 'world.formation').length, 2)
+  life.dispose()
+  assert.equal(w.formation.size, 0)
+  w.regroup('down')
+  assert.equal(w.hero, leader)
+  assert.equal(w.hero.dir, 'right')
+  assert.equal(w.followers[0], one)
+  assert.equal(w.followers[1], two)
+  assert.deepEqual(
+    w.followers.map(({ x, y }) => [x, y]),
+    [
+      [250, 168],
+      [250, 136],
+    ],
+  )
+  assert.throws(() => w.regroup('forward'))
+  const b = new World([room], 2)
+  assert.ok(b.restore(w.save()))
+  assert.deepEqual(b.followers, w.followers)
+})

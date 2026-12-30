@@ -48,6 +48,25 @@ export const quay: Room = {
 
 绘制队伍时读取 `world.hero` 和 `world.followers`。移动动画用各自的 `walk`、`running` 与 `dir`。画巡逻员要读 `world.npcs` 的实时坐标。按脚底 y 排序，头顶提示最后画。可将队员、地面物件放在同一次排序里，参考 [kit](../src/kit/index.ts)。
 
+### 临时队形与重新列队
+
+用 `world.formation.patch` 覆盖队友的位置、朝向和行走动画。比如在过场里让同伴排成一列。地图传感器、剧情和角色画笔都读 `world.followers`。人数和顺序沿用原队伍，覆盖不回写碰撞或旧的脚印。在回调里从 `team` 取得上一层队形，避免递归读取 `world.followers`。
+
+```ts
+import type { World } from 'project-ultra'
+
+export function lineUp(world: World) {
+  const stop = world.formation.patch((team, { hero }) =>
+    team.map((a, i) => ({ ...a, x: hero.x, y: hero.y + 32 * (i + 1) })), world.scene)
+  return () => {
+    stop()
+    world.regroup('right')
+  }
+}
+```
+
+`regroup` 从队长脚下重新按地形和房间跟随参数排队，保留对象引用。应该在动作切换或演出结束时调用，不需要每帧调用。
+
 ## 接管队伍速度
 
 需要站在传送带上仍能走路时，在 `world:drive` 修正速度。用一次房间作用域覆盖即可，卸载后恢复正常输入。`walking(held)` 也能独立将四向输入换成每秒像素。
