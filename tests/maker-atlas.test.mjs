@@ -236,3 +236,28 @@ test('分享前检查每间屋的译文。单语网页和独立工程只保留�
   assert.deepEqual(importFile(html), importFile(packed))
   assert.equal(d.rooms[0].place.en, 'secret location')
 })
+
+test('门的开合、条件取反与独立外观通道分别取值。门洞的判定始终交给通行设置', async () => {
+  const { fixturePose } = await import('../src/maker/project/receipt.ts')
+  const d = house()
+  d.pieces[0].route.require = 'A'
+  d.pieces[0].route.unless = true
+  const g = run(d)
+  const active = () =>
+    fixturePose(
+      g.world,
+      g.world.npcs.find((n) => n.id === 'prop-up'),
+    ).active
+  assert.equal(active(), true)
+  g.world.record({ set: wire('A') })
+  assert.equal(active(), false)
+  g.dispose()
+  d.pieces[0].pose = 'B'
+  const other = run(d)
+  const npc = other.world.npcs.find((n) => n.id === 'prop-up')
+  assert.equal(fixturePose(other.world, npc).active, false)
+  assert.equal(npc.passable, false)
+  other.world.record({ set: wire('B') })
+  assert.equal(fixturePose(other.world, npc).active, true)
+  other.dispose()
+})

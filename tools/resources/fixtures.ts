@@ -13,8 +13,8 @@ export function fixtureAtlas(key: string, icon: FixtureIcon) {
       drawFixture(c, icon, 0, 0, t, { active }),
     )
   }
-  if (icon === 'chest' || icon === 'lever') {
-    const box = icon === 'chest'
+  if (icon === 'chest' || icon === 'arch' || icon === 'lever') {
+    const box = icon !== 'lever'
     for (const active of [true, false]) {
       const tag = active ? (box ? 'open' : 'engage') : box ? 'close' : 'reset'
       a.clip(

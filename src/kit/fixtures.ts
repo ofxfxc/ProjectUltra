@@ -6,6 +6,7 @@ import { beacon } from './sprites.ts'
 import { chest, lever, fence } from './objects/machines.ts'
 import { notice, flower } from './objects/signs.ts'
 import { lantern, well, bowl, frog } from './objects/market.ts'
+import { arch } from './objects/door.ts'
 import { coin, tea, fruit } from './objects/tokens.ts'
 
 /** @brief 内置的原创地图物件图案。任一图案都能配合自定义交互使用。 */
@@ -23,6 +24,7 @@ export const fixtureIcons = Object.freeze([
   'well',
   'bowl',
   'frog',
+  'arch',
 ] as const)
 /** @brief 内置画笔名称。可搭配任意 NPC、装饰层或自定义碰撞。 */
 export type FixtureIcon = (typeof fixtureIcons)[number]
@@ -53,7 +55,10 @@ export function drawFixture(
     if (tick > -0.25) glint(c, x + 7, y - 36, Math.round(3 + tick * 4), active ? '#ffdf74' : '#95fbff')
     return
   }
-  const u = Math.min(1, Math.max(0, (pose.changed ?? 1) / (icon === 'chest' ? 0.32 : 0.19)))
+  const u = Math.min(
+    1,
+    Math.max(0, (pose.changed ?? 1) / (icon === 'arch' || icon === 'chest' ? 0.32 : 0.19)),
+  )
   const eased = u * u * (3 - 2 * u)
   const lift = active ? eased : 1 - eased
   c.save()
@@ -62,6 +67,8 @@ export function drawFixture(
     c.scale(2, 2)
     const p = new Pixel(c)
     switch (icon) {
+      case 'arch':
+        return arch(p, lift, time)
       case 'chest':
         return chest(p, lift, time)
       case 'lever':

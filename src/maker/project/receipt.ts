@@ -10,6 +10,8 @@ const changes = new WeakMap<World, Map<string, number>>()
 /** @brief 进度只记开关位置。切换过程不进入存档，读档显示稳定帧。 */
 export function fixturePose(w: World, npc: NPC): FixturePose {
   const data = npc.data
+  if (data && typeof data === 'object' && 'active' in data && typeof data.active === 'boolean')
+    return { active: data.active }
   if (
     !data ||
     typeof data !== 'object' ||
@@ -19,7 +21,10 @@ export function fixturePose(w: World, npc: NPC): FixturePose {
   )
     return {}
   const key = data.signal
-  return { active: w.has(key), changed: changes.get(w)?.get(key) }
+  return {
+    active: w.has(key) !== ('invert' in data && data.invert === true),
+    changed: changes.get(w)?.get(key),
+  }
 }
 
 export function flash(w: World, at: Point, text: string, color = '#92ffe2') {
@@ -45,7 +50,9 @@ export function listenReceipts(game: Game, scope: GameScope) {
   const timers = new Map<string, number>()
   changes.set(world, timers)
   scope.on('script:after', ({ data: { event } }) => {
-    for (const key of [event.set, event.clear]) if (key?.startsWith('pier.')) timers.set(key, 0)
+    for (const key of [event.set, event.clear])
+      if (key?.startsWith('pier.') || key === 'done' || key === 'safe' || key === 'quiet')
+        timers.set(key, 0)
   })
   scope.own(() => {
     if (captions.get(world) === rows) captions.delete(world)

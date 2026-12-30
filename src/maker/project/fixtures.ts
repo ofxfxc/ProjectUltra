@@ -3,6 +3,7 @@ import type { Gate, NPC, Prefab } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
 import { integer, object, pick } from './schema.ts'
 import { scenery } from './atlas.ts'
+import { gateName } from './ground-story.ts'
 import { lockedLines } from './passage.ts'
 import { wire } from './signals.ts'
 export { wire } from './signals.ts'
@@ -55,6 +56,7 @@ export function visibility(p: Piece): Gate {
 /** @brief 仅返回外形跟随的进度键，碰撞、交互与可见性各自判断。 */
 export function poseKey(p: Piece) {
   if (p.pose) return wire(p.pose)
+  if (p.act === 'door') return p.route?.require ? gateName(p.route.require) : ''
   if (p.act === 'drop') return opened(p.id)
   if (p.act !== 'idle' && p.write !== 'none') return wire(p.channel)
   if (p.act === 'save') return activeLight(p.id)
@@ -71,7 +73,17 @@ export function fixture(p: Piece): NPC {
     ...visibility(p),
     name: p.label ? '@' + p.id + '.label' : '@prop.' + p.act,
     tags: ['pier-piece', iconTag(p.icon)],
-    data: { channel: p.channel, write: p.write, act: p.act, signal },
+    data: {
+      channel: p.channel,
+      write: p.write,
+      act: p.act,
+      signal,
+      ...(p.act === 'door' && !p.pose
+        ? signal
+          ? { invert: !!p.route?.unless }
+          : { active: !!p.route }
+        : {}),
+    },
     passable: !p.solid,
     body: footprint(p),
     lines: p.act === 'door' ? lockedLines(p) : p.act === 'talk' ? [{ text: '@' + p.id }] : [],

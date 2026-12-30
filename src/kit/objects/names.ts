@@ -2,6 +2,7 @@
 import type { FixtureIcon } from '../fixtures.ts'
 
 export const fixtureNames = {
+  arch: ['星锁门', 'Starlit door', '星の扉'],
   lamp: ['潮灯', 'Tide lamp', '潮灯'],
   chest: ['宝箱', 'Treasure chest', '宝箱'],
   coin: ['铜币', 'Coin', '銅貨'],
@@ -19,5 +20,16 @@ export const fixtureNames = {
 
 /** @brief 同一图案有两套稳定姿势时，图集和地图检查器同时提供状态切换。 */
 export function hasActivePose(icon: FixtureIcon) {
-  return ['lamp', 'chest', 'lever', 'fence', 'flower', 'lantern', 'well', 'bowl', 'frog'].includes(icon)
+  return [
+    'lamp',
+    'chest',
+    'lever',
+    'fence',
+    'flower',
+    'lantern',
+    'well',
+    'bowl',
+    'frog',
+    'arch',
+  ].includes(icon)
 }

@@ -68,7 +68,7 @@ export function newPiece(id: string, at: Point, act: Operation): Piece {
     talk: 'notice',
     switch: 'lever',
     idle: 'fence',
-    door: 'lantern',
+    door: 'arch',
   }
   const pickup = act === 'take'
   return {
