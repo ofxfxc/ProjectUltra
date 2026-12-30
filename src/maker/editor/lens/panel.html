@@ -48,6 +48,7 @@
     <div class="lens-inspector">
       <nav class="lens-tabs">
         <button id="lens-lens" data-t="lens.view"></button>
+        <button id="lens-track" data-t="lens.track"></button>
         <button id="lens-cue" data-t="lens.trigger"></button>
         <button id="lens-land" data-t="lens.room"></button>
       </nav>
@@ -89,6 +90,43 @@
             </label>
           </div>
           <small data-t="lens.flow"></small>
+        </div>
+        <div id="lens-box-track" class="lens-group" hidden>
+          <label>
+            <span data-t="lens.subject"></span>
+            <select id="shot-actor"></select>
+          </label>
+          <small id="shot-missing" role="status" hidden data-t="lens.missing"></small>
+          <div class="lens-pair">
+            <label>
+              <span data-t="lens.follow"></span>
+              <input id="shot-weight" type="number" />
+            </label>
+            <label>
+              <span data-t="lens.lost"></span>
+              <select id="shot-lost"></select>
+            </label>
+          </div>
+          <div class="lens-pair">
+            <label>
+              <span data-t="lens.marginX"></span>
+              <input id="shot-marginX" type="number" />
+            </label>
+            <label>
+              <span data-t="lens.marginY"></span>
+              <input id="shot-marginY" type="number" />
+            </label>
+            <label>
+              <span data-t="lens.lead"></span>
+              <input id="shot-lead" type="number" />
+            </label>
+            <label>
+              <span data-t="lens.halfLife"></span>
+              <input id="shot-halfLife" type="number" />
+            </label>
+          </div>
+          <small data-t="lens.trackNote"></small>
+          <button id="shot-recenter" data-t="lens.recenter"></button>
         </div>
         <div id="lens-box-cue" class="lens-group" hidden>
           <p id="lens-default" data-t="lens.default"></p>

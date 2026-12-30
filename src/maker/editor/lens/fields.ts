@@ -6,7 +6,7 @@ import { button, el, input, select, options, hint } from '../dom.ts'
 import type { Session } from '../state.ts'
 import type { LensBook } from './book.ts'
 import { zoneLimits } from './geometry.ts'
-
+import { tracking } from './tracking.ts'
 import { numberField } from './numeric.ts'
 
 const sliders = ['tilt', 'yaw', 'roll', 'zoom', 'follow', 'distance', 'cx', 'cy'] as const
@@ -197,7 +197,12 @@ function scenery(s: Session, b: LensBook, refresh: () => void) {
 }
 
 export function fields(s: Session, b: LensBook, refresh: () => void) {
-  const groups = [framing(s, b, refresh), triggers(s, b, refresh), scenery(s, b, refresh)]
+  const groups = [
+    framing(s, b, refresh),
+    tracking(s, b, refresh),
+    triggers(s, b, refresh),
+    scenery(s, b, refresh),
+  ]
   for (const [i, name] of ['flat', 'tilt', 'space'].entries()) {
     button('lens-' + name).onclick = () => {
       b.preset(i)

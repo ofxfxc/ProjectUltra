@@ -266,10 +266,14 @@
   gap: 5px;
 }
 .lens-tabs {
-  padding: 12px 15px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--edge);
 }
 #lens-dialog .lens-tabs button {
+  font-size: 13px;
+  padding-inline: 2px;
   background: transparent;
   border-color: transparent;
   color: #c2c6df;
@@ -304,6 +308,15 @@
 #lens-dialog .lens-tools button {
   font-size: 13px;
   padding-inline: 4px;
+}
+#lens-dialog #shot-missing {
+  color: #ffc16f;
+}
+#lens-box-track label {
+  min-width: 0;
+}
+#lens-box-track select {
+  text-overflow: ellipsis;
 }
 .lens-pair {
   display: grid;

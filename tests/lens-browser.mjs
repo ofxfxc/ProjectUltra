@@ -74,6 +74,22 @@ export async function authorLens(p) {
   assert.ok(Number(await val('shot-area-w')) >= 336)
   await set('shot-when', 'P')
   await hit('shot-lock')
+  await hit('lens-track')
+  assert.equal(await val('shot-actor'), '$hero')
+  await set('shot-actor', '$party')
+  await set('shot-lost', 'frame')
+  await p.fill('#shot-weight', '70')
+  await p.fill('#shot-marginX', '54')
+  await p.fill('#shot-marginY', '26')
+  await p.fill('#shot-lead', '-15')
+  await p.fill('#shot-halfLife', '78')
+  await p.press('#shot-halfLife', 'Tab')
+  await hit('shot-recenter')
+  assert.equal(await val('shot-actor'), '$hero')
+  await hit('lens-undo')
+  assert.equal(await val('shot-actor'), '$party')
+  await hit('lens-lens')
+  assert.equal(await val('shot-follow'), '70')
   await hit('lens-land')
   await p.click('#lens-blocks [data-tile=hedge]')
   await p.fill('#lens-height', '72')
@@ -91,6 +107,11 @@ export async function authorLens(p) {
   assert.ok(await p.isChecked('#shot-area'))
   await p.setViewportSize({ width: 320, height: 750 })
   assert.ok(await p.locator('#lens-work').evaluate((n) => n.scrollWidth <= n.clientWidth))
+  await hit('lens-track')
+  assert.equal(await val('shot-actor'), '$party')
+  assert.equal(await val('shot-lost'), 'frame')
+  assert.equal(await val('shot-halfLife'), '78')
+  assert.ok(await p.locator('#lens-work').evaluate((n) => n.scrollWidth <= n.clientWidth))
   await hit('lens-delete')
   await hit('lens-cancel')
   await p.setViewportSize({ width: 1360, height: 876 })
@@ -103,6 +124,14 @@ export async function authorLens(p) {
   assert.equal(lens.shots[2].cx, cx)
   assert.equal(lens.shots[2].duration, 320)
   assert.equal(lens.shots[3].lock, true)
+  assert.deepEqual(lens.shots[3].track, {
+    actor: '$party',
+    lost: 'frame',
+    marginX: 54,
+    marginY: 26,
+    lead: -15,
+    halfLife: 78,
+  })
   assert.ok(lens.shots[3].zone.w >= 336)
   assert.equal(lens.relief.hedge, 72)
   if (await p.isVisible('#close')) await hit('close')

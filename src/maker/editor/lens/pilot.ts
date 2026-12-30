@@ -10,7 +10,7 @@ import { cursor, drawZone, whole } from './geometry.ts'
 
 type Tool = 'focus' | 'pawn' | 'draw'
 const tools = ['focus', 'pawn', 'draw'] as const
-const tabs = ['lens', 'cue', 'land'] as const
+const tabs = ['lens', 'track', 'cue', 'land'] as const
 type Tab = (typeof tabs)[number]
 
 function arrows(e: KeyboardEvent) {
@@ -66,7 +66,7 @@ export function pilot(
   }
   function switchPanel(next: Tab) {
     panel = next
-    tool = next === 'cue' && b.index ? 'draw' : 'focus'
+    tool = next === 'track' ? 'pawn' : next === 'cue' && b.index ? 'draw' : 'focus'
     b.split()
     show()
     el('lens-nav').parentElement!.scrollTop = 0
