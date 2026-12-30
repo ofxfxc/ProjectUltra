@@ -1,6 +1,6 @@
 /** @file 可选的原创像素画素材与绘制工具。导入时不创建画布，不依赖示例剧本。 */
 import { castAreas, castFocus } from './areas.ts'
-export { castAreas, castFocus } from './areas.ts'
+export { castAreas, castFocus, castBody } from './areas.ts'
 import { drawPrompt } from './prompt.ts'
 export {
   drawPrompt,

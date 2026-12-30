@@ -169,6 +169,7 @@ export function drawPrompt(c: Ink, g: Game, options: PromptOptions = {}) {
   c.save()
   try {
     ;(options.draw ?? paint)(c, layout, g)
+    return layout
   } finally {
     c.restore()
   }
