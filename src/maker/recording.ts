@@ -1,16 +1,24 @@
 /** @file 仅供作者使用的弹幕试跑记录。可独立导出给 project-ultra/author 或 WaveRun 校验。 */
 import { reviewWave } from '../author/review.ts'
 import type { Contact, WaveTape } from '../engine/index.ts'
+import { readChart } from './project/chart/read.ts'
 import type { Draft, Score } from './project/draft.ts'
 import { makeGame } from './project/game.ts'
 
 /** @brief 使用固定字段顺序，保证修改文本、切换界面语言或重新导出后仍能找回同一张谱。 */
 export function notation(w: Score) {
-  return JSON.stringify([w.mode, w.beat, w.speed, w.damage, w.tilt, ...w.columns])
+  const base: unknown[] = [w.mode, w.beat, w.speed, w.damage, w.tilt, ...w.columns]
+  if (w.chart) {
+    const data = readChart(w.chart)
+    // 只保留会影响物理和触发顺序的数据。轨道改名不作废录像，也不把作者备注写进按键文件。
+    for (const row of data.cues) row.title = ''
+    base.push(data)
+  }
+  return JSON.stringify(base)
 }
 
 /** @brief 接触对应的输入帧，1 代表第一次 step 刚刚结束。 */
-export type Cue = Pick<Contact, 'id' | 'kind'> & { frame: number; cell?: number }
+export type Cue = Pick<Contact, 'id' | 'kind'> & { frame: number; cell?: number; cue?: string }
 
 /** @brief 从实发弹读取发射格。净化后生成的拾取物继承来源，与当前拍号和实际发射总数无关。 */
 function locate(trace: string | undefined) {
@@ -26,22 +34,32 @@ export interface Take {
   readonly status: 'clip' | 'clear' | 'hit'
 }
 
-export const recordingLimit = 128 * 1024
+export const recordingLimit = 384 * 1024
 
 /** @brief 导入原生 ultra.wave/1 的扩展字段仅用于识别图样。得分、接触位置与完成状态在本地重算。 */
 export function inspectTake(draft: Draft, index: number, input: unknown) {
   const src = input as Partial<WaveTape> & { notation?: unknown }
-  if (!src || src.format !== 'ultra.wave/1' || !Number.isSafeInteger(src.frames) || src.frames! > 1024)
+  if (!src || src.format !== 'ultra.wave/1' || !Number.isSafeInteger(src.frames) || src.frames! > 3600)
     return 'record.invalid' as const
   if (src.project !== draft.id || src.encounter !== 'dusk' || src.wave !== index || !draft.waves[index])
     return 'record.foreign' as const
-  const score = notation(draft.waves[index])
+  const wave = draft.waves[index]
+  const cap = wave.chart ? Math.max(1024, Math.ceil(wave.chart.duration * 0.06)) : 1024
+  if (src.frames! > cap) return 'record.invalid' as const
+  const score = notation(wave)
   if (src.notation !== undefined && src.notation !== score) return 'record.changed' as const
   const cues: Cue[] = []
   try {
     const review = reviewWave(makeGame(draft), input, {
       onContact(frame, { id, kind, trace }) {
-        cues.push({ frame, id, kind, cell: locate(trace) })
+        const cue = trace?.startsWith('chart/') ? trace.slice(6) : undefined
+        cues.push({
+          frame,
+          id,
+          kind,
+          cell: locate(trace),
+          ...(cue && wave.chart?.cues.some((row) => row.id === cue) ? { cue } : {}),
+        })
       },
     })
     if (!review.verified) return 'record.drift' as const

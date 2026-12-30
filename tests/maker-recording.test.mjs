@@ -97,3 +97,39 @@ test('谱面坐标从实际弹体读取。分裂和发射前的空格不会打�
   // 光照净化会在两列之间生成额外弹体，因此不能按发射 ID 顺序去数格子。
   assert.ok(light.at(-1).id > d.waves[2].columns.join('').replaceAll('.', '').length)
 })
+
+test('一分钟时间轴可完整录制。擦弹保留轨道来源，重命名不泄露备注，不同触发拒绝错配', async () => {
+  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const d = fresh()
+  const f = {
+    ...newCue('fire', []),
+    title: '幕后的提示',
+    x: 56,
+    y: 50,
+    speed: 0,
+    size: 10,
+    repeat: 1,
+    count: 1,
+    warning: 0,
+    life: 100,
+  }
+  const marker = { ...newCue('mark', [f]), at: 55000, sound: 'none' }
+  d.waves[0].chart = { grid: false, duration: 60000, cues: [f, marker] }
+  const game = makeGame(d)
+  const run = new WaveRun(game, 'dusk', 0)
+  for (let i = 0; i < 3600 && !run.done; i++)
+    run.step(new Set(), { x: 384 + Math.sin(i) * 0.01, y: 136 + Math.cos(i) * 0.01 })
+  assert.ok(run.done)
+  assert.ok(run.frames > 3500)
+  const take = inspectTake(d, 0, run.tape())
+  assert.equal(take.status, 'clear')
+  assert.equal(take.cues[0].cue, f.id)
+  const raw = recordingFile(take)
+  assert.ok(Buffer.byteLength(raw) <= recordingLimit)
+  assert.doesNotMatch(raw, /幕后的提示/)
+  f.title = '改名'
+  assert.deepEqual(inspectTake(d, 0, JSON.parse(raw)), take)
+  f.count++
+  assert.equal(inspectTake(d, 0, JSON.parse(raw)), 'record.changed')
+  run.dispose()
+})

@@ -58,9 +58,9 @@ export const recordLabels = {
     '再生結果が一致しません。前の記録を保持しました。',
   ],
   'record.size': [
-    '录像文件不能超过 128 KiB。',
-    'Recording limit is 128 KiB.',
-    '記録は128 KiBまでです。',
+    '录像文件不能超过 384 KiB。',
+    'Recording limit is 384 KiB.',
+    '記録は384 KiBまでです。',
   ],
   'contact.graze': ['擦弹', 'Graze', 'かすり'],
   'contact.hit': ['受击', 'Hit', '被弾'],
