@@ -65,6 +65,23 @@ try {
   await sample('maestro')
   await page.selectOption('#trial', 'relay')
   await sample('relay duo')
+  // 在正片里由三人连续防御触发协同波次。测量时保留演员、弹体、音效和完整 HUD。
+  const press = async (key) => {
+    await page.keyboard.press(key)
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    )
+  }
+  for (let i = 0; i < 3; i++) {
+    await press('ArrowLeft')
+    await press('z')
+  }
+  for (let i = 0; i < 14 && !(await page.locator('[data-state^="battle/wave"]').count()); i++)
+    await press('z')
+  await page.waitForSelector('[data-state^="battle/wave"]', { timeout: 3000 })
+  await sample('relay wave')
+  assert.equal(await page.locator('[data-state^="battle/wave"]').count(), 1)
   await page.selectOption('#trial', 'maestro')
   await page.click('[data-mode=practice]')
   await sample('practice')
