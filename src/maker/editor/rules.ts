@@ -161,17 +161,7 @@ export class RulePanel {
     }
     button('rule-look').onclick = () => {
       const r = s.role().tactics?.rules[this.index]
-      if (!r) return
-      s.history.split()
-      s.personal = false
-      s.sample.lookRule = r.id
-      s.sample.part =
-        (['gauge', 'target', 'list', 'strike', 'bubble'] as const).find((p) => r.look?.[p]) ?? 'gauge'
-      s.sample.plain = false
-      s.sample.at.bubble = 1
-      s.pane = 'look'
-      s.refresh(true)
-      select('look-scope').focus()
+      if (r) this.editLook(r.id)
     }
     button('look-back').onclick = () => {
       const at = s.role().tactics?.rules.findIndex((r) => r.id === s.sample.lookRule) ?? -1
@@ -245,6 +235,23 @@ export class RulePanel {
         r.say[s.draft.locale] = this.speech.value
       }, 'rule-say')
     this.speech.onblur = () => s.history.split()
+  }
+
+  /** @brief 从规则列表或实战追踪定位到同一份招式外观。 */
+  editLook(id: number) {
+    const s = this.book
+    const r = s.role().tactics?.rules.find((item) => item.id === id)
+    if (!r) return
+    s.history.split()
+    s.personal = false
+    s.sample.lookRule = r.id
+    s.sample.part =
+      (['gauge', 'target', 'list', 'strike', 'bubble'] as const).find((p) => r.look?.[p]) ?? 'gauge'
+    s.sample.plain = false
+    s.sample.at.bubble = 1
+    s.pane = 'look'
+    s.refresh(true)
+    select('look-scope').focus()
   }
 
   focus(key: string, index = 0) {

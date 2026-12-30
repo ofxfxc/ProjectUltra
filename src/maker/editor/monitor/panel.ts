@@ -2,6 +2,7 @@
 import type { Player } from '../../../player/index.ts'
 import { channels, type Channel } from '../../project/signals.ts'
 import { district } from '../../project/atlas.ts'
+import { findRole } from '../../project/members.ts'
 import { hasLineup } from '../../project/lineups.ts'
 import { button, el, select, setText } from '../dom.ts'
 import type { RulePanel } from '../rules.ts'
@@ -30,6 +31,14 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
     if (current) s.refresh(false)
     if (r.kind === 'stage' || r.kind === 'map') return signals(r.channel)
     if ('battle' in r && hasLineup(s.draft, r.battle)) {
+      if (r.kind === 'look') {
+        const id = Number(r.move.slice(5))
+        if (findRole(s.draft, r.actor)?.tactics?.rules.some((row) => row.id === id)) {
+          s.battle = r.battle
+          s.focusFoe(r.actor)
+          return rules.editLook(id)
+        }
+      }
       rules.showLineup(r.battle)
       el<HTMLDetailsElement>('lineups').open = true
       el('lineup').scrollIntoView({ block: 'center' })
@@ -72,7 +81,7 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
       release?.()
       release = undefined
     } else if (!release) {
-      release = p.extensions.forStory((g, scope) =>
+      release = p.extensions.forRole(p.mode === 'battle' ? 'trial' : 'story', (g, scope) =>
         log.attach(
           g,
           scope,
@@ -120,12 +129,13 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
           new Option(s.tr('log.record'), ''),
           new Option(s.tr('log.any'), '*'),
           new Option(s.tr('log.mark'), 'mark'),
+          new Option(s.tr('log.lookStop'), 'look'),
           group,
         )
         watch.value = key
         state = ''
       }
-      bar.hidden = s.pane !== 'map' && !log.recent.length
+      bar.hidden = !['map', 'battle'].includes(s.pane) && !log.recent.length
       render()
     },
     reset() {

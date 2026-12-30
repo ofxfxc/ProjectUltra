@@ -1,4 +1,5 @@
 /** @file 从选招表配置临时界面并独立导出，检查与全场设置、复制品和撤销历史的边界。 */
+import { nextInputStep } from './input-step.mjs'
 import { readyLook } from './look-ready.mjs'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -58,6 +59,25 @@ export async function authorMoveLook(p) {
   }
 
   await p.setViewportSize(viewport)
+  await click('look-back')
+  await click('rule-remove')
+  await p.click('[data-tab=map]')
+  await pick('trace-watch', 'look')
+  await p.click('[data-tab=battle]')
+  await click('try')
+  await p.waitForSelector('#game[data-state="battle/command/false"]')
+  for (const key of ['ArrowLeft', 'z', 'ArrowLeft', 'z', 'z']) {
+    await p.keyboard.press(key)
+    await p.evaluate(nextInputStep)
+  }
+  await p.waitForSelector('#trace-result[data-hit]')
+  await click('trace-open')
+  assert.match(await p.textContent('#trace-text'), /晚风蝶.*规则 1.*TP.*选敌.*气泡.*已执行/)
+  assert.equal(await p.locator('#trace-list [data-kind=look]').count(), 2)
+  await click('trace-visit')
+  await readyLook(p, 'gauge')
+  assert.equal(await val('look-scope'), 'move-1')
+  assert.equal(await val('look-gauge-flow'), 'right')
   await click('new')
   console.log('PASS 招式外观三语编辑、导出插件、复制和撤销')
 }

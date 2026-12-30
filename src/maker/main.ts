@@ -61,10 +61,8 @@ function update(p: Player) {
   setText(pause, t(p.paused ? 'resume' : 'pause'))
   pause.disabled = !!r?.done
   if (!r) {
-    if (stage.mode === 'map' || stage.mode === 'world') {
-      fieldLog.update(book, p)
-      trace.update(p)
-    }
+    if (stage.mode === 'map' || stage.mode === 'world') fieldLog.update(book, p)
+    trace.update(p)
     picks.update(book, p.battle?.combat.agents)
     return
   }
