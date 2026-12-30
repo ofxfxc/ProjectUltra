@@ -1,6 +1,6 @@
 /** @file 观察真实试玩会话里的进度、交互和结算。观察器只读取事件，最多保留最近六条。 */
 import { districts, scenery, nameOfRoom } from '../project/atlas.ts'
-import { cols, groundLayer } from '../project/ground.ts'
+import { cols, groundLayer, type Plate } from '../project/ground.ts'
 import type { Player } from '../../player/index.ts'
 import { channels } from '../project/pieces.ts'
 import { wire, prize } from '../project/fixtures.ts'
@@ -64,25 +64,35 @@ export class FieldLog {
         if (draft.rooms)
           record(data.room.id, 'trace.room', type, data.reason, nameOfRoom(draft, data.room.id))
       })
+      const pads = new Map<string, Map<number, Plate>>()
+      const edges = new Set<Plate['edge']>()
       for (const [id, page] of districts(draft)) {
         const ground = page.map.ground
         if (!ground) continue
-        const pads = new Map(ground.plates.map((p) => [p.cell, p]))
-        for (const edge of ['enter', 'leave'] as const) {
-          if (!ground.plates.some((p) => p.edge === edge)) continue
+        pads.set(id, new Map(ground.plates.map((p) => [p.cell, p])))
+        for (const pad of ground.plates) edges.add(pad.edge)
+      }
+      if (pads.size) {
+        // 试玩只有一张活动地图。所有房间共享索引与监听，以免同一变更按房间数重复显示。
+        for (const edge of edges) {
           scope.on(
             edge === 'enter' ? 'tile:enter' : 'tile:leave',
             ({ data: { cell }, type }) => {
-              if (game.world.room.id !== id) return
               const index = cell.row * cols + cell.col
-              const pad = pads.get(index)
+              const pad = pads.get(game.world.room.id)?.get(index)
               if (pad?.edge !== edge) return
               record(
                 'plate-' + index,
                 edge === 'enter' ? 'floor.enter' : 'floor.leave',
                 type,
                 pad.write,
-                cell.col + ', ' + cell.row + ' → ' + pad.channel + ' ' + tr(`send.${pad.write}`),
+                cell.col +
+                  ', ' +
+                  cell.row +
+                  ' → ' +
+                  s.channel(pad.channel) +
+                  ' ' +
+                  tr(`send.${pad.write}`),
               )
             },
             { priority: 100, target: groundLayer },

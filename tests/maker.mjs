@@ -17,6 +17,7 @@ import { authorPhases } from './phases-browser.mjs'
 import { authorSeries } from './series-browser.mjs'
 import { authorActs } from './act-browser.mjs'
 import { authorLineups } from './lineups-browser.mjs'
+import { authorSignals } from './signals-browser.mjs'
 import { authorWires } from './wiring-browser.mjs'
 import { authorHoliday } from './holiday-browser.mjs'
 import { authorFilm } from './film-browser.mjs'
@@ -399,6 +400,7 @@ async function studio(page, html, root) {
   await authorFilm(page)
   await authorHoliday(page)
   await authorWires(page)
+  await authorSignals(page)
   const room = await authorLens(page)
   await playLens(page.context().browser(), room)
   const circuit = await authorLogic(page)
