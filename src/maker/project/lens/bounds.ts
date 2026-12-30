@@ -1,4 +1,6 @@
 /** @file 在装载时预估造型画幅，避免每个角色每一帧都读取整张地图。 */
+import type { Projection } from '../../../engine/index.ts'
+import { mounted, unfolding } from './mount.ts'
 import type { ArtBook } from '../../../author/index.ts'
 import type { CastItem, FieldAppearance } from '../../../kit/index.ts'
 import type { Piece } from '../pieces.ts'
@@ -29,7 +31,8 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
     const radius = Math.ceil(Math.hypot(item?.w ?? 48, item?.h ?? 52))
     return [{ to: pin.to, w: Math.abs(pin.dx) + radius, h: Math.abs(pin.dy) + pin.bob + radius }]
   })
-  return ({ who }: CastItem): FieldAppearance | undefined => {
+  const objects = new Map(pieces.map((p) => [p.id, p]))
+  return ({ who }: CastItem, camera: Projection): FieldAppearance | undefined => {
     if (who.kind === 'prop') return
     const owner = who.kind === 'npc' ? who.npc.id : who.index ? 'ally' : 'leader'
     const slot =
@@ -50,6 +53,16 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
       }
     const w = Math.min(768, half * 2),
       h = Math.min(432, up + down)
-    return { bounds: { x: -w / 2, y: -Math.min(up, h - 16), w, h } }
+    const p = objects.get(owner)
+    const amount = unfolding(camera)
+    const panel = p?.fold ? mounted(p.fold, amount) : undefined
+    const lift = p?.lift ? p.lift * amount : undefined
+    return {
+      panel,
+      upright: true,
+      lift,
+      kind: lift && p?.plane === 'floor' && !panel ? 'actor' : undefined,
+      bounds: { x: -w / 2, y: -Math.min(up, h - 16), w, h },
+    }
   }
 }

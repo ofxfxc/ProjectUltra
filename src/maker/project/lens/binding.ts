@@ -19,9 +19,11 @@ import { district } from '../atlas.ts'
 import type { LensPlan } from './model.ts'
 import { wardrobeBounds } from './bounds.ts'
 import type { Draft } from '../draft.ts'
+import { anchorMap } from './mount.ts'
 import { watchShots } from './shots.ts'
 
 export interface RoomLens {
+  anchors: ReturnType<typeof anchorMap>
   appearance: ReturnType<typeof wardrobeBounds>
   plan: LensPlan
   view: WorldCamera
@@ -39,7 +41,7 @@ function hints(w: World, state: RoomLens, scope: GameScope) {
     scope,
     (base) => {
       const eye = state.view.director.rig.projection()
-      const project = eye.project.bind(eye)
+      const project = state.anchors(eye)
       return {
         ...base,
         avoid: castAreas(w, (at) => {
@@ -119,7 +121,8 @@ export function lensPlan(atlas: Draft): Plugin {
     api: 1,
     setup(api) {
       api.forRooms(({ room, world }, scope) => {
-        const plan = district(atlas, room.id)?.lens
+        const page = district(atlas, room.id)
+        const plan = page?.lens
         if (!plan) return
         const d = watchShots(plan, world, scope)
         let state: RoomLens | undefined
@@ -131,7 +134,8 @@ export function lensPlan(atlas: Draft): Plugin {
         const now: RoomLens = {
           plan,
           view,
-          appearance: wardrobeBounds(atlas.art, district(atlas, room.id)?.pieces ?? []),
+          anchors: anchorMap(page.pieces ?? []),
+          appearance: wardrobeBounds(atlas.art, page.pieces ?? []),
         }
         state = now
         active.set(world, now)

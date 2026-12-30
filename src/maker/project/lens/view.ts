@@ -64,7 +64,7 @@ export function paintField(
     appearance: state.appearance,
   })
   state.last = camera
-  const project = camera.project.bind(camera)
+  const project = state.anchors(camera)
   drawReceipts(c, game.world, project)
   overlay?.(c)
   state.button = plan.controls && !hidePrompt ? viewSwitch(game, view) : undefined

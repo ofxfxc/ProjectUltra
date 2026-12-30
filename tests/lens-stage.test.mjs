@@ -49,3 +49,36 @@ test('选择提示和精灵共用交互规则。目标已移走时旧提示不�
   state.prompt.npc = { ...npc, id: 'old' }
   assert.equal(w.tap({ x: 13, y: 32 }), true)
 })
+
+import { Projection } from '../src/engine/index.ts'
+import { newPiece } from '../src/maker/project/pieces.ts'
+import { anchorMap, frontWall } from '../src/maker/project/lens/mount.ts'
+import { wardrobeBounds } from '../src/maker/project/lens/bounds.ts'
+import { foldPanel } from '../src/kit/index.ts'
+test('偏移转轴和抬升同样投影到标签，切回平面保留原来的交互坐标', () => {
+  const d = fresh()
+  const p = newPiece('prop-banner', { x: 310, y: 254 }, 'talk')
+  p.solid = false
+  p.lift = 34
+  p.fold = { ...frontWall(), x: -38, y: 12, yaw: 32 }
+  d.map.ground = blankGround()
+  d.pieces = [p]
+  assert.deepEqual(readDraft(d).pieces[0].fold, p.fold)
+  const project = anchorMap([p]),
+    appearance = wardrobeBounds(undefined, [p])
+  const flat = new Projection()
+  assert.deepEqual(project(flat)(p), flat.project(p))
+  const eye = new Projection({ tilt: 0.93, roll: 0.7, yaw: -1.7, perspective: 0.0008 })
+  const { panel, lift } = appearance({ who: { kind: 'npc', npc: p } }, eye)
+  const pos = foldPanel({ x: p.x, y: p.y, z: lift }, { x: p.x, y: p.y, w: 1, h: 1 }, panel).at
+  assert.deepEqual(project(eye)(p), eye.project(pos))
+  assert.deepEqual(project(eye)({ x: p.x, y: p.y }), eye.project(p))
+  assert.equal(p.x, 310)
+  for (const bad of [{ pitch: 91 }, { yaw: -185 }, { x: 1000 }, { y: 1.3 }]) {
+    assert.throws(
+      () => readDraft({ ...d, pieces: [{ ...p, fold: { ...p.fold, ...bad } }] }),
+      /pieces\.0\.fold/,
+    )
+  }
+  assert.throws(() => readDraft({ ...d, pieces: [{ ...p, lift: -1 }] }), /pieces\.0\.lift/)
+})
