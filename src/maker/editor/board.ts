@@ -1,0 +1,110 @@
+/** @file 地图编辑选区与试灯状态属于作者视图，不写入剧本或游戏存档。 */
+import type { Point, Game } from '../../engine/index.ts'
+import type { Draft } from '../project/draft.ts'
+import { wire } from '../project/fixtures.ts'
+import { mapLimits } from '../project/placement.ts'
+import {
+  clearStart,
+  footprint,
+  newPiece,
+  type Channel,
+  type Operation,
+  type Piece,
+} from '../project/pieces.ts'
+
+export const endings = ['start', 'safe', 'quiet'] as const
+export const listens = (p: Piece) => p.show === 'on' || p.show === 'off'
+export const sends = (p: Piece) => p.act !== 'idle' && p.write !== 'none'
+
+/** @brief 返回两件物件之间传递的通道。A 和 B 可以双向触发。 */
+export function link(from: Piece, to: Piece) {
+  return from !== to && sends(from) && listens(to) && from.channel === to.watch
+    ? from.channel
+    : undefined
+}
+
+/** @brief 距离原物或玩家最近的空地。优先同一水平线，脚下与实心物件的实际宽度参与计算。 */
+export function freeSpot(d: Draft, item: Piece) {
+  const [x0, x1] = mapLimits.x,
+    [y0, y1] = mapLimits.y
+  const half = footprint(item).w / 2
+  const people = [d.map.spawn, d.map.post]
+  if (d.map.behavior !== 'absent') people.push(d.map.rover)
+  const busy = [
+    ...people.map(({ x, y }) => ({ x, y, half: 14 })),
+    ...(d.pieces ?? []).map((p) => ({ x: p.x, y: p.y, half: footprint(p).w / 2 })),
+  ]
+  const open = ({ x, y }: Point) =>
+    busy.every((p) => Math.abs(p.x - x) >= half + p.half + 16 || Math.abs(p.y - y) >= 32)
+  // 选点用整数网格，按距离比较；最后才允许美术重叠，始终保护出发点和向导。
+  let best: Point | undefined
+  let cost = Infinity
+  for (let y = y0; y <= y1; y += 2)
+    for (let x = x0; x <= x1; x += 4) {
+      const score = (x - item.x) ** 2 + 2.25 * (y - item.y) ** 2
+      if (score < cost && open({ x, y })) {
+        best = { x, y }
+        cost = score
+      }
+    }
+  if (best) return best
+  for (const x of [x0, x1, 384]) {
+    const at = { x, y: y1 }
+    if (clearStart(d.map, { ...item, ...at })) return at
+  }
+  throw RangeError('PIER_NO_SPACE')
+}
+
+/** @brief 复制时分配新身份，持久剧情与掉落归属不会互相覆盖。 */
+export function makePiece(d: Draft, act: Operation, source?: Piece) {
+  let id = ''
+  do {
+    const bytes = crypto.getRandomValues(new Uint8Array(8))
+    id = 'prop-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+  } while (d.pieces?.some((p) => p.id === id))
+  const item = source ? { ...source, id, text: { ...source.text } } : newPiece(id, d.map.spawn, act)
+  return { ...item, ...freeSpot(d, item) }
+}
+
+/** @brief 重叠时优先选中已经抓住的物件，其次是画在前景的一件。 */
+export function pickPiece(pieces: readonly Piece[], at: Point, selected?: Piece) {
+  const order = [...pieces].reverse().sort((a, b) => b.y - a.y)
+  if (selected) order.unshift(selected)
+  return order.find((p) => {
+    const w = footprint(p).w / 2 + 6
+    return (
+      (Math.abs(p.x - at.x) <= w && at.y >= p.y - 48 && at.y <= p.y + 7) ||
+      (Math.abs(p.x - at.x) <= 14 && at.y > p.y + 7 && at.y <= p.y + 35)
+    )
+  })
+}
+
+export class Board {
+  /** @brief undefined 表示当前编辑路线，空字符串表示暂时没有物件。 */
+  id?: string
+  ending: (typeof endings)[number] = 'start'
+  readonly on = new Set<Channel>()
+  get editing() {
+    return this.id !== undefined
+  }
+
+  reset() {
+    this.id = undefined
+    this.ending = 'start'
+    this.on.clear()
+  }
+
+  selected(d: Draft) {
+    if (!this.editing) return
+    return d.pieces?.find((p) => p.id === this.id) ?? d.pieces?.[0]
+  }
+
+  /** @brief 只替换用于静态取景的进度。按开始试玩后始终回到游戏自己的初始状态。 */
+  preview(game: Game) {
+    if (!this.editing || (!this.on.size && this.ending === 'start')) return
+    const save = game.save()
+    if (this.ending !== 'start') save.world.flags.push('done', this.ending)
+    for (const name of this.on) save.world.flags.push(wire(name))
+    game.restore(save)
+  }
+}

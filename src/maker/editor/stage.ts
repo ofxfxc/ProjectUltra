@@ -6,6 +6,8 @@ import { createTheme } from '../../kit/index.ts'
 import { drawMap } from '../project/map.ts'
 import { makeGame } from '../project/game.ts'
 import type { Target } from '../project/placement.ts'
+import type { Board } from './board.ts'
+import { drawBoard } from './handles.ts'
 import { drawPaths } from './paths.ts'
 import type { Draft } from '../project/draft.ts'
 import type { LookSample } from './sample.ts'
@@ -15,14 +17,22 @@ import { demonstration } from '../example.ts'
 export type Pane = 'story' | 'map' | 'battle' | 'waves' | 'look'
 export type Line = 'hello' | 'safe' | 'quiet'
 export type Mode = Exclude<Pane, 'look'> | 'world' | 'demo'
-export type Shot = { draft: Draft; index: number; line: Line; target: Target; sample: LookSample }
+export type Shot = {
+  draft: Draft
+  index: number
+  line: Line
+  target: Target
+  board: Board
+  sample: LookSample
+}
 const theme = createTheme({ drawMap })
-function skin(draft: Draft, mode: Mode, target?: Target) {
+function skin(draft: Draft, mode: Mode, target?: Target, board?: Board) {
   if (mode !== 'map') return theme
   return createTheme({
     drawMap(c, g, t) {
-      drawMap(c, g, t)
-      drawPaths(c, g.world, draft.map, target)
+      drawMap(c, g, t, board?.editing)
+      if (board?.editing) drawBoard(c, g.world, draft, board, t)
+      else drawPaths(c, g.world, draft.map, target)
     },
   })
 }
@@ -88,7 +98,8 @@ export class Stage {
       this.canvas.dataset.state = 'edit/look/' + view.sample.part
       return pages
     }
-    const p = new Player(this.canvas, project(draft, pane), skin(draft, pane, view.target))
+    const p = new Player(this.canvas, project(draft, pane), skin(draft, pane, view.target, view.board))
+    if (pane === 'map') view.board.preview(p.game)
     p.pauseOverlay = false
     if (pane === 'story') dialogue(p, line, true)
     if (pane === 'battle') {

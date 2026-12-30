@@ -1,0 +1,88 @@
+/** @file 仅在地图编辑层显示物件的编号、激活范围、脚下碰撞和信号连接。 */
+import type { World } from '../../engine/index.ts'
+import { drawFixture, frame, text, type Ink } from '../../kit/index.ts'
+import type { Draft } from '../project/draft.ts'
+import { area } from '../project/placement.ts'
+import { footprint, type Piece } from '../project/pieces.ts'
+import { link, type Board } from './board.ts'
+
+function guide(c: Ink, p: Piece, q: Piece, channel: string) {
+  const x = (p.x + q.x) / 2,
+    y = (p.y + q.y) / 2 - 18
+  c.beginPath()
+  c.moveTo(p.x, p.y - 16)
+  c.lineTo(q.x, q.y - 16)
+  c.lineWidth = 4
+  c.strokeStyle = '#111124b3'
+  c.stroke()
+  c.lineWidth = 2
+  c.setLineDash([5, 5])
+  c.strokeStyle = '#ffcc70'
+  c.stroke()
+  c.setLineDash([])
+  if (Math.abs(q.x - p.x) > 78) {
+    frame(c, x - 9, y - 10, 18, 20, '#ffd576', '#1c1731', 1)
+    text(c, channel, x, y, 15, '#ffdf6a')
+  }
+}
+
+function badge(c: Ink, p: Piece, index: number, selected: boolean, visible: boolean) {
+  const color = selected ? '#79fff0' : visible ? '#fff7dc' : '#a49ccd'
+  const x = p.x,
+    y = p.y
+  c.fillStyle = color
+  c.fillRect(x - 1, y + 5, 2, 9)
+  frame(c, x - 13, y + 12, 26, 23, selected ? 'white' : color, selected ? color : '#141329', 2)
+  text(c, String(index + 1), x, y + 24, 16, selected ? '#08091b' : color)
+}
+
+function bounds(c: Ink, p: Piece) {
+  const { x, y, w, h } = footprint(p)
+  if (p.act !== 'idle') {
+    c.beginPath()
+    c.arc(p.x, p.y, p.reach, 0, Math.PI * 2)
+    c.setLineDash(p.sensor === 'touch' ? [3, 4] : [9, 5])
+    c.strokeStyle = '#83ffee'
+    c.lineWidth = 2
+    c.stroke()
+    c.setLineDash([])
+  }
+  c.lineWidth = 4
+  c.strokeStyle = '#0c0c1e'
+  c.strokeRect(p.x + x, p.y + y, w, h)
+  if (!p.solid) c.setLineDash([5, 3])
+  c.lineWidth = 2
+  c.strokeStyle = p.solid ? '#ffbb6a' : '#75fff0'
+  c.strokeRect(p.x + x, p.y + y, w, h)
+  c.setLineDash([])
+}
+
+/** @brief 隐藏物以半透明轮廓留在编辑层，试玩时不起作用。信号线只展开当前选择。 */
+export function drawBoard(c: Ink, w: World, d: Draft, board: Board, t: number) {
+  const pieces = d.pieces ?? []
+  const visible = new Set(w.npcs.map((n) => n.id))
+  const chosen = board.selected(d)
+  c.save()
+  c.strokeStyle = '#edf0ff88'
+  c.lineWidth = 2
+  c.setLineDash([4, 6])
+  c.strokeRect(area.x, area.y, area.w, area.h)
+  c.setLineDash([])
+  for (const p of pieces)
+    if (!visible.has(p.id)) {
+      c.save()
+      c.globalAlpha = chosen === p ? 0.6 : 0.36
+      drawFixture(c, p.icon, p.x, p.y, t)
+      c.restore()
+    }
+  if (chosen) {
+    for (const other of pieces) {
+      const channel = link(chosen, other) ?? link(other, chosen)
+      if (channel) guide(c, chosen, other, channel)
+    }
+    bounds(c, chosen)
+  }
+  for (const [i, p] of pieces.entries()) if (chosen !== p) badge(c, p, i, false, visible.has(p.id))
+  if (chosen) badge(c, chosen, pieces.indexOf(chosen), true, visible.has(chosen.id))
+  c.restore()
+}

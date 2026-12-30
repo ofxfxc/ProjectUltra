@@ -5,6 +5,7 @@ import type { Draft } from '../project/draft.ts'
 import type { Target } from '../project/placement.ts'
 import type { Pane, Line } from './stage.ts'
 import { LookSample } from './sample.ts'
+import { Board } from './board.ts'
 import { History } from './history.ts'
 import { translator } from './labels.ts'
 
@@ -27,6 +28,7 @@ function initial() {
 
 /** @brief 编辑状态与当前显示的取景点。选中哪个格子不计作剧本修改。 */
 export class Session {
+  readonly board = new Board()
   readonly sample = new LookSample()
   readonly history = new History(initial())
   pane: Pane = 'story'
@@ -62,6 +64,7 @@ export class Session {
   }
   replace(draft: Draft) {
     this.history.replace(draft)
+    this.board.reset()
     this.sample.speakerRule = 0
     this.sample.at.bubble = 1
     this.index = 0

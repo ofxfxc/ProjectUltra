@@ -14,7 +14,7 @@ import {
 } from '../../kit/index.ts'
 
 /** @brief 和怪物战斗后的两种结局改变灯光。威胁标记直接取自当前 NPC 的警觉状态。 */
-export function drawMap(c: Ink, g: Game, t: number) {
+export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false) {
   drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
   drawCast(c, g, t, {
     objects(ctx, npc, world, time) {
@@ -42,5 +42,5 @@ export function drawMap(c: Ink, g: Game, t: number) {
     },
   })
   drawReceipts(c, g.world)
-  drawPrompt(c, g)
+  if (!hidePrompt) drawPrompt(c, g)
 }
