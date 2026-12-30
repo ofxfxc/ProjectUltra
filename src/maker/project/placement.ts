@@ -8,6 +8,8 @@ export type Target = (typeof targets)[number]
 /** @brief 所有坐标均为角色脚底逻辑像素。延迟按行走的毫秒计，不包含停留时间。 */
 export type Placement = Record<Target, Point> & {
   ground?: Ground
+  /** @brief 省略时保留原有向导。关闭后，预留站位不再影响地形、物件和落脚点。 */
+  guide?: boolean
   behavior: (typeof paths)[number]
   delay: number
   reach: number
@@ -29,7 +31,10 @@ const fullLimits = { ...mapLimits, x: [24, 744], y: [60, 392] } as const
 export const travelArea = (map: Placement) => (map.ground ? gardenArea : area)
 export const travelLimits = (map: Placement) => (map.ground ? fullLimits : mapLimits)
 export function clearFloor(map: Placement) {
-  return !map.ground || (openFoot(map.ground, map.spawn) && openFoot(map.ground, map.post))
+  return (
+    !map.ground ||
+    (openFoot(map.ground, map.spawn) && (map.guide === false || openFoot(map.ground, map.post)))
+  )
 }
 
 /** @brief 兼容第一批只包含剧本与战斗的草稿。 */
@@ -49,7 +54,10 @@ export function originalMap(): Placement {
 /** @brief 不允许队长与向导重叠，或出生时已经被巡逻员碰到。 */
 export function separated(map: Placement) {
   const distance = (p: Point) => Math.hypot(map.spawn.x - p.x, map.spawn.y - p.y)
-  return distance(map.post) >= 32 && (map.behavior === 'absent' || distance(map.rover) >= 36)
+  return (
+    (map.guide === false || distance(map.post) >= 32) &&
+    (map.behavior === 'absent' || distance(map.rover) >= 36)
+  )
 }
 
 /** @brief 只接受可落脚的整数坐标。编辑和导入走同一条校验路径。 */
@@ -63,6 +71,8 @@ export function readPlacement(data: unknown): Placement {
   }
   const result = originalMap()
   if (p.ground !== undefined) result.ground = readGround(p.ground)
+  if (p.guide !== undefined && typeof p.guide !== 'boolean') throw new RangeError('guide')
+  if (p.guide === false) result.guide = false
   result.behavior = p.behavior
   for (const name of ['delay', 'reach', 'pace'] as const) result[name] = within(p[name], name)
   for (const key of targets) result[key] = { x: within(p[key]?.x, 'x'), y: within(p[key]?.y, 'y') }

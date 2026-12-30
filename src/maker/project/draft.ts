@@ -1,7 +1,6 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
 import { readArtBook, type ArtBook } from '../../author/index.ts'
-import { readPieces, type Piece } from './pieces.ts'
-import { originalMap, readPlacement, type Placement } from './placement.ts'
+import { readAtlas, type Atlas } from './atlas.ts'
 import { readBattleLook, type BattleLook } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
 import { integer, valid, pick, object, languages, menus, type Locale } from './schema.ts'
@@ -40,7 +39,7 @@ export interface Score {
 }
 
 /** @brief 同一份数据用于编辑、实战和下载的 TypeScript 工程。 */
-export interface Draft extends Role, Roster {
+export interface Draft extends Role, Roster, Atlas {
   format: 'ultra.pier/1'
   id: string
   locale: Locale
@@ -55,9 +54,6 @@ export interface Draft extends Role, Roster {
   look?: BattleLook
   /** @brief 可选的离线原画与分配表。没有绑定的角色使用默认美术。 */
   art?: ArtBook
-  map: Placement
-  /** @brief 额外场景物件，身份与排列顺序分离。 */
-  pieces?: Piece[]
   waves: Score[]
 }
 
@@ -114,8 +110,7 @@ export function readDraft(value: unknown): Draft {
   }
   valid(Array.isArray(src.waves) && src.waves.length >= 1 && src.waves.length <= maxWaves, 'waves')
   const voice = number(src, 'voice')
-  const map = src.map === undefined ? originalMap() : readPlacement(src.map)
-  const pieces = src.pieces === undefined ? [] : readPieces(src.pieces, map)
+  const atlas = readAtlas(src)
   const look = src.look === undefined ? undefined : readBattleLook(src.look)
   return {
     format: src.format,
@@ -134,8 +129,7 @@ export function readDraft(value: unknown): Draft {
     ...(src.tuning === undefined ? {} : { tuning: readTuning(src.tuning) }),
     ...(src.art === undefined ? {} : { art: readArtBook(src.art) }),
     ...(look && Object.keys(look).length ? { look } : {}),
-    map,
-    ...(pieces.length ? { pieces } : {}),
+    ...atlas,
     waves: src.waves.map(readScore),
     ...readRoster(src, src.waves.length),
   }

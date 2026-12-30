@@ -16,9 +16,9 @@ const signs = {
   ja: '最終便のあと、桟橋のあかりがひとつ増えます。',
 }
 const names = {
-  'zh-CN': ['航灯', '拾取', '宝箱', '告示', '机关', '摆设'],
-  en: ['Beacon', 'Pick up', 'Chest', 'Notice', 'Switch', 'Scenery'],
-  ja: ['灯台', '拾う', '宝箱', '立て札', 'スイッチ', '飾り'],
+  'zh-CN': ['航灯', '拾取', '宝箱', '告示', '机关', '摆设', '通行'],
+  en: ['Beacon', 'Pick up', 'Chest', 'Notice', 'Switch', 'Scenery', 'Go through'],
+  ja: ['灯台', '拾う', '宝箱', '立て札', 'スイッチ', '飾り', '通る'],
 }
 
 export function fieldText(d: Draft, tag: Locale) {

@@ -3,6 +3,7 @@ import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
+import { readRoute, type Route } from './route.ts'
 import { readLanding, type Landing } from './landing.ts'
 import { travelLimits, type Placement } from './placement.ts'
 import { integer, object, pick, translated, valid, type Translation } from './schema.ts'
@@ -11,7 +12,7 @@ export const maxPieces = 20
 export const messageLength = 220
 export const promptLength = 24
 export { portraits, type Icon }
-export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle'] as const
+export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle', 'door'] as const
 export const sensors = ['key', 'touch'] as const
 export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
 export const grants = ['gold', 'tea', 'heal'] as const
@@ -33,6 +34,8 @@ export interface Piece extends Point {
   gift: (typeof grants)[number]
   amount: number
   landing?: Landing
+  /** @brief 门的连接。未连接时仍可显示锁上的提示。 */
+  route?: Route
   chance: number
   write: (typeof pulses)[number]
   channel: Channel
@@ -51,7 +54,7 @@ export function footprint(p: Pick<Piece, 'icon'>) {
 export function clearStart(map: Placement, p: Piece) {
   if (!p.solid) return true
   const { w } = footprint(p)
-  return [map.spawn, map.post].every(
+  return (map.guide === false ? [map.spawn] : [map.spawn, map.post]).every(
     (at) => Math.abs(p.x - at.x) >= w / 2 + 8 || Math.abs(p.y - at.y) >= 12,
   )
 }
@@ -65,6 +68,7 @@ export function newPiece(id: string, at: Point, act: Operation): Piece {
     talk: 'notice',
     switch: 'lever',
     idle: 'fence',
+    door: 'lantern',
   }
   const pickup = act === 'take'
   return {
@@ -113,6 +117,7 @@ export function readPieces(value: unknown, map: Placement) {
       gift: pick(grants, p.gift, name + '.gift'),
       amount: integer(p.amount, limits.amount, name + '.amount'),
       ...(p.landing === undefined ? {} : { landing: readLanding(p.landing, name + '.landing') }),
+      ...(p.route === undefined ? {} : { route: readRoute(p.route, name + '.route') }),
       chance: integer(p.chance, limits.chance, name + '.chance'),
       reach: integer(p.reach, limits.reach, name + '.reach'),
       write: pick(pulses, p.write, name + '.write'),
