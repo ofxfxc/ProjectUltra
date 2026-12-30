@@ -2,10 +2,8 @@
 import { originalMap, readPlacement, type Placement } from './placement.ts'
 import { voices, readBattleLook, type BattleLook } from '../../player/index.ts'
 import type { SoulMode } from '../../engine/index.ts'
-
-/** @brief 字典、编辑界面与发布页使用相同的语言标记。 */
-export const languages = ['zh-CN', 'en', 'ja'] as const
-export type Locale = (typeof languages)[number]
+import { integer, valid, pick, object, languages, menus, type Locale } from './schema.ts'
+export { languages, menus, type Locale } from './schema.ts'
 
 /** @brief 这里的上限按浏览器输入框的 UTF-16 码元计。对白由播放器分页。 */
 export const textLimits = {
@@ -38,7 +36,6 @@ export const modes = [
   'guard',
 ] as const satisfies readonly SoulMode[]
 export const delivery = ['plain', 'wave', 'shake', 'gold'] as const
-export const menus = ['steady', 'drift', 'attack'] as const
 export const brushes = ['o', 'b', 'a', '+', '*', '.'] as const
 export type Brush = (typeof brushes)[number]
 
@@ -85,23 +82,10 @@ export const ranges = {
   tilt: [0, 15],
 } as const
 
-function valid(ok: unknown, key: string): asserts ok {
-  if (!ok) throw new RangeError(key)
-}
-function object(value: unknown, key: string): Record<string, unknown> {
-  valid(value !== null && typeof value === 'object' && !Array.isArray(value), key)
-  return value as Record<string, unknown>
-}
-function pick<T extends string>(list: readonly T[], value: unknown, key: string) {
-  valid(typeof value === 'string' && list.includes(value as T), key)
-  return value as T
-}
 function number(source: Record<string, unknown>, key: keyof typeof ranges) {
-  const n = source[key],
-    [min, max] = ranges[key]
-  valid(typeof n === 'number' && Number.isSafeInteger(n) && n >= min && n <= max, key)
-  return n
+  return integer(source[key], ranges[key], key)
 }
+
 function readScore(value: unknown): Score {
   const w = object(value, 'wave')
   const columns = w.columns

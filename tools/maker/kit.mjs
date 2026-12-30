@@ -1,6 +1,6 @@
 /** @file 复用独立模板的浏览器入口和构建脚本，在创作页打包时提供固定版本的引擎。 */
 import { build } from 'esbuild'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { scaffold, starterScripts } from '../scaffold.mjs'
@@ -58,7 +58,9 @@ export async function createKit(tarball) {
     ]) {
       files[path] = await readFile(join(folder, path), 'utf8')
     }
-    for (const file of ['game.ts', 'draft.ts', 'wave.ts', 'map.ts', 'placement.ts']) {
+    // 源工程收录玩法目录。entry.ts 负责单页读入，源工程有自己的 project.ts。
+    for (const file of (await readdir('src/maker/project')).sort()) {
+      if (file === 'entry.ts' || !/^[a-z][a-z0-9-]*\.ts$/.test(file)) continue
       const src = await readFile('src/maker/project/' + file, 'utf8')
       files['src/' + file] = src
         .replaceAll("'../../engine/index.ts'", "'project-ultra'")
