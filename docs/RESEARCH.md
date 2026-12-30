@@ -45,6 +45,14 @@
 | `Animeliqite/DELTARUNE-Battle-Engine` · `cd511b6` | `objects/ui/Step_0.gml`、`Draw_0.gml`、`objects/soul/Step_0.gml`                                                                                                                                                                                                                                                                                                           | 与上一项目有相似的绘制结构，不能当作两份独立的规则证据。帧步长和输入回调分开测试。                                           |
 | `KristalTeam/Kristal` · `1331666`                 | [战斗 UI](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/battleui.lua)、[TP](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/tensionbar.lua)、`battle/bullet.lua`、`battle/enemybattler.lua`、`world/follower.lua`、`world/chaserenemy.lua` | 参考按实例分工、标志同时显示、擦弹与命中分流、受击生命周期、跟随历史和巡逻切换。这里由插件作用域、组件画笔和独立时间轴组合。 |
 
+### 一颗子弹能触发多少件事
+
+`Deltarune-Source-Code` 的 `obj_dbulletcontroller` 按攻击 ID 调度。`scr_bullet_create` 和 `scr_bullet_inherit` 让弹体沿用伤害、擦弹等参数。`scr_monsterattackidcount` 会统计某个攻击 ID 对应的敌人。DanOlson 和 Animeliqite 的 `objects/attack_parent/Step_0.gml` 把接触、音效、表现和退场放在父对象里。Kristal 的 [Wave](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/wave.lua) 有攻击者查询、生成弹体与战斗框操作，[Bullet](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/bullet.lua) 能决定目标和擦弹回报。
+
+ProjectUltra 把一次攻击的来源、接触、表现分成三件事。即使两名敌人选了同一张谱，也能各自倒计时和抽签。母弹上的一次接触可以同时令子弹分裂、发送剧情标记、改变边界。画笔只有外观职责，换掉图案不改变已录制的按键。对照[时钟](../src/chart/clock.ts)、[轨道执行](../src/chart/runtime.ts)和[弹体造型测试](../tests/chart-image.test.mjs)。
+
+[BulletML 的 fireRef 和 actionRef](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html) 展示了复用动作的做法。[Godot 方法轨](https://docs.godotengine.org/en/stable/tutorials/animation/animation_track_types.html)通过动画时间点触发函数。[Phaser 时钟](https://docs.phaser.io/phaser/concepts/time)让暂停和速度跟随场景。这里用独立的模拟步执行引信和事件。拖动预览会从同样的输入重新算到指定时刻，试听和剧情提交分开处理。[照着编一发烟花](PATTERNS.md)可以观察定时、擦弹和击破三种来源。
+
 ### 镜头为什么能开一座桥
 
 四个参考工程把镜头挂在不同的层级。`Deltarune-Source-Code` 的 `obj_camera_area` 和 `obj_camera_advanced` 由区域与相机对象配合。DanOlson 和 Animeliqite 两个工程的 `objects/camera/Step_0.gml` 分轴更新震幅和间隔，这一段相同。Kristal 的 [CameraTarget](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/world/events/cameratarget.lua) 处理进入和离开，运动交给相机。这里将目标选择、跟拍、取景、投影和触发分开。要换一段跟拍，只动一项配置。要让到位触发条件，只检查当前机位与转场状态。
