@@ -188,3 +188,20 @@ export function readSpriteAsset(input: unknown): SpriteAsset {
 export function spritePixels(asset: SpriteAsset): Raster {
   return open(readSpriteAsset(asset).pixels)
 }
+
+/** @brief 编辑动画或署名时沿用已经校验的原始像素，跳过重复的解码。传入 undefined 的 credit 可清空署名。 */
+export function reviseSprite(
+  asset: SpriteAsset,
+  changes: Partial<Pick<SpriteAsset, 'clips' | 'credit'>>,
+): SpriteAsset {
+  const base = readSpriteAsset(asset)
+  return assemble(
+    {
+      width: base.width,
+      height: base.height,
+      clips: changes.clips ?? base.clips,
+      credit: Object.hasOwn(changes, 'credit') ? changes.credit : base.credit,
+    },
+    base.pixels,
+  )
+}

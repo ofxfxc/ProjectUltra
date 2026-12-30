@@ -50,17 +50,27 @@ function pose(
  * @brief 解析 JSON Array 或 JSON Hash，保留帧顺序、裁切信息、时长、标签方向与重复次数。
  * @param data Aseprite 导出的未旋转单图集元数据。没有标签时生成 default 循环。
  * @param cues 按导出帧编号附加动画标记，例如在第 3 帧播放脚步。
+ * @param limits 处理用户文件时可先限定原始帧数、标签数和所有标签引用的总帧数。在展开重叠范围前执行。
  * @return 可直接传给 Animator 的片段字典。没有读取 meta.image 指向的文件。
  */
-export function importAseprite(data: unknown, cues: Readonly<Record<number, string>> = {}): SpriteClips {
+export function importAseprite(
+  data: unknown,
+  cues: Readonly<Record<number, string>> = {},
+  limits?: { frames: number; tags: number },
+): SpriteClips {
+  const frameLimit = limits ? int(limits.frames, 'limits.frames', 1) : Number.MAX_SAFE_INTEGER
+  const tagLimit = limits ? int(limits.tags, 'limits.tags', 1) : Number.MAX_SAFE_INTEGER
   const root = object(data, 'sheet')
   const meta = object(root.meta ?? {}, 'meta')
   const bounds = meta.size === undefined ? undefined : size(object(meta.size, 'meta.size'), 'meta.size')
   const frames = Array.isArray(root.frames) ? root.frames : Object.values(object(root.frames, 'frames'))
   if (!frames.length) throw RangeError('图集中没有动画帧')
+  if (frames.length > frameLimit) throw new RangeError('sprite.frames')
   const poses = frames.map((raw, i) => pose(raw, i, bounds, cues[i]))
   const tags = meta.frameTags ?? []
   if (!Array.isArray(tags)) throw TypeError('meta.frameTags 应是数组')
+  if (tags.length > tagLimit) throw new RangeError('sprite.tags')
+  let references = 0
   if (!tags.length) return { default: { frames: poses, repeat: 'loop' } }
   const clips: Record<string, Clip<SpriteFrame>> = Object.create(null)
   for (const [i, raw] of tags.entries()) {
@@ -80,6 +90,7 @@ export function importAseprite(data: unknown, cues: Readonly<Record<number, stri
       throw RangeError(path + ' 不支持的播放方向')
     const n = tag.repeat ?? 0
     const count = int(typeof n === 'string' && /^\d+$/.test(n) ? Number(n) : n, path + '.repeat')
+    if ((references += to - from + 1) > frameLimit) throw new RangeError('sprite.frames')
     const selected = poses.slice(from, to + 1)
     if (direction.endsWith('reverse')) selected.reverse()
     clips[name] = {

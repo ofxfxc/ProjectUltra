@@ -176,6 +176,7 @@ export { encodeQoi, decodeQoi, type Raster } from './qoi.ts'
 export {
   createSpriteAsset,
   readSpriteAsset,
+  reviseSprite,
   spriteLimits,
   spritePixels,
   type SpriteAsset,
