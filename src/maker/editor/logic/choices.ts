@@ -2,13 +2,13 @@
 import { defaultName } from '../../project/logic/topics.ts'
 import type { District } from '../../project/atlas.ts'
 import type { Channel } from '../../project/signals.ts'
-import { actors } from '../../project/logic/references.ts'
+import { actors, movers, needsMotion } from '../../project/logic/references.ts'
 import type { Fact, FactKind, Order, OrderKind } from '../../project/logic/model.ts'
 
 export function canMake(page: District, type: FactKind | OrderKind) {
   if (type === 'shot' || type === 'focus') return !!page.lens?.shots.length
   if (type === 'call') return actors(page, true).length > 0
-  if (type === 'patrol') return actors(page).includes('stray')
+  if (needsMotion(type)) return movers(page).length > 0 && (type !== 'course' || !!page.paths?.length)
   if (type === 'tile') return !!page.map.ground
   return true
 }
@@ -37,8 +37,10 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
       return { type, ...inv, actor }
     case 'facing':
       return { type, ...inv, actor, dir: 'down' }
+    case 'journey':
+      return { type, ...inv, actor: mobile(page, actor), state: 'arrived' }
     case 'patrol':
-      return { type, ...inv, actor: 'stray', state: 'chase' }
+      return { type, ...inv, actor: mobile(page, actor), state: 'chase' }
     case 'key':
       return { type, ...inv, key: 'ok', held: false }
     case 'gate':
@@ -62,9 +64,33 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
   }
 }
 
+function mobile(page: District, actor?: string) {
+  const rows = movers(page)
+  return actor && rows.includes(actor) ? actor : rows[0]
+}
 export function makeOrder(page: District, type: OrderKind, old?: Order, channel: Channel = 'A'): Order {
   const phase = old?.phase ?? 'enter'
+  const actor = mobile(page, old && 'actor' in old ? old.actor : undefined)
   switch (type) {
+    case 'course':
+      return { type, phase, actor, path: page.paths![0].id, watch: true }
+    case 'go':
+      return { type, phase, actor, ...page.map.spawn, pace: 0, dir: 'keep', run: false, watch: false }
+    case 'follow':
+      return {
+        type,
+        phase,
+        actor,
+        other: '$hero',
+        distance: 42,
+        dx: 0,
+        dy: 0,
+        pace: 0,
+        run: false,
+        watch: false,
+      }
+    case 'steer':
+      return { type, phase, actor, mode: 'pause', dir: 'keep' }
     case 'depart':
       return { type, phase, x: page.map.spawn.x, y: page.map.spawn.y, speed: 128, dir: 'keep' }
     case 'hold':

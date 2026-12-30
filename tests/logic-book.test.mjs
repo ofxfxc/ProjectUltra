@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fresh } from '../src/maker/defaults.ts'
 import { freshLens } from '../src/maker/project/lens/model.ts'
+import { newCourse } from '../src/maker/project/movement.ts'
 import { blankGround } from '../src/maker/project/ground.ts'
 import { checks, orders, limits } from '../src/maker/project/logic/model.ts'
 import { readRules } from '../src/maker/project/logic/read.ts'
@@ -53,6 +54,8 @@ test('切换条件类型保留观察者、目标、否定和阶段，周期会�
   assert.equal(canMake(d, 'tile'), false)
   d.lens = freshLens()
   d.map.ground = blankGround()
+  assert.equal(canMake(d, 'course'), false)
+  d.paths = [newCourse([], d.map.spawn)]
   d.map.behavior = 'patrol'
   d.map.guide = true
   const b = new RuleBook()

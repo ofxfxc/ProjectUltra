@@ -8,8 +8,8 @@ import { whole } from '../lens/geometry.ts'
 import type { RuleBook } from './book.ts'
 
 /** @brief 给物件预演坐标和当前模拟开关求路线。路径拐点与正式游戏共用。 */
-function dotted(c: Ink, frame: ObservationFrame, to: Point) {
-  const actor = frame.actors.get('$ally1')
+function dotted(c: Ink, frame: ObservationFrame, to: Point, id: string) {
+  const actor = frame.actors.get(id)
   const steps = actor ? frame.world.followerPath(actor, to) : []
   c.save()
   if (actor && steps.length) {
@@ -59,7 +59,7 @@ export function destination(s: Session, b: RuleBook) {
   let index = -1
   function point() {
     const action = b.rule?.actions[index]
-    if (action?.type === 'depart') return action
+    if (action?.type === 'depart' || action?.type === 'go') return action
     index = -1
   }
   return {
@@ -77,7 +77,7 @@ export function destination(s: Session, b: RuleBook) {
     draw(c: Ink, frame: ObservationFrame) {
       const target = point()
       if (!target) return
-      return dotted(c, frame, target)
+      return dotted(c, frame, target, target.type === 'go' ? target.actor : '$ally1')
     },
     pressed(i: number) {
       return i === index

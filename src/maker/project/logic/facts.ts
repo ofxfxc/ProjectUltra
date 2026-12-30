@@ -27,6 +27,7 @@ export function observation(
     recent,
     world: w,
     escort: w.followerStatus(0),
+    journey: (id: string) => w.npcStatus(id),
     patrol: (id: string) => w.agent(id)?.state,
     shot: d?.current,
     moving: !!d?.rig.moving,
@@ -71,6 +72,8 @@ function check(row: Fact, frame: ObservationFrame) {
     }
     case 'facing':
       return a.dir === row.dir
+    case 'journey':
+      return frame.journey(a.id) === row.state
     case 'patrol':
       return frame.patrol(a.id) === row.state
     case 'tile':

@@ -96,7 +96,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
       [tr('logic.missing'), ...lost.map((k) => (k === 'ground' ? tr('logic.ground') : k))].join(' · '),
     )
     for (const [n, row] of r.actions.entries())
-      if (row.type === 'depart') {
+      if (row.type === 'depart' || row.type === 'go') {
         document
           .getElementById('logic-action-' + n + '-place')
           ?.setAttribute('aria-pressed', String(dest.pressed(n)))

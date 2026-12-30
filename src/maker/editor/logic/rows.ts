@@ -131,7 +131,7 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     node.disabled = true
     box.append(assumptions)
   }
-  if (item.type === 'depart') {
+  if (item.type === 'depart' || item.type === 'go') {
     const title = tr('logic.selectMark')
     const dest = keycap(title, title, () => ui.mark(i))
     dest.id = prefix + '-place'

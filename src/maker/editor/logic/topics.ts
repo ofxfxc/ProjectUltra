@@ -88,6 +88,7 @@ export function eventField(
           if (frame.cue) tags.add(frame.cue.normalize('NFC'))
         }
     }
+    for (const p of s.page.paths ?? []) for (const v of p.points) if (v.cue) tags.add(v.cue)
     return tags
   }
   function display(v: (typeof choices)[number]) {

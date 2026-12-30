@@ -1,4 +1,6 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
+import { readMotionAction } from './motion.ts'
+import { journeyStates } from '../movement.ts'
 import { messageName, isTopic } from './topics.ts'
 import { gardenTiles } from '../../../kit/index.ts'
 import { object, valid, pick, integer, readActor as actor } from '../schema.ts'
@@ -91,6 +93,8 @@ function fact(raw: unknown, path: string): Fact {
       return { type, ...base, box: box(r.box, path + '.box') }
     case 'tile':
       return { type, ...base, tile: pick(gardenTiles, r.tile, path + '.tile') }
+    case 'journey':
+      return { type, ...base, state: pick(journeyStates, r.state, path + '.state') }
     case 'patrol':
       return { type, ...base, state: pick(states, r.state, path + '.state') }
     case 'facing':
@@ -113,6 +117,11 @@ export function readOrder(raw: unknown, path: string): Order {
   const phase = pick(phases, r.phase, path + '.phase')
   const type = pick(orders, r.type, path + '.type')
   switch (type) {
+    case 'course':
+    case 'go':
+    case 'follow':
+    case 'steer':
+      return { phase, ...readMotionAction(type, r, path) }
     case 'broadcast': {
       const name = messageName(r.name)
       valid(!!name, path + '.name')

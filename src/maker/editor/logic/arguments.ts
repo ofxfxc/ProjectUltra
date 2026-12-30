@@ -14,7 +14,9 @@ import {
   type Fact,
   type Order,
 } from '../../project/logic/model.ts'
-import { actors } from '../../project/logic/references.ts'
+import { journeyStates, motionRange, stopFacings } from '../../project/movement.ts'
+import { steeringModes } from '../../project/logic/motion.ts'
+import { actors, movers, needsMotion } from '../../project/logic/references.ts'
 import { travelLimits } from '../../project/placement.ts'
 import { zoneLimits } from '../lens/geometry.ts'
 import type { Session } from '../state.ts'
@@ -72,7 +74,11 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
     c.select(
       'actor',
       tr('logic.actor'),
-      item.type === 'heard' ? ['*', ...actors(page)] : actors(page, item.type === 'call'),
+      item.type === 'heard'
+        ? ['*', ...actors(page)]
+        : needsMotion(item.type)
+          ? movers(page)
+          : actors(page, item.type === 'call'),
       item.actor,
       (v) => (v === '*' ? tr('logic.allActors') : actorName(s, v)),
       (actor) => change({ actor }),
@@ -106,6 +112,91 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       (v) => write(v === 'yes'),
     )
   switch (item.type) {
+    case 'journey':
+      c.select(
+        'state',
+        tr('logic.journey'),
+        journeyStates,
+        item.state,
+        (v) => tr(`logic.journey.${v}`),
+        (state) => change({ state }),
+      )
+      return
+    case 'steer': {
+      const mode = c.select(
+        'mode',
+        tr('logic.steer'),
+        steeringModes,
+        item.mode,
+        (v) => tr(`logic.steer.${v}`),
+        (mode) => {
+          change({ mode })
+          field.parentElement!.hidden = mode !== 'stay'
+        },
+      )
+      const field = c.select(
+        'dir',
+        tr('logic.facing'),
+        stopFacings,
+        item.dir,
+        (v) => (v === 'keep' ? tr('logic.keep') : tr(`door.${v}`)),
+        (dir) => change({ dir }),
+      )
+      field.parentElement!.hidden = mode.value !== 'stay'
+      return
+    }
+    case 'course': {
+      const paths = page.paths ?? []
+      c.select(
+        'path',
+        tr('logic.path'),
+        paths.map((p) => p.id),
+        item.path,
+        (v) => paths.find((p) => p.id === v)?.title.trim() || v,
+        (path) => change({ path }),
+        'logic-ref',
+      )
+      c.tick('watch', tr('logic.watch'), item.watch, (watch) => change({ watch }))
+      return
+    }
+    case 'go':
+    case 'follow': {
+      if (item.type === 'go') {
+        const bounds = travelLimits(page.map)
+        for (const k of ['x', 'y'] as const)
+          c.number(k, k.toUpperCase(), item[k], bounds[k], (v, g) => change({ [k]: v }, g))
+        c.select(
+          'dir',
+          tr('logic.facing'),
+          stopFacings,
+          item.dir,
+          (v) => (v === 'keep' ? tr('logic.keep') : tr(`door.${v}`)),
+          (dir) => change({ dir }),
+        )
+      } else {
+        c.select(
+          'other',
+          tr('logic.other'),
+          actors(page),
+          item.other,
+          (v) => actorName(s, v),
+          (other) => change({ other }),
+          'logic-ref',
+        )
+        for (const k of ['distance', 'dx', 'dy'] as const)
+          c.number(
+            k,
+            k === 'distance' ? tr('logic.gap') : k === 'dx' ? 'ΔX' : 'ΔY',
+            item[k],
+            motionRange[k],
+            (v, g) => change({ [k]: v }, g),
+          )
+      }
+      c.number('pace', tr('logic.speed'), item.pace, motionRange.pace, (pace, g) => change({ pace }, g))
+      c.tick('run', tr('logic.run'), item.run, (run) => change({ run }))
+      c.tick('watch', tr('logic.watch'), item.watch, (watch) => change({ watch }))
+      return
+    }
     case 'broadcast':
       messageField(c, s, item.name, (name, g) => change({ name }, g))
       return

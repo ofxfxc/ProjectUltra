@@ -11,6 +11,14 @@ import type { Session } from '../state.ts'
 
 function target(s: Session, a: Order) {
   switch (a.type) {
+    case 'course':
+      return a.actor + ' → ' + a.path
+    case 'follow':
+      return a.actor + ' → ' + a.other
+    case 'go':
+      return a.actor + ' → (' + a.x + ', ' + a.y + ')'
+    case 'steer':
+      return a.actor + ' · ' + s.tr(`logic.steer.${a.mode}`)
     case 'wire':
       return s.channel(a.channel) + ' · ' + s.tr(`send.${a.write}`)
     case 'broadcast':

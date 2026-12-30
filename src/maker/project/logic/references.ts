@@ -17,21 +17,34 @@ export function actors(page: District, interactive = false) {
   return ids
 }
 
+/** @brief 所有可接收移动指令的实例，包括旧版地图自带的巡逻者。 */
+export function movers(page: District) {
+  const ids = (page.pieces ?? []).filter((p) => p.motion && !pinned(p)).map((p) => p.id)
+  if (page.map.behavior !== 'absent') ids.unshift('stray')
+  return ids
+}
+export function needsMotion(type: string) {
+  return ['patrol', 'journey', 'course', 'go', 'steer', 'follow'].includes(type)
+}
+
 /** @brief 找出缺失的连接。整条停用，防止对象删除后反向条件误触发。 */
 export function missing(page: District, rule: RoomRule) {
   const all = actors(page)
   const canCall = actors(page, true)
+  const mobile = movers(page)
   const absent = new Set<string>()
   for (const part of [...rule.tests, ...rule.actions]) {
     if (
       'actor' in part &&
       !(part.type === 'heard' && part.actor === '*') &&
-      !(part.type === 'call' ? canCall : all).includes(part.actor)
+      !(needsMotion(part.type) ? mobile : part.type === 'call' ? canCall : all).includes(part.actor)
     )
       absent.add(part.actor)
     if ('other' in part && !all.includes(part.other)) absent.add(part.other)
     if ('shot' in part && !page.lens?.shots.some((s) => s.id === part.shot)) absent.add(part.shot)
-    if (part.type === 'depart') {
+    if (part.type === 'follow' && part.actor === part.other) absent.add(part.actor + ' → ' + part.other)
+    if (part.type === 'course' && !page.paths?.some((p) => p.id === part.path)) absent.add(part.path)
+    if (part.type === 'depart' || part.type === 'go') {
       const { x, y } = travelLimits(page.map)
       if (part.x < x[0] || part.x > x[1] || part.y < y[0] || part.y > y[1])
         absent.add('(' + part.x + ', ' + part.y + ')')

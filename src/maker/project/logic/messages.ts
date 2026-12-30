@@ -76,6 +76,10 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
       if (data.battle.story) see(`battle.${data.result}`, '$hero')
     })
   if (groups.has('cue')) {
+    scope.on('npc:state', ({ data }) => {
+      const name = messageName(data.cue)
+      if (name && data.point !== undefined) see('cue.' + name, data.id)
+    })
     scope.on('animation:cue', ({ data }) => {
       const name = messageName(data.cue)
       if (name) see(`cue.${name}`, markerOwner(data.track.id))

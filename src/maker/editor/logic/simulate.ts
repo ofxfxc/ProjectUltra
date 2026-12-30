@@ -1,4 +1,7 @@
 /** @file 随时可复位的测试输入。仅测试值，不写入事件或草稿。 */
+import { journeyStates } from '../../project/movement.ts'
+import { movers } from '../../project/logic/references.ts'
+import { actorName } from '../actor-name.ts'
 import { patchKeys } from '../../project/ground.ts'
 import { keys, limits, states, stocks, escortStates } from '../../project/logic/model.ts'
 import { el } from '../dom.ts'
@@ -47,19 +50,52 @@ export function simulate(s: Session, probe: Sample, redraw: (scene?: boolean) =>
     probe.held = v
     redraw()
   })
-  if (s.page.map.behavior !== 'absent')
-    controls.select(
+  const people = movers(s.page)
+  if (people.length) {
+    let actor = people[0]
+    if (people.length > 1)
+      controls.select(
+        'agent',
+        tr('logic.actor'),
+        people,
+        actor,
+        (v) => actorName(s, v),
+        (v) => {
+          actor = v
+          stance.value = v === 'stray' ? probe.state : (probe.stances.get(v) ?? '')
+          stance.title = stance.selectedOptions[0]?.text ?? ''
+          status.value = probe.journeys.get(v) ?? ''
+          status.title = status.selectedOptions[0]?.text ?? ''
+        },
+        'logic-ref',
+      )
+    const stance = controls.select(
       'state',
       tr('logic.patrol'),
       ['', ...states],
-      probe.state,
+      actor === 'stray' ? probe.state : (probe.stances.get(actor) ?? ''),
       (v) => (v ? tr(`logic.state.${v}`) : tr('piece.autoDim')),
       (v) => {
-        probe.state = v
+        if (actor === 'stray') probe.state = v
+        else probe.stances.set(actor, v)
         redraw()
       },
       'logic-ref',
     )
+    const status = controls.select(
+      'journey',
+      tr('logic.journey'),
+      ['', ...journeyStates] as const,
+      probe.journeys.get(actor) ?? '',
+      (v) => (v ? tr(`logic.journey.${v}`) : tr('piece.autoDim')),
+      (v) => {
+        if (v) probe.journeys.set(actor, v)
+        else probe.journeys.delete(actor)
+        redraw()
+      },
+      'logic-ref',
+    )
+  }
   controls.select(
     'escort',
     tr('logic.escort'),

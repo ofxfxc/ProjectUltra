@@ -6,6 +6,7 @@ import {
   type World,
   type TriggerEdge,
 } from '../../../engine/index.ts'
+import type { Course } from '../movement.ts'
 import { dispatch } from './order.ts'
 import type { RoomRule } from './model.ts'
 
@@ -20,7 +21,9 @@ export class Orders {
   private offset = 0
   private readonly byId: Map<string, RoomRule>
   private readonly size: number
-  constructor(rules: readonly RoomRule[]) {
+  private readonly paths: readonly Course[]
+  constructor(rules: readonly RoomRule[], paths: readonly Course[] = []) {
+    this.paths = paths
     this.byId = new Map(rules.map((row) => [row.id, row]))
     this.size = rules.reduce((n, r) => n + r.actions.length, 0)
   }
@@ -37,7 +40,7 @@ export class Orders {
     while (this.offset < this.rows.length) {
       if (scope.disposed || !idle(w) || game.battle) return false
       const { id, index } = this.rows[this.offset++]
-      dispatch(scope, w, id, index, this.byId.get(id)!.actions[index])
+      dispatch(scope, w, id, index, this.byId.get(id)!.actions[index], this.paths)
     }
     this.offset = 0
     this.rows.length = 0

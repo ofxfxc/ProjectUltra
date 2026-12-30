@@ -32,7 +32,7 @@ function attach(game: Game, w: World, scope: GameScope, page: District) {
   })
   if (!rules.length) return
   const recent = messages(w, scope, rules)
-  const queue = new Orders(rules)
+  const queue = new Orders(rules, page.paths)
   let accepted = new Set<string>()
 
   // 按完整的一次进入抽签。退出时即使条件反向，也不能让没抽中的动作执行结尾。

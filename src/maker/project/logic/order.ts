@@ -2,6 +2,8 @@
 import { worldCamera, type GameScope, type World, type TriggerEdge } from '../../../engine/index.ts'
 import { sfx } from '../../../player/index.ts'
 import { send, wire } from '../signals.ts'
+import { moveActor } from './motion.ts'
+import type { Course } from '../movement.ts'
 import { readOrder } from './read.ts'
 import type { Order } from './model.ts'
 
@@ -28,8 +30,13 @@ export function activated(scope: GameScope, room: string, edge: TriggerEdge, res
     scope.emit('user:pier.rule', { room, rule: edge.id, edge, result } satisfies FiredRule, edge.id)
 }
 
-function perform(a: Order, w: World): boolean {
+function perform(a: Order, w: World, paths: readonly Course[]): boolean {
   switch (a.type) {
+    case 'course':
+    case 'go':
+    case 'follow':
+    case 'steer':
+      return moveActor(w, a, paths)
     case 'hold':
       return w.orderFollower(0, { mode: 'stay', facing: a.dir === 'keep' ? undefined : a.dir })
     case 'depart':
@@ -59,7 +66,14 @@ function perform(a: Order, w: World): boolean {
 }
 
 /** @brief 队列已取走该项，取消只消耗这一项。相位决定何时入队，拦截器只能改变这次的内容。 */
-export function dispatch(scope: GameScope, world: World, rule: string, index: number, source: Order) {
+export function dispatch(
+  scope: GameScope,
+  world: World,
+  rule: string,
+  index: number,
+  source: Order,
+  paths: readonly Course[] = [],
+) {
   const room = world.room.id
   let action = source
   const report = (result: OrderResult) => {
@@ -71,7 +85,7 @@ export function dispatch(scope: GameScope, world: World, rule: string, index: nu
       )
   }
   function run() {
-    report(perform(action, world) ? 'applied' : 'blocked')
+    report(perform(action, world, paths) ? 'applied' : 'blocked')
     return true
   }
   try {

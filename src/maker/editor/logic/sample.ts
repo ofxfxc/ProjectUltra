@@ -1,5 +1,5 @@
 /** @file 条件预演。临时世界只改进度，试用对象改在采样副本中，不调用真实交互。 */
-import type { Direction, Game, Point } from '../../../engine/index.ts'
+import type { Direction, Game, Point, NpcStatus } from '../../../engine/index.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { gateName } from '../../project/ground-story.ts'
 import { observation, type ObservationFrame } from '../../project/logic/facts.ts'
@@ -22,6 +22,8 @@ export class Sample {
   held = false
   escort: ObservationFrame['escort']
   state: Step = ''
+  readonly stances = new Map<string, Step>()
+  readonly journeys = new Map<string, NpcStatus>()
 
   constructor(game: Game) {
     this.game = game
@@ -40,6 +42,8 @@ export class Sample {
   }
   reset() {
     this.pose.clear()
+    this.stances.clear()
+    this.journeys.clear()
     this.key = this.state = ''
     this.escort = undefined
     this.moving = this.held = false
@@ -67,7 +71,8 @@ export class Sample {
       shot: this.shot,
       moving: this.moving,
       stock: this.stock,
-      patrol: (id) => (state && id === 'stray' ? state : patrol(id)),
+      patrol: (id) => (state && id === 'stray' ? state : this.stances.get(id) || patrol(id)),
+      journey: (id) => this.journeys.get(id) ?? frame.journey(id),
     }
   }
   place(id: string, at: Partial<Point & { dir: Direction }>) {
