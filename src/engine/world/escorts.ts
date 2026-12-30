@@ -33,6 +33,9 @@ export class Escorts {
     if (!this.valid(index)) return
     return this.actors.get(index)?.status ?? 'trail'
   }
+  path(w: World, from: Point, to: Point) {
+    return this.terrain.sample(w).route(from, to)
+  }
   private valid(index: number) {
     return Number.isSafeInteger(index) && index >= 0 && index < this.line.length
   }

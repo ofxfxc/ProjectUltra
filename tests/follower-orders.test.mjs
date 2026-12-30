@@ -160,3 +160,33 @@ test('坏存档不会替换已有进度。无效命令、重入和明确重整�
   w.regroup()
   assert.equal(w.followerStatus(0), 'trail')
 })
+
+test('固定目的地沿同一条折线前进。受阻的路线在地图改变前也只查一次', () => {
+  const door = { x: 182, y: 0, w: 31, h: 266, unless: 'open' }
+  const w = new World([{ ...room, solids: [door] }], 1)
+  function spy() {
+    const map = w.navigation
+    const original = map.route.bind(map)
+    let calls = 0
+    map.route = (...args) => {
+      calls++
+      return original(...args)
+    }
+    return () => calls
+  }
+  const blocked = spy(),
+    target = { x: 454, y: 222 }
+  w.orderFollower(0, go(target.x, target.y))
+  step(w, 2)
+  assert.equal(blocked(), 1)
+  w.record({ set: 'open' })
+  const ready = spy()
+  step(w, 0.6)
+  assert.equal(ready(), 1)
+  const line = w.followerPath(w.followers[0], target)
+  assert.deepEqual(line, [target])
+  line[0].y = 1
+  step(w, 3)
+  assert.deepEqual(get(w), [454, 222])
+  assert.equal(ready(), 2)
+})

@@ -272,6 +272,11 @@ export class World {
     return this.party.escorts.order(this, index, order)
   }
 
+  /** @brief 预查一次独立行走的路线，包含地图障碍与实体 NPC。返回折线不含起点。 */
+  followerPath(from: Point, to: Point) {
+    return this.party.escorts.path(this, from, to)
+  }
+
   /** @brief 队员当前移动状态。编号不存在时返回 undefined。 */
   followerStatus(index: number) {
     return this.party.escorts.state(index)

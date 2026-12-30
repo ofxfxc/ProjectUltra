@@ -23,12 +23,39 @@ export class EscortRoute {
   }
 }
 
+type Route = { nav: Navigation; x: number; y: number; goal: Point; path: Point[]; i: number }
+const routes = new WeakMap<Actor, Route>()
+/** @brief 同一条路只求解一次，受阻时也缓存空路。改图、换目标、瞬移或有实体进入时重新求路。 */
+function waypoints(actor: Actor, nav: Navigation, goal: Point) {
+  const last = routes.get(actor)
+  if (
+    last &&
+    last.nav === nav &&
+    last.x === actor.x &&
+    last.y === actor.y &&
+    last.goal.x === goal.x &&
+    last.goal.y === goal.y
+  )
+    return last
+  const record = {
+    nav,
+    x: actor.x,
+    y: actor.y,
+    goal: { x: goal.x, y: goal.y },
+    path: nav.route(actor, goal),
+    i: 0,
+  }
+  routes.set(actor, record)
+  return record
+}
+
 /** @brief 依次走完转折点，不截弯。即使同一子步抵达终点也保留最后一段的朝向。 */
 export function march(actor: Actor, nav: Navigation, goal: Point, speed: number, dt: number) {
-  const route = nav.route(actor, goal)
+  const route = waypoints(actor, nav, goal)
   let remaining = speed * dt
   let walked = 0
-  for (const at of route) {
+  for (; route.i < route.path.length; route.i++) {
+    const at = route.path[route.i]
     const length = distance(actor, at)
     if (length === 0) continue
     if (remaining <= 0) break
@@ -47,6 +74,8 @@ export function march(actor: Actor, nav: Navigation, goal: Point, speed: number,
     walked += length
     remaining -= length
   }
+  route.x = actor.x
+  route.y = actor.y
   const arrived = actor.x === goal.x && actor.y === goal.y
   actor.running = !!walked && !arrived && speed > 160
   actor.walk = walked && !arrived ? Math.max(0, actor.walk) + dt : -1
