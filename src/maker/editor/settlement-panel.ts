@@ -82,10 +82,10 @@ export function settlementPanel(s: Session) {
     const lang = s.draft.locale
     if (lang !== locale) {
       options(gift, ['', ...grants], (_, i) => (i ? tr(`gift.${grants[i - 1]}`) : tr('line.nothing')))
-      options(letter, channels, (v) => v)
       options(send, pulses, (_, i) => tr(`send.${pulses[i]}`))
       locale = lang
     }
+    options(letter, channels, s.channel)
     options(who, ['', ...(group?.actors ?? [])], (id, i) => {
       const selected = id ? group?.payouts?.[id] : group?.settlement
       const title = id

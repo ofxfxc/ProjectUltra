@@ -130,7 +130,6 @@ export class RulePanel {
       return (r: Rule) => draw(r[field] ?? 'inherit')
     })
     const output = select('rule-channel')
-    options(output, channels, (v) => v)
     output.onchange = () =>
       edit((r) => {
         if (r.send) r.send.channel = channels[output.selectedIndex]
@@ -148,6 +147,7 @@ export class RulePanel {
     )
     this.paint = (r) => {
       write(r.send?.write ?? 'none')
+      options(output, channels, s.channel)
       output.value = r.send?.channel ?? 'A'
       el('rule-output').hidden = el('rule-signal-help').hidden = !r.send
       el('rule-binary').hidden = !r.tests.some((c) => !signalFact(c.fact) && checks[c.fact][1] === 1)

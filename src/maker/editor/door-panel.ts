@@ -11,7 +11,7 @@ import { roomOptions } from './room-options.ts'
 import { button, el, select, setText } from './dom.ts'
 
 function label(s: Session, key: PatchKey) {
-  return key === 'safe' || key === 'quiet' || key === 'done' ? s.tr(`spawn.${key}`) : key
+  return key === 'safe' || key === 'quiet' || key === 'done' ? s.tr(`spawn.${key}`) : s.channel(key)
 }
 
 /** @brief 目的地更改后只清空原房间的物件引用，保留转场、朝向与通行条件。 */

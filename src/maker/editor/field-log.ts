@@ -121,7 +121,13 @@ export class FieldLog {
     for (let i = 0; i < names.length; i++) if (g.world.has(names[i])) mask |= 1 << i
     if (mask !== this.lastMask) {
       this.lastMask = mask
-      setText(el('field-channels'), channels.filter((_, i) => mask & (1 << i)).join(' · ') || '—')
+      setText(
+        el('field-channels'),
+        channels
+          .filter((_, i) => mask & (1 << i))
+          .map(s.channel)
+          .join(' · ') || '—',
+      )
     }
     const tea = g.bag[0]?.count ?? 0
     if (this.gold !== g.gold || this.tea !== tea) {

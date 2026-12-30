@@ -103,7 +103,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     }
     let locale = ''
     sync.push((p) => {
-      if (s.draft.locale !== locale) {
+      if (s.draft.locale !== locale || key === 'watch' || key === 'channel') {
         options(node, values, (_, i) => label(values[i]))
         locale = s.draft.locale
       }
@@ -113,11 +113,11 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   list('icon', portraits, (icon) => iconName(s, icon))
   list('act', acts, (v) => s.tr(`act.${v}`))
   list('show', showWhen, (v) => s.tr(`spawn.${v}`))
-  list('watch', channels, (v) => v)
+  list('watch', channels, s.channel)
   list('sensor', sensors, (v) => s.tr(`sense.${v}`))
   list('gift', grants, (v) => s.tr(`gift.${v}`))
   list('write', pulses, (v) => s.tr(`send.${v}`))
-  list('channel', channels, (v) => v)
+  list('channel', channels, s.channel)
 
   const pose = select('piece-pose')
   pose.onchange = () => edit({ pose: channels[pose.selectedIndex - 1] })
@@ -127,7 +127,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     solid.checked = p.solid
     const source = sprite(p.id, p.icon)
     el('piece-appearance').hidden = !source && !hasActivePose(p.icon) && !p.pose
-    options(pose, ['', ...channels], (v) => v || s.tr('piece.self'))
+    options(pose, ['', ...channels], (v) => (v ? s.channel(v) : s.tr('piece.self')))
     pose.value = p.pose ?? ''
     ctx.clearRect(0, 0, art.width, art.height)
     const active = p.pose

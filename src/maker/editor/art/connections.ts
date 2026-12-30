@@ -1,5 +1,6 @@
 /** @file 把输入名与标签、帧标记与输出分开选择。保持从插件导入的未知名字。 */
 import { routeLimits, type ArtBinding, type ArtRoute, type SpriteAsset } from '../../../author/index.ts'
+import { channelTitle } from '../../project/channel-names.ts'
 import { channels, writes } from '../../project/signals.ts'
 import {
   mapTriggers,
@@ -27,7 +28,10 @@ function inputs(w: Workspace, tr: Translate) {
   if (map)
     for (const c of channels) {
       for (const value of ['on', 'off'] as const)
-        labels.set(switchSignal(c, value), c + ' · ' + tr(`send.${value}`))
+        labels.set(
+          switchSignal(c, value),
+          channelTitle(w.history.draft, c) + ' · ' + tr(`send.${value}`),
+        )
     }
   const routes = w.current?.binding.routes ?? []
   for (const { input } of routes) labels.set(input, '◆ ' + (labels.get(input) ?? input))
@@ -59,7 +63,7 @@ export function collectCues(asset: SpriteAsset, route: ArtRoute) {
   return { cues, loop }
 }
 
-function signalList(node: HTMLSelectElement, value: string, tr: Translate) {
+function signalList(w: Workspace, node: HTMLSelectElement, value: string, tr: Translate) {
   const group = (s: string) => {
     const part = document.createElement('optgroup')
     part.label = s
@@ -69,7 +73,7 @@ function signalList(node: HTMLSelectElement, value: string, tr: Translate) {
   const sounds = group(tr('art.sound'))
   for (const cue of motionSounds) sounds.append(new Option('♪ ' + tr(`sound.${cue}`), soundSignal(cue)))
   for (const c of channels) {
-    const part = group(tr('art.switch') + ' ' + c)
+    const part = group(tr('art.switch') + ' ' + channelTitle(w.history.draft, c))
     for (const write of writes)
       part.append(new Option(c + ' · ' + tr(`send.${write}`), switchSignal(c, write)))
   }
@@ -77,7 +81,7 @@ function signalList(node: HTMLSelectElement, value: string, tr: Translate) {
     node.append(new Option(value, value))
   node.value = value
 }
-function drawOutputs(route: ArtRoute, cues: Set<string>, tr: Translate, change: Change) {
+function drawOutputs(w: Workspace, route: ArtRoute, cues: Set<string>, tr: Translate, change: Change) {
   const list = el('art-output-list')
   list.replaceChildren()
   const outputs = route.outputs ?? []
@@ -97,7 +101,7 @@ function drawOutputs(route: ArtRoute, cues: Set<string>, tr: Translate, change: 
     }
     if (item) cue.value = item.cue
     else out.append(new Option('+ ' + tr('art.addLink'), ''))
-    signalList(out, item?.signal ?? '', tr)
+    signalList(w, out, item?.signal ?? '', tr)
     entry.append(cue, out)
     const update = () => {
       if (!out.value || !cue.value) return
@@ -226,6 +230,6 @@ export function connections(change: Change) {
       ),
     )
     tip.toggleAttribute('data-missing', !!orphan)
-    drawOutputs(route, cues, tr, change)
+    drawOutputs(w, route, cues, tr, change)
   }
 }

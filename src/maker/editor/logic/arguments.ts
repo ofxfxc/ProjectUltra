@@ -29,7 +29,7 @@ export const keyName = (s: Session, k: Key) =>
     ? s.tr(`door.${k}`)
     : s.tr(`logic.key.${k}`)
 export const flagName = (s: Session, v: PatchKey) =>
-  v === 'done' || v === 'quiet' || v === 'safe' ? s.tr(`spawn.${v}`) : v
+  v === 'done' || v === 'quiet' || v === 'safe' ? s.tr(`spawn.${v}`) : s.channel(v)
 export const shots = (s: Session) => s.page.lens?.shots.map((a) => a.id) ?? []
 export function shotName(s: Session, id: string) {
   const list = s.page.lens?.shots ?? []
@@ -230,13 +230,8 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       c.number('min', tr('logic.minimum'), item.min, [0, limits.count], (min, g) => change({ min }, g))
       return
     case 'wire':
-      c.select(
-        'channel',
-        tr('piece.channel'),
-        channels,
-        item.channel,
-        (v) => v,
-        (channel) => change({ channel }),
+      c.select('channel', tr('piece.channel'), channels, item.channel, s.channel, (channel) =>
+        change({ channel }),
       )
       c.select(
         'write',

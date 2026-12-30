@@ -81,7 +81,7 @@ function condition(s: Session, i: number, edit: ChangeRule) {
     const number = ' · ' + (i + 1)
     options(key, facts, (_, j) => {
       const name = facts[j]
-      return signalFact(name) ? tr('rule.read') + ' ' + factChannel(name) : tr(`fact.${name}`)
+      return signalFact(name) ? tr('rule.read') + ' ' + s.channel(factChannel(name)) : tr(`fact.${name}`)
     })
     who.hidden = !individual(test.fact) || !s.draft.foes?.length
     if (!who.hidden) {

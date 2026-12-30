@@ -16,7 +16,7 @@ import type { Session } from './state.ts'
 
 function label(s: Session, key?: PatchKey) {
   if (!key) return s.tr('sky.always')
-  return key === 'done' || key === 'quiet' || key === 'safe' ? s.tr(`spawn.${key}`) : key
+  return key === 'done' || key === 'quiet' || key === 'safe' ? s.tr(`spawn.${key}`) : s.channel(key)
 }
 function name(s: Session, row: Climate, i: number) {
   return i + 1 + ' · ' + (row.unless ? '¬ ' : '') + label(s, row.when) + ' · ' + s.tr(`sky.${row.kind}`)

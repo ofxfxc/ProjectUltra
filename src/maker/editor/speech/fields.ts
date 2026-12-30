@@ -15,7 +15,7 @@ export type Sync = (quick?: boolean) => void
 const amount = (first: number, end: number) =>
   Array.from({ length: end - first + 1 }, (_, i) => String(first + i))
 function flagName(s: Session, key: PatchKey) {
-  return key === 'safe' || key === 'done' || key === 'quiet' ? s.tr(`spawn.${key}`) : key
+  return key === 'safe' || key === 'done' || key === 'quiet' ? s.tr(`spawn.${key}`) : s.channel(key)
 }
 
 /** @brief 不同的条件可以读取相同标记，便于临时比较两条路径。不自动替作者合并或取反。 */
@@ -132,7 +132,7 @@ export function fields(s: Session, b: Book, sync: Sync) {
   options(speed, ['', ...amount(...ranges.rate)], (v) => v || t('talk.default'))
   options(manner, manners, (_, i) => t(manners[i]))
   options(action, ['', ...writes], (_, i) => t(i ? `talk.${writes[i - 1]}` : 'talk.keep'))
-  options(wire, channels, (v) => v)
+  options(wire, channels, s.channel)
   place.onchange = () => {
     b.update((row) => {
       row.face = place.value as Speech['face']

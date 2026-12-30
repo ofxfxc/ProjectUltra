@@ -74,7 +74,11 @@ function triggers(s: Session, b: LensBook, refresh: () => void) {
     lock = input('shot-lock')
   const t = s.tr
   options(when, ['', ...patchKeys], (v) =>
-    !v ? t('sky.always') : v === 'done' || v === 'quiet' || v === 'safe' ? t(`spawn.${v}`) : v,
+    !v
+      ? t('sky.always')
+      : v === 'done' || v === 'quiet' || v === 'safe'
+        ? t(`spawn.${v}`)
+        : s.channel(v),
   )
   options(unless, ['on', 'off'], (v) => t(v === 'on' ? 'sky.good' : 'sky.bad'))
   when.onchange = () => {

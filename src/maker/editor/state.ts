@@ -1,4 +1,5 @@
 /** @file 编辑选区、历史与保存。不会把输入框、播放器等 DOM 对象序列化。 */
+import { isChannel, channelTitle } from '../project/channel-names.ts'
 import type { BattleLook, LookPart } from '../../player/index.ts'
 import type { Example } from '../examples/shelf.ts'
 import { district, type District } from '../project/atlas.ts'
@@ -34,6 +35,8 @@ function initial() {
 
 /** @brief 编辑状态与当前显示的取景点。选中哪个格子不计作剧本修改。 */
 export class Session {
+  /** @brief 选项的值保持字母，只改可见标题。可直接用作 options 的回调。 */
+  channel = (key: string) => (isChannel(key) ? channelTitle(this.draft, key) : key)
   readonly board = new Board()
   readonly sample = new LookSample()
   private readonly primary = new History(initial())

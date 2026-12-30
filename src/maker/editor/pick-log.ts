@@ -38,7 +38,10 @@ export class PickLog {
     if (show)
       setText(
         el('pick-channels'),
-        channels.filter((c) => agents[0].memory.get(wire(c)) === true).join(' · ') || '—',
+        channels
+          .filter((c) => agents[0].memory.get(wire(c)) === true)
+          .map(book.channel)
+          .join(' · ') || '—',
       )
     const results: HTMLElement[] = []
     let heading = tr('pick.turn') + ' ' + (latest.round + 1)
@@ -146,7 +149,7 @@ function report(book: Session, agent: EnemyAgent, role: Role, decision: MoveDeci
 function explain(s: Session, actor: string, test: Check) {
   const { tr, draft } = s
   const { fact, ref, who } = test
-  if (signalFact(fact)) return tr('rule.read') + ' ' + factChannel(fact)
+  if (signalFact(fact)) return tr('rule.read') + ' ' + s.channel(factChannel(fact))
   const subject = findRole(draft, who ?? actor)
   const named = subject && who ? subject.lines[draft.locale].moth + ' · ' : ''
   const set = subject?.actSet
