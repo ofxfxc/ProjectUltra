@@ -118,10 +118,10 @@ export class ProjectedField {
       batch.clear()
     }
     for (const layer of layers)
-      if (!layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer)
+      if (!layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer, paint.stampKey)
     stage.present(c)
     for (const layer of layers)
-      if (layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer)
+      if (layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer, paint.stampKey)
     this.ready = true
   }
 }

@@ -3,6 +3,7 @@ import type { CameraPose, Point, Rect } from '../../engine/index.ts'
 import type { Ink } from '../../player/paint.ts'
 import { paintCastItem, type CastItem } from '../cast.ts'
 import { paper } from './sheet.ts'
+import { stampId, type StampKey } from './stamp.ts'
 
 /** @brief 以未移动的地图为零点。默认跟随量为零，视差层停在屏幕原位。 */
 export interface Parallax {
@@ -51,20 +52,27 @@ export function parallaxOffset(p: CameraPose, t: number, layer: Parallax) {
 export class ParallaxPaint {
   private readonly papers = new Map<string, Ink>()
   private pixels = 0
-  private texture(w: number, h: number) {
+  /** @brief 未声明版本的画笔只复用空白画布。显式声明版本的画笔可在镜头运动时复用整张底片。 */
+  private texture(w: number, h: number, version: string | undefined, draw: (image: Ink) => void) {
     if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w <= 0 || h <= 0 || w * h > 4194304)
       throw RangeError('视差画幅无效')
-    const key = w + '/' + h
-    let ctx = this.papers.get(key)
-    if (ctx) {
-      ctx.clearRect(0, 0, w, h)
-      return ctx
+    const key = w + '/' + h + '/' + (version ?? '')
+    const cached = this.papers.get(key)
+    if (cached) {
+      this.papers.delete(key)
+      this.papers.set(key, cached)
+      if (version) return cached
+      cached.clearRect(0, 0, w, h)
+      draw(cached)
+      return cached
     }
-    if (this.papers.size >= 16 || this.pixels + w * h > 4194304) {
-      this.papers.clear()
-      this.pixels = 0
+    while (this.papers.size >= 16 || this.pixels + w * h > 4194304) {
+      const [old, { canvas }] = this.papers.entries().next().value!
+      this.papers.delete(old)
+      this.pixels -= canvas.width * canvas.height
     }
-    ctx = paper(w, h)
+    const ctx = paper(w, h)
+    draw(ctx)
     this.pixels += w * h
     this.papers.set(key, ctx)
     return ctx
@@ -76,6 +84,7 @@ export class ParallaxPaint {
     width: number,
     height: number,
     { item, layer, bounds }: ParallaxItem,
+    stamp?: StampKey,
   ) {
     const { x, y } = parallaxOffset(p, t, layer)
     const rx = layer.repeat?.x,
@@ -90,15 +99,20 @@ export class ParallaxPaint {
       }
       const left = Math.floor(rx ? item.x - rx / 2 : bounds ? item.x + bounds.x : 0)
       const top = Math.floor(ry ? item.foot - ry : bounds ? item.foot + bounds.y : 0)
-      const image = this.texture(rx || bounds?.w || width, ry || bounds?.h || height)
-      image.save()
-      try {
-        image.translate(-left, -top)
-        image.beginPath()
-        paintCastItem(image, item)
-      } finally {
-        image.restore()
-      }
+      const w = rx || bounds?.w || width,
+        h = ry || bounds?.h || height
+      const key = stampId(stamp?.(item), { x: left, y: top, w, h })
+      const version = key && JSON.stringify([key, item.alpha])
+      const image = this.texture(w, h, version, (target) => {
+        target.save()
+        try {
+          target.translate(-left, -top)
+          target.beginPath()
+          paintCastItem(target, item)
+        } finally {
+          target.restore()
+        }
+      })
       const pattern = c.createPattern(image.canvas, rx && ry ? 'repeat' : rx ? 'repeat-x' : 'repeat-y')
       if (!pattern) throw Error('无法平铺视差图像')
       c.translate(left + x, top + y)

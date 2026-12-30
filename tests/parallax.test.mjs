@@ -62,3 +62,67 @@ test('视差层独立于地图的遮挡、拾取和贴地缓存，不重复绘�
     ['prop-4'],
   )
 })
+
+test('滚动底片复用独立的画笔版本，换帧、透明度、取景范围或未声明版本时重画', async (t) => {
+  const { ParallaxPaint } = await import('../src/kit/field/parallax.ts')
+  const canvas = () => ({
+    getContext() {
+      return { ...screen, canvas: this }
+    },
+  })
+  const noop = () => {}
+  const screen = {
+    save: noop,
+    restore: noop,
+    clearRect: noop,
+    fillRect: noop,
+    translate: noop,
+    createPattern: () => ({}),
+    beginPath: noop,
+  }
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  Object.defineProperty(globalThis, 'document', { value: { createElement: canvas }, configurable: true })
+  t.after(() => {
+    if (old) Object.defineProperty(globalThis, 'document', old)
+    else delete globalThis.document
+  })
+  let calls = 0
+  const brush = new ParallaxPaint()
+  const item = {
+    x: 24,
+    y: 48,
+    foot: 48,
+    alpha: 1,
+    draw: () => {
+      calls++
+    },
+  }
+  const layer = { repeat: { x: 160, y: 90 }, velocity: { x: 10 } }
+  const pose = new Projection().pose
+  const render = (stamp) => brush.draw(screen, pose, calls, 768, 432, { item, layer }, () => stamp)
+  render('A')
+  render('B')
+  render('A')
+  render('B')
+  assert.equal(calls, 2)
+  item.alpha = 0.5
+  render('A')
+  item.x = 25
+  render('A')
+  assert.equal(calls, 4)
+  render()
+  render()
+  assert.equal(calls, 6)
+  render({ local: 'A', x: 25, y: 48 })
+  item.x = 26
+  render({ local: 'A', x: 26, y: 48 })
+  assert.equal(calls, 7)
+  for (let i = 0; i < 20; i++) render(i)
+  render('A')
+  assert.equal(calls, 28)
+  item.draw = () => {
+    throw new Error('oops')
+  }
+  assert.throws(() => render('broken'), /oops/)
+  assert.throws(() => render('broken'), /oops/)
+})
