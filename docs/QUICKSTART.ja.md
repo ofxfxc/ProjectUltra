@@ -66,6 +66,10 @@ npm run dev
 
 [日本語で開く](http://127.0.0.1:5174/?lang=ja)。まず [messages.ts](../starter/src/messages.ts) の最初のセリフを書き換えてみましょう。マップや戦闘は [project.ts](../starter/src/project.ts)、マップの描画は [map.ts](../starter/src/map.ts) にあります。`headwind` の風の速さや隙間を変え、ページを再読み込みして確かめます。`npm run build` で配布用の `index.html` ができます。
 
+## TypeScript でプラグインを作る
+
+main ブランチで `npm ci` と `npm run plugin` を実行します。`dist/plugins` に単体モジュールと、別のフォルダーでビルドできる ZIP が生成されます。ワークショップの F3 からモジュールを読み込み、自由移動の弾幕で弾をかすめてから少し離れ、3 秒以内に Z を押すと印まで戻ります。戻る途中でも被弾します。[サンプルを改造する](../addons/recall/README.md)
+
 ## サンプルの仕組みを調べる
 
 リポジトリのルートで `npm ci`、`npm run dev` を実行します。[ひと幕シアター](http://127.0.0.1:5173/maker.html?lang=ja)・[テスト画面](http://127.0.0.1:5173/?lang=ja)・[物語](http://127.0.0.1:5173/adventure.html?lang=ja)・[デバッグ版](http://127.0.0.1:5173/debug.html?lang=ja)を開けます。エディターや同梱のエンジンを変更した後は `npm run maker` を実行し、ひと幕シアターを再読み込みしてください。

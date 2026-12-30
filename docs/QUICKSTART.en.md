@@ -65,6 +65,10 @@ npm run dev
 
 Open [your game in English](http://127.0.0.1:5174/?lang=en). Edit [messages.ts](../starter/src/messages.ts) for dialogue, [project.ts](../starter/src/project.ts) for the map and combat, and [map.ts](../starter/src/map.ts) for map rendering. Try changing the gaps and velocity in `headwind`. Refresh the page to play your changes. Run `npm run build` and share the generated `index.html`.
 
+## Write a TypeScript plugin
+
+On the main branch run `npm ci`, then `npm run plugin`. In `dist/plugins` you will find a standalone module and a ZIP you can rebuild outside the repository. Load the module in the F3 workshop. Graze a bullet in the first free-movement wave, move away and press Z within three seconds to return. Incoming bullets still hit you along the way. [Modify the example](../addons/recall/README.md).
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.

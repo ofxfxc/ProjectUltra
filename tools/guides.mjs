@@ -9,6 +9,7 @@ const docs = [
   'tools/resources/README.md',
   'tools/maker/README.md',
   'starter/README.md',
+  'addons/recall/README.md',
   ...readdirSync('docs', { recursive: true })
     .filter((name) => name.endsWith('.md'))
     .map((name) => join('docs', name)),

@@ -35,6 +35,7 @@
 | 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.6.0.html`。按 Z 开始 |
 | 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可查看判定、放慢速度、逐帧回放、接手示范或试读新译文 |
 | 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.0/ProjectUltra-v0.6.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
+| 想写一个独立插件 | 在主分支运行 `npm ci` 和 `npm run plugin`。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
 | 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.6.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
 | 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.6.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
 | 接入其他项目 | 安装发行版的 `project-ultra-0.6.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
@@ -108,6 +109,7 @@ npm run dev
 | 命令 | 结果 |
 | --- | --- |
 | `npm run build` | 类型检查、三语与剧情校验、生成 `dist/` 声明和五个单页 |
+| `npm run plugin` | 在 `dist/plugins` 生成[回潮插件和可独立重建的 TypeScript 工程](addons/recall/README.md)，解压安装并验证碰撞和卸载 |
 | `npm run maker` | 生成独立创作页 `maker.html`，包含可随作品导出的同版本引擎 |
 | `npm run resources -- "../My Assets"` | 在新目录导出图集、声音、录像、词典与三语预览页 |
 | `npm run validate` | 检查 6 张地图、8 组遭遇、34 个独立波次和 6 个实战情境，重演全部 40 份无伤示范 |

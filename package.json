@@ -10,6 +10,7 @@
     "dev": "npm run maker && node tools/build.mjs --serve",
     "maker": "npm run lib && node tools/maker.mjs",
     "create": "npm run lib && node tools/create.mjs",
+    "plugin": "npm run lib && node tools/pack-plugin.mjs",
     "check": "tsc --noEmit",
     "bench": "node tools/bench.mjs",
     "bench:events": "node tools/bench-events.mjs",
@@ -36,7 +37,7 @@
     "format": "prettier --write src tools tests starter addons",
     "format:check": "prettier --check src tools tests starter addons",
     "verify:core": "npm run format:check && npm run build && npm run docs && npm run check:guides && npm test && npm run smoke && npm run test:addons && npm run test:nightline && npm run test:compact && npm run test:maker",
-    "verify": "npm run verify:core && node tools/test-starter.mjs --resources"
+    "verify": "npm run verify:core && node tools/test-starter.mjs --resources && node tools/pack-plugin.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
