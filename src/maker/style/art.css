@@ -1,0 +1,364 @@
+/* 在同一工作台里保留角色动作和对应的装配参数。窄屏改为单列，确认区始终可见。 */
+.art-entry {
+  width: 100%;
+  justify-content: flex-start;
+  border-color: #39615f;
+  background: #15262b;
+  color: var(--a);
+  font-size: 14px;
+  min-height: 40px;
+}
+.art-entry small {
+  margin-left: auto;
+  font-size: 13px;
+}
+.art-entry svg,
+#art-dialog svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+#art-dialog {
+  padding: 0;
+  width: min(929px, 96vw);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  color: var(--ink);
+  border: 1px solid #585579;
+  background: var(--paper);
+  box-shadow: 0 20px 80px #000c;
+}
+#art-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+#art-dialog button {
+  font-size: 14px;
+  padding: 7px 12px;
+  min-width: 0;
+}
+#art-dialog button.square {
+  padding: 2px;
+  width: 36px;
+  min-height: 35px;
+}
+#art-dialog .art-heading,
+.art-footer,
+.art-history,
+.art-caption,
+.art-line,
+#art-zoom,
+#art-time {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.art-heading,
+.art-footer {
+  padding: 14px 20px;
+  background: #191827;
+}
+.art-heading {
+  border-bottom: 1px solid var(--edge);
+}
+.art-heading h2 {
+  font-size: 18px;
+  margin: 0 auto 0 0;
+  color: var(--ink);
+  font-weight: 680;
+  line-height: 1.35;
+}
+#art-redo svg {
+  transform: scaleX(-1);
+}
+#art-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#art-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  padding: 20px;
+  align-items: start;
+}
+.art-monitor,
+.art-control,
+#art-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.art-monitor {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+#art-screen {
+  background: #090818;
+  position: relative;
+  border: 1px solid #474264;
+  overflow: hidden;
+  border-radius: 4px;
+}
+#art-dialog[data-drop] #art-screen {
+  outline: 2px solid var(--a);
+}
+#art-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  background: #080817;
+}
+#art-zoom {
+  justify-content: space-between;
+  padding: 6px;
+  gap: 6px;
+  border-top: 1px solid #35304d;
+  background: #171627;
+}
+#art-zoom button {
+  font-size: 13px;
+  padding: 4px 10px;
+  min-height: 30px;
+}
+#art-zoom [aria-pressed='true'],
+#art-write,
+#art-load {
+  color: var(--a);
+  border-color: #337a71;
+  background: #132f30;
+}
+.art-caption {
+  font-size: 13px;
+  color: var(--dim);
+  justify-content: space-between;
+}
+#art-size,
+#art-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--dim);
+}
+#art-current {
+  color: var(--b);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, Consolas, monospace;
+}
+#art-play {
+  color: var(--a);
+}
+#art-time button:is(#art-prev, #art-next) {
+  font-size: 24px;
+  line-height: 1;
+}
+#art-time input {
+  flex: 1 1 80px;
+  min-width: 25px;
+}
+.art-pair,
+.art-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.art-numbers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#art-dialog input:not([type='checkbox'], [type='range']),
+#art-dialog select {
+  padding: 7px 8px;
+  height: 38px;
+}
+#art-dialog input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#art-dialog label > span {
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+#art-dialog #art-role {
+  color: var(--a);
+  font-weight: 600;
+}
+#art-dialog small {
+  line-height: 1.45;
+  display: block;
+  font-size: 13px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#art-dialog details {
+  background: #181824;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0 12px;
+  font-size: 14px;
+  margin: 0;
+}
+#art-dialog summary {
+  font-weight: 560;
+  padding: 9px 0;
+  cursor: pointer;
+}
+#art-dialog details > *:not(summary) {
+  margin: 0 0 11px;
+}
+#art-dialog .art-numbers label,
+#art-dialog .art-pair label {
+  margin: 0;
+}
+#art-dialog .art-check {
+  margin: 0;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#art-dialog .art-check span {
+  margin: 0;
+}
+#art-dialog .art-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#art-dialog .art-export button {
+  flex: 1;
+  padding-inline: 6px;
+}
+#art-remove {
+  color: var(--pink);
+}
+#art-collection {
+  border-top: 1px solid var(--edge);
+  padding-top: 11px;
+}
+#art-inherit {
+  color: var(--b);
+}
+.art-footer {
+  border-top: 1px solid var(--edge);
+}
+.art-footer > div {
+  flex: 1;
+  min-width: 0;
+}
+#art-message[data-error] {
+  color: #ff97b5;
+}
+#art-bytes {
+  font-variant-numeric: tabular-nums;
+}
+.art-footer button {
+  flex-shrink: 0;
+}
+#art-apply {
+  min-width: 120px;
+}
+#art-order,
+#art-tag {
+  font-family: ui-monospace, Consolas, monospace;
+}
+@media (max-width: 905px) {
+  #art-studio {
+    gap: 14px;
+    padding: 14px;
+  }
+  .art-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 655px) {
+  .art-monitor {
+    position: static;
+  }
+  .art-footer,
+  .art-heading {
+    padding-block: 9px;
+  }
+}
+@media (max-width: 740px) {
+  #art-dialog {
+    width: min(540px, 100vw);
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+  #art-studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding: 12px;
+  }
+  .art-monitor {
+    position: static;
+  }
+  .art-heading,
+  .art-footer {
+    padding: 9px 12px;
+  }
+  .art-heading h2 {
+    font-size: 16px;
+  }
+  .art-footer {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+  .art-footer > div {
+    grid-column: 1/-1;
+  }
+  #art-dialog .art-footer small {
+    font-size: 12px;
+  }
+  #art-dialog #art-bytes {
+    display: none;
+  }
+  #art-dialog #art-scroll {
+    scrollbar-gutter: auto;
+  }
+  .art-monitor,
+  .art-control {
+    gap: 9px;
+  }
+  #art-dialog button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #art-dialog button.square {
+    width: 32px;
+    min-height: 34px;
+  }
+  .art-history,
+  #art-time,
+  .art-heading {
+    gap: 5px;
+  }
+  #art-ground {
+    display: none !important;
+  }
+}
+@media (max-width: 390px) {
+  .art-entry small {
+    display: none;
+  }
+  #art-dialog .art-heading h2 {
+    font-size: 14px;
+  }
+  #art-dialog .art-heading button {
+    padding-inline: 6px;
+  }
+  #art-dialog .art-export button {
+    font-size: 12px;
+  }
+}

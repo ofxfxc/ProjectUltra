@@ -3,6 +3,7 @@ import { el } from './dom.ts'
 
 /** @brief 复用文件选择器的读取与校验。拦截文件导航，避免浏览器离开当前草稿。 */
 export function dropDraft(dialog: HTMLDialogElement, open: (file: File) => void, reject: () => void) {
+  const blocked = () => dialog.open || !!document.querySelector('dialog[open]')
   const hint = el('drop-draft')
   let timer = 0
   function hide() {
@@ -13,8 +14,8 @@ export function dropDraft(dialog: HTMLDialogElement, open: (file: File) => void,
     const data = event.dataTransfer
     if (!data?.types.includes('Files')) return
     event.preventDefault()
-    data.dropEffect = dialog.open ? 'none' : 'copy'
-    if (dialog.open) return
+    data.dropEffect = blocked() ? 'none' : 'copy'
+    if (blocked()) return
     hint.hidden = false
     clearTimeout(timer)
     // 在浏览器外取消拖放不一定会派发 dragend。
@@ -30,7 +31,7 @@ export function dropDraft(dialog: HTMLDialogElement, open: (file: File) => void,
     const data = event.dataTransfer
     if (!data?.types.includes('Files')) return
     event.preventDefault()
-    if (dialog.open) return
+    if (blocked()) return
     const file = data.files.item(0)
     if (!file || data.files.length !== 1 || !/[.](?:html?|json)$/i.test(file.name)) {
       reject()

@@ -1,0 +1,180 @@
+<dialog id="art-dialog" aria-labelledby="art-title">
+  <div class="art-heading">
+    <h2 id="art-title" data-t="art.title"></h2>
+    <div class="art-history">
+      <button class="square" id="art-undo" data-hint="undo">
+        <svg><use href="#i-undo" /></svg>
+      </button>
+      <button class="square" id="art-redo" data-hint="redo">
+        <svg><use href="#i-undo" /></svg>
+      </button>
+    </div>
+    <button id="art-save" data-t="art.save" data-hint="art.collection"></button>
+  </div>
+  <div id="art-scroll">
+    <div id="art-studio">
+      <section class="art-monitor">
+        <div id="art-screen">
+          <canvas id="art-canvas" width="384" height="256" data-hint="art.stage"></canvas>
+          <div id="art-zoom">
+            <button id="art-actual" data-t="art.actual"></button>
+            <button id="art-sheet" data-t="art.sheet"></button>
+          </div>
+        </div>
+        <div class="art-caption">
+          <span id="art-current"></span>
+          <span id="art-size"></span>
+        </div>
+        <div id="art-time">
+          <button id="art-play" class="square"></button>
+          <button id="art-prev" data-hint="art.prev" class="square">‹</button>
+          <input type="range" id="art-frame" min="1" max="1" data-hint="art.timeline" />
+          <output id="art-count" for="art-frame"></output>
+          <button id="art-next" data-hint="art.next" class="square">›</button>
+        </div>
+        <div class="art-pair">
+          <label>
+            <span data-t="art.action"></span>
+            <select id="art-action"></select>
+          </label>
+          <label>
+            <span data-t="art.clip"></span>
+            <select id="art-clip"></select>
+          </label>
+        </div>
+        <small data-t="art.ground" id="art-ground"></small>
+      </section>
+      <section class="art-control">
+        <label>
+          <span data-t="art.role"></span>
+          <select id="art-role" autofocus></select>
+        </label>
+        <label>
+          <span data-t="art.pick"></span>
+          <select id="art-source"></select>
+        </label>
+        <div class="art-pair art-imports">
+          <button id="art-load">
+            <svg><use href="#i-open" /></svg>
+            <span data-t="art.import"></span>
+          </button>
+          <button id="art-iris" data-t="art.try"></button>
+        </div>
+        <input
+          type="file"
+          id="art-file"
+          hidden
+          multiple
+          accept=".png,.json,image/png,application/json"
+        />
+        <small id="art-file-help" data-t="art.tip"></small>
+        <small id="art-inherit" data-t="art.inherit" hidden></small>
+        <div id="art-fields" hidden>
+          <details id="art-layout" open>
+            <summary data-t="art.layout"></summary>
+            <div class="art-numbers">
+              <label>
+                <span data-t="art.scale"></span>
+                <select id="art-scale"></select>
+              </label>
+              <label>
+                <span data-t="art.speed"></span>
+                <input id="art-rate" type="number" step="1" />
+              </label>
+              <label>
+                <span data-t="art.dx"></span>
+                <input id="art-dx" type="number" step="1" />
+              </label>
+              <label>
+                <span data-t="art.dy"></span>
+                <input id="art-dy" type="number" step="1" />
+              </label>
+            </div>
+            <div class="art-line">
+              <label class="art-check">
+                <input id="art-flip" type="checkbox" />
+                <span data-t="art.flip"></span>
+              </label>
+              <button id="art-fit" data-t="art.reset"></button>
+            </div>
+          </details>
+          <details id="art-cut">
+            <summary data-t="art.slicing"></summary>
+            <div class="art-pair">
+              <label>
+                <span data-t="art.columns"></span>
+                <input id="art-cols" type="number" min="1" value="1" />
+              </label>
+              <label>
+                <span data-t="art.rows"></span>
+                <input id="art-rows" type="number" min="1" value="1" />
+              </label>
+            </div>
+            <label>
+              <span data-t="art.order"></span>
+              <input
+                id="art-order"
+                type="text"
+                maxlength="16384"
+                placeholder="1-4, 6, 4-2"
+                spellcheck="false"
+              />
+            </label>
+            <small data-t="art.cutTip"></small>
+            <div class="art-pair">
+              <label>
+                <span data-t="art.name"></span>
+                <input id="art-tag" type="text" maxlength="80" spellcheck="false" />
+              </label>
+              <label>
+                <span data-t="art.fps"></span>
+                <input id="art-fps" type="number" min="1" max="120" step="any" value="8" />
+              </label>
+            </div>
+            <div class="art-line">
+              <label class="art-check">
+                <input id="art-loop" type="checkbox" />
+                <span data-t="art.loop"></span>
+              </label>
+              <label class="art-check">
+                <input id="art-ping" type="checkbox" />
+                <span data-t="art.ping"></span>
+              </label>
+            </div>
+            <div class="art-pair">
+              <button id="art-write" data-t="art.write"></button>
+              <button id="art-remove-clip" data-t="art.removeClip"></button>
+            </div>
+          </details>
+          <details id="art-manage">
+            <summary data-t="art.manage"></summary>
+            <label>
+              <span data-t="art.assetName"></span>
+              <input id="art-name" type="text" maxlength="64" />
+            </label>
+            <label>
+              <span data-t="art.credit"></span>
+              <textarea id="art-credit" rows="2" maxlength="1024"></textarea>
+            </label>
+            <small id="art-allocation"></small>
+            <div class="art-line art-export">
+              <button id="art-package" data-t="art.download"></button>
+              <button id="art-json">.sprite.json</button>
+              <button id="art-png" data-t="art.png"></button>
+            </div>
+            <button id="art-remove" data-t="art.remove"></button>
+          </details>
+        </div>
+        <small id="art-collection" data-t="art.collection"></small>
+      </section>
+    </div>
+  </div>
+  <div class="art-footer">
+    <div>
+      <small id="art-message" role="status" aria-live="polite"></small>
+      <small id="art-bytes"></small>
+    </div>
+    <button id="art-cancel" data-t="art.cancel"></button>
+    <button id="art-apply" class="primary" data-t="art.apply"></button>
+  </div>
+</dialog>

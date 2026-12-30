@@ -12,7 +12,7 @@ import { send } from './download.ts'
 
 /** @brief 打开失败时保留当前进度。不完整的剧本仍可保存草稿。 */
 export function files(s: Session, kit: Kit, settle: () => void) {
-  const dialog = document.querySelector('dialog')!
+  const dialog = el<HTMLDialogElement>('share-dialog')
   const picker = input('file')
   const modules = attachments(s, refresh)
   let pending = 0

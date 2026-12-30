@@ -2,6 +2,8 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { deflateSync, strToU8 } from 'fflate'
+import { iris } from '../src/maker/art/iris/index.ts'
 import { build } from 'esbuild'
 import { createKit } from './maker/kit.mjs'
 
@@ -30,6 +32,12 @@ export async function makerPage(kit) {
   const license = await readFile('node_modules/fflate/LICENSE', 'utf8')
   const { outputFiles } = await build({
     entryPoints: ['src/maker/main.ts'],
+    // 样例离线预绘，只有首次选用时才展开。新建空剧本及其发行游戏不嵌入样例。
+    define: {
+      __IRIS__: JSON.stringify(
+        Buffer.from(deflateSync(strToU8(JSON.stringify(iris())))).toString('base64'),
+      ),
+    },
     bundle: true,
     minify: true,
     target: 'es2020',
@@ -39,7 +47,8 @@ export async function makerPage(kit) {
     write: false,
   })
   const styles = await makerStyles()
-  const markup = await readFile('src/maker/page.html', 'utf8')
+  const art = await readFile('src/maker/editor/art/panel.html', 'utf8')
+  const markup = (await readFile('src/maker/page.html', 'utf8')).replace('<!-- ART -->', () => art)
   const page = markup
     .replace(
       '<!-- LICENSE -->',

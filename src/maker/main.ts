@@ -6,6 +6,7 @@ import { languages } from './project/draft.ts'
 import { original } from './example.ts'
 import type { Kit } from './files.ts'
 import { el, button, input, setText } from './editor/dom.ts'
+import { artPanel } from './editor/art/panel.ts'
 import { audition } from './editor/audition.ts'
 import { FieldLog } from './editor/field-log.ts'
 import { PickLog } from './editor/pick-log.ts'
@@ -156,9 +157,12 @@ button('restart').onclick = () => run(stage.mode ?? 'world')
 button('take').onclick = () => stage.take()
 button('step').onclick = () => stage.step()
 frame.oninput = () => stage.seek(Number(frame.value))
-files(book, kit, () => {
+function settle() {
+  stopSample()
   if (stage.mode) book.refresh(false)
-})
+}
+files(book, kit, settle)
+artPanel(book, settle)
 setText(el('version'), 'ProjectUltra ' + kit.version)
 book.persist()
 book.refresh(true)
