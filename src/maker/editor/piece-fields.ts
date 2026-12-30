@@ -1,5 +1,8 @@
 /** @file 物件检查器。选择项与数值范围直接读取剧本格式，打字中间态留在输入框。 */
 import { hasActivePose, fixtureNames } from '../../kit/objects/names.ts'
+import { artStyle, costumeFrame, drawAsset } from '../../player/index.ts'
+import { resolveSource } from '../art/library.ts'
+import { iconTag } from '../project/fixtures.ts'
 import { drawFixture } from '../../kit/index.ts'
 import {
   acts,
@@ -69,6 +72,10 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   number('chance', 'piece-rate')
   number('reach', 'piece-radius')
 
+  function sprite(id: string | undefined, icon: Icon) {
+    return resolveSource(s.draft.art, ['npc/' + id, 'tag/pier-piece', 'tag/' + iconTag(icon)])
+  }
+
   function list<K extends 'icon' | 'act' | 'show' | 'watch' | 'sensor' | 'gift' | 'write' | 'channel'>(
     key: K,
     values: readonly Piece[K][],
@@ -77,7 +84,8 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     const node = select('piece-' + key)
     node.onchange = () => {
       const patch: Partial<Piece> = { [key]: node.value }
-      if (patch.icon && !hasActivePose(patch.icon)) patch.pose = undefined
+      if (patch.icon && !hasActivePose(patch.icon) && !sprite(s.board.selected(s.draft)?.id, patch.icon))
+        patch.pose = undefined
       if (patch.act === 'switch' && s.board.selected(s.draft)?.write === 'none') patch.write = 'toggle'
       if (!edit(patch)) node.value = s.board.selected(s.draft)?.[key] ?? ''
     }
@@ -105,11 +113,24 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     const tag = s.draft.locale
     for (const f of sync) f(p)
     solid.checked = p.solid
-    el('piece-appearance').hidden = !hasActivePose(p.icon)
+    const source = sprite(p.id, p.icon)
+    el('piece-appearance').hidden = !source && !hasActivePose(p.icon) && !p.pose
     options(pose, ['', ...channels], (v) => v || s.tr('piece.self'))
     pose.value = p.pose ?? ''
     ctx.clearRect(0, 0, art.width, art.height)
-    drawFixture(ctx, p.icon, 36, 52, 0.24, { active: p.pose && s.board.on.has(p.pose) })
+    const active = p.pose && s.board.on.has(p.pose)
+    if (source) {
+      const { row, binding } = source
+      drawAsset(
+        ctx,
+        row.asset,
+        36,
+        52,
+        [...(active === undefined ? [] : [{ name: active ? 'on' : 'off' }]), { name: 'idle' }],
+        0.24,
+        artStyle(costumeFrame('npc'), { ...binding, scale: 0 }),
+      )
+    } else drawFixture(ctx, p.icon, 36, 52, 0.24, { active })
     const message = p.act === 'talk' || p.act === 'save'
     el('piece-message').hidden = !message
     if (message) {

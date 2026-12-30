@@ -3,6 +3,7 @@ import type { Point } from '../../engine/index.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
 import { endings, link, watches, makePiece, sends } from './board.ts'
+import { pieceArt } from '../art/library.ts'
 import { iconName, pieceFields, type PieceEdit } from './piece-fields.ts'
 import type { Session } from './state.ts'
 
@@ -57,6 +58,7 @@ export class PiecePanel {
     s.board.id = p.id
     s.edit((d) => {
       ;(d.pieces ??= []).push(p)
+      if (source) pieceArt(d, source.id, p.id)
     })
   }
 
@@ -68,6 +70,7 @@ export class PiecePanel {
     if (at < 0) return
     s.board.id = (list[at + 1] ?? list[at - 1])?.id ?? ''
     s.edit((d) => {
+      pieceArt(d, list[at].id)
       d.pieces!.splice(at, 1)
       if (!d.pieces!.length) delete d.pieces
     })
