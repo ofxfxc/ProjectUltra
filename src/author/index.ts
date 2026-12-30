@@ -188,3 +188,4 @@ export {
   type ArtBinding,
   type ArtBook,
 } from './cast.ts'
+export { decodePng, encodePng } from './png/index.ts'
