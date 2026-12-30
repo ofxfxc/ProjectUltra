@@ -21,7 +21,7 @@ export function guide({ world: w, scope, id }: ObjectLife) {
       bell: { score: (s) => (!s.active ? 66 : false) },
       guide: { score: (s) => (s.active && !s.carried ? 80 : false) },
       lighthouse: { score: (s) => (s.carried && !s.lit ? 76 : false) },
-      greet: { score: (s) => (s.dist < 60 && s.waiting ? 98 : false), hold: 0.4 },
+      greet: { score: (s) => (s.dist < 60 && s.waiting && !s.carried ? 98 : false), hold: 0.4 },
       home: { score: (s) => (s.lit ? 65 : false) },
       circle: { score: (s) => (!s.folded && s.dist > 212 ? 88 : false), hold: 0.43, cooldown: 1.6 },
     },
@@ -81,9 +81,9 @@ export function guide({ world: w, scope, id }: ObjectLife) {
         action === 'bell'
           ? { x: 322, y: 234 }
           : action === 'guide'
-            ? { x: 444, y: folded ? 171 : 232 }
+            ? { x: 410, y: folded ? 141 : 232 }
             : action === 'lighthouse'
-              ? { x: 612, y: folded ? 240 : 268 }
+              ? { x: 603, y: folded ? 240 : 225 }
               : action === 'home'
                 ? { x: 487, y: 265 }
                 : action === 'circle'

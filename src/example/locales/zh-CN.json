@@ -425,5 +425,10 @@
   "tide.ask": "信封里还有一个空白的回邮信封。",
   "tide.deliver": "递给零点",
   "tide.received": "啊。原来回信的时候，可以写自己的地址。",
-  "tide.after": "别担心。它记得回来的路。"
+  "tide.after": "别担心。它记得回来的路。",
+  "tide.stepBell": "踏响栈桥上的菱形铃",
+  "tide.jump": "按住 ↑ 跳高　↓ 穿过跳台",
+  "tide.fold": "按 V 或点上方的折页，转到侧面",
+  "tide.bring": "把信交给灯塔下的邮差",
+  "tide.back": "从左侧的船牌返回星灯码头"
 }

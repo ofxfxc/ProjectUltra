@@ -425,5 +425,10 @@
   "tide.ask": "Inside is a blank return envelope.",
   "tide.deliver": "Give it to Tock",
   "tide.received": "Oh. You can put your own address on the way back.",
-  "tide.after": "It’s all right. He knows the way back."
+  "tide.after": "It’s all right. He knows the way back.",
+  "tide.stepBell": "Step on the diamond bell",
+  "tide.jump": "Hold ↑ to jump high   ↓ to drop",
+  "tide.fold": "Press V or tap the middle tab to turn sideways",
+  "tide.bring": "Take the letter to the lighthouse",
+  "tide.back": "Take the ferry on the left to Starlit Pier"
 }

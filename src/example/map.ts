@@ -9,6 +9,8 @@ import {
   drawPortrait,
   drawHarbor,
 } from '../kit/index.ts'
+import { drawHeadland } from './tide/landscape.ts'
+import { mailPortrait } from './tide/figures.ts'
 import { drawExchange } from './relay/dock.ts'
 import { stationProps, operatorPortrait } from './relay/props.ts'
 import { drawWarden } from './warden.ts'
@@ -122,7 +124,7 @@ export function portrait(c: Canvas, id: string, t: number, speaking: boolean, ex
   c.rect(-46, -46, 92, 92)
   c.clip()
   c.translate(0, speaking ? Math.round(Math.sin(t * 23) * 2) : 0)
-  if (operatorPortrait(c, id, t, speaking)) return
+  if (operatorPortrait(c, id, t, speaking) || mailPortrait(c, id, t, speaking)) return
   if (id === 'guide') {
     c.scale(1.9, 1.9)
     keeper(c, 0, 30, t)
@@ -173,6 +175,10 @@ function butterflies(c: Canvas, npc: NPC, time: number) {
 export function drawMap(c: Canvas, game: Game, time: number): void {
   c.save()
   c.imageSmoothingEnabled = false
+  if (drawHeadland(c, game, time)) {
+    c.restore()
+    return
+  }
   const cam = mapCamera(game)
   c.save()
   c.translate(-cam.x, -cam.y)

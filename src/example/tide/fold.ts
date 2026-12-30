@@ -3,6 +3,7 @@ import {
   CameraRig,
   StateMachine,
   PlatformMotion,
+  PlatformParty,
   type Point,
   type World,
   type GameScope,
@@ -31,6 +32,7 @@ export function foldingRoom(w: World, scope: GameScope) {
   w.snapshots.bind('tide/camera', rig, scope)
   let motion: PlatformMotion | undefined
   const switchTo = (to: View) => {
+    if (to !== 'page') w.regroup(w.hero.dir === 'left' ? 'left' : 'right')
     if (rig.move(to, views[to], 0.78)) pageTurn(to)
   }
   const walk = () => {
@@ -70,6 +72,7 @@ export function foldingRoom(w: World, scope: GameScope) {
             },
             f.scope,
           )
+          new PlatformParty(motion, { spacing: 38, delay: 0.105 })
           f.scope.own(() => {
             motion = undefined
           })
@@ -90,7 +93,19 @@ export function foldingRoom(w: World, scope: GameScope) {
     const keys = e.data.pressed
     const step = Number(keys.has('next')) - Number(keys.has('previous'))
     if (step) mode.go(viewOrder[(viewOrder.indexOf(mode.state) + step + 3) % 3])
-    if (rig.moving || step) e.cancel()
+    if (rig.moving || step) {
+      e.data.held = new Set()
+      e.data.pressed = new Set()
+    }
+  })
+  const backEdge = (x: number) => (x > 580 ? 268 : 235)
+  scope.on('world:motion', ({ data }) => {
+    if (
+      mode.state !== 'page' &&
+      data.from.y < backEdge(data.from.x) &&
+      w.hero.y >= backEdge(w.hero.x) - 1e-7
+    )
+      w.regroup('right')
   })
   scope.on('world:drive', ({ data }) => {
     if (mode.state === 'page') return
@@ -98,7 +113,7 @@ export function foldingRoom(w: World, scope: GameScope) {
       dt = data.dt
     if (dt <= 0) return
     // 半空中展开，沿法线回到地板。钟楼背后不允许角色完全离开视野。
-    const edge = w.hero.x > 580 ? 268 : 210
+    const edge = backEdge(w.hero.x)
     if (w.hero.y < edge) v.vy = Math.min(284, (edge - w.hero.y) / dt)
     else v.vy = Math.max((edge - w.hero.y) / dt, v.vy)
   })
