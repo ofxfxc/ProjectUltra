@@ -6471,6 +6471,7 @@ export class Input {
   readonly pressed: Set<string>;
   constructor(onGesture: () => void);
   suspend(value: boolean): void;
+  bindKey(code: string, action: string | null): () => void;
   set(source: string, action?: string): void;
   poll(dt: number, menu?: boolean): void;
   bindPad(pad: HTMLElement): void;
@@ -6499,6 +6500,12 @@ export class Input {
 #### `suspend`
 
 对话框打开时隔离所有输入，关闭时不补发按住的按钮。
+
+#### `bindKey`
+
+为本实例覆盖一个 KeyboardEvent.code，null 禁用。后绑定者优先。
+
+- **返回值**　可重复调用的解除函数，支持按任意顺序移除。覆盖按住的键会松开旧动作。
 
 #### `set`
 

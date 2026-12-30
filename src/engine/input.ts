@@ -37,6 +37,7 @@ export class Input {
   private canReadPad = true
   private blocked = false
 
+  private readonly keys = new Map<string, { action: string | null }[]>()
   private readonly sources = new Map<string, string>()
   private readonly listeners = new AbortController()
   private readonly onGesture: () => void
@@ -52,7 +53,12 @@ export class Input {
       'keydown',
       (event) => {
         if (this.blocked) return
-        const action = actions[event.code]
+        const binding = this.keys.get(event.code)?.at(-1)
+        const action = binding
+          ? binding.action
+          : Object.hasOwn(actions, event.code)
+            ? actions[event.code]
+            : null
         if (!action || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
         if (
           event.target instanceof HTMLElement &&
@@ -99,6 +105,27 @@ export class Input {
   suspend(value: boolean) {
     this.blocked = value
     this.clear()
+  }
+
+  /**
+   * @brief 为本实例覆盖一个 KeyboardEvent.code，null 禁用。后绑定者优先。
+   * @return 可重复调用的解除函数，支持按任意顺序移除。覆盖按住的键会松开旧动作。
+   */
+  bindKey(code: string, action: string | null): () => void {
+    if (!code || code.includes(':') || action === '') throw Error('无效的物理键或动作')
+    if (this.listeners.signal.aborted) throw Error('输入设备已卸载')
+    const bindings = this.keys.get(code) ?? []
+    const binding = { action }
+    this.release(code)
+    bindings.push(binding)
+    this.keys.set(code, bindings)
+    return () => {
+      const i = bindings.indexOf(binding)
+      if (i < 0) return
+      if (i === bindings.length - 1) this.release(code)
+      bindings.splice(i, 1)
+      if (bindings.length === 0) this.keys.delete(code)
+    }
   }
 
   /** @brief 接收自制控制器。source 是物理按键标识，省略 action 释放按键。 */
@@ -217,6 +244,7 @@ export class Input {
   /** @brief 解除所有键盘、触控及焦点监听，并清空状态。 */
   dispose(): void {
     this.listeners.abort()
+    this.keys.clear()
     this.clear()
   }
 }

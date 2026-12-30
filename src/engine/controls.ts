@@ -8,6 +8,8 @@ const buttons = [
   [1, 'back'],
   [2, 'menu'],
   [3, 'menu'],
+  [4, 'previous'],
+  [5, 'next'],
   [9, 'pause'],
   [12, 'up'],
   [13, 'down'],

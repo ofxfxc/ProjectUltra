@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { gamepadActions, padDirection, MenuRepeat, Game } from '../src/engine/index.ts'
+import { Input } from '../src/engine/input.ts'
 import { Practice } from '../src/player/practice.ts'
 import { project } from '../src/example/project.ts'
 const none = new Set()
@@ -14,6 +15,7 @@ test('标准手柄左右摇杆死区有回差，按键与另一只手柄合并�
     buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: buttons.includes(i) })),
   })
   const read = (p, prev = none) => gamepadActions(p, prev)
+  assert.deepEqual(read([pad(0, 0, 4, 5)]), keys('next', 'previous'))
   assert.deepEqual(read([pad(0.43, 0)]), none)
   const held = read([null, pad(0.93, -0.85, 0, 1), pad(0, 0, 9)])
   assert.deepEqual(held, keys('right', 'up', 'ok', 'back', 'pause'))
@@ -79,4 +81,44 @@ test('连续重开联合练习时从新战斗准备，不把上一轮选令、�
   assert.deepEqual(world.save(), before)
   practice.cycle(1)
   assert.equal(practice.index, 0)
+})
+
+test('房间、插件可乱序解绑键位，切换时不会卡键或影响同时按下的其他来源', (t) => {
+  const view = new EventTarget()
+  for (const [key, value] of Object.entries({
+    window: view,
+    document: new EventTarget(),
+    HTMLElement: class {},
+  })) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, key)
+    t.after(() =>
+      old ? Object.defineProperty(globalThis, key, old) : Reflect.deleteProperty(globalThis, key),
+    )
+    Object.defineProperty(globalThis, key, { value, configurable: true })
+  }
+  const input = new Input(() => {})
+  const down = (code, props = {}) =>
+    view.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { code, ...props }))
+  const stop = input.bindKey('KeyZ', 'jump')
+  down('KeyZ')
+  assert.deepEqual(input.held, keys('jump'))
+  input.set('stick', 'jump')
+  const last = input.bindKey('KeyZ', null)
+  input.set('stick')
+  assert.deepEqual(input.held, none)
+  assert.equal(down('KeyZ'), true)
+  const reset = input.bindKey('KeyZ', 'spell')
+  assert.equal(down('KeyZ', { altKey: true }), true)
+  down('KeyZ')
+  stop()
+  last()
+  last()
+  assert.deepEqual(input.held, keys('spell'))
+  reset()
+  assert.deepEqual(input.held, none)
+  down('KeyZ')
+  assert.deepEqual(input.held, keys('ok'))
+  input.dispose()
+  down('KeyZ')
+  assert.deepEqual(input.held, none)
 })
