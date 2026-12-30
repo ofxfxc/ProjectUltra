@@ -156,7 +156,7 @@ export function meter(b: Encounter) {
 
 ### 让每个敌人有自己的状态表
 
-攻击、行动、魔法和饶恕共用 `target` 页面。前三个目标排成一列，更多对象自动分两列，每页六人。原生布局支持每方一到三人的立绘和队员卡。大编队的站位与卡片需要作者安排。`MenuButton.table` 标识目标行，`menuEffects` 中的 `boxes` 与 `offsets` 同时改变光标、触控和绘制位置。标题不参与点击。
+攻击、行动、魔法和饶恕共用 `target` 页面。前三个目标排成一列，更多对象自动分两列，每页六人。默认阵型和队员卡也支持大编队。自制巨型立绘可以按人数单独调整站位、尺寸和气泡避让。`MenuButton.table` 标识目标行，`menuEffects` 中的 `boxes` 与 `offsets` 同时改变光标、触控和绘制位置。标题不参与点击。
 
 下面的敌人隐藏了自己的生命值，把饶恕列换成另一种进度。当它离场时，临时排版随它一起释放。对话、状态、名称和标记可随剧情分别变化。
 
@@ -287,7 +287,7 @@ export function changeWatch(b: Encounter) {
 
 ### 自动排列与自定义队友站位
 
-`enemySlots(b)` 会保留本段演出里的离场者。`enemyPlacement` 和 `partyPlacement` 都接收稳定下标，样式回调额外取得可见站位 `slot` 和阵型人数 `count`。首次登场或重新登场只重播本人的入场。默认队员分列，第四人起使用紧凑状态栏。指令页会给当前队员预留 256 像素，七人以上状态栏跟随选令者或我方目标翻页。要接管一块卡片，用 `layers.card` 给出的 `index`、`x`、`w` 和页首位置 `first`。`partyCards(b)` 也可独立查询。换装时别忘了检查卡片内的头像裁切。
+`enemySlots(b)` 会保留本段演出里的离场者。`enemyPlacement` 和 `partyPlacement` 都接收稳定下标，样式回调额外取得可见站位 `slot` 和阵型人数 `count`。首次登场或重新登场只重播本人的入场。默认队员分列，第四人起使用紧凑状态栏。指令页会给当前队员预留 256 像素，七人以上状态栏跟随选令者或我方目标翻页。要接管一块卡片，用 `layers.card` 给出的 `index`、`x`、`w` 和页首位置 `first`。`partyCards(b)` 也可独立查询。`Skin.colors` 给每名成员固定颜色，超出列表的队员可按 `extraColors` 循环取色。卡片、背包、攻击条和受击特效使用同一规则。换装时别忘了检查卡片内的头像裁切。
 
 ```ts
 import type { Encounter } from 'project-ultra'

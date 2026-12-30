@@ -175,3 +175,18 @@ test('作者可提供自己的声库，预检未选分支、富文本和复数�
   assert.ok(checks.some((x) => x.includes('无效声线 {voice:-1}')))
   assert.ok(checks.some((x) => x.includes('.lines[1].voice 无效声线')))
 })
+
+test('默认播放器的多列与分页可通过预检，候场敌人不计入过时的三人限制', () => {
+  const { moth } = project.encounters
+  const heroes = Array.from(
+    { length: 8 },
+    (_, i) => project.heroes[i] ?? { ...project.heroes[0], id: 'guest' + i },
+  )
+  const enemies = Array.from({ length: 7 }, (_, i) => ({
+    ...moth.enemies[0],
+    id: 'moth' + i,
+    reserve: i === 6,
+  }))
+  const p = { ...project, heroes, encounters: { ...project.encounters, moth: { ...moth, enemies } } }
+  assert.ok(assertProject(p, { player: true }).valid)
+})

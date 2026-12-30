@@ -64,7 +64,7 @@ export function checkStory(project: Project, scenes: ReadonlySet<string>) {
 }
 ```
 
-`player: true` 检查默认播放器的队伍和敌人数上限。`simulate` 选择每个波次用静止输入运行的最长秒数。它会执行实际 TypeScript 波次函数，适合检查可信项目。要验证追击、弹反、条件开关和失败重试，仍需要对应的输入测试。可以从 [journey.test.mjs](../tests/journey.test.mjs) 的 `walk`、`press` 和 `round` 开始。
+`player: true` 要求训练入口有可用遭遇。四名以上的队伍会用紧凑卡片，更多目标和道具自动翻页。请用[站位](BATTLE.md#自动排列与自定义队友站位)预览自制大尺寸立绘，并用[背包](CAMPAIGN.md#让背包识别一支更大的队伍)检查目标切换。`hasVoice` 用来检查静态行、行内声线和译文，脚本临时拼出的发言还需要实际试跑。`simulate` 选择每个波次用静止输入运行的最长秒数。它会执行实际 TypeScript 波次函数，适合检查可信项目。要验证追击、弹反、条件开关和失败重试，仍需要对应的输入测试。可以从 [journey.test.mjs](../tests/journey.test.mjs) 的 `walk`、`press` 和 `round` 开始。
 
 ## 让一个房间长成一章
 

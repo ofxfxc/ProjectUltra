@@ -25,7 +25,7 @@ export interface CheckOptions {
   hasVoice?: (id: number) => boolean
   /** @brief 在每波用静止输入试跑的最长秒数，默认 0。只对可信的脚本运行。 */
   simulate?: number
-  /** @brief 检查默认 Canvas 玩家界面的队伍和敌人数上限，并要求至少一个遭遇。 */
+  /** @brief 默认播放器的训练入口需要至少一个遭遇。多列与分页布局不限定三人。 */
   player?: boolean
 }
 
@@ -76,10 +76,7 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
     issues.push('project.migrations 需要迁移函数')
   report.rooms = project.rooms.length
   report.encounters = Object.keys(project.encounters).length
-  if (options.player) {
-    if (!report.encounters) issues.push('播放器需要至少一个遭遇')
-    if (project.heroes.length > 3) issues.push('默认播放器最多同时显示三名队员')
-  }
+  if (options.player && !report.encounters) issues.push('播放器需要至少一个遭遇')
   report.lines =
     check('rooms', () => inspectRooms(project, issues, options.hasScene, options.hasVoice)) ?? 0
   const game = check('project', () => new Game(project))
@@ -111,8 +108,6 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
       report.waves += practiceCount(spec)
       if (spec.waveNames && spec.waveNames.length !== spec.waves.length)
         issues.push(path + '.waveNames 波次名称数量不匹配')
-      if (options.player && spec.enemies.length > 3)
-        issues.push(path + '.enemies 默认播放器最多同时显示三个敌人')
       spec.enemies.forEach((enemy, e) =>
         enemy.acts.forEach((act, i) => {
           const label = path + '.enemies[' + e + '].acts[' + i + ']'
