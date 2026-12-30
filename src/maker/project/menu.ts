@@ -2,6 +2,7 @@
 import type { MenuScript, Command } from '../../engine/index.ts'
 import type { Draft } from './draft.ts'
 import { activeMove, rulebooks } from './circuit.ts'
+import { phraseKey } from './members.ts'
 import type { Rule } from './tactics.ts'
 
 /** @brief 带有效期的菜单变化在下一回合开始生效。保护指令仍由引擎决定。 */
@@ -9,9 +10,13 @@ export function menuFor(draft: Draft): MenuScript | undefined {
   const tables = rulebooks(draft)
   const active = [...tables.values()].some((t) => t.size)
   if (draft.menu === 'steady' && !active) return
-  return ({ time, stage, round, combat }) => {
+  return ({ time, stage, round, combat, battle }) => {
     if (stage !== 'command') return {}
     let dominant: Rule | undefined, locked: Command['kind'][] | undefined
+    let hint: string | undefined,
+      priority = -Infinity
+    const lockHints: Partial<Record<Command['kind'], string>> = {}
+    const rank: Partial<Record<Command['kind'], number>> = {}
     // 同优先级按编队顺序，动作锁合并。防御保底仍由核心引擎负责。
     if (active)
       for (const agent of combat.agents) {
@@ -20,14 +25,40 @@ export function menuFor(draft: Draft): MenuScript | undefined {
         const rule = move && tables.get(agent.id)?.get(move)
         if (!rule) continue
         if (rule.menu !== 'inherit' && (!dominant || rule.priority > dominant.priority)) dominant = rule
-        if (rule.lock !== 'none' && !locked?.includes(rule.lock)) (locked ??= []).push(rule.lock)
+        const key = (field: 'menuLine' | 'lockHint') => {
+          const label = phraseKey(agent.id, field + '-' + rule.id)
+          if (rule[field] && battle.i18n.t(label)) return '@' + label
+        }
+        if (rule.menuLine && rule.priority > priority) {
+          const next = key('menuLine')
+          if (next) {
+            hint = next
+            priority = rule.priority
+          }
+        }
+        const kind = rule.lock
+        if (kind !== 'none') {
+          if (!locked?.includes(kind)) (locked ??= []).push(kind)
+          if (rule.lockHint && rule.priority > (rank[kind] ?? -Infinity)) {
+            const reason = key('lockHint')
+            if (reason) {
+              lockHints[kind] = reason
+              rank[kind] = rule.priority
+            }
+          }
+        }
       }
     const mode = dominant?.menu ?? draft.menu
-    if (mode === 'steady') return locked ? { locked } : {}
-    if (mode === 'reverse') return { reverse: true, locked }
+    const frame = {
+      ...(hint ? { hint } : {}),
+      ...(locked ? { locked } : {}),
+      ...(Object.keys(rank).length ? { lockHints } : {}),
+    }
+    if (mode === 'steady') return frame
+    if (mode === 'reverse') return { reverse: true, ...frame }
     const bar = time / 4
     return {
-      locked,
+      ...frame,
       offsets: Array.from({ length: 6 }, (_, i) => ({
         x: 0,
         y: Math.round(4 * Math.sin(time * 3.5 + i)),

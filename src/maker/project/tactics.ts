@@ -10,7 +10,8 @@ export const maxTests = 4
 export const remarkLength = 112
 export const noticeLength = 32
 /** @brief 需要一起检查、翻译和裁剪的逐招文本字段。 */
-export const ruleLines = ['say', 'notice'] as const
+export const captions = ['notice', 'menuLine', 'lockHint'] as const
+export const ruleLines = ['say', ...captions] as const
 export interface Transmission {
   channel: Channel
   write: (typeof writes)[number]
@@ -99,6 +100,9 @@ export interface Rule {
   say: Translation
   /** @brief 本招实际执行后，下一回合显示在本人的选敌行内。 */
   notice?: Translation
+  /** @brief 下一回合的场景旁白与禁令说明。留空沿用原提示。 */
+  menuLine?: Translation
+  lockHint?: Translation
   send?: Transmission
 }
 
@@ -166,9 +170,14 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
       lock: pick(seals, r.lock, name + '.lock'),
       menu: pick(nextMenu, r.menu, name + '.menu'),
       say: translated(r.say, remarkLength, name + '.say'),
-      ...(r.notice === undefined
-        ? {}
-        : { notice: translated(r.notice, noticeLength, name + '.notice') }),
+      ...Object.fromEntries(
+        captions
+          .filter((k) => r[k] !== undefined)
+          .map((k) => [
+            k,
+            translated(r[k], k === 'notice' ? noticeLength : remarkLength, name + '.' + k),
+          ]),
+      ),
       ...(send
         ? {
             send: {

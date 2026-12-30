@@ -37,6 +37,8 @@ test('单语发行保留当前稿，另两份未发布的稿子不进入网页�
   const move = nextRule([], 0)
   move.say['zh-CN'] = 'PRIVATE NOTE'
   move.notice = { en: 'PRIVATE NOTE', ja: '準備中', 'zh-CN': 'PRIVATE NOTE' }
+  move.lockHint = { ...move.notice }
+  move.menuLine = { ...move.notice }
   move.tests = [{ fact: 'hurt', who: 'enemy-0', op: 'gte', value: 10 }]
   other.tactics = { rules: [move], fallback: 'cycle' }
   const html = gamePage(d, kit)

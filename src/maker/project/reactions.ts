@@ -3,7 +3,15 @@ import type { EnemyMove, EnemyTurn, Intent } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
 import { firstId, members, phraseKey, type Role } from './members.ts'
 import { wire } from './fixtures.ts'
-import { factChannel, signalFact, type Check, type Fact, type Fallback, type Rule } from './tactics.ts'
+import {
+  captions,
+  factChannel,
+  signalFact,
+  type Check,
+  type Fact,
+  type Fallback,
+  type Rule,
+} from './tactics.ts'
 
 export const moveKey = (id: number) => 'rule-' + id
 export const cycleKey = 'fallback'
@@ -96,7 +104,11 @@ export function remarks(draft: Draft, locale: Locale) {
       for (const [field, value] of Object.entries(lines)) text[phraseKey(key, field)] = value
     for (const r of role.tactics?.rules ?? []) {
       text[phraseKey(key, moveKey(r.id))] = r.say[locale].trim() ? r.say[locale] : lines.taunt
-      if (r.notice) text[phraseKey(key, 'notice-' + r.id)] = r.notice[locale].trim().replace(/\s+/g, ' ')
+      for (const field of captions) {
+        const message = r[field]?.[locale]
+        if (message !== undefined)
+          text[phraseKey(key, field + '-' + r.id)] = message.trim().replace(/\s+/g, ' ')
+      }
     }
   }
   return text

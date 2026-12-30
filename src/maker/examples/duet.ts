@@ -80,6 +80,8 @@ function repertoire(day: boolean): Tactics {
     mode: 'any',
     say: day ? t.dayLoss : t.moonLoss,
     notice: t.oneBow,
+    menuLine: t.missingBeat,
+    lockHint: t.waitBeat,
     limit: 1,
     menu: 'reverse',
     lock: 'attack',
@@ -90,19 +92,22 @@ function repertoire(day: boolean): Tactics {
     mode: 'any',
     say: day ? t.dayRelief : t.moonRelief,
     notice: t.applause,
+    menuLine: t.seatClaps,
     limit: 1,
     send: { channel: 'E', write: 'on' },
   })
   add(8, day ? 4 : 1, [test('wireB'), { fact: 'round', op: 'eq', value: 1 }], {
     say: day ? t.encore : t.turn,
     notice: t.counting,
+    menuLine: t.bellLine,
     menu: 'drift',
     limit: 1,
   })
   if (day) add(7, 3, [test('hurt', other)], { say: t.watch, menu: 'drift', cooldown: 1 })
-  else add(7, 1, [test('skimmed')], { say: t.missed, cooldown: 2, target: 'rotate' })
-  add(6, day ? 0 : 1, [test('spoken')], { say: day ? t.count : t.turn, limit: 1 })
-  add(4, 5, [{ fact: 'present', op: 'eq', value: 1 }], { say: t.wait })
+  else
+    add(7, 1, [test('skimmed'), test('active', other)], { say: t.missed, cooldown: 2, target: 'rotate' })
+  add(6, day ? 0 : 1, [test('spoken')], { say: day ? t.count : t.turn, menuLine: t.tempoLine, limit: 1 })
+  add(4, 5, [{ fact: 'present', op: 'eq', value: 1 }], { say: t.wait, menuLine: t.soloLine })
   return { rules, fallback: day ? 0 : 1 }
 }
 

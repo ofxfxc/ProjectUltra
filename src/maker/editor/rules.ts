@@ -11,6 +11,7 @@ import {
   nextRule,
   remarkLength,
   noticeLength,
+  captions,
   seals,
   signalFact,
   type Fallback,
@@ -46,7 +47,6 @@ function choice<T extends string>(
 export class RulePanel {
   private readonly book: Session
   private readonly paint: (r: Rule) => void
-  private readonly notice = el<HTMLInputElement>('rule-notice')
   private readonly speech = el<HTMLTextAreaElement>('rule-say')
   private readonly list = select('rule')
   private index = 0
@@ -164,14 +164,17 @@ export class RulePanel {
         const key = select('rule-fallback').value
         s.role(d).tactics!.fallback = key === 'cycle' ? key : result(key)
       })
-    this.notice.maxLength = noticeLength
-    this.notice.oninput = () =>
-      edit((r) => {
-        const notice = (r.notice ??= { 'zh-CN': '', en: '', ja: '' })
-        notice[s.draft.locale] = this.notice.value
-        if (!Object.values(notice).some((v) => v)) delete r.notice
-      }, 'rule-notice')
-    this.notice.onblur = () => s.history.split()
+    for (const field of captions) {
+      const input = el<HTMLInputElement>('rule-' + field)
+      input.maxLength = field === 'notice' ? noticeLength : remarkLength
+      input.oninput = () =>
+        edit((r) => {
+          const text = (r[field] ??= { 'zh-CN': '', en: '', ja: '' })
+          text[s.draft.locale] = input.value
+          if (!Object.values(text).some((v) => v)) delete r[field]
+        }, 'rule-' + field)
+      input.onblur = () => s.history.split()
+    }
     this.speech.maxLength = remarkLength
     this.speech.oninput = () =>
       edit((r) => {
@@ -260,10 +263,14 @@ export class RulePanel {
     button('rule-test').disabled = rule.tests.length >= maxTests
     this.waveList('wave', rule.wave)
     this.waveList('fallback', table.fallback)
-    const caption = rule.notice?.[draft.locale] ?? ''
-    if (this.notice.value !== caption) this.notice.value = caption
-    this.notice.lang = draft.locale
-    this.notice.placeholder = tr('rule.noticeTip')
+    for (const field of captions) {
+      const input = el<HTMLInputElement>('rule-' + field)
+      const caption = rule[field]?.[draft.locale] ?? ''
+      if (input.value !== caption) input.value = caption
+      input.lang = draft.locale
+      input.placeholder = tr(`rule.${field}Tip`)
+    }
+    el('rule-explain').hidden = rule.lock === 'none'
     const text = rule.say[draft.locale]
     if (this.speech.value !== text) this.speech.value = text
     this.speech.placeholder = tr('rule.sayTip')

@@ -78,6 +78,10 @@ export async function authorRoster(p) {
   await set('who-0', 'enemy-0')
   await p.fill('#rule-say', '我们还在。')
   await p.fill('#rule-notice', '合奏中')
+  await p.fill('#rule-menuLine', '灯笼同时亮起。')
+  assert.ok(await p.isHidden('#rule-lockHint'))
+  await set('rule-lock', 'attack')
+  await p.fill('#rule-lockHint', '当心灯火。')
   await set('rule-write', 'on')
   await set('rule-channel', 'C')
   await click('foe-art')
@@ -185,5 +189,7 @@ export async function authorRoster(p) {
   assert.deepEqual(foe.part, { direction: 'left', delay: 501, shift: 5 })
   assert.equal(foe.tactics.rules[0].tests[0].who, 'enemy-0')
   assert.equal(foe.tactics.rules[0].notice['zh-CN'], '合奏中')
+  assert.equal(foe.tactics.rules[0].lockHint['zh-CN'], '当心灯火。')
+  assert.equal(foe.tactics.rules[0].menuLine['zh-CN'], '灯笼同时亮起。')
   console.log('PASS 编队、角色引用、个人招式、共享信号、预览与作品导出')
 }

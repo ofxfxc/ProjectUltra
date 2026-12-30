@@ -124,6 +124,32 @@ export const duetText = {
     'He’s out there!\nI’ve never seen him clap.',
     '客席にいる！\nあの人の拍手、初めて。',
   ),
+  tempoLine: say(
+    '鞋跟轻轻一磕。轮到你了。',
+    'A soft tap of a heel. Your turn.',
+    'かかとがトンと鳴る。きみの番だ。',
+  ),
+  missingBeat: say(
+    '留给另一个人的半拍，一直空着。',
+    'The other half of the beat stays empty.',
+    'もう一人のための半拍だけ、音がない。',
+  ),
+  waitBeat: say('这一拍，谁也不能碰。', 'Let this beat pass.', 'この一拍には手を出せない。'),
+  seatClaps: say(
+    '掌声从第一排传来。很小，很准。',
+    'A tiny clap from the front row. Right on cue.',
+    '最前列で小さな拍手。ぴったりのタイミングだ。',
+  ),
+  soloLine: say(
+    '幕布停在半空，等着最后一次鞠躬。',
+    'The curtain waits halfway down for one last bow.',
+    '幕は途中で止まり、最後のお辞儀を待っている。',
+  ),
+  bellLine: say(
+    '检票匣打了两声响指。',
+    'The ticket machine snaps twice.',
+    'もぎり機が二回、指を鳴らす。',
+  ),
   oneBow: say('独自谢幕', 'Solo bow', '一人の礼'),
   applause: say('等你鼓掌', 'Listening', '拍手待ち'),
   counting: say('在数拍子', 'Counting', '拍を数える'),
