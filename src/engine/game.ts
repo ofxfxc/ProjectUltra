@@ -1,3 +1,4 @@
+import { panelPipeline } from './panels.ts'
 import { PluginHost, type Plugin } from './plugins.ts'
 import {
   advanceTime,
@@ -61,6 +62,8 @@ export class Game extends Campaign {
   readonly events: EventBus<GameEvents>
   readonly scope: EventScope<GameEvents>
   readonly plugins: PluginHost
+  /** @brief 非战斗页面的组合规则。默认运行器在输入与绘制时以相同上下文求值。 */
+  readonly panels: ReturnType<typeof panelPipeline>
   readonly memory: Memory
   /** @brief 可跨房间与存档的延迟信号。战斗中读写使用当前尝试的队列。 */
   readonly timers: DelayedSignals
@@ -88,6 +91,7 @@ export class Game extends Campaign {
     this.events = events
     this.scope = scope
     this.timers = new DelayedSignals(this.scope)
+    this.panels = panelPipeline(scope)
     this.plugins = new PluginHost(this)
     this.memory = new Memory((change) => {
       this.events.emit('memory:change', change, change.space)

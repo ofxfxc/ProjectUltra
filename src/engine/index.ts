@@ -7,6 +7,15 @@ export * from './campaign.ts'
 export type { CampaignEvents, Quote, Transaction } from './transactions.ts'
 export * from './encounter.ts'
 export * from './game.ts'
+export type {
+  PanelPage,
+  PanelContext,
+  PanelControls,
+  PanelEntry,
+  Panel,
+  PanelSelection,
+  PanelEvents,
+} from './panels.ts'
 export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'
 export * from './input.ts'
 export * from './controls.ts'

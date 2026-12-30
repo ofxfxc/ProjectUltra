@@ -74,3 +74,138 @@ test('换语言不改槽位和选择结果，未购买和不可装备的行有�
   }
   assert.deepEqual(game.save(), s)
 })
+
+test('插件嵌套页、触摸、返回和本地化重新排序按稳定键工作，旧回调不可重用', () => {
+  const { game, inventory, key, tap } = ui()
+  let nav
+  const actions = []
+  game.scope.on('panel:open', (e) => actions.push('+' + e.target))
+  game.scope.on('panel:close', (e) => actions.push('-' + e.target))
+  game.panels.patch((base, { page }) => {
+    if (page === 'bag') {
+      const row = {
+        key: 'reader',
+        label: 'Books',
+        accept: (ui) => {
+          nav = ui
+          ui.open('user:books')
+        },
+      }
+      return { ...base, items: game.i18n.locale === 'en' ? [...base.items, row] : [row, ...base.items] }
+    }
+    if (page === 'user:books')
+      return {
+        title: 'Library',
+        items: [{ key: 'loan', label: 'Book', accept: (ui) => ui.open('user:loan') }],
+      }
+    if (page === 'user:loan')
+      return { title: 'Loan', items: [{ key: 'return', label: 'Return', accept: (ui) => ui.back() }] }
+    return base
+  })
+  key('menu', 'ok')
+  assert.equal(inventory.active, 'user:books')
+  assert.throws(() => nav.back())
+  tap(535, 130)
+  assert.equal(inventory.active, 'user:loan')
+  key('ok')
+  game.i18n.use('en')
+  key('back', 'ok')
+  assert.equal(inventory.active, 'user:books')
+  key('back', 'menu')
+  assert.equal(inventory.active, undefined)
+  assert.deepEqual(actions.slice(0, 8), [
+    '+bag',
+    '-bag',
+    '+user:books',
+    '-user:books',
+    '+user:loan',
+    '-user:loan',
+    '+user:books',
+    '-user:books',
+  ])
+  assert.deepEqual(game.diagnostics.issues, [])
+})
+
+test('取消、确认前临时移除或禁止按钮不会误执行相邻回调。坏页面不会取代有效页面', () => {
+  const { game, inventory, key, tap } = ui()
+  let first = true,
+    times = 0
+  const log = []
+  game.panels.patch((base) => ({
+    ...base,
+    items: [
+      ...(first
+        ? [
+            {
+              key: 'first',
+              label: 'First',
+              accept() {
+                times += 10
+              },
+            },
+          ]
+        : []),
+      {
+        key: 'second',
+        label: 'Second',
+        accept() {
+          times++
+        },
+      },
+      {
+        key: 'third',
+        label: 'Third',
+        disabled: true,
+        accept() {
+          times += 100
+        },
+      },
+      {
+        key: 'bad',
+        label: 'Bad',
+        accept() {
+          throw Error('broken page')
+        },
+      },
+    ],
+  }))
+  game.panels.patch((base) => ({ ...base, items: [...base.items, base.items[0]] }))
+  game.scope.on('panel:before', (e) => {
+    if (e.target === 'first') first = false
+  })
+  game.scope.on('panel:after', (e) => log.push(e.target))
+  key('menu', 'ok')
+  assert.equal(times, 0)
+  game.scope.on('panel:before', (e) => e.cancel(), { once: true })
+  key('ok')
+  assert.equal(times, 0)
+  key('ok', 'down', 'ok')
+  assert.equal(times, 1)
+  tap(466, 215)
+  assert.equal(inventory.active, 'bag')
+  assert.deepEqual(log, ['second'])
+  assert.deepEqual(
+    game.diagnostics.issues.map((e) => e.site),
+    ['panel', 'panel', 'accept'],
+  )
+  assert.match(game.diagnostics.issues[0].message, /first/)
+  assert.match(game.diagnostics.issues[1].message, /second/)
+})
+
+test('商店报价由同一处理链提供。售货员突然离开时确认不再扣钱也不穿透退店对白', () => {
+  const { game, inventory, key } = ui()
+  for (const t of [4, 136 / 128]) game.step(t, new Set(['right']), new Set())
+  for (let i = 0; i < 2; i++) game.step(0.05, new Set(), new Set(['ok']))
+  game.prices.patch(() => 1)
+  const seen = []
+  game.scope.on('panel:focus', (e) => seen.push(e.data.entry.meta))
+  key('init', 'ok')
+  assert.equal(seen.at(-1), '1 G')
+  const was = game.gold
+  key('ok')
+  assert.equal(game.gold, was - 1)
+  game.scope.on('panel:before', () => game.closeShop(), { once: true })
+  key('ok', 'ok')
+  assert.equal(game.gold, was - 1)
+  assert.equal(inventory.active, undefined)
+})

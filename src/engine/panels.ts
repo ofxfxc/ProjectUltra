@@ -1,0 +1,92 @@
+/** @file 与 Canvas 和键位无关的列表菜单契约。 */
+import type { Game } from './game.ts'
+import type { GameScope } from './events/game-events.ts'
+import type { Text } from './i18n.ts'
+import { Pipeline } from './events/pipeline.ts'
+
+/** @brief 项目与插件的页面使用 user: 前缀，可任意嵌套。 */
+export type PanelPage =
+  | 'shop'
+  | 'bag'
+  | 'gear'
+  | 'target'
+  | 'buy'
+  | 'sell'
+  | 'recruits'
+  | 'slot'
+  | `user:${string}`
+
+/** @brief 一次求值的页面状态。item 在目标页表示道具，槽位页表示装备。 */
+export interface PanelContext {
+  readonly game: Game
+  readonly page: PanelPage
+  readonly hero: number
+  readonly item: number
+}
+
+/** @brief 仅在选择回调中生效的页面导航。回到上层时按稳定键找回原位置。 */
+export interface PanelControls extends PanelContext {
+  open: (page: `user:${string}`) => void
+  close: () => void
+  back: () => void
+  notice: (text: Text) => void
+}
+
+/** @brief 一条菜单操作。muted 仅改变颜色，disabled 同时阻止按键与点击提交。 */
+export interface PanelEntry {
+  readonly key: string
+  readonly label: Text
+  readonly meta?: Text
+  readonly hint?: Text
+  readonly muted?: boolean
+  readonly disabled?: boolean
+  readonly accept: (navigation: PanelControls) => void
+}
+
+/** @brief 页面标题与稳定键列表。无操作时仍可用返回键退出。 */
+export interface Panel {
+  readonly title: Text
+  readonly items: readonly PanelEntry[]
+}
+
+/** @brief 当前聚焦或确认的操作。key 是事件目标，下标从零开始。 */
+export interface PanelSelection extends PanelContext {
+  readonly index: number
+  readonly entry: PanelEntry
+}
+
+/** @brief open / close 以页面为目标。before 可取消。after 表示回调执行完成，具体资源是否支付见 campaign:after。 */
+export interface PanelEvents {
+  'panel:open': PanelContext
+  'panel:close': PanelContext
+  'panel:focus': PanelSelection
+  'panel:before': PanelSelection
+  'panel:after': PanelSelection
+}
+
+function validText(t: Text) {
+  return typeof t === 'string' || (t && typeof t.key === 'string')
+}
+
+/** @internal 拒绝无键、撞键或不可执行的变换结果。失败时保留上一层。 */
+export function panelPipeline(owner: GameScope) {
+  return new Pipeline<Panel, PanelContext>(owner, 'panel', (panel) => {
+    if (!panel || !validText(panel.title) || !Array.isArray(panel.items))
+      throw new TypeError('无效的页面')
+    const seen = new Set<string>()
+    for (const entry of panel.items) {
+      if (
+        !entry ||
+        typeof entry.key !== 'string' ||
+        !entry.key ||
+        seen.has(entry.key) ||
+        !validText(entry.label) ||
+        (entry.meta !== undefined && !validText(entry.meta)) ||
+        (entry.hint !== undefined && !validText(entry.hint)) ||
+        typeof entry.accept !== 'function'
+      )
+        throw new TypeError('无效或重复的菜单项 ' + (entry?.key ?? '?'))
+      seen.add(entry.key)
+    }
+  })
+}

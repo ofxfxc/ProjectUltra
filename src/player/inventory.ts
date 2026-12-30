@@ -1,10 +1,19 @@
 import { gearRows, slotRows, type Entry } from './loadout.ts'
-import type { Game, Point, Text, Slot } from '../engine/index.ts'
+import type {
+  Game,
+  Point,
+  Text,
+  Slot,
+  Panel,
+  PanelContext,
+  PanelPage as Page,
+  PanelControls,
+} from '../engine/index.ts'
 import type { Skin } from './battle.ts'
 import { sfx, type Cue } from './audio.ts'
-import { frame, text, stamp, type Ink } from './paint.ts'
-
-type Page = 'shop' | 'bag' | 'gear' | 'target' | 'buy' | 'sell' | 'recruits' | 'slot'
+import type { Ink } from './paint.ts'
+import { drawInventory } from './inventory-view.ts'
+import { synchronous } from '../engine/events/diagnostics.ts'
 
 /** @brief 用一个控制器处理选择、滚动、购买、出售、治疗和换装。 */
 export class Inventory {
@@ -14,6 +23,10 @@ export class Inventory {
   private item = 0
   private notice: Text = ''
   private parent = 0
+  private key?: string
+  private parentKey?: string
+  private store?: Game['shop']
+  private readonly stack: { page: Page; index: number; key?: string }[] = []
 
   /** @brief 当前面板标识。 */
   get active() {
@@ -22,16 +35,115 @@ export class Inventory {
 
   /** @brief 清空临时 UI 状态，保留剧情进度。 */
   reset() {
-    this.page = undefined
+    this.page = this.key = this.parentKey = undefined
+    this.store = undefined
+    this.stack.length = 0
     this.notice = ''
     this.selected = this.hero = this.item = this.parent = 0
   }
 
-  private enter(page: Page, selected = 0) {
+  private context(game: Game): PanelContext {
+    return { game, page: this.page!, hero: this.hero, item: this.item }
+  }
+  private read(game: Game) {
+    const context = this.context(game)
+    const { page } = context
+    const title =
+      page === 'shop'
+        ? (game.shop?.name ?? '')
+        : page.startsWith('user:')
+          ? page.slice(5)
+          : game.i18n.t('bag.' + page, { hero: game.party[this.hero].name })
+    const panel: Panel = Object.freeze({
+      title,
+      items: Object.freeze(this.entries(game).map((e) => Object.freeze(e))),
+    })
+    return game.panels.sample(panel, context)
+  }
+  private position(list: readonly Entry[]) {
+    const kept = this.key ? list.findIndex((e) => e.key === this.key) : -1
+    return kept < 0 ? Math.max(0, Math.min(list.length - 1, this.selected)) : kept
+  }
+  private focus(g: Game, list: readonly Entry[], index: number) {
+    const entry = list[index]
+    this.selected = index
+    if (this.key === entry?.key) return
+    this.key = entry?.key
+    this.notice = ''
+    if (entry) g.events.emit('panel:focus', { ...this.context(g), entry, index }, entry.key)
+  }
+  private enter(g: Game, page: Page, selected = 0, key?: string) {
+    if (this.page) g.events.emit('panel:close', this.context(g), this.page)
+    else this.store = g.shop
     this.page = page
     this.selected = selected
+    this.key = undefined
     this.notice = ''
+    g.events.emit('panel:open', this.context(g), page)
+    const list = this.read(g).items
+    const previous = key ? list.findIndex((row) => row.key === key) : -1
+    this.focus(g, list, previous < 0 ? this.position(list) : previous)
     sfx('menu')
+  }
+  private close(g: Game) {
+    if (this.page) g.events.emit('panel:close', this.context(g), this.page)
+    if (g.shop && g.shop === this.store) g.closeShop()
+    this.reset()
+    sfx('back')
+  }
+
+  private confirm(game: Game, entry: Entry) {
+    const selected = { ...this.context(game), index: this.selected, entry }
+    if (game.events.emit('panel:before', selected, entry.key).cancelled) return
+    if (this.page !== selected.page || game.shop !== this.store || game.battle) return
+    const list = this.read(game).items
+    const index = list.findIndex((row) => row.key === entry.key)
+    if (index < 0) {
+      this.focus(game, list, this.position(list))
+      return
+    }
+    this.selected = index
+    const current = list[index]
+    if (current.disabled) return this.result(false, '', 'error')
+    if (this.page === 'shop') {
+      this.parent = this.selected
+      this.parentKey = entry.key
+    }
+    let active = true
+    const check = () => {
+      if (!active || this.page !== selected.page) throw new Error('页面导航只在本次确认回调内有效')
+    }
+    const controls: PanelControls = {
+      ...this.context(game),
+      open: (page) => {
+        check()
+        if (!/^user:.+/.test(page)) throw new TypeError('自定义页面须以 user: 开头')
+        this.stack.push({ page: selected.page, index: this.selected, key: this.key })
+        this.enter(game, page)
+      },
+      back: () => {
+        check()
+        this.back(game)
+      },
+      close: () => {
+        check()
+        this.close(game)
+      },
+      notice: (text) => {
+        check()
+        this.notice = text
+      },
+    }
+    try {
+      synchronous(current.accept(controls))
+      active = false
+      game.events.emit('panel:after', { ...selected, index, entry: current }, current.key)
+    } catch (error) {
+      game.diagnostics.fault('panel', 'accept', error, entry.key)
+      this.result(false, '', 'error')
+    } finally {
+      active = false
+    }
   }
 
   private result(ok: boolean, msg: Text, cue: Cue) {
@@ -43,18 +155,30 @@ export class Inventory {
     const tr = g.i18n
     const gear = g.project.gear ?? []
     const shop = g.shop
+    if (this.page?.startsWith('user:')) return []
     if (this.page === 'shop' && shop) {
       const rows: Entry[] = [
-        { label: tr.t('bag.buy'), meta: tr.t('bag.stock'), accept: () => this.enter('buy') },
-        { label: tr.t('bag.sell'), meta: tr.t('bag.recycle'), accept: () => this.enter('sell') },
+        {
+          key: 'buy',
+          label: tr.t('bag.buy'),
+          meta: tr.t('bag.stock'),
+          accept: () => this.enter(g, 'buy'),
+        },
+        {
+          key: 'sell',
+          label: tr.t('bag.sell'),
+          meta: tr.t('bag.recycle'),
+          accept: () => this.enter(g, 'sell'),
+        },
       ]
       if (shop.heal !== undefined)
         rows.push({
+          key: 'heal',
           label: tr.t('bag.rest'),
           meta: g.quote('heal') + ' G',
           accept: () => this.result(g.heal(), '@bag.well', 'heal'),
         })
-      rows.push({ label: tr.t('bag.exit'), meta: '', accept: () => this.back(g) })
+      rows.push({ key: 'exit', label: tr.t('bag.exit'), meta: '', accept: () => this.back(g) })
       return rows
     }
     if ((this.page === 'buy' || this.page === 'sell') && shop) {
@@ -64,6 +188,7 @@ export class Inventory {
         const thing = 'item' in p ? g.bag[p.item] : gear[p.gear]
         const count = 'item' in p ? g.bag[p.item].count : g.gear[p.gear]
         return {
+          key: this.page + '/' + i,
           label: tr.resolve(thing.name) + ' ×' + count,
           hint: 'gear' in p ? gear[p.gear].hint : undefined,
           muted: buy ? g.gold < price : !count,
@@ -79,6 +204,7 @@ export class Inventory {
     }
     if (this.page === 'recruits')
       return g.recruits.map((r) => ({
+        key: 'recruit/' + r.id,
         label: r.state === 'unknown' ? '???' : tr.resolve(r.name),
         meta:
           r.state === 'joined'
@@ -104,11 +230,12 @@ export class Inventory {
       }))
     if (this.page === 'target')
       return g.party.map((h, i) => ({
+        key: 'target/' + i,
         label: tr.resolve(h.name),
         meta: h.hp + ' / ' + h.maxHp,
         accept: () => {
           const ok = g.use(this.item, i)
-          if (ok) this.enter('bag', this.item)
+          if (ok) this.enter(g, 'bag', this.item, 'item/' + this.item)
           this.result(
             ok,
             { key: 'bag.used', values: { hero: h.name, item: g.bag[this.item].name } },
@@ -131,10 +258,11 @@ export class Inventory {
             worn.armor !== id &&
             worn.armor !== undefined &&
             (worn.armor2 === id || worn.armor2 === undefined)
-          this.enter('slot', second ? 1 : 0)
+          this.enter(g, 'slot', second ? 1 : 0)
         } else this.wear(g, id, slot)
       })
     return g.bag.map((p, i) => ({
+      key: 'item/' + i,
       label: tr.resolve(p.name) + ' ×' + p.count,
       meta: p.heal ? 'HP +' + p.heal : tr.t('bag.combat'),
       accept: () => {
@@ -143,7 +271,7 @@ export class Inventory {
           return
         }
         this.item = i
-        this.enter('target')
+        this.enter(g, 'target')
       },
     }))
   }
@@ -151,7 +279,7 @@ export class Inventory {
   private wear(g: Game, id: number, slot: Slot) {
     const take = g.equipped[this.hero][slot] === id
     const ok = take ? g.unequip(this.hero, slot) : g.equip(this.hero, id, slot)
-    if (ok && this.page === 'slot') this.enter('gear', id)
+    if (ok && this.page === 'slot') this.enter(g, 'gear', id, 'gear/' + id)
     this.result(
       ok,
       {
@@ -163,14 +291,13 @@ export class Inventory {
   }
 
   private back(g: Game) {
-    if (this.page === 'slot') this.enter('gear', this.item)
-    else if (this.page === 'target') this.enter('bag', this.item)
-    else if (this.page === 'sell' || this.page === 'buy') this.enter('shop', this.parent)
-    else {
-      if (g.shop) g.closeShop()
-      this.reset()
-      sfx('back')
-    }
+    const prev = this.stack.pop()
+    if (prev) this.enter(g, prev.page, prev.index, prev.key)
+    else if (this.page === 'slot') this.enter(g, 'gear', this.item, 'gear/' + this.item)
+    else if (this.page === 'target') this.enter(g, 'bag', this.item, 'item/' + this.item)
+    else if (this.page === 'sell' || this.page === 'buy')
+      this.enter(g, 'shop', this.parent, this.parentKey)
+    else this.close(g)
   }
 
   private tabs(g: Game, dir: number) {
@@ -179,15 +306,23 @@ export class Inventory {
     const next = (index + dir + count) % count
     const guide = next > g.party.length
     this.hero = guide ? 0 : Math.max(0, next - 1)
-    this.enter(next === 0 ? 'bag' : guide ? 'recruits' : 'gear')
+    this.enter(g, next === 0 ? 'bag' : guide ? 'recruits' : 'gear')
   }
 
   /** @brief 面板打开期间消费动作，阻止角色移动。 */
   handle(g: Game, pressed: ReadonlySet<string>, point?: Point): boolean {
-    if (g.shop && !this.page) this.enter('shop')
+    if (this.page && (g.shop !== this.store || g.battle || (!g.shop && g.world.dialogue))) {
+      g.events.emit('panel:close', this.context(g), this.page)
+      this.reset()
+      return true
+    }
+    if (g.shop && !this.page) {
+      this.enter(g, 'shop')
+      return true
+    }
     if (!this.page) {
       if (pressed.has('menu') && !g.battle && !g.world.dialogue) {
-        this.enter('bag')
+        this.enter(g, 'bag')
         return true
       }
       return false
@@ -202,8 +337,10 @@ export class Inventory {
         return true
       }
     }
-    const list = this.entries(g)
-    if (!list.length) return true
+    const list = this.read(g).items
+    const oldKey = this.key
+    this.focus(g, list, this.position(list))
+    if (!list.length || oldKey !== this.key) return true
     const pages = Math.ceil(list.length / 5)
     if (
       pages > 1 &&
@@ -212,14 +349,14 @@ export class Inventory {
         (point && point.x >= 340 && point.y >= 320 && point.y <= 350))
     ) {
       const delta = pressed.has('previous') || (point && point.x < 515) ? -1 : 1
-      this.selected = ((Math.floor(this.selected / 5) + delta + pages) % pages) * 5
+      this.focus(g, list, ((Math.floor(this.selected / 5) + delta + pages) % pages) * 5)
       sfx('move')
       this.notice = ''
       return true
     }
     const dir = Number(pressed.has('down')) - Number(pressed.has('up'))
     if (dir) {
-      this.selected = (this.selected + dir + list.length) % list.length
+      this.focus(g, list, (this.selected + dir + list.length) % list.length)
       this.notice = ''
       sfx('move')
     }
@@ -234,110 +371,27 @@ export class Inventory {
         point.y >= 321
       )
         return true
-      this.selected = target
+      this.focus(g, list, target)
     }
-    if (pressed.has('ok') || point) {
-      if (this.page === 'shop') this.parent = this.selected
-      list[this.selected].accept()
-    }
+    if (pressed.has('ok') || point) this.confirm(g, list[this.selected])
     return true
   }
 
-  /** @brief 绘制队伍属性和当前页的五个操作。 */
+  /** @brief 绘制不会发出选择、换页、聚焦等信号。 */
   draw(c: Ink, g: Game, skin: Skin, t: number) {
-    const shop = g.shop
-    const gold = '#ffe166'
-    const hero = g.party[this.hero]
-    const tr = g.i18n
-    const title =
-      this.page === 'shop' ? tr.resolve(shop?.name ?? '') : tr.t('bag.' + this.page, { hero: hero.name })
-    c.fillStyle = '#040010c9'
-    c.fillRect(0, 0, 768, 432)
-    frame(c, 54, 36, 660, 360, 'white', '#000', 4)
-    const tabs = this.page === 'gear' || this.page === 'bag' || this.page === 'recruits'
-    text(c, tabs ? '◀   ' + title + '   ▶' : (title ?? ''), 382, 73, 24, gold, 'center', 422)
-    text(c, g.gold + ' G', 681, 73, 22, gold, 'right')
-    g.party.slice(0, 3).forEach((h, i) => {
-      const y = 109 + i * 78
-      const color = skin.colors[i] ?? '#eee'
-      frame(
-        c,
-        76,
-        y,
-        242,
-        72,
-        (this.page === 'gear' || this.page === 'slot') && i === this.hero ? color : '#39314f',
-        '#0d0b17',
-      )
-      skin.drawParty(c, i, 117, y + 67, t, h.hp ? 'idle' : 'ko')
-      text(c, tr.resolve(h.name), 158, y + 23, 21, color, 'left')
-      text(c, h.hp + '/' + h.maxHp, 306, y + 23, 18, 'white', 'right')
-      text(
-        c,
-        tr.t('bag.stats', { atk: h.attack, def: h.defense ?? 0 }),
-        158,
-        y + 50,
-        18,
-        '#c2b9d9',
-        'left',
-      )
-    })
-    const start = 5 * Math.floor(this.selected / 5)
-    const rows = this.entries(g)
-    if (!rows.length) text(c, tr.t('bag.empty'), 514, 156, 22)
-    rows.slice(start, start + 5).forEach((r, i) => {
-      const y = 131 + i * 42
-      const active = this.selected === start + i
-      if (active)
-        stamp(
-          c,
-          ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
-          336,
-          y - 6,
-          2,
-          '#ff263e',
-        )
-      text(
-        c,
-        r.label,
-        362,
-        y,
-        21,
-        active ? gold : r.muted ? '#8f8b9d' : '#fff',
-        'left',
-        this.page === 'slot' ? 218 : 174,
-      )
-      text(
-        c,
-        r.meta,
-        681,
-        y,
-        18,
-        r.muted ? '#8f8b9d' : active ? gold : '#c8d4eb',
-        'right',
-        this.page === 'slot' ? 94 : 142,
-      )
-    })
-    if (rows.length > 5)
-      text(
-        c,
-        tr.t('bag.page', { page: 1 + start / 5, total: Math.ceil(rows.length / 5) }),
-        516,
-        335,
-        17,
-        gold,
-      )
-    if (this.page === 'slot') text(c, tr.resolve(g.project.gear![this.item].name), 515, 247, 23, gold)
-    const hint = rows[this.selected]?.hint
-    text(
+    if (!this.page) return
+    const panel = this.read(g)
+    drawInventory(
       c,
-      tr.resolve(this.notice) || (hint ? tr.resolve(hint) : tr.t(tabs ? 'bag.tabs' : 'bag.help')),
-      384,
-      367,
-      19,
-      '#c9c2eb',
-      'center',
-      610,
+      g,
+      skin,
+      t,
+      panel,
+      this.page,
+      this.hero,
+      this.item,
+      this.position(panel.items),
+      this.notice,
     )
   }
 }

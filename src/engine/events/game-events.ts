@@ -1,4 +1,5 @@
 /** @file 已知系统事件的类型契约。项目可通过 Topic 声明自己的强类型通道。 */
+import type { PanelEvents } from '../panels.ts'
 import type { CampaignEvents } from '../transactions.ts'
 import type { ActivityEvents } from './activity.ts'
 import type { ParticleEvents } from '../particles.ts'
@@ -38,7 +39,8 @@ export function advanceTime(events: GameBus, dt: number, phase: SimulationPhase)
 
 /** @brief 公开的同步事件。before 类信号在默认效果之前派发，允许取消或修改参数。 */
 export interface GameEvents
-  extends CampaignEvents,
+  extends PanelEvents,
+    CampaignEvents,
     WorldEvents,
     BattleEvents,
     ArenaEvents,

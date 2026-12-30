@@ -1,14 +1,8 @@
 /** @file 背包的装备行和槽位对比。只在玩家确认时修改队伍。 */
-import type { Game, Slot } from '../engine/index.ts'
+import type { Game, Slot, PanelEntry } from '../engine/index.ts'
 
 /** @brief 由库存和队伍状态生成的一行选项。 */
-export interface Entry {
-  label: string
-  meta: string
-  hint?: string
-  muted?: boolean
-  accept: () => void
-}
+export type Entry = PanelEntry
 
 /** @brief 按目录顺序生成装备列表。显示已佩戴的防具数量，以便处理同款叠加。 */
 export function gearRows(g: Game, actor: number, pick: (id: number) => void): Entry[] {
@@ -22,6 +16,7 @@ export function gearRows(g: Game, actor: number, pick: (id: number) => void): En
     const allowed = g.fits(actor, id, piece.slot)
     const choose = piece.slot === 'armor' && g.slots.includes('armor2')
     return {
+      key: 'gear/' + id,
       label: '◆'.repeat(worn.length) + (worn.length ? ' ' : '') + tr.resolve(piece.name),
       meta: !allowed
         ? tr.t('bag.blocked')
@@ -48,6 +43,7 @@ export function slotRows(g: Game, actor: number, id: number, pick: (slot: Slot) 
       const take = old === id
       const preview = g.outfit(actor, slot, take ? undefined : id)!
       return {
+        key: 'slot/' + slot,
         label: tr.t('bag.armor', { slot: i + 1 }) + '  ' + current,
         meta: tr.t(take ? 'bag.remove' : 'bag.wear'),
         muted: !take && !g.gear[id],
