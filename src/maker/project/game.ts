@@ -1,11 +1,12 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
-import type { Project } from '../../engine/index.ts'
+import type { Project, Plugin } from '../../engine/index.ts'
 import { applyBattleLook } from '../../player/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
 import { area, wandering } from './placement.ts'
 import { scoreWave } from './wave.ts'
-
+import { fieldText, fixture, packageDrop } from './fixtures.ts'
+import { prizePrefab, scenePieces } from './use-piece.ts'
 import { menuFor } from './menu.ts'
 import { remarks, repertoire } from './reactions.ts'
 
@@ -23,28 +24,28 @@ export function makeGame(draft: Draft): Project {
           ...messages[tag],
           ...lines,
           ...remarks(draft, tag),
+          ...(draft.pieces?.length ? fieldText(draft, tag) : {}),
           hello: effect[draft.effect] + lines.hello,
         },
       ]
     }),
   )
-  const look = draft.look
+  const { look, pieces } = draft
+  const plugins: Plugin[] = []
+  if (look)
+    plugins.push({
+      id: 'pier/appearance',
+      api: 1,
+      setup: (api) => applyBattleLook(api, look, { priority: -10 }),
+    })
+  if (pieces?.length) plugins.push(scenePieces(pieces))
   const guide = { portrait: 'guide', voice, speed }
   return {
     id: draft.id,
     locale,
     locales,
-    ...(look
-      ? {
-          plugins: [
-            {
-              id: 'pier/appearance',
-              api: 1 as const,
-              setup: (api) => applyBattleLook(api, look, { priority: -10 }),
-            },
-          ],
-        }
-      : {}),
+    ...(plugins.length ? { plugins } : {}),
+    ...(pieces?.length ? { prefabs: { [prizePrefab]: packageDrop } } : {}),
     heroes: [
       { id: 'lan', name: '@hero', hp: 82, attack: 23, skills: [] },
       {
@@ -107,6 +108,7 @@ export function makeGame(draft: Draft): Project {
             ],
           },
           ...wandering(draft.map),
+          ...(pieces ?? []).map(fixture),
         ],
       },
     ],

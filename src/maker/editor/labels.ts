@@ -15,6 +15,7 @@ export const labels = {
   redo: ['重做', 'Redo', 'やり直す'],
   story: ['剧本', 'Story', '台本'],
   map: ['地图', 'Map', 'マップ'],
+  'piece.text': ['物件文本', 'Object text', 'オブジェクトの文'],
   location: ['放置位置', 'Place on map', '配置するもの'],
   spawn: ['出发点', 'Start', '出発地点'],
   post: ['向导', 'Guide', '案内人'],

@@ -1,0 +1,87 @@
+/** @file 从可交换数据生成普通地图 NPC、掉落模板和本地词典，挂接逻辑另见 use-piece.ts。 */
+import type { Gate, NPC, Prefab } from '../../engine/index.ts'
+import type { Draft, Locale } from './draft.ts'
+import { integer, object, pick } from './schema.ts'
+import { acts, grants, limits, footprint, type Piece, type Channel, type Icon } from './pieces.ts'
+
+export const wire = (channel: Channel) => 'pier.circuit.' + channel
+export const opened = (id: string) => 'pier.opened.' + id
+export const prize = (id: string) => id + '-prize'
+export const iconTag = (icon: Icon) => 'art/' + icon
+const signs = {
+  'zh-CN': '过了末班船的钟点，码头上会多一盏灯。',
+  en: 'After the last ferry leaves, one more light appears on the pier.',
+  ja: '最終便のあと、桟橋のあかりがひとつ増えます。',
+}
+const names = {
+  'zh-CN': ['航灯', '拾取', '宝箱', '告示', '机关', '摆设'],
+  en: ['Beacon', 'Pick up', 'Chest', 'Notice', 'Switch', 'Scenery'],
+  ja: ['灯台', '拾う', '宝箱', '立て札', 'スイッチ', '飾り'],
+}
+
+export function fieldText(d: Draft, tag: Locale) {
+  const text: Record<string, string> = {}
+  const labels = names[tag]
+  for (const [i, key] of acts.entries()) text['prop.' + key] = labels[i]
+  for (const p of d.pieces ?? []) {
+    const fallback = p.act === 'save' ? d.lines[tag].title : signs[tag]
+    text[p.id] = p.text[tag].trim() ? p.text[tag] : fallback
+  }
+  return text
+}
+
+/** @brief 标记由 World 持有，切换可见性时碰撞和交互随之更新。 */
+export function visibility(p: Piece): Gate {
+  switch (p.show) {
+    case 'always':
+      return {}
+    case 'before':
+      return { unless: 'done' }
+    case 'on':
+      return { requires: wire(p.watch) }
+    case 'off':
+      return { unless: wire(p.watch) }
+    default:
+      return { requires: p.show }
+  }
+}
+
+export function fixture(p: Piece): NPC {
+  const key = p.act !== 'idle' && p.sensor === 'key'
+  return {
+    id: p.id,
+    x: p.x,
+    y: p.y,
+    ...visibility(p),
+    name: '@prop.' + p.act,
+    tags: ['pier-piece', iconTag(p.icon)],
+    data: { channel: p.channel, write: p.write, act: p.act },
+    passable: !p.solid,
+    body: footprint(p),
+    lines: p.act === 'talk' ? [{ text: '@' + p.id }] : [],
+    interaction: { enabled: key, reach: p.reach },
+    ...(p.act !== 'idle' && p.sensor === 'touch' ? { touch: p.reach } : {}),
+  }
+}
+
+/** @brief 奖励值随掉落实例存档。把道具换成另一种奖励不影响旧掉落。 */
+export function readPrize(data: unknown) {
+  const row = object(data, 'prize')
+  return {
+    gift: pick(grants, row.gift, 'prize.gift'),
+    amount: integer(row.amount, limits.amount, 'prize.amount'),
+  }
+}
+
+/** @brief 离开地图和读档后仍由稳定的模板名重建。 */
+export const packageDrop: Prefab = (entity) => {
+  const { gift } = readPrize(entity.data)
+  const icon = gift === 'heal' ? 'heart' : gift === 'tea' ? 'tea' : 'coin'
+  return {
+    name: '@prop.take',
+    passable: true,
+    tags: ['pier-piece', iconTag(icon)],
+    interaction: { enabled: true, reach: 48 },
+    lines: [],
+  }
+}

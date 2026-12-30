@@ -1,4 +1,5 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
+import { readPieces, type Piece } from './pieces.ts'
 import { readTactics, type Tactics } from './tactics.ts'
 import { originalMap, readPlacement, type Placement } from './placement.ts'
 import { voices, readBattleLook, type BattleLook } from '../../player/index.ts'
@@ -69,6 +70,8 @@ export interface Draft {
   /** @brief 缺省时按波次顺序轮换。 */
   tactics?: Tactics
   map: Placement
+  /** @brief 额外场景物件，身份与排列顺序分离。 */
+  pieces?: Piece[]
   waves: Score[]
 }
 
@@ -138,6 +141,8 @@ export function readDraft(value: unknown): Draft {
   }
   valid(Array.isArray(src.waves) && src.waves.length >= 1 && src.waves.length <= 4, 'waves')
   const voice = number(src, 'voice')
+  const map = src.map === undefined ? originalMap() : readPlacement(src.map)
+  const pieces = src.pieces === undefined ? [] : readPieces(src.pieces, map)
   const look = src.look === undefined ? undefined : readBattleLook(src.look)
   return {
     format: src.format,
@@ -154,7 +159,8 @@ export function readDraft(value: unknown): Draft {
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
     ...(look && Object.keys(look).length ? { look } : {}),
-    map: src.map === undefined ? originalMap() : readPlacement(src.map),
+    map,
+    ...(pieces.length ? { pieces } : {}),
     waves: src.waves.map(readScore),
     ...(src.tactics === undefined ? {} : { tactics: readTactics(src.tactics, src.waves.length) }),
   }

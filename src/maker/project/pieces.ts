@@ -1,0 +1,126 @@
+/** @file 可摆放的物件。外形、碰撞、可见条件、交互、奖励和信号独立编排。 */
+import type { Point } from '../../engine/index.ts'
+import { mapLimits, type Placement } from './placement.ts'
+import { integer, object, pick, translated, valid, type Translation } from './schema.ts'
+
+export const maxPieces = 20
+export const messageLength = 220
+export const portraits = [
+  'lamp',
+  'chest',
+  'coin',
+  'tea',
+  'heart',
+  'notice',
+  'lever',
+  'fence',
+  'flower',
+] as const
+export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle'] as const
+export const sensors = ['key', 'touch'] as const
+export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
+export const grants = ['gold', 'tea', 'heal'] as const
+export const pulses = ['none', 'on', 'off', 'toggle'] as const
+export const channels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
+export const limits = { amount: [1, 99], chance: [0, 100], reach: [24, 100] } as const
+export type Icon = (typeof portraits)[number]
+export type Operation = (typeof acts)[number]
+export type Channel = (typeof channels)[number]
+
+/** @brief id 存在读档记录中。移动、删除相邻对象和改外观都不会改变 id。 */
+export interface Piece extends Point {
+  id: string
+  icon: Icon
+  solid: boolean
+  show: (typeof showWhen)[number]
+  watch: Channel
+  act: Operation
+  sensor: (typeof sensors)[number]
+  reach: number
+  gift: (typeof grants)[number]
+  amount: number
+  chance: number
+  write: (typeof pulses)[number]
+  channel: Channel
+  text: Translation
+}
+
+/** @brief 物件占地是脚下的矩形，栅栏比普通物件宽。 */
+export function footprint(p: Pick<Piece, 'icon'>) {
+  const half = p.icon === 'fence' ? 29 : 12
+  return { x: -half, y: -6, w: half * 2, h: 12 }
+}
+
+/** @brief 出生点和向导周围保留可落脚的空间。其余物件可以重叠，例如把开门前后两种外形放在同一位置。 */
+export function clearStart(map: Placement, p: Piece) {
+  if (!p.solid) return true
+  const { w } = footprint(p)
+  return [map.spawn, map.post].every(
+    (at) => Math.abs(p.x - at.x) >= w / 2 + 8 || Math.abs(p.y - at.y) >= 12,
+  )
+}
+
+/** @brief 模板只设初始值。交互、碰撞、外形与通道都能再改。 */
+export function newPiece(id: string, at: Point, act: Operation): Piece {
+  const icons: Record<Operation, Icon> = {
+    save: 'lamp',
+    take: 'coin',
+    drop: 'chest',
+    talk: 'notice',
+    switch: 'lever',
+    idle: 'fence',
+  }
+  const pickup = act === 'take'
+  return {
+    id,
+    x: at.x,
+    y: at.y,
+    icon: icons[act],
+    act,
+    solid: !pickup,
+    show: act === 'idle' ? 'off' : 'always',
+    watch: 'A',
+    sensor: pickup ? 'touch' : 'key',
+    reach: pickup ? 24 : 58,
+    gift: 'gold',
+    amount: 7,
+    chance: 100,
+    write: act === 'switch' ? 'toggle' : 'none',
+    channel: 'A',
+    text: { 'zh-CN': '', en: '', ja: '' },
+  }
+}
+
+/** @brief 导入时校验位置、身份、数值与通道，拒绝重复身份及越界引用。 */
+export function readPieces(value: unknown, map: Placement) {
+  valid(Array.isArray(value) && value.length <= maxPieces, 'pieces')
+  const ids = new Set<string>()
+  return value.map((raw, index): Piece => {
+    const name = 'pieces.' + index
+    const p = object(raw, name)
+    const id = p.id
+    valid(typeof id === 'string' && /^prop-[a-z0-9]{1,24}$/.test(id) && !ids.has(id), name + '.id')
+    ids.add(id)
+    valid(typeof p.solid === 'boolean', name + '.solid')
+    const piece: Piece = {
+      id,
+      x: integer(p.x, mapLimits.x, name + '.x'),
+      y: integer(p.y, mapLimits.y, name + '.y'),
+      icon: pick(portraits, p.icon, name + '.icon'),
+      solid: p.solid,
+      act: pick(acts, p.act, name + '.act'),
+      sensor: pick(sensors, p.sensor, name + '.sensor'),
+      show: pick(showWhen, p.show, name + '.show'),
+      watch: pick(channels, p.watch, name + '.watch'),
+      gift: pick(grants, p.gift, name + '.gift'),
+      amount: integer(p.amount, limits.amount, name + '.amount'),
+      chance: integer(p.chance, limits.chance, name + '.chance'),
+      reach: integer(p.reach, limits.reach, name + '.reach'),
+      write: pick(pulses, p.write, name + '.write'),
+      channel: pick(channels, p.channel, name + '.channel'),
+      text: translated(p.text, messageLength, name + '.text'),
+    }
+    valid(clearStart(map, piece), name + '.position')
+    return piece
+  })
+}
