@@ -590,6 +590,40 @@ export const frames = Array.from({ length: 20 }, (_, i) => sampleCast((i - 10) /
 
 画笔从 `pose.cast` 取 `phase`、`progress`、`age` 和 `volley`。蓄力结束后若尚未射出弹体，姿势停在 `hold`。新的 `arena:volley` 只重启对应来源的出手动作。同一轮发射多颗弹体不会叠加一串后坐力，收框时姿势跟随框的收回进度。时长只影响演出。命中、伤害和回放仍按弹幕时钟结算。参见[角色节奏](../src/example/gestures.ts)和[零点的手臂动作](../src/example/tide/operators.ts)。
 
+## 一招只改一次界面
+
+假设对手在雨里施法，此后 TP 朝左填充。不要在每帧判断回合数，也无需在雨停时猜测原本的颜色。把行为交给这一次出手的作用域。
+
+```ts
+import type { Plugin } from 'project-ultra'
+import { BattleLookStack } from 'project-ultra/player'
+
+export const rain: Plugin = {
+  id: 'harbour/rain',
+  api: 1,
+  setup(api) {
+    const stack = api.game.plugins.service<BattleLookStack>('pier/looks')
+      ?? new BattleLookStack(api)
+    api.forMoves(({ agent, intents, scope, battle }) => {
+      if (agent.id !== 'enemy-0' || !intents.some(i => i.move === 'rule-1')) return
+      stack.add(scope, {
+        gauge: { flow: 'left', fill: '#64efff' },
+        bubble: { background: '#d9fbff', size: 20 }
+      }, {
+        priority: 100,
+        when: row => row.battle === battle && (
+          row.part !== 'bubble' || row.line.source === agent.index
+        )
+      })
+    })
+  }
+}
+```
+
+`battle.moves` 是这次编队里实际出手的列表。一个敌人可贡献多个意图，`forMoves` 只为它建立一个作用域。装入插件时已出手的敌人也会绑定。临时层在敌方台词、闪避和下一次选指令期间持续，下一次编队、本人退场、战斗结束或插件卸载会回收它。只想在弹幕阶段显示，额外判断 `row.battle.stage === 'wave'`。只想改某个队员的命令、发射器或粒子，也可以用同一个 `scope` 挂相应行为。
+
+`BattleLookStack` 逐字段合并后才排版。高层可以重新打开底层隐藏的 HP 列。`add` 会复制并校验数据，返回提前撤下这一层的函数。`when` 在取组件时求值，适合读状态，避免在其中写进度。`priority` 越大越晚叠加。自建播放器可让不同模块共享一份栈，避免对已排完版的文本反复修改。更多示例见[插件手册](PLUGINS.md)。
+
 ## 从打开菜单到效果落地
 
 `EncounterSpec.commands` 支持多级节点、原生命令、动态可见性、子页和自定义执行函数。用键名识别选项。打开子页的路径为 `menu:before`、`menu:open`、实际切页、`menu:after`。要在上级入口拦截，监听 `menu:open`。要知道新按钮的坐标，等 `menu:after` 再查 `battle.buttons`。用 `commands.patch` 改树，用 `menuEffects.patch` 改命中框、标记点、导航和危险物。

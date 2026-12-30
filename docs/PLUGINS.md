@@ -150,6 +150,10 @@ export default pace
 | `user:pier.order` | 按 `target` 过滤规则编号，按 `data.index` 区分同一规则中的动作。可以改写 `data.action` 或取消这一项。改写只对本次有效，不能把已入队的动作移到另一相位 |
 | `user:pier.ordered` | `applied` 已执行，`blocked` 被目标拒绝，`cancelled` 被拦截，`fault` 出错。错误的动作参数会记入 `room-action` 诊断 |
 | `user:pier.stage` | 以敌人编号或动画槽位为目标，根据信号来源和招式改写 `channel`、`write`，或取消本次战斗暂存 |
+| `user:pier.look` | 招式获选并且有外观设置时，按 `target` 过滤出手者。改写 `data.look` 或取消这次安装，`battle, actor, move, round` 表明来源 |
+| `user:pier.lookApplied` | 读取生效的外观快照。`round` 从 0 开始。一次选招只发一次，重绘不重发 |
+| `user:pier.lookBlocked` | `reason` 为 `blocked` 表示取消、没有可用字段或拥有者已退出。`fault` 表示字段非法，详见诊断 `move-look` |
+| `user:pier.lookEnded` | 本场还在运行时，该层已移除。整场资源的清理仍然交给作用域 |
 | `user:pier.staged` | 读取 `battle, source, move, channel, write, before, after`。写入地图要等剧情战斗胜利，地图依然可以借助 `script:before` 拒绝修改 |
 
 需要给自己的编辑器做断点时，在命中事件时调用 `player.pauseAfterFrame()`，再用 `stepFrame()` 单步。引擎会先完成当前逻辑帧，即使渲染落后，也不会多跑下一帧。
@@ -164,6 +168,7 @@ export default pace
 | `api.forObjects(life => …)` | 每个有效的 NPC、区域或物件一份行为。隐藏、替换或离场时释放，[示例](WORLD.md) |
 | `api.forBattles((battle, scope) => …)` | 每场遭遇一次，结束时清理。使用 `battle.story`、`battle.id` 限定剧情内容 |
 | `api.forEnemies(({ agent, battle, scope }) => …)` | 每个活跃敌人一份。把临时封锁挂到具体敌人上，离场时自动解除 |
+| `api.forMoves(({ battle, agent, intents, round, scope }) => …)` | 每位实际出手者每轮一份。多路弹幕放进同一组 `intents`。下一次编队、出手者离场、战斗结束或卸载都会释放 |
 | `api.forWaves(({ arena, battle, scope }) => …)` | 正式遭遇正在运行的敌方波次，可访问完整战斗上下文 |
 | `api.forArenas((arena, scope) => …)` | 游戏作用域拥有的战场，含训练。独立创建 `new Arena(options)` 时传入游戏作用域作为第二个参数才会加入 |
 | `api.translations(pack, priority)` | 挂载翻译覆盖层，可新增语言。卸载时恢复其他词典 |
