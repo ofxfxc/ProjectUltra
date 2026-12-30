@@ -63,3 +63,24 @@ export function layer(draw: (p: Pixel) => void, width = 768, height = 432) {
   draw(new Pixel(c))
   return canvas
 }
+
+type Vertex = [number, number]
+/** @brief 用扫描线填充整数像素多边形，顶点按边界顺序给出，末点自动连回起点。 */
+export function facet(p: Pixel, color: string, ...v: Vertex[]) {
+  if (
+    v.length < 3 ||
+    v.some(([x, y]) => !Number.isSafeInteger(Math.round(x)) || !Number.isSafeInteger(Math.round(y)))
+  )
+    throw new RangeError('多边形至少需要三个有效顶点')
+  const rows = v.map((t) => t[1])
+  for (let y = Math.ceil(Math.min(...rows)); y <= Math.max(...rows); y++) {
+    const cuts: number[] = []
+    v.forEach(([x1, y1], i) => {
+      const [x2, y2] = v[(i + 1) % v.length]
+      if ((y1 <= y && y2 > y) || (y1 > y && y2 <= y)) cuts.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1))
+    })
+    cuts.sort((a, b) => a - b)
+    for (let i = 0; i + 1 < cuts.length; i += 2)
+      p.rect(Math.round(cuts[i]), y, Math.round(cuts[i + 1]) - Math.round(cuts[i]) + 1, 1, color)
+  }
+}

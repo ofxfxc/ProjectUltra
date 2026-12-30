@@ -1,5 +1,5 @@
 import { SpriteCache } from '../player/cache.ts'
-import { Pixel } from '../kit/art/pixel.ts'
+import { Pixel, facet } from '../kit/art/pixel.ts'
 
 const armor = new SpriteCache(60, 100, 16)
 const feathers = new SpriteCache(46, 68, 108)
@@ -11,22 +11,6 @@ const ink = '#080618',
   ice = '#e3faff',
   gold = '#ffc650',
   pink = '#ff4696'
-
-// 每条轮廓都在整数网格上封闭。逐行填充，避免浏览器多边形边缘模糊。
-type Vertex = [number, number]
-function facet(p: Pixel, color: string, ...v: Vertex[]) {
-  const rows = v.map((t) => t[1])
-  for (let y = Math.ceil(Math.min(...rows)); y <= Math.max(...rows); y++) {
-    const cuts: number[] = []
-    v.forEach(([x1, y1], i) => {
-      const [x2, y2] = v[(i + 1) % v.length]
-      if ((y1 <= y && y2 > y) || (y1 > y && y2 <= y)) cuts.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1))
-    })
-    cuts.sort((a, b) => a - b)
-    for (let i = 0; i + 1 < cuts.length; i += 2)
-      p.rect(Math.round(cuts[i]), y, Math.round(cuts[i + 1]) - Math.round(cuts[i]) + 1, 1, color)
-  }
-}
 
 function mantle(p: Pixel, t: number) {
   const flow = Math.round(2 * Math.sin(t * 3))
