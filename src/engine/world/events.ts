@@ -1,4 +1,5 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
+import type { Drive, Movement } from './drive.ts'
 import type { Detection } from './sensors.ts'
 import type { Entity } from './objects.ts'
 import type { World } from '../world.ts'
@@ -70,8 +71,10 @@ export interface WorldEvents {
   'object:before': ObjectRequest
   /** @brief 地图对象变更已生效。before 和 after 给出变更前后的定义。 */
   'object:change': ObjectRequest & { before?: NPC; after?: NPC }
-  /** @brief 显式监听后，在每个移动子步采样队伍和巡逻者。 */
-  'world:motion': { world: World; dt: number }
+  /** @brief 直接订阅后，在地图碰撞前替换本子步的速度和朝向。取消则停留原地，巡逻仍进行。 */
+  'world:drive': Drive
+  /** @brief 显式监听后，在每个移动子步采样队伍、实际位移和巡逻者。 */
+  'world:motion': Movement
   /** @brief 持续感知达到指定时长。scope 随本次相遇结束。 */
   'sense:enter': Detection
   /** @brief 目标仍在感知范围内。派发间隔由观察规则指定。 */

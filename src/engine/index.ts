@@ -51,6 +51,7 @@ export type {
   Presentation,
   Event,
 } from './world/model.ts'
+export { walking, type Drive, type Velocity, type Movement } from './world/drive.ts'
 export { sightArea, canSee, type Observer } from './world/sight.ts'
 export * from './pattern.ts'
 export * from './typewriter.ts'

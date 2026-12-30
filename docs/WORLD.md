@@ -48,6 +48,25 @@ export const quay: Room = {
 
 绘制队伍时读取 `world.hero` 和 `world.followers`。移动动画用各自的 `walk`、`running` 与 `dir`。画巡逻员要读 `world.npcs` 的实时坐标。按脚底 y 排序，头顶提示最后画。可将队员、地面物件放在同一次排序里，参考 [kit](../src/kit/index.ts)。
 
+## 接管队伍速度
+
+需要站在传送带上仍能走路时，在 `world:drive` 修正速度。用一次房间作用域覆盖即可，卸载后恢复正常输入。`walking(held)` 也能独立将四向输入换成每秒像素。
+
+```ts
+import type { GameScope } from 'project-ultra'
+
+export function conveyor(room: GameScope) {
+  room.on('world:drive', ({ data: { world, motion } }) => {
+    const { x, y } = world.hero
+    if (x > 60 && x < 430 && y > 170 && y < 205) motion.vx += 90
+  })
+}
+```
+
+`world:input` 负责整帧输入。`world:drive` 直接订阅后在每个移动子步开始时调用，最长 1/120 秒。复用方向等持续按键，`pressed` 仅在首个子步携带新按键。可替换 `motion`，其中 `vx`、`vy` 是速度，`facing` 和 `running` 可覆盖朝向与奔跑姿势。取消本次事件只停止队伍，巡逻仍进行。速度无效或单步超过 4096 像素时恢复默认输入并记录 `motion` 诊断。不要直接修改 `world.hero`。
+
+碰撞后的 `world:motion` 提供出发位置 `from` 与实际位移 `dx`、`dy`。用它判断撞墙、累计移动距离或触发脚步音。若需要按每个子步处理，直接订阅指定事件，通配跟踪不会额外切分步长。地图仍然处理碰撞、出口、接触剧情和队列轨迹。[驱动测试](../tests/drive.test.mjs)
+
 ## 让地图在剧情中变化
 
 `world.focus` 同时提供当前的 NPC、命中规则和距离。默认交互距离为 68，优先级为 0。可在 `NPC.interaction` 修改 `reach`、`priority`、`promptX` 与 `promptY`，或注册 `world.interactions.patch` 查询当前进度后返回新规则。主动触发使用 `world.interact(id)`。进行中的对白不会被覆盖。

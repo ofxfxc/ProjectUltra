@@ -1,7 +1,8 @@
 import type { Progress } from './progress.ts'
 import type { Actor, Direction, Exit, NPC, Point, Room, Footprint } from './model.ts'
 import { inside, facing, distance, screen, blocked, walkable } from './terrain.ts'
-import { Trail, stride } from './trail.ts'
+import type { Velocity } from './drive.ts'
+import { Trail } from './trail.ts'
 export { nearest, walkable } from './terrain.ts'
 
 /** @brief 沿实际走过的折线按等距采样，队员走到拐角后才转弯。 */
@@ -41,22 +42,22 @@ export class Party {
   /** @brief 归一化斜向速度，分轴处理碰撞。每小步不超过一像素，以免越过狭窄的出口。 */
   move(
     dt: number,
-    held: ReadonlySet<string>,
+    motion: Velocity,
     room: Room,
     npcs: readonly NPC[],
     progress: Progress,
   ): Exit | NPC | undefined {
-    const dx = Number(held.has('right')) - Number(held.has('left'))
-    const dy = Number(held.has('down')) - Number(held.has('up'))
+    const { vx: dx, vy: dy } = motion
+    if (motion.facing) this.hero.dir = motion.facing
     const magnitude = Math.hypot(dx, dy)
     if (!magnitude || dt <= 0 || !Number.isFinite(dt)) {
       this.stop()
       return
     }
     const hero = this.hero
-    hero.dir = facing(dx, dy)
-    hero.running = held.has('back')
-    const length = dt * stride(hero.running)
+    hero.dir = motion.facing ?? facing(dx, dy)
+    hero.running = motion.running ?? false
+    const length = dt * magnitude
     const steps = Math.ceil(length)
     const step = length / steps / magnitude
     const b = room.bounds ?? screen
@@ -64,7 +65,7 @@ export class Party {
     const free = (p: Point) =>
       walkable(room, p) &&
       !npcs.some((n) => !n.zone && !n.passable && overlaps(p, n) && !overlaps(hero, n))
-    let touched: NPC | undefined
+    let touched: NPC | Exit | undefined
     let moved = false
     for (let i = 0; i < steps; i++) {
       const { x, y } = hero
@@ -75,8 +76,11 @@ export class Party {
       if (x === hero.x && y === hero.y) break
       moved = true
       const exit = room.exits?.find((e) => progress.allows(e) && inside(hero, e) && !inside({ x, y }, e))
-      if (exit) return exit
       if (this.followers.length) this.route.record(hero)
+      if (exit) {
+        touched = exit
+        break
+      }
       touched = npcs.find((n) =>
         n.zone
           ? inside(hero, n.zone) && !inside({ x, y }, n.zone)

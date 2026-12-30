@@ -561,6 +561,13 @@
     "en": "The battle wave and its own scope are ready.",
     "ja": "弾幕と専用のスコープが準備できました。"
   },
+  "world:drive": {
+    "target": "world.room.id",
+    "cancel": true,
+    "en": "Direct listeners can replace movement velocity before collision. Cancel to stand still while patrols keep moving.",
+    "ja": "直接購読時、当たり判定の前に移動速度を変更できます。取り消すと巡回だけが続きます。",
+    "direct": true
+  },
   "world:input": {
     "target": "world.room.id",
     "cancel": true,

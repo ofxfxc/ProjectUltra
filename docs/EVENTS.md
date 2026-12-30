@@ -182,7 +182,7 @@ export function connect(stage: GameScope, roster: () => string[]) {
 | 环节 | 常用事件 | 类型与细节 |
 | --- | --- | --- |
 | 生命周期与资源 | `game:start`、`game:restore`、`simulation:step`、`memory:change`、`locale:change`、`plugin:load` | [通用事件](../src/engine/events/game-events.ts) |
-| 地图、交互、对白和演出 | `room:before/leave/enter`、`world:input/motion`、`npc:before/interact/signal`、`dialogue:line/before/commit/end`、`script:before/after`、`scene:start/end`、`object:change` | [地图事件](../src/engine/world/events.ts) |
+| 地图、交互、对白和演出 | `room:before/leave/enter`、`world:input/drive/motion`、`npc:before/interact/signal`、`dialogue:line/before/commit/end`、`script:before/after`、`scene:start/end`、`object:change` | [地图事件](../src/engine/world/events.ts) |
 | 购物、装备、背包 | `campaign:before/after`、`shop:open/close`、`panel:open/focus/before/after/close` | [资源结算](../src/engine/transactions.ts) · [自定义页面](../src/engine/panels.ts) |
 | 命令与行动 | `menu:before/open/after/back`、`plan:before/after`、`action:result/change/cue/reject`、`battle:beforeExit/exit/result/closed` | [战斗事件](../src/engine/encounter/events.ts) |
 | 个体与协作 | `enemy:enter/phase/intent/leave`、`team:intents`、`wave:start/contact/end`、`battle:damage/hurt` | [选择与合成](../src/engine/encounter/strategy.ts) |

@@ -23,6 +23,7 @@ export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/purs
 import type { Progress } from './world/progress.ts'
 import { I18n } from './i18n.ts'
 import { Conversation, type Cursor } from './world/dialogue.ts'
+import { walking, drive } from './world/drive.ts'
 import { nearest, Party, walkable } from './world/motion.ts'
 import type {
   Actor,
@@ -412,17 +413,30 @@ export class World {
     }
     if (!Number.isFinite(dt) || dt < 0) return
     const sample = this.events.listening('world:motion')
-    const steps = this.patrols.active || sample ? Math.max(1, Math.ceil(dt * 120)) : 1
+    const control = this.events.listening('world:drive')
+    const base = walking(held)
+    const idle: ReadonlySet<string> = new Set()
+    const steps = this.patrols.active || sample || control ? Math.max(1, Math.ceil(dt * 120)) : 1
     const delta = dt / steps
     let npcs = this.npcs
     const scene = this.scene
     for (let i = 0; i < steps; i++) {
+      const { x, y } = this.hero
+      const v = control ? drive(this, delta, held, i ? idle : pressed, base) : base
+      if (control) {
+        if (scene.disposed || this.script?.active || topActivity(this.events)) return
+        npcs = this.npcs
+      }
       const exit =
-        this.party.move(delta, held, this.room, npcs, this.progress) ??
+        this.party.move(delta, v, this.room, npcs, this.progress) ??
         this.patrols.step(delta, this.hero, npcs, this.signal)
       if (scene.disposed || this.script?.active || topActivity(this.events)) return
       if (sample) {
-        this.events.emit('world:motion', { world: this, dt: delta }, this.room.id)
+        this.events.emit(
+          'world:motion',
+          { world: this, dt: delta, from: { x, y }, dx: this.hero.x - x, dy: this.hero.y - y },
+          this.room.id,
+        )
         if (scene.disposed || this.script?.active || topActivity(this.events)) return
         npcs = this.npcs
       }
