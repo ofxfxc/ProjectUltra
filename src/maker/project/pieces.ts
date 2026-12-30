@@ -3,7 +3,7 @@ import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
-import { mapLimits, type Placement } from './placement.ts'
+import { travelLimits, type Placement } from './placement.ts'
 import { integer, object, pick, translated, valid, type Translation } from './schema.ts'
 
 export const maxPieces = 20
@@ -85,6 +85,7 @@ export function newPiece(id: string, at: Point, act: Operation): Piece {
 /** @brief 导入时校验位置、身份、数值与通道，拒绝重复身份及越界引用。 */
 export function readPieces(value: unknown, map: Placement) {
   valid(Array.isArray(value) && value.length <= maxPieces, 'pieces')
+  const mapLimits = travelLimits(map)
   const ids = new Set<string>()
   return value.map((raw, index): Piece => {
     const name = 'pieces.' + index

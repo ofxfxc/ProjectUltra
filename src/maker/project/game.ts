@@ -3,7 +3,8 @@ import type { Project, Plugin } from '../../engine/index.ts'
 import { applyBattleLook } from '../../player/index.ts'
 import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
-import { area, wandering } from './placement.ts'
+import { groundStory, plane } from './ground-story.ts'
+import { travelArea, wandering } from './placement.ts'
 import { scoreWave } from './wave.ts'
 import { fieldText, fixture, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
@@ -39,6 +40,8 @@ export function makeGame(draft: Draft): Project {
       api: 1,
       setup: (api) => applyBattleLook(api, look, { priority: -10 }),
     })
+  const ground = draft.map.ground
+  if (ground) plugins.push(groundStory(ground))
   if (pieces?.length) plugins.push(scenePieces(pieces))
   if (draft.tactics) plugins.push(battleCircuit(draft.tactics.rules))
   const guide = { portrait: 'guide', voice, speed }
@@ -87,7 +90,8 @@ export function makeGame(draft: Draft): Project {
       {
         id: 'pier',
         spawn: draft.map.spawn,
-        bounds: area,
+        bounds: travelArea(draft.map),
+        ...(ground ? { tiles: [plane(ground)] } : {}),
         facing: draft.map.post.x >= draft.map.spawn.x ? 'right' : 'left',
         follow: { formation: 'line', delay: draft.map.delay / 1000 },
         npcs: [

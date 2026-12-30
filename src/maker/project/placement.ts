@@ -1,4 +1,5 @@
 /** @file 单场景的行走范围、追击路线和坐标约束。 */
+import { openFoot, readGround, type Ground } from './ground.ts'
 import type { NPC, Point } from '../../engine/index.ts'
 
 export const targets = ['spawn', 'post', 'rover', 'turn'] as const
@@ -6,6 +7,7 @@ export const paths = ['absent', 'patrol', 'chase'] as const
 export type Target = (typeof targets)[number]
 /** @brief 所有坐标均为角色脚底逻辑像素。延迟按行走的毫秒计，不包含停留时间。 */
 export type Placement = Record<Target, Point> & {
+  ground?: Ground
   behavior: (typeof paths)[number]
   delay: number
   reach: number
@@ -20,6 +22,15 @@ export const mapLimits = {
   reach: [60, 320],
   pace: [70, 270],
 } as const
+
+const gardenArea = { x: 24, y: 60, w: 720, h: 332 }
+const fullLimits = { ...mapLimits, x: [24, 744], y: [60, 392] } as const
+/** @brief 默认码头只在栈桥行走。可编辑地面使用更大的范围，预留角色身高和编辑标记。 */
+export const travelArea = (map: Placement) => (map.ground ? gardenArea : area)
+export const travelLimits = (map: Placement) => (map.ground ? fullLimits : mapLimits)
+export function clearFloor(map: Placement) {
+  return !map.ground || (openFoot(map.ground, map.spawn) && openFoot(map.ground, map.post))
+}
 
 /** @brief 兼容第一批只包含剧本与战斗的草稿。 */
 export function originalMap(): Placement {
@@ -46,14 +57,16 @@ export function readPlacement(data: unknown): Placement {
   const p = data as Placement
   if (!p || !paths.includes(p.behavior)) throw new RangeError('behavior')
   function within(n: number, name: keyof typeof mapLimits) {
-    const [min, max] = mapLimits[name]
+    const [min, max] = travelLimits(result)[name]
     if (!Number.isSafeInteger(n) || n < min || n > max) throw new RangeError(name)
     return n
   }
   const result = originalMap()
+  if (p.ground !== undefined) result.ground = readGround(p.ground)
   result.behavior = p.behavior
   for (const name of ['delay', 'reach', 'pace'] as const) result[name] = within(p[name], name)
   for (const key of targets) result[key] = { x: within(p[key]?.x, 'x'), y: within(p[key]?.y, 'y') }
+  if (!clearFloor(result)) throw new RangeError('ground.position')
   if (!separated(result)) throw new RangeError('spawn')
   return result
 }

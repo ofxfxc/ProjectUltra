@@ -17,6 +17,14 @@ export { drawCast, type Prop, type Cast } from './cast.ts'
 export { drawParty, envoyInks } from './party.ts'
 export { drawEnemy } from './moth.ts'
 export { walkerFrame, drawWalker, drawPortrait } from './walkers.ts'
+export {
+  gardenTiles,
+  gardenId,
+  gardenKind,
+  gardenSolids,
+  gardenSize,
+  type GardenTile,
+} from './garden/palette.ts'
 export { fixtureIcons, drawFixture, type FixtureIcon, type FixturePose } from './fixtures.ts'
 export { keeper, beacon } from './sprites.ts'
 export { Pixel, layer, random, facet } from './art/pixel.ts'
