@@ -5,7 +5,7 @@ import { bindEach } from './events/bind.ts'
 import { bindObjects, type ObjectLife } from './world/behaviour.ts'
 import type { QueryTriggers } from './events/query.ts'
 import type { RoomVisit } from './world/events.ts'
-import type { EnemyLife, BattleEvents } from './encounter/events.ts'
+import type { EnemyLife, BattleEvents, MoveLife } from './encounter/events.ts'
 import type { Encounter } from './encounter.ts'
 import type { GameScope } from './events/game-events.ts'
 import type { Game } from './game.ts'
@@ -98,6 +98,23 @@ export class PluginContext extends EventScope<GameEvents> {
         watch.on('enemy:enter', ({ data }) => visit(data, data.scope))
         for (const battle of this.game.battles)
           for (const life of battle.enemies) if (life.agent.active) visit(life, life.scope)
+      },
+      (life, scope) => install({ ...life, scope }),
+    )
+  }
+
+  /** @brief 每名实际出手者每轮安装一次，包括插件加载时已经在场的招式。
+   * @details 同一招拆出的多个意图放在 intents 中。安装的行为在下一次编队、角色退场、战斗结束或插件卸载时撤下。
+   */
+  forMoves(install: (life: MoveLife) => void | Cancel): Cancel {
+    return bindEach<GameEvents, MoveLife>(
+      this,
+      (watch, visit) => {
+        const discover = (battle: Encounter) => {
+          for (const life of battle.moves) visit(life, life.scope)
+        }
+        watch.on('team:ready', ({ data }) => discover(data.battle))
+        for (const battle of this.game.battles) discover(battle)
       },
       (life, scope) => install({ ...life, scope }),
     )

@@ -75,6 +75,12 @@ export interface EnemyLife {
   scope: GameScope
 }
 
+/** @brief 同一角色在一轮中获准执行的全部意图。多路攻击共享一次生命周期，待命离场、重选招与战斗结束时一起释放。 */
+export interface MoveLife extends EnemyLife {
+  readonly round: number
+  readonly intents: readonly ReadyIntent[]
+}
+
 /** @brief 一场战斗中的输入、命令、菜单、阶段和离场生命周期。 */
 export interface BattleEvents {
   /** @brief 操作或逻辑步提交后，报告队员和敌人临时效果的新增、更新或移除。目标是效果 ID。 */

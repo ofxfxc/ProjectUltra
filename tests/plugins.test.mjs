@@ -338,3 +338,55 @@ test('安装中断会复原所有已运行的独立战斗草稿和事件随机�
   for (const b of battles) assert.equal(b.memory.space('ext').has('pollution'), false)
   g.dispose()
 })
+test('按出手者绑定。中途加载时接到在场意图，多路合奏只绑定一次，选招取消和卸载自动清理', () => {
+  const g = new Game(project)
+  const b = g.encounter('relay')
+  const turn = () => {
+    for (let i = 0; i < 3; i++) b.submit({ kind: 'defend', target: 0 })
+    for (let i = 0; i < 40 && b.stage !== 'wave' && b.stage !== 'command'; i++) key(b)
+  }
+  b.scope.on(
+    'team:intents',
+    (e) => {
+      e.data.intents = [...e.data.intents, ...e.data.intents]
+    },
+    { once: true },
+  )
+  turn()
+  assert.equal(b.stage, 'wave')
+  assert.ok(b.moves.length > 0)
+  const count = b.moves.length,
+    live = [],
+    gone = []
+  const mod = plugin('turns', (api) => {
+    api.forMoves((life) => {
+      live.push(life)
+      return () => gone.push(life)
+    })
+  })
+  assert.deepEqual(g.plugins.install(mod), ['turns'])
+  assert.equal(live.length, count)
+  for (const active of live) {
+    assert.ok(Object.isFrozen(active.intents))
+    assert.ok(active.intents.length >= 2)
+    assert.ok(active.intents.every((r) => Object.isFrozen(r) && r.source === active.agent.index))
+    assert.equal(active.battle, b)
+  }
+  for (let i = 0; i < 150 && b.stage === 'wave'; i++) b.step(0.08, free, free)
+  assert.equal(gone.length, 0)
+  b.scope.on('team:intents', (e) => e.cancel(), { once: true })
+  turn()
+  assert.equal(b.moves.length, 0)
+  assert.ok(live.every((row) => row.scope.disposed))
+  assert.equal(gone.length, count)
+  while (b.stage === 'log' || b.stage === 'speech') key(b)
+  turn()
+  assert.ok(live.length > count)
+  assert.ok(g.plugins.uninstall('turns'))
+  assert.equal(gone.length, live.length)
+  assert.ok(b.moves.every((row) => !row.scope.disposed))
+  b.dispose()
+  assert.ok(b.moves.every((row) => row.scope.disposed))
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

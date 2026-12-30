@@ -7,7 +7,7 @@ import type {
   DeploymentResult,
   MoveDecision,
 } from '../combat.ts'
-import type { EnemyLife } from './events.ts'
+import type { EnemyLife, MoveLife } from './events.ts'
 import type { Intent, TeamTurn, AttackIntent, ReadyIntent } from './model.ts'
 import type { Cancel } from '../events/lifetime.ts'
 import { synchronous } from '../events/diagnostics.ts'
@@ -33,6 +33,11 @@ export class Lifecycle {
   private readonly battle: Encounter
   private readonly phases: number[]
   private readonly lives: EnemyLife[]
+  private turn?: Encounter['scope']
+  private plans: readonly MoveLife[] = []
+  get moves() {
+    return this.plans
+  }
   get members(): readonly EnemyLife[] {
     return this.lives
   }
@@ -122,7 +127,8 @@ export class Lifecycle {
 
   ready(round: number, intents: readonly AttackIntent[]) {
     const battle = this.battle
-    if (!battle.events.wants('team:ready')) return
+    this.turn?.dispose()
+    const turn = (this.turn = battle.scope.fork())
     const accepted = intents.map(
       ({ source, move, target, wave }): ReadyIntent =>
         Object.freeze({
@@ -132,7 +138,23 @@ export class Lifecycle {
           wave: typeof wave === 'function' ? 'custom' : wave,
         }),
     )
-    battle.events.emit('team:ready', { battle, round, accepted: Object.freeze(accepted) }, battle.id)
+    const parts = new Map<number, ReadyIntent[]>()
+    for (const row of accepted) {
+      const list = parts.get(row.source)
+      if (list) list.push(row)
+      else parts.set(row.source, [row])
+    }
+    const plans: MoveLife[] = []
+    for (const life of this.members) {
+      const rows = parts.get(life.agent.index)
+      if (!rows || !life.agent.active || life.scope.disposed) continue
+      plans.push(
+        Object.freeze({ ...life, round, intents: Object.freeze(rows), scope: turn.fork(life.scope) }),
+      )
+    }
+    this.plans = Object.freeze(plans)
+    if (battle.events.wants('team:ready'))
+      battle.events.emit('team:ready', { battle, round, accepted: Object.freeze(accepted) }, battle.id)
   }
 
   results() {

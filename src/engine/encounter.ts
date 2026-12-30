@@ -218,6 +218,10 @@ export class Encounter {
   get enemies() {
     return this.lifecycle.members
   }
+  /** @brief 当前轮已生效的各个出手者。离场者的作用域会提前释放。 */
+  get moves() {
+    return this.lifecycle.moves
+  }
   /** @brief 波次本地的临时资源，结束时撤销。 */
   get waveScope() {
     return this.opposition.waveScope

@@ -178,7 +178,7 @@ export type {
   PlanRequest,
   Departure,
 } from './encounter/events.ts'
-export type { EnemyLife } from './encounter/events.ts'
+export type { EnemyLife, MoveLife } from './encounter/events.ts'
 export {
   Particles,
   type ParticleSeed,
