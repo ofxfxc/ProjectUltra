@@ -49,7 +49,8 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           repair.onclick = () => {
             dialog.close()
             s.pane = 'map'
-            if (s.focusRoom(key, p.id)) openSpeech(s, { line, locale: why.locale, answer: why.answer })
+            if (s.focusRoom(key, p.id))
+              openSpeech(s, { line, locale: why.locale, answer: why.answer, track: why.track })
           }
         }
       }

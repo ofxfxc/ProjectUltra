@@ -3,6 +3,7 @@ import { phaseLabels } from './phase-labels.ts'
 import { actLabels } from './act-labels.ts'
 import { pinWords } from './pin-words.ts'
 import { climateWords } from './climate-words.ts'
+import { reelLabels } from './reel/words.ts'
 import { speechLabels } from './speech/words.ts'
 import { roomLabels } from './room-labels.ts'
 import { tuneLabels } from './tune-labels.ts'
@@ -30,6 +31,7 @@ export const labels = {
   ...climateWords,
   ...pinWords,
   ...speechLabels,
+  ...reelLabels,
   ...pieceLabels,
   ...floorLabels,
   ...tiledLabels,

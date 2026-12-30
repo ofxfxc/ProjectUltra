@@ -5,6 +5,7 @@ import type { Locale } from '../../project/draft.ts'
 import type { Piece } from '../../project/pieces.ts'
 import type { Session } from '../state.ts'
 import { el, button, input, select, setText } from '../dom.ts'
+import { openReel } from '../reel/panel.ts'
 import { Book } from './book.ts'
 import { Viewer } from './viewer.ts'
 import { fields, type Sync } from './fields.ts'
@@ -97,6 +98,7 @@ interface Focus {
   locale: Locale
   line: number
   answer?: number
+  track?: number
 }
 
 /** @brief 从地图或发行检查进入同一个工作副本。切换译文不会更改游戏默认语言。 */
@@ -127,6 +129,11 @@ export function openSpeech(s: Session, focus?: Focus) {
     refresh()
   }
   original.onchange = () => refresh()
+  const editScene = (track?: number) => {
+    viewer.load()
+    openReel(s, book, () => refresh(), track)
+  }
+  button('talk-reel').onclick = () => editScene()
   function refresh(quick = false) {
     const reset = original.checked
     button('talk-undo').disabled = !book.back || reset
@@ -189,6 +196,7 @@ export function openSpeech(s: Session, focus?: Focus) {
   for (const elem of modal.querySelectorAll('.talk-view,.talk-fields,#talk-list,#talk-work'))
     elem.scrollTop = 0
   refresh()
+  if (focus?.track !== undefined) return editScene(focus.track)
   if (focus) {
     const label = book.answer?.text[book.locale]?.trim() ?? ''
     const node = book.answer

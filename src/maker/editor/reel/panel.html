@@ -1,0 +1,190 @@
+<dialog id="reel-dialog" aria-labelledby="reel-title">
+  <div class="reel-bar">
+    <div>
+      <small data-t="reel.subtitle"></small>
+      <h2 id="reel-title" data-t="reel.title"></h2>
+    </div>
+    <div class="reel-tools">
+      <select id="reel-locale" data-hint="talk.locale">
+        <option value="zh-CN">中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button id="reel-undo" data-t="undo"></button>
+      <button id="reel-redo" data-t="redo"></button>
+    </div>
+    <div class="reel-tools">
+      <button id="reel-cancel" data-t="talk.cancel"></button>
+      <button id="reel-apply" data-t="reel.save"></button>
+    </div>
+  </div>
+  <div id="reel-layout">
+    <div id="reel-screen">
+      <div id="reel-film">
+        <canvas id="reel-canvas" width="768" height="432" data-hint="reel.place" role="img"></canvas>
+        <span id="reel-cover" data-t="reel.empty"></span>
+      </div>
+      <div class="reel-player">
+        <button id="reel-start" data-hint="reel.start">
+          <svg viewBox="0 0 20 20"><path d="M4 3v14M16 3 6 10l10 7Z" /></svg>
+        </button>
+        <button id="reel-play" data-t="reel.play"></button>
+        <input id="reel-head" type="range" value="0" min="0" max="1" step="1" data-hint="reel.range" />
+        <output id="reel-time" for="reel-head" aria-live="off"></output>
+      </div>
+    </div>
+    <div id="reel-deck">
+      <div class="reel-add" role="group" data-hint="reel.strip">
+        <button id="reel-add-caption" data-kind="caption">
+          <span aria-hidden="true">＋</span>
+          <span data-t="reel.caption"></span>
+        </button>
+        <button id="reel-add-plate" data-kind="plate">
+          <span aria-hidden="true">＋</span>
+          <span data-t="reel.plate"></span>
+        </button>
+        <button id="reel-add-sprite" data-kind="sprite">
+          <span aria-hidden="true">＋</span>
+          <span data-t="reel.sprite"></span>
+        </button>
+        <button id="reel-add-cue" data-kind="cue">
+          <span aria-hidden="true">＋</span>
+          <span data-t="reel.cue"></span>
+        </button>
+        <div class="reel-bg">
+          <label>
+            <input type="checkbox" id="reel-bg" />
+            <span data-t="reel.backdrop"></span>
+          </label>
+          <input id="reel-background" type="color" data-hint="reel.backdrop" />
+        </div>
+      </div>
+      <div id="reel-tracks"></div>
+      <small id="reel-tip" data-t="reel.tip"></small>
+    </div>
+    <div id="reel-inspector">
+      <p id="reel-idle" data-t="reel.none"></p>
+      <div id="reel-form">
+        <div class="reel-tools">
+          <strong id="reel-kind"></strong>
+          <button id="reel-down" data-hint="reel.earlier">↑</button>
+          <button id="reel-up" data-hint="reel.later">↓</button>
+          <button id="reel-copy" data-t="copy"></button>
+          <button id="reel-delete" data-t="remove"></button>
+        </div>
+        <div class="reel-pair">
+          <label>
+            <span data-t="reel.at"></span>
+            <input type="number" id="reel-at" />
+          </label>
+          <label>
+            <span data-t="reel.duration"></span>
+            <input type="number" id="reel-duration" />
+          </label>
+        </div>
+        <label id="reel-caption">
+          <span data-t="reel.text"></span>
+          <textarea id="reel-text" rows="2"></textarea>
+        </label>
+        <div class="reel-trio" id="reel-font">
+          <label>
+            <span data-t="reel.size"></span>
+            <input type="number" id="reel-size" />
+          </label>
+          <label>
+            <span data-t="reel.width"></span>
+            <input type="number" id="reel-width" />
+          </label>
+          <label>
+            <span data-t="reel.align"></span>
+            <select id="reel-align"></select>
+          </label>
+        </div>
+        <div class="reel-pair" id="reel-plate">
+          <label>
+            <span data-t="reel.w"></span>
+            <input type="number" id="reel-w" />
+          </label>
+          <label>
+            <span data-t="reel.h"></span>
+            <input type="number" id="reel-h" />
+          </label>
+        </div>
+        <div id="reel-sprite">
+          <div class="reel-pair">
+            <label>
+              <span data-t="reel.sprite"></span>
+              <select id="reel-source"></select>
+            </label>
+            <label>
+              <span data-t="reel.clip"></span>
+              <select id="reel-clip"></select>
+            </label>
+          </div>
+          <label class="reel-check">
+            <input type="checkbox" id="reel-flip" />
+            <span data-t="reel.flip"></span>
+          </label>
+          <small id="reel-broken" data-t="reel.missing"></small>
+        </div>
+        <div id="reel-visual">
+          <div class="reel-pair">
+            <label id="reel-paint">
+              <span data-t="reel.color"></span>
+              <input type="color" id="reel-color" />
+            </label>
+            <label>
+              <span data-t="reel.alpha"></span>
+              <input type="number" id="reel-alpha" />
+            </label>
+          </div>
+          <h3 data-t="reel.pose"></h3>
+          <div class="reel-motion">
+            <span></span>
+            <button id="reel-from-head" data-t="reel.from" aria-pressed="true"></button>
+            <button id="reel-to-head" data-t="reel.to" aria-pressed="false"></button>
+            <span id="reel-X-head">X</span>
+            <input type="number" id="reel-x" aria-labelledby="reel-X-head reel-from-head" />
+            <input type="number" id="reel-toX" aria-labelledby="reel-X-head reel-to-head" />
+            <span id="reel-Y-head">Y</span>
+            <input type="number" id="reel-y" aria-labelledby="reel-Y-head reel-from-head" />
+            <input type="number" id="reel-toY" aria-labelledby="reel-Y-head reel-to-head" />
+            <span id="reel-zoom-head" data-t="reel.zoom"></span>
+            <input type="number" id="reel-zoom" aria-labelledby="reel-zoom-head reel-from-head" />
+            <input type="number" id="reel-endZoom" aria-labelledby="reel-zoom-head reel-to-head" />
+            <span id="reel-angle-head" data-t="reel.angle"></span>
+            <input type="number" id="reel-angle" aria-labelledby="reel-angle-head reel-from-head" />
+            <input type="number" id="reel-endAngle" aria-labelledby="reel-angle-head reel-to-head" />
+          </div>
+          <small data-t="reel.lock"></small>
+          <div class="reel-trio">
+            <label>
+              <span data-t="reel.fadeIn"></span>
+              <input type="number" id="reel-fadeIn" />
+            </label>
+            <label>
+              <span data-t="reel.fadeOut"></span>
+              <input type="number" id="reel-fadeOut" />
+            </label>
+            <label>
+              <span data-t="reel.ease"></span>
+              <select id="reel-ease"></select>
+            </label>
+          </div>
+        </div>
+        <div class="reel-pair">
+          <label>
+            <span data-t="reel.sound"></span>
+            <select id="reel-sound"></select>
+          </label>
+          <label>
+            <span data-t="reel.name"></span>
+            <input type="text" id="reel-cue" autocomplete="off" />
+          </label>
+        </div>
+        <small data-t="reel.note"></small>
+      </div>
+    </div>
+  </div>
+  <small id="reel-error" role="alert" data-t="reel.invalid" hidden></small>
+</dialog>

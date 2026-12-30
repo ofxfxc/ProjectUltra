@@ -178,7 +178,7 @@ export function fields(s: Session, b: Book, sync: Sync) {
   }
   silent.onchange = () => {
     b.update((row) => {
-      if (!row.answers) row.auto = silent.checked
+      if (!row.answers && !row.reel) row.auto = silent.checked
     })
     sync()
   }
@@ -215,7 +215,8 @@ export function fields(s: Session, b: Book, sync: Sync) {
       name.value = row.name?.[tag] ?? ''
       body.value = row.text[tag]
       silent.checked = !!row.auto
-      silent.disabled = !!row.answers
+      silent.disabled = !!row.answers || !!row.reel
+      el('talk-tracks').textContent = String(row.reel?.tracks.length ?? '＋')
       el('talk-write').hidden = !!row.auto
       el('talk-auto-tip').hidden = !row.auto
       place.value = row.face ?? 'none'
