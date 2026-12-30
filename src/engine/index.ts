@@ -1,5 +1,16 @@
 /** @file ProjectUltra 独立引擎入口，导入时不启动浏览器或游戏。 */
+export { CameraRig, type CameraOptions } from './view/rig.ts'
+export type { CameraMove, CameraFrame, CameraEvents } from './view/events.ts'
 export * from './arena.ts'
+export {
+  Projection,
+  flatView,
+  type CameraPose,
+  type Point3,
+  type Position3,
+  type PickRay,
+  type Projected,
+} from './view/projection.ts'
 export * from './animation.ts'
 export * from './choreography.ts'
 export * from './combat.ts'

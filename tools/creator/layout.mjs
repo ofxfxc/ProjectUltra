@@ -21,6 +21,7 @@ const nav = [
       ['docs/AUTHORING', '创建完整项目'],
       ['docs/CAMPAIGN', '连续剧情'],
       ['docs/WORLD', '地图、跟随和追击'],
+      ['docs/CAMERA', '相机、三维投影与拾取'],
       ['docs/SCENES', '对白和过场'],
       ['docs/BATTLE', '战斗和弹幕'],
       ['docs/BUBBLES', '气泡和排版'],

@@ -205,6 +205,30 @@
     "ja": "直接購読すると各弾の更新直前に届きます。",
     "direct": true
   },
+  "camera:before": {
+    "target": "camera.id",
+    "cancel": true,
+    "en": "Change or cancel a camera move before the previous transition is interrupted.",
+    "ja": "先行の演出を保ったままカメラ移動の要求を変更・中止できます。"
+  },
+  "camera:end": {
+    "target": "camera.id",
+    "cancel": false,
+    "en": "The camera move completed, was replaced or stopped.",
+    "ja": "カメラ移動の完了、差し替え、停止です。"
+  },
+  "camera:start": {
+    "target": "camera.id",
+    "cancel": false,
+    "en": "A camera move was accepted.",
+    "ja": "カメラ移動が受理されました。"
+  },
+  "camera:step": {
+    "target": "camera.id",
+    "cancel": false,
+    "en": "A camera transition advanced with the simulation clock.",
+    "ja": "シミュレーション時間に合わせてカメラが移動しました。"
+  },
   "campaign:after": {
     "target": "action.kind",
     "cancel": false,

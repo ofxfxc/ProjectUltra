@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 99 个具名事件，其中 30 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 103 个具名事件，其中 31 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -23,7 +23,7 @@ export const inspect: Plugin = {
 }
 ```
 
-[`action`](#signal-action) · [`activity`](#signal-activity) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`campaign`](#signal-campaign) · [`dialogue`](#signal-dialogue) · [`enemy`](#signal-enemy) · [`game`](#signal-game) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`team`](#signal-team) · [`wave`](#signal-wave) · [`world`](#signal-world)
+[`action`](#signal-action) · [`activity`](#signal-activity) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`dialogue`](#signal-dialogue) · [`enemy`](#signal-enemy) · [`game`](#signal-game) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`team`](#signal-team) · [`wave`](#signal-wave) · [`world`](#signal-world)
 
 <a id="signal-action"></a>
 
@@ -67,17 +67,17 @@ export const inspect: Plugin = {
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
 | <a id="signal-battle-beforeExit"></a>[`battle:beforeExit`](../src/engine/encounter/events.ts#L115) | 准备撤离。可改写 exit 保存策略或拒绝撤离。 | 是 | `exit.id` | `{ battle: Encounter; exit: Departure }` |
-| <a id="signal-battle-closed"></a>[`battle:closed`](../src/engine/events/game-events.ts#L72) | 旧战斗已释放，地图对白或探索已恢复。 | — | `battle.id` | `{ game: Game; battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
+| <a id="signal-battle-closed"></a>[`battle:closed`](../src/engine/events/game-events.ts#L74) | 旧战斗已释放，地图对白或探索已恢复。 | — | `battle.id` | `{ game: Game; battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
 | <a id="signal-battle-damage"></a>[`battle:damage`](../src/engine/encounter/events.ts#L103) | 对一名队员算伤害之前。可改 damage 或免除本次伤害。 | 是 | `index` | `{ battle: Encounter; index: number; damage: number; source?: number }` |
-| <a id="signal-battle-dispose"></a>[`battle:dispose`](../src/engine/events/game-events.ts#L74) | 战斗即将释放。独立练习和重试替换也会触发。 | — | `battle.id` | `{ battle: Encounter }` |
+| <a id="signal-battle-dispose"></a>[`battle:dispose`](../src/engine/events/game-events.ts#L76) | 战斗即将释放。独立练习和重试替换也会触发。 | — | `battle.id` | `{ battle: Encounter }` |
 | <a id="signal-battle-exit"></a>[`battle:exit`](../src/engine/encounter/events.ts#L117) | 撤离已获准。剧情战斗仍需确认结果才返回地图。 | — | `exit.id` | `{ battle: Encounter; exit: Departure }` |
 | <a id="signal-battle-hurt"></a>[`battle:hurt`](../src/engine/encounter/events.ts#L105) | 队员实际扣血，数值已经过防御和吸收。 | — | `index` | `{ battle: Encounter; index: number; damage: number; source?: number }` |
 | <a id="signal-battle-input"></a>[`battle:input`](../src/engine/encounter/events.ts#L109) | 战斗逻辑步之前。可改按键、指针或步长。 | 是 | `battle.id` | `BattleInput` |
-| <a id="signal-battle-result"></a>[`battle:result`](../src/engine/events/game-events.ts#L70) | 剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。 | — | `battle.id` | `{ battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
-| <a id="signal-battle-retry"></a>[`battle:retry`](../src/engine/events/game-events.ts#L68) | 即将以当前检查点重试，可拦截本次重开。 | 是 | `battle.id` | `{ battle: Encounter; attempt: number; assisted: boolean }` |
+| <a id="signal-battle-result"></a>[`battle:result`](../src/engine/events/game-events.ts#L72) | 剧情战斗结果已确认。此时仍可写入待提交的战斗记忆。 | — | `battle.id` | `{ battle: Encounter; result: 'won' \| 'lost' \| 'escaped' }` |
+| <a id="signal-battle-retry"></a>[`battle:retry`](../src/engine/events/game-events.ts#L70) | 即将以当前检查点重试，可拦截本次重开。 | 是 | `battle.id` | `{ battle: Encounter; attempt: number; assisted: boolean }` |
 | <a id="signal-battle-round"></a>[`battle:round`](../src/engine/encounter/events.ts#L107) | 战斗进入新的选令轮次。 | — | `battle.id` | `{ battle: Encounter; round: number }` |
 | <a id="signal-battle-stage"></a>[`battle:stage`](../src/engine/encounter/events.ts#L113) | 战斗界面进入新阶段。轮到下一位队员也会重新进入指令页。 | — | `stage` | `{ battle: Encounter; from: Stage; stage: Stage }` |
-| <a id="signal-battle-start"></a>[`battle:start`](../src/engine/events/game-events.ts#L66) | 战斗配置就绪，各敌人即将入场。 | — | `battle.id` | `{ battle: Encounter }` |
+| <a id="signal-battle-start"></a>[`battle:start`](../src/engine/events/game-events.ts#L68) | 战斗配置就绪，各敌人即将入场。 | — | `battle.id` | `{ battle: Encounter }` |
 | <a id="signal-battle-step"></a>[`battle:step`](../src/engine/encounter/events.ts#L111) | 这一帧的战斗逻辑已处理。 | — | `battle.id` | `BattleInput` |
 | <a id="signal-battle-tp"></a>[`battle:tp`](../src/engine/encounter/events.ts#L75) | 进入战斗或已结算 TP、预留余额、消耗预览、黑暗状态变化。重绘不触发。 | — | `battle.id` | `{ battle: Encounter; previous?: TensionReadout; current: TensionReadout }` |
 
@@ -93,6 +93,17 @@ export const inspect: Plugin = {
 | <a id="signal-bullet-remove"></a>[`bullet:remove`](../src/engine/arena/events.ts#L46) | 单发弹体即将移除。整场释放时请使用场地作用域。 | — | `bullet` | `ProjectileEvent & { reason: Removal }` |
 | <a id="signal-bullet-spawn"></a>[`bullet:spawn`](../src/engine/arena/events.ts#L38) | 弹体实例已创建。可为单发安装独立行为。 | — | `bullet` | `ProjectileEvent` |
 | <a id="signal-bullet-tick"></a>[`bullet:tick`](../src/engine/arena/events.ts#L40) 直订 | 显式监听后，每个活动弹体自身更新之前触发。 | — | `bullet` | `ProjectileEvent & { dt: number }` |
+
+<a id="signal-camera"></a>
+
+## camera
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-camera-before"></a>[`camera:before`](../src/engine/view/events.ts#L26) | 转场开始前。可改写目标、时长或缓动，也可取消并保留已有过渡。 | 是 | `camera.id` | `CameraMove` |
+| <a id="signal-camera-end"></a>[`camera:end`](../src/engine/view/events.ts#L32) | 镜头到位、被新请求接替或主动停止。reason 区分三种结果。 | — | `camera.id` | `CameraFrame & { reason: 'complete' \| 'replaced' \| 'cancelled' }` |
+| <a id="signal-camera-start"></a>[`camera:start`](../src/engine/view/events.ts#L28) | 已接收一次新的相机动作。 | — | `camera.id` | `CameraFrame` |
+| <a id="signal-camera-step"></a>[`camera:step`](../src/engine/view/events.ts#L30) | 镜头经过一个实际模拟步。投影和屏幕拾取不会推进进度。 | — | `camera.id` | `CameraFrame` |
 
 <a id="signal-campaign"></a>
 
@@ -132,9 +143,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-game-dispose"></a>[`game:dispose`](../src/engine/events/game-events.ts#L58) | 活动战斗已释放，即将清理游戏作用域。 | — | `game.project.id` | `{ game: Game }` |
-| <a id="signal-game-restore"></a>[`game:restore`](../src/engine/events/game-events.ts#L56) | 存档数据已切换，房间和待恢复的战斗即将激活。 | — | `game.project.id` | `{ game: Game }` |
-| <a id="signal-game-start"></a>[`game:start`](../src/engine/events/game-events.ts#L52) | 内容和启动插件就绪，即将激活初始房间。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-dispose"></a>[`game:dispose`](../src/engine/events/game-events.ts#L60) | 活动战斗已释放，即将清理游戏作用域。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-restore"></a>[`game:restore`](../src/engine/events/game-events.ts#L58) | 存档数据已切换，房间和待恢复的战斗即将激活。 | — | `game.project.id` | `{ game: Game }` |
+| <a id="signal-game-start"></a>[`game:start`](../src/engine/events/game-events.ts#L54) | 内容和启动插件就绪，即将激活初始房间。 | — | `game.project.id` | `{ game: Game }` |
 
 <a id="signal-locale"></a>
 
@@ -142,7 +153,7 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-locale-change"></a>[`locale:change`](../src/engine/events/game-events.ts#L54) | 语言已切换。可刷新缓存的排版和文案。 | — | `locale` | `{ game: Game; locale: string; previous: string }` |
+| <a id="signal-locale-change"></a>[`locale:change`](../src/engine/events/game-events.ts#L56) | 语言已切换。可刷新缓存的排版和文案。 | — | `locale` | `{ game: Game; locale: string; previous: string }` |
 
 <a id="signal-memory"></a>
 
@@ -150,7 +161,7 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-memory-change"></a>[`memory:change`](../src/engine/events/game-events.ts#L64) | 命名空间内的值已改变。battle 存在时来自战斗草稿。 | — | `space` | `Change & { battle?: Encounter }` |
+| <a id="signal-memory-change"></a>[`memory:change`](../src/engine/events/game-events.ts#L66) | 命名空间内的值已改变。battle 存在时来自战斗草稿。 | — | `space` | `Change & { battle?: Encounter }` |
 
 <a id="signal-menu"></a>
 
@@ -233,8 +244,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-plugin-load"></a>[`plugin:load`](../src/engine/events/game-events.ts#L60) | 插件安装完成。 | — | `id` | `{ id: string }` |
-| <a id="signal-plugin-unload"></a>[`plugin:unload`](../src/engine/events/game-events.ts#L62) | 插件即将卸载。此次回调结束后清理插件资源。 | — | `id` | `{ id: string }` |
+| <a id="signal-plugin-load"></a>[`plugin:load`](../src/engine/events/game-events.ts#L62) | 插件安装完成。 | — | `id` | `{ id: string }` |
+| <a id="signal-plugin-unload"></a>[`plugin:unload`](../src/engine/events/game-events.ts#L64) | 插件即将卸载。此次回调结束后清理插件资源。 | — | `id` | `{ id: string }` |
 
 <a id="signal-room"></a>
 
@@ -289,7 +300,7 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-simulation-step"></a>[`simulation:step`](../src/engine/events/game-events.ts#L50) 直订 | 共享时钟已前进。监听后每个活动模拟步派发一次。 | — | `phase` | `{ dt: number; phase: SimulationPhase; time: number }` |
+| <a id="signal-simulation-step"></a>[`simulation:step`](../src/engine/events/game-events.ts#L52) 直订 | 共享时钟已前进。监听后每个活动模拟步派发一次。 | — | `phase` | `{ dt: number; phase: SimulationPhase; time: number }` |
 
 <a id="signal-team"></a>
 
