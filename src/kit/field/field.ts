@@ -5,6 +5,7 @@ import { PixelStage, type PixelHit } from '../../player/space/stage.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
 import { collectCast, paintCastItem, type Cast, type CastItem } from '../cast.ts'
 import { fieldCards, type FieldAppearance } from './cards.ts'
+import { Scenery } from './scenery.ts'
 import { image, InkSheet, paper } from './sheet.ts'
 
 /** @brief 地面按地图坐标绘制。立体场景可使用同一张地面纹理铺台阶或竖起墙面。 */
@@ -13,6 +14,10 @@ export interface FieldPaint {
   build?: (stage: PixelStage, floor: PixelTexture) => void
   /** @brief 缺省时保留背景画笔已绘制的天空。 */
   background?: number
+  /** @brief 地表画笔的内容版本。未提供时，或场内有贴地演员时，照常逐帧绘制。 */
+  terrainKey?: string | number
+  /** @brief build 的内容版本。与 terrainKey 同时提供才会缓存投影，镜头和背景色变化自动失效。 */
+  buildKey?: string | number
   cast?: Cast
   appearance?: (item: CastItem) => FieldAppearance | undefined
 }
@@ -22,6 +27,7 @@ export class ProjectedField {
   readonly stage: PixelStage
   private base?: Ink
   private batch?: InkSheet
+  private readonly scenery = new Scenery()
   private ready = false
   constructor(width = 768, height = 432, pixel = 2) {
     this.stage = new PixelStage(width, height, pixel)
@@ -40,23 +46,21 @@ export class ProjectedField {
     const batch = (this.batch ??= new InkSheet(Math.max(w, 768), Math.max(h, 432)))
     const cast = collectCast(base, game, time, paint.cast)
     const { terrain, cards } = fieldCards(camera, cast, paint.appearance)
-    base.clearRect(0, 0, w, h)
-    base.save()
-    try {
-      base.beginPath()
-      paint.terrain(base)
-      for (const item of terrain) paintCastItem(base, item)
-    } finally {
-      base.restore()
-    }
-    const floor = image(base)
-    stage.begin(camera, paint.background)
-    stage.surface(
-      { at: { x: 0, y: 0, z: 0 }, across: { x: w, y: 0, z: 0 }, down: { x: 0, y: h, z: 0 } },
-      floor,
-      'field/floor',
+    const floor = this.scenery.sample(terrain.length ? undefined : paint.terrainKey, () => {
+      base.clearRect(0, 0, w, h)
+      base.save()
+      try {
+        base.beginPath()
+        paint.terrain(base)
+        for (const item of terrain) paintCastItem(base, item)
+      } finally {
+        base.restore()
+      }
+      return image(base)
+    })
+    this.scenery.project(stage, camera, paint.background, floor, paint.buildKey, () =>
+      paint.build?.(stage, floor),
     )
-    paint.build?.(stage, floor)
     try {
       for (const { point, screen, id, bounds, order, front, item, appearance } of cards) {
         const { x, y, w: sw, h: sh } = bounds

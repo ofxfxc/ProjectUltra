@@ -1,0 +1,68 @@
+/** @file 地表缓存。只保留最近一幅纹理和未放置演员的舞台，不按帧或地图数量累积。 */
+import { poseFields, type Projection } from '../../engine/view/projection.ts'
+import { PixelStage } from '../../player/space/stage.ts'
+import type { PixelTexture } from '../../player/space/billboard.ts'
+
+/** @internal 不提供版本时每帧调用地面画笔。纹理版本不含相机参数，场景版本自动比较相机和底色。 */
+export class Scenery {
+  private slab?: PixelStage
+  private saved?: {
+    background?: number
+    layer: string | number
+    floor: PixelTexture
+  }
+  private texture?: { key: string | number; pixels: PixelTexture }
+  private previous?: Projection
+
+  sample(key: string | number | undefined, paint: () => PixelTexture) {
+    if (key !== undefined && this.texture?.key === key) return this.texture.pixels
+    this.texture = undefined
+    this.saved = undefined
+    const pixels = paint()
+    if (key !== undefined) this.texture = { key, pixels }
+    return pixels
+  }
+
+  /** @brief 静止镜头连续出现两帧时开始留底。镜头运动期间不额外复制逐像素数据。 */
+  project(
+    stage: PixelStage,
+    camera: Projection,
+    background: number | undefined,
+    floor: PixelTexture,
+    layer: string | number | undefined,
+    build: () => void,
+  ) {
+    const last = this.previous
+    this.previous = camera
+    const still = last && poseFields.every((k) => camera.pose[k] === last.pose[k])
+    const saved = this.saved
+    if (
+      still &&
+      saved &&
+      saved.background === background &&
+      saved.layer === layer &&
+      saved.floor === floor &&
+      this.slab
+    ) {
+      stage.beginFrom(this.slab)
+      return
+    }
+    this.saved = undefined
+    stage.begin(camera, background)
+    stage.surface(
+      {
+        at: { x: 0, y: 0, z: 0 },
+        across: { x: stage.width, y: 0, z: 0 },
+        down: { x: 0, y: stage.height, z: 0 },
+      },
+      floor,
+      'field/floor',
+    )
+    build()
+    if (still && layer !== undefined && floor === this.texture?.pixels) {
+      this.slab ??= new PixelStage(stage.width, stage.height, stage.pixel)
+      this.slab.beginFrom(stage)
+      this.saved = { background, floor, layer }
+    }
+  }
+}
