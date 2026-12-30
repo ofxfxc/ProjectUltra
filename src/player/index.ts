@@ -92,6 +92,8 @@ export {
   type FormationContext,
 } from './battle/formation.ts'
 export { paintStrike, type StrikeStyle, type StrikeContext, type StrikeView } from './battle/timing.ts'
+export { applyBattleLook, type LookOptions, type LookContext } from './looks/bind.ts'
+export { lookFields, readBattleLook, type BattleLook, type LookPart } from './looks/model.ts'
 export { paintTension, type TensionView, type TensionStyle } from './battle/gauge.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'

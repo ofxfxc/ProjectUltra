@@ -9,6 +9,8 @@ import { inventoryCards, paintInventoryCard } from './inventory-cards.ts'
 import { partyCards } from './battle/hud.ts'
 import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
 import { paintTension } from './battle/gauge.ts'
+import { applyBattleLook } from './looks/bind.ts'
+import { readBattleLook, lookFields } from './looks/model.ts'
 import { styles } from './styles.ts'
 import { savePoint } from './save/point.ts'
 import { saveLayout, saveHit } from './save/layout.ts'
@@ -35,6 +37,9 @@ export function pluginKit() {
     paint,
     layers,
     styles,
+    applyBattleLook,
+    readBattleLook,
+    lookFields,
     traceBoundary,
     partyCards,
     inventoryCards,

@@ -1,0 +1,112 @@
+/** @file 战斗外观的可交换子集。每一项都可省略，缺省时沿用主题或上一位作者的规则。 */
+
+const color = (initial: string) => Object.freeze({ kind: 'color', initial } as const)
+const range = (initial: number, min: number, max: number) =>
+  Object.freeze({ kind: 'range', initial, min, max } as const)
+function choice<const T extends string[]>(...values: T) {
+  return Object.freeze({ kind: 'choice', initial: values[0], values: Object.freeze(values) } as const)
+}
+
+/**
+ * @brief 外观字段、输入类型和参考值。initial 供编辑器显示，读取时不会把参考值写入未修改的属性。
+ * @details 颜色为六位十六进制。长度为逻辑像素，goalPercent 从出口向入口计量。
+ */
+export const lookFields = Object.freeze({
+  gauge: Object.freeze({
+    fill: color('#ff8b18'),
+    cost: color('#fff4ad'),
+    full: color('#ffec39'),
+    empty: color('#391524'),
+    shortfall: color('#fc294b'),
+    edge: color('#d4d1d8'),
+    width: range(26, 14, 38),
+    height: range(198, 128, 232),
+    size: range(24, 14, 28),
+  }),
+  target: Object.freeze({
+    readout: choice('native', 'hp', 'percent', 'bars', 'conceal'),
+    hp: color('#18cf42'),
+    mercy: color('#ffdb22'),
+    selected: color('#ffffff'),
+    meterWidth: range(124, 72, 168),
+    meterHeight: range(18, 10, 22),
+    size: range(24, 14, 26),
+    valueSize: range(18, 10, 22),
+  }),
+  strike: Object.freeze({
+    direction: choice('native', 'forward', 'reverse', 'odd', 'even'),
+    goalPercent: range(13, 6, 75),
+    height: range(26, 16, 30),
+    perfect: color('#ffe536'),
+    edge: color('#ffffff'),
+    empty: color('#040308'),
+    muted: color('#665376'),
+  }),
+  bubble: Object.freeze({
+    align: choice('left', 'center', 'right'),
+    size: range(18, 12, 32),
+    width: range(222, 112, 300),
+    rows: range(4, 1, 6),
+    padding: range(10, 4, 18),
+    tail: range(16, 0, 32),
+    color: color('#080610'),
+    background: color('#fffefa'),
+    border: color('#020107'),
+  }),
+})
+
+/** @brief 可以分别装卸或组合的外观部分。 */
+export type LookPart = keyof typeof lookFields
+type Fields = typeof lookFields
+type Value<T> = T extends { values: readonly (infer U)[] }
+  ? U
+  : T extends { kind: 'range' }
+    ? number
+    : string
+/** @brief 只保存发生变化的字段。绘制回调、脚本、任意 CSS 和外部资源不属于该格式。 */
+export type BattleLook = {
+  [P in LookPart]?: { [K in keyof Fields[P]]?: Value<Fields[P][K]> }
+}
+
+type Field = ReturnType<typeof color> | ReturnType<typeof range> | ReturnType<typeof choice>
+
+function record(value: unknown, name: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(name)
+  return value as Record<string, unknown>
+}
+
+/**
+ * @brief 校验来自 JSON 的局部外观。返回独立快照，未知项或越界值会报出具体字段。
+ * @param value 只读入自有字段。空对象表示完全继承。
+ * @throws RangeError 未知部分、未知字段、错误类型或不支持的值。
+ */
+export function readBattleLook(value: unknown): BattleLook {
+  const raw = record(value, 'look')
+  const result: BattleLook = {}
+  for (const name of Object.keys(raw)) {
+    if (!Object.hasOwn(lookFields, name)) throw new RangeError('look.' + name)
+    const part = name as LookPart
+    const source = record(raw[name], 'look.' + name)
+    const rules = lookFields[part]
+    const out: Record<string, string | number> = {}
+    for (const [key, v] of Object.entries(source)) {
+      const path = 'look.' + part + '.' + key
+      if (!Object.hasOwn(rules, key)) throw new RangeError(path)
+      const field = (rules as Record<string, Field>)[key]
+      if (field.kind === 'range') {
+        if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < field.min || v > field.max)
+          throw new RangeError(path)
+        out[key] = v
+      } else {
+        if (
+          typeof v !== 'string' ||
+          (field.kind === 'choice' ? !field.values.includes(v) : !/^#[0-9a-f]{6}$/i.test(v))
+        )
+          throw new RangeError(path)
+        out[key] = field.kind === 'color' ? v.toLowerCase() : v
+      }
+    }
+    if (Object.keys(out).length) result[part] = out
+  }
+  return result
+}
