@@ -332,6 +332,37 @@ export function host(player: Player) {
 
 浏览器是否允许本地文件使用持久化存储取决于环境。移动文件、换浏览器或清理站点数据前，请导出 JSON 备份。
 
+### 让存档点打开选槽界面
+
+在存档点物件上配置 `tags: ['safe']` 和 `interaction: { enabled: true }`。用同一个生命周期管理提示和存档窗。
+
+```ts
+import type { Plugin } from 'project-ultra'
+import { savePoint } from 'project-ultra/player'
+
+export const rest: Plugin = {
+  id: 'harbour/rest', api: 1,
+  setup(api) {
+    api.forObjects(life => {
+      if (!life.npc.tags?.includes('safe')) return
+      life.scope.on('npc:before', e => {
+        if (e.cancelled) return
+        e.cancel()
+        savePoint(api.game, {
+          id: life.id,
+          title: life.npc.name,
+          start() { api.game.award({ heal: true }) },
+        }, life.scope)
+      }, { target: life.id, priority: -10 })
+    })
+  },
+}
+```
+
+这里体力在窗口成功打开时恢复，取消存档也保留。移除 `start` 即可关闭这项规则。上下选槽，左右翻页，Z 提交，X 退回。触屏可点行、翻页和返回。已有存档需要再次确认。读取、改槽与提交只在逻辑步进行，重绘不会重复存盘。
+
+用 `layout(view, base)` 移动按钮时，默认画笔和点击自动对齐。`draw(c, view, boxes, next)` 可以在 `next()` 前后增加演出，或完全接管绘制。用 `activity:input` 调整按键。若需完全不同的交互流程，直接用 `present` 和 `game.checkpoints` 组合。
+
 ## 复现与检查
 
 按 F3 选择月台，显示巡逻视野和队伍轨迹。观察玩家躲到障碍后追击者的行为，在转弯前后分别保存和读取。`world.travel(id, spawn?, facing?)` 可在无事件时移动整队。它不自动授予目标章节的标记。想验证分支前提，使用独立测试进度或完整通关。

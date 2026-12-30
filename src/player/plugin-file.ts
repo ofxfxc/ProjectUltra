@@ -5,6 +5,9 @@ import { paintTarget, paintTargetStat } from './battle/targets.ts'
 import { enemyPlacement } from './battle/formation.ts'
 import { paintTension } from './battle/gauge.ts'
 import { styles } from './styles.ts'
+import { savePoint } from './save/point.ts'
+import { saveLayout, saveHit } from './save/layout.ts'
+import { paintSavePoint } from './save/view.ts'
 import { present } from './activity.ts'
 import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
@@ -30,6 +33,10 @@ export function pluginKit() {
     paintTargetStat,
     PaintLayer,
     present,
+    savePoint,
+    saveLayout,
+    saveHit,
+    paintSavePoint,
     drawParticles,
     actionPose,
     sfx,
