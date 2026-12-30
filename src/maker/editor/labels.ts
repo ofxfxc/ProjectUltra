@@ -19,6 +19,20 @@ export const labels = {
     'Could not load that test save. Your draft is safe.',
     'テスト用セーブを読み込めません。下書きはそのままです。',
   ],
+  'copy.open': ['拆开范例', 'Open example', '作例を開く'],
+  'copy.resume': ['继续副本', 'Resume copy', '作業に戻る'],
+  'copy.tip': [
+    '进入独立副本。原稿、撤销记录和插件都保留。',
+    'Open a separate copy. Your draft, history and plugins stay here.',
+    'コピーで開きます。元の台本、編集履歴、プラグインは残ります。',
+  ],
+  'copy.temp': [
+    '临时副本 · 关闭前请下载草稿',
+    'Temporary copy · Save draft before closing',
+    '一時コピー · 閉じる前に下書きを保存',
+  ],
+  'copy.back': ['回到原稿', 'Back to draft', '元の台本へ'],
+  'copy.reset': ['重置范例', 'Reset example', '作例を初期化'],
   maker: ['一幕剧场', 'Pocket Stage', 'ひと幕シアター'],
   create: ['新建', 'New', '新規'],
   open: ['打开', 'Open', '開く'],
@@ -193,6 +207,11 @@ export const labels = {
     '已新建，使用独立存档。',
     'New game with its own saves.',
     '新規作成。セーブは作品ごとに分かれます。',
+  ],
+  draftChanged: [
+    '打开期间你修改了草稿。已保留编辑，重新打开即可导入。',
+    'You edited this draft while the file was opening. Edits kept. Open again to import.',
+    '読込中に編集したため変更を保持しました。取り込むにはもう一度開いてください。',
   ],
   failed: [
     '无法打开。请选择本工具的草稿 JSON 或直接导出的游戏 HTML。',

@@ -12,6 +12,7 @@ import {
   type Score,
 } from '../project/draft.ts'
 import { button, el, options, select, setText, translate } from './dom.ts'
+import { bellLines } from '../examples/bell-lines.ts'
 import { PlacementUI } from './placement.ts'
 import { LookEditor } from './look-editor.ts'
 import { changeWave } from '../project/tactics.ts'
@@ -243,7 +244,15 @@ export class Panel {
     el('name').title = title
     button('undo').disabled = !s.history.canUndo
     button('redo').disabled = !s.history.canRedo
-    el('cache').parentElement!.classList.toggle('warning', !s.saved)
-    setText(el('cache'), t(s.saved ? 'saveOk' : 'noSave'))
+    const open = button('sample-open')
+    open.hidden = s.temporary
+    open.title = t('copy.tip')
+    open.setAttribute('aria-description', open.title)
+    el('sample-bar').hidden = !s.temporary
+    const exampleTitle = s.copyTitle || bellLines[d.locale].title
+    setText(el('sample-name'), exampleTitle)
+    setText(el('sample-action'), t(s.hasCopy ? 'copy.resume' : 'copy.open'))
+    el('cache').parentElement!.classList.toggle('warning', !s.saved && !s.temporary)
+    setText(el('cache'), t(s.temporary ? 'copy.temp' : s.saved ? 'saveOk' : 'noSave'))
   }
 }

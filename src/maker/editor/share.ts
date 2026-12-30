@@ -1,6 +1,7 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
 import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
+import { eighthBell } from '../examples/bell.ts'
 import { fresh } from '../defaults.ts'
 import { gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
 import { button, el, input, setText } from './dom.ts'
@@ -23,6 +24,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
   const dialog = document.querySelector('dialog')!
   const picker = input('file')
   const modules = attachments(s, refresh)
+  let pending = 0
   let notice = 0
   const toast = (key: Label) => {
     clearTimeout(notice)
@@ -56,9 +58,11 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     if (!file) return
     issueBox.hidden = true
     const original = s.draft
+    const request = ++pending
     try {
       if (file.size > 32768) throw Error('look.size')
       const look = importLook(await file.text())
+      if (request !== pending) return
       if (s.draft !== original) {
         toast('lookChanged')
         return
@@ -68,7 +72,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
       })
       toast('lookRead')
     } catch (error) {
-      if (s.draft !== original) return
+      if (request !== pending || s.draft !== original) return
       const which =
         error instanceof Error && /^look\b/.test(error.message) ? ' · ' + error.message.slice(0, 80) : ''
       setText(issueBox, s.tr('lookBad') + which)
@@ -83,7 +87,27 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     if (s.draft.look)
       send(s.draft.id + '-look.mjs', lookModule(s.draft), 'text/javascript;charset=utf-8')
   }
+  // 附件跟随各自的草稿。切换时仅交换引用，创作页不执行作者的 JS。
+  let other: typeof modules.files = []
+  function swap() {
+    settle()
+    pending++
+    el('note').hidden = true
+    const current = [...modules.files]
+    modules.reset(other)
+    other = current
+    s.swap()
+    button(s.temporary ? 'sample-back' : 'sample-open').focus()
+  }
+  button('sample-open').onclick = button('sample-back').onclick = swap
+  button('sample-reset').onclick = () => {
+    if (!s.temporary) return
+    pending++
+    modules.reset()
+    s.replace(eighthBell(s.draft.locale))
+  }
   button('new').onclick = () => {
+    pending++
     modules.reset()
     s.replace(fresh(s.draft.locale))
     toast('made')
@@ -96,17 +120,24 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     const file = picker.files?.[0]
     picker.value = ''
     if (!file) return
+    const request = ++pending
+    const original = s.draft
     try {
       // 剧本在脚本之前。大附件无需读进编辑器，纯 JSON 也不能被截断后当成完整文件。
       const limit = 4 * 1024 * 1024
       const head = await file.slice(0, limit).text()
+      if (request !== pending) return
+      if (s.draft !== original) {
+        toast('draftChanged')
+        return
+      }
       if (file.size > limit && head.trimStart().startsWith('{')) throw Error('size')
       const next = importFile(head)
       modules.reset()
       s.replace(next)
       toast('opened')
     } catch {
-      toast('failed')
+      if (request === pending) toast('failed')
     }
   }
   input('multi').onchange = () => {

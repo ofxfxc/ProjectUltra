@@ -7,6 +7,7 @@ import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
 import { checkStrokes } from './stroke-browser.mjs'
+import { exampleCopy } from './example-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
 import { authorRules } from './tactics-browser.mjs'
 import { editLook } from './look-browser.mjs'
@@ -130,6 +131,7 @@ async function studio(page, html, root) {
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('18px UltraPixel')))
   await authorPieces(page)
+  await exampleCopy(page)
   const title = '明天启航 $&'
   await set('edit-title', title)
   await set('edit-hello', '十点的船。')

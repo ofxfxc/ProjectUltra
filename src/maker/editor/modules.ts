@@ -69,10 +69,10 @@ export function attachments(s: Session, refresh: () => void) {
       return sources
     },
     show,
-    reset() {
+    reset(files: readonly PluginSource[] = []) {
       epoch++
       busy = false
-      sources.length = 0
+      sources.splice(0, sources.length, ...files)
       setText(issue, '')
       el<HTMLDetailsElement>('modules').open = false
       show()

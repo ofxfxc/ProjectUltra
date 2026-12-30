@@ -1,4 +1,5 @@
 /** @file 编辑选区、历史与保存。不会把输入框、播放器等 DOM 对象序列化。 */
+import { eighthBell } from '../examples/bell.ts'
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
 import type { Draft } from '../project/draft.ts'
@@ -30,7 +31,21 @@ function initial() {
 export class Session {
   readonly board = new Board()
   readonly sample = new LookSample()
-  readonly history = new History(initial())
+  private readonly primary = new History(initial())
+  private copy?: History
+  private separate = false
+  get temporary() {
+    return this.separate
+  }
+  get hasCopy() {
+    return !!this.copy
+  }
+  get copyTitle() {
+    return this.copy?.draft.lines[this.draft.locale].title
+  }
+  get history() {
+    return this.separate ? this.copy! : this.primary
+  }
   pane: Pane = 'story'
   target: Target = 'spawn'
   line: Line = 'hello'
@@ -49,6 +64,10 @@ export class Session {
   }
 
   persist() {
+    if (this.temporary) {
+      this.saved = false
+      return
+    }
     try {
       localStorage.setItem(store, JSON.stringify(this.draft))
       this.saved = true
@@ -64,6 +83,24 @@ export class Session {
   }
   replace(draft: Draft) {
     this.history.replace(draft)
+    this.selectStory()
+    this.change(true)
+  }
+
+  /** @brief 范例和原稿各有一套撤销记录和试玩档。只在首次进入时生成范例，临时副本不进浏览器缓存。 */
+  swap() {
+    this.history.split()
+    this.copy ??= new History(eighthBell(this.draft.locale))
+    this.separate = !this.separate
+    this.selectStory()
+    if (this.temporary && this.draft.pieces?.length) {
+      this.pane = 'map'
+      this.board.id = this.draft.pieces[0].id
+    }
+    this.change(true)
+  }
+
+  private selectStory() {
     this.board.reset()
     this.sample.speakerRule = 0
     this.sample.at.bubble = 1
@@ -72,7 +109,6 @@ export class Session {
     this.line = 'hello'
     this.pane = 'story'
     this.target = 'spawn'
-    this.change(true)
   }
   edit(update: (d: Draft) => void, group?: string) {
     if (this.history.edit(update, group)) this.change(!group)

@@ -175,6 +175,16 @@
       </section>
 
       <section class="desk">
+        <div id="sample-bar" hidden>
+          <small data-t="copy.temp"></small>
+          <div>
+            <button id="sample-back">
+              <svg><use href="#i-undo" /></svg>
+              <span data-t="copy.back"></span>
+            </button>
+            <button id="sample-reset" data-t="copy.reset"></button>
+          </div>
+        </div>
         <nav id="tabs">
           <button data-tab="story">
             <svg><use href="#i-text" /></svg>
@@ -223,6 +233,12 @@
           <p id="look-issue" role="alert" hidden></p>
         </div>
         <div class="pane" id="story">
+          <button id="sample-open">
+            <canvas id="sample-mark" width="64" height="56" aria-hidden="true"></canvas>
+            <span id="sample-name"></span>
+            <b id="sample-action"></b>
+            <span aria-hidden="true">→</span>
+          </button>
           <label data-field="title"></label>
           <div class="pair trio">
             <label data-field="guide"></label>
