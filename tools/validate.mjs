@@ -1,6 +1,7 @@
 /** @file 验证发行模板。自定义游戏可直接导入 project-ultra/author。 */
 import { sep } from 'node:path'
 import { labels } from '../src/maker/editor/labels.ts'
+import { acts, newPiece } from '../src/maker/project/pieces.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { languages as makerLanguages } from '../src/maker/project/draft.ts'
@@ -40,14 +41,17 @@ const keys = new Set(
   ),
 )
 // 剧情示例与一幕剧场互不依赖，不能用另一份游戏恰好同名的词条补全缺失的翻译。
-const short = makeGame({ ...fresh(), multilingual: true })
-assertProject(short, {
-  languages: makerLanguages,
-  catalogs: { player: playerMessages },
-  player: true,
-  simulate: 16,
-  hasVoice: (id) => bank.has(id),
-})
+const clean = { ...fresh(), multilingual: true }
+const pieces = acts.map((act, n) => newPiece('prop-' + n, { x: 100 + 64 * n, y: 289 }, act))
+const short = makeGame({ ...clean, pieces })
+for (const script of [makeGame(clean), short])
+  assertProject(script, {
+    languages: makerLanguages,
+    catalogs: { player: playerMessages },
+    player: true,
+    simulate: 16,
+    hasVoice: (id) => bank.has(id),
+  })
 const makerKeys = new Set([
   ...Object.keys(short.locales['zh-CN']),
   ...Object.keys(labels).map((name) => 'maker.' + name),
