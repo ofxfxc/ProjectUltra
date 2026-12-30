@@ -69,19 +69,19 @@ function basis(camera: Projection, corners: Point3[]) {
 
 const sample = (p: Point3, x: number, y: number) => p.x * x + p.y * y + p.z
 
-/** @brief 使用齐次纹理坐标做透视校正。深度和其它多边形、精灵共用一个缓冲。 */
-export function surface(
-  target: Buffers,
-  camera: Projection,
-  pixel: number,
-  plane: Surface,
-  texture: PixelTexture,
-  id: number,
-  style: SurfaceStyle,
-) {
+/** @internal 模型和即时绘制共用顶点校验。 */
+export function surfaceCorners(plane: Surface) {
   const { at, across, down } = plane
   if (!finite(at) || !finite(across) || !finite(down) || !length(cross(across, down)))
     throw new RangeError('贴图需要有限坐标和两条不平行的边')
+  const right = plus(at, across)
+  const corners = [at, right, plus(right, down), plus(at, down)]
+  if (!corners.every(finite)) throw new RangeError('贴图坐标溢出')
+  return corners
+}
+
+/** @internal 模型在创建时验证裁片，绘制时仍允许共享图集更新像素。 */
+export function surfaceSample(texture: PixelTexture, style: SurfaceStyle) {
   const {
     cutoff = 128,
     opacity,
@@ -112,15 +112,27 @@ export function surface(
     throw new RangeError('贴图透明度或重复次数超出范围')
   if (opacity !== undefined && (!Number.isFinite(opacity) || opacity < 0 || opacity > 1))
     throw new RangeError('贴图透明度超出范围')
+  return { cutoff, opacity, source, repeatX, repeatY }
+}
+
+/** @brief 使用齐次纹理坐标做透视校正。深度和其它多边形、精灵共用一个缓冲。 */
+export function surface(
+  target: Buffers,
+  camera: Projection,
+  pixel: number,
+  plane: Surface,
+  texture: PixelTexture,
+  id: number,
+  style: SurfaceStyle,
+) {
+  const corners = surfaceCorners(plane)
+  const { cutoff, opacity, source, repeatX, repeatY } = surfaceSample(texture, style)
   if (opacity === 0) return
   const { width, height, pixels, tags, depths } = target
   const destination =
     opacity === undefined
       ? undefined
       : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength)
-  const right = plus(at, across)
-  const corners = [at, right, plus(right, down), plus(at, down)]
-  if (!corners.every(finite)) throw new RangeError('贴图坐标溢出')
   const poly = camera.polygon(corners, { x: 0, y: 0, w: width * pixel, h: height * pixel })
   if (!poly.length) return
   const inv = basis(camera, corners)

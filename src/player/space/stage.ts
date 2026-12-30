@@ -1,6 +1,7 @@
 /** @file 像素分辨率软件渲染器。不依赖 WebGL，衔接已有的 Canvas、像素画和组件画笔。 */
 import { Projection, type Point3, type Position3, type Projected } from '../../engine/view/projection.ts'
 import type { Point } from '../../engine/world/model.ts'
+import { paintFace, type BoxSkin } from './material.ts'
 import { boxFaces, high, visible } from './faces.ts'
 import { surface, type Surface, type SurfaceStyle } from './surface.ts'
 import { allocate, packed, raster, type Buffers } from './raster.ts'
@@ -115,10 +116,17 @@ export class PixelStage {
   }
 
   /** @brief 以最小坐标和三个方向的长度绘制长方体，各面共享同一可选对象 ID。 */
-  box(min: Point3, size: Point3, colors: FaceColors | number, id?: string) {
+  box(min: Point3, size: Point3, colors: BoxSkin | number, id?: string) {
     const max = high(min, size)
     const camera = this.lens.pose
-    boxFaces(this, min, max, visible(min, max, this.eye, camera, camera.perspective), colors, id)
+    boxFaces(
+      { face: (points, paint, part, uv) => paintFace(this, points, paint, part, uv) },
+      min,
+      max,
+      visible(min, max, this.eye, camera, camera.perspective),
+      colors,
+      id,
+    )
   }
 
   /** @brief 给地面、斜坡、墙面或活动布景贴上像素图。方向、裁片和重复次数互相独立。 */

@@ -2,12 +2,20 @@
 import type { Point3, Position3, Transform3 } from '../../engine/index.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
 import { boxFaces, high, visible } from './faces.ts'
-import type { FaceColors, PixelStage } from './stage.ts'
+import type { PixelStage } from './stage.ts'
+import { paintFace, type FaceMaterial, type BoxSkin, type Orientation } from './material.ts'
+import { surfaceSample, surfaceCorners, type Surface, type SurfaceStyle } from './surface.ts'
+import type { PixelTexture } from './billboard.ts'
 
 /** @brief 与 PixelStage 共用造型接口。face 接受按边界排列的凸平面，box 的 size 为正。 */
 export interface PixelGeometry {
   face(points: readonly Position3[], color: number, id?: string): void
-  box(min: Point3, size: Point3, colors: FaceColors | number, id?: string): void
+  box(min: Point3, size: Point3, colors: BoxSkin | number, id?: string): void
+}
+
+/** @brief 绘制可复用的立体像素模型。把一个平面看作贴图的左上角及两条边。 */
+export interface ModelGeometry extends PixelGeometry {
+  surface(plane: Surface, texture: PixelTexture, id?: string, style?: SurfaceStyle): void
 }
 
 /** @brief 缺省时使用模型原始坐标、颜色和各部件拾取名。color 返回 null 时略过此面。 */
@@ -15,17 +23,25 @@ export interface ModelOptions {
   transform?: Transform3
   id?: string
   color?: (rgb: number, part?: string) => number | null
+  /** @brief 对每个盒面和贴图平面换材质，返回 null 隐藏。返回的纯色仍经过 color。 */
+  material?: (paint: Readonly<FaceMaterial>, part?: string) => FaceMaterial | null
 }
 
-type Face = { points: readonly Position3[]; color: number }
-type Element = { id?: string; faces: Face[]; lo?: Point3; hi?: Point3 }
+type Face = { points: readonly Point3[]; color: FaceMaterial; uv?: Orientation }
+type Element = { id?: string; faces: Face[]; lo?: Point3; hi?: Point3; flat?: boolean }
 
 function rgb(c: number) {
   if (!Number.isInteger(c) || c < 0 || c > 0xffffff) throw new RangeError('颜色应为 0xRRGGBB')
   return c
 }
 
-function record(build: (shape: PixelGeometry) => void) {
+function material(color: FaceMaterial) {
+  if (typeof color === 'number') return rgb(color)
+  surfaceSample(color.texture, color)
+  return { ...color, source: color.source && { ...color.source } }
+}
+
+function record(build: (shape: ModelGeometry) => void) {
   const items: Element[] = []
   let open = true
   function active(id?: string) {
@@ -44,6 +60,11 @@ function record(build: (shape: PixelGeometry) => void) {
           })
           items.push({ id, faces: [{ points: vertices, color: rgb(color) }] })
         },
+        surface(plane, texture, id, style = {}) {
+          active(id)
+          const points = surfaceCorners(plane).map((p) => ({ ...p }))
+          items.push({ id, flat: true, faces: [{ points, color: material({ ...style, texture }) }] })
+        },
         box(min, size, colors, id) {
           active(id)
           const lo = { x: min.x, y: min.y, z: min.z },
@@ -51,8 +72,8 @@ function record(build: (shape: PixelGeometry) => void) {
           const faces: Face[] = []
           boxFaces(
             {
-              face(points, color) {
-                faces.push({ points, color: rgb(color) })
+              face(points, color, _id, uv) {
+                faces.push({ points, color: material(color), uv })
               },
             },
             lo,
@@ -74,7 +95,7 @@ function record(build: (shape: PixelGeometry) => void) {
 /** @brief 复用三维造型。顶点和颜色在构造时复制，draw 不保存对场景、相机或实例的引用。 */
 export class PixelModel {
   private readonly parts: readonly Element[]
-  constructor(build: (shape: PixelGeometry) => void) {
+  constructor(build: (shape: ModelGeometry) => void) {
     this.parts = record(build)
   }
 
@@ -92,11 +113,15 @@ export class PixelModel {
       const id = options.id ?? item.id
       for (let i = 0; i < item.faces.length; i++) {
         if (!(mask & (1 << i))) continue
-        const { points, color } = item.faces[i]
-        const fill = tint ? tint(color, item.id) : color
+        const { points, color, uv } = item.faces[i]
+        let fill = options.material && (item.lo || item.flat) ? options.material(color, item.id) : color
         if (fill === null) continue
-        if (tint) rgb(fill)
-        if (!t) stage.face(points, fill, id)
+        if (typeof fill === 'number') {
+          if (tint) fill = tint(fill, item.id)
+          if (fill === null) continue
+          if (tint || options.material) rgb(fill)
+        }
+        if (!t) paintFace(stage, points, fill, id, uv)
         else {
           let translated = slots!.get(points.length)
           if (!translated) {
@@ -104,7 +129,7 @@ export class PixelModel {
             slots!.set(points.length, translated)
           }
           for (let j = 0; j < points.length; j++) t.apply(points[j], translated[j])
-          stage.face(translated, fill, id)
+          paintFace(stage, translated, fill, id, uv)
         }
       }
     }

@@ -681,7 +681,7 @@ export class Player {
 export { styles, StyleLayer, type DepthStyle, type DepthContext, type WalkerContext } from './styles.ts'
 export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
 export { PixelFrames } from './space/frames.ts'
-export { PixelModel, type PixelGeometry, type ModelOptions } from './space/model.ts'
+export { PixelModel, type PixelGeometry, type ModelGeometry, type ModelOptions } from './space/model.ts'
 export {
   viewSwitch,
   drawViewSwitch,
@@ -692,6 +692,7 @@ export {
   type ViewSwitchStyle,
   type ViewSwitch,
 } from './space/switch.ts'
+export type { BoxSkin, FaceMaterial } from './space/material.ts'
 export { PixelStage, type PixelHit, type FaceColors } from './space/stage.ts'
 export type { Surface, SurfaceStyle } from './space/surface.ts'
 export { pixelTexture, bakePixels, type PixelTexture, type BillboardOptions } from './space/billboard.ts'

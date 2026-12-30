@@ -1,9 +1,9 @@
 /** @file 由直接绘制与模型共用的长方体各面顺序、配色和可见性判定。 */
-import type { Point3, Position3 } from '../../engine/view/projection.ts'
-import type { FaceColors } from './stage.ts'
+import type { Point3 } from '../../engine/view/projection.ts'
+import type { BoxSkin, FaceMaterial, Orientation } from './material.ts'
 
 export interface Surfaces {
-  face(points: readonly Position3[], color: number, id?: string): void
+  face(points: readonly Point3[], color: FaceMaterial, id?: string, uv?: Orientation): void
 }
 
 export function high(min: Point3, size: Point3) {
@@ -43,7 +43,7 @@ export function boxFaces(
   lo: Point3,
   hi: Point3,
   mask: number,
-  colors: FaceColors | number,
+  colors: BoxSkin | number,
   id?: string,
 ) {
   const paint = typeof colors === 'number' ? { top: colors } : colors
@@ -57,10 +57,13 @@ export function boxFaces(
     f = { x: u, y, z: h },
     g = { x: u, y: v, z: h },
     j = { x, y: v, z: h }
-  if (mask & 1) sink.face([a, b, c, d], paint.bottom ?? paint.top, id)
-  if (mask & 2) sink.face([a, b, f, e], paint.back ?? paint.front ?? paint.top, id)
-  if (mask & 4) sink.face([d, c, g, j], paint.front ?? paint.top, id)
-  if (mask & 8) sink.face([a, d, j, e], paint.left ?? paint.right ?? paint.top, id)
-  if (mask & 16) sink.face([b, c, g, f], paint.right ?? paint.front ?? paint.top, id)
+  function side(points: Point3[], fill: FaceMaterial, reverse = false) {
+    sink.face(points, fill, id, reverse ? 'turn' : 'flip')
+  }
+  if (mask & 1) side([a, b, c, d], paint.bottom ?? paint.top)
+  if (mask & 2) side([a, b, f, e], paint.back ?? paint.front ?? paint.top, true)
+  if (mask & 4) side([d, c, g, j], paint.front ?? paint.top)
+  if (mask & 8) side([a, d, j, e], paint.left ?? paint.right ?? paint.top)
+  if (mask & 16) side([b, c, g, f], paint.right ?? paint.front ?? paint.top, true)
   if (mask & 32) sink.face([e, f, g, j], paint.top, id)
 }
