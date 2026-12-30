@@ -1,4 +1,5 @@
 /** @file 每个动作直接定义为一组振荡器、噪声、滑音与包络。 */
+import { projector, chuckle } from './foley.ts'
 import { VoiceBank } from './voice.ts'
 import type { Bus, Tone } from './synth.ts'
 
@@ -15,6 +16,22 @@ function bells(notes: number[], gap: number, length: number): Tone[] {
 
 /** @brief 音效表。出招强调高频，受击采用低频下坠，导航采用简短轮廓。 */
 export const patches = {
+  projector: projector(),
+  chuckle: chuckle(),
+  shutter: [
+    ['noise', 4250, 400, 0.035, 0.17, 0, -0.12],
+    ['triangle', 302, 110, 0.063, 0.108, 0, -0.12],
+    ['noise', 1787, 783, 0.061, 0.156, 0.083, 0.12],
+    ['triangle', 519, 108, 0.065, 0.108, 0.085, 0.12],
+    ['noise', 600, 254, 0.18, 0.059, 0.097, 0.16],
+  ],
+  filmBreak: [
+    ['noise', 582, 4832, 0.11, 0.181, 0, 0, 0.02],
+    ['chip', 1011, 201, 0.085, 0.041, 0.041, -0.19],
+    ['noise', 3069, 134, 0.303, 0.125, 0.058, 0.24],
+    ['triangle', 241, 45, 0.335, 0.129, 0.065, -0.08],
+    ['noise', 621, 114, 0.36, 0.09, 0.213],
+  ],
   move: [
     ['triangle', 547, 730, 0.061, 0.125],
     ['sine', 1100, 1096, 0.027, 0.048, 0.012],

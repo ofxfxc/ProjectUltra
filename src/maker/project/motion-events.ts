@@ -48,6 +48,10 @@ export const motionSounds = [
   'spare',
   'equip',
   'notice',
+  'projector',
+  'chuckle',
+  'shutter',
+  'filmBreak',
 ] as const satisfies readonly Cue[]
 
 /** @brief 保存的是稳定键。发行页不依赖编辑器词典。 */
