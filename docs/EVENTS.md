@@ -1,6 +1,6 @@
 # 让游戏里的对象彼此影响
 
-[项目首页](../README.md) · [可加载插件](PLUGINS.md) · [战斗](BATTLE.md) · [夜间回线拆解](NIGHTLINE.md) · [API](API.md)
+[项目首页](../README.md) · [事件索引](SIGNALS.md) · [可加载插件](PLUGINS.md) · [战斗](BATTLE.md) · [夜间回线拆解](NIGHTLINE.md) · [API](API.md)
 
 假设车站有一座钟。它每四拍报时，听见的人做出反应。有人拔掉电源，报时停止。重返房间，钟根据存档决定是否继续工作。这几件事可以由不同作者分别实现。
 
@@ -133,6 +133,56 @@ export const delivery: Plugin = {
 ## 战斗与地图如何交接
 
 在 `battle:result` 中读取当前战斗并写入将要提交的草稿。`battle:closed` 在剧情资源已处理、旧战斗释放、地图对白恢复以后通知游戏级监听器。后者适合调用 `game.world.interact(id)`，有对白尚未结束时先等 `dialogue:end`。同一个实例的逻辑步不能嵌套，递归推进会产生 `reentry` 诊断。不同游戏的时钟仍可独立运行。[回归测试](../tests/reentry.test.mjs)
+
+## 第一次给自定义动作加拦截
+
+试想码头上有一台能寄出包裹的机器。物件脚本负责「打算寄出」，其他模块能临时关闭窗口、改写目的地，或者只在寄出成功后播放动画。动作的名字和数据都由作者定义。
+
+```ts
+import { Topic, type GameScope, type Plugin } from 'project-ultra'
+
+interface Parcel { item: string, to: string }
+export const posting = new Topic<Parcel>('mail:posting')
+export const sent = new Topic<Readonly<Parcel>>('mail:sent')
+
+export function post(scope: GameScope, item: string, to: string) {
+  return scope.request(posting, { item, to }, draft => {
+    scope.emit(sent, { ...draft }, draft.to)
+    return draft.to
+  }, item)
+}
+
+export const nightShift: Plugin = {
+  id: 'post/night', api: 1,
+  setup(api) {
+    api.on(posting, event => {
+      if (api.game.world.has('closed')) return event.cancel('closed')
+      if (event.data.to === 'hall') event.data.to = 'locker'
+    })
+    api.on(sent, ({ data }) => {
+      api.memory.set('last', { ...data })
+    })
+  },
+}
+```
+
+把 `nightShift` 加入 `Project.plugins`，在互动回调调用 `post(world.scene, 'letter', 'hall')`。正常返回 `locker`。关门后返回 `undefined`，不写新记录。使用同一份 `Topic` 实例才能收到通知。独立加载的单文件插件可以约定 `user:` 通道传递数据，在接收方检验格式。
+
+`scope.request` 先派发请求。监听器取消、插件卸载或作用域结束时跳过默认动作。放行时用最后的参数同步提交，并将动作内派发的事件连到请求编号。默认动作抛出的异常会传回调用者，已写入外部的内容不会自动撤回。需要原子提交时，先在副本里准备修改并校验，再一次性写入。只需通知某个事实时用 `emit`。
+
+## 从工作台抓一次真实按键
+
+1. 在工作台按 F3 打开「事件索引」，输入「父命令」。选中 `menu:open`，可以查看触发对象、参数类型和声明行号。点「跟踪此事件」。
+2. 点「导出计数插件」，在「本地插件」中加载刚生成的 `counter-menu-open.mjs`。只有这个事件名被写进文件，搜索文字和游戏数据保留在本地。
+3. 关闭面板，在战斗中按 Z 打开攻击目标。屏幕上方短暂显示 `menu:open  1`。返回后重复操作会递增。只重绘界面不会重复计数。
+4. 再按 F3，在「事件与错误诊断」中选择这条记录。触发链会列出 `menu:before → menu:open`。清空筛选，查看相邻的 `battle:stage` 和 `menu:after`。点「查看所选事件的说明」可以回到定义。
+5. 卸载插件会同时撤销监听和画笔。计数按游戏实例分开，随插件重载清零。此示例只观察安装之后的事件，已经过去的 `game:start` 不会补发。
+
+| 查询与导出 | 实际打开攻击目标 |
+| --- | --- |
+| ![事件说明、参数、过滤与导出](images/signal.png) | ![画面上方的计数来自一次真实的打开操作](images/counter.png) |
+
+[全部事件](SIGNALS.md)里标记「直订」的信号需要显式订阅。大量弹体建议用 `arena:step` 做批量更新。精确检查一颗子弹时，再给 `bullet:tick` 添加限定目标的监听器。高频记录会很快覆盖较早的触发链。切换跟踪范围将开启新一轮记录。
 
 ## 追一次因果链
 
