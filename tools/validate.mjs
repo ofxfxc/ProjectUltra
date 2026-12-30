@@ -2,6 +2,7 @@
 import { sep } from 'node:path'
 import { labels } from '../src/maker/editor/labels.ts'
 import { acts, newPiece } from '../src/maker/project/pieces.ts'
+import { eighthBell } from '../src/maker/examples/bell.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { languages as makerLanguages } from '../src/maker/project/draft.ts'
@@ -44,7 +45,7 @@ const keys = new Set(
 const clean = { ...fresh(), multilingual: true }
 const pieces = acts.map((act, n) => newPiece('prop-' + n, { x: 100 + 64 * n, y: 289 }, act))
 const short = makeGame({ ...clean, pieces })
-for (const script of [makeGame(clean), short])
+for (const script of [makeGame(clean), short, makeGame(eighthBell())])
   assertProject(script, {
     languages: makerLanguages,
     catalogs: { player: playerMessages },
