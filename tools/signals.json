@@ -59,6 +59,30 @@
     "en": "The chosen action changed. Inspect the final scores and previous action.",
     "ja": "行動が切り替わりました。前の行動と評価結果を確認できます。"
   },
+  "animation:before": {
+    "target": "track.id",
+    "cancel": true,
+    "en": "Edit or cancel an explicit clip transition and its blending settings.",
+    "ja": "明示的なアニメーションの切り替えと補間を変更、または中止できます。"
+  },
+  "animation:cue": {
+    "target": "track.id",
+    "cancel": false,
+    "en": "A keyframe marker was reached. at counts elapsed seconds since this step began.",
+    "ja": "キーフレームの合図に到達しました。at はこのステップ内の経過秒です。"
+  },
+  "animation:end": {
+    "target": "track.id",
+    "cancel": false,
+    "en": "A non-looping track reached its final pose.",
+    "ja": "繰り返さないトラックが最後のポーズに到達しました。"
+  },
+  "animation:play": {
+    "target": "track.id",
+    "cancel": false,
+    "en": "Playback entered a new clip, explicitly or through a queued transition.",
+    "ja": "指定や予約により次のクリップに移りました。"
+  },
   "arena:create": {
     "target": "arena",
     "cancel": false,

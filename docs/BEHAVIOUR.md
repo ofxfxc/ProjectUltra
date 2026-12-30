@@ -131,3 +131,43 @@ export const watch: Plugin = {
 `memory` 是每台机器独享的可存档数据，适合记录上一次目标或是否听过警报。指定 `snapshots` 会把当前状态路径、各层计时与本机记忆写入房间快照。键名默认是 `state/` 加机器 ID，接入多个插件时可给出 `snapshotKey`。也可以手工调用 `save()`、`restore(data)`。
 
 读档重建期间只调用 `bind(context, true)` 绑定持续行为。一次性奖励、登场音效等放在 `enter`。需要跨房间保留的长期结果写入剧情进度或插件记忆。运行中的 JavaScript 闭包不会进入存档。
+
+## 关键姿势、命中帧和动画中断
+
+离散图集帧用 `Animator`。连续数值姿势用 `PoseTrack`。角色的手、脸、武器或一段镜头可以各用一条轨道。在动作切换时指定过渡时长，系统从当前混合结果继续，不会先弹回待机帧。
+
+```ts
+import { PoseTrack, type ObjectLife } from 'project-ultra'
+
+export function attachArm(life: ObjectLife) {
+  const id = 'arm/' + life.id
+  const arm = new PoseTrack<'angle' | 'reach'>(life.scope, {
+    id,
+    initial: 'rest',
+    phases: ['world'],
+    snapshots: life.world.snapshots,
+    angles: ['angle'],
+    clips: {
+      rest: { frames: [{ value: { angle: 0, reach: 4 }, duration: 1 }] },
+      hit: { frames: [
+        { value: { angle: -1, reach: 2 }, duration: 0.18, ease: 'in' },
+        { value: { angle: 0.8, reach: 15 }, duration: 0.06, cue: 'contact', ease: 'hold' },
+        { value: { angle: 0.6, reach: 12 }, duration: 0.22, ease: 'smooth' },
+      ], next: 'rest' },
+    },
+  })
+  life.scope.on('animation:cue', ({ data }) => {
+    if (data.cue === 'contact') {
+      life.scope.emit('user:impact', { x: life.npc.x, reach: arm.pose.reach }, life.id)
+    }
+  }, { target: id })
+  life.scope.on('user:swing', () => {
+    arm.play('hit', { duration: 0.1, restart: true })
+  }, { target: life.id })
+  return arm
+}
+```
+
+- 画笔只读取 `arm.pose`。各片段使用同一组通道，角度单位为弧度。`effects.patch` 适合受击抖动或呼吸叠加，移除后不改变底层姿势。
+- `animation:before` 可改写主动切换。`animation:play` 通知播放和自动衔接。`animation:cue` 在实际到达关键帧时触发。此时调用 `play` 可中断旧动作，剩余时间继续播放新动作。终帧保持时只发一次 `animation:end`。
+- `speed` 可以变速或暂停。省略 `phases` 时手工调用 `step(dt)`。存档恢复帧内位置与混合进度，已消费的标记不会重放。

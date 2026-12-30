@@ -4,6 +4,8 @@
 export interface KeyPose<T> {
   value: T
   duration: number
+  /** @brief 数值姿势到下一帧的过渡，默认线性。离散帧仍按 duration 切换。 */
+  ease?: Keyframe[2]
   /** @brief 进入此帧时只触发一次，例如脚步或击打。 */
   cue?: string
 }
@@ -62,7 +64,12 @@ export class Animator<T> {
       if (
         !name ||
         !frames.length ||
-        frames.some((f) => !Number.isFinite(f.duration) || f.duration < 0.0001)
+        frames.some(
+          (f) =>
+            !Number.isFinite(f.duration) ||
+            f.duration < 0.0001 ||
+            (f.ease !== undefined && !['hold', 'linear', 'smooth', 'in', 'out'].includes(f.ease)),
+        )
       )
         throw new RangeError('无效动画帧 ' + name)
       const repeat = clip.repeat === 'loop' ? Infinity : (clip.repeat ?? 1)
@@ -102,6 +109,25 @@ export class Animator<T> {
   get value() {
     return this.require(this.name).frames[this.frame].value
   }
+  /** @brief 当前帧剩余秒数。停在末帧时返回 Infinity。 */
+  get remaining() {
+    return this.done
+      ? Infinity
+      : this.require(this.name).frames[this.frame].duration - this.cursor.elapsed
+  }
+  /** @brief 下一个真实播放值，考虑往返、重复、排队和片段衔接。 */
+  get next(): T {
+    const clip = this.require(this.name)
+    const index = clip.order[this.cursor.step + 1]
+    if (index !== undefined) return clip.frames[index].value
+    const follow = this.cursor.queued ?? (this.cursor.cycles + 1 >= clip.repeat ? clip.next : this.name)
+    return follow !== undefined ? this.require(follow).frames[0].value : this.value
+  }
+  /** @brief 当前帧到下一帧的缓动比例，适用于位置、角度、透明度等。 */
+  get weight() {
+    return easeValue(this.progress, this.require(this.name).frames[this.frame].ease)
+  }
+
   /** @brief 当前片段是否已结束且没有后继。 */
   get done() {
     return this.cursor.done
@@ -255,6 +281,16 @@ export type Keyframe = readonly [
   ease?: 'linear' | 'hold' | 'in' | 'out' | 'smooth',
 ]
 
+/** @brief 将 0 到 1 的帧内进度按给定曲线映射到插值权重。 */
+export function easeValue(t: number, ease: Keyframe[2] = 'linear') {
+  if (t >= 1) return 1
+  if (t <= 0 || ease === 'hold') return 0
+  if (ease === 'in') return t * t
+  if (ease === 'out') return t * (2 - t)
+  if (ease === 'smooth') return t * t * (3 - 2 * t)
+  return t
+}
+
 /** @brief 编译可任意采样的关键帧曲线。首尾固定，适合后坐力、镜头和过场。 */
 export function curve(...keys: Keyframe[]) {
   if (
@@ -273,16 +309,7 @@ export function curve(...keys: Keyframe[]) {
       if (time === end) return to
       const [start, from, ease] = keys[i - 1]
       const t = (time - start) / (end - start)
-      const v =
-        ease === 'hold'
-          ? 0
-          : ease === 'in'
-            ? t * t
-            : ease === 'out'
-              ? t * (2 - t)
-              : ease === 'smooth'
-                ? t * t * (3 - 2 * t)
-                : t
+      const v = easeValue(t, ease)
       return from + (to - from) * v
     }
     return keys.at(-1)![1]

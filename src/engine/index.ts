@@ -12,6 +12,8 @@ export {
   type Projected,
 } from './view/projection.ts'
 export * from './animation.ts'
+export { PoseTrack } from './motion/track.ts'
+export type { Pose, PoseOptions, PoseView, Blend, PlayRequest, AnimationEvents } from './motion/model.ts'
 export * from './logic/utility.ts'
 export { StateMachine } from './logic/machine.ts'
 export type {
