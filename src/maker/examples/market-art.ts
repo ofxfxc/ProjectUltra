@@ -91,7 +91,12 @@ function mapArt(bindings: Record<string, ArtBinding>) {
   for (const which of ['east', 'west']) prop('burst' + which, 'fireworks', alias(which))
   for (const name of ['cook', 'drummer'] as const) {
     prop(name, name, { scale: 1, dy: 5, routes: [{ input: 'interact', clip: 'alert' }] })
-    prop(name + 'seat', name, { scale: 2, dy: 8, ...alias('ready') })
+    prop(name + 'seat', name, {
+      scale: 1,
+      dy: 3,
+      ...alias('ready'),
+      routes: [{ input: 'interact', clip: 'bow' }],
+    })
   }
   prop('whale', 'whale', { routes: [{ input: 'interact', clip: 'alert' }] })
   prop('guest', 'pocket', { dy: -4, ...alias('ready') })
