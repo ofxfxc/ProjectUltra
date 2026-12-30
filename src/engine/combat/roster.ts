@@ -57,6 +57,11 @@ export function createEnemy(enemy: Enemy): EnemyState {
   })
   const acts = enemy.acts.map((act) => {
     requireStat(integer(act.mercy), act.name)
+    requireStat(act.when === undefined || typeof act.when === 'function', act.name)
+    requireStat(
+      act.lockedHint === undefined || (typeof act.lockedHint === 'string' && !!act.lockedHint.trim()),
+      act.name,
+    )
     requireStat(integer(act.cost ?? 0, 0, 100), act.name)
     return { ...act, helpers: act.helpers && act.helpers !== 'all' ? [...act.helpers] : act.helpers }
   })

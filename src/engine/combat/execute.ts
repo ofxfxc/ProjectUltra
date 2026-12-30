@@ -4,6 +4,7 @@ import type { ActionResult, BattleChange, Effect, Plan } from './model.ts'
 import type { BattleDraft } from './roster.ts'
 import { allyEffect, present, validateAct } from './rules.ts'
 import { departureSeal, modifier, support } from './status.ts'
+import { checkAct } from './condition.ts'
 import { strike } from './strike.ts'
 
 /** @brief 在草稿中结算一条指令，记录有序结果，失效目标不扣费。 */
@@ -47,6 +48,11 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
       ? [target]
       : []
   if (!targets.length) return report({ key: 'log.gone', values: { enemy: enemy.name } })
+  if (command.kind === 'act') {
+    const act = enemy.acts[command.index]
+    if (!checkAct(r, actor, target, act))
+      return report(act.lockedHint || { key: 'log.unavailable', values: { name: act.name } })
+  }
   const offering = command.kind === 'spare'
   const seal = offering ? departureSeal(enemy, 'spare') : undefined
   if (offering && !seal && enemy.mercy >= 100) {

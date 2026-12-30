@@ -230,7 +230,7 @@ export class Encounter {
     this.i18n = i18n
     this.attempt = retry.losses + 1
     this.assisted = !!retry.assisted
-    this.combat = prepareBattle(spec, heroes, items, i18n, retry)
+    this.combat = prepareBattle(spec, heroes, items, i18n, retry, this.events.diagnostics)
     this.notify = notify
     this.lifecycle = new Lifecycle(this)
     this.queue = new BattleLineup(

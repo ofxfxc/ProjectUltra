@@ -1,3 +1,5 @@
+import { checkAct } from './condition.ts'
+import type { Diagnostics } from '../events/diagnostics.ts'
 import { copyValue } from '../events/memory.ts'
 import { budget } from './tension.ts'
 import type { Act, Command, Plan } from './model.ts'
@@ -8,8 +10,10 @@ import { integer, present, canSupport, allyEffect } from './rules.ts'
 export class Orders {
   readonly queue: Plan[] = []
   private readonly roster: Roster
-  constructor(roster: Roster) {
+  private readonly diagnostics: Diagnostics
+  constructor(roster: Roster, diagnostics: Diagnostics) {
     this.roster = roster
+    this.diagnostics = diagnostics
   }
 
   private busy(i: number) {
@@ -45,6 +49,34 @@ export class Orders {
     return [...out]
   }
 
+  /** @brief 条件、助手、余额和延迟结算只检查一次。调用者可区分隐藏、提示和普通的资源不足。 */
+  actPick(target: number, index: number, data?: Command['data']) {
+    const actor = this.actor,
+      r = this.roster
+    if (actor < 0 || !integer(target) || !integer(index)) return
+    const enemy = r.foes[target],
+      act = enemy?.acts[index]
+    if (!act || !present(enemy) || !this.accepts(act, actor)) return
+    let locked: boolean
+    try {
+      locked = !checkAct(r, actor, target, act)
+    } catch (error) {
+      this.diagnostics.fault('act-condition', act.name, error, enemy.id ?? String(target))
+      return
+    }
+    if (locked && !act.lockedHint) return
+    const helpers = locked ? undefined : this.helpers(act, actor)
+    const plan = helpers
+      ? this.quote(
+          { kind: 'act', target, index, ...(data === undefined ? {} : { data }) },
+          actor,
+          helpers,
+          act.cost ?? 0,
+        )
+      : undefined
+    return { act, locked, plan }
+  }
+
   /** @brief 预览成功会产生完整的订单，失败不会变更队列或消耗任何资源。 */
   preview(command: Command): Plan | undefined {
     const actor = this.actor
@@ -55,7 +87,6 @@ export class Orders {
     const enemy = r.foes[target]
     const validEnemy = !!enemy && present(enemy)
     let cost = 0
-    let helpers: number[] = []
     switch (command.kind) {
       case 'defend':
         break
@@ -63,15 +94,8 @@ export class Orders {
       case 'spare':
         if (!validEnemy) return
         break
-      case 'act': {
-        if (!validEnemy || !integer(command.index, 0, enemy.acts.length - 1)) return
-        const act = enemy.acts[command.index]
-        const group = this.helpers(act, actor)
-        if (!group) return
-        helpers = group
-        cost = act.cost ?? 0
-        break
-      }
+      case 'act':
+        return this.actPick(target, command.index, command.data)?.plan
       case 'item':
         if (this.availableItem(command.index) < 1 || !r.heroes[target] || r.heroes[target].reserve)
           return
@@ -101,6 +125,10 @@ export class Orders {
       default:
         return
     }
+    return this.quote(command, actor, [], cost)
+  }
+  private quote(command: Command, actor: number, helpers: number[], cost: number): Plan | undefined {
+    const r = this.roster
     if (cost > this.availableTP) return
     try {
       const snapshot = { ...command }

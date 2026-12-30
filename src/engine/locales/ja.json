@@ -34,6 +34,7 @@
   "log.miss": "{hero}の攻撃は外れた。",
   "log.dodge": "{enemy}はかわした。",
   "log.pacify": "{enemy}は静かに眠りについた。",
+  "log.unavailable": "今は「{name}」を使えない。",
   "log.noEffect": "{name}で消せる効果がない。",
   "log.sealed": "{enemy}は「{reason}」で帰れない。",
   "hint.seal.spare": "{reason}・見逃せない",

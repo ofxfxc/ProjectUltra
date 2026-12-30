@@ -109,11 +109,18 @@ export interface ActContext {
   enemies: readonly Readonly<EnemyState>[]
 }
 
+/** @brief 行动条件只读选令和执行两次都能观察到的数据，不读取小游戏成绩或预订的帮手。 */
+export type ActCheck = Readonly<Omit<ActContext, 'helpers' | 'data'>>
+
 /** @brief 可编程行动。默认使用固定饶恕值，执行时可按当前角色和目标状态返回修正值。 */
 export interface Act {
   name: string
   mercy: number
   hint?: string
+  /** @brief 无副作用的同步条件，预览与实际执行分别检查。执行时失效将跳过本次行动，保留资源。 */
+  when?: (actor: Readonly<HeroState>, target: Readonly<EnemyState>, context: ActCheck) => boolean
+  /** @brief 条件未满足时，保留灰色选项并展示本提示。省略则隐藏该行，原有行动索引保持不变。 */
+  lockedHint?: string
   /** @brief 限定发起者。 */
   by?: MemberRef
   /** @brief 合同行动预定队友的本轮指令，all 需要全员存活且空闲。 */

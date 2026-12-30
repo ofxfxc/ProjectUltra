@@ -34,6 +34,7 @@
   "log.miss": "{hero} missed.",
   "log.dodge": "{enemy} dodged.",
   "log.pacify": "{enemy} drifted off peacefully.",
+  "log.unavailable": "You can no longer use {name}.",
   "log.noEffect": "Nothing for {name} to remove.",
   "log.sealed": "{reason} keeps {enemy} here.",
   "hint.seal.spare": "{reason} · No SPARE",

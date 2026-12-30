@@ -1,5 +1,6 @@
 /** @file 不依赖图形、时钟或输入设备的多角色回合战斗核心。 */
 
+import { Diagnostics } from './events/diagnostics.ts'
 import { I18n, type Text } from './i18n.ts'
 import type {
   Hero,
@@ -51,6 +52,8 @@ export class Combat {
   private readonly orders: Orders
   private state: CombatPhase = 'plan'
   readonly i18n: I18n
+  /** @brief 当前战斗的脚本诊断。Encounter 创建的战斗与其事件总线共享记录。 */
+  readonly diagnostics: Diagnostics
   private readonly instances: EnemyAgent[]
   private deploying = false
   /** @brief 原始索引不变的敌方实例，增援只在末尾追加。 */
@@ -72,6 +75,7 @@ export class Combat {
    * @param enemies 初始敌人，生命必须大于零。
    * @param items 初始道具列表。
    * @param tp 初始 TP，取值为 0 至 100 的整数。
+   * @param diagnostics 选令时的脚本错误接收器。遭遇默认传入事件总线的诊断记录。
    * @throws RangeError 任一阵营为空、数值越界或魔法混用了双方目标。
    */
   constructor(
@@ -81,10 +85,12 @@ export class Combat {
     tp = 0,
     i18n = new I18n(),
     rules: BattleRules = {},
+    diagnostics = new Diagnostics(),
   ) {
     this.i18n = i18n
+    this.diagnostics = diagnostics
     this.roster = new Roster(party, enemies, items, tp, rules)
-    this.orders = new Orders(this.roster)
+    this.orders = new Orders(this.roster, diagnostics)
     const used = new Set<string>()
     this.instances = this.enemies.map((enemy, index) => {
       let id = enemy.id || 'enemy-' + index
@@ -198,6 +204,14 @@ export class Combat {
   /** @brief 判断当前队员是否拥有这项行动，尚未考虑资源或队友能否配合。 */
   offers(act: Act) {
     return this.actor >= 0 && this.orders.accepts(act, this.actor)
+  }
+
+  /** @brief 按固定索引读取一项行动。隐藏项返回 undefined，locked 指条件未满足，disabled 还包括资源和队友不足。 */
+  actOption(target: number, index: number) {
+    if (this.state !== 'plan') return
+    const pick = this.orders.actPick(target, index)
+    if (!pick) return
+    return { act: pick.act, locked: pick.locked, disabled: !pick.plan }
   }
 
   /** @brief 解析需要配合的队友列表，未加入队伍的引用不会指向其他角色。 */

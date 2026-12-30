@@ -85,7 +85,8 @@ export function options(
   if (stage === 'detail') {
     if (action === 'act')
       return b.enemies[target].acts.flatMap((a, id) => {
-        if (!b.offers(a)) return []
+        const pick = b.actOption(target, id)
+        if (!pick) return []
         const helpers = b.assistants(a)
         const names = helpers.map((i) => tr.resolve(b.party[i].name)).join(' + ')
         const hint = [
@@ -99,10 +100,11 @@ export function options(
           {
             id,
             text: tr.resolve(a.name),
-            hint,
+            hint: pick.locked && a.lockedHint ? tr.resolve(a.lockedHint) : hint,
             helpers,
             cost: a.cost,
-            disabled: !b.canPlan({ kind: 'act', target: target, index: id }),
+            ...(pick.locked && a.lockedHint && { lockHint: a.lockedHint }),
+            disabled: pick.disabled,
           },
         ]
       })
