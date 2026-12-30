@@ -43,6 +43,8 @@ export interface MenuFrame {
   suspend?: boolean
   /** @brief 暂时封锁某些指令。可用 protectedAction 指定例外。 */
   locked?: readonly Command['kind'][]
+  /** @brief 随封锁生效的指令说明，可提供词典键或带参数的消息。 */
+  lockHints?: Partial<Record<Command['kind'], Text>>
   /** @brief 按显示索引平移指令或目标。 */
   offsets?: readonly Point[]
   boxes?: readonly (ButtonBox | undefined)[]
@@ -86,7 +88,8 @@ export function rearrange(raw: Option[], frame: MenuFrame) {
     const opt = raw[actions.indexOf(key)]
     if (!opt) return []
     if (key === (frame.protectedAction ?? 'defend') || !frame.locked?.includes(key)) return [opt]
-    return [{ ...opt, disabled: true }]
+    const lockHint = frame.lockHints?.[key]
+    return [{ ...opt, disabled: true, ...(lockHint === undefined ? {} : { lockHint }) }]
   })
 }
 
@@ -188,6 +191,13 @@ function validate(frame: MenuFrame) {
     throw new RangeError('菜单保留指令无效')
   for (const key of [...(frame.order ?? []), ...(frame.locked ?? [])])
     if (!actions.includes(key)) throw new RangeError('无效的指令 ' + key)
+  for (const [key, value] of Object.entries(frame.lockHints ?? {})) {
+    if (
+      !actions.includes(key as Command['kind']) ||
+      (typeof value !== 'string' && (typeof value?.key !== 'string' || !value.key))
+    )
+      throw new RangeError('无效的封锁理由 ' + key)
+  }
   for (const offset of frame.offsets ?? [])
     if (offset && ![offset.x, offset.y].every(Number.isFinite)) throw new RangeError('无效的指令偏移')
   for (const box of frame.boxes ?? []) {

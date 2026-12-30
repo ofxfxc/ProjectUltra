@@ -24,6 +24,8 @@ export interface CommandNode {
   command?: NativeAction
   children?: CommandSource
   visible?: (ctx: CommandContext) => boolean
+  /** @brief 入口暂不可用时告知原因，可随命令树变化。 */
+  lockHint?: Text
   disabled?: boolean | ((ctx: CommandContext) => boolean)
   /** @brief 返回 true 让图标与提示高亮。省略时继承内置行为，false 关闭。 */
   highlight?: boolean | ((ctx: CommandContext) => boolean)
@@ -114,7 +116,10 @@ export class CommandTree {
         const disabled = typeof node.disabled === 'function' ? node.disabled(ctx) : node.disabled
         if (disabled ?? native?.disabled ?? (!node.command && !node.children && !node.run))
           option.disabled = true
-        if (!option.disabled) {
+        if (option.disabled) {
+          const message = node.lockHint ?? native?.lockHint
+          if (message !== undefined) option.lockHint = message
+        } else {
           try {
             const hint = typeof node.highlight === 'function' ? node.highlight(ctx) : node.highlight
             synchronous(hint)

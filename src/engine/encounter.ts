@@ -39,7 +39,7 @@ export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/ti
 export { castPose, sampleCast, type CastTiming, type CastPose } from './encounter/cast.ts'
 import { beat, cues, cuePoints } from './encounter/playback.ts'
 export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
-import { I18n } from './i18n.ts'
+import { I18n, type Text } from './i18n.ts'
 import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
 export {
   layout,
@@ -139,7 +139,7 @@ export class Encounter {
     return this.opposition.previous
   }
   readonly i18n: I18n
-  private warning = ''
+  private warning: Text = ''
   /** @brief 当前选令提示。 */
   get message() {
     return this.i18n.resolve(this.warning)
@@ -581,7 +581,8 @@ export class Encounter {
         if (!candidate) return
         const { row, opt } = candidate
         if (opt.disabled) {
-          this.warning = stage === 'command' || stage === 'branch' ? '@error.locked' : '@error.team'
+          this.warning =
+            opt.lockHint ?? (stage === 'command' || stage === 'branch' ? '@error.locked' : '@error.team')
           this.notify('error')
           return
         }

@@ -81,6 +81,8 @@ export interface Option {
   text: string
   hint: string
   disabled?: boolean
+  /** @brief 仅在禁用时显示的原因。未设置时使用默认提示。 */
+  lockHint?: Text
   helpers?: readonly number[]
   /** @brief 渲染消耗预览，不在此扣费。 */
   cost?: number

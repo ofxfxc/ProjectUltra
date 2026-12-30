@@ -190,3 +190,28 @@ test('指令高亮回调抛错时其它菜单保留。显式关闭可以盖过�
   assert.ok(b.options.every((o) => !o.highlight))
   assert.ok(b.events.diagnostics.issues.some((i) => i.site === 'wait.highlight'))
 })
+
+test('禁令说明跟随菜单和语言，可由子项覆盖。保护、撤销和误按都不会泄漏到下一次操作', () => {
+  let line = 'One turn.'
+  const b = make({
+    commands: ['attack', { key: 'fork', command: 'attack', lockHint: 'Wait.' }, 'defend'],
+    menu: () => ({ locked: ['attack', 'defend'], lockHints: { attack: line, defend: 'Not here.' } }),
+  })
+  const events = []
+  b.scope.on('menu:change', ({ data }) => events.push(data))
+  step(b)
+  const rows = () => menuReadout(b).entries
+  assert.equal(rows()[0].lockHint, line)
+  assert.equal(rows()[1].lockHint, 'Wait.')
+  assert.equal(rows()[2].lockHint, undefined)
+  b.choose(0)
+  assert.equal(b.message, line)
+  line = '@error.locked'
+  step(b)
+  assert.equal(events.at(-1).changes.length, 1)
+  assert.equal(events.at(-1).changes[0].after.lockHint, b.i18n.t('error.locked'))
+  b.choose(1)
+  assert.equal(b.message, 'Wait.')
+  b.choose(2)
+  assert.notEqual(b.stage, 'command')
+})

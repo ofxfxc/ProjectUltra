@@ -154,7 +154,7 @@ function button(c: Ink, b: Encounter, slot: MenuButton, time: number) {
   const { opt, index, x, w, h, y } = slot
   const focus = b.cursor === index
   c.save()
-  if (opt.disabled) c.globalAlpha = 0.48
+  if (opt.disabled) c.globalAlpha = focus ? 0.85 : 0.48
   c.beginPath()
   c.rect(x, y, w, h)
   c.clip()
@@ -165,14 +165,16 @@ function button(c: Ink, b: Encounter, slot: MenuButton, time: number) {
     const icon = opt.helpers?.length ? (opt.helpers.length > 1 ? '++ ' : '+ ') : ''
     text(c, icon + opt.text, x + 34, cy, Math.min(h - 4, 24), tint, 'left', w - 42)
   } else {
-    const edge = signal(opt, time) ? '#fff' : focus ? '#ffed3e' : orange
+    const edge =
+      opt.disabled && focus ? '#ff7a77' : signal(opt, time) ? '#fff' : focus ? '#ffed3e' : orange
     const cx = x + Math.floor(w / 2)
     c.fillStyle = edge
     c.fillRect(x + 2, y, w - 4, h)
     c.fillRect(x, y + 2, w, h - 4)
-    c.fillStyle = focus ? (signal(opt, time) ? '#fff' : '#fff11c') : '#000'
+    c.fillStyle =
+      opt.disabled && focus ? '#4f182f' : focus ? (signal(opt, time) ? '#fff' : '#fff11c') : '#000'
     c.fillRect(x + 2, y + 2, w - 4, h - 4)
-    const ink = focus ? '#050307' : edge
+    const ink = opt.disabled && focus ? '#fff2e7' : focus ? '#050307' : edge
     const symbol = opt.icon
     const glyph =
       typeof symbol === 'string' ? icons[actionKinds.indexOf(symbol)] : (symbol ?? icons[opt.id])
@@ -241,20 +243,43 @@ function footer(c: Ink, b: Encounter, time: number) {
   const opt = options[b.cursor]
   const back = b.stage !== 'command' || b.combat.plans.length > 0
   const fault = b.message
+  const locked =
+    opt?.disabled && (b.stage === 'command' || b.stage === 'branch')
+      ? b.i18n.resolve(opt.lockHint ?? '@error.locked')
+      : ''
   if (b.stage === 'command') {
     const flavor = b.i18n.resolve(b.menu.hint ?? b.spec.flavor ?? '')
-    const line = fault || flavor || opt?.hint || ''
+    const description = locked || opt?.hint || ''
+    const line = fault || flavor || description
     text(c, '*', 21, 355, 24, white, 'left')
     text(c, line, 47, 355, 24, fault ? '#ff786a' : white, 'left', 692)
-    text(c, opt?.text ?? '', 47, 398, 24, signal(opt, time) ? '#fff' : orange, 'left', 105)
-    text(c, flavor ? (opt?.hint ?? '') : '', 163, 398, 18, white, 'left', options.length > 6 ? 312 : 410)
+    text(
+      c,
+      opt?.text ?? '',
+      47,
+      398,
+      24,
+      opt?.disabled ? '#ff8981' : signal(opt, time) ? '#fff' : orange,
+      'left',
+      105,
+    )
+    text(
+      c,
+      line !== description ? description : '',
+      163,
+      398,
+      18,
+      locked ? '#ff8981' : white,
+      'left',
+      options.length > 6 ? 312 : 410,
+    )
     if (options.length > 6)
       text(c, '◀ ' + (b.page + 1) + '/' + Math.ceil(options.length / 6) + ' ▶', 536, 398, 16, orange)
-    text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
+    if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
   } else {
     c.fillStyle = '#574068'
     c.fillRect(475, 338, 2, 80)
-    const hint = fault || opt?.hint || ''
+    const hint = fault || locked || opt?.hint || ''
     const pages = measureHint(c, hint)
     const lines = pages[Math.floor(b.elapsed / 2.4) % pages.length]
     for (let i = 0; i < 3; i++)
@@ -268,7 +293,9 @@ function footer(c: Ink, b: Encounter, time: number) {
         17,
         orange,
       )
-    else text(c, b.i18n.t('ui.ok'), 492, 409, 16, orange, 'left')
+    else if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), 492, 409, 16, orange, 'left')
+    else if (opt.cost && opt.cost > b.combat.availableTP)
+      text(c, 'TP −' + (opt.cost - b.combat.availableTP), 492, 409, 16, '#ff8981', 'left')
   }
   if (back)
     text(c, b.i18n.t('ui.back'), 737, b.stage === 'command' ? 398 : 409, 16, '#ddd3f1', 'right', 84)
