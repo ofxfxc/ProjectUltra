@@ -84,7 +84,7 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
     const { tr, draft } = book
     if (language !== draft.locale) {
       language = draft.locale
-      const name = tr(('look.' + key) as Label)
+      const name = tr((part === 'list' && key === 'muted' ? 'look.disabled' : 'look.' + key) as Label)
       setText(heading, name)
       hint(reset, tr('lookInherit') + ' · ' + name)
       if (field.kind === 'choice') options(list, field.values, (v) => tr(('value.' + v) as Label))
@@ -102,7 +102,7 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
       setText(
         output,
         raw +
-          (key === 'captionSeconds'
+          (key === 'captionSeconds' || key === 'hintSeconds'
             ? ' s'
             : key === 'goalPercent'
               ? '%'

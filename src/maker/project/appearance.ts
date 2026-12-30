@@ -9,6 +9,7 @@ import { castRules, members, type PersonalLook } from './members.ts'
 /** @brief 分开判断说话人和选敌行，不用当前光标代替正在绘制的对象。 */
 function subject(draft: Draft, row: LookContext) {
   if (!hasLineup(draft, row.battle.id)) return
+  if (row.part === 'list') return row.owner
   if (row.part === 'target') return row.target.side === 'enemy' ? row.target.id : undefined
   if (row.part === 'bubble') return row.battle.combat.agents[row.line.source]?.id
 }
@@ -22,6 +23,7 @@ export function appearance(draft: Draft): Plugin | undefined {
     if (!value) continue
     const patch: PersonalLook = {}
     if (value.bubble) patch.bubble = { ...look?.bubble, ...value.bubble }
+    if (value.list) patch.list = { ...look?.list, ...value.list }
     if (value.target) patch.target = { ...look?.target, ...value.target }
     personal.set(key, patch)
   }
@@ -50,7 +52,7 @@ export function appearance(draft: Draft): Plugin | undefined {
           priority: -10,
           when: personal.size
             ? (row) => {
-                if (row.part !== 'bubble' && row.part !== 'target') return true
+                if (row.part !== 'bubble' && row.part !== 'target' && row.part !== 'list') return true
                 const id = subject(draft, row)
                 return !id || !personal.get(id)?.[row.part]
               }

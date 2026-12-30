@@ -72,3 +72,40 @@ test('未出场的角色只在取景时临时替换名单。状态预览不需�
     assert.equal(targetReadout(b).statuses[0].seal, 'peace')
   })
 })
+
+test('行动样式按目标继承。满足条件、替换队员、目录翻页不改变法术、物品或正式战斗', async () => {
+  const { LookSample } = await import('../src/maker/editor/sample.ts')
+  const { styles } = await import('../src/player/index.ts')
+  const d = scene()
+  d.localLook = { list: { helpers: 'marks', price: '#aaccff' } }
+  d.look = { list: { prices: 'both', price: '#bb0066' } }
+  const before = structuredClone(d)
+  const sample = new LookSample()
+  sample.part = 'list'
+  sample.at.list = 11
+  sample.list.index = 1
+  sample.inspect(d, (b) => {
+    const view = b.options[b.cursor]
+    assert.equal(b.stage, 'detail')
+    assert.equal(view.id, 1)
+    assert.equal(view.owner, 'enemy-0')
+    assert.equal(b.combat.actor, 1)
+    assert.equal(view.obstacle.needed, 5)
+    const look = styles.list.resolve(b.events, {}, { battle: b, owner: view.owner })
+    assert.equal(look.price, '#aaccff')
+    assert.equal(look.prices, 'both')
+    assert.equal(look.helpers, 'marks')
+  })
+  for (const kind of ['magic', 'item']) {
+    sample.list.reset(kind)
+    sample.inspect(d, (b) => {
+      assert.equal(b.stage, 'detail')
+      assert.ok(sample.list.names.length > 0)
+      assert.equal(b.options[0].owner, undefined)
+      const look = styles.list.resolve(b.events, {}, { battle: b })
+      assert.equal(look.price, '#bb0066')
+      assert.equal(look.helpers, undefined)
+    })
+  }
+  assert.deepEqual(d, before)
+})

@@ -138,7 +138,7 @@ export function describeEntry(view: ListView, clipped = false) {
   const lineHeight = limit(style.lineHeight, size + 2, size, 30)
   const rows = Math.max(1, Math.floor(60 / lineHeight))
   const pages = measure(view, hint, size, rows)
-  const clock = notePage(c, b, hint, pages.length, style.hintSeconds ?? 2.4)
+  const clock = notePage(c, b, hint, pages.length, style.hintSeconds ?? 3)
   const page = style.hintPage === undefined ? clock.page : limit(style.hintPage, 0, 0, pages.length - 1)
   const rect = { x: 474, y: 330, w: 290, h: 98 }
   const panel = {

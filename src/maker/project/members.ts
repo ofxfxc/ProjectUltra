@@ -19,8 +19,8 @@ export type Part = { direction: (typeof entrances)[number]; delay: number; shift
 /** @brief 默认站位上的偏移、多人及独处时的显示百分比、留白半径与换位毫秒。 */
 export const defaultBlocking = { dx: 0, dy: 0, size: 100, alone: 100, edge: 116, travel: 240 }
 export type Blocking = Partial<typeof defaultBlocking>
-/** @brief 角色私有的选敌行和对白样式。缺失字段从全局主题逐项继承。 */
-export type PersonalLook = Pick<BattleLook, 'target' | 'bubble'>
+/** @brief 角色私有的选敌行、行动列表和对白样式。缺失字段从全局主题逐项继承。 */
+export type PersonalLook = Pick<BattleLook, 'target' | 'bubble' | 'list'>
 
 /** @brief 选招、台词、声音与弹幕起点都属于单个角色。 */
 export interface Role {

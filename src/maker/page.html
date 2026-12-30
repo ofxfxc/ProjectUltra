@@ -132,6 +132,28 @@
               </label>
             </div>
           </div>
+          <div id="list-preview" hidden>
+            <div id="list-fields">
+              <label>
+                <span data-t="preview.listSource"></span>
+                <select id="list-source">
+                  <option value="act" data-t="preview.actKind"></option>
+                  <option value="magic" data-t="preview.magicKind"></option>
+                  <option value="item" data-t="preview.itemKind"></option>
+                </select>
+              </label>
+              <label>
+                <span data-t="preview.listAction"></span>
+                <select id="list-entry"></select>
+              </label>
+            </div>
+            <small id="list-preview-tip" data-t="preview.listTip"></small>
+            <div id="list-note-box" hidden>
+              <label for="list-note" data-t="preview.listPage"></label>
+              <input type="range" id="list-note" min="1" />
+              <output for="list-note" id="list-note-text"></output>
+            </div>
+          </div>
           <div id="target-preview" hidden>
             <label id="look-phase-box" hidden>
               <span data-t="gate.sample"></span>
@@ -312,6 +334,7 @@
           <div id="look-parts" role="group" data-hint="lookParts">
             <button data-look="gauge" data-t="look.gauge"></button>
             <button data-look="target" data-t="look.target"></button>
+            <button data-look="list" data-t="look.list"></button>
             <button data-look="strike" data-t="look.strike"></button>
             <button data-look="bubble" data-t="look.bubble"></button>
           </div>

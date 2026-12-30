@@ -1,6 +1,7 @@
 /** @file 把一份外观装到共享画笔。判定、目标、消耗、时间和气泡分页仍来自真实战斗。 */
 import type { GameScope, Encounter, SpeechFrame } from '../../engine/index.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
+import type { ListRow } from '../battle/entries.ts'
 import type { StrikeContext, StrikeStyle } from '../battle/timing.ts'
 import type { TargetRow, TargetStyle, TargetMeter } from '../battle/targets.ts'
 import type { TensionView } from '../battle/gauge.ts'
@@ -10,6 +11,7 @@ import { readBattleLook, type BattleLook } from './model.ts'
 /** @brief 每次绘制前可按当前行、发言人、目标或预算判断是否启用。 */
 export type LookContext =
   | ({ part: 'gauge' } & Pick<TensionView, 'battle' | 'time' | 'readout'>)
+  | ({ part: 'list' } & ListRow)
   | ({ part: 'target' } & TargetRow)
   | ({ part: 'strike' } & StrikeContext)
   | { part: 'bubble'; battle: Encounter; line: SpeechFrame }
@@ -81,7 +83,7 @@ export function applyBattleLook(owner: GameScope, look: BattleLook, options: Loo
   const { when: test, priority = 0 } = options
   if (!Number.isFinite(priority) || (test !== undefined && typeof test !== 'function'))
     throw new TypeError('look.options')
-  const { gauge, target, strike, bubble } = readBattleLook(look)
+  const { gauge, target, list, strike, bubble } = readBattleLook(look)
   const when =
     test &&
     ((context: LookContext) => {
@@ -101,6 +103,12 @@ export function applyBattleLook(owner: GameScope, look: BattleLook, options: Loo
     styles.target.patch(
       scope,
       (s, row) => (!when || when({ part: 'target', ...row }) ? restyleTarget(s, row, target) : s),
+      priority,
+    )
+  if (list)
+    styles.list.patch(
+      scope,
+      (s, row) => (!when || when({ part: 'list', ...row }) ? { ...s, ...list } : s),
       priority,
     )
   if (strike)

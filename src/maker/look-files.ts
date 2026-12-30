@@ -40,6 +40,7 @@ export function lookModule({ id, look }: Pick<Draft, 'id' | 'look'>, subject?: s
           '    setup: scope => kit.applyBattleLook(scope, look, {',
           '      when(row) {',
           '        const id = ' + JSON.stringify(subject),
+          '        if (row.part === "list") return row.owner === id',
           '        if (row.part === "target") return row.target.side === "enemy" && row.target.id === id',
           '        return row.part === "bubble" && row.battle.combat.agents[row.line.source]?.id === id',
           '      },',

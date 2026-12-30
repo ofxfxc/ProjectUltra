@@ -2,6 +2,7 @@
 import { lookFields, type LookPart } from '../../player/index.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
 import { phaseLimits, stageAwareness } from './phase-sample.ts'
+import { listPanel } from './list-panel.ts'
 import { blockingPanel } from './blocking.ts'
 import { lookField } from './look-field.ts'
 import type { Session } from './state.ts'
@@ -23,6 +24,7 @@ function legible(fg: string, bg: string) {
 /** @brief 运行完整试战之前，可以在同一画布上调整开销、目标、攻击位置和对白页。 */
 export class LookEditor {
   private readonly session: Session
+  private readonly list: ReturnType<typeof listPanel>
   private readonly blocking: () => void
   private part?: LookPart
   private controls: ReturnType<typeof lookField>[] = []
@@ -30,6 +32,7 @@ export class LookEditor {
 
   constructor(s: Session) {
     this.session = s
+    this.list = listPanel(s)
     this.blocking = blockingPanel(s)
     for (const tab of this.tabs)
       tab.onclick = () => {
@@ -97,13 +100,14 @@ export class LookEditor {
 
   draw() {
     this.blocking()
+    this.list.draw()
     const { draft, sample, tr } = this.session
     const role = this.session.role()
     const { part } = sample
     const s = this.session,
       edited = s.look()
     const personal = s.individual()
-    el('look-scope-row').hidden = part !== 'target' && part !== 'bubble'
+    el('look-scope-row').hidden = part !== 'target' && part !== 'bubble' && part !== 'list'
     el('look-local-info').hidden = !personal
     const name = role.lines[draft.locale].moth || s.foe
     setText(el('look-one'), tr('scope.one') + ' · ' + name)
@@ -205,6 +209,7 @@ export class LookEditor {
   }
 
   preview(pages: number) {
+    this.list.preview()
     const { sample, tr } = this.session
     const { part } = sample
     const showNotes = part === 'target' && pages > 1

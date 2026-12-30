@@ -97,9 +97,9 @@ export class Session {
   }
   foe = firstId
   personal = false
-  /** @brief 选敌与气泡可绑定单人。其它组件仍只编辑全局外观。 */
+  /** @brief 选敌、行动列表与气泡可绑定单人。其它组件仍只编辑全局外观。 */
   individual(part: LookPart = this.sample.part) {
-    return this.personal && (part === 'target' || part === 'bubble')
+    return this.personal && (part === 'target' || part === 'bubble' || part === 'list')
   }
   look(draft = this.draft, part: LookPart = this.sample.part): BattleLook | undefined {
     return this.individual(part) ? this.role(draft).localLook : draft.look
@@ -121,6 +121,8 @@ export class Session {
     this.sample.sealed = false
     this.sample.speakerRule = 0
     this.sample.at.bubble = 1
+    this.sample.list.reset()
+    this.sample.captionPage = 1
   }
   get score() {
     return this.draft.waves[this.index]

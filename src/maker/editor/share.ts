@@ -103,7 +103,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
       if (owner) {
         delete look.gauge
         delete look.strike
-        if (!look.bubble && !look.target) {
+        if (!look.bubble && !look.target && !look.list) {
           setText(issueBox, s.tr('scope.empty'))
           issueBox.hidden = false
           return

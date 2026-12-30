@@ -13,6 +13,7 @@ import {
 } from '../../player/index.ts'
 import { castSample, type ActFocus } from './act-sample.ts'
 import { phaseLimits, stageEffects } from './phase-sample.ts'
+import { ListSample } from './list-sample.ts'
 import { GaugeSample } from './gauge-sample.ts'
 import { motion } from '../../player/effects/motion.ts'
 import { firstBattle, hasLineup, onstage } from '../project/lineups.ts'
@@ -42,6 +43,7 @@ export class LookSample {
   sealed = false
   action?: ActFocus
   readonly gauge = new GaugeSample()
+  readonly list = new ListSample()
   alone = false
   showAnchors = false
   readonly anchors: { id: string; x: number; y: number; scale: number }[] = []
@@ -50,7 +52,7 @@ export class LookSample {
   health(maximum: number) {
     return Math.max(1, Math.min(maximum, this.remaining ?? maximum))
   }
-  at: Record<LookPart, number> = { gauge: 62, target: 42, strike: 70, bubble: 1 }
+  at: Record<LookPart, number> = { gauge: 62, target: 42, list: 24, strike: 70, bubble: 1 }
 
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
@@ -76,9 +78,10 @@ export class LookSample {
         : draft,
     )
     const scene = project.encounters[id]
-    scene.tp = this.at.gauge
+    scene.tp = this.part === 'list' ? this.at.list : this.at.gauge
     // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
-    if (this.part === 'target' || this.part === 'bubble') scene.rules = { ...scene.rules, defendTP: 0 }
+    if (this.part === 'target' || this.part === 'bubble' || this.part === 'list')
+      scene.rules = { ...scene.rules, defendTP: 0 }
     scene.enemies = scene.enemies.map((e, i) => ({
       ...e,
       moves: undefined,
@@ -110,7 +113,8 @@ export class LookSample {
       const battle = game.encounter(id)
       if (this.part === 'target' && rule?.notice)
         showNotices(battle.scope, draft, { actor: key, rule: rule.id })
-      this.arrange(battle, index)
+      if (this.part === 'list') this.list.open(battle, draft, key, index)
+      else this.arrange(battle, index)
       return render(battle)
     } finally {
       game.dispose()
