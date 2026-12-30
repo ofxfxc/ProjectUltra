@@ -35,8 +35,7 @@ export function appearance(draft: Draft, preview?: LookPreview): Plugin | undefi
         )
       if (notices) showNotices(scope, draft)
       if (!look && !personal.length && !changes) return
-      const stack = new BattleLookStack(scope, -10)
-      scope.provide('pier/looks', stack)
+      const stack = BattleLookStack.forGame(scope.game)
       if (look) stack.add(scope, look)
       for (const row of personal)
         stack.add(scope, row.look, {

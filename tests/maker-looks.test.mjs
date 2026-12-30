@@ -217,3 +217,45 @@ test('预演招式时个人和全场样式都能覆盖。导出的独立插件�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('空白工程加载整场和个人外观。无论装入顺序，单人可重新揭开 HP，移除后返回整场掩码', async () => {
+  const kit = pluginKit()
+  const { BattleLookStack } = kit
+  const d = fresh()
+  const read = async (look, key) => {
+    const src = lookModule({ id: d.id, look }, key)
+    return (await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(src))).default(kit)
+  }
+  const hidden = await read({ target: { columns: 'names' } })
+  const personal = await read({ target: { columns: 'native', readout: 'hp' } }, 'enemy-0')
+  const game = makeGame(d)
+  for (const order of [
+    [hidden, personal],
+    [personal, hidden],
+  ]) {
+    const g = new Game(game)
+    const battle = g.encounter('dusk')
+    const view = (id) =>
+      styles.target.resolve(
+        battle.events,
+        { meters: [{ id: 'hp', title: 'HP', fraction: 0.5, text: '50%', empty: '#000', fill: '#aaa' }] },
+        { battle, target: { id, side: 'enemy', hp: 4, maxHp: 8 } },
+      ).meters
+    assert.deepEqual(
+      g.plugins.install(...order),
+      order.map((m) => m.id),
+    )
+    const stack = BattleLookStack.forGame(g)
+    assert.equal(stack.size, 2)
+    assert.equal(view('enemy-0')[0].text, '4/8')
+    assert.deepEqual(view('enemy-1'), [])
+    assert.ok(g.plugins.uninstall(personal.id))
+    assert.deepEqual(view('enemy-0'), [])
+    assert.ok(g.plugins.uninstall(hidden.id))
+    assert.equal(view('enemy-0')[0].text, '50%')
+    assert.equal(stack.size, 0)
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+    assert.throws(() => BattleLookStack.forGame(g), /disposed/)
+  }
+})

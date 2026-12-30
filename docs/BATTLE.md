@@ -602,8 +602,7 @@ export const rain: Plugin = {
   id: 'harbour/rain',
   api: 1,
   setup(api) {
-    const stack = api.game.plugins.service<BattleLookStack>('pier/looks')
-      ?? new BattleLookStack(api)
+    const stack = BattleLookStack.forGame(api.game)
     api.forMoves(({ agent, intents, scope, battle }) => {
       if (agent.id !== 'enemy-0' || !intents.some(i => i.move === 'rule-1')) return
       stack.add(scope, {
