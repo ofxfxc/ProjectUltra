@@ -8,6 +8,10 @@ export interface DialogueStyle extends Typeface {
   bounds?: Partial<Rect>
   /** @brief 在上、下方选择遮挡面积较小的一侧。矩形用屏幕像素表示，显式 bounds.y 优先。 */
   avoid?: readonly Readonly<Rect>[]
+  /** @brief 按给定顺序优先避开关键部位，如说话者与主角的脸。空间不足时边距可缩至 6 像素。 */
+  focus?: readonly Readonly<Rect>[]
+  /** @brief column 保留头像周围留白，face 严格裁切，visible 给自定义演出越界绘制。 */
+  portraitOverflow?: 'column' | 'face' | 'visible'
   /** @brief 均衡每个手动断行内部的短段。默认开启，false 沿用逐行填满。 */
   balance?: boolean
   portraitSize?: number
@@ -48,6 +52,7 @@ export interface DialoguePanel {
 export interface DialogueLayout {
   bounds: Rect
   face?: Rect
+  portraitClip?: Rect
   left: number
   right: number
   nameY: number
@@ -60,22 +65,32 @@ export interface DialogueLayout {
   buttons: ChoiceArea[]
 }
 
-/** @brief 累计与角色矩形重叠的面积。同分时保留顶部，避免在两侧来回闪动。 */
-function dock(x: number, w: number, h: number, areas: DialogueStyle['avoid']) {
+/** @brief 先依次比较关键区域，再比较普通遮挡面积。同分时保留标准边距，最后才压缩边距。 */
+function dock(x: number, w: number, h: number, style: DialogueStyle) {
   const top = Math.min(21, Math.floor((432 - h) / 2))
-  if (!Array.isArray(areas) || !areas.length) return 21
-  const bottom = 432 - top - h
-  const cost = (y: number) => {
-    let occupied = 0
-    for (const a of areas) {
-      if (!a || ![a.x, a.y, a.w, a.h].every(Number.isFinite)) continue
-      const width = Math.max(0, Math.min(x + w, a.x + a.w) - Math.max(x, a.x))
-      const height = Math.max(0, Math.min(y + h, a.y + a.h) - Math.max(y, a.y))
-      occupied += width * height
-    }
-    return occupied
+  const avoid = Array.isArray(style.avoid) ? style.avoid : []
+  const focus = Array.isArray(style.focus) ? style.focus : []
+  if (!avoid.length && !focus.length) return 21
+  function cost(y: number, a: Rect) {
+    if (!a || ![a.x, a.y, a.w, a.h].every(Number.isFinite)) return 0
+    return (
+      Math.max(0, Math.min(x + w, a.x + a.w) - Math.max(x, a.x)) *
+      Math.max(0, Math.min(y + h, a.y + a.h) - Math.max(y, a.y))
+    )
   }
-  return cost(bottom) < cost(top) ? bottom : top
+  let best = top
+  const better = (y: number) => {
+    for (const rect of focus) {
+      const d = cost(y, rect) - cost(best, rect)
+      if (d) return d < 0
+    }
+    let d = 0
+    for (const rect of avoid) d += cost(y, rect) - cost(best, rect)
+    return d < 0
+  }
+  for (const y of [432 - top - h, ...(focus.length && top > 6 ? [6, 432 - 6 - h] : [])])
+    if (better(y)) best = y
+  return best
 }
 
 /** @brief 为对话、肖像和选择行分配空间，触摸命中与实际画面共享结果。 */
@@ -88,7 +103,7 @@ export function layoutDialogue(
   const w = limit(box?.w, 688, 256, 768),
     h = limit(box?.h, 178, 128, 432)
   const x = limit(box?.x, (768 - w) / 2, 0, 768 - w),
-    y = limit(box?.y, dock(x, w, h, style.avoid), 0, 432 - h)
+    y = limit(box?.y, dock(x, w, h, style), 0, 432 - h)
   const portrait = limit(style.portraitSize, 88, 0, Math.min(h - 32, Math.floor(w / 3)))
   const face =
     hasFace && portrait
@@ -96,6 +111,12 @@ export function layoutDialogue(
       : undefined
   const left = face ? face.x + face.w + 24 : x + 32,
     right = x + w - 28
+  const portraitClip =
+    !face || style.portraitOverflow === 'visible'
+      ? undefined
+      : style.portraitOverflow === 'face'
+        ? { ...face }
+        : { x: x + 8, y: y + 8, w: left - x - 16, h: h - 16 }
   const nameSize =
     !line.speaker || style.nameSize === 0
       ? 0
@@ -140,6 +161,7 @@ export function layoutDialogue(
   return {
     bounds: { x, y, w, h },
     face,
+    portraitClip,
     left,
     right,
     nameY,

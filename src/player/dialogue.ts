@@ -210,9 +210,15 @@ export class DialogueBox {
     frame(c, r.x, r.y, r.w, r.h, style.border ?? '#fff', style.background ?? '#040308', 4)
     if (face && portrait) {
       c.save()
-      c.translate(face.x + face.w / 2, face.y + face.h / 2)
-      if (face.w !== 88) c.scale(face.w / 88, face.h / 88)
       try {
+        if (plan.portraitClip && c.clip) {
+          const clip = plan.portraitClip
+          c.beginPath()
+          c.rect(clip.x, clip.y, clip.w, clip.h)
+          c.clip()
+        }
+        c.translate(face.x + face.w / 2, face.y + face.h / 2)
+        if (face.w !== 88) c.scale(face.w / 88, face.h / 88)
         const game = this.host,
           speaking = this.mouth > 0,
           key = d.portrait!

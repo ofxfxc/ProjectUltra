@@ -69,3 +69,31 @@ test('投影函数可排除镜头外的对象。透明触发区不遮挡，独�
   assert.equal(kit.dialogue({ text: 'Hello' }), undefined)
   assert.deepEqual(createTheme({ dialogue: { avoid: [] } }).dialogue, { avoid: [] })
 })
+
+test('同伴在下面、谈话对象在中央，优先让出说话者和队长的脸，头像超宽时也碰不到正文', async () => {
+  const { returnPost } = await import('../src/maker/examples/post.ts')
+  const g = new Game(makeGame(returnPost()))
+  const w = g.world
+  w.travel('pier', { x: 384, y: 259 }, 'up')
+  assert.ok(w.interact('guide'))
+  const kit = createTheme(),
+    box = new DialogueBox(),
+    d = w.dialogue
+  const style = kit.dialogue(d, g)
+  const plan = () => {
+    box.layout(c, d, kit.portrait, style, g)
+    return box.geometry
+  }
+  const layout = plan()
+  assert.ok(layout.bounds.y >= 241)
+  for (const head of style.focus) assert.ok(head.y + head.h <= layout.bounds.y)
+  assert.ok(layout.portraitClip.x + layout.portraitClip.w < layout.left)
+  assert.ok(layout.buttons.every((b) => b.x > layout.portraitClip.x + layout.portraitClip.w))
+  style.bounds = { y: 15 }
+  style.portraitOverflow = 'face'
+  assert.deepEqual(plan().portraitClip, plan().face)
+  assert.equal(plan().bounds.y, 15)
+  style.portraitOverflow = 'visible'
+  assert.equal(plan().portraitClip, undefined)
+  g.dispose()
+})

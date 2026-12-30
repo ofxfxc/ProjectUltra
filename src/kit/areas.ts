@@ -23,3 +23,15 @@ export function castAreas(world: World, project: (at: Point) => Rect | undefined
   if (target && !target.zone) add(target)
   return areas
 }
+
+/** @brief 先保留交谈对象的脸，再保留队长的脸。区域触发器不占用人物空间。 */
+export function castFocus(world: World): Rect[] {
+  const focus: Rect[] = []
+  function face({ x, y }: Point) {
+    focus.push({ x: x - 21, y: y - 56, w: 42, h: 38 })
+  }
+  const npc = world.interlocutor && world.npcs.find((n) => n.id === world.interlocutor)
+  if (npc && !npc.zone) face(npc)
+  face(world.hero)
+  return focus
+}
