@@ -9,6 +9,7 @@ import {
   type LookPart,
   type Skin,
 } from '../../player/index.ts'
+import { GaugeSample } from './gauge-sample.ts'
 import { motion } from '../../player/effects/motion.ts'
 import { members, firstId, phraseKey } from '../project/members.ts'
 import { showNotices } from '../project/notices.ts'
@@ -28,6 +29,7 @@ export class LookSample {
   remaining?: number
   tired = false
   sealed = false
+  readonly gauge = new GaugeSample()
   alone = false
   showAnchors = false
   readonly anchors: { id: string; x: number; y: number; scale: number }[] = []
@@ -69,6 +71,7 @@ export class LookSample {
       reserve: this.alone && i !== index,
     }))
     scene.coordinate = undefined
+    if (this.part === 'gauge') this.gauge.setup(scene, index)
     scene.strategy = (ctx) =>
       ctx.index === index
         ? {
@@ -93,10 +96,7 @@ export class LookSample {
     const def = { kind: 'defend', target: 0 } as const
     switch (this.part) {
       case 'gauge':
-        // 用第二个行动展示开销，包含余额不足时的反馈。
-        b.choose(1)
-        b.choose(0)
-        b.focus(1)
+        this.gauge.open(b, index)
         break
       case 'target': {
         const c = b.combat
@@ -109,7 +109,7 @@ export class LookSample {
         c.endWave()
         if (this.sealed)
           c.affect('enemy', index, { id: 'preview_seal', name: '@ui.tether', turns: 1, seal: 'spare' })
-        b.choose(0)
+        b.choose(b.options.findIndex((o) => o.id === 0))
         b.focus(b.options.findIndex((o) => o.id === index && o.side === 'enemy'))
         break
       }

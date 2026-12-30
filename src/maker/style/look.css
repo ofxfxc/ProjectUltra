@@ -227,6 +227,48 @@
   }
 }
 
+#gauge-preview {
+  display: contents;
+}
+#gauge-price {
+  width: 100%;
+  min-width: 0;
+}
+#gauge-price-text,
+#gauge-total {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--a);
+  text-align: right;
+}
+#gauge-total {
+  text-align: center;
+}
+#gauge-total.shortfall {
+  color: var(--pink);
+}
+#gauge-options {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 10px 20px;
+}
+#gauge-options label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+#gauge-preview select {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 650px) {
+  #gauge-preview label:not([for]) {
+    grid-column: 1/-1;
+    grid-template-columns: minmax(9ch, auto) 1fr;
+  }
+}
 #target-preview {
   display: contents;
 }

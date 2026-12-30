@@ -99,7 +99,10 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
     box.toggleAttribute('data-edited', !reset.disabled)
     if (field.kind === 'color' && document.activeElement !== hex) hex.value = raw
     if (field.kind === 'range')
-      setText(output, raw + (key === 'goalPercent' ? '%' : key === 'rows' ? '' : ' px'))
+      setText(
+        output,
+        raw + (key === 'goalPercent' ? '%' : key === 'rows' || key === 'ticks' ? '' : ' px'),
+      )
   }
   return { box, draw }
 }

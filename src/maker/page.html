@@ -104,6 +104,34 @@
           <input id="look-at" type="range" min="0" max="100" step="1" />
           <output id="at-result" for="look-at"></output>
           <button id="look-compare" aria-pressed="false" data-t="lookDefault"></button>
+          <div id="gauge-preview" hidden>
+            <label for="gauge-price" data-t="preview.price"></label>
+            <input id="gauge-price" type="range" min="0" max="100" step="1" />
+            <output id="gauge-price-text" for="gauge-price"></output>
+            <output
+              id="gauge-total"
+              for="gauge-price look-at gauge-plan"
+              data-hint="preview.available"
+            ></output>
+            <div id="gauge-options">
+              <label>
+                <span data-t="preview.before"></span>
+                <select id="gauge-plan">
+                  <option value="none" data-t="preview.first"></option>
+                  <option value="defend" data-t="preview.guard"></option>
+                  <option value="reserve" data-t="preview.repeat"></option>
+                </select>
+              </label>
+              <label>
+                <span data-t="preview.light"></span>
+                <select id="gauge-light">
+                  <option value="scene" data-t="preview.scene"></option>
+                  <option value="normal" data-t="preview.normal"></option>
+                  <option value="dark" data-t="preview.dark"></option>
+                </select>
+              </label>
+            </div>
+          </div>
           <div id="target-preview" hidden>
             <label for="look-health" data-t="preview.health"></label>
             <input type="range" id="look-health" min="1" />

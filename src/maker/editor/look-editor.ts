@@ -56,6 +56,18 @@ export class LookEditor {
       s.sample.at[s.sample.part] = (e.target as HTMLInputElement).valueAsNumber
       s.refresh(false)
     }
+    input('gauge-price').oninput = () => {
+      s.sample.gauge.cost = input('gauge-price').valueAsNumber
+      s.refresh(false)
+    }
+    select('gauge-plan').onchange = () => {
+      s.sample.gauge.order = select('gauge-plan').value as typeof s.sample.gauge.order
+      s.refresh(false)
+    }
+    select('gauge-light').onchange = () => {
+      s.sample.gauge.light = select('gauge-light').value as typeof s.sample.gauge.light
+      s.refresh(false)
+    }
     input('look-health').oninput = () => {
       s.sample.remaining = input('look-health').valueAsNumber
       s.refresh(false)
@@ -87,6 +99,14 @@ export class LookEditor {
     const name = role.lines[draft.locale].moth || s.foe
     setText(el('look-one'), tr('scope.one') + ' · ' + name)
     select('look-scope').value = personal ? 'personal' : 'all'
+    el('gauge-preview').hidden = part !== 'gauge'
+    if (part === 'gauge') {
+      const { gauge } = sample
+      input('gauge-price').value = String(gauge.cost)
+      setText(el('gauge-price-text'), gauge.cost + ' TP')
+      select('gauge-plan').value = gauge.order
+      select('gauge-light').value = gauge.light
+    }
     el('target-preview').hidden = part !== 'target'
     if (part === 'target') {
       const hp = sample.health(role.hp)
@@ -160,5 +180,13 @@ export class LookEditor {
     range.setAttribute('aria-valuetext', number)
     setText(el('at-caption'), tr(`preview.${part}`))
     setText(el('at-result'), number)
+    if (part === 'gauge') {
+      const { available, cost } = sample.gauge
+      const reading = '→ ' + available + ' TP'
+      const total = el('gauge-total')
+      setText(total, reading)
+      total.setAttribute('aria-label', tr('preview.available') + ' ' + available)
+      total.classList.toggle('shortfall', cost > available)
+    }
   }
 }

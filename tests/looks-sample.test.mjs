@@ -176,3 +176,31 @@ test('名牌的限制与生命读数独立，三种语言切换后不会把预�
     assert.deepEqual(d, before)
   }
 })
+
+test('TP 预演按本回合真实行动结算。正常、暗处和自定收益可调，价格只应用于当前敌人', () => {
+  const d = fresh()
+  const v = new LookSample()
+  v.at.gauge = 62
+  v.gauge.cost = 35
+  const read = () => v.inspect(d, (b) => tensionReadout(b))
+  v.gauge.order = 'reserve'
+  assert.deepEqual(read(), { total: 62, available: 27, cost: 35, darkness: false })
+  assert.equal(v.gauge.available, 27)
+  v.at.gauge = 10
+  assert.equal(read().available, 10)
+  v.gauge.order = 'defend'
+  assert.equal(read().available, 26)
+  v.gauge.light = 'dark'
+  assert.deepEqual(read(), { total: 10, available: 12, cost: 35, darkness: true })
+  d.tuning = { defendTP: 70, darkness: true }
+  v.gauge.light = 'scene'
+  assert.equal(read().available, 80)
+  assert.equal(read().darkness, true)
+  v.gauge.light = 'normal'
+  assert.equal(read().darkness, false)
+  d.tuning.immediateTP = false
+  assert.equal(read().available, 10)
+  v.gauge.cost = 0
+  assert.equal(read().cost, 0)
+  assert.deepEqual(d.tuning, { defendTP: 70, darkness: true, immediateTP: false })
+})
