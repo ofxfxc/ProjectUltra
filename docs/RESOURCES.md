@@ -17,11 +17,11 @@
 
 | 文件夹 | 内容 | 在项目中使用 |
 | --- | --- | --- |
-| `sprites` | 22 张透明 PNG 与配套 JSON，共 137 段动作。4 张地图角色、3 张队员战斗图、9 张头像、6 张敌人图 | [动画手册](SPRITES.md)里的 `importAseprite` 读取 JSON。把 `meta.anchor` 传给 `drawSprite`。头像、敌人以中心定位，地图角色以脚下定位 |
-| `voices` | 8 种声线，每种 6 枚音节，24 kHz 单声道 | `4-0.wav` 表示 4 号声线的第 0 个音节。用 `voiceBank.set` 登记整组，最小起音间隔见 `manifest.json` 中的 `interval` |
+| `sprites` | 42 张透明 PNG 与配套 JSON，共 202 段动作。14 张地图角色与物件、3 张队员战斗图、15 张头像、10 张敌人图 | [动画手册](SPRITES.md)里的 `importAseprite` 读取 JSON。把 `meta.anchor` 传给 `drawSprite`。头像、敌人以中心定位，地图角色以脚下定位 |
+| `voices` | 16 种声线，每种 6 枚音节，24 kHz 单声道 | `4-0.wav` 表示 4 号声线的第 0 个音节。用 `voiceBank.set` 登记整组，最小起音间隔见 `manifest.json` 中的 `interval` |
 | `effects` | 34 个事件音，44.1 kHz 立体声 | 文件名对应 `sfx` 的事件名。用 `decodeAudio` 和 `setEffect` 替换，见[声音手册](SOUND.md) |
 | `tracks` | 4 首原创场景曲，44.1 kHz 立体声 | 16 小节为一轮，跨边界的延音叠入开头。整段播放即可循环。打包时只引入实际需要的曲目 |
-| `waves` | 40 份 `ultra.wave/1` 输入记录 | 对应版本的完整示例工作台按 F3，选择「录制与回放 → 导入回放」。参考[实战情境](BATTLE.md)制作自己的示范 |
+| `waves` | 45 份 `ultra.wave/1` 输入记录 | 对应版本的完整示例工作台按 F3，选择「录制与回放 → 导入回放」。参考[实战情境](BATTLE.md)制作自己的示范 |
 | `locales` | 各语种的 `ultra.locale/1` 翻译文件 | 在 F3「翻译试读」里预览，见[译者说明](I18N.md)。这些文件属于完整示例，独立模板使用自己的 `messages.ts` |
 
 ## 自己导出和验收
@@ -32,6 +32,8 @@
 npm ci
 npm run resources -- "../My Assets"
 ```
+
+在 `field-tock` 与 `field-stamp` 中，同一个地图锚点下的 `idle`、`frozen`、`pacified`、`defeated` 可以按存档里的结果切换。`field-courier` 给出夜班、找到信件和天亮三组状态的待机与行走。`enemy-cloche`、`enemy-reel`、`enemy-tock` 和 `enemy-stamp` 的 `cast` 按[每招的实际时长](BATTLE.md#单独调整起手出手和收势)采样，播放一遍后回到待机即可。
 
 [导出器](../tools/resources.mjs)在断网浏览器里采样现有绘制函数，并用离线 Web Audio 生成 WAV。图集按相同锚点采样，合并相邻的相同画面，记录每帧的毫秒时长。程序检查透明边缘、图集尺寸、动画标签、音频声道数、采样率、帧数、循环长度及离线索引。目录中的 JSON 可单独编辑。索引里保留打包时的坐标和下载副本，编辑后请直接在工程或工作台验证。
 

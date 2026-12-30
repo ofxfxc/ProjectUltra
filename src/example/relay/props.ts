@@ -56,7 +56,8 @@ export function phone(p: Pixel, t: number, silent: boolean) {
   }
 }
 
-function logbook(p: Pixel, t: number, read: boolean) {
+/** @brief 值班记录的已读与未读造型。 */
+export function logbook(p: Pixel, t: number, read: boolean) {
   p.rect(-12, -25, 23, 25, ink)
   p.rect(-10, -20, 19, 18, navy)
   p.rect(-9, -20, 17, 15, blue)
@@ -77,7 +78,8 @@ function logbook(p: Pixel, t: number, read: boolean) {
   if (!read) p.star(-7, -35, 2 + Math.round(Math.sin(t * 4)), gold)
 }
 
-function switchboard(p: Pixel, t: number, done: boolean) {
+/** @brief 值班时绘制两名接线员和灯阵，交班后保留空台。 */
+export function switchboard(p: Pixel, t: number, done: boolean) {
   const c = p.c
   p.rect(-29, -37, 59, 38, ink)
   p.rect(-28, -36, 57, 35, blue)

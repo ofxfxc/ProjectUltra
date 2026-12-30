@@ -33,6 +33,12 @@ export async function catalog(save) {
     reel: 'relay.reel',
     courier: 'relay.misaki',
     record: 'relay.record',
+    phone: 'relay.phone',
+    ledger: 'relay.book',
+    exchange: 'relay.desk',
+    letter: 'tide.letter',
+    star: 'tide.star',
+    boat: 'tide.boat',
   }
   for (const tag of Object.keys(project.locales)) {
     const file = readTranslation(reference, exportTranslation(project.id, tr, tag))

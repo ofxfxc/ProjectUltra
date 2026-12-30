@@ -53,7 +53,8 @@ export function stamped(p: Pixel, bright: boolean) {
   p.star(13, -2, bright ? 1 : 2, white)
 }
 
-function star(p: Pixel, k: number) {
+/** @brief 海星灯的折射相位。发光面与底座共同使用地面锚点。 */
+export function star(p: Pixel, k: number) {
   p.oval(0, -2, 12, 3, ink)
   p.oval(0, -3, 10, 2, steel)
   p.rect(-3, -8, 7, 6, navy)

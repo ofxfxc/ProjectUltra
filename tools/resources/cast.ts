@@ -1,5 +1,7 @@
 /** @file 采样《借来的明天》已有的绘图钩子。图集不含战场伤害数字、菜单或场景背景。 */
-import { Game, type Actor, type Direction, type EnemyPose } from '../../src/engine/index.ts'
+import { gestures } from '../../src/example/gestures.ts'
+import { shortField } from './short.ts'
+import { Game, sampleCast, type Actor, type Direction, type EnemyPose } from '../../src/engine/index.ts'
 import { drawWalker } from '../../src/kit/walkers.ts'
 import { keeper } from '../../src/kit/sprites.ts'
 import type { PartyPose } from '../../src/player/index.ts'
@@ -59,24 +61,33 @@ function face(key: string, id: string) {
   return a
 }
 
-function enemy(key: string, id: string, index: number) {
-  const b = new Game(project).encounter(id)
+function enemy(key: string, id: string, index: number, role?: keyof typeof gestures) {
+  const game = new Game(project)
+  const b = game.encounter(id)
+  const timing = role ? gestures[role] : undefined
   const foe = b.combat.enemies[index]
   const a = new Atlas(key, 304, 280)
   const states: EnemyPose['state'][] = ['idle', 'hurt', 'ready']
   if (id !== 'warden') states.push('tired')
-  if (['maestro', 'shift', 'angler'].includes(id)) states.push('speak')
-  if (id === 'angler') states.push('cast')
+  if (role || ['maestro', 'shift', 'angler'].includes(id)) states.push('speak')
+  if (role || id === 'angler') states.push('cast')
   for (const state of states) {
     const mercy = state === 'ready' ? 100 : 0
+    const cast = state === 'cast' && timing
+    const lead = cast ? Math.round((cast.prepare * 1000) / 20) : 0
     a.clip(
       state,
-      state === 'hurt' ? 5 : 24,
-      84,
+      cast
+        ? lead + Math.ceil((1000 * (cast.release + cast.recover)) / 20) + 1
+        : state === 'hurt'
+          ? 5
+          : 24,
+      cast ? 20 : 84,
       (c, t, frame) => {
         const pose: EnemyPose = {
           state,
           age: t,
+          cast: cast ? sampleCast((frame - lead) * 0.02, cast) : undefined,
           amount: 0,
           hp: foe.hp,
           mercy,
@@ -85,9 +96,10 @@ function enemy(key: string, id: string, index: number) {
         }
         theme.drawEnemy(c, index, 0, 0, t, mercy, b, pose)
       },
-      state !== 'hurt',
+      state !== 'hurt' && !cast,
     )
   }
+  game.dispose()
   return a
 }
 
@@ -108,6 +120,15 @@ for (const name of ['moth', 'warden', 'maestro', 'angler'])
   roster.set('enemy-' + name, (key) => enemy(key, name, 0))
 for (const [index, name] of ['a', 'b'].entries())
   roster.set('enemy-sniplet-' + name, (key) => enemy(key, 'shift', index))
+
+for (const [role, draw] of Object.entries(shortField)) roster.set('field-' + role, draw)
+for (const name of ['courier', 'cloche', 'reel', 'record', 'tock', 'paper'])
+  roster.set('face-' + name, (key) => face(key, name))
+for (const [id, a, b] of [
+  ['post', 'tock', 'stamp'],
+  ['relay', 'cloche', 'reel'],
+] as const)
+  [a, b].forEach((role, i) => roster.set('enemy-' + role, (key) => enemy(key, id, i, role)))
 
 /** @brief 每次只组装一个角色的图集，交付 PNG 后即可回收该次采样。 */
 export const cast = {
