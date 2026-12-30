@@ -185,3 +185,37 @@ test('放大镜在所有格心取样与落笔一致，键盘跟随与连续平�
     assert.equal(cellAt(view.point(1.7, 3.1)), size - 1)
   }
 })
+
+test('取景器按当前静态物件和通道判断路径，不改变底稿或推进剧情', async () => {
+  const { FloorRoutes } = await import('../src/maker/editor/floor-route.ts')
+  const { Board } = await import('../src/maker/editor/board.ts')
+  const d = fresh()
+  d.map.ground = moonCourt(d.map, 'H')
+  const p = newPiece('prop-one', { x: 132, y: 204 }, 'save')
+  d.pieces = [p]
+  const board = new Board()
+  board.floor.editing = true
+  function observe(k) {
+    board.floor.layer = k
+    const g = new Game(makeGame(readDraft(d)))
+    board.preview(g)
+    const progress = JSON.stringify(g.save())
+    const view = new FloorRoutes(g.world)
+    view.to(at(16, 4))
+    assert.equal(JSON.stringify(g.save()), progress)
+    g.dispose()
+    return view
+  }
+  const start = observe('base')
+  assert.equal(start.cells[at(16, 4)], 'apart')
+  assert.equal(start.length, 0)
+  assert.equal(start.cells[at(5, 8)], 'blocked')
+  assert.equal(start.cells[at(16, 8)], 'blocked')
+  const on = observe('H')
+  assert.ok(on.length > 240)
+  assert.equal(on.cells[at(16, 4)], 'path')
+  assert.equal(on.cells[at(16, 8)], 'path')
+  p.solid = false
+  assert.equal(observe('base').cells[at(5, 8)], 'path')
+  assert.equal(start.cells[at(5, 8)], 'blocked')
+})

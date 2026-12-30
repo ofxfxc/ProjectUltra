@@ -7,6 +7,16 @@ export const floorLabels = {
   'floor.right': ['向右移', 'Pan right', '右へ'],
   'floor.up': ['向上移', 'Pan up', '上へ'],
   'floor.down': ['向下移', 'Pan down', '下へ'],
+  'floor.routes': ['检查路线', 'Check routes', '経路確認'],
+  'floor.blocked': ['格心不可站立', 'Center blocked', '中央に立てません'],
+  'floor.apart': ['从起点走不到格心', 'Center unreachable', '中央へ行けません'],
+  'floor.path': ['到格心', 'Path to center', '中央まで'],
+  'floor.updating': ['松手后重新计算', 'Release to update', '離すと再計算します'],
+  'floor.routeNote': [
+    '绿线是起点到格心的路线。暗格的中心不通行，紫斜纹表示隔断。按当前地形和静态物件检查，不模拟沿途事件。',
+    'Green traces a path to the cell center. Dark centers are blocked. Pink hatching marks unreachable centers. Includes static objects. Events along the way are skipped.',
+    '緑線は開始点からマスの中央への経路です。暗いマスは中央に立てず、ピンクの斜線は到達不能です。固定物を考慮し、途中のイベントは実行しません。',
+  ],
   'floor.tab': ['地面', 'Ground', '地形'],
   'floor.start': ['在地图上画路', 'Draw a path', '道を描く'],
   'floor.about': [

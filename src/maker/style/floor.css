@@ -194,3 +194,20 @@
 #floor-camera #floor-left {
   grid-column: 5;
 }
+
+#floor-view {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+#floor-readout {
+  font-size: 14px;
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+#floor-readout[data-route='apart'] {
+  color: #ffa0e4;
+}
+#floor-readout[data-route='blocked'] {
+  color: var(--b);
+}

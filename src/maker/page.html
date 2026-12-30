@@ -381,8 +381,14 @@
                   <input id="floor-actors" type="checkbox" />
                   <span data-t="floor.actors"></span>
                 </label>
+                <label>
+                  <input id="floor-routes" type="checkbox" />
+                  <span data-t="floor.routes"></span>
+                </label>
               </div>
               <output id="floor-probe" for="game" aria-live="off"></output>
+              <output id="floor-readout" for="game" aria-live="off" hidden></output>
+              <small id="floor-route-note" data-t="floor.routeNote" hidden></small>
               <small id="floor-message" role="status" hidden></small>
               <small id="floor-note"></small>
               <small id="floor-link" hidden></small>

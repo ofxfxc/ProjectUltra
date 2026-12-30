@@ -21,7 +21,7 @@ import { sends } from './board.ts'
 import type { Session } from './state.ts'
 
 const layers = ['base', ...patchKeys] as const
-const flags = ['grid', 'zones', 'actors', 'solid'] as const
+const flags = ['grid', 'zones', 'actors', 'solid', 'routes'] as const
 
 function title(s: Session, k: Sheet) {
   if (k === 'base') return s.tr('floor.base')
@@ -71,6 +71,7 @@ export class FloorPanel {
       input('floor-' + flag).onchange = () => {
         const floor = s.board.floor
         floor[flag] = input('floor-' + flag).checked
+        if (flag === 'routes') return s.refresh(false)
         if (flag === 'solid' && floor.tool !== 'block' && floor.tool !== 'box' && floor.tool !== 'flood')
           floor.tool = 'paint'
         this.brush()
@@ -123,6 +124,8 @@ export class FloorPanel {
     for (const k of flags) input('floor-' + k).checked = b[k]
     for (const k of ['channel', 'edge', 'write'] as const) select('floor-' + k).value = b.plate[k]
     el('floor-colors').hidden = b.tool === 'plate' || b.tool === 'lift'
+    el('floor-readout').hidden = !b.routes
+    el('floor-route-note').hidden = !b.routes
     el('floor-contacts').hidden = b.tool !== 'plate'
     setText(el('floor-name'), tr(`tile.${b.tile}`))
     const help =

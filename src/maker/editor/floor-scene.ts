@@ -9,13 +9,16 @@ import {
   frame,
   type Ink,
 } from '../../kit/index.ts'
+import { FloorRoutes, drawRoute } from './floor-route.ts'
+import { el, setText } from './dom.ts'
+import { translator } from './labels.ts'
 import { drawPeople } from '../project/map.ts'
 import { cols, rows, size, composite, type Ground } from '../project/ground.ts'
 import { travelArea } from '../project/placement.ts'
 import type { Draft } from '../project/draft.ts'
 import { visibleLayers, type FloorBrush } from './floor-brush.ts'
 
-type Surface = { draft: Draft; cast: HTMLCanvasElement; floor: FloorBrush }
+type Surface = { routes?: FloorRoutes; draft: Draft; cast: HTMLCanvasElement; floor: FloorBrush }
 const scenes = new WeakMap<HTMLCanvasElement, Surface>()
 const xAt = (i: number) => (i % cols) * unit
 const yAt = (i: number) => Math.floor(i / cols) * unit
@@ -104,6 +107,18 @@ export function repaintFloor(canvas: HTMLCanvasElement, draft: Draft, b: FloorBr
       0,
     )
     if (b.actors) c.drawImage(view.cast, 0, 0)
+    if (b.routes && view.routes) {
+      const tr = translator(draft.locale),
+        preview = view.routes
+      const state = b.stroke ? 'updating' : preview.cells[b.cursor]
+      if (!b.stroke) drawRoute(c, preview, b.cursor)
+      const output = el('floor-readout')
+      output.dataset.route = state
+      setText(
+        output,
+        tr(`floor.${state}`) + (state === 'path' ? ' · ' + Math.round(preview.length) + ' px' : ''),
+      )
+    }
     markers(c, g, draft, b, values)
   } finally {
     c.restore()
@@ -127,6 +142,11 @@ export function floorScene(canvas: HTMLCanvasElement, game: Game, draft: Draft, 
   } finally {
     c.restore()
   }
-  scenes.set(canvas, { draft, cast, floor })
+  scenes.set(canvas, {
+    draft,
+    cast,
+    floor,
+    routes: floor.routes ? new FloorRoutes(game.world) : undefined,
+  })
   repaintFloor(canvas, draft, floor)
 }

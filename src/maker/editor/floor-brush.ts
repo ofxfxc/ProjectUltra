@@ -43,6 +43,7 @@ export class FloorBrush {
   grid = true
   zones = false
   actors = true
+  routes = false
   stroke?: FloorStroke
 
   choose(tile: GardenTile, solid = usualWall(tile)) {

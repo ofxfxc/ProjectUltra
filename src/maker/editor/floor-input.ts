@@ -116,9 +116,14 @@ export function floorInput(s: Session, ui: Controls) {
     },
     end: () => finish(false),
   })
+  // 部分触屏浏览器给外接鼠标只发 MouseEvent。重复报告同一格由 move 合并。
+  const hover = (e: MouseEvent) => {
+    if (!e.buttons && !dragging() && !s.board.floor.stroke && allowed()) move(local(e))
+  }
   canvas.addEventListener('pointermove', (e) => {
-    if (!dragging() && e.pointerType !== 'touch' && !s.board.floor.stroke && allowed()) move(local(e))
+    if (e.pointerType !== 'touch') hover(e)
   })
+  canvas.addEventListener('mousemove', hover)
   const directions: Record<string, [number, number]> = {
     ArrowUp: [0, -1],
     ArrowDown: [0, 1],
