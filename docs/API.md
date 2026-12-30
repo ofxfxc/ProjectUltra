@@ -16,7 +16,7 @@
 
 ## 可选绘制工具　`project-ultra/kit`
 
-[`Cast`](#kit-Cast) · [`FixtureIcon`](#kit-FixtureIcon) · [`FixturePose`](#kit-FixturePose) · [`GardenPaint`](#kit-GardenPaint) · [`GardenReader`](#kit-GardenReader) · [`GardenTile`](#kit-GardenTile) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`PromptLayout`](#kit-PromptLayout) · [`PromptOptions`](#kit-PromptOptions) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawFixture`](#kit-drawFixture) · [`drawGarden`](#kit-drawGarden) · [`drawGardenTile`](#kit-drawGardenTile) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`envoyInks`](#kit-envoyInks) · [`facet`](#kit-facet) · [`fixtureIcons`](#kit-fixtureIcons) · [`frame`](#kit-frame) · [`gardenId`](#kit-gardenId) · [`gardenKind`](#kit-gardenKind) · [`gardenSize`](#kit-gardenSize) · [`gardenSolids`](#kit-gardenSolids) · [`gardenTiles`](#kit-gardenTiles) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`layoutPrompt`](#kit-layoutPrompt) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`placePrompt`](#kit-placePrompt) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle) · [`walkerFrame`](#kit-walkerFrame)
+[`Cast`](#kit-Cast) · [`FixtureIcon`](#kit-FixtureIcon) · [`FixturePose`](#kit-FixturePose) · [`GardenPaint`](#kit-GardenPaint) · [`GardenReader`](#kit-GardenReader) · [`GardenTile`](#kit-GardenTile) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`PromptLayout`](#kit-PromptLayout) · [`PromptOptions`](#kit-PromptOptions) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`castAreas`](#kit-castAreas) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawFixture`](#kit-drawFixture) · [`drawGarden`](#kit-drawGarden) · [`drawGardenTile`](#kit-drawGardenTile) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`envoyInks`](#kit-envoyInks) · [`facet`](#kit-facet) · [`fixtureIcons`](#kit-fixtureIcons) · [`frame`](#kit-frame) · [`gardenId`](#kit-gardenId) · [`gardenKind`](#kit-gardenKind) · [`gardenSize`](#kit-gardenSize) · [`gardenSolids`](#kit-gardenSolids) · [`gardenTiles`](#kit-gardenTiles) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`layoutPrompt`](#kit-layoutPrompt) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`placePrompt`](#kit-placePrompt) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle) · [`walkerFrame`](#kit-walkerFrame)
 
 ## [src/author/aseprite.ts](../src/author/aseprite.ts)
 
@@ -12445,6 +12445,22 @@ export interface NpcMotion extends NpcDrive {
 }
 ```
 
+## [src/kit/areas.ts](../src/kit/areas.ts)
+
+<a id="kit-castAreas"></a>
+
+### `castAreas`
+
+来自 `project-ultra/kit`
+
+对话时需要避让的队伍和交谈对象。投影函数按脚底坐标返回屏幕矩形。
+
+投影返回 undefined 时忽略屏幕外的对象。隐藏物件和区域触发器没有图形。
+
+```ts
+export function castAreas(world: World, project?: (at: Point) => Rect | undefined): Rect[];
+```
+
 ## [src/kit/art/island.ts](../src/kit/art/island.ts)
 
 <a id="kit-island"></a>
@@ -14195,10 +14211,10 @@ export interface DialogueStyle extends Typeface {
 
 来自 `project-ultra/player`
 
-主题可按角色、剧情节点或语言切换排版。
+主题可按角色、剧情节点、语言或场景切换排版。脱离游戏排版时第二个参数可为空。
 
 ```ts
-export type DialogueTheme = DialogueStyle | ((line: Dialogue) => DialogueStyle | undefined);
+export type DialogueTheme = DialogueStyle | ((line: Dialogue, game?: Game) => DialogueStyle | undefined);
 ```
 
 <a id="player-ChoiceArea"></a>

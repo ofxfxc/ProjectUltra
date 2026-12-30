@@ -1,4 +1,6 @@
 /** @file 可选的原创像素画素材与绘制工具。导入时不创建画布，不依赖示例剧本。 */
+import { castAreas } from './areas.ts'
+export { castAreas } from './areas.ts'
 import { drawPrompt } from './prompt.ts'
 export {
   drawPrompt,
@@ -71,6 +73,9 @@ export function createTheme(overrides: Partial<Theme> = {}): Theme {
       drawHarbor(c, t)
       drawCast(c, g, t)
       drawPrompt(c, g)
+    },
+    dialogue(_line, game) {
+      if (game) return { avoid: castAreas(game.world) }
     },
     portrait(c, key, t, speaking, mood) {
       c.save()

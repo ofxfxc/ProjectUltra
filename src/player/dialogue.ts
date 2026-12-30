@@ -67,7 +67,7 @@ export class DialogueBox {
     this.diagnostics = game?.diagnostics
     let base: DialogueStyle = {}
     try {
-      const result = typeof theme === 'function' ? theme(d) : theme
+      const result = typeof theme === 'function' ? theme(d, game) : theme
       synchronous(result)
       base = result ?? {}
     } catch (error) {

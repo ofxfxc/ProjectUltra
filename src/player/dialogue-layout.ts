@@ -1,5 +1,5 @@
 /** @file 地图对白的布局。绘制和触摸读取相同的矩形。 */
-import type { Dialogue, Letter, Rect } from '../engine/index.ts'
+import type { Dialogue, Game, Letter, Rect } from '../engine/index.ts'
 import type { Ink } from './paint.ts'
 import { limit, type Typeface } from './typography.ts'
 
@@ -22,8 +22,8 @@ export interface DialogueStyle extends Typeface {
   draw?: (c: Ink, panel: DialoguePanel) => void
 }
 
-/** @brief 主题可按角色、剧情节点或语言切换排版。 */
-export type DialogueTheme = DialogueStyle | ((line: Dialogue) => DialogueStyle | undefined)
+/** @brief 主题可按角色、剧情节点、语言或场景切换排版。脱离游戏排版时第二个参数可为空。 */
+export type DialogueTheme = DialogueStyle | ((line: Dialogue, game?: Game) => DialogueStyle | undefined)
 
 /** @brief 按钮及翻页控件共享的可点击区域。index 是选择目标。 */
 export interface ChoiceArea extends Rect {

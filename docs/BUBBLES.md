@@ -79,7 +79,9 @@ export const readable: Plugin = {
 }
 ```
 
-如果镜头会转动，可以把角色的**屏幕矩形**放进 `avoid`。排版会比较上下两种位置遮住的面积，同分时选上方。显式的 `bounds.y` 优先。地图脚本可以用 `world.interlocutor` 查找发起对话的物件，不必依赖翻译后的发言人名字。
+一幕剧场和 `createTheme()` 默认会避开队长、队友和发起对白的物件。《借一碗月亮》的路牌在南岸，窗口在上。过桥后碰到摊主，窗口自动移到下方。头像列的下方依然不会安放按钮。自定义主题时可从第二个参数读当前游戏。独立排版时这个参数可为空。传入 `dialogue: { avoid: [] }` 可关闭自动选边。
+
+如果镜头会转动，可以用 `castAreas(world, project)` 把每个脚底坐标转换成**屏幕矩形**，镜头外的角色返回 `undefined`。将结果放进 `avoid`。排版会比较上下两种位置遮住的面积，同分时选上方。显式的 `bounds.y` 优先。地图脚本可以用 `world.interlocutor` 查找发起对话的物件，不必依赖翻译后的发言人名字。
 
 ```ts
 import type { GameScope } from 'project-ultra'

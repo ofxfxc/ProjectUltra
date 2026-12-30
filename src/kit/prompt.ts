@@ -1,5 +1,6 @@
 /** @file 地图交互提示。按显示字形测量，避开队伍和邻近 NPC，可独立替换排版或绘制。 */
 import type { Game, Interaction, NPC, Point, Rect } from '../engine/index.ts'
+import { castBody } from './areas.ts'
 import { frame, type Ink } from '../player/paint.ts'
 import { fontFace, fitLabel, limit } from '../player/typography.ts'
 
@@ -33,10 +34,6 @@ function overlap(a: Rect, b: Rect) {
   return x * Math.max(0, y)
 }
 
-function body({ x, y }: Point): Rect {
-  return { x: x - 26, y: y - 56, w: 52, h: 65 }
-}
-
 /** @brief 返回 768 × 432 地图上的可用位置。显式提示偏移优先，未指定时按重叠代价选位。 */
 export function placePrompt(
   at: Point,
@@ -56,7 +53,7 @@ export function placePrompt(
   })
   if (rules.promptX !== undefined || rules.promptY !== undefined)
     return box(at.x + (rules.promptX ?? 0), at.y + (rules.promptY ?? -103))
-  const priority = [at, ...party].map(body)
+  const priority = [at, ...party].map(castBody)
   const top = at.y - 62 - h / 2
   const under = at.y + 15 + h / 2
   const side = w / 2 + 32
@@ -118,7 +115,9 @@ export function layoutPrompt(c: Ink, g: Game, options: PromptOptions = {}): Prom
     options.font,
   )
   const w = padding + Math.ceil(line.width)
-  const nearby = g.world.npcs.filter((n) => n.id !== npc.id && Math.abs(n.x - npc.x) < w + 72).map(body)
+  const nearby = g.world.npcs
+    .filter((n) => n.id !== npc.id && Math.abs(n.x - npc.x) < w + 72)
+    .map(castBody)
   if (options.avoid) nearby.push(...options.avoid)
   const box = placePrompt(npc, rules, w, h, [g.world.hero, ...g.world.followers], nearby)
   return {
