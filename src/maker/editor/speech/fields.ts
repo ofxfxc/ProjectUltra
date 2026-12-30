@@ -4,16 +4,10 @@ import { firstBattle } from '../../project/lineups.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { ranges } from '../../project/limits.ts'
 import { channels, writes, type Channel, type Write } from '../../project/signals.ts'
-import {
-  emptyWords,
-  manners,
-  maxSpeech,
-  speakers,
-  speechLengths,
-  type Speech,
-} from '../../project/speech.ts'
+import { emptyWords, manners, maxSpeech, speechLengths, type Speech } from '../../project/speech.ts'
 import { button, el, input, options, select, setText } from '../dom.ts'
 import type { Session } from '../state.ts'
+import { drawFaces } from './faces.ts'
 import type { Book } from './book.ts'
 
 export type Sync = (quick?: boolean) => void
@@ -97,6 +91,7 @@ export function fields(s: Session, b: Book, sync: Sync) {
     reply = el<HTMLTextAreaElement>('talk-reply')
   const place = select('talk-face'),
     voice = select('talk-voice'),
+    expression = select('talk-expression'),
     speed = select('talk-speed'),
     manner = select('talk-manner')
   const silent = input('talk-auto'),
@@ -130,7 +125,6 @@ export function fields(s: Session, b: Book, sync: Sync) {
       sync(true)
     }
   }
-  options(place, speakers, (_, j) => t(`talk.${speakers[j]}`))
   options(voice, ['', ...amount(...ranges.voice)], (_, j) =>
     j ? String(j).padStart(2, '0') : t('talk.default'),
   )
@@ -141,6 +135,13 @@ export function fields(s: Session, b: Book, sync: Sync) {
   place.onchange = () => {
     b.update((row) => {
       row.face = place.value as Speech['face']
+    })
+    sync()
+  }
+  expression.onchange = () => {
+    b.update((row) => {
+      if (expression.value) row.expression = expression.value
+      else delete row.expression
     })
     sync()
   }
@@ -219,9 +220,7 @@ export function fields(s: Session, b: Book, sync: Sync) {
       el('talk-tracks').textContent = String(row.reel?.tracks.length ?? '＋')
       el('talk-write').hidden = !!row.auto
       el('talk-auto-tip').hidden = !row.auto
-      place.value = row.face ?? 'none'
-      el('talk-face-tip').hidden =
-        row.face !== 'self' || !!s.draft.art?.bindings['portrait/' + s.board.id]
+      drawFaces(s, row)
       speed.value = String(row.speed ?? '')
       voice.value = String(row.voice ?? '')
       manner.value = row.manner ?? 'plain'

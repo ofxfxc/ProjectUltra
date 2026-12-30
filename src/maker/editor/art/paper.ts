@@ -39,7 +39,8 @@ function original(c: Ink, target: Subject, action: string, t: number) {
       changed: key.startsWith('turn') ? t % 1.3 : undefined,
     })
   if (part === 'guide') return keeper(c, 0, 0, t)
-  if (part === 'portrait') return theme.portrait?.(c, 'guide', t, key === 'talk')
+  if (part === 'portrait')
+    return theme.portrait?.(c, target.index === undefined ? 'guide' : String(index), t, key === 'talk')
   if (part === 'hunter' || part === 'enemy') {
     if (part === 'hunter') {
       c.translate(0, -27)

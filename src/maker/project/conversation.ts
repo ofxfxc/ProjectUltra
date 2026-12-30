@@ -17,7 +17,7 @@ export function speechText(p: Piece, locale: Locale, fallback: string) {
   const dict: Record<string, string> = {}
   for (const [i, row] of (p.speech ?? []).entries()) {
     const name = key(p, i)
-    const effect = style[row.manner ?? 'plain']
+    const effect = style[row.manner ?? 'plain'] + (row.expression ? '{face:' + row.expression + '}' : '')
     dict[name] = effect + (row.text[locale].trim() ? row.text[locale] : '…')
     for (const [index, track] of (row.reel?.tracks ?? []).entries())
       if (track.kind === 'caption') dict[reelId(p, i) + '.' + index] = track.text[locale].trim() || '…'
@@ -51,20 +51,20 @@ export function actionFor(d: Decision): Event & Gate {
   return event
 }
 
-function presentation(p: Piece, row: Speech, name: string, custom: boolean) {
-  const face = row.face
-  const portrait =
-    face === 'self'
-      ? custom
-        ? p.id
-        : undefined
-      : face === 'hero'
-        ? '0'
-        : face === 'ally'
-          ? '1'
-          : face === 'guide'
-            ? 'guide'
-            : undefined
+type Portraits = boolean | Readonly<Record<string, unknown>>
+
+/** @brief 对话头像和地图物件可独立存活。缺少自定义绑定时退回全宽排版。 */
+function picture(p: Piece, face: Speech['face'], custom: Portraits) {
+  if (face === 'hero') return '0'
+  if (face === 'ally') return '1'
+  if (face === 'guide') return 'guide'
+  const slot = face === 'self' ? 'portrait/' + p.id : face
+  if (!slot || slot === 'none') return
+  const ready = typeof custom === 'boolean' ? custom && face === 'self' : Object.hasOwn(custom, slot)
+  return ready ? slot.slice('portrait/'.length) : undefined
+}
+function presentation(p: Piece, row: Speech, name: string, custom: Portraits) {
+  const portrait = picture(p, row.face, custom)
   return {
     ...(portrait ? { portrait } : {}),
     ...(row.name ? { speaker: name + '.name' } : {}),
@@ -74,7 +74,7 @@ function presentation(p: Piece, row: Speech, name: string, custom: boolean) {
 }
 
 /** @brief 未配置专属头像时不预留空位。回复沿用发言人的音色与头像，不会重复提交动作。 */
-export function conversation(p: Piece, custom = false): Line[] {
+export function conversation(p: Piece, custom: Portraits = false): Line[] {
   if (!p.speech) return [{ text: '@' + p.id }]
   return p.speech.map((row, i) => {
     const name = '@' + key(p, i)

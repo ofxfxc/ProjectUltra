@@ -24,6 +24,7 @@ export async function authorSpeech(p) {
   await fill('talk-name', '值夜人')
   await set('talk-voice', '6')
   await set('talk-face', 'guide')
+  await set('talk-expression', 'smile')
   await set('talk-manner', 'wave')
   await set('talk-speed', '52')
   await click('talk-condition')
@@ -80,6 +81,7 @@ export async function authorSpeech(p) {
   const first = (await read()).pieces[0].speech
   assert.equal(first.length, 3)
   assert.equal(first[0].name.en, 'Night keeper')
+  assert.equal(first[0].expression, 'smile')
   await click('undo')
   assert.equal((await read()).pieces[0].speech, undefined)
   await click('redo')

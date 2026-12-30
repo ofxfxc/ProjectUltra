@@ -61,6 +61,16 @@ export function subjects(d: Draft) {
     }
   })
   heroes.forEach((id, i) => add('walker', 'walker', 'map', heroNames[i] || id, ['walker/' + id], i))
+  heroes.forEach((id, i) =>
+    add(
+      'portrait',
+      'portrait',
+      'map',
+      (heroNames[i] || id) + ' · ' + tr('art.portrait'),
+      ['portrait/' + i],
+      i,
+    ),
+  )
   add('npc', 'guide', 'map', text.guide || tr('guide'), ['npc/guide'])
   add('portrait', 'portrait', 'map', (text.guide || tr('guide')) + ' · ' + tr('art.portrait'), [
     'portrait/guide',

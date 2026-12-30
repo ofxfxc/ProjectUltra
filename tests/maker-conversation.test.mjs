@@ -188,3 +188,53 @@ test('完整工程校验，拒绝畸形动作、越界音色、隐形选项与�
     assert.throws(() => readDraft(edit), new RegExp('speech.1.' + key))
   }
 })
+
+test('对白可借用另一物件的表情，保留三语和回应；删图后文字使用全宽', async () => {
+  const { conversation, speechText } = await import('../src/maker/project/conversation.ts')
+  const { spriteCostume } = await import('../src/player/costume.ts')
+  const { subjects } = await import('../src/maker/editor/art/catalog.ts')
+  const d = radio()
+  const p = d.pieces[0]
+  p.speech = [
+    say('请回答', {
+      face: 'portrait/prop-window',
+      expression: 'tender',
+      manner: 'wave',
+      answers: [{ text: words('喂'), reply: words('是我。') }],
+    }),
+  ]
+  assert.deepEqual(readDraft(d).pieces[0].speech, p.speech)
+  const [line] = conversation(p, { 'portrait/prop-window': {} })
+  assert.equal(line.portrait, 'prop-window')
+  assert.equal(line.choices[0].lines[0].portrait, line.portrait)
+  assert.ok(!conversation(p, {})[0].portrait)
+  for (const locale of ['zh-CN', 'en', 'ja']) {
+    const values = Object.values(speechText(p, locale, ''))
+    assert.equal(values.filter((t) => t.startsWith('{wave:2}{face:tender}')).length, 2)
+  }
+  const poses = (speaking) =>
+    spriteCostume({
+      place: 'portrait',
+      key: '0',
+      expression: 'tender',
+      speaking,
+      x: 0,
+      y: 0,
+      time: 0,
+    }).poses.map((v) => v.name)
+  assert.deepEqual(poses(true), ['face.tender.talk', 'face.tender', 'talk', 'idle'])
+  assert.deepEqual(poses(false), ['face.tender', 'idle'])
+  for (const i of [0, 1])
+    assert.ok(subjects(d).some((x) => x.keys[0] === 'portrait/' + i && x.index === i))
+  for (const patch of [
+    { face: 'portrait/' },
+    { face: 'ref' },
+    { expression: 'smile}{voice:7' },
+    { expression: 'a'.repeat(65) },
+    { expression: 4 },
+  ]) {
+    const copy = structuredClone(d)
+    Object.assign(copy.pieces[0].speech[0], patch)
+    assert.throws(() => readDraft(copy), /face|expression/)
+  }
+})

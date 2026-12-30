@@ -76,7 +76,10 @@ export function spriteCostume(view: SpriteView): Costume {
   const { x, y, time } = view
   if (view.place === 'portrait') {
     const poses: SpriteRequest[] = []
-    if (view.expression) poses.push({ name: 'face.' + view.expression })
+    if (view.expression) {
+      if (view.speaking) poses.push({ name: 'face.' + view.expression + '.talk' })
+      poses.push({ name: 'face.' + view.expression })
+    }
     if (view.speaking) poses.push({ name: 'talk' })
     poses.push({ name: 'idle' })
     return {

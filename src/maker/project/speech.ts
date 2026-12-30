@@ -34,7 +34,10 @@ export interface Speech extends Decision {
   voice?: number
   speed?: number
   manner?: (typeof manners)[number]
-  face?: (typeof speakers)[number]
+  /** @brief 借用其他人物已绑定的头像时填写完整槽位名。去掉绑定后仍能读到整行文字。 */
+  face?: (typeof speakers)[number] | `portrait/${string}`
+  /** @brief 表情由头像的 face.<名称> 和 face.<名称>.talk 动作决定。 */
+  expression?: string
   answers?: Answer[]
   /** @brief 等待本行确认前播放的分镜。跳过时不会自动提交本行。 */
   reel?: Reel
@@ -137,7 +140,22 @@ export function readSpeech(value: unknown, at: string): Speech[] {
     if (row.voice !== undefined) line.voice = integer(row.voice, ranges.voice, label + '.voice')
     if (row.speed !== undefined) line.speed = integer(row.speed, ranges.rate, label + '.speed')
     if (row.manner !== undefined) line.manner = pick(manners, row.manner, label + '.manner')
-    if (row.face !== undefined) line.face = pick(speakers, row.face, label + '.face')
+    if (row.face !== undefined) {
+      if (typeof row.face === 'string' && row.face.startsWith('portrait/')) {
+        valid(
+          row.face.length <= 112 && row.face.slice(9).trim() && !/[\x00-\x1f]/.test(row.face),
+          label + '.face',
+        )
+        line.face = row.face as Speech['face']
+      } else line.face = pick(speakers, row.face, label + '.face')
+    }
+    if (row.expression !== undefined) {
+      valid(
+        typeof row.expression === 'string' && /^[\w.-]{1,64}$/.test(row.expression),
+        label + '.expression',
+      )
+      line.expression = row.expression
+    }
     if (row.reel !== undefined) line.reel = readReel(row.reel, label + '.reel')
     if (row.answers !== undefined) line.answers = answers(row.answers, label + '.answers')
     if (mark(row, 'auto', label)) {

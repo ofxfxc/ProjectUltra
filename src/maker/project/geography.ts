@@ -33,9 +33,7 @@ export function geography(d: Draft): Room[] {
       npcs.push({ id: 'guide', name: '@guide', ...post, lines: narrator(d, map.talkBattle) })
     npcs.push(
       ...wandering(map, '@' + phraseKey(onstage(d, map.hunt)[0].key, 'moth')),
-      ...(pieces ?? [])
-        .filter((p) => !pinned(p))
-        .map((piece) => fixture(piece, !!d.art?.bindings['portrait/' + piece.id])),
+      ...(pieces ?? []).filter((p) => !pinned(p)).map((piece) => fixture(piece, d.art?.bindings)),
     )
     return {
       id,

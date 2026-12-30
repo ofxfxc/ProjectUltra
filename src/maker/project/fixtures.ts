@@ -69,7 +69,7 @@ export function poseKey(p: Piece) {
   return p.show === 'on' ? wire(p.watch) : ''
 }
 
-export function fixture(p: Piece, hasPortrait = false): NPC {
+export function fixture(p: Piece, hasPortrait: Parameters<typeof conversation>[1] = false): NPC {
   const key = p.act !== 'idle' && p.sensor === 'key'
   const signal = poseKey(p)
   return {
