@@ -1,16 +1,18 @@
 /** @file 起始图样与短篇范例的示范操作。只生成输入，不能改变战场。 */
 import { WaveRun, type Project } from '../engine/index.ts'
+import { moonScores } from './examples/moon.ts'
 import { bellScores } from './examples/bell.ts'
 import { notation } from './recording.ts'
 import { preset } from './defaults.ts'
 import type { Score } from './project/draft.ts'
 
 const bell = bellScores().map(notation)
+const examples = new Set([...bell, ...moonScores().map(notation)])
 
 /** @brief 只有与预设或范例完全一致的波次才展示内置示范。 */
 export function original(w: Score) {
   const key = notation(w)
-  return key === notation(preset(w.mode)) || bell.includes(key)
+  return key === notation(preset(w.mode)) || examples.has(key)
 }
 
 /** @brief 每个操作都通过 WaveRun 的公开录制路径生成，可在编辑器中暂停检查和接手。 */
