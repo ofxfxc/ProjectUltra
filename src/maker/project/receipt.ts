@@ -31,7 +31,7 @@ export function flash(w: World, at: Point, text: string, color = '#92ffe2') {
   const list = captions.get(w)
   if (!list) return
   if (list.length >= 4) list.shift()
-  list.push({ x: Math.max(76, Math.min(692, at.x)), y: at.y - 54, text, color, age: 0 })
+  list.push({ x: at.x, y: at.y - 54, text, color, age: 0 })
 }
 function note(game: Game, reward: Reward) {
   const parts: string[] = []
@@ -90,7 +90,7 @@ export function drawReceipts(
     const pixel = project?.({ x: p.x, y: p.y + 54 })
     if (project && !pixel) continue
     const y = pixel ? pixel.y - 54 * pixel.scale : p.y
-    const x = pixel ? Math.max(76, Math.min(692, pixel.x)) : p.x
+    const x = Math.max(76, Math.min(692, pixel?.x ?? p.x))
     outlined(c, p.text, x, Math.max(18, Math.round(y - 18 * (1 - Math.exp(-p.age * 5)))), 21, p.color)
   }
   c.restore()

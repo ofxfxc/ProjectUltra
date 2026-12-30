@@ -51,6 +51,7 @@ function duplicate(d: Draft, from: string, origin: District, room: Annex) {
   room.map = structuredClone(origin.map)
   if (origin.climate) room.climate = structuredClone(origin.climate)
   if (origin.lens) room.lens = structuredClone(origin.lens)
+  if (origin.paths) room.paths = structuredClone(origin.paths)
   if (origin.logic) room.logic = structuredClone(origin.logic)
   if (!origin.pieces?.length) return
   // 跨房间挂件在副本里本来就会跟随。只复制本地定义，避免两个图层完全重叠。

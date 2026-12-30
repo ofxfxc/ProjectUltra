@@ -1,4 +1,5 @@
 /** @file 小型连通地图。首张地图保留旧版位置，其余地图与它共用同一套结构和校验。 */
+import { readPaths, type Course } from './movement.ts'
 import type { RoomRule } from './logic/model.ts'
 import { readRules } from './logic/read.ts'
 import { readLens } from './lens/read.ts'
@@ -24,6 +25,7 @@ export interface District {
   lens?: LensPlan
   logic?: RoomRule[]
   pieces?: Piece[]
+  paths?: Course[]
 }
 export interface Annex extends District {
   id: string
@@ -67,6 +69,13 @@ function readPage(src: Record<string, unknown>): District {
   const map = src.map === undefined ? originalMap() : readPlacement(src.map)
   const pieces = src.pieces === undefined ? [] : readPieces(src.pieces, map)
   pinChecks(pieces)
+  const paths = src.paths === undefined ? [] : readPaths(src.paths, map)
+  for (const [i, p] of pieces.entries())
+    if (p.motion?.path)
+      valid(
+        paths.some((c) => c.id === p.motion?.path),
+        'pieces.' + i + '.motion.path',
+      )
   const place = src.place === undefined ? undefined : translated(src.place, roomTitleLimit, 'place')
   if (place) valid(!Object.values(place).some((t) => t.includes('\n')), 'place')
   const climate = src.climate === undefined ? undefined : readClimate(src.climate)
@@ -76,6 +85,7 @@ function readPage(src: Record<string, unknown>): District {
     ...(src.logic === undefined ? {} : { logic: readRules(src.logic) }),
     ...(src.lens === undefined ? {} : { lens: readLens(src.lens) }),
     ...(place ? { place } : {}),
+    ...(paths.length ? { paths } : {}),
     ...(pieces.length ? { pieces } : {}),
   }
 }

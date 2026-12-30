@@ -9,6 +9,7 @@ import { readPin, type Pin } from './pin.ts'
 import { readSpeech, type Speech } from './speech.ts'
 import { readFilter, type FlagFilter } from './flags.ts'
 import { readRoute, type Route } from './route.ts'
+import { readMotion, type Movement } from './movement.ts'
 import { readLanding, type Landing } from './landing.ts'
 import { travelLimits, type Placement } from './placement.ts'
 import { integer, object, pick, translated, valid, type Translation } from './schema.ts'
@@ -52,6 +53,8 @@ export interface Piece extends Point, FlagFilter {
   /** @brief 挡住主角时是否淡化。地面与前景默认不淡化。 */
   dim?: boolean
   pin?: Pin
+  /** @brief 安装独立的移动代理，和图标、交互、奖励没有绑定关系。 */
+  motion?: Movement
   solid: boolean
   show: (typeof showWhen)[number]
   watch: Channel
@@ -164,6 +167,7 @@ export function readPieces(value: unknown, map: Placement) {
       ...(p.pose === undefined ? {} : { pose: pick(channels, p.pose, name + '.pose') }),
       solid: p.solid,
       ...(p.pin === undefined ? {} : { pin: readPin(p.pin, name + '.pin') }),
+      ...(p.motion === undefined ? {} : { motion: readMotion(p.motion, name + '.motion') }),
       ...(p.body === undefined ? {} : { body: readBox(p.body, name + '.body') }),
       ...(p.speech === undefined ? {} : { speech: readSpeech(p.speech, name + '.speech') }),
       act: pick(acts, p.act, name + '.act'),

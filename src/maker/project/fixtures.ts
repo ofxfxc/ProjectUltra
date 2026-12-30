@@ -6,6 +6,7 @@ import { scenery, nameOfRoom } from './atlas.ts'
 import { gateName } from './ground-story.ts'
 import { conversation, speechText } from './conversation.ts'
 import { lockedLines } from './passage.ts'
+import { patrol } from './movement.ts'
 import { wire } from './signals.ts'
 import { flagsFor } from './flags.ts'
 export { wire } from './signals.ts'
@@ -97,6 +98,7 @@ export function fixture(p: Piece, hasPortrait: Parameters<typeof conversation>[1
     },
     passable: !p.solid,
     body: footprint(p),
+    ...(p.motion ? { patrol: patrol(p.motion) } : {}),
     lines: p.act === 'door' ? lockedLines(p) : p.act === 'talk' ? conversation(p, hasPortrait) : [],
     interaction: { enabled: key, reach: p.reach },
     ...(p.act !== 'idle' && p.sensor === 'touch' ? { touch: p.reach } : {}),

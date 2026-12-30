@@ -3,9 +3,10 @@ import { reward } from './settlement.ts'
 import type { Game, ObjectLife, Plugin, World } from '../../engine/index.ts'
 import { styles, savePoint, sfx } from '../../player/index.ts'
 import { mountDoor } from './passage.ts'
-import { districts, type Atlas } from './atlas.ts'
+import { districts, district, type Atlas } from './atlas.ts'
 import { freeLayer } from './lens/panorama.ts'
 import { planes, type Piece } from './pieces.ts'
+import { itinerary } from './movement.ts'
 import { landingAt } from './landing.ts'
 import { send } from './signals.ts'
 import { activeLight, opened, prize, readPrize } from './fixtures.ts'
@@ -96,7 +97,16 @@ function bind(game: Game, life: ObjectLife, d: Atlas, p?: Piece) {
   if (!p || p.act === 'idle' || !definition.tags?.includes('pier-piece')) return
   if (p.act === 'door') mountDoor(life, d, p)
   else if (p.act === 'talk') scope.on('dialogue:end', () => pulse(life.world, p), { target: id })
-  else scope.on('npc:interact', () => use(game, p), { target: id })
+  else
+    scope.on(
+      'npc:interact',
+      ({
+        data: {
+          npc: { x, y },
+        },
+      }) => use(game, { ...p, x, y }),
+      { target: id },
+    )
 }
 
 /** @brief 进入和离开房间、领取、隐藏、恢复存档时由引擎自动重绑实际可见的实例。 */
@@ -108,6 +118,19 @@ export function scenePieces(d: Atlas): Plugin {
     id: 'pier/objects',
     api: 1,
     setup(api) {
+      api.forRooms(({ world, room, reason }, scope) => {
+        if (reason === 'restore') return
+        const page = district(d, room.id)
+        if (!page?.paths?.length) return
+        for (const p of page.pieces ?? []) {
+          if (scope.disposed) break
+          if (!p.motion?.path) continue
+          const a = world.agent(p.id)
+          if (!a || a.journey) continue
+          const path = page.paths.find((v) => v.id === p.motion?.path)
+          if (path) world.orderNpc(p.id, itinerary(path))
+        }
+      }, -50)
       api.forRooms(({ room }, scope) => {
         const objects = catalog.get(room.id)
         if (!objects) return

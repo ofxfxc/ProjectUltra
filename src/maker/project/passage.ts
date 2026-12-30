@@ -75,7 +75,7 @@ export function mountDoor(life: ObjectLife, d: Atlas, p: Piece) {
       if (!page) return
       const at = world.landing(r.to, destinations(page, r))
       if (!at || !world.travel(r.to, at, r.facing)) {
-        flash(world, p, '×', '#ff8391')
+        flash(world, world.agent(p.id) ?? p, '×', '#ff8391')
         sfx('error')
         return
       }
