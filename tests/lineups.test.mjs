@@ -348,3 +348,53 @@ test('临时撤下保留个人奖励，角色离开库后清理引用，拒收�
   g.payouts = { [role]: g.settlement }
   assert.throws(() => readDraft(d), /payouts/)
 })
+
+test('战斗暂存可按来源取消或改写，后置记录保留真实来源，胜利才交给地图', async () => {
+  const { stageSignal } = await import('../src/maker/project/circuit.ts')
+  const { d, id, role } = script()
+  delete d.lineups[1].settlement
+  const g = new Game(makeGame(readDraft(d)))
+  enter(g, id)
+  const b = g.battle
+  const got = []
+  const off = g.events.on(
+    'user:pier.stage',
+    (e) => {
+      if (e.data.channel === 'A') e.cancel()
+      if (e.data.channel === 'B') {
+        e.data.channel = 'C'
+        e.data.source = 'other'
+      }
+      if (e.data.channel === 'F') e.data.write = 'invalid'
+    },
+    { target: role },
+  )
+  g.events.on('user:pier.staged', (e) => got.push([e.target, e.data]))
+  assert.equal(stageSignal(b, 'A', 'toggle', role), undefined)
+  assert.equal(stageSignal(b, 'B', 'toggle', role, 'move-2'), true)
+  assert.equal(stageSignal(b, 'F', 'on', role), undefined)
+  assert.deepEqual(got, [
+    [
+      role,
+      {
+        channel: 'C',
+        write: 'toggle',
+        before: false,
+        after: true,
+        source: role,
+        move: 'move-2',
+        battle: id,
+      },
+    ],
+  ])
+  assert.equal(g.diagnostics.issues.at(-1).code, 'battle-signal')
+  assert.equal(g.world.has(wire('C')), false)
+  assert.equal(b.combat.agents[0].memory.get(wire('C')), true)
+  assert.equal(b.combat.agents[0].memory.get(wire('B')), false)
+  off()
+  win(g, true)
+  assert.equal(g.world.has(wire('C')), true)
+  assert.equal(g.world.has(wire('B')), false)
+  assert.equal(stageSignal(b, 'B', 'toggle'), undefined)
+  g.dispose()
+})

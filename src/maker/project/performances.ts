@@ -20,7 +20,7 @@ function receiver(scope: GameScope, world: World, battle?: Encounter) {
         if (!action || scope.disposed) return
         if ('sound' in action) return sfx(action.sound)
         if (!battle) send(world, action.channel, action.write)
-        else stageSignal(battle, action.channel, action.write)
+        else stageSignal(battle, action.channel, action.write, message.slot)
       },
       message.slot,
     )

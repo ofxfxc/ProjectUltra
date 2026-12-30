@@ -1,6 +1,6 @@
 /** @file 战斗沿用场景信号。选招记录各自独立，共享开关只在剧情战斗胜利时提交。 */
 import type { EnemyAgent, Encounter, Plugin } from '../../engine/index.ts'
-import { channels, type Channel, type Write } from './signals.ts'
+import { channels, writes, type Channel, type Write } from './signals.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
 import { members } from './members.ts'
@@ -19,15 +19,54 @@ export function activeMove(agent: EnemyAgent | undefined, round: number) {
   return typeof key === 'string' ? key : undefined
 }
 
+export interface StageWrite {
+  channel: Channel
+  write: Write
+  /** @brief 选招的角色或发出帧标记的动画槽位。 */
+  source?: string
+  move?: string
+}
+export interface StageRecord extends StageWrite {
+  battle: string
+  before: boolean
+  after: boolean
+}
+
 /** @brief 选招和动作标记共用本场开关。每次仅计算一次 toggle，再同步到各自的选招记忆。 */
-export function stageSignal(battle: Encounter, channel: Channel, write: Write) {
+export function stageSignal(
+  battle: Encounter,
+  channel: Channel,
+  write: Write,
+  source?: string,
+  move?: string,
+) {
   const relay = relays.get(battle)
-  if (!relay) return
-  const value = write === 'on' || (write === 'toggle' && !relay.values.get(channel))
-  relay.values.set(channel, value)
-  relay.changed.add(channel)
-  for (const agent of battle.combat.agents) agent.memory.set(wire(channel), value)
-  return value
+  const { scope, events } = battle
+  if (!relay || scope.disposed) return
+  const request: StageWrite = { channel, write, source, move }
+  const apply = () => {
+    const { channel: c, write: w } = request
+    if (!channels.includes(c) || !writes.includes(w)) {
+      scope.diagnostics.fault('battle-signal', battle.id, 'user:pier.stage', scope.owner, events.current)
+      return
+    }
+    const before = !!relay.values.get(c)
+    const after = w === 'on' || (w === 'toggle' && !before)
+    relay.values.set(c, after)
+    relay.changed.add(c)
+    for (const agent of battle.combat.agents) agent.memory.set(wire(c), after)
+    if (!scope.disposed && events.wants('user:pier.staged')) {
+      scope.emit(
+        'user:pier.staged',
+        { channel: c, write: w, source, move, battle: battle.id, before, after } satisfies StageRecord,
+        source,
+      )
+    }
+    return after
+  }
+  return events.wants('user:pier.stage')
+    ? scope.request('user:pier.stage', request, apply, source)
+    : apply()
 }
 
 /** @brief 规则按角色 ID 分表，避免同名招式串线。一次行动拆成多层攻击也只发送一个信号。 */
@@ -73,7 +112,7 @@ export function battleCircuit(draft: Draft): Plugin {
             if (!move) continue
             local.set(lastKey, move)
             const send = table.get(move)?.send
-            if (send) stageSignal(battle, send.channel, send.write)
+            if (send) stageSignal(battle, send.channel, send.write, owner.id, move)
           }
         })
       })
