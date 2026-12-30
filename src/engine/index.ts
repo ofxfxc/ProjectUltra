@@ -93,6 +93,7 @@ export {
   type PlatformJump,
   type PlatformContact,
 } from './physics/platform.ts'
+export { PlatformParty, type CompanionOptions } from './physics/companions.ts'
 export { SceneSnapshots, type SceneSnapshot, type SceneData } from './world/snapshots.ts'
 export type { NpcOrder, NpcDrive, NpcMotion, NpcOutcome } from './world/steering.ts'
 export { walking, type Drive, type Velocity, type Movement } from './world/drive.ts'

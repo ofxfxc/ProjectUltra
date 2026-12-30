@@ -128,6 +128,27 @@ export const crossing: Plugin = {
 - 用 `motor.controls.patch` 改切向速度、跳跃按下沿、长按和穿透。`motor.redirect` 支持四个方向的重力。`world.interactions` 可暂停某类物件的常规交互。切换按键、物理、对话、镜头各自有独立作用域，避免一段小游戏结束后留下旧控制。
 - 同一时间只给队长装一个主动控制器。离开或重新读取房间会释放旧控制。默认保存平台时间、速度、重力方向、落脚面和跳跃缓冲。通过 `snapshot: 'harbour/lift'` 指定稳定的组件名。动态安装时可在 `api.forRooms` 中检查 `world.snapshots.waiting('harbour/lift')`，读档时重新安装同名控制器，自动接回空中的那一帧。`snapshot: false` 可关闭保存。跨房间保存哪些玩法由作者决定。参见[横版测试](../tests/sideview.test.mjs)和[弹幕平台测试](../tests/platforms.test.mjs)。
 
+### 同伴怎么跟着跳
+
+```ts
+import { PlatformMotion, PlatformParty, type World } from 'project-ultra'
+
+export function crossingWithFriends(world: World) {
+  const motor = new PlatformMotion(world, {
+    id: 'steps', platforms: [{ id: 'ledge', x: 286, y: 278, length: 140 }],
+  })
+  new PlatformParty(motor, { delay: .12, spacing: 32, speed: 320 })
+  return () => {
+    motor.dispose()
+    world.regroup()
+  }
+}
+```
+
+`PlatformParty` 保存最近一段跳跃轨迹。同伴每隔 `delay` 秒重放队长在重力轴上的动作，停步后也会依次落地。它会根据身后墙体、支撑面宽度和移动平台的位移调整队形。`spacing` 是期望站距，`speed` 是横向跟进速度。总延迟最多四秒。队友按队长的路线跟随，共用一条物理路线，触碰剧情和拾取仍由队长执行。要让每个同伴独立行动或自己寻路，可以改用带代理的 NPC。
+
+控制器被撤下时，队形跟着释放。默认以 `companions/` 加运动控制器 ID 保存同伴和待播放的动作，可用 `snapshot` 改名或以 `false` 关闭。读档时先安装运动控制器，再安装同伴。详见[队伍测试](../tests/companions.test.mjs)。
+
 ## 让地图在剧情中变化
 
 `world.focus` 同时提供当前的 NPC、命中规则和距离。默认交互距离为 68，优先级为 0。可在 `NPC.interaction` 修改 `reach`、`priority`、`promptX` 与 `promptY`，或注册 `world.interactions.patch` 查询当前进度后返回新规则。主动触发使用 `world.interact(id)`。进行中的对白不会被覆盖。

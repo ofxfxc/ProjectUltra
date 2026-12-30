@@ -146,6 +146,10 @@ export class PlatformMotion {
   get time() {
     return this.clock
   }
+  /** @brief 角色沿重力轴的身体高度。 */
+  get height() {
+    return this.config.height
+  }
   get tangent() {
     return this.lateral
   }
