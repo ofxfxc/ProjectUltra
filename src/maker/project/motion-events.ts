@@ -22,6 +22,11 @@ export const battleTriggers = [
   'hit',
   'full',
   'round',
+  'volley',
+  'mateSpared',
+  'mateDefeated',
+  'matePacified',
+  'mateFrozen',
 ] as const
 export const motionSounds = [
   'bellLow',

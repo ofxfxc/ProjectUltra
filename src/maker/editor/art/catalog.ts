@@ -1,5 +1,6 @@
 /** @file 按剧本生成可编辑的目标。界面使用译名，存档中的键只依赖对象身份。 */
 import type { CostumeView } from '../../../player/index.ts'
+import { members } from '../../project/members.ts'
 import type { Draft } from '../../project/draft.ts'
 import { fixtureNames } from '../../../kit/objects/names.ts'
 import { fixtureIcons, type FixtureIcon } from '../../../kit/index.ts'
@@ -39,7 +40,10 @@ export function subjects(d: Draft) {
     result.push({ place, name, keys, part, group, index, icon })
   }
   const heroes = ['lan', 'ember']
-  add('enemy', 'enemy', 'battle', text.moth || tr('moth'), ['enemy/enemy-0'])
+  members(d).forEach(({ key, role }, i) => {
+    const prefix = d.foes?.length ? i + 1 + ' · ' : ''
+    add('enemy', 'enemy', 'battle', prefix + (role.lines[tag].moth || tr('moth')), ['enemy/' + key], i)
+  })
   heroes.forEach((id, i) => {
     for (const slot of ['party', 'card', 'bag', 'trail'] as const) {
       const name = (heroNames[i] || id) + ' · ' + tr(('art.' + slot) as `art.${typeof slot}`)

@@ -47,7 +47,7 @@ function original(c: Ink, target: Subject, action: string, t: number) {
     }
     return drawEnemy(
       c,
-      0,
+      index,
       0,
       0,
       t,

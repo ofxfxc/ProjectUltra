@@ -4,6 +4,7 @@ import { Game } from '../src/engine/index.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { newPiece } from '../src/maker/project/pieces.ts'
 import { wire, send } from '../src/maker/project/signals.ts'
+import { enlist } from '../src/maker/casting.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { readDraft } from '../src/maker/project/draft.ts'
 import { reviseSprite } from '../src/author/index.ts'
@@ -19,7 +20,7 @@ const route = (input, ...signals) => ({
   outputs: signals.map((signal) => ({ cue: 'drop', signal })),
 })
 const bind = (...routes) => ({ source: 'art-1', routes })
-function project(bindings, options) {
+function project(bindings, options, setup) {
   const d = fresh()
   const art = library(),
     old = art.sources[0].asset
@@ -43,6 +44,7 @@ function project(bindings, options) {
     wave.beat = 300
   }
   d.pieces = [{ ...newPiece('prop-gift', { x: 494, y: 334 }, 'take'), show: 'on', watch: 'B' }]
+  setup?.(d)
   return makeGame(readDraft(d), options)
 }
 function tick(g, n = 5) {
@@ -194,6 +196,52 @@ test('隔离试听跳过入场演出，保留交谈本身的动作和定向交�
   tick(g)
   assert.equal(g.world.has(wire('A')), false)
   assert.equal(g.world.has(wire('C')), true)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+
+test('移动攻击目标时旧对象不再响应。触发标记来自当前目标，不同位置的信号互不串线', () => {
+  const other = 'enemy/enemy-1'
+  const p = project({}, undefined, (d) => {
+    enlist(d)
+    d.art.bindings = {
+      [foe]: bind({ ...route('targetAttack', 'left'), until: 'targetExit' }),
+      [other]: bind({ ...route('targetAttack', 'right'), until: 'targetExit' }),
+      'card/lan': bind({ ...route('targetAttack', 'card'), until: 'targetExit' }),
+    }
+  })
+  const g = new Game(p)
+  const b = g.encounter('dusk')
+  const signals = []
+  b.events.on('user:pier.output', (e) => signals.push(e.target + '/' + e.data.signal))
+  b.step(0.01, off, ok)
+  assert.equal(b.stage, 'target')
+  b.step(0.01, off, new Set(['down']))
+  tick(b, 10)
+  assert.deepEqual(signals.sort(), ['card/lan/card', other + '/right'].sort())
+  b.step(0.01, off, new Set(['up']))
+  tick(b, 10)
+  assert.ok(signals.includes(foe + '/left'))
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+test('同伴离场和实际发射分别交给幸存者，同拍多发只有一个标记', () => {
+  const other = 'enemy/enemy-1'
+  const p = project({}, undefined, (d) => {
+    enlist(d)
+    d.art.bindings = {
+      [foe]: bind(route('mateSpared', 'gone'), route('volley', 'left')),
+      [other]: bind(route('mateSpared', 'sigh'), route('volley', 'right')),
+    }
+    for (const wave of d.waves) wave.columns[0] = 'oo....oo'
+  })
+  const g = new Game(p),
+    b = g.encounter('dusk')
+  const signals = []
+  b.events.on('user:pier.output', (e) => signals.push(e.data.signal))
+  for (const index of [0, 1]) turn(b, { kind: 'act', target: 0, index })
+  turn(b, { kind: 'spare', target: 0 })
+  assert.deepEqual(signals, ['left', 'right', 'left', 'right', 'sigh', 'right'])
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })

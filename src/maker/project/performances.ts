@@ -2,6 +2,7 @@
 import type { ArtBook } from '../../author/index.ts'
 import type { Encounter, GameScope, Plugin, World } from '../../engine/index.ts'
 import { SpriteDirector, sfx, type ArtSignal } from '../../player/index.ts'
+import { battleSignals } from './battle-signals.ts'
 import { stageSignal } from './circuit.ts'
 import { effectOf, switchSignal } from './motion-events.ts'
 import { send, wire, channels } from './signals.ts'
@@ -76,62 +77,7 @@ function fight(book: ArtBook, scope: GameScope, world: World, b: Encounter) {
   scope.on('battle:step', ({ data }) => {
     if (data.battle === b) d.step(data.dt)
   })
-  scope.on('menu:open', ({ data }) => {
-    if (data.battle === b) d.fire('menu')
-  })
-  scope.on('menu:target', ({ data: { battle, current, previous } }) => {
-    if (battle !== b) return
-    if (
-      previous?.side === 'enemy' &&
-      (!current ||
-        previous.side !== current.side ||
-        previous.id !== current.id ||
-        previous.action !== current.action ||
-        previous.actor !== current.actor)
-    )
-      d.fire('targetExit')
-    if (!current || current.side !== 'enemy') return
-    if (
-      current.action === previous?.action &&
-      current.id === previous.id &&
-      current.actor === previous.actor
-    )
-      return
-    switch (current.action) {
-      case 'spare':
-        d.fire('targetSpare')
-        break
-      case 'attack':
-        d.fire('targetAttack')
-        break
-      case 'act':
-        d.fire('targetAct')
-        break
-    }
-  })
-  scope.on('action:cue', ({ data }) => {
-    if (data.battle === b && data.moment === 'impact') d.fire(data.result.plan.command.kind)
-  })
-  scope.on('team:ready', ({ data }) => {
-    if (data.battle === b) d.fire('ready')
-  })
-  scope.on('wave:start', ({ data }) => {
-    if (data.battle === b) d.fire('wave')
-  })
-  scope.on('wave:contact', ({ data }) => {
-    if (data.battle === b && data.contact.kind === 'graze') d.fire('graze')
-  })
-  scope.on('battle:hurt', ({ data }) => {
-    if (data.battle === b) d.fire('hit')
-  })
-  scope.on('battle:tp', ({ data }) => {
-    if (data.battle === b && data.current.total >= 100 && (data.previous?.total ?? 0) < 100)
-      d.fire('full')
-  })
-  scope.on('battle:round', ({ data }) => {
-    if (data.battle === b) d.fire('round')
-  })
-  d.fire('start')
+  battleSignals(scope, b, d, book)
 }
 
 /** @brief 不含连接的旧稿无需安装任何监听器。重新读档不会重复播放入场消息。 */
