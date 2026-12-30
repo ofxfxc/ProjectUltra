@@ -268,6 +268,23 @@ export class World {
     const { id, room = this.room.id } = value
     return this.mutate({ action: 'put', world: this, id, room, instance: { ...value, room } })
   }
+  /** @brief 仅投放到未占用的 ID，保留隐藏对象和已移除的原始对象。 */
+  spawn(value: Omit<Entity, 'room'> & { room?: string }) {
+    const { id, room = this.room.id } = value
+    return this.mutate(
+      { action: 'put', world: this, id, room, instance: { ...value, room } },
+      (before) => !before && !this.objects.get(room, id),
+    )
+  }
+
+  /** @internal 由奖励事务在移除对象通过校验后同步入账。 */
+  claim(id: string, credit: (source: NPC) => boolean) {
+    return this.mutate(
+      { action: 'remove', world: this, id, room: this.room.id },
+      (before) => !!before && credit(before),
+    )
+  }
+
   /** @brief 移除指定对象，离开房间和存档后仍然生效。 */
   remove(id: string, room = this.room.id) {
     return this.mutate({ action: 'remove', world: this, id, room })
@@ -277,7 +294,7 @@ export class World {
     return this.mutate({ action: 'reset', world: this, id, room })
   }
 
-  private mutate(request: ObjectRequest): boolean {
+  private mutate(request: ObjectRequest, ready?: (before?: NPC) => boolean): boolean {
     const { id, room, action } = request
     return (
       this.events.request(
@@ -296,6 +313,9 @@ export class World {
             if (room === this.room.id) {
               field.patrols.inherit(this.patrols, id)
               field.refresh(this.party)
+            }
+            if (ready && !ready(before)) return false
+            if (room === this.room.id) {
               if (this.script?.id === id && !this.origin) this.origin = this.entity(id, room) ?? 'base'
               this.field = field
             }

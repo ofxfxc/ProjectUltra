@@ -138,6 +138,7 @@ export interface Interaction {
   /** @brief 默认 68 像素。设为 0 时只接受脚底重合。 */
   reach?: number
   priority?: number
+  /** @brief 显式设为 true 时，没有台词的物件也可通过按键触发交互。 */
   enabled?: boolean
   promptX?: number
   promptY?: number

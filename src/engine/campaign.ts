@@ -360,15 +360,19 @@ export abstract class Campaign {
     return this.grant(reward)
   }
 
-  protected grant(value: Reward) {
+  protected grant(value: Reward, together?: (credit: () => void) => boolean) {
     const r = Object.freeze({ ...value })
     this.validateReward(r)
     return this.transactions.apply(this, { kind: 'reward', reward: r }, () => {
-      const count = r.count ?? 1
-      this.account.gold = credit(this.gold, r.gold ?? 0)
-      if (r.item !== undefined) this.bag[r.item].count = credit(this.bag[r.item].count, count)
-      if (r.gear !== undefined) this.account.gear[r.gear] = credit(this.gear[r.gear], count)
-      if (r.heal) this.recover()
+      const creditReward = () => {
+        const count = r.count ?? 1
+        this.account.gold = credit(this.gold, r.gold ?? 0)
+        if (r.item !== undefined) this.bag[r.item].count = credit(this.bag[r.item].count, count)
+        if (r.gear !== undefined) this.account.gear[r.gear] = credit(this.gear[r.gear], count)
+        if (r.heal) this.recover()
+      }
+      if (together) return together(creditReward)
+      creditReward()
       return true
     })
   }

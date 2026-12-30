@@ -73,10 +73,15 @@ export function nearest(
 ) {
   let target: { npc: NPC; rules: Interaction; distance: number } | undefined
   for (const npc of npcs) {
-    if (npc.zone || npc.patrol?.chase || !npc.lines.length) continue
+    if (npc.zone || npc.patrol?.chase) continue
     const d = distance(hero, npc)
     const rules = resolve?.(npc, d) ?? npc.interaction ?? {}
-    if (rules.enabled === false || d > (rules.reach ?? 68)) continue
+    if (
+      (!npc.lines.length && rules.enabled !== true) ||
+      rules.enabled === false ||
+      d > (rules.reach ?? 68)
+    )
+      continue
     if (target) {
       const rank = (rules.priority ?? 0) - (target.rules.priority ?? 0)
       if (rank < 0 || (rank === 0 && d >= target.distance)) continue

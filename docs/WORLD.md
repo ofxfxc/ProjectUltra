@@ -176,6 +176,37 @@ export const beacons: Plugin = {
 - 默认在实例变化、剧情提交、记忆变化和战斗结束时重新检查可见性。条件还依赖自定义系统时，给 `api.forObjects` 的第二个参数传 `{ on: ['user:power'] }`，让开关变化主动发出信号。默认优先级 100，早于普通房间入场脚本。
 - 相同 ID 的不同摆放也可以共享记录。这里的记忆键使用房间与 ID。想让两个实例分别记忆，给实例数据分配自己的持久标识。需要跨物件共同生效时，用[条件与查询](EVENTS.md)。
 
+## 领取物品
+
+给房间物件或模板配置 `tags: ['parcel']`、`passable: true`、`lines: []` 和 `interaction: { enabled: true }`。手动确认、进入 `touch` 半径或脚本调用 `world.interact(id)` 都会经过 `npc:before`。以下插件只处理标有 `parcel` 的实例。
+
+```ts
+import type { Plugin } from 'project-ultra'
+
+export const deliveries: Plugin = {
+  id: 'harbour/parcels', api: 1,
+  setup(api) {
+    api.forObjects(life => {
+      if (!life.definition.tags?.includes('parcel')) return
+      life.scope.on('npc:before', e => {
+        if (e.cancelled) return
+        e.cancel()
+        api.game.loot.take(life.id, { item: 0, count: 2 }, 9)
+      }, { target: life.id, priority: -10 })
+    })
+    api.on('pickup:result', ({ data }) => {
+      if (data.result === 'full') api.emit('user:bag-full', { name: data.npc.name })
+    })
+  },
+}
+```
+
+`game.loot.take` 自身接受远程脚本调用。上例由地图交互控制距离和视线。返回 `'taken'` 才代表成功。最后一个参数限制单种道具和备用装备的堆叠数量，传 `9` 表示最多九件。背包总量、剧情要求等规则可以在 `pickup:before` 取消，或重写 `reward` 与 `limit`。
+
+`campaign:before` 和 `object:before` 均放行后才同时入账并移除物件。取消、满栈、换场景或同名替换都不会自动发奖。`object:change`、`campaign:after` 和 `pickup:result` 依次收到提交结果。没有可见物件或忙碌时直接返回 `'missing'` 或 `'busy'`。监听成功事件请使用父作用域，物件本身的作用域会在移除时释放。
+
+`world.spawn` 只在指定 ID 空闲时放置，避免意外盖掉剧情角色或已经消失的原始物件。需要主动覆盖时使用 `world.place`。
+
 ## 留在视野内才触发
 
 给布告牌加上 `notice` 标签。下例让玩家朝向布告牌连续看够 0.3 秒后，在附近反复发出提示。两块布告牌可以分别亮起。转身、远离、视线被墙挡住或牌子被替换时，各自的提示停止。可以在绘图层接收 `user:glow`，也可把它接到音效或剧情上。

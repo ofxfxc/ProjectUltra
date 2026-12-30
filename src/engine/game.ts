@@ -1,3 +1,4 @@
+import { Loot } from './world/loot.ts'
 import { Exclusive } from './events/exclusive.ts'
 import type { Arena } from './arena.ts'
 import { panelPipeline } from './panels.ts'
@@ -66,6 +67,8 @@ export class Game extends Campaign {
   get battles(): readonly Encounter[] {
     return [...this.running]
   }
+  /** @brief 拾取物件时合并对象移除和奖励事务。 */
+  readonly loot: Loot
   readonly world: World
   readonly events: EventBus<GameEvents>
   readonly scope: EventScope<GameEvents>
@@ -96,6 +99,7 @@ export class Game extends Campaign {
     super(project, scope)
     if (!project.heroes.length) throw new RangeError('至少需要一名队员')
     this.project = project
+    this.loot = new Loot(this, (reward, commit) => this.grant(reward, commit))
     this.role = options.role ?? 'story'
     this.events = events
     this.scope = scope

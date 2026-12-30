@@ -458,6 +458,18 @@
     "ja": "粒子の独自処理と移動の直前です。",
     "direct": true
   },
+  "pickup:before": {
+    "target": "npc.id",
+    "cancel": true,
+    "en": "Edit the reward or stack limit before collecting a visible object.",
+    "ja": "見えている物を拾う前に報酬と上限を変更できます。"
+  },
+  "pickup:result": {
+    "target": "npc.id",
+    "cancel": false,
+    "en": "Collection resolved. A successful claim updates the inventory and the room together.",
+    "ja": "取得処理が完了しました。成功時は所持品と部屋を同時に更新します。"
+  },
   "plan:after": {
     "target": "command.kind",
     "cancel": false,
