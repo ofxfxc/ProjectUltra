@@ -4,7 +4,8 @@ import { build } from 'esbuild'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { assertProject } from 'project-ultra/author'
-import { playerMessages } from 'project-ultra/player'
+import { playerMessages, pluginTag } from 'project-ultra/player'
+import { readModules } from './modules.mjs'
 
 const options = {
   write: false,
@@ -43,11 +44,13 @@ async function validate() {
     'Rooms ' + report.rooms + ' / Encounters ' + report.encounters + ' / Waves ' + report.waves,
   )
 }
-async function bundle() {
+async function bundle(modules) {
+  const tag = pluginTag(modules ?? (await readModules()))
   const source = await build({
     ...options,
     entryPoints: ['src/main.ts'],
     format: 'iife',
+    define: { __PACKED__: String(!!tag) },
     ...optimization(profile, dev),
     sourcemap: dev ? 'inline' : false,
   })
@@ -58,7 +61,7 @@ async function bundle() {
   const html = template
     .replace('ULTRA_FONT', () => font)
     .replace('<!-- NOTICES -->', () => '<!--\n' + notices + '\n-->')
-    .replace('<!-- SCRIPT -->', () => script)
+    .replace('<!-- SCRIPT -->', () => tag + script)
   return { html, metafile: source.metafile }
 }
 if (dev) {
@@ -75,9 +78,11 @@ if (dev) {
     }
   }).listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
 } else {
+  const modules = await readModules()
   await validate()
+  if (modules.length) console.log('Plugins ' + modules.map((f) => f.name).join(' · '))
   if (!profile.validate) {
-    const { html, metafile } = await bundle()
+    const { html, metafile } = await bundle(modules)
     await emitPage('index.html', html, profile, metafile)
   }
 }

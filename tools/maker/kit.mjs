@@ -11,6 +11,7 @@ async function gameScript() {
     entryPoints: ['starter/src/main.ts'],
     bundle: true,
     format: 'iife',
+    define: { __PACKED__: 'true' },
     minify: true,
     charset: 'utf8',
     target: 'es2020',
@@ -53,6 +54,7 @@ export async function createKit(tarball) {
       'tsconfig.json',
       '.gitignore',
       'build.mjs',
+      'modules.mjs',
       'output.mjs',
       'package.json',
     ]) {

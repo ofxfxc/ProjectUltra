@@ -30,17 +30,27 @@ npm run dev
 
 `npm run check` 检查 TypeScript。`npm run validate` 检查引用、语言和波次。运行 `npm run build` 会执行这两项检查并覆盖本目录的 `index.html`。发布时只需分发这份 HTML。浏览器可能限制本地文件存储，跨设备游玩请在固定域名托管。
 
+## 随游戏打包插件
+
+把检查过、允许再分发的独立脚本放进根目录的 `plugins/`。新建 `plugins.json`，内容例如 `["intercom.mjs","afterglow.mjs"]`。运行 `npm run validate` 检查清单和语法，再执行 `npm run build`。只需把新生成的 `index.html` 发给玩家。清单外的脚本不会被读取。保留上游许可和署名。
+
+模块在浏览器里按清单顺序求值，游戏会按依赖顺序安装插件。模块必须提供默认导出，使用单文件 ESM。构建器不运行这些插件。分发前断网打开成品，确认所有模块都能启动。插件拥有页面脚本权限。存档按项目和插件 ID 组合隔离。同一组 ID 更新时请自行保持数据兼容。
+
 ## 发布体积
 
 `npm run build -- --outdir=dist/web --inline=auto --report` 输出独立网页和模块体积报告。只需分发 `dist/web/index.html`。自动内嵌压缩仅在加上解码器后文件仍然更小时启用，需要浏览器支持 `DecompressionStream`。兼容老浏览器请保留默认的 `--inline=plain`。调试可用 `--minify=off --shaking=off`。依赖类名和函数名的插件可选 `--minify=safe`。所有开关见 [构建指南](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/BUILD.md)。
 
 ## English
 
+To ship trusted standalone plugins, put them in `plugins/` and list the filenames in `plugins.json`, for example `["intercom.mjs"]`. Build and verify the offline page. Scripts run with page permissions. Save slots are separate for each set of plugin IDs. Check redistribution rights and retain notices.
+
 Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm install` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/map.ts` for map rendering. Run `npm run build` to bundle the offline page.
 
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+配布許可がある信頼済みの単一ファイルプラグインを `plugins/` に置き、`plugins.json` に `["intercom.mjs"]` のように記入します。ビルド後にオフラインで起動を確認してください。プラグインはページと同じ権限で実行されます。セーブ枠はプラグイン ID の組み合わせごとに分かれます。
 
 ビルド済みの `index.html` はブラウザーで遊べます。編集するには Node.js 24 を用意し、`npm install`、`npm run dev` の順に実行して[開発ページ](http://127.0.0.1:5174/?lang=ja)を開きます。会話は `src/messages.ts`、戦闘とマップは `src/project.ts`、マップの描画は `src/map.ts` で編集できます。配布用の HTML は `npm run build` で作成します。
 

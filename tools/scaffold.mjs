@@ -22,7 +22,7 @@ export async function scaffold(target, tarball) {
   await mkdir(vendor)
   const archive = tarball ?? (await packTo(vendor))
   if (tarball) await copyFile(tarball, join(vendor, basename(tarball)))
-  for (const file of ['src', 'tsconfig.json', 'build.mjs', 'output.mjs', 'README.md'])
+  for (const file of ['src', 'tsconfig.json', 'build.mjs', 'modules.mjs', 'output.mjs', 'README.md'])
     await cp(join('starter', file), join(root, file), { recursive: true })
   const file = join(root, 'src', 'project.ts')
   const source = await readFile(file, 'utf8')
