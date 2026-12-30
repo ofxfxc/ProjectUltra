@@ -162,3 +162,26 @@ test('实际行走踩下侧岸机关后，越过原来会阻挡的水域，到�
   assert.deepEqual(game.diagnostics.issues, [])
   game.dispose()
 })
+
+test('放大镜在所有格心取样与落笔一致，键盘跟随与连续平移不越界', () => {
+  const view = new FloorBrush().camera
+  for (const scale of [1, 2, 4]) {
+    for (let i = 0; i < size; i++) {
+      view.zoom(scale, i)
+      const u = ((i % cols) * 24 + 12 - view.x) / view.w,
+        v = (Math.floor(i / cols) * 24 + 12 - view.y) / view.h
+      assert.ok(u > 0 && u < 1 && v > 0 && v < 1)
+      assert.equal(cellAt(view.point(u, v)), i)
+      for (const j of [0, 1, size - 2, size - 1, i]) {
+        view.follow(j)
+        const x = (j % cols) * 24,
+          y = Math.floor(j / cols) * 24
+        assert.ok(x >= view.x && x + 24 <= view.x + view.w && y >= view.y && y + 24 <= view.y + view.h)
+      }
+    }
+    for (let i = 0; i < 20; i++) view.pan(-1, -1)
+    assert.deepEqual(view.point(-0.5, -1), { x: 0, y: 0 })
+    for (let i = 0; i < 20; i++) view.pan(1, 1)
+    assert.equal(cellAt(view.point(1.7, 3.1)), size - 1)
+  }
+})

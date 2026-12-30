@@ -174,3 +174,23 @@
     padding-inline: 2px;
   }
 }
+
+#floor-camera {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 4px repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+#floor-camera button {
+  padding: 3px 1px;
+  min-height: 34px;
+  font-family: system-ui, sans-serif;
+  font-size: 17px;
+}
+#floor-camera #floor-fit {
+  font-size: 14px;
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+#floor-camera #floor-left {
+  grid-column: 5;
+}

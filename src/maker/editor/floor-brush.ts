@@ -12,6 +12,7 @@ import {
   type Ground,
   type PatchKey,
 } from '../project/ground.ts'
+import { FloorCamera } from './floor-camera.ts'
 import type { Placement } from '../project/placement.ts'
 
 export const tools = ['paint', 'box', 'flood', 'sample', 'erase', 'block', 'plate', 'lift'] as const
@@ -31,6 +32,7 @@ export function usualWall(tile: GardenTile) {
 
 /** @brief 编辑状态永不进入导出文件。踏板是独立触发器，可以放在任意材质上。 */
 export class FloorBrush {
+  readonly camera = new FloorCamera()
   editing = false
   layer: Sheet = 'base'
   tool: Tool = 'paint'

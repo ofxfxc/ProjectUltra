@@ -1,5 +1,12 @@
 /** @file 地面面板与地图探针。图层顺序和通行状态使用玩家实际看到的条件。 */
 export const floorLabels = {
+  'floor.in': ['以选中格为中心放大 (+)', 'Zoom in at cursor (+)', '選択マスを中心に拡大 (+)'],
+  'floor.out': ['缩小 (−)', 'Zoom out (−)', '縮小 (−)'],
+  'floor.fit': ['显示全图 (0)', 'Fit map (0)', '全体表示 (0)'],
+  'floor.left': ['向左移', 'Pan left', '左へ'],
+  'floor.right': ['向右移', 'Pan right', '右へ'],
+  'floor.up': ['向上移', 'Pan up', '上へ'],
+  'floor.down': ['向下移', 'Pan down', '下へ'],
   'floor.tab': ['地面', 'Ground', '地形'],
   'floor.start': ['在地图上画路', 'Draw a path', '道を描く'],
   'floor.about': [

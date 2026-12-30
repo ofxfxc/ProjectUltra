@@ -90,7 +90,8 @@ export function repaintFloor(canvas: HTMLCanvasElement, draft: Draft, b: FloorBr
   const c = canvas.getContext('2d')!
   c.save()
   try {
-    c.setTransform(1, 0, 0, 1, 0, 0)
+    const { x, y, scale } = b.camera
+    c.setTransform(scale, 0, 0, scale, -x * scale, -y * scale)
     c.imageSmoothingEnabled = false
     c.globalAlpha = 1
     c.globalCompositeOperation = 'source-over'
