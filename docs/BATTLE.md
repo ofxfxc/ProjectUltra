@@ -167,6 +167,8 @@ export function hidden(life: EnemyLife) {
 
 [目标行与命中测试](../tests/targets.test.mjs) · [独立界面组件](../src/player/battle/targets.ts)
 
+指针使用 `menuHit(battle, { x, y })`，可得到选项索引、`'previous'`、`'next'`、`'back'` 或 `undefined`。表头里的返回和翻页跟着表格移动。作者改过坐标的选项优先命中，点在状态条上也能选中同一行。
+
 ### 改变站位时对齐气泡和攻击
 
 `enemyPlacement(battle, index, shift, entrance)` 给出当前敌人的中心、缩放和气泡留白。`shift` 从站定时的 0 变到闪避期间的 1。`entrance` 从入场的 1 变到站稳时的 0。只给某个人加位移时，可以使用它自己的作用域。在下例中，部署的敌人每一轮交替前进、后退。进入闪避框时平滑回到预留位置。

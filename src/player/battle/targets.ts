@@ -1,5 +1,6 @@
 /** @file 目标选择表。每行、每项属性与状态标记可独立替换。 */
 import { targetReadout, type MenuButton, type TargetReadout, type Rect } from '../../engine/index.ts'
+import { targetTools } from './hit.ts'
 import { layers, type BattleView } from '../layers.ts'
 import { styles } from '../styles.ts'
 import { stamp, text } from '../paint.ts'
@@ -250,17 +251,20 @@ export function targetRow(v: BattleView, button: MenuButton, theme?: TargetStyle
 }
 
 export function targetMessage({ c, battle: b }: BattleView, button: MenuButton) {
-  if (!b.message && b.options.length > 6)
+  const controls = targetTools(b, button)
+  for (const t of controls)
+    text(c, t.label, t.x + 1, t.y + 9, 15, t.action === 'back' ? '#b7acc7' : '#ffcd6e', 'left', t.w - 2)
+  if (b.message) {
+    const offset = controls.length > 1 ? 170 : 82
     text(
       c,
-      b.page + 1 + ' / ' + Math.ceil(b.options.length / 6),
-      button.x + 46,
+      b.message,
+      button.x + offset,
       button.y - 8,
       16,
-      '#ffcd6e',
+      '#ff746e',
       'left',
-      72,
+      Math.max(0, button.w - 295 - offset),
     )
-  if (b.message)
-    text(c, b.message, button.x + 8, button.y - 8, 16, '#ff746e', 'left', Math.min(324, button.w / 3))
+  }
 }

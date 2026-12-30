@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Encounter, cursorPoint } from '../src/engine/index.ts'
 import {
+  menuHit,
   layers,
   styles,
   drawBattle,
@@ -195,4 +196,20 @@ test('阵型作用域让立绘、选取箭头和气泡共享站位及留白。�
   assert.equal(layout.tip.x, at.x - at.clearance)
   temp.dispose()
   assert.deepEqual(enemyPlacement(b, 0), initial)
+})
+
+test('触摸多页选敌时末行优先于原说明栏，返回和翻页只占表头，移位后控制跟随目标表', () => {
+  const b = new Encounter({ enemies: [...enemies, ...enemies, ...enemies], waves: [() => ({})] }, [hero])
+  b.choose(0)
+  assert.equal(menuHit(b, { x: 520, y: 412 }), 5)
+  assert.equal(menuHit(b, { x: 665, y: 411 }), 5)
+  assert.equal(menuHit(b, { x: 32, y: 339 }), 'back')
+  assert.equal(menuHit(b, { x: 101, y: 339 }), 'previous')
+  assert.equal(menuHit(b, { x: 142, y: 339 }), 'next')
+  b.turnPage(1)
+  assert.equal(menuHit(b, { x: 665, y: 411 }), 8)
+  assert.equal(menuHit(b, { x: 142, y: 339 }), 'next')
+  b.menuEffects.patch(() => ({ boxes: [, , , , , , { x: 104, y: 172, w: 530 }] }))
+  assert.equal(menuHit(b, { x: 112, y: 162 }), 'back')
+  assert.equal(menuHit(b, { x: 32, y: 339 }), undefined)
 })

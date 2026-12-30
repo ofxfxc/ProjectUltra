@@ -4,6 +4,8 @@ import { drawActivity } from './activity.ts'
 export { present, drawActivity, type ActivityView } from './activity.ts'
 import { Extensions } from './extensions.ts'
 export { Extensions } from './extensions.ts'
+import { menuHit } from './battle/hit.ts'
+export { menuHit, type MenuHit } from './battle/hit.ts'
 import { layers } from './layers.ts'
 import { prepareSpeech, invalidateBubble } from './bubbles.ts'
 export {
@@ -407,10 +409,10 @@ export class Player {
           return
         }
         if (b && b.options.length) {
-          if (p.y >= 394 && p.x >= 488 && p.x < 652 && b.turnPage(p.x < 570 ? -1 : 1)) return
-          const slot = b.pick(p.x, p.y)
-          if (slot !== undefined) b.choose(slot)
-          else if (p.y >= 389 && p.x >= 652) this.input.tap('back')
+          const slot = menuHit(b, p)
+          if (typeof slot === 'number') b.choose(slot)
+          else if (slot === 'back') this.input.tap('back')
+          else if (slot) b.turnPage(slot === 'previous' ? -1 : 1)
           return
         }
         if (b?.stage === 'wave' || this.mode === 'practice') {
@@ -429,8 +431,8 @@ export class Player {
         if (this.pointerId === e.pointerId && c.hasPointerCapture(e.pointerId)) this.pointer = pos(e)
         else if (e.pointerType === 'mouse' && this.battle && !this.paused && !this.activity) {
           const p = pos(e)
-          const slot = this.battle.pick(p.x, p.y)
-          if (slot !== undefined) {
+          const slot = menuHit(this.battle, p)
+          if (typeof slot === 'number') {
             this.battle.focus(slot)
             this.battle.message = ''
           }
