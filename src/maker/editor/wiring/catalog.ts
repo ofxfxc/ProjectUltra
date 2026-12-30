@@ -10,6 +10,7 @@ import { channels, type Channel, type Write } from '../../project/signals.ts'
 import type { Decision } from '../../project/speech.ts'
 import type { Piece } from '../../project/pieces.ts'
 import { isChannel } from '../../project/channel-names.ts'
+import { unreachable } from '../chart/book.ts'
 import { endings } from '../../project/settlement.ts'
 
 /** @brief 位置用房间和实例 ID 表示。只在一处物件内使用对白、回答和动作序号。 */
@@ -22,6 +23,7 @@ export type Address =
   | { kind: 'lens' | 'logic'; room: string; id: string }
   | { kind: 'tactics'; foe: string; index: number }
   | { kind: 'payout'; battle: string; foe?: string; ending: (typeof endings)[number] }
+  | { kind: 'chart'; wave: number; id: string }
   | { kind: 'motion'; slot: string; index: number }
 export interface Port {
   key: Channel
@@ -131,6 +133,17 @@ export function wiring(d: Draft) {
   }
   rooms(d, add)
   battles(d, add)
+  for (const [wave, w] of d.waves.entries()) {
+    if (!w.chart) continue
+    for (const c of w.chart.cues) {
+      if (c.kind !== 'mark' || !c.send) continue
+      add(
+        c.send.channel,
+        { kind: 'chart', wave, id: c.id },
+        { write: c.send.write, inactive: !!unreachable(w.chart, c) },
+      )
+    }
+  }
   art(d, add)
   return result
 }

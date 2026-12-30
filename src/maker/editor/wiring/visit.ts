@@ -1,5 +1,6 @@
 /** @file 信号的来源和用途都导航到原来的编辑器。定位不创建新对象和历史。 */
 import { findRole } from '../../project/members.ts'
+import { jumpChart } from '../chart/panel.ts'
 import { openLogic } from '../logic/panel.ts'
 import { openLens } from '../lens/panel.ts'
 import { openSpeech } from '../speech/panel.ts'
@@ -28,6 +29,10 @@ export function wireNavigator(
   art: (slot: string, index: number) => void,
 ): Jump {
   return ({ key, at: a }) => {
+    if (a.kind === 'chart') {
+      jumpChart(s, a.wave, a.id)
+      return
+    }
     if (a.kind === 'motion') return art(a.slot, a.index)
     if (a.kind === 'tactics') {
       const i = findRole(s.draft, a.foe)?.tactics?.rules.findIndex((r) => r.id === a.index) ?? 0

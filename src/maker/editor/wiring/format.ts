@@ -77,6 +77,10 @@ export function caption(s: Session, port: Port) {
       }
     }
     switch (a.kind) {
+      case 'chart': {
+        const row = d.waves[a.wave]?.chart?.cues.find((c) => c.id === a.id)
+        return tr('pattern') + ' ' + (a.wave + 1) + ' / ' + (row?.title.trim() || a.id)
+      }
       case 'tactics':
         return foe(a.foe) + ' / #' + a.index
       case 'motion': {

@@ -104,3 +104,36 @@ test('美术输出、选招、跨场次结算和地面编辑均能反查，保�
   assert.ok(activeOutput(w.D))
   assert.ok(!activeOutput(w.E) && occupied(w.E))
 })
+
+test('弹幕标记按稳定轨道 ID 寻址，禁用、零概率、定时超寿命和跨越波尾的上游都不作有效来源', async () => {
+  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { cause } = await import('../src/maker/editor/chart/sketch.ts')
+  const d = fresh()
+  const root = { ...newCue('fire', []), at: 320, life: 1700 }
+  const child = { ...newCue('fire', [root]), when: cause(root.id), repeat: 1, count: 1 }
+  const mark = {
+    ...newCue('mark', [root, child]),
+    send: { channel: 'H', write: 'toggle' },
+    when: cause(child.id),
+  }
+  d.waves[0].chart = { grid: false, duration: 2500, cues: [mark, child, root] }
+  assert.deepEqual(wiring(d).H.outputs, [
+    { key: 'H', write: 'toggle', inactive: false, at: { kind: 'chart', wave: 0, id: mark.id } },
+  ])
+  assert.equal(spareWire(d), 'G')
+  const live = () => activeOutput(wiring(d).H)
+  root.enabled = false
+  assert.equal(live(), false)
+  assert.equal(spareWire(d), 'G')
+  root.enabled = true
+  child.chance = 0
+  assert.equal(live(), false)
+  child.chance = 5
+  child.when.age = 1701
+  assert.equal(live(), false)
+  child.when.age = 600
+  mark.at = 1100
+  assert.equal(live(), false)
+  mark.at = 400
+  assert.equal(live(), true)
+})

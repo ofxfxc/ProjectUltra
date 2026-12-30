@@ -37,6 +37,7 @@ export const wireWords = {
   'wire.floor': ['地形覆盖', 'Tile layer', '地形レイヤー'],
   'wire.tactics': ['选招规则', 'Tactic', '行動ルール'],
   'wire.payout': ['战斗结算', 'Payout', '戦闘結果'],
+  'wire.chart': ['弹幕标记', 'Pattern marker', '弾幕の合図'],
   'wire.motion': ['动画', 'Animation', 'アニメ'],
   'wire.apply': ['应用名称', 'Apply names', '名前を適用'],
   'wire.count': ['已使用', 'In use', '使用中'],
