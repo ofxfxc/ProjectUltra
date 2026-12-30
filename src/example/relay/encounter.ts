@@ -1,5 +1,6 @@
 /** @file 演示关卡。敌人、命令、关系和活动都由项目组装，无需更改引擎规则。 */
 import type { Act, Enemy, EnemyLife, EnemyStrategy, EncounterSpec } from '../../engine/index.ts'
+import { lightStage } from './night-stage.ts'
 import { listenForSignal } from './switchboard.ts'
 import { keepLine } from './intercept.ts'
 import { bells, dial, plugs, response } from './waves.ts'
@@ -140,7 +141,12 @@ export const relay: EncounterSpec = {
   retryAid: { after: 2, minimumTP: 58, hint: '@relay.aid', heal: true },
   defeatLines: ['@relay.defeat1', '@relay.defeat2'],
   enemies: [bell, reel],
-  setup: listenForSignal,
+  setup(b) {
+    const owner = b.scope.fork()
+    lightStage(owner, b)
+    owner.own(listenForSignal(b))
+    return () => owner.dispose()
+  },
   commands: [
     'attack',
     'act',

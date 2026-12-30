@@ -52,7 +52,7 @@ function pull({ agent, battle: b }: EnemyLife, lock: GameScope, origin: { x: num
         frame(c, -82, -14, 164, 29, '#ffe291', '#151321')
         text(c, b.i18n.t('relay.flee'), 0, 1, 18, '#fff', 'center', 154)
         c.restore()
-        cord(c, start.x - 18, start.y, x, y - 13, t)
+        cord(c, start.x - 18, start.y, x + Math.round(58 * stretch), y - 16, t)
       }
       if (t >= 0.34 && t < 0.87) {
         for (let i = 0; i < 12; i++) {
@@ -63,8 +63,8 @@ function pull({ agent, battle: b }: EnemyLife, lock: GameScope, origin: { x: num
       }
       if (t > 0.58) {
         c.globalAlpha = fade * clamp((t - 0.58) * 8)
-        frame(c, 38, 353, 692, 56, '#ffcb6a', '#040718', 3)
-        text(c, b.i18n.t('relay.pulled'), 384, 381, 19, '#fff1c3', 'center', 666)
+        frame(c, 25, 373, 435, 38, '#ffcb6a', '#040718', 2)
+        text(c, b.i18n.t('relay.pulled'), 243, 392, 18, '#fff1c3', 'center', 410)
       }
     },
   })
