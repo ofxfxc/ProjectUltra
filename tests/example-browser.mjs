@@ -75,5 +75,41 @@ export async function exampleCopy(page) {
   assert.equal(await title(), '晴天修船')
   await hit('new')
   assert.equal(await page.locator('#modules-list code').count(), 0)
+  // 直接将导出的页面拖回窗口。重读数据，不插入附件或执行脚本。
+  const drop = (files) =>
+    page.evaluate((files) => {
+      const dataTransfer = new DataTransfer()
+      for (const [name, text] of files) dataTransfer.items.add(new File([text], name))
+      const dispatch = (kind) =>
+        document.body.dispatchEvent(
+          new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }),
+        )
+      const over = dispatch('dragover')
+      const hint = document.getElementById('drop-draft')
+      const visible = !hint.hidden
+      const dropped = dispatch('drop')
+      return [over, visible, dropped, hint.hidden]
+    }, files)
+  const base = await cache()
+  const poisoned = '<script>document.title="injected"</script>' + html
+  assert.deepEqual(
+    await drop([
+      ['x.html', poisoned],
+      ['y.json', '{}'],
+    ]),
+    [false, true, false, true],
+  )
+  assert.deepEqual(await cache(), base)
+  await hit('export')
+  assert.deepEqual(await drop([['x.html', poisoned]]), [false, false, false, true])
+  await hit('close')
+  assert.deepEqual(await cache(), base)
+  assert.deepEqual(await drop([['x.html', poisoned]]), [false, true, false, true])
+  await page.waitForFunction(() => document.getElementById('edit-title').value === '九声')
+  assert.deepEqual(await cache(), draft)
+  assert.notEqual(await page.title(), 'injected')
+  await hit('undo')
+  assert.deepEqual(await cache(), base)
+  console.log('PASS 拖回成品页只提取草稿。导出窗口、多个文件与脚本均无法替换页面')
   console.log('PASS 原稿与范例分别编辑、撤销、重做、重置与导出，附件和缓存隔离')
 }

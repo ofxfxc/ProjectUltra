@@ -208,6 +208,16 @@ export const labels = {
     'New game with its own saves.',
     '新規作成。セーブは作品ごとに分かれます。',
   ],
+  dropDraft: [
+    '松开以打开草稿 JSON 或游戏 HTML',
+    'Drop one draft JSON or game HTML',
+    '下書き JSON またはゲーム HTML をドロップ',
+  ],
+  dropDraftHint: [
+    '可撤销换稿。插件附件需要重新添加。',
+    'Undo restores your draft. Add plugin files again if needed.',
+    '台本は元に戻せます。プラグインは追加し直してください。',
+  ],
   draftChanged: [
     '打开期间你修改了草稿。已保留编辑，重新打开即可导入。',
     'You edited this draft while the file was opening. Edits kept. Open again to import.',

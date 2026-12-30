@@ -719,3 +719,23 @@ dialog small {
 #invalid {
   color: var(--pink);
 }
+
+#drop-draft {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #050619cc;
+  outline: 2px dashed var(--a);
+  outline-offset: -12px;
+  text-align: center;
+}
+#drop-draft b {
+  color: var(--a);
+  display: block;
+  margin-bottom: 12px;
+  font-size: clamp(18px, 3vw, 25px);
+}

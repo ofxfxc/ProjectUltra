@@ -1,4 +1,5 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { dropDraft } from './drop.ts'
 import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
 import { eighthBell } from '../examples/bell.ts'
@@ -116,10 +117,17 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     settle()
     picker.click()
   }
-  picker.onchange = async () => {
+  picker.onchange = () => {
     const file = picker.files?.[0]
     picker.value = ''
-    if (!file) return
+    if (file) void open(file)
+  }
+  dropDraft(
+    dialog,
+    (file) => void open(file),
+    () => toast('failed'),
+  )
+  async function open(file: File) {
     const request = ++pending
     const original = s.draft
     try {
@@ -133,6 +141,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
       }
       if (file.size > limit && head.trimStart().startsWith('{')) throw Error('size')
       const next = importFile(head)
+      settle()
       modules.reset()
       s.replace(next)
       toast('opened')
