@@ -10,6 +10,7 @@ import { spriteArchive } from '../src/maker/art/package.ts'
 import { iris } from '../src/maker/art/iris/index.ts'
 import { makerPage } from './maker.mjs'
 import { createKit } from './maker/kit.mjs'
+import { archive } from './maker/archive.mjs'
 import { packExamples } from './maker/examples.mjs'
 import { starterScripts } from './scaffold.mjs'
 import { checkStarter } from './check-starter.mjs'
@@ -56,13 +57,9 @@ try {
   await packPlugin(stage, tgz)
   const starter = join(stage, name + '-starter.zip')
   await checkStarter(tgz, async (cwd) => {
-    execFileSync(
-      'zip',
-      [
-        '-X',
-        '-q',
-        '-r',
-        starter,
+    await writeFile(
+      starter,
+      await archive(cwd, [
         'README.md',
         '.gitignore',
         ...starterScripts,
@@ -72,12 +69,11 @@ try {
         'src',
         'tsconfig.json',
         'vendor',
-      ],
-      { cwd },
+      ]),
     )
     await withResources(async (assets) => {
       await tryResources(cwd, assets)
-      execFileSync('zip', ['-X', '-q', '-r', join(stage, name + '-resources.zip'), '.'], { cwd: assets })
+      await writeFile(join(stage, name + '-resources.zip'), await archive(assets))
     })
   })
   git(
