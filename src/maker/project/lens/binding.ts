@@ -9,6 +9,7 @@ import {
 } from '../../../engine/index.ts'
 import { styles, switchHit, type ViewSwitch } from '../../../player/index.ts'
 import {
+  screenFacing,
   castAreas,
   castFocus,
   castBody,
@@ -37,6 +38,11 @@ export const lensIn = (w: World) => active.get(w)
 
 /** @brief 放大的角色也给对话框留出足够空间，画面只消费视口坐标。 */
 function hints(w: World, state: RoomLens, scope: GameScope) {
+  styles.walker.patch(
+    scope,
+    (actor, { camera }) => (camera ? { ...actor, dir: screenFacing(camera, actor) } : actor),
+    -50,
+  )
   styles.dialogue.patch(
     scope,
     (base) => {

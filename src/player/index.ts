@@ -678,7 +678,7 @@ export class Player {
     music('off')
   }
 }
-export { styles, StyleLayer, type DepthStyle, type DepthContext } from './styles.ts'
+export { styles, StyleLayer, type DepthStyle, type DepthContext, type WalkerContext } from './styles.ts'
 export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
 export { PixelFrames } from './space/frames.ts'
 export { PixelModel, type PixelGeometry, type ModelOptions } from './space/model.ts'

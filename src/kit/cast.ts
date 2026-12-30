@@ -1,9 +1,10 @@
 /** @file 按脚底纵坐标混合队伍、道具和 NPC。 */
-import type { Game, World, NPC } from '../engine/index.ts'
+import type { Game, World, NPC, Projection } from '../engine/index.ts'
 import { styles, type DepthContext } from '../player/styles.ts'
 import { layers } from '../player/layers.ts'
 import type { Ink } from '../player/paint.ts'
 import { drawWalker } from './walkers.ts'
+import { inFront } from './field/facing.ts'
 import { keeper } from './sprites.ts'
 
 /** @brief 额外的遮挡层。y 为物件接触地面的纵坐标。 */
@@ -46,6 +47,7 @@ export function collectCast(
   game: Game,
   time: number,
   { props, mark, objects = defaultNPC, walker = drawWalker }: Cast = {},
+  camera?: Projection,
 ) {
   const world = game.world
   const cast: CastItem[] = []
@@ -62,10 +64,17 @@ export function collectCast(
     props(canvas, world, extra)
     for (const p of extra) add(p, { game, time, kind: 'prop', id: p.id })
   }
+  const actors = [world.hero, ...world.followers].map((actor, index) =>
+    styles.walker.active(game.events)
+      ? styles.walker.resolve(game.events, { ...actor }, { game, time, index, camera })
+      : actor,
+  )
+  const hero = actors[0]
   for (const npc of world.npcs) {
     if (npc.zone) continue
-    const occludes =
-      npc.y > world.hero.y && npc.y - world.hero.y < 66 && Math.abs(world.hero.x - npc.x) < 30
+    const occludes = camera
+      ? inFront(camera, hero, npc)
+      : npc.y > hero.y && npc.y - hero.y < 66 && Math.abs(hero.x - npc.x) < 30
     add(
       {
         x: npc.x,
@@ -79,13 +88,13 @@ export function collectCast(
       { kind: 'npc', game, time, npc },
     )
   }
-  const actors = [world.hero, ...world.followers]
   for (let i = actors.length - 1; i >= 0; i--) {
     const actor = actors[i]
     add(
       {
         x: actor.x,
         y: actor.y,
+        alpha: camera && i && inFront(camera, hero, actor, 28) ? 0.66 : 1,
         draw(c = canvas) {
           layers.walker.draw(game.events, { c, game, time, index: i, actor }, () =>
             walker(c, i, actor, time, game.party[i].hp === 0),

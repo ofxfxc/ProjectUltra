@@ -3,6 +3,7 @@ import {
   Lifetime,
   Pipeline,
   type GameBus,
+  type Projection,
   type GameScope,
   type Game,
   type NPC,
@@ -54,6 +55,10 @@ export class StyleLayer<S extends object, C extends object> {
       this.channels.set(bus, channel)
     }
     return channel.patch(transform, scope, priority)
+  }
+  /** @brief 当前游戏中是否存在活动规则。无需变换时保留原对象的身份。 */
+  active(bus: GameBus) {
+    return !!this.channels.get(bus)?.size
   }
   /** @brief 从同一初始样式求值，重绘和翻页不会叠加上一帧的偏移。 */
   resolve(bus: GameBus, style: S, context: C): S {
@@ -166,11 +171,27 @@ export type DepthContext = { game: Game; time: number } & (
   | { kind: 'prop'; id?: string }
 )
 
+/** @brief 只调整演员的表现，不修改队伍、足迹和碰撞。camera 在平面图中为空。 */
+export interface WalkerContext {
+  game: Game
+  time: number
+  index: number
+  camera?: Projection
+}
+
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
   viewSwitch: new StyleLayer<ViewSwitchStyle, ViewSwitchContext>('viewSwitch', (s) => {
     if (![s.x, s.y, s.w, s.h].every(Number.isFinite) || s.w <= 0 || s.h <= 0)
       throw new RangeError('视角按钮需要有效的屏幕矩形')
+  }),
+  walker: new StyleLayer<Actor, WalkerContext>('walker', (a) => {
+    if (
+      ![a.x, a.y, a.walk].every(Number.isFinite) ||
+      !['up', 'down', 'left', 'right'].includes(a.dir) ||
+      (a.running !== undefined && typeof a.running !== 'boolean')
+    )
+      throw RangeError('队员画面位置、姿势或步态无效')
   }),
   depth: new StyleLayer<DepthStyle, DepthContext>('depth', (s) => {
     if (![s.plane, s.y, s.alpha].every(Number.isFinite) || s.alpha < 0 || s.alpha > 1)

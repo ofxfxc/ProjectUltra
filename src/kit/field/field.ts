@@ -44,7 +44,7 @@ export class ProjectedField {
     const { width: w, height: h } = stage
     const base = (this.base ??= paper(w, h))
     const batch = (this.batch ??= new InkSheet(Math.max(w, 768), Math.max(h, 432)))
-    const cast = collectCast(base, game, time, paint.cast)
+    const cast = collectCast(base, game, time, paint.cast, camera)
     const { terrain, cards, panels } = fieldCards(camera, cast, paint.appearance)
     const floor = this.scenery.sample(terrain.length ? undefined : paint.terrainKey, () => {
       base.clearRect(0, 0, w, h)
