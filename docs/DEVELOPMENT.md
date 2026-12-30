@@ -10,9 +10,10 @@
 | [工作台](http://127.0.0.1:5173/) | 剧情、独立战斗和弹幕练习。加 `?debug=1` 自动打开 F3 |
 | [剧情版](http://127.0.0.1:5173/adventure.html) | 从标题开始，去掉调试面板，适合发给试玩玩家 |
 | [夜间回线](http://127.0.0.1:5173/nightline.html) | 直达中继站，使用独立的标题画面和本地进度 |
+| [折潮岬](http://127.0.0.1:5173/tidefold.html) | 直达灯塔，按 V 切换视角，独立读写三个存档槽 |
 | [调试版](http://127.0.0.1:5173/debug.html) | 未压缩并内联源码映射，F3 默认展开。可在开发者工具给原始 TS 下断点 |
 
-工作台、两种剧情版和调试版在收到请求时打包。修改文件后刷新即可。一幕剧场需要把独立模板与实际的引擎 TGZ 封在一起，开发服务器启动前生成一次。更新引擎、编辑器或模板后，在另一个终端运行 `npm run maker`，完成后刷新创作页。可设置 `PORT` 更换端口。开发模式不执行完整内容校验。准备分享前先运行 `npm run build`。工作台和剧情版保存在 Git 中，`debug.html`、`nightline.html`、`maker.html`、`dist/`、`artifacts/` 由构建生成。调试源码映射可能包含整个剧本，发出前请考虑剧透。
+工作台、三种剧情版和调试版在收到请求时打包。修改文件后刷新即可。一幕剧场需要把独立模板与实际的引擎 TGZ 封在一起，开发服务器启动前生成一次。更新引擎、编辑器或模板后，在另一个终端运行 `npm run maker`，完成后刷新创作页。可设置 `PORT` 更换端口。开发模式不执行完整内容校验。准备分享前先运行 `npm run build`。工作台和剧情版保存在 Git 中，`debug.html`、`nightline.html`、`tidefold.html`、`maker.html`、`dist/`、`artifacts/` 由构建生成。调试源码映射可能包含整个剧本，发出前请考虑剧透。
 
 ## 复现一次失败
 
@@ -65,7 +66,7 @@ git diff --check
 
 浏览器测试使用 Playwright Core，支持手动指定 `CHROME_PATH`。找不到浏览器时可以用 `node node_modules/playwright-core/cli.js install chromium`。首次安装开发依赖需要联网。单页运行时无需联网。性能测试单独运行，详见[测量方法](PERFORMANCE.md)。
 
-`npm run test:addons` 验证本地模块、工作台气泡编辑与诊断导出。`npm run test:nightline` 和 `npm run test:compact` 分别验证短篇与压缩版。已安装 Playwright 的 Firefox 时可设置 `USE_FIREFOX=1` 对这三项复测。压缩和优化都是构建工具的选项，见[构建方式](BUILD.md)。
+`npm run test:addons` 验证本地模块、工作台气泡编辑与诊断导出。`npm run test:nightline` 验证菜单夺取与恢复。`npm run test:tidefold` 验证三种镜头、跳跃、取信、双敌挑战、返航和读档。`npm run test:compact` 在压缩版重复两个短篇的主要操作。已安装 Playwright 的 Firefox 时可设置 `USE_FIREFOX=1` 对这四项复测。压缩和优化都是构建工具的选项，见[构建方式](BUILD.md)。
 
 ### 验证第三方 TypeScript 插件
 
@@ -88,10 +89,10 @@ git diff --check
 
 ## 发版清单
 
-1. 在干净的 Git 分支上运行 `npm version 0.6.1 --no-git-tag-version`。这里用 0.6.1 举例。准备 `docs/releases/0.6.1.md`，更新 README 的示例文件名与迁移说明。
+1. 在干净的 Git 分支上运行 `npm version 0.7.0 --no-git-tag-version`。这里用 0.7.0 举例。准备 `docs/releases/0.7.0.md`，更新 README 的示例文件名与迁移说明。
 2. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html`、`docs/API.md` 和 `docs/SIGNALS.md` 已提交。工作区应当干净，包括未跟踪文件。
-3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.6.1/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
-4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.6.1 -m "ProjectUltra v0.6.1"` 标记已验证的提交，再运行 `git push origin v0.6.1`。标签和包版本不一致时打包会停止。
+3. 在具有 Git 和 `zip` 的环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.7.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+4. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.7.0 -m "ProjectUltra v0.7.0"` 标记已验证的提交，再运行 `git push origin v0.7.0`。标签和包版本不一致时打包会停止。
 5. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业，在[发行页](https://github.com/ofxfxc/ProjectUltra/releases) 核对六个 HTML、四个示例插件、源码 ZIP、游戏与插件模板 ZIP、素材 ZIP、完整创作套件 ZIP、库 TGZ 与校验文件。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)

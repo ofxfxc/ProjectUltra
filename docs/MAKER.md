@@ -1,6 +1,6 @@
 # 一幕剧场 · 做出第一场能玩的战斗
 
-[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
+[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
 
 下载后在浏览器中打开。先点「从头试玩」，靠近向导，按 Z 对话，选左边应战。用方向键移动或选择，Z 确认，X 快进或返回，C 打开背包，P 暂停。手机可以用画面下方的按钮。「返回编辑」会结束这次试玩，保留你的改动。
 

@@ -4,11 +4,17 @@
 
 用 TypeScript 制作《三角符文》风格的同人 RPG。一个项目可以同时包含可探索的地图、角色对白、分支过场、小队回合战和实时弹幕。编译后只要分发一份 HTML，玩家就能离线游玩。
 
-**[下载完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-CreatorKit.zip)**　·　**[玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline.html)**　·　**[打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-maker.html)**　·　**[下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-starter.zip)**
+**[下载完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-CreatorKit.zip)**　·　**[玩《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html)**　·　**[玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline.html)**　·　**[打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-maker.html)**　·　**[下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-starter.zip)**
 
 第一次使用可以完整解压创作套件，打开根目录的 `index.html`。首页有游戏、短篇编辑器、工作台和素材图鉴。打开手册按 `/`，用中文、英语或日语搜索事件，点击事件名能看到对应版本的源码。游戏和手册可离线使用，首次安装 TypeScript 开发工具需要网络或依赖缓存。
 
-[![夜里三点十七分，邮差在等一通迟到了很久的电话](docs/images/station-open.png)](docs/NIGHTLINE.md)
+[![纸鸥小折飞过灯塔，海上只剩最后一班船](docs/images/tidefold.png)](docs/TIDEFOLD.md)
+
+《折潮岬》的邮袋里有封明天寄出的信。踩响甲板的铃，整座码头会转到侧面。连跳三层拿到信，走到灯塔下，试着「寄往明天」。等退件戳赶来，留意第一、三名队员的攻击条。[游玩提示与章节源码](docs/TIDEFOLD.md)
+
+| 同一张地图 · 翻到侧面 | 选择目标 · 两名敌人的独立状态 |
+| --- | --- |
+| ![跳到高处取信](docs/images/tide-side.png) | ![攻击前查看零点和退件戳的体力和饶恕进度](docs/images/tide-targets.png) |
 
 《夜间回线》里，试着打开「仁慈」。接线员会伸手拔走你的「逃跑」。可以趁铃响接通线路，可以让一个对手下班，也可以先查值班簿，找到一条藏在菜单里的分机。你留下的东西，巡夜的邮差会亲自发现。
 
@@ -16,11 +22,11 @@
 | --- | --- |
 | ![索影拉走一枚真实的菜单按钮](docs/images/line-theft2.png) | ![上方落下铜铃，右侧射入插头](docs/images/line-wave199.png) |
 
-- **想玩**　下载上方的短篇，直接打开 HTML。方向键移动，Z 确认，X 取消。支持触屏和手柄。[查看路线与幕后实现](docs/NIGHTLINE.md)
+- **想玩**　下载上方的短篇，直接打开 HTML。方向键移动，Z 确认，X 取消。支持触屏和手柄。[《夜间回线》路线与幕后实现](docs/NIGHTLINE.md)
 - **第一次做游戏**　在一幕剧场里改对白、摆角色、画弹幕，点「导出 → 单页游戏」就能分享。跟着[80 秒视频](docs/lesson/README.md)做第一场战斗，或导入[《小灯蛾的假条》](docs/lesson/NightShift.json)，试试从第 232 帧接手。
 - **想扩展引擎**　[命令、计时与事件](docs/EVENTS.md) · [制作气泡](docs/BUBBLES.md) · [加载第三方插件](docs/PLUGINS.md) · [战斗与弹幕](docs/BATTLE.md) · [单页构建选项](docs/BUILD.md)
 
-《借来的明天》是两章原创示例。从星灯码头一路走到末班车厢，怪物会记得你是放过了它们，还是用冰封住了车票。码头右侧的电话通往《夜间回线》。工作台可以单独测试任意一场战斗、一波弹幕，或直接进房间排查事件。
+《借来的明天》是两章原创示例。从星灯码头一路走到末班车厢，怪物会记得你是放过了它们，还是用冰封住了车票。码头右侧的电话通往《夜间回线》，旁边的船牌通往《折潮岬》。工作台可以单独测试任意一场战斗、一波弹幕，或直接进房间排查事件。
 
 | 星灯码头 · 分支对白 | 节拍长 · 小队合奏 |
 | --- | --- |
@@ -32,17 +38,19 @@
 
 | 目标 | 入口 |
 | --- | --- |
-| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [94 个事件的触发时机与目标](docs/SIGNALS.md) |
-| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.6.1-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
-| 独立短篇 | `ProjectUltra-v0.6.1-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
-| 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.6.1.html`。按 Z 开始 |
+| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [139 个事件的触发时机与目标](docs/SIGNALS.md) |
+| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.7.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
+| 切换视角与跳台 | [《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html) · [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold-compact.html)。按 V 或点上方的三个标签，试着在行走中转动相机 |
+| 体验插件联动 | [装好插件的《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline-plugins.html) · [查看模块](addons/) |
+| 双敌夺走指令 | `ProjectUltra-v0.7.0-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
+| 完整剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.7.0.html`。按 Z 开始 |
 | 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可查看判定、放慢速度、逐帧回放、接手示范或试读新译文 |
-| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
-| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
-| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.6.1-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
-| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.6.1-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
-| 接入其他项目 | 安装发行版的 `project-ultra-0.6.1.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
-| 调试源码 | 在发行版下载 `ProjectUltra-v0.6.1-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
+| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
+| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
+| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.7.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
+| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.7.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
+| 接入其他项目 | 安装发行版的 `project-ultra-0.7.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
+| 调试源码 | 在发行版下载 `ProjectUltra-v0.7.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
 
 GitHub 文件页展示的是源码。请先下载原文件再用现代浏览器打开。若本地文件的存储受到限制，可启动下面的开发服务器。单页无需 CDN、外部音频或后端服务。第一次键盘或指针操作会启用声音。
 
@@ -87,7 +95,7 @@ npm ci
 npm run dev
 ```
 
-打开[工作台](http://127.0.0.1:5173/)、[剧情版](http://127.0.0.1:5173/adventure.html)、[夜间回线](http://127.0.0.1:5173/nightline.html)或[调试版](http://127.0.0.1:5173/debug.html)，编辑源码后刷新。另有[一幕剧场](http://127.0.0.1:5173/maker.html)，它会在启动时打包源码、模板与引擎，修改后在另一个终端运行 `npm run maker` 再刷新。端口可以通过 `PORT` 指定。地址加 `?lang=en` 或 `?lang=ja` 可以指定初始语言。
+打开[工作台](http://127.0.0.1:5173/)、[剧情版](http://127.0.0.1:5173/adventure.html)、[折潮岬](http://127.0.0.1:5173/tidefold.html)、[夜间回线](http://127.0.0.1:5173/nightline.html)或[调试版](http://127.0.0.1:5173/debug.html)，编辑源码后刷新。另有[一幕剧场](http://127.0.0.1:5173/maker.html)，它会在启动时打包源码、模板与引擎，修改后在另一个终端运行 `npm run maker` 再刷新。端口可以通过 `PORT` 指定。地址加 `?lang=en` 或 `?lang=ja` 可以指定初始语言。
 
 - **移动与指令** 用方向键或 WASD。按 Z 确认，X 取消或快速显示文字，C 打开背包。按住 X 可以在地图跑步、在弹幕中精细移动。支持触屏与标准映射手柄。
 - **剧情进度** 用 1 保存，2 读取。设置里有三个存档槽，可导入或导出 JSON。战斗存档会从该战的战前检查点重新开始。切换浏览器、域名或本地路径前请先导出。
@@ -105,28 +113,32 @@ npm run dev
 | [`project-ultra/author`](src/author/index.ts) | 检查引用、词典、遭遇、房间与波次。导入 Aseprite 图集、交换译文、核验回放 | [创作手册](docs/AUTHORING.md) · [动画](docs/SPRITES.md) |
 | [`project-ultra/kit`](src/kit/index.ts) | 可替换的像素角色、头像、码头场景、脚底遮挡排序和主题 | [换掉默认绘图](starter/src/map.ts) |
 
-[示例内容](src/example/project.ts)、[一幕剧场](src/maker/main.ts) 和 [F3 工作台](src/workshop/inspector.ts) 位于库外。默认播放器使用 768 × 432 逻辑画布，最多三名队员与三名敌人。逻辑按 60 Hz 推进，弹幕按 120 Hz 计算。大地图用相机和可见格裁剪。复杂波次可组合警告、旋转矩形、激光、折返、定向盾、轨道、平台和动态战斗框。
+[示例内容](src/example/project.ts)、[一幕剧场](src/maker/main.ts) 和 [F3 工作台](src/workshop/inspector.ts) 位于库外。默认播放器使用 768 × 432 逻辑画布。队伍与敌人可在战斗中加入、离开或换位，人数较多时目标列表和背包自动分页。逻辑按 60 Hz 推进，弹幕按 120 Hz 计算。大地图用相机和可见格裁剪。复杂波次可组合警告、旋转矩形、激光、折返、定向盾、轨道、平台和动态战斗框。
+
+设计地图时，[物件与机关](docs/WORLD.md)决定触碰、拾取和存档会改变什么，[相机与三维舞台](docs/CAMERA.md)决定从哪里看，[状态机、效用 AI 与动作](docs/BEHAVIOUR.md)让角色根据这些变化选动作。战斗中可替换[目标、TP 槽和攻击轨道](docs/BATTLE.md)，也可只在某个敌人在场时挂上规则，离场后自动撤销。查阅[设计资料与对照实现](docs/RESEARCH.md)。
 
 ## 验证与交付
 
 | 命令 | 结果 |
 | --- | --- |
-| `npm run build` | 类型检查、三语与剧情校验、生成 `dist/` 声明和五个单页 |
+| `npm run build` | 类型检查、三语与剧情校验、生成 `dist/` 声明和六个单页 |
 | `npm run plugin` | 在 `dist/plugins` 生成[回潮插件和可独立重建的 TypeScript 工程](addons/recall/README.md)，解压安装并验证碰撞和卸载 |
 | `npm run maker` | 生成独立创作页 `maker.html`，包含可随作品导出的同版本引擎 |
 | `npm run resources -- "../My Assets"` | 在新目录导出图集、声音、录像、词典与三语预览页 |
-| `npm run validate` | 检查 6 张地图、8 组遭遇、34 个独立波次和 6 个实战情境，重演全部 40 份无伤示范 |
+| `npm run validate` | 检查 7 张地图、9 组遭遇、38 个独立波次和 7 个实战情境，重演全部 45 份无伤示范 |
 | `npm run demo -- wave.json` | 在本地重新播放导出的输入，核验通过后[登记无伤示范](docs/DEVELOPMENT.md) |
-| `npm run locale -- export en fr.json` | 导出完整的 723 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
+| `npm run locale -- export en fr.json` | 导出完整的 837 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
 | `npm test` | 规则、剧情分支、输入、动画、栅格、音频、回放和存档测试 |
 | `npm run smoke` | 对剧情、工作台和调试版执行真实浏览器测试，页面载入后断网 |
 | `npm run test:addons` | 断网加载第三方插件，导出气泡、诊断与翻译，验证卸载和故障恢复 |
+| `npm run test:tidefold` | 断网翻转镜头、跳台取信、双敌战斗、过场、读档和返航 |
 | `npm run test:nightline` / `npm run test:compact` | 用键盘和触屏通关普通与压缩单页，验收存读档和后续剧情 |
 | `npm run test:maker` | 断网编辑、预览追击、回放、导出，验收单页和用 ZIP 重新构建的游戏 |
 | `npm run test:starter` | 在临时目录安装实际引擎包，编译独立项目并断网通关 |
 | `npm run docs` | 从公开声明与 Doxygen 风格的注释生成 [API 手册](docs/API.md)与[事件索引](docs/SIGNALS.md) |
 | `npm run check:guides` | 编译创作指南中的 TypeScript 示例并检查仓库内链接，需要先构建库 |
 | `npm run verify` | 执行格式、构建、文档、测试、浏览器、独立模板和素材接入验收 |
+| `npm run bench:world` | 测量三个视角与三段切换的帧间隔和主线程耗时 |
 | `npm run bench:game` / `npm run bench:browser` / `npm run bench` | 分别测整页、弹幕加画布和独立模拟。见[实测条件](docs/PERFORMANCE.md) |
 | `npm run release:pack` | 从干净的 Git 提交验证并打包全部单页、库、模板、插件和离线套件，输出到 `artifacts/v版本号/` |
 

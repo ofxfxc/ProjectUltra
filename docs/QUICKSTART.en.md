@@ -4,27 +4,37 @@
 
 Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party commands and real-time bullet dodging with maps, branching dialogue, cutscenes and persistent encounters. The included game, *Borrowed Tomorrow*, tells an original story in two short chapters. Each build runs from a single HTML file with an embedded font, artwork, sound effects and music.
 
-[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes a short game, a map and battle editor, an asset library and two independent TypeScript projects. In the manual, press `/` to find an API, event or code file. The detailed technical reference is mostly in Chinese.
+[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes two short games, a map and battle editor, an asset library and two independent TypeScript projects. In the manual, press `/` to find an API, event or code file. The detailed technical reference is mostly in Chinese.
 
-In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-plugin-starter.zip) to write your own.
+In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-plugin-starter.zip) to write your own.
 
 ![The Maestro's battle menu in English](images/english.png)
 
+## Play Tidefold
+
+[Download the standalone game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-tidefold.html) and select English. A letter with tomorrow’s postmark is waiting at the top of the lighthouse walk. Step on the diamond bell to turn the pier sideways. Hold ↑ and → to jump, release → over the first platform and repeat twice. Press ↓ to drop through a platform. V or the three tabs at the top switch between the overhead, side and perspective views of the same room.
+
+Take the letter to Tock and choose **Mail it**. Watch the first and third attack lanes when the Return Stamp arrives. Press Z as each marker crosses its white line. Reach 100% Mercy on the stamp to restore the usual direction. After the fight, check what stayed on the pier. Use the star lantern on the left to save.
+
+![Three attack lanes in Tidefold. The outer two run in reverse.](images/en-tide-strike.png)
+
+To build your own scene, start with the [map and camera](../src/example/tide/fold.ts), [Ply’s decisions](../src/example/tide/messenger.ts) or [the stamp’s effect on the timing lanes](../src/example/tide/scene-post.ts). Follow `timing:chart` in the F3 event reference. The [chapter guide](TIDEFOLD.md) links each mechanic to its source.
+
 ## Try The Night Line
 
-[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
+[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
 
 ![Reel speaking with the party clear of the speech bubble](images/en-speech3.png)
 
-To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
+To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
 
 ## Make a short adventure in your browser
 
-Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.6.1/ProjectUltra-v0.6.1-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
 
 [Watch the 80-second lesson and get both editable drafts](lesson/README.md). Open `NightShift.json` for the full story in three languages, or `Lesson.json` to continue the video exercise. After importing, choose English again. Try taking over at frame 232 and changing just two cells to reverse the dodge.
 
-1. In **Story**, write an opening line and press **Hear dialogue** to try the eight voices. Open **After the battle** to write different lines for sparing and defeating the enemy.
+1. In **Story**, write an opening line and press **Hear dialogue** to try the 16 voices. Open **After the battle** to write different lines for sparing and defeating the enemy.
 2. In **Map**, choose **Patrol and chase on sight**. Drag the enemy or the turnaround point onto the ground. Choose **Test paths** to see your ally's trail and the enemy's field of view. Stay still at the default starting point to trigger a battle. When it ends, return to the guide.
 3. In **Battle**, change the command names. For a peaceful ending, use the first ACT and have your ally defend. Next turn, spend 16 TP on the second ACT and have your ally spare.
 4. In **Waves**, duplicate the first pattern, choose **Shield** and press **Use preset**. Try **No-hit demo**, seek to frame 133 and press **Take over**. Columns fire in order. In Shield mode the rows represent incoming directions. Edit a cell and use **Test wave** to play your version. Each encounter cycles through up to four waves.
@@ -39,7 +49,7 @@ Download `adventure.html` for the story or `index.html` for the workshop. Open t
 - Move with the arrow keys or WASD. Z confirms a choice, advances dialogue or times a strike. Hold X to run on the map or move slowly in battle. Tap X to cancel. C opens the bag, equipment and recruits. P pauses, M toggles sound and F toggles fullscreen. Touch controls and standard gamepads also work.
 - In story mode, press 1 to save or 2 to load. Settings offer three slots and JSON export/import. Export before changing browsers or sites. A battle save restarts the encounter from its checkpoint.
 - In the workshop, select an encounter below the canvas. Use the practice tab and `[` / `]` to cycle through waves. Press F3 to inspect collisions, slow down time, step a frame with N or record a wave. Export the replay as JSON to share a difficult dodge with another creator using the same build.
-- Choose **No-hit demo** to watch any of the 40 practice entries. Drag the slider to pause. N advances one frame. Choose **Take over here** and press P to play from that instant. Your recording keeps all earlier inputs.
+- Choose **No-hit demo** to watch any of the 45 practice entries. Drag the slider to pause. N advances one frame. Choose **Take over here** and press P to play from that instant. Your recording keeps all earlier inputs.
 - Under **Try a translation**, export JSON, edit `locale` and the translations in `messages`, then choose **Preview JSON**. Keep the keys, variables and dialogue tags intact. **End preview** restores the previous dictionary. To ship a new language in the game and workshop pages, use `npm run locale -- check fr.json`, `npm run locale -- import fr.json` and `npm run build` in the engine repository.
 - The Maestro can move or seal menu buttons. Look at the current icons before confirming. During waves you may need to jump against gravity, face a shield, charge a shot, dash, ride rails or illuminate targets. The heart's core takes damage. A heart-shaped flash signals a graze that can earn TP. F3 can show the actual collision radii.
 
@@ -53,7 +63,7 @@ Download `adventure.html` for the story or `index.html` for the workshop. Open t
 
 </details>
 
-The optional `-resources.zip` includes 22 animated sprite sheets, 86 WAV files, input replays and translation templates. Extract it and open its `index.html` to preview the assets offline. See the [example adapter](../tools/resources/starter/moth.ts) and [setup instructions](../tools/resources/README.md).
+The optional `-resources.zip` includes 42 animated sprite sheets, 134 WAV files, input replays and translation templates. Extract it and open its `index.html` to preview the assets offline. See the [example adapter](../tools/resources/starter/moth.ts) and [setup instructions](../tools/resources/README.md).
 
 ## Start a game
 
