@@ -622,5 +622,11 @@
     "cancel": false,
     "en": "Map input processing and field refresh finished.",
     "ja": "マップ入力と地形の更新が完了しました。"
+  },
+  "world:tap": {
+    "target": "world.room.id",
+    "cancel": true,
+    "en": "Tap on the free map in logical screen coordinates. Cancel to consume the input before confirmation.",
+    "ja": "マップをタップした論理画面座標です。取り消すと決定入力を送りません。"
   }
 }

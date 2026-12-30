@@ -86,3 +86,23 @@ export function paint(c: CanvasRenderingContext2D) {
 `stage.pick(x, y)` 返回该位置可见像素的 ID、深度和交点。传入相对于场景左上角的逻辑像素，第二次绘制前始终使用最后一帧的相机。没有命名的遮挡物也会挡住后面的可点击物。文字和对白可以在 `present` 之后用原分辨率绘制。默认每个场景像素覆盖 2 × 2 个逻辑像素。想提高精度可设为 1。深度、颜色和拾取缓冲占用也会增加到四倍。
 
 [三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
+
+## 在游戏里点选物体
+
+空闲地图的鼠标和触控先经过 `world:tap`。`point` 是相对于 768 × 432 画面的坐标。地图物件的命中方式由项目选择，三维场景可读取 `stage.pick`，平面地图可先用 `unproject` 再查格子。若点击已被处理，请调用 `event.cancel()`，防止同一次点击再产生确认键。对话和背包打开时优先处理自己的输入。
+
+```ts
+import type { GameScope } from 'project-ultra'
+import type { PixelStage } from 'project-ultra/player'
+
+export function clickLamp(life: GameScope, stage: PixelStage) {
+  life.on('world:tap', event => {
+    const { world, point } = event.data
+    if (stage.pick(point.x, point.y)?.id !== 'lamp') return
+    event.cancel()
+    if (world.nearby?.id === 'lamp') world.interact('lamp')
+  })
+}
+```
+
+`world.interact(id)` 是脚本入口，能远距离触发。上例用 `world.nearby` 保留原来的距离和遮挡要求。自制宿主可直接调用 `world.tap(point)`，返回值为真表示点击已经处理。

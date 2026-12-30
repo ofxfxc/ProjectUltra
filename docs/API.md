@@ -8485,6 +8485,7 @@ export class World {
   value(name: string): number;
   has(flag: string): boolean;
   step(dt: number, held: ReadonlySet<string>, pressed: ReadonlySet<string>): void;
+  tap(point: Point): boolean;
   interact(id: string): boolean;
   travel(id: string, spawn?: Point, facing?: Direction): boolean;
   resume(won: boolean, spared?: boolean, outcomes?: Omit<Verdict, 'spared'>): void;
@@ -8626,6 +8627,10 @@ export class World {
 - 参数 `dt`　本步的秒数。
 - 参数 `held`　持续动作，方向移动，back 加速。
 - 参数 `pressed`　新按下的动作，ok 交互或确认，方向选择分支。
+
+#### `tap`
+
+分派一次地图逻辑像素点击。返回 true 表示已消费，宿主不应再追加确认按键。
 
 #### `interact`
 
@@ -8874,6 +8879,10 @@ export interface RoomVisit {
 
 ```ts
 export interface WorldEvents {
+  'world:tap': {
+      world: World;
+      point: Point;
+  };
   'platform:jump': PlatformJump;
   'platform:contact': PlatformContact;
   'object:before': ObjectRequest;
@@ -8945,6 +8954,10 @@ export interface WorldEvents {
   };
 }
 ```
+
+#### `'world:tap'`
+
+空闲地图上的点击。point 为逻辑屏幕像素。取消后不再补发确认键。
 
 #### `'platform:jump'`
 

@@ -112,3 +112,34 @@ test('两三角形共用斜边不会开缝。近裁剪面与投影边缘的遍�
   assert.ok(stage.pixels.some((p) => p !== 0))
   assert.ok(stage.pixels.some((p) => p === 0))
 })
+
+test('世界点击读取上次实际绘制的 ID。开启对话后不会同时跳过第一句，菜单以外可消费非对话点击', async () => {
+  const { World } = await import('../src/engine/index.ts')
+  const { StoryUI } = await import('../src/player/story.ts')
+  const w = new World([
+    {
+      id: 'pier',
+      spawn: { x: 35, y: 55 },
+      npcs: [{ id: 'bell', name: '铃', x: 28, y: 48, lines: [{ text: '一' }, { text: '二' }] }],
+    },
+  ])
+  const ui = new StoryUI({}, {}),
+    game = { world: w }
+  const stage = new PixelStage()
+  stage.begin(new Projection({ yaw: 0.21, tilt: 0.62, perspective: 1 / 640 }))
+  stage.box({ x: 282, y: 175, z: 0 }, { x: 120, y: 96, z: 60 }, 0xeedd11, 'bell')
+  const seen = []
+  w.scene.on('world:tap', (e) => {
+    const { point } = e.data
+    seen.push(point)
+    const hit = stage.pick(point.x, point.y)
+    if (hit?.id) w.interact(hit.id)
+    if (point.x < 40) e.cancel()
+  })
+  assert.equal(ui.touch(game, { x: 4, y: 6 }), true)
+  assert.equal(ui.touch(game, { x: 730, y: 100 }), false)
+  assert.equal(ui.touch(game, { x: 370, y: 205 }), true)
+  assert.equal(w.dialogue.text, '一')
+  assert.equal(w.tap({ x: 370, y: 205 }), false)
+  assert.equal(seen.length, 3)
+})

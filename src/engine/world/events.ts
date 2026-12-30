@@ -68,6 +68,8 @@ export interface RoomVisit {
 
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
+  /** @brief 空闲地图上的点击。point 为逻辑屏幕像素。取消后不再补发确认键。 */
+  'world:tap': { world: World; point: Point }
   /** @brief 可修改横版起跳力度或取消跳跃。 */
   'platform:jump': PlatformJump
   /** @brief 立足或离开平台、实体地形和边界。 */

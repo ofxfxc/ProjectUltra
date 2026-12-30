@@ -460,6 +460,28 @@ export class World {
     }
   }
 
+  /** @brief 分派一次地图逻辑像素点击。返回 true 表示已消费，宿主不应再追加确认按键。 */
+  tap(point: Point) {
+    if (
+      this.scene.disposed ||
+      this.script?.active ||
+      topActivity(this.events) ||
+      !this.events.wants('world:tap')
+    )
+      return false
+    if (![point.x, point.y].every(Number.isFinite)) return false
+    const scene = this.scene,
+      revision = this.lineRevision
+    const event = this.events.emit(
+      'world:tap',
+      { world: this, point: { x: point.x, y: point.y } },
+      this.room.id,
+    )
+    return (
+      event.cancelled || scene.disposed || revision !== this.lineRevision || !!topActivity(this.events)
+    )
+  }
+
   /** @brief 由脚本主动与可见对象交互。距离和按键限制只作用于手动交互。 */
   interact(id: string) {
     const npc = this.npcs.find((n) => n.id === id)

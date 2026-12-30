@@ -78,16 +78,15 @@ export class StoryUI {
       return true
     }
     const d = game.world.dialogue
-    if (d) {
-      this.box.layout(this.c, d, this.skin.portrait, this.skin.dialogue, game)
-      const target = this.box.pickTarget(p.x, p.y)
-      // 点到选项外的空白只吞掉这次触摸。快进台词和键盘确认仍由输入层处理。
-      if (target === undefined) return this.box.complete && d.choices.length > 0
-      game.world.selectChoice(target.index)
-      if (target.action !== 'choice') {
-        sfx('move')
-        return true
-      }
+    if (!d) return game.world.tap(p)
+    this.box.layout(this.c, d, this.skin.portrait, this.skin.dialogue, game)
+    const target = this.box.pickTarget(p.x, p.y)
+    // 点到选项外的空白只吞掉这次触摸。快进台词和键盘确认仍由输入层处理。
+    if (target === undefined) return this.box.complete && d.choices.length > 0
+    game.world.selectChoice(target.index)
+    if (target.action !== 'choice') {
+      sfx('move')
+      return true
     }
     return false
   }
