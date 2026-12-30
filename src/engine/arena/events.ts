@@ -20,6 +20,8 @@ export interface Volley {
 }
 /** @brief before、overlap、mode、reshape 可取消。step 每个物理步一次，适合批量处理。 */
 export interface ArenaEvents {
+  'arena:create': { arena: Arena }
+  'arena:dispose': { arena: Arena }
   'arena:volley': ProjectileEvent & { volley: Readonly<Volley> }
   'arena:step': { arena: Arena; dt: number; held: ReadonlySet<string> }
   'arena:mode': { arena: Arena; previous: SoulMode; mode: SoulMode }

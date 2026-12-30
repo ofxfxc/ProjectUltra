@@ -1,3 +1,4 @@
+import type { Arena } from './arena.ts'
 import { panelPipeline } from './panels.ts'
 import { PluginHost, type Plugin } from './plugins.ts'
 import {
@@ -53,6 +54,11 @@ export interface GameOptions {
 /** @brief 编排探索、剧情遭遇和资源继承。不读取 DOM 或本地存储。 */
 export class Game extends Campaign {
   readonly role: GameRole
+  private readonly fields = new Set<Arena>()
+  /** @brief 当前实例拥有的战场，包括训练和手动创建的局部战场。已撤销的作用域不会返回。 */
+  get arenas(): readonly Arena[] {
+    return Array.from(this.fields).filter((field) => !field.scope.disposed)
+  }
   private readonly running = new Set<Encounter>()
   /** @brief 取得尚未释放的遭遇，供运行中加载的插件接管已有实例。 */
   get battles(): readonly Encounter[] {
@@ -90,6 +96,16 @@ export class Game extends Campaign {
     this.role = options.role ?? 'story'
     this.events = events
     this.scope = scope
+    this.scope.on(
+      'arena:create',
+      ({ data: { arena } }) => {
+        this.fields.add(arena)
+        arena.scope.own(() => {
+          this.fields.delete(arena)
+        })
+      },
+      { priority: Number.MAX_SAFE_INTEGER },
+    )
     this.timers = new DelayedSignals(this.scope)
     this.panels = panelPipeline(scope)
     this.plugins = new PluginHost(this)

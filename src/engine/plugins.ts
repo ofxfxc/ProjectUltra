@@ -1,4 +1,5 @@
 /** @file 受信任的同步插件。加载模块由宿主完成，纯逻辑层不接触网络或 DOM。 */
+import type { Arena } from './arena.ts'
 import type { Catalog } from './i18n.ts'
 import { bindEach } from './events/bind.ts'
 import type { RoomVisit } from './world/events.ts'
@@ -82,6 +83,18 @@ export class PluginContext extends EventScope<GameEvents> {
           for (const life of battle.enemies) if (life.agent.active) visit(life, life.scope)
       },
       (life, scope) => install({ ...life, scope }),
+    )
+  }
+
+  /** @brief 同时接管普通训练、剧情或手动构造的战场。离线录制与回放有独立实例。 */
+  forArenas(install: (arena: Arena, scope: GameScope) => void | Cancel): Cancel {
+    return bindEach<GameEvents, Arena>(
+      this,
+      (watch, visit) => {
+        watch.on('arena:create', ({ data: { arena } }) => visit(arena, arena.scope))
+        for (const arena of this.game.arenas) visit(arena, arena.scope)
+      },
+      install,
     )
   }
 

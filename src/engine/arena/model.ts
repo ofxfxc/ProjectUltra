@@ -1,5 +1,7 @@
 /** @file 弹幕的公开数据契约。距离以逻辑像素计，角度用弧度，时长用秒。 */
 import type { BounceRules } from './bounce.ts'
+import type { Transform } from '../events/pipeline.ts'
+import type { SoulMotion, ArenaInput } from './motion.ts'
 import type { Arena } from '../arena.ts'
 
 /** @brief 灵魂中心、弹心或指针的坐标。 */
@@ -175,6 +177,10 @@ export interface ArenaOptions {
   duration: number
   rotation?: number
   pattern?: Pattern
+  /** @brief 先变换输入，可颠倒方向或重新映射按键。合击时由主框提供。 */
+  controls?: Transform<ArenaInput, Arena>
+  /** @brief 在每个碰撞步中修正或替换内置灵魂运动的结果。合击时由主框提供。 */
+  motion?: Transform<Point, SoulMotion>
   mode?: SoulMode
   /** @brief 未配置路网时使用若干条可自由切换的横向轨道。 */
   rails?: RailMap

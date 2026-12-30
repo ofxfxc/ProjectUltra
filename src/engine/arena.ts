@@ -1,5 +1,7 @@
 /** @file 弹幕场调度器。世界、战斗状态、图像和音频均由宿主处理。 */
 import { advanceTime, EventBus, EventScope, type GameScope, type GameBus } from './events/index.ts'
+import { controllers } from './arena/motion.ts'
+export type { ArenaInput, SoulMotion } from './arena/motion.ts'
 import { synchronous } from './events/diagnostics.ts'
 import type { Volley } from './arena/events.ts'
 export type { Volley, ProjectileEvent, Removal, ArenaEvents } from './arena/events.ts'
@@ -33,6 +35,10 @@ const eps = 1e-10
 
 /** @brief 固定时间步的单轮模拟。重复运行同一脚本可使用同一个 seed。 */
 export class Arena {
+  /** @brief 变换按键和屏幕指针，先于内置技能的按键边沿检测。 */
+  readonly controls: ReturnType<typeof controllers>['controls']
+  /** @brief 在内置运动后、连续碰撞前，按物理步变换局部位置。可支持传送带、风场与自定义控制器。 */
+  readonly motion: ReturnType<typeof controllers>['motion']
   readonly board: Board
   readonly soul: Soul
   readonly graze: Graze
@@ -73,11 +79,24 @@ export class Arena {
       !Number.isSafeInteger(this.state)
     )
       throw RangeError('弹幕参数无效')
+    for (const rule of [options.controls, options.motion])
+      if (rule !== undefined && typeof rule !== 'function') throw TypeError('控制规则必须是函数')
     this.board = new Board(options.box, this.radius, options.rotation)
     this.soul = new Soul(options, this.radius)
     this.field = new Field(options.capacity ?? 16384, options.invincibility ?? 1)
     this.graze = new Graze(options)
     this.scope = parent ? parent.fork() : new EventScope(this.events, 'arena')
+    const rules = controllers(this.scope)
+    this.controls = rules.controls
+    this.motion = rules.motion
+    if (options.controls) this.controls.patch(options.controls)
+    if (options.motion) this.motion.patch(options.motion)
+    if (parent && !this.scope.disposed) {
+      this.scope.own(() => {
+        this.events.emit('arena:dispose', { arena: this }, this)
+      })
+      this.events.emit('arena:create', { arena: this }, this)
+    }
   }
 
   /** @brief 未旋转的局部边界。 */
@@ -246,6 +265,11 @@ export class Arena {
       throw RangeError('时间增量或指针目标无效')
     this.contacts.length = 0
     if (!this.remaining) return { damage: 0, tp: 0 }
+    if (this.controls.size) {
+      const input = this.controls.sample({ held, target }, this)
+      held = input.held
+      target = input.target
+    }
     this.soul.sample(held)
     const before = this.tp
     let damage = 0
@@ -272,7 +296,17 @@ export class Arena {
       }
       this.board.update(step)
       const { x, y } = this.soul
-      this.soul.move(this.board.current, step, held, target && this.board.local(target))
+      const local = target && this.board.local(target)
+      this.soul.move(this.board.current, step, held, local)
+      if (this.motion.size) {
+        const destination = this.motion.sample(
+          { x: this.x, y: this.y },
+          { arena: this, dt: step, box: this.board.current, from: { x, y }, held, target: local },
+        )
+        this.soul.x = destination.x
+        this.soul.y = destination.y
+        this.soul.confine(this.board.current)
+      }
       damage += this.field.advance(this, step, x, y)
       this.ticks++
       this.elapsed = Math.min(this.duration - this.graze.saved, this.ticks / hz)

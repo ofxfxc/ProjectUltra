@@ -83,7 +83,8 @@ export class Soul {
     this.powers.sample(held.has('ok'))
   }
 
-  private confine({ left, right, top, bottom }: Box) {
+  /** @brief 将灵魂中心限制在当前战斗框中，保留半径和局部坐标系。 */
+  confine({ left, right, top, bottom }: Box) {
     this.x = clamp(this.x, left + this.radius, right - this.radius)
     this.y = clamp(this.y, top + this.radius, bottom - this.radius)
   }

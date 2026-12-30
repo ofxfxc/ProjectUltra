@@ -35,7 +35,7 @@ export class Practice {
     this.example = example
     this.battle = example()
     try {
-      this.arena = this.create()
+      this.arena = this.create(this.battle, this.index)
     } catch (error) {
       this.battle.dispose()
       throw error
@@ -47,14 +47,13 @@ export class Practice {
     this.battle.dispose()
   }
 
-  private create() {
-    this.hits = 0
-    const { spec, combat } = this.battle
-    return practiceArena(spec, combat, this.index, this.battle.scope)
+  private create(battle: Encounter, index: number) {
+    return practiceArena(battle.spec, battle.combat, index, battle.scope)
   }
 
   /** @brief 切换为显式录制或回放，使用该次试跑独立的战斗状态与时钟。 */
   attach(run: WaveRun) {
+    if (!this.run) this.arena.scope.dispose()
     this.run = run
     this.index = run.wave
     this.hits = run.hits
@@ -66,13 +65,23 @@ export class Practice {
   cycle(dir: number) {
     const n = practiceCount(this.battle.spec)
     if (!Number.isSafeInteger(dir)) throw RangeError('无效的练习波次')
-    this.backTime = undefined
-    this.run = undefined
     const next = this.example()
+    const index = (this.index + n + (dir % n)) % n
+    let arena: Arena
+    try {
+      arena = this.create(next, index)
+    } catch (error) {
+      if (next !== this.battle) next.dispose()
+      throw error
+    }
+    if (!this.run) this.arena.scope.dispose()
     if (next !== this.battle) this.battle.dispose()
+    this.cancelInput()
+    this.run = undefined
+    this.hits = 0
     this.battle = next
-    this.index = (this.index + n + (dir % n)) % n
-    this.arena = this.create()
+    this.index = index
+    this.arena = arena
     sfx('ok')
   }
 
