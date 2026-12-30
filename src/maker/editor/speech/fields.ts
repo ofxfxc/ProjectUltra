@@ -1,4 +1,5 @@
 /** @file 右侧编辑栏。重复输入只更新计数器、导航和试样，不替换正在使用输入法的控件。 */
+import { layoutControls } from './layout.ts'
 import { battlePicker } from '../lineup-choice.ts'
 import { firstBattle } from '../../project/lineups.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
@@ -198,6 +199,7 @@ export function fields(s: Session, b: Book, sync: Sync) {
     })
     sync()
   }
+  const layout = layoutControls(s, b, sync)
   function count() {
     setText(el('talk-length'), body.value.length + ' / ' + body.maxLength)
     setText(el('talk-extra'), reply.value.length + ' / ' + reply.maxLength)
@@ -221,6 +223,7 @@ export function fields(s: Session, b: Book, sync: Sync) {
       el('talk-write').hidden = !!row.auto
       el('talk-auto-tip').hidden = !row.auto
       drawFaces(s, row)
+      layout()
       speed.value = String(row.speed ?? '')
       voice.value = String(row.voice ?? '')
       manner.value = row.manner ?? 'plain'

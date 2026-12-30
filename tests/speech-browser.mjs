@@ -27,6 +27,24 @@ export async function authorSpeech(p) {
   await set('talk-expression', 'smile')
   await set('talk-manner', 'wave')
   await set('talk-speed', '52')
+  await p.click('#talk-panel summary')
+  await set('talk-panel-dock', 'bottom')
+  await set('talk-panel-portraitSide', 'right')
+  await fill('talk-panel-size', '26')
+  await p.press('#talk-panel-size', 'Tab')
+  await fill('talk-panel-portraitSize', '76')
+  await p.press('#talk-panel-portraitSize', 'Tab')
+  await p.locator('#talk-panel-border').evaluate((el) => {
+    el.value = '#f9b032'
+    el.dispatchEvent(new Event('change'))
+  })
+  assert.equal(await p.textContent('#talk-panel-count'), '5')
+  await click('talk-panel-reset')
+  assert.equal(await val('talk-panel-size'), '')
+  await click('talk-undo')
+  assert.equal(await val('talk-panel-dock'), 'bottom')
+  assert.equal(await val('talk-panel-border'), '#f9b032')
+  await p.click('#talk-panel summary')
   await click('talk-condition')
   await set('talk-key-0', 'done')
   await set('talk-check-0', 'false')
@@ -82,6 +100,13 @@ export async function authorSpeech(p) {
   assert.equal(first.length, 3)
   assert.equal(first[0].name.en, 'Night keeper')
   assert.equal(first[0].expression, 'smile')
+  assert.deepEqual(first[0].panel, {
+    dock: 'bottom',
+    portraitSide: 'right',
+    size: 26,
+    portraitSize: 76,
+    border: '#f9b032',
+  })
   await click('undo')
   assert.equal((await read()).pieces[0].speech, undefined)
   await click('redo')
@@ -110,6 +135,7 @@ export async function authorSpeech(p) {
   const html = await readFile(await file.path(), 'utf8')
   const d = importFile(html)
   assert.equal(d.pieces[0].speech[0].answers[0].challenge, true)
+  assert.deepEqual(d.pieces[0].speech[0].panel, first[0].panel)
   assert.equal(d.pieces[0].speech[0].name['zh-CN'], '值夜人')
   assert.ok(!html.includes('Night keeper') && !html.includes('Can you hear me?'))
   console.log('PASS 物件对白、选项与回响、条件试读、战后开关、撤销和定位到缺失译文')
