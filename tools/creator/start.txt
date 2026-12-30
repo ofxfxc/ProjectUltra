@@ -6,6 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
+Play/Whalelight.html     《鲸灯夜市》。向右领票，再到摊位前按 Z。第九课教你改弹幕、排双人合奏。Sprites/NightMarket/Patterns/ 里有 11 份弹谱和配套的无伤路线。
 Play/DayOff.html         《影子放假那天》。在电梯前按 Z，再踩太阳。第二张地图按 V 放下桥。第八课演示同伴离队、跟拍、信号和断点。剧本在 DayOff/src/draft.json，原画在 Sprites/Rooftop/。
 Play/OneMoreFrame.html   《散场以后》。按 Z 跟检票鹭交谈，拿好两张票。第七课展示个人结算、行动条件和分镜。可编辑的三场战斗在 OneMoreFrame/src/draft.json，原画在 Sprites/Cinema/。
 Play/WeatherBelow.html   《海底气象台》。接起电话，向右走，过桥找纸雨燕。第六课教你接通房间、写分支、送伞回家。用 Tiled 打开 Maps/WeatherBelow/atlas.world，原画在 Sprites/Weather/。
@@ -41,6 +42,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/Whalelight.html      Whalelight Fair. Walk right for a ticket, then press Z at the stall. In lesson nine, change a pattern and arrange a duet. Find 11 charts and their no-hit routes in Sprites/NightMarket/Patterns/.
 Play/DayOff.html          A Day Off. Press Z at the lift, stand on the sun, then use V on the second roof. Lesson eight covers companion routes, camera tracking and signals. Open DayOff/src/draft.json in Tools/Maker.html. Art is in Sprites/Rooftop/.
 Play/OneMoreFrame.html    One More Frame. Press Z to speak to the heron. Lesson seven covers individual outcomes, conditional ACTs and storyboards. Open OneMoreFrame/src/draft.json in Tools/Maker.html. Art is in Sprites/Cinema/.
 Play/WeatherBelow.html    The Weather Below. Pick up the phone. Head right across the whale gallery. Lesson six covers doors, choices and carrying a prop home. Open Maps/WeatherBelow/atlas.world in Tiled. Art is in Sprites/Weather/.
@@ -58,6 +60,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/Whalelight.html は『鯨灯夜市』です。右に進んで切符を取り、屋台の前で Z。第9課では弾幕譜と二重奏の編曲を扱います。Sprites/NightMarket/Patterns/ に11組の譜面とノーダメージルートがあります。
 Play/DayOff.html は『影の休日』です。エレベーターの前で Z、太陽の上に立ち、次の屋上で V を押します。第8課では仲間の移動とカメラの追跡、信号を扱います。台本は DayOff/src/draft.json、原画は Sprites/Rooftop/ です。
 Play/OneMoreFrame.html は『エンドロールのあとで』です。Z でもぎりサギに話しかけます。第7課で個別の結末、行動条件、絵コンテを学びます。台本は OneMoreFrame/src/draft.json、原画は Sprites/Cinema/ にあります。
 Play/WeatherBelow.html は『海底気象台』です。電話に出て、右の観測回廊へ。第6課で部屋の接続、選択肢、傘の持ち帰りを学べます。Tiled 用の Maps/WeatherBelow/atlas.world と原画 Sprites/Weather/ が付属します。

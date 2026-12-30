@@ -50,6 +50,8 @@ const groups = [
         '第7課・エンドロールのあとで',
       ],
       ['docs/DAY_OFF', '第八课 · 影子放假那天', 'Eighth lesson · A Day Off', '第8課・影の休日'],
+      ['docs/WHALELIGHT', '第九课 · 鲸灯夜市', 'Ninth lesson · Whalelight Fair', '第9課・鯨灯夜市'],
+      ['Whalelight', '编写条件弹幕与配乐', 'Edit patterns and music', '弾幕とパートを編集'],
       [
         'DayOff',
         '编辑天台的镜头和事件',
@@ -70,6 +72,7 @@ const groups = [
       ['docs/BEHAVIOUR', '状态机与效用 AI', 'State machines and utility AI', '状態遷移と効用 AI'],
       ['docs/SCENES', '对白和过场', 'Dialogue and cutscenes', '会話とイベントシーン'],
       ['docs/BATTLE', '战斗和弹幕', 'Battle and bullet patterns', '戦闘と弾幕'],
+      ['docs/PATTERNS', '弹谱与无伤路线', 'Patterns and no-hit routes', '弾幕譜とノーダメージルート'],
       ['docs/ART', '角色、关键帧与事件', 'Sprites, frames and events', 'キャラクターとイベント'],
       ['docs/BUBBLES', '气泡和排版', 'Bubbles and typography', '吹き出しと文字組み'],
     ],

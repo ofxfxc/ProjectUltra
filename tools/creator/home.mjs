@@ -60,6 +60,7 @@ export async function home(version, api, events) {
      const state = [
        'Play/Adventure.html',
        'Play/EighthBell.html',
+       'Play/Whalelight.html',
        'Play/DayOff.html',
        'Play/OneMoreFrame.html',
        'Play/WeatherBelow.html',
@@ -101,6 +102,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/Whalelight.html', 'Wave', '鲸灯夜市', 'Whalelight Fair', '鯨灯夜市'],
     ['Play/DayOff.html', 'Lens', '影子放假那天', 'A Day Off', '影の休日'],
     ['Play/OneMoreFrame.html', 'Film', '散场以后', 'One More Frame', 'エンドロールのあとで'],
     ['Play/WeatherBelow.html', 'World', '海底气象台', 'The Weather Below', '海底気象台'],
@@ -194,6 +196,13 @@ ${col(
       'Lesson · A Day Off',
       '影の休日・制作',
     ],
+    [
+      'Manual/docs/WHALELIGHT.html',
+      'Wave',
+      '第九课 · 鲸灯夜市',
+      'Lesson · Whalelight Fair',
+      '鯨灯夜市・制作',
+    ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
     ['Manual/docs/TIDEFOLD.html', 'TS', '折潮岬制作笔记', 'Inside Tidefold', '潮折り岬の制作ノート'],
@@ -208,6 +217,13 @@ ${col(
     ['Manual/README.html', 'DOCS', '创作手册', 'Creator guide', '制作ガイド'],
     ['Manual/docs/API.html', api, '接口检索', 'API search', 'API 検索'],
     ['Manual/docs/SIGNALS.html', events, '事件索引', 'Event reference', 'イベント索引'],
+    [
+      'Manual/docs/PATTERNS.html',
+      'Wave',
+      '弹谱与无伤路线',
+      'Patterns and no-hit routes',
+      '弾幕譜とノーダメージルート',
+    ],
     ['Manual/docs/ART.html', 'TS', '角色、帧与事件', 'Art, frames & events', 'キャラクターとイベント'],
     ['Manual/docs/BUBBLES.html', 'UI', '排版与气泡', 'Bubbles & layout', '吹き出しと配置'],
     ['Manual/docs/BEHAVIOUR.html', 'AI', '状态机与效用决策', 'States and utility AI', '状態と効用 AI'],
