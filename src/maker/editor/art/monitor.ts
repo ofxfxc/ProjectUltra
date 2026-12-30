@@ -2,7 +2,8 @@
 import { spriteSurface } from '../../../player/sprite-art.ts'
 import { button, el, hint, input, setText } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
-import { stage, sheet, pick, type Model, type Cells } from './paper.ts'
+import { stage, sheet, pick, type Model } from './paper.ts'
+import { cellAt, validCells, type Cells } from './cells.ts'
 
 /** @brief 包括倒放段的一个周期，长度按逐帧时长计算。 */
 export function track(model: Model) {
@@ -32,6 +33,8 @@ export class Monitor {
   private zoom = true
   private grid?: Cells
   private whole = false
+  private hover?: number
+  onPick?: (n: number) => void
   private tr: ReturnType<typeof translator>
   constructor(tr: ReturnType<typeof translator>) {
     this.tr = tr
@@ -44,12 +47,44 @@ export class Monitor {
       this.draw()
     }
     button('art-sheet').onclick = () => this.viewSheet(!this.whole)
+    const { canvas } = this.c
+    const locate = (e: MouseEvent) => {
+      const art = this.model?.source?.asset
+      if (!art || !this.grid || !this.whole) return
+      const rect = canvas.getBoundingClientRect()
+      return cellAt(
+        art,
+        this.grid,
+        ((e.clientX - rect.left) * canvas.width) / rect.width,
+        ((e.clientY - rect.top) * canvas.height) / rect.height,
+      )
+    }
+    const highlight = (n?: number) => {
+      if (this.hover === n) return
+      this.hover = n
+      this.paint()
+    }
+    canvas.onpointermove = (e) => highlight(locate(e))
+    canvas.onpointerleave = () => highlight()
+    canvas.onclick = (e) => {
+      const n = locate(e)
+      if (n) {
+        highlight(n)
+        this.onPick?.(n)
+      }
+    }
+    button('art-pick-cells').onclick = () => {
+      this.viewSheet(true)
+      canvas.scrollIntoView({ block: 'nearest' })
+    }
   }
   viewSheet(on: boolean) {
+    this.hover = undefined
     this.whole = on && !!this.model?.source
     this.draw()
   }
   cells(grid?: Cells) {
+    this.hover = undefined
     this.grid = grid
     if (this.whole) this.draw()
   }
@@ -60,9 +95,10 @@ export class Monitor {
     const { target, source, action } = model
     this.model = model
     if (!before) {
-      this.zoom = true
+      this.zoom = target.place !== 'enemy'
       this.paused = matchMedia('(prefers-reduced-motion: reduce)').matches
     }
+    if (before && before.target.place !== target.place) this.zoom = target.place !== 'enemy'
     const clip = (this.timeline = track(model))
     if (
       !before ||
@@ -127,7 +163,11 @@ export class Monitor {
     const title = (key: Label) => this.tr(key)
     setText(sheet, title(this.whole ? 'art.stage' : 'art.sheet'))
     sheet.setAttribute('aria-pressed', String(this.whole))
-    actual.disabled = this.whole || this.model.target.place === 'enemy'
+    actual.disabled = this.whole
+    this.c.canvas.toggleAttribute(
+      'data-pick',
+      !!(this.whole && this.grid && this.model.source && validCells(this.model.source.asset, this.grid)),
+    )
     setText(actual, title(this.zoom ? 'art.actual' : 'art.zoom'))
     this.paint()
   }
@@ -135,7 +175,7 @@ export class Monitor {
     const model = this.model
     if (!model) return
     if (this.whole && model.source)
-      sheet(this.c, spriteSurface(model.source.asset), model, this.time, this.grid)
+      sheet(this.c, spriteSurface(model.source.asset), model, this.time, this.grid, this.hover)
     else stage(this.c, model, this.time, this.zoom)
     this.slider.value = String(this.frame + 1)
     setText(el('art-count'), this.slider.value + ' / ' + this.slider.max)

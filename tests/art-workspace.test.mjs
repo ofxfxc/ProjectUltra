@@ -89,3 +89,25 @@ test('编辑署名、改标签、返回旧版本仍只解码同一张图一次�
   assert.notEqual(spriteSurface(readSpriteAsset(structuredClone(actor))), first)
   assert.equal(writes, 2)
 })
+
+test('原图格子命中与取整后的绘制一致，四周留白和右下边线不算入选区', async () => {
+  const { cellAt, sheetWindow } = await import('../src/maker/editor/art/cells.ts')
+  const art = iris(),
+    cells = { columns: 8, rows: 13 }
+  const { left, top, width, height } = sheetWindow(art)
+  for (let i = 0; i < 104; i++) {
+    const x = left + (((i % 8) + 0.5) * width) / 8,
+      y = top + ((Math.floor(i / 8) + 0.5) * height) / 13
+    assert.equal(cellAt(art, cells, x, y), i + 1)
+  }
+  for (const [x, y] of [
+    [left - 1, top],
+    [left, top - 1],
+    [left + width, top],
+    [left, top + height],
+    [NaN, NaN],
+  ])
+    assert.equal(cellAt(art, cells, x, y), undefined)
+  assert.equal(cellAt(art, { columns: 8, rows: 1.5 }, left, top), undefined)
+  assert.equal(sheetWindow({ width: 1, height: 4096 }).width, 1)
+})

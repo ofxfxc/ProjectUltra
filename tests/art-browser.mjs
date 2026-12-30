@@ -57,7 +57,20 @@ export async function artBrowser(page) {
   await get('flip').check()
   await get('cut').locator('summary').click()
   await get('tag').fill('salute')
-  await get('order').fill('1-2')
+  await click('clear-cells')
+  await click('pick-cells')
+  const screen = await get('canvas').boundingBox()
+  const cell = async (x, y) =>
+    page.mouse.click(
+      screen.x + (screen.width * (118 + ((x + 0.5) * 148) / 8)) / 384,
+      screen.y + (screen.height * (8 + ((y + 0.5) * 240) / 13)) / 256,
+    )
+  await cell(0, 0)
+  await cell(1, 0)
+  await cell(7, 12)
+  assert.equal(await get('order').inputValue(), '1,2,104')
+  await click('back-cell')
+  assert.equal(await get('order').inputValue(), '1,2')
   await click('apply')
   assert.ok(await get('discard').isVisible())
   await choose('role', 'walker/lan')

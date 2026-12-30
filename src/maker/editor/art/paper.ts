@@ -17,6 +17,7 @@ import {
   keeper,
   createTheme,
 } from '../../../kit/index.ts'
+import { sheetWindow, validCells, type Cells } from './cells.ts'
 import type { Subject } from './catalog.ts'
 import { requests } from './motion.ts'
 
@@ -102,7 +103,7 @@ export function stage(c: Ink, model: Model, seconds: number, zoom: boolean) {
   board(c)
   const { target, action, source } = model
   const { fit, anchor } = costumeFrame(target.place)
-  const z = zoom ? Math.max(1, Math.floor(Math.min(328 / fit.w, 208 / fit.h))) : 1
+  const z = zoom ? Math.max(2, Math.floor(Math.min(328 / fit.w, 208 / fit.h))) : 1
   const baseline = centerY + Math.round((anchor.y - 0.5) * fit.h * z)
   const x = centerX + z * (source?.binding.dx ?? 0),
     y = baseline + z * (source?.binding.dy ?? 0)
@@ -136,31 +137,27 @@ export function stage(c: Ink, model: Model, seconds: number, zoom: boolean) {
   c.stroke()
 }
 
-export interface Cells {
-  columns: number
-  rows: number
-}
 /** @brief 原图模式显示编号和当前帧裁切框。frame 的矩形仍使用未经缩放的原始像素。 */
-export function sheet(c: Ink, source: HTMLCanvasElement, model: Model, seconds: number, grid?: Cells) {
+export function sheet(
+  c: Ink,
+  source: HTMLCanvasElement,
+  model: Model,
+  seconds: number,
+  grid?: Cells,
+  hover?: number,
+) {
   board(c)
-  const { width: w, height: h } = source
-  const s = Math.min(368 / w, 240 / h)
-  const scale = s >= 1 ? Math.floor(s) : s
-  const left = Math.round((384 - w * scale) / 2),
-    top = Math.round((256 - h * scale) / 2)
+  const { left, top, width, height, sx, sy } = sheetWindow(source)
   c.save()
   c.imageSmoothingEnabled = false
-  c.drawImage(source, left, top, Math.round(w * scale), Math.round(h * scale))
-  if (grid && grid.columns > 0 && grid.rows > 0 && w % grid.columns === 0 && h % grid.rows === 0) {
-    const cw = (w * scale) / grid.columns,
-      ch = (h * scale) / grid.rows
+  c.drawImage(source, left, top, width, height)
+  if (grid && validCells(source, grid)) {
+    const cw = width / grid.columns,
+      ch = height / grid.rows
     c.fillStyle = '#bcbcf573'
     if (cw >= 4)
-      for (let i = 1; i < grid.columns; i++)
-        c.fillRect(Math.round(left + cw * i), top, 1, Math.round(h * scale))
-    if (ch >= 4)
-      for (let j = 1; j < grid.rows; j++)
-        c.fillRect(left, Math.round(top + ch * j), Math.round(w * scale), 1)
+      for (let i = 1; i < grid.columns; i++) c.fillRect(Math.round(left + cw * i), top, 1, height)
+    if (ch >= 4) for (let j = 1; j < grid.rows; j++) c.fillRect(left, Math.round(top + ch * j), width, 1)
     if (cw >= 25 && ch >= 21) {
       c.font = '11px monospace'
       c.textBaseline = 'top'
@@ -181,11 +178,31 @@ export function sheet(c: Ink, source: HTMLCanvasElement, model: Model, seconds: 
     c.strokeStyle = '#69ffce'
     c.lineWidth = 1
     c.strokeRect(
-      Math.round(left + frame.x * scale) + 0.5,
-      Math.round(top + frame.y * scale) + 0.5,
-      Math.max(1, Math.round(frame.w * scale) - 1),
-      Math.max(1, Math.round(frame.h * scale) - 1),
+      Math.round(left + frame.x * sx) + 0.5,
+      Math.round(top + frame.y * sy) + 0.5,
+      Math.max(1, Math.round(frame.w * sx) - 1),
+      Math.max(1, Math.round(frame.h * sy) - 1),
     )
+  }
+  if (grid && hover && validCells(source, grid)) {
+    const cw = width / grid.columns,
+      ch = height / grid.rows
+    const x = Math.floor(left + ((hover - 1) % grid.columns) * cw)
+    const y = Math.floor(top + Math.floor((hover - 1) / grid.columns) * ch)
+    c.fillStyle = '#ffcb523a'
+    c.fillRect(x, y, cw, ch)
+    c.strokeStyle = '#ffce51'
+    c.lineWidth = 1
+    c.strokeRect(x + 0.5, y + 0.5, Math.max(1, cw - 1), Math.max(1, ch - 1))
+    c.font = 'bold 14px monospace'
+    c.textBaseline = 'top'
+    c.fillStyle = '#ffc955'
+    const text = '#' + hover,
+      labelWidth = Math.ceil(c.measureText(text).width) + 12
+    const corner = x < 100 && y < 52 ? 380 - labelWidth : 4
+    c.fillRect(corner, 4, labelWidth, 23)
+    c.fillStyle = '#0b0611'
+    c.fillText(text, corner + 6, 8)
   }
   c.restore()
 }

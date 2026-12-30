@@ -1,5 +1,13 @@
 /** @file 原画工作台。专业用语与动作标签分离，日语和英语与中文共享快捷键。 */
 export const artLabels = {
+  'art.pickCells': ['在原图点选', 'Pick cells', '画像から選ぶ'],
+  'art.backCell': ['退一格', 'Back', '一つ戻す'],
+  'art.clearCells': ['清空', 'Clear', 'クリア'],
+  'art.pickHelp': [
+    '点击原图中的格子，按顺序追加。也可以输入格号。',
+    'Click cells on the sheet to append them in order, or type cell numbers.',
+    '画像のマスをタップすると順番に追加します。番号を入力しても構いません。',
+  ],
   'art.discard': ['放弃本次切帧', 'Reset slice', 'コマ割りを戻す'],
   'art.pending': [
     '请先写入或放弃这次切帧。',

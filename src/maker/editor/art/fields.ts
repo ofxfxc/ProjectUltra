@@ -1,6 +1,6 @@
 /** @file 维护面板选项与切片输入。选项只由已校验的工作副本生成。 */
 import { artBytes, artLimits, reviseSprite, type ArtBinding } from '../../../author/index.ts'
-import { inspectGrid, type Slice } from '../../art/grid.ts'
+import { inspectGrid, sequence, type Slice } from '../../art/grid.ts'
 import { input, select, options, setText, button, el } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
 import { roles, motionTitle } from './motion.ts'
@@ -117,7 +117,35 @@ export function fields(monitor: Monitor, change: Change) {
   }
   cut().oninput = () => pending(signature() !== start)
   button('art-discard').onclick = () => change(() => {}, 'art.lineup', false, true)
-  const previewGrid = () => monitor.cells(cut().open ? grid() : undefined)
+  const order = input('art-order')
+  const replace = (v: string) => {
+    if (v.length > order.maxLength) {
+      order.focus()
+      return
+    }
+    order.value = v
+    order.scrollLeft = order.scrollWidth
+    order.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  monitor.onPick = (n) => {
+    const old = order.value.trimEnd()
+    replace(old + (!old || /[,，、]$/.test(old) ? '' : ',') + n)
+  }
+  button('art-clear-cells').onclick = () => replace('')
+  button('art-back-cell').onclick = () => {
+    const g = grid()
+    try {
+      replace(
+        sequence(order.value, g.columns * g.rows)
+          .slice(0, -1)
+          .map((n) => n + 1)
+          .join(','),
+      )
+    } catch {
+      replace(order.value.replace(/(?:^|[,，、])[^,，、]*$/, ''))
+    }
+  }
+  const previewGrid = () => monitor.cells(cut().open && !el('art-fields').hidden ? grid() : undefined)
   cut().ontoggle = previewGrid
   for (const name of ['art-cols', 'art-rows'])
     input(name).oninput = () => {
