@@ -58,9 +58,15 @@
   "log.onlyTP": "{name} · TP +{amount}",
   "error.action": "这轮行动未能完成。资源已退回，请重新选择。",
   "hint.phase": "阶段 {n}/{total}",
-  "hint.phaseWait": "最早还需 {count} 回合",
-  "hint.phaseLimit": "最多还剩 {count} 回合",
-  "hint.duration": "{count} 回合",
+  "hint.phaseWait": {
+    "other": "最早还需 {count} 回合"
+  },
+  "hint.phaseLimit": {
+    "other": "最多还剩 {count} 回合"
+  },
+  "hint.duration": {
+    "other": "{count} 回合"
+  },
   "hint.sustain": "持续",
   "hint.shield": "护盾 {n}",
   "hint.regen": "每回合 HP {n}",
@@ -72,7 +78,9 @@
   "hint.limit.pacify": "无法安眠",
   "hint.limit.peace": "无法饶恕或安眠",
   "hint.phaseRange": "还剩 {min} 至 {max} 回合",
-  "hint.phaseAfter": "{count} 回合后切换",
+  "hint.phaseAfter": {
+    "other": "{count} 回合后切换"
+  },
   "error.needTP": "还差 {n} TP。",
   "error.sequence": "获得 TP 前就要出招。",
   "error.busy": "{name} 这回合已有安排。",
