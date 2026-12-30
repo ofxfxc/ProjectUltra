@@ -20,6 +20,7 @@ npm run dev
 - `src/draft.json` 存放本次导出的剧本和八拍弹幕。每列 8 个字符，从上到下分别表示一条发射道。举盾模式从正上方起顺时针分布。用 `o` 放普通弹，`b` 放只伤移动者的蓝弹，`a` 放只伤静止者的橙弹，`+` 放回复，`*` 放 TP，`.` 留空。
 - `src/project.ts` 是引擎读取的入口。`src/game.ts` 负责把剧本组织为房间、角色、遭遇和选令干扰。`src/wave.ts` 负责弹幕。`src/messages.ts` 提供界面文案，剧本文字以 JSON 中的 `lines` 为准。
 - `src/main.ts` 负责游戏主机与存档。`src/map.ts` 绘制场景，`src/placement.ts` 把站位和追击设置转成巡逻角色。`src/page.html` 是游戏壳。单页存档按项目 ID 隔离。另开作品请在创作页新建。
+- `src/atlas.ts` 校验所有房间，`src/passage.ts` 检查门的条件、出口和落脚位置。`src/conversation.ts` 把多句对白和选项转成游戏事件，`src/climate.ts` 负责房间天气与配乐，`src/attachments.ts` 让物件跟着角色移动。试改《海底气象台》时，先接电话，再往右过桥找纸雨燕。
 - 场景物件由 `src/pieces.ts` 定义。`src/fixtures.ts` 负责出现条件和外形，`src/use-piece.ts` 处理领取、掉落、告示和存档灯。试跑时点亮的通道和试跑档不会打包。
 - 可选的 `map.ground` 数据由 `src/ground.ts` 验证，`src/ground-story.ts` 把条件图层和踏板接到普通地图事件。地形以 24 像素为一格。基础层不可留空，叠加层中 0 表示继承。用创作页的「地图 → 地面」就能改画或交换 Tiled 文件。
 - `src/ensemble.ts` 组合敌人和谱面。`src/members.ts` 维护身份和显示顺序，`src/tuning.ts` 设定 TP、安眠与结算先后。`src/menu.ts` 负责指令干扰。`src/formation.ts` 安排站位，`src/notices.ts` 显示选敌提示。
@@ -37,6 +38,8 @@ npm run dev
 
 ## English
 
+In The Weather Below, pick up the phone, then head right across the gallery. See `src/atlas.ts` for rooms, `src/passage.ts` for exits, `src/conversation.ts` for choices, `src/climate.ts` for weather and music, and `src/attachments.ts` for the umbrella.
+
 In a group, choose the same opponent for both turns. Repeat for each performer in Applause for Two. Start with `src/ensemble.ts` for the cast, timing and overlapping waves. Change TP and action order in `src/tuning.ts`, positions in `src/formation.ts` and status hints in `src/notices.ts`.
 
 For art and animation, start with `src/costumes.ts` and `src/performances.ts`. Open the character panel in Pocket Stage to change the sprite sheets, cues and event bindings.
@@ -52,6 +55,8 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+『海底気象台』ではまず電話に出て、右の観測回廊へ進んでください。部屋の一覧は `src/atlas.ts`、出口は `src/passage.ts`、選択肢は `src/conversation.ts`、天気と音楽は `src/climate.ts`、傘の追従は `src/attachments.ts` にあります。
 
 『ふたりぶんの拍手』では二ターンとも同じ相手を選び、もう一人にも同じ手順を繰り返します。編成と弾幕は `src/ensemble.ts`、TP と行動順は `src/tuning.ts`、立ち位置は `src/formation.ts`、相手を選ぶときの表示は `src/notices.ts` で変更できます。
 

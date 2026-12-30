@@ -42,6 +42,8 @@ const groups = [
         'Fifth lesson · Applause for Two',
         '第5課 · ふたりぶんの拍手',
       ],
+      ['docs/WEATHER', '第六课 · 海底气象台', 'Sixth lesson · The Weather Below', '第6課・海底気象台'],
+      ['WeatherBelow', '改写气象台的四间房', 'Edit the weather station', '気象台の4部屋を編集'],
       ['ApplauseForTwo', '编辑双人剧场与对手编队', 'Edit the puppet theatre', '人形劇と編成の編集'],
       ['ReturnPost', '编辑夜间邮局与动画', 'Edit the night post office', '夜の郵便局と動作の編集'],
       ['MoonBowl', '编辑夜市地图与剧情', 'Edit the night market', '夜店の地図と物語'],

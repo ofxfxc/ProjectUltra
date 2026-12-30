@@ -53,3 +53,9 @@
 | 字体变了，字不能被截成半个字符，名字也不能压到状态条 | 实测字宽，按字素簇截断，先给头像、选项和标记分配位置。                       | [Unicode 换行](https://www.unicode.org/reports/tr14/) · [字素边界](https://www.unicode.org/reports/tr29/) · [本地化](I18N.md)                                                                                                           |
 
 这套接口面向受信任的 TypeScript 作者。脚本可以改变流程，也可以写出死循环或违反游戏规则的代码。诊断、作用域和失败回退能处理许多脚本错误，无法把任意模块变成安全的沙箱。加载第三方模块前请先阅读[插件说明](PLUGINS.md)。
+
+## 用标准地图编辑器交接房间
+
+Tiled 的[世界文件](https://doc.mapeditor.org/en/stable/manual/worlds/)保存多个独立地图的显示位置。[点对象](https://doc.mapeditor.org/en/stable/manual/objects/#insert-point)可以表示脚底或传送出口，[自定义属性](https://doc.mapeditor.org/en/stable/manual/custom-properties/)可以保存稳定的身份。ProjectUltra 在地图上写入房间编号，在 `anchors` 的每个点上写 `key`。重新编号或给点改名不会切断对白与门的引用。地形与点按房间一起校验，参见[交换说明](TILED.md#整本地图册)。
+
+用 Tiled 1.12.2 的 `tmxrasterizer` 核对《海底气象台》的世界排列，再用 Tiled 重新导出四张 TMJ。回读确认 27 个定位点、两块踏板、地面和条件图层保持一致。[自动测试](../tests/tiled-world.test.mjs)另查点顺序改变、重复身份、关卡碰撞、整批撤回与相连房间的排版。
