@@ -161,7 +161,9 @@ export class Lifecycle {
         phase = agent.state.stage
       if (previous !== phase) {
         this.phases[agent.index] = phase
-        events.emit('enemy:phase', { ...life, previous, phase }, agent.id)
+        const { crossing } = agent.state
+        const matched = crossing && previous === crossing.previous && phase === crossing.phase
+        events.emit('enemy:phase', { ...life, previous, phase, ...(matched && { crossing }) }, agent.id)
       }
       if (!agent.active) {
         const reason = agent.state.outcome ?? (agent.state.spared ? 'spared' : 'defeated')

@@ -46,14 +46,25 @@ export function createEnemy(enemy: Enemy): EnemyState {
   requireStat(t === false || (Number.isFinite(t) && t >= 0 && t <= 1), enemy.name)
   let hp = enemy.hp,
     mercy = 0
+  requireStat(enemy.gates === undefined || Array.isArray(enemy.gates), enemy.name)
   const gates = enemy.gates?.map((g) => {
+    requireStat(g !== null && typeof g === 'object', enemy.name)
     requireStat(
-      integer(g.hp, 1, hp - 1) && integer(g.mercy, mercy + 1, 99) && integer(g.rounds ?? 1, 1),
+      integer(g.hp, 1, hp - 1) &&
+        integer(g.mercy, mercy + 1, 99) &&
+        (g.rounds === undefined || integer(g.rounds, 1)) &&
+        (g.timeout === undefined || integer(g.timeout, g.rounds ?? 1)) &&
+        (g.dispel === undefined || (typeof g.dispel === 'string' && !!g.dispel.trim())) &&
+        (g.name === undefined || typeof g.name === 'string'),
       enemy.name,
     )
     hp = g.hp
     mercy = g.mercy
-    return { ...g }
+    if (g.status !== undefined) {
+      requireStat(g.status !== null && typeof g.status === 'object', enemy.name)
+      validateStatus(g.status)
+    }
+    return { ...g, ...(g.status && { status: { ...g.status } }) }
   })
   const labels = new Set<string>()
   const acts = enemy.acts.map((act) => {

@@ -101,6 +101,31 @@ function tick(unit: Fighter) {
   return regen
 }
 
+/** @brief 只在所有持续效果已经结算的时点调用，记录变化后重置阶段局部计数。 */
+function advance(e: EnemyState, target: number, changes: Changes) {
+  const gate = e.gates![e.stage]
+  const byHp = e.hp <= gate.hp
+  const byMercy = e.mercy >= gate.mercy
+  const byTimeout = gate.timeout !== undefined && e.stageTurns >= gate.timeout
+  if (!byHp && !byMercy && !byTimeout) return
+  e.crossing = Object.freeze({
+    previous: e.stage,
+    phase: e.stage + 1,
+    turns: e.stageTurns,
+    hp: e.hp,
+    mercy: e.mercy,
+    byHp,
+    byMercy,
+    byTimeout,
+  })
+  e.stage++
+  e.stageTurns = 0
+  changes.push({ side: 'enemy', kind: 'phase', target, amount: e.stage })
+  const removed = removeStatus(e, gate.dispel)
+  if (gate.status) addStatus(e, gate.status)
+  if (removed || gate.status) changes.push({ side: 'enemy', kind: 'status', target, amount: 0 })
+}
+
 /** @brief 结算回合结束效果，包括自然复苏和首领的阶段阈值。 */
 export function finishTurn(r: BattleDraft) {
   const changes: Changes = []
@@ -144,11 +169,7 @@ export function finishTurn(r: BattleDraft) {
       }
     }
     e.stageTurns++
-    if (gate && e.stageTurns >= (gate.rounds ?? 1) && (e.hp <= gate.hp || e.mercy >= gate.mercy)) {
-      e.stage++
-      e.stageTurns = 0
-      changes.push({ side: 'enemy', kind: 'phase', target: i, amount: e.stage })
-    }
+    if (gate && e.stageTurns >= (gate.rounds ?? 1)) advance(e, i, changes)
     checkTired(e, i, changes)
   })
   return changes

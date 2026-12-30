@@ -376,8 +376,8 @@
   "enemy:phase": {
     "target": "agent.id",
     "cancel": false,
-    "en": "An enemy changed phase. Includes both phase numbers.",
-    "ja": "敵の段階が変わりました。前後の段階番号を確認できます。"
+    "en": "Phase numbers are zero-based. For a gate, crossing records all thresholds reached and turns spent.",
+    "ja": "段階の番号は 0 始まり。条件による移行なら crossing に達成理由と経過ターン数が入ります。"
   },
   "enemy:select": {
     "target": "agent.id",

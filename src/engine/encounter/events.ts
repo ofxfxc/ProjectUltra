@@ -6,7 +6,7 @@ import type { TensionReadout, TargetReadout } from './readout.ts'
 import type { LineupRequest } from './lineup.ts'
 import type { DeploymentResult, MoveDecision } from '../combat.ts'
 import type { GameScope } from '../events/game-events.ts'
-import type { EnemyAgent, Resolution, ActionResult, BattleChange } from '../combat.ts'
+import type { EnemyAgent, Resolution, ActionResult, BattleChange, PhaseCrossing } from '../combat.ts'
 import type { Intent, AttackIntent, ReadyIntent, TeamTurn, WaveReport } from './model.ts'
 import type { Arena, Contact } from '../arena.ts'
 import type { Encounter } from '../encounter.ts'
@@ -104,8 +104,8 @@ export interface BattleEvents {
   'enemy:enter': EnemyLife
   /** @brief 敌人离场，个体作用域即将清理。可读取离场原因。 */
   'enemy:leave': EnemyLife & { reason: Resolution }
-  /** @brief 敌人切换阶段，包含前后阶段编号。 */
-  'enemy:phase': EnemyLife & { previous: number; phase: number }
+  /** @brief 敌人切换阶段。包含从 0 计的前后编号，规则触发时附达标原因、用时与双方路线进度。 */
+  'enemy:phase': EnemyLife & { previous: number; phase: number; crossing?: PhaseCrossing }
   /** @brief 招式抽签后、执行前。可将 move 改为同层有效候选或取消，不扣次数。 */
   'enemy:select': EnemyLife & { proposal: MoveDecision; move?: string }
   /** @brief 个体给出了本轮意图。可以改写 intent 或取消出手。 */

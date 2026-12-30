@@ -170,12 +170,32 @@ export interface Enemy {
   react?: (attack: Readonly<Strike>) => Reaction | undefined
 }
 
-/** @brief 任一阈值达标且满足最少回合数后进入下一阶段。 */
+/**
+ * @brief 每波至多跨一关。先结算持续效果，再检查最短回合和生命、饶恕、时限中的任意触发条件。
+ * @details hp 严格递减且至少为 1，mercy 严格递增且至多为 99。回合数从进入此阶段起算。
+ */
 export interface PhaseGate {
   hp: number
   mercy: number
   rounds?: number
   name?: string
+  /** @brief 达到此回合时即使两条路线都未达标也转阶段。不得小于 rounds，省略则不设时限。 */
+  timeout?: number
+  /** @brief 跨越门槛后先解除指定状态，再施加新状态。新状态从下一波开始计时。 */
+  dispel?: string
+  status?: Readonly<BattleStatus>
+}
+
+/** @brief 跨越阶段时的不可变快照。三个判定独立保存，同回合同时达标时不丢失任何一种原因。 */
+export interface PhaseCrossing {
+  readonly previous: number
+  readonly phase: number
+  readonly turns: number
+  readonly hp: number
+  readonly mercy: number
+  readonly byHp: boolean
+  readonly byMercy: boolean
+  readonly byTimeout: boolean
 }
 
 /** @brief 受击前信息。power 已应用攻防，尚未应用护盾和阶段锁。 */
@@ -229,6 +249,8 @@ export type EnemyState = Enemy & {
   tired: boolean
   stage: number
   stageTurns: number
+  /** @brief 最近一次跨阶段的原因。供后续选招、演出与分支查询。 */
+  crossing?: PhaseCrossing
   statuses: readonly BattleStatus[]
 }
 
