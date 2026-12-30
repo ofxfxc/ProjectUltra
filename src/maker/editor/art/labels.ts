@@ -1,5 +1,16 @@
 /** @file 原画工作台。专业用语与动作标签分离，日语和英语与中文共享快捷键。 */
 export const artLabels = {
+  'art.discard': ['放弃本次切帧', 'Reset slice', 'コマ割りを戻す'],
+  'art.pending': [
+    '请先写入或放弃这次切帧。',
+    'Save the motion or reset the slice first.',
+    '先に動作を保存するか、コマ割りを戻してください。',
+  ],
+  'art.special': [
+    '重新切帧会替换这个标签的时长、标记和接续动作。',
+    'Slicing again replaces timing, cues and transitions on this tag.',
+    '切り直すと、このタグのタイミング・合図・次の動作が置き換わります。',
+  ],
   'art.title': ['角色与图集', 'Characters & sprites', 'キャラと画像'],
   'art.brief': ['换造型，编动作', 'Art & animation', '画像と動き'],
   'art.objectArt': ['修改物件原画', 'Object artwork', '画像を変更'],

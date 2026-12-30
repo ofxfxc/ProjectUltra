@@ -71,8 +71,17 @@ export function artPanel(session: Session, settle: () => void) {
       /^(?:sprite|art|png|frames|meta)[.[A-Za-z0-9_-]{1,64}\]?$/.test(code) ? ' · ' + code : '',
     )
   }
-  const change: Change = (fn, ok = 'art.lineup', keep = false) => {
+  function canLeave() {
+    const cut = el<HTMLDetailsElement>('art-cut')
+    if (!cut.hasAttribute('data-pending')) return true
+    cut.open = true
+    note('art.pending', true)
+    button('art-write').focus()
+    return false
+  }
+  const change: Change = (fn, ok = 'art.lineup', keep = false, slice = false) => {
     if (!w || busy) return
+    if (!keep && !slice && !canLeave()) return sync(w, true)
     try {
       fn(w)
       sync(w, keep)
@@ -119,7 +128,7 @@ export function artPanel(session: Session, settle: () => void) {
   }
   button('art-cancel').onclick = close
   button('art-apply').onclick = () => {
-    if (!w || busy) return
+    if (!w || busy || !canLeave()) return
     if (session.draft !== w.original) return note('art.err.stale', true)
     const next = w.book
     session.history.split()
@@ -148,7 +157,7 @@ export function artPanel(session: Session, settle: () => void) {
 
   async function load(input: File[]) {
     const current = w
-    if (busy || !current || !input.length) return
+    if (busy || !current || !input.length || !canLeave()) return
     lock(true)
     note('art.reading')
     try {
@@ -172,7 +181,9 @@ export function artPanel(session: Session, settle: () => void) {
       if (w === current) lock(false)
     }
   }
-  button('art-load').onclick = () => file.click()
+  button('art-load').onclick = () => {
+    if (canLeave()) file.click()
+  }
   file.onchange = () => {
     const rows = Array.from(file.files ?? [])
     file.value = ''
@@ -203,11 +214,11 @@ export function artPanel(session: Session, settle: () => void) {
     }, 'art.attached')
 
   button('art-save').onclick = () => {
-    if (w?.book) save(session.draft.id + '.art.json', w.book)
+    if (w?.book && canLeave()) save(session.draft.id + '.art.json', w.book)
   }
   async function exportSheet(type: 'json' | 'png' | 'zip') {
     const start = w
-    if (busy || !start?.current) return
+    if (busy || !start?.current || !canLeave()) return
     const { id, asset } = start.current.row
     if (type === 'json') return save(id + '.sprite.json', asset)
     try {

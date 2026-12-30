@@ -362,3 +362,14 @@
     font-size: 12px;
   }
 }
+
+#art-dialog #art-cut[data-pending] {
+  border-color: #a57a3d;
+}
+#art-dialog #art-cut[data-pending] summary,
+#art-dialog #art-special {
+  color: #ffe29a;
+}
+#art-cut[data-pending] summary::after {
+  content: ' •';
+}

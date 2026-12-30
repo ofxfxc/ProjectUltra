@@ -8,7 +8,12 @@ import type { Monitor } from './monitor.ts'
 import type { Workspace } from './workspace.ts'
 import type { Subject } from './catalog.ts'
 
-export type Change = (edit: (w: Workspace) => void, message?: Label, keep?: boolean) => void
+export type Change = (
+  edit: (w: Workspace) => void,
+  message?: Label,
+  keep?: boolean,
+  slice?: boolean,
+) => void
 const target = () => select('art-role'),
   source = () => select('art-source'),
   action = () => select('art-action'),
@@ -101,6 +106,17 @@ function bindingForm(binding: ArtBinding) {
 
 /** @brief 按对象拆分布局变更。片段写入由按钮触发，不因浏览到其他动作而改写标签。 */
 export function fields(monitor: Monitor, change: Change) {
+  let start = ''
+  let irregular = new Set<string>()
+  const signature = () => JSON.stringify([input('art-tag').value, grid()])
+  function pending(flag: boolean) {
+    cut().toggleAttribute('data-pending', flag)
+    button('art-discard').hidden = !flag
+    button('art-remove-clip').hidden = flag
+    el('art-special').hidden = !irregular.has(input('art-tag').value.trim())
+  }
+  cut().oninput = () => pending(signature() !== start)
+  button('art-discard').onclick = () => change(() => {}, 'art.lineup', false, true)
   const previewGrid = () => monitor.cells(cut().open ? grid() : undefined)
   cut().ontoggle = previewGrid
   for (const name of ['art-cols', 'art-rows'])
@@ -167,7 +183,8 @@ export function fields(monitor: Monitor, change: Change) {
     )
 
   const tag = input('art-tag')
-  button('art-write').onclick = () => change((w) => w.write(tag.value.trim(), grid()), 'art.saved')
+  button('art-write').onclick = () =>
+    change((w) => w.write(tag.value.trim(), grid()), 'art.saved', false, true)
   button('art-remove-clip').onclick = () => change((w) => w.removeTag(tag.value.trim()), 'art.cleared')
   input('art-name').onchange = () =>
     change(
@@ -217,7 +234,14 @@ export function fields(monitor: Monitor, change: Change) {
       text().value = row.asset.credit ?? ''
       const count = Object.values(book!.bindings).filter((b) => b.source === row.id).length
       setText(el('art-allocation'), tr('art.used') + ' × ' + count + '   ·   ' + row.id)
-      if (!keep) slices(w)
+      if (!keep) {
+        slices(w)
+        irregular = new Set(Object.keys(row.asset.clips).filter((k) => !inspectGrid(row.asset, k)))
+      }
+    }
+    if (!keep) {
+      start = signature()
+      pending(false)
     }
     options(
       select('art-scale'),
