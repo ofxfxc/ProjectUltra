@@ -1,5 +1,6 @@
 import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
+import { readSequence } from './sequence.ts'
 import { integer, requireStat, validateEffect } from './rules.ts'
 
 export function createHero(hero: Hero): HeroState {
@@ -108,6 +109,7 @@ export class Roster {
     requireStat(rules.darkness === undefined || typeof rules.darkness === 'boolean', 'darkness')
     this.rules = {
       ...rules,
+      ...(rules.defer === undefined ? {} : { defer: readSequence(rules.defer) }),
       defendTP: rules.defendTP ?? (rules.darkness ? 2 : 16),
       hitTP: rules.hitTP ?? 2,
     }

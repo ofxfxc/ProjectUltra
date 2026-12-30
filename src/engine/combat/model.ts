@@ -18,6 +18,8 @@ export interface BattleRules {
   hitTP?: number
   /** @brief 允许后续队员使用同一轮防御和道具提供的 TP，默认开启。 */
   immediateTP?: boolean
+  /** @brief 分批延后结算。未列出的种类最先，同组保持玩家的选令次序。魔法中的安抚可用 pacify 单独指定。 */
+  defer?: readonly (readonly (Command['kind'] | 'pacify')[])[]
   /** @brief 同步推进队员的攻击条。省略时每个人独立开始计时。 */
   timing?: AttackPattern
   /** @brief 战斗框展开、收回的秒数。过场内没有弹幕判定。 */

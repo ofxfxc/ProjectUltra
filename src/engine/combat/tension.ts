@@ -1,4 +1,5 @@
 /** @file 防御、道具以及准确度奖励的 TP 记账。预测与结算都按逐条封顶处理。 */
+import { orderedPlans } from './sequence.ts'
 import type { BattleDraft } from './roster.ts'
 import type { ActionResult, Plan } from './model.ts'
 
@@ -12,8 +13,9 @@ export function immediate(r: BattleDraft, p: Plan) {
 /** @brief 不执行脚本，仅累积固定收益。撤销时重新计算，不为超过 100 的部分退款。 */
 export function budget(r: BattleDraft, plans: readonly Plan[]) {
   let points = r.points
-  for (const plan of plans) {
+  for (const plan of orderedPlans(r, plans)) {
     points -= plan.cost
+    if (points < 0) return points
     if (immediate(r, plan)) {
       const c = plan.command
       const n = c.kind === 'item' ? r.bag[c.index].tp : r.rules.defendTP

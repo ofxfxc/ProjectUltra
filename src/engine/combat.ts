@@ -35,6 +35,7 @@ import {
 } from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
+import { orderedPlans } from './combat/sequence.ts'
 import { immediate, credit } from './combat/tension.ts'
 import { execute } from './combat/execute.ts'
 export type * from './combat/model.ts'
@@ -144,9 +145,14 @@ export class Combat {
     return this.roster.bag
   }
 
-  /** @brief 本轮已选指令，按执行顺序排列。 */
+  /** @brief 本轮已选指令，按玩家选择顺序排列。撤销始终从末尾移除。 */
   get plans(): readonly Plan[] {
     return this.orders.queue
+  }
+
+  /** @brief 按实际结算顺序查看本轮计划。若战斗提前结束，末尾行动不一定执行。 */
+  get sequence(): readonly Plan[] {
+    return orderedPlans(this.roster, this.orders.queue)
   }
 
   /** @brief 当前需要选令的队员索引，无人待选时为 -1。 */
@@ -239,7 +245,7 @@ export class Combat {
     const lines: string[] = []
     this.results = this.roster.transact((draft) => {
       const results: ActionResult[] = []
-      for (const plan of this.orders.queue) {
+      for (const plan of orderedPlans(draft, this.orders.queue)) {
         const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
         this.rejected = plan
         const row = execute(draft, plan, timing)

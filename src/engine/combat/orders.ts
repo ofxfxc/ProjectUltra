@@ -105,7 +105,10 @@ export class Orders {
     try {
       const snapshot = { ...command }
       if (command.data !== undefined) snapshot.data = copyValue(command.data)
-      return { actor, command: snapshot, helpers, cost }
+      const candidate = { actor, command: snapshot, helpers, cost }
+      // 有延期时，新订单可能插在补给前。不能用未来到账的 TP 提前消费。
+      if (cost && r.rules.defer?.length && budget(r, [...this.queue, candidate]) < 0) return
+      return candidate
     } catch {
       return
     }
