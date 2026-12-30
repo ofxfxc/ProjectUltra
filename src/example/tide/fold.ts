@@ -9,7 +9,7 @@ import {
   type GameScope,
 } from '../../engine/index.ts'
 import { playEffect, sfx } from '../../player/audio.ts'
-import { viewOrder, views, steps, type View } from './layout.ts'
+import { viewOrder, views, planks, type View } from './layout.ts'
 
 /** @brief 视角拨盘命中范围。三格分别选中对应镜头。 */
 export const dial = { x: 318, y: 12, unit: 44, height: 36 }
@@ -58,6 +58,7 @@ export function foldingRoom(w: World, scope: GameScope) {
       page: {
         bind(f) {
           w.record({ set: 'tide.side' })
+          w.bodies.patch((body, { npc }) => (npc.id === 'keeper' ? null : body), f.scope)
           motion = new PlatformMotion(
             w,
             {
@@ -68,7 +69,7 @@ export function foldingRoom(w: World, scope: GameScope) {
               speed: 152,
               runSpeed: 205,
               jumpWindow: 0.112,
-              platforms: steps,
+              platforms: planks,
             },
             f.scope,
           )

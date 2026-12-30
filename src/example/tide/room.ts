@@ -1,6 +1,6 @@
 /** @file 折潮岬。开场控制交给玩家，信件从灯塔投下，来路和归路都不强制战斗。 */
 import type { NPC, Prefabs, Room } from '../../engine/index.ts'
-import { foot, seal, stepPlate, steps } from './layout.ts'
+import { foot, landings, seal, stepPlate, steps } from './layout.ts'
 
 export const address = { x: steps[2].x + 18, y: steps[2].y - 3 }
 
@@ -56,8 +56,8 @@ const bell: NPC = {
 const save: NPC = {
   id: 'tide-star',
   name: '@tide.star',
-  x: 91,
-  y: 281,
+  x: landings.star.x,
+  y: landings.star.y - 3,
   passable: true,
   interaction: { enabled: true, reach: 53 },
   lines: [],
@@ -66,7 +66,7 @@ const slip: NPC = {
   id: 'boat',
   name: '@tide.boat',
   x: 53,
-  y: 345,
+  y: foot,
   passable: true,
   interaction: { reach: 39 },
   lines: [
@@ -98,7 +98,7 @@ const keeper: NPC = {
   id: 'keeper',
   name: '@tide.keeper',
   x: 669,
-  y: 293,
+  y: landings.keeper.y - 3,
   body: { x: -43, y: -29, w: 77, h: 47 },
   interaction: { reach: 83 },
   requires: 'tide.mail',

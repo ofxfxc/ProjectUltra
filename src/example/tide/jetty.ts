@@ -1,6 +1,6 @@
 /** @file 落日下的栈桥。木板、门闸与纸页的包边都由同一份地图坐标生成。 */
 import type { PixelStage } from '../../player/space/stage.ts'
-import { board, foot, stepPlate, steps, seal } from './layout.ts'
+import { board, foot, stepPlate, planks, seal } from './layout.ts'
 import {
   Mason,
   ink,
@@ -157,7 +157,7 @@ export function bridge(stage: PixelStage, fold: number, rung: boolean, open: boo
     m.quad(col, [x - r, y, z], [x, y - r, z], [x + r, y, z], [x, y + r, z])
   }
   if (fold > 0.005) {
-    for (const s of steps) {
+    for (const s of planks) {
       const a = s.x - s.length / 2,
         y = board.front - 28
       const z = (foot - s.y + 3) * fold

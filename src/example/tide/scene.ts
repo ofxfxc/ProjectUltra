@@ -5,6 +5,7 @@ import { savePoint } from '../../player/save/point.ts'
 import { foldingRoom, selection, type FoldingRoom } from './fold.ts'
 import { flecks } from './spray.ts'
 import { guide } from './messenger.ts'
+import { foot } from './layout.ts'
 import { address } from './room.ts'
 
 export interface TideScene extends FoldingRoom {
@@ -185,7 +186,7 @@ export const tidefold: Plugin = {
           w.record({ set: 'tide.' + id + '.' + state.outcome })
           if (id === 'tock' && state.outcome !== 'spared') w.record({ set: 'tide.quiet' })
           if (id === 'return')
-            w.place({ id: 'postmark', prefab: 'postmark', data: state.outcome, x: 482, y: 331 })
+            w.place({ id: 'postmark', prefab: 'postmark', data: state.outcome, x: 482, y: foot })
         }
       })
     })

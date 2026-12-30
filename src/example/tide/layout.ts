@@ -13,6 +13,13 @@ export const steps = [
   { id: 'middle', x: 430, y: 237, length: 174 },
   { id: 'upper', x: 503, y: 181, length: 118 },
 ]
+/** @brief 两端的横梁和跳台共享物理表面。物件脚底位于上表面上方三像素。 */
+export const landings = {
+  star: { id: 'star-ledge', x: 94, y: 284, length: 116 },
+  keeper: { id: 'balcony', x: 660, y: 296, length: 134 },
+}
+export const planks = [...steps, landings.star, landings.keeper]
+
 export const views: Record<View, CameraPose> = {
   pier: { ...flatView, y: 266, cy: 268, tilt: 0.84, yaw: -0.1, zoom: 0.97 },
   page: { ...flatView, y: foot, z: 138, tilt: Math.PI / 2 },
