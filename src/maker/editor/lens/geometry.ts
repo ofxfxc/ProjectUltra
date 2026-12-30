@@ -40,7 +40,7 @@ export function zoneLimits({ x, y, w, h }: Rect) {
 }
 
 /** @brief 地图和拖杆按实际渲染尺寸换算逻辑坐标，支持缩放后的移动浏览器。 */
-export function cursor(c: HTMLCanvasElement, p: PointerEvent) {
+export function cursor(c: HTMLCanvasElement, p: MouseEvent) {
   const r = c.getBoundingClientRect()
   return {
     x: ((p.clientX - r.left) * c.width) / r.width,

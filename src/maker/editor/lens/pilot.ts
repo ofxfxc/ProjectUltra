@@ -1,6 +1,7 @@
 /** @file 画面转动、地图取点、区域框选和试站位，统一鼠标、触屏与键盘。 */
 import type { Point } from '../../../engine/index.ts'
 import { lensLimits, type Shot } from '../../project/lens/model.ts'
+import { stroke } from '../stroke.ts'
 import type { Session } from '../state.ts'
 import { button, el, setText } from '../dom.ts'
 import type { LensBook } from './book.ts'
@@ -25,40 +26,27 @@ function drag(
   canvas: HTMLCanvasElement,
   b: LensBook,
   signal: AbortSignal,
-  apply: (start: Point, now: Point, shot: Shot, e: PointerEvent) => void,
+  apply: (start: Point, now: Point, shot: Shot, e: MouseEvent) => void,
 ) {
-  let active: { id: number; from: Point; start: Shot } | undefined
-  function update(e: PointerEvent) {
-    if (!active || e.pointerId !== active.id) return
-    apply(active.from, cursor(canvas, e), active.start, e)
-  }
-  function drop(e: PointerEvent) {
-    if (e.pointerId !== active?.id) return
-    active = undefined
-    b.split()
-  }
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.button !== 0 || active) return
-      b.split()
-      canvas.setPointerCapture(e.pointerId)
-      active = { id: e.pointerId, from: cursor(canvas, e), start: b.shot }
-      update(e)
+  let from: Point, start: Shot
+  const update = (e: MouseEvent) => apply(from, cursor(canvas, e), start, e)
+  stroke(
+    canvas,
+    {
+      begin(e) {
+        b.split()
+        canvas.focus({ preventScroll: true })
+        from = cursor(canvas, e)
+        start = b.shot
+        update(e)
+        return true
+      },
+      move: update,
+      release: update,
+      end: () => b.split(),
     },
-    { signal },
+    signal,
   )
-  canvas.addEventListener('pointermove', update, { signal })
-  canvas.addEventListener(
-    'pointerup',
-    (e) => {
-      update(e)
-      drop(e)
-    },
-    { signal },
-  )
-  canvas.addEventListener('pointercancel', drop, { signal })
-  canvas.addEventListener('lostpointercapture', drop, { signal })
 }
 
 export function pilot(

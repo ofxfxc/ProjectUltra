@@ -20,9 +20,13 @@ function release(dialog: HTMLDialogElement) {
   dialog.onkeydown = dialog.onclose = null
 }
 
+const cleanup = new WeakMap<HTMLDialogElement, () => void>()
+
 function open(s: Session) {
   const modal = el<HTMLDialogElement>('lens-dialog')
   if (modal.open) return
+  // 关闭事件可延至下一帧。再次打开前先释放上一次的世界和输入，避免旧订阅残留。
+  cleanup.get(modal)?.()
   s.history.split()
   const b = new LensBook(s.page.lens)
   const scene = new LensPreview(s, b)
@@ -53,11 +57,16 @@ function open(s: Session) {
     e.preventDefault()
     if (b.undo(e.shiftKey || key === 'y')) refresh()
   }
-  modal.onclose = () => {
+  const close = () => {
+    cleanup.delete(modal)
     clicks.abort()
     player.stop()
     scene.dispose()
     release(modal)
+  }
+  cleanup.set(modal, close)
+  modal.onclose = () => {
+    if (!modal.open) close()
   }
   modal.showModal()
   refresh()

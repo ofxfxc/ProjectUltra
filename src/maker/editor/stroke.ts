@@ -7,7 +7,7 @@ interface Stroke {
 }
 
 /** @brief 捕获一个主指针，失焦、取消或松手后收尾。只有未被指针处理的鼠标按下才走兼容路径。 */
-export function stroke(root: HTMLElement, actions: Stroke) {
+export function stroke(root: HTMLElement, actions: Stroke, signal?: AbortSignal) {
   let active: number | 'mouse' | undefined
   let capture: AbortController | undefined
   const finish = (event?: MouseEvent) => {
@@ -41,28 +41,41 @@ export function stroke(root: HTMLElement, actions: Stroke) {
       )
     } else root.setPointerCapture(id)
   }
-  root.addEventListener('pointerdown', (e) => {
-    if (e.isPrimary) begin(e, e.pointerId)
-  })
-  root.addEventListener('pointermove', (e) => {
-    if (active === e.pointerId) actions.move(e)
-  })
-  root.addEventListener('pointerup', (e) => {
-    if (active === e.pointerId) finish(e)
-  })
+  root.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.isPrimary) begin(e, e.pointerId)
+    },
+    { signal },
+  )
+  root.addEventListener(
+    'pointermove',
+    (e) => {
+      if (active === e.pointerId) actions.move(e)
+    },
+    { signal },
+  )
+  root.addEventListener(
+    'pointerup',
+    (e) => {
+      if (active === e.pointerId) finish(e)
+    },
+    { signal },
+  )
   const cancel = (e: PointerEvent) => {
     if (active === e.pointerId) finish()
   }
-  root.addEventListener('pointercancel', cancel)
-  root.addEventListener('lostpointercapture', cancel)
+  root.addEventListener('pointercancel', cancel, { signal })
+  root.addEventListener('lostpointercapture', cancel, { signal })
   // 某些浏览器会在触摸结束后再合成一个鼠标点击，不能把刚画上的子弹又擦掉。
   root.addEventListener(
     'touchstart',
     (e) => {
       if (active !== undefined && e.cancelable) e.preventDefault()
     },
-    { passive: false },
+    { passive: false, signal },
   )
-  root.addEventListener('mousedown', (e) => begin(e, 'mouse'))
+  root.addEventListener('mousedown', (e) => begin(e, 'mouse'), { signal })
+  signal?.addEventListener('abort', () => finish(), { once: true })
   return () => active !== undefined
 }

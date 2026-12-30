@@ -9,6 +9,10 @@ export function transport(s: Session, b: LensBook, scene: LensPreview) {
     scrub = input('lens-scrub'),
     show = input('lens-grid')
   const fault = el('lens-failure')
+  const frame = el('lens-frame')
+  delete frame.dataset.shot
+  delete frame.dataset.seek
+  fault.hidden = true
   show.checked = false
   let elapsed = 1,
     origin: number | undefined,
@@ -31,6 +35,7 @@ export function transport(s: Session, b: LensBook, scene: LensPreview) {
       setText(fault, s.tr('lens.error') + ' ' + (error instanceof Error ? error.message : String(error)))
       fault.hidden = false
     }
+    frame.setAttribute('aria-busy', 'false')
     button('lens-apply').disabled = !fault.hidden
     scrub.value = String(Math.round(elapsed * 1000))
     setText(
@@ -49,7 +54,10 @@ export function transport(s: Session, b: LensBook, scene: LensPreview) {
     if (origin !== undefined) request()
   }
   function request() {
-    if (!handle) handle = requestAnimationFrame(paint)
+    if (!handle) {
+      frame.setAttribute('aria-busy', 'true')
+      handle = requestAnimationFrame(paint)
+    }
   }
   function reset() {
     pause()
@@ -79,6 +87,7 @@ export function transport(s: Session, b: LensBook, scene: LensPreview) {
     stop: () => {
       pause()
       cancelAnimationFrame(handle)
+      frame.setAttribute('aria-busy', 'false')
     },
   }
 }
