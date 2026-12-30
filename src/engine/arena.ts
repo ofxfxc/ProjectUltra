@@ -168,34 +168,39 @@ export class Arena {
     return (this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0) / 4294967296
   }
 
-  /** @brief 波次中途改变灵魂能力。切换到重力后可用 soul.redirect 重新指定落脚边。 */
+  /** @brief 波次中途改变灵魂能力。请求被拦截时返回 false。切换到重力后可用 soul.redirect 重新指定落脚边。 */
   setMode(mode: SoulMode) {
+    if (this.scope.disposed) return false
     if (this.events.wants('arena:mode')) {
       const e = this.events.emit('arena:mode', { arena: this, previous: this.mode, mode }, this)
-      if (e.cancelled) return
+      if (e.cancelled || this.scope.disposed) return false
       mode = e.data.mode
     }
     this.soul.change(mode, this.box)
     if (this.board.outline) this.board.confine(this.soul)
+    return true
   }
 
-  /** @brief 改变框的绝对位置、形状或旋转角。 */
+  /** @brief 改变框的绝对位置、形状或旋转角，返回是否已接受。 */
   reshape(pose: Partial<BoardPose>, seconds = 0) {
+    if (this.scope.disposed) return false
     if (this.events.wants('arena:reshape')) {
       const e = this.events.emit('arena:reshape', { arena: this, pose: { ...pose }, seconds }, this)
-      if (e.cancelled) return
+      if (e.cancelled || this.scope.disposed) return false
       pose = e.data.pose
       seconds = e.data.seconds
     }
     this.board.reshape(pose, seconds)
     if (!seconds && this.board.outline) this.board.confine(this.soul)
+    return true
   }
 
-  /** @brief 发起可拦截的轮廓渐变。顶点在单位矩形内，清空轮廓时恢复默认战斗框。 */
+  /** @brief 发起可拦截的轮廓渐变。顶点在单位矩形内，清空轮廓时恢复默认战斗框。返回是否已接受。 */
   morph(outline?: Outline, seconds = 0) {
+    if (this.scope.disposed) return false
     if (this.events.wants('arena:morph')) {
       const e = this.events.emit('arena:morph', { arena: this, outline, seconds }, this)
-      if (e.cancelled) return
+      if (e.cancelled || this.scope.disposed) return false
       outline = e.data.outline
       seconds = e.data.seconds
     }
@@ -204,6 +209,7 @@ export class Arena {
       this.board.confine(this.soul)
       this.morphed()
     }
+    return true
   }
 
   private morphed() {

@@ -174,3 +174,23 @@ test('多个敌人中一个波次工厂失败、一个发射脚本崩溃，第�
     ['factory', 'attack'],
   )
 })
+
+test('组合变形与重力指令能确认内核是否接受，销毁后的场地不再变形', () => {
+  const a = new Arena(base)
+  const life = a.scope.fork()
+  for (const signal of ['arena:reshape', 'arena:mode', 'arena:morph']) life.on(signal, (e) => e.cancel())
+  const change = () => [a.reshape({ right: 120 }), a.setMode('gravity'), a.morph()]
+  assert.deepEqual(change(), [false, false, false])
+  assert.equal(a.mode, 'free')
+  assert.equal(a.box.right, 100)
+  life.dispose()
+  assert.deepEqual(change(), [true, true, true])
+  assert.equal(a.mode, 'gravity')
+  assert.equal(a.box.right, 120)
+  a.scope.dispose()
+  assert.deepEqual(change(), [false, false, false])
+  const nested = new Arena(base)
+  nested.scope.on('arena:mode', () => nested.scope.dispose())
+  assert.equal(nested.setMode('gravity'), false)
+  assert.equal(nested.mode, 'free')
+})
