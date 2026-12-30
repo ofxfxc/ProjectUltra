@@ -52,6 +52,9 @@ jobs:
             maker.html
             adventure.html
             nightline.html
+            tidefold.html
+            dist/web/tidefold.html
+            dist/web/tidefold.html.report.json
             dist/web/nightline.html
             dist/web/nightline.html.report.json
             dist/web/nightline-plugins.html

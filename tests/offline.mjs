@@ -54,7 +54,7 @@ export async function offline(path, slotKey, run) {
   }
   async function slot() {
     await press('1')
-    return read(0)
+    return read(Number(await page.inputValue('#slot')))
   }
   async function read(n = 0) {
     return page.evaluate((key) => JSON.parse(localStorage.getItem(key)), slotKey + (n ? ':' + n : ''))
