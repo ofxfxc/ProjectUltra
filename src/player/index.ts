@@ -2,6 +2,7 @@
 import { synchronous } from '../engine/events/diagnostics.ts'
 import { drawActivity } from './activity.ts'
 export { present, drawActivity, type ActivityView } from './activity.ts'
+import { styles } from './styles.ts'
 import { Extensions } from './extensions.ts'
 export { savePoint, type SavePointOptions } from './save/point.ts'
 export { saveLayout, saveHit, type SavePage, type SaveLayout } from './save/layout.ts'
@@ -541,7 +542,10 @@ export class Player {
       synchronous(track)
       const selected = this.skin.score?.(this.game, track, b) ?? track
       synchronous(selected)
-      music(selected)
+      music(
+        styles.score.resolve(this.bus, { track: selected }, { game: this.game, battle: b, scene: score })
+          .track,
+      )
     } catch (error) {
       this.bus.diagnostics.fault('audio', 'score', error, b?.id ?? this.game.world.room.id)
       music(score)

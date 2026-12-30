@@ -20,6 +20,8 @@ import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { InventoryCardStyle, InventoryCardContext } from './inventory-cards.ts'
+import { validateTrack, type Score } from './sound/recordings.ts'
+import { tempo, type MusicScene } from './sound/music.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
 import type { BubbleStyle } from './bubbles.ts'
 
@@ -90,6 +92,15 @@ function validateTarget(style: TargetStyle) {
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  /** @brief 在主题选曲之后按玩家实例、场景和战斗修改配乐。避免在每步创建或解码音频。 */
+  score: new StyleLayer<{ track: Score }, { game: Game; battle?: Encounter; scene: MusicScene }>(
+    'score',
+    ({ track }) => {
+      if (typeof track === 'string') {
+        if (track !== 'off' && !Object.hasOwn(tempo, track)) throw new RangeError('未知曲目')
+      } else validateTrack(track)
+    },
+  ),
   bagCard: new StyleLayer<InventoryCardStyle, InventoryCardContext>('bagCard', (s) => {
     if (
       ![s.x, s.y, s.w, s.h].every(Number.isFinite) ||
