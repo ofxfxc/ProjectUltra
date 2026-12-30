@@ -431,6 +431,7 @@ export class Encounter {
     if (!this.combat.plan(request.command)) {
       this.warning = '@error.plan'
       this.notify('error')
+      this.events.emit('plan:rejected', request, request.command.kind)
       return false
     }
     this.history = []
@@ -553,6 +554,7 @@ export class Encounter {
     const option = this.options[index]
     if (!option) return false
     if (index !== this.cursor) {
+      this.warning = ''
       this.cursor = index
       const event = this.selection(index, option)
       this.events.emit('menu:focus', event, event.key)
@@ -593,6 +595,11 @@ export class Encounter {
           this.warning =
             opt.lockHint ?? (stage === 'command' || stage === 'branch' ? '@error.locked' : '@error.team')
           this.notify('error')
+          this.events.emit(
+            'menu:blocked',
+            { ...event, option: opt, reason: opt.obstacle?.reason ?? 'locked', message: this.message },
+            key,
+          )
           return
         }
         this.notify('ok')

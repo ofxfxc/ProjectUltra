@@ -2,7 +2,7 @@ import { checkAct } from './condition.ts'
 import type { Diagnostics } from '../events/diagnostics.ts'
 import { copyValue } from '../events/memory.ts'
 import { budget } from './tension.ts'
-import type { Act, Command, Plan } from './model.ts'
+import type { Act, ActObstacle, Command, Plan } from './model.ts'
 import type { Roster } from './roster.ts'
 import { integer, present, canSupport, allyEffect } from './rules.ts'
 
@@ -33,8 +33,7 @@ export class Orders {
   accepts(act: Act, actor: number) {
     return act.by === undefined || this.roster.member(act.by) === actor
   }
-  helpers(act: Act, actor: number) {
-    if (!this.accepts(act, actor)) return
+  private assist(act: Act, actor: number): { helpers: number[] } | { obstacle: ActObstacle } {
     const r = this.roster
     const ids =
       act.helpers === 'all'
@@ -43,10 +42,14 @@ export class Orders {
     const out = new Set<number>()
     for (const i of ids) {
       if (i === actor) continue
-      if (!r.heroes[i]?.hp || r.heroes[i].reserve || this.busy(i)) return
+      const h = r.heroes[i]
+      if (!h) return { obstacle: { reason: 'missing' } }
+      if (h.reserve) return { obstacle: { reason: 'reserve', helper: i } }
+      if (!h.hp) return { obstacle: { reason: 'down', helper: i } }
+      if (this.busy(i)) return { obstacle: { reason: 'busy', helper: i } }
       out.add(i)
     }
-    return [...out]
+    return { helpers: [...out] }
   }
 
   /** @brief 条件、助手、余额和延迟结算只检查一次。调用者可区分隐藏、提示和普通的资源不足。 */
@@ -65,16 +68,18 @@ export class Orders {
       return
     }
     if (locked && !act.lockedHint) return
-    const helpers = locked ? undefined : this.helpers(act, actor)
-    const plan = helpers
-      ? this.quote(
-          { kind: 'act', target, index, ...(data === undefined ? {} : { data }) },
-          actor,
-          helpers,
-          act.cost ?? 0,
-        )
-      : undefined
-    return { act, locked, plan }
+    const support = locked ? { obstacle: { reason: 'condition' } as const } : this.assist(act, actor)
+    if ('obstacle' in support) return { act, locked, obstacle: Object.freeze(support.obstacle) }
+    const plan = this.quote(
+      { kind: 'act', target, index, ...(data === undefined ? {} : { data }) },
+      actor,
+      support.helpers,
+      act.cost ?? 0,
+    )
+    if (plan) return { act, locked, plan }
+    const needed = (act.cost ?? 0) - this.availableTP
+    const obstacle: ActObstacle = needed > 0 ? { reason: 'tp', needed } : { reason: 'sequence' }
+    return { act, locked, obstacle: Object.freeze(obstacle) }
   }
 
   /** @brief 预览成功会产生完整的订单，失败不会变更队列或消耗任何资源。 */

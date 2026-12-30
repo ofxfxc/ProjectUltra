@@ -160,6 +160,11 @@ export interface BattleEvents {
   'menu:hurt': MenuContact
   /** @brief 尝试确认战斗选项，锁定状态尚未检查。 */
   'menu:before': MenuSelection
+  /** @brief 前置拦截后仍不可用的选项。option.obstacle 可进一步定位队员或所缺 TP，不会发送 menu:after。 */
+  'menu:blocked': MenuSelection & {
+    reason: NonNullable<Option['obstacle']>['reason'] | 'locked'
+    message: string
+  }
   /** @brief 即将从父命令打开下级列表。可拦截、换页或改写子项。 */
   'menu:open': MenuSelection
   /** @brief 按钮逻辑已处理。行动是否提交请看 plan:after。 */
@@ -174,6 +179,8 @@ export interface BattleEvents {
   'menu:back': CommandContext & { stage: Stage }
   /** @brief 行动排入队列前。改写 command 后仍需通过目标和资源检查。 */
   'plan:before': PlanRequest
+  /** @brief 修改后的计划仍未通过预留检查。主动取消的请求不属于拒绝。 */
+  'plan:rejected': PlanRequest
   /** @brief 队员行动已成功预留资源并排入队列。 */
   'plan:after': PlanRequest
 }

@@ -72,5 +72,11 @@
   "hint.limit.pacify": "无法安眠",
   "hint.limit.peace": "无法饶恕或安眠",
   "hint.phaseRange": "还剩 {min} 至 {max} 回合",
-  "hint.phaseAfter": "{count} 回合后切换"
+  "hint.phaseAfter": "{count} 回合后切换",
+  "error.needTP": "还差 {n} TP。",
+  "error.sequence": "获得 TP 前就要出招。",
+  "error.busy": "{name} 这回合已有安排。",
+  "error.down": "{name} 倒下了。",
+  "error.reserve": "{name} 不在场。",
+  "error.missing": "缺少配合的队员。"
 }

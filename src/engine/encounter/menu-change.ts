@@ -9,6 +9,8 @@ export interface MenuEntryState {
   readonly text: string
   readonly hint: string
   readonly disabled: boolean
+  /** @brief 语义上的行动限制，可独立于提示文案监测。 */
+  readonly obstacle?: import('../combat.ts').ActObstacle
   /** @brief 作者提供的封锁说明，按当前语言解析。 */
   readonly lockHint?: string
   /** @brief 逻辑高亮，不随视觉亮度或光标位置改变。 */
@@ -51,6 +53,7 @@ export function menuReadout(battle: Encounter): MenuReadout | undefined {
       text: o.text,
       hint: o.hint,
       disabled: !!o.disabled,
+      ...(o.obstacle && { obstacle: o.obstacle }),
       ...(o.disabled && o.lockHint !== undefined ? { lockHint: battle.i18n.resolve(o.lockHint) } : {}),
       ...(o.highlight && !o.disabled ? { highlight: true } : {}),
       ...(o.cost === undefined ? {} : { cost: o.cost }),
@@ -74,6 +77,13 @@ function samePage(a?: MenuReadout, b?: MenuReadout) {
     a.path.every((key, i) => key === b.path[i])
   )
 }
+function sameObstacle(a: MenuEntryState['obstacle'], b: MenuEntryState['obstacle']) {
+  if (!a || !b) return a === b
+  if (a.reason !== b.reason) return false
+  if ('helper' in a) return 'helper' in b && a.helper === b.helper
+  if ('needed' in a) return 'needed' in b && a.needed === b.needed
+  return true
+}
 function same(a?: MenuEntryState, b?: MenuEntryState) {
   if (!a || !b) return a === b
   return (
@@ -82,6 +92,7 @@ function same(a?: MenuEntryState, b?: MenuEntryState) {
     a.text === b.text &&
     a.hint === b.hint &&
     a.disabled === b.disabled &&
+    sameObstacle(a.obstacle, b.obstacle) &&
     a.lockHint === b.lockHint &&
     a.highlight === b.highlight &&
     a.cost === b.cost

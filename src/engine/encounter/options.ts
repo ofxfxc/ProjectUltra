@@ -1,4 +1,5 @@
-import { type Combat, allyEffect, departureSeal } from '../combat.ts'
+import { type ActObstacle, type Combat, allyEffect, departureSeal } from '../combat.ts'
+import type { Text } from '../i18n.ts'
 import type { Option } from './model.ts'
 export const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
 /** @brief 遭遇的当前阶段，供界面选择合适的指令、弹幕或结算面板。 */
@@ -29,6 +30,13 @@ function recommend(b: Combat, action: (typeof actions)[number]) {
     return b.agents.some((a) => a.active && a.state.mercy === 100 && !departureSeal(a.state, 'spare'))
   if (action === 'magic') return !!b.party[b.actor]?.skills.some((_, i) => canSoothe(b, i))
   return false
+}
+
+function explain(b: Combat, o: ActObstacle, lockedHint?: string): Text {
+  if (o.reason === 'condition') return lockedHint ?? '@error.locked'
+  if (o.reason === 'tp') return { key: 'error.needTP', values: { n: o.needed } }
+  if ('helper' in o) return { key: 'error.' + o.reason, values: { name: b.party[o.helper].name } }
+  return '@error.' + o.reason
 }
 
 /** @brief 纯函数构建菜单，所用 ID 保持原列表索引。 */
@@ -104,7 +112,10 @@ export function options(
             hint: pick.locked && a.lockedHint ? tr.resolve(a.lockedHint) : hint,
             helpers,
             cost: a.cost,
-            ...(pick.locked && a.lockedHint && { lockHint: a.lockedHint }),
+            ...(pick.obstacle && {
+              obstacle: pick.obstacle,
+              lockHint: explain(b, pick.obstacle, a.lockedHint),
+            }),
             disabled: pick.disabled,
           },
         ]

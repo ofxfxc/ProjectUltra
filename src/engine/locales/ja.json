@@ -72,5 +72,11 @@
   "hint.limit.pacify": "眠らない",
   "hint.limit.peace": "逃がせない・眠らない",
   "hint.phaseRange": "あと{min}～{max}ターン",
-  "hint.phaseAfter": "あと{count}ターンで移行"
+  "hint.phaseAfter": "あと{count}ターンで移行",
+  "error.needTP": "TPがあと{n}足りない。",
+  "error.sequence": "TPを得る前に発動する。",
+  "error.busy": "{name}は行動が決まっている。",
+  "error.down": "{name}は倒れている。",
+  "error.reserve": "{name}は控えにいる。",
+  "error.missing": "必要な仲間がいない。"
 }

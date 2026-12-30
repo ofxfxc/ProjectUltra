@@ -6,7 +6,15 @@ import type { CommandSource } from './tree.ts'
 import type { RetryAid } from './retry.ts'
 import type { MenuScript } from './menu.ts'
 import type { ArenaOptions, Contact } from '../arena.ts'
-import type { BattleRules, Combat, Command, Enemy, EnemyState, BattleStatus } from '../combat.ts'
+import type {
+  ActObstacle,
+  BattleRules,
+  Combat,
+  Command,
+  Enemy,
+  EnemyState,
+  BattleStatus,
+} from '../combat.ts'
 import type { Text } from '../i18n.ts'
 
 /** @brief 每次进入敌方回合都创建新波次，以隔离发射计数器。 */
@@ -83,6 +91,8 @@ export interface Option {
   disabled?: boolean
   /** @brief 仅在禁用时显示的原因。未设置时使用默认提示。 */
   lockHint?: Text
+  /** @brief 行动条件、队友或 TP 导致的限制。不依赖本地化文字。 */
+  obstacle?: ActObstacle
   helpers?: readonly number[]
   /** @brief 渲染消耗预览，不在此扣费。 */
   cost?: number

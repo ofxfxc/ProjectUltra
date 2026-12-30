@@ -101,6 +101,12 @@ export type Hero = {
 
 /** @brief 成员的稳定 ID 或队伍索引。 */
 export type MemberRef = string | number
+
+/** @brief 选择行动时被阻止的首要原因。队员使用稳定下标。顺序问题指延后结算的 TP 尚不可用。 */
+export type ActObstacle =
+  | { readonly reason: 'condition' | 'missing' | 'sequence' }
+  | { readonly reason: 'reserve' | 'down' | 'busy'; readonly helper: number }
+  | { readonly reason: 'tp'; readonly needed: number }
 /** @brief 行动结算上下文，round 从零开始。 */
 export interface ActContext {
   /** @brief 当前指令携带的可序列化参数，例如小游戏成绩或先前选择的符号。 */

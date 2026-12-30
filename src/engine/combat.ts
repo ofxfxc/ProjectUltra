@@ -212,7 +212,12 @@ export class Combat {
     if (this.state !== 'plan') return
     const pick = this.orders.actPick(target, index)
     if (!pick) return
-    return { act: pick.act, locked: pick.locked, disabled: !pick.plan }
+    return {
+      act: pick.act,
+      locked: pick.locked,
+      disabled: !pick.plan,
+      ...(pick.obstacle && { obstacle: pick.obstacle }),
+    }
   }
 
   /** @brief 解析需要配合的队友列表，未加入队伍的引用不会指向其他角色。 */

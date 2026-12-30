@@ -84,5 +84,11 @@
   "hint.phaseAfter": {
     "one": "Changes in {count} turn",
     "other": "Changes in {count} turns"
-  }
+  },
+  "error.needTP": "Need {n} more TP.",
+  "error.sequence": "This goes before the TP gain.",
+  "error.busy": "{name} already has an action.",
+  "error.down": "{name} is down.",
+  "error.reserve": "{name} is on the bench.",
+  "error.missing": "A required ally is absent."
 }
