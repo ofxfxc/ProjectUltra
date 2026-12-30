@@ -19,6 +19,7 @@ import { editLook } from './look-browser.mjs'
 import { playStarter } from './starter.mjs'
 import { nextInputStep } from './input-step.mjs'
 import { importFile } from '../src/maker/files.ts'
+import { maxWaves } from '../src/maker/project/limits.ts'
 import { modes } from '../src/maker/project/draft.ts'
 
 async function layouts(page) {
@@ -293,12 +294,22 @@ async function studio(page, html, root) {
   await hit('copy')
   await set('edit-speed', 112)
   await set('edit-tilt', 12)
-  await hit('add')
-  await hit('add')
+  const count = () => page.locator('#wave option').count()
+  assert.equal(await count(), 2)
+  for (let n = 2; n < maxWaves; n++) {
+    assert.ok(await page.isEnabled('#copy'))
+    await hit('add')
+    assert.equal(await count(), n + 1)
+  }
   assert.ok(await page.isDisabled('#add'))
   assert.ok(await page.isDisabled('#copy'))
-  await hit('remove')
-  await hit('remove')
+  for (let n = maxWaves; n > 2; n--) {
+    await hit('remove')
+    assert.equal(await count(), n - 1)
+    assert.ok(await page.isEnabled('#add'))
+    assert.ok(await page.isEnabled('#copy'))
+  }
+  console.log('PASS 实际添满 ' + maxWaves + ' 张谱，移除后恢复新增和复制')
   await page.locator('#matrix button').first().focus()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Space')
