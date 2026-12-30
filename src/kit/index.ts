@@ -102,3 +102,16 @@ export function createTheme(overrides: Partial<Theme> = {}): Theme {
     ...overrides,
   }
 }
+
+export {
+  WeatherField,
+  weatherState,
+  clearWeather,
+  phenomena,
+  weatherRanges,
+  type Weather,
+  type WeatherOptions,
+  type WeatherChange,
+  type Phenomenon,
+  type Drift,
+} from './weather/index.ts'
