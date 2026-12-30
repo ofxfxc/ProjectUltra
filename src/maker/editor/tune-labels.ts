@@ -1,6 +1,12 @@
 /** @file 一场战斗的资源规则、队友魔法与结算次序。 */
 export const tuneLabels = {
-  'tune.title': ['结算顺序与 TP', 'Actions & TP', '行動順と TP'],
+  'tune.title': ['结算、TP 与分页', 'Actions, TP & pages', '行動順・TP・ページ'],
+  'tune.singleTargets': ['选敌与队友每页三人', 'Three targets per page', '対象を1ページ3人まで表示'],
+  'tune.singleLists': [
+    '行动、道具等每页三项',
+    'Three actions or items per page',
+    'こうどうやアイテムを1ページ3件まで表示',
+  ],
   'tune.individual': ['对手的反应', 'Enemy response', '敵の反応'],
   'tune.spareGain': ['饶恕未满时 +%', 'Early Spare +%', '見逃し失敗時 +%'],
   'tune.tiredAt': ['疲惫 HP %', 'Tired at HP %', '疲れる HP %'],

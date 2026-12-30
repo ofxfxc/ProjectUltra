@@ -1,5 +1,6 @@
 /** @file 只读取上一次已提交的决策。光标、触碰与绘制多次采样也不会重复扣次数或抽签。 */
 import type { MenuScript, Command } from '../../engine/index.ts'
+import { defaults } from './tuning.ts'
 import type { Draft } from './draft.ts'
 import { activeMove, rulebooks } from './circuit.ts'
 import { phraseKey } from './members.ts'
@@ -9,9 +10,26 @@ import type { Rule } from './tactics.ts'
 export function menuFor(draft: Draft): MenuScript | undefined {
   const tables = rulebooks(draft)
   const active = [...tables.values()].some((t) => t.size)
-  if (draft.menu === 'steady' && !active) return
+  const target = draft.tuning?.singleTargets ?? defaults().singleTargets
+  const list = draft.tuning?.singleLists ?? defaults().singleLists
+  if (draft.menu === 'steady' && !active && !target && !list) return
   return ({ time, stage, round, combat, battle }) => {
-    if (stage !== 'command') return {}
+    if (stage !== 'command') {
+      const field = stage === 'target' ? 'targetPage' : 'listPage'
+      let single = stage === 'target' ? target : list
+      let rank = -Infinity
+      if (active)
+        for (const agent of combat.agents) {
+          if (!agent.active) continue
+          const key = activeMove(agent, round)
+          const rule = key ? tables.get(agent.id)?.get(key) : undefined
+          if (rule?.[field] && rule.priority > rank) {
+            rank = rule.priority
+            single = rule[field] === 'single'
+          }
+        }
+      return { columns: single ? 1 : 2 }
+    }
     let dominant: Rule | undefined, locked: Command['kind'][] | undefined
     let hint: string | undefined,
       priority = -Infinity

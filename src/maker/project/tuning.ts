@@ -13,7 +13,14 @@ export const actions = [
 ] as const satisfies readonly (Command['kind'] | 'pacify')[]
 export type Action = (typeof actions)[number]
 export const numbers = ['tp', 'defendTP', 'attackTP', 'hitTP', 'cost', 'downTurns'] as const
-export const switches = ['darkness', 'immediateTP', 'fixed', 'pacify'] as const
+export const switches = [
+  'darkness',
+  'immediateTP',
+  'fixed',
+  'pacify',
+  'singleTargets',
+  'singleLists',
+] as const
 /** @brief ranks 越小越先执行，同值保持选择次序。未指定的指令均为 0。 */
 export type Tuning = Partial<Record<(typeof numbers)[number], number>> &
   Partial<Record<(typeof switches)[number], boolean>> & { ranks?: Partial<Record<Action, number>> }
@@ -30,6 +37,8 @@ export function defaults(dark = false) {
     immediateTP: true,
     fixed: false,
     pacify: false,
+    singleTargets: true,
+    singleLists: false,
   }
 }
 

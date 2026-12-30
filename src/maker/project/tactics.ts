@@ -73,6 +73,7 @@ export const checks = {
 export const ordering = ['gte', 'eq', 'lte'] as const
 export const combine = ['all', 'any'] as const
 export const aim = ['auto', 'weakest', 'strongest', 'rotate', 'all'] as const
+export const pages = ['single', 'double'] as const
 export const nextMenu = ['inherit', ...menus, 'reverse'] as const
 export const seals = ['none', 'attack', 'act', 'item', 'magic', 'spare'] as const
 export const bounds = { priority: [0, 9], weight: [1, 100], cooldown: [0, 99], limit: [0, 99] } as const
@@ -129,6 +130,9 @@ export interface Rule {
   target: (typeof aim)[number]
   menu: (typeof nextMenu)[number]
   lock: (typeof seals)[number]
+  /** @brief 只在这招实际执行后的下一回合改变分页。目标和行动明细独立，缺省使用战斗设置。 */
+  targetPage?: (typeof pages)[number]
+  listPage?: (typeof pages)[number]
   say: Translation
   /** @brief 本招实际执行后，下一回合显示在本人的选敌行内。 */
   notice?: Translation
@@ -208,6 +212,8 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
       wave: readOutcome(r.wave, count, name + '.wave'),
       lock: pick(seals, r.lock, name + '.lock'),
       menu: pick(nextMenu, r.menu, name + '.menu'),
+      ...(r.targetPage !== undefined && { targetPage: pick(pages, r.targetPage, name + '.targetPage') }),
+      ...(r.listPage !== undefined && { listPage: pick(pages, r.listPage, name + '.listPage') }),
       say: translated(r.say, remarkLength, name + '.say'),
       ...Object.fromEntries(
         captions

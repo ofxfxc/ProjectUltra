@@ -216,3 +216,46 @@ test('无选招表的两名对手轮值，两套谱面都能在各自回合播�
   )
   stop()
 })
+
+test('选敌和明细采用各自的列数。下一轮招式逐项覆盖分页，按优先级和实际出手判定，随后复原', () => {
+  const d = duo()
+  rules(d, { wave: 'rest', targetPage: 'single', listPage: 'single', priority: 4, limit: 1 })
+  rules(d.foes[0], { wave: 'rest', targetPage: 'double', priority: 5, limit: 1 })
+  const { g, b, stop } = match(d)
+  function sample() {
+    b.choose(1)
+    assert.equal(b.stage, 'target')
+    const size = b.pageSize
+    b.choose(0)
+    assert.equal(b.stage, 'detail')
+    const list = b.pageSize
+    b.back()
+    b.back()
+    assert.equal(b.stage, 'command')
+    return [size, list]
+  }
+  assert.deepEqual(sample(), [3, 6])
+  turn(g, defend, defend)
+  assert.deepEqual(sample(), [6, 3])
+  turn(g, defend, defend)
+  assert.deepEqual(sample(), [3, 6])
+  stop()
+})
+
+test('单列设置适用于没有出招表的项目。拒绝无效列数与非布尔默认设置', () => {
+  const d = duo()
+  d.tuning = { singleTargets: false, singleLists: true }
+  const { b, stop } = match(d)
+  b.choose(1)
+  assert.equal(b.pageSize, 6)
+  b.choose(0)
+  assert.equal(b.pageSize, 3)
+  stop()
+  d.tuning.singleTargets = 1
+  assert.throws(() => readDraft(d), /singleTargets/)
+  delete d.tuning
+  rules(d, { targetPage: 'three' })
+  assert.throws(() => readDraft(d), /targetPage/)
+  rules(d, { listPage: null })
+  assert.throws(() => readDraft(d), /listPage/)
+})

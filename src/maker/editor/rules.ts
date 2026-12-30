@@ -10,6 +10,7 @@ import {
   maxRules,
   maxTests,
   nextMenu,
+  pages,
   nextRule,
   remarkLength,
   noticeLength,
@@ -114,6 +115,20 @@ export class RulePanel {
           r.menu = v
         }),
     )
+    const pageFields = (['targetPage', 'listPage'] as const).map((field) => {
+      const draw = choice(
+        field,
+        ['inherit', ...pages] as const,
+        (k) => `rule.${k}`,
+        s,
+        (v) =>
+          edit((r) => {
+            if (v === 'inherit') delete r[field]
+            else r[field] = v
+          }),
+      )
+      return (r: Rule) => draw(r[field] ?? 'inherit')
+    })
     const output = select('rule-channel')
     options(output, channels, (v) => v)
     output.onchange = () =>
@@ -142,6 +157,7 @@ export class RulePanel {
       target(r.target)
       lock(r.lock)
       menu(r.menu)
+      for (const show of pageFields) show(r)
     }
     button('rule-base').onclick = () => this.open(false)
     button('rule-tab').onclick = () => this.open(true)

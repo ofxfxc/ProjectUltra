@@ -18,6 +18,12 @@ export async function authorPhases(p, shot = async () => {}) {
   await tab('battle')
   await click('rule-base')
   await fill('edit-moth', '停帧蝶')
+  await open('tuning')
+  assert.ok(await p.isChecked('#tune-singleTargets'))
+  assert.ok(!(await p.isChecked('#tune-singleLists')))
+  await click('tune-singleLists')
+  await click('tune-singleTargets')
+  await p.click('#tuning>summary')
   await open('act-book')
   await click('act-enable')
   await click('act-statuses')
@@ -85,12 +91,18 @@ export async function authorPhases(p, shot = async () => {}) {
     await set('op-' + i, 'eq')
     await fill('value-' + i, [2, 1, 0, 1][i])
   }
+  await set('rule-targetPage', 'single')
+  await set('rule-listPage', 'double')
   await click('export')
   const [file] = await Promise.all([
     p.waitForEvent('download'),
     p.click('dialog [data-download="html"]'),
   ])
   const d = importFile(await readFile(await file.path(), 'utf8'))
+  assert.equal(d.tuning.singleTargets, false)
+  assert.equal(d.tuning.singleLists, true)
+  assert.equal(d.tactics.rules[0].targetPage, 'single')
+  assert.equal(d.tactics.rules[0].listPage, 'double')
   assert.deepEqual(d.gates, [
     { hp: 60, mercy: 40, rounds: 2, timeout: 4, apply: 1 },
     { hp: 30, mercy: 70, rounds: 1 },
