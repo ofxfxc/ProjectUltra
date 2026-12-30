@@ -47,7 +47,7 @@ export function importAseprite(data: unknown, cues?: Readonly<Record<number, str
 对发行模板执行严格的全语种校验。库用户可按需依靠备选语言。
 
 ```ts
-export function checkCatalogs(packs: Readonly<Record<string, Catalog>>, content: unknown, langs?: readonly string[]): string[];
+export function checkCatalogs(packs: Readonly<Record<string, Catalog>>, content: unknown, langs?: readonly string[], hasVoice?: (id: number) => boolean): string[];
 ```
 
 ## [src/author/index.ts](../src/author/index.ts)
@@ -65,6 +65,7 @@ export interface CheckOptions {
   languages?: readonly string[];
   catalogs?: Readonly<Record<string, Catalog>>;
   hasScene?: (id: string) => boolean;
+  hasVoice?: (id: number) => boolean;
   simulate?: number;
   player?: boolean;
 }
@@ -81,6 +82,10 @@ export interface CheckOptions {
 #### `hasScene`
 
 用于识别过场 ID 的函数。不要在此启动播放。
+
+#### `hasVoice`
+
+可选声库查询。检查剧情分支、行内标签、各语言译文及复数形式，不播放声音。
 
 #### `simulate`
 

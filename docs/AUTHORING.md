@@ -49,12 +49,14 @@ export function mount(canvas: HTMLCanvasElement, project: Project) {
 ```ts
 import { type Project } from 'project-ultra'
 import { validateProject } from 'project-ultra/author'
+import { voiceBank } from 'project-ultra/player'
 
 export function checkStory(project: Project, scenes: ReadonlySet<string>) {
   const result = validateProject(project, {
     player: true,
     languages: Object.keys(project.locales ?? {}),
     hasScene: id => scenes.has(id),
+    hasVoice: id => voiceBank.has(id),
     simulate: 30,
   })
   if (!result.valid) throw new Error(result.issues.join('\n'))

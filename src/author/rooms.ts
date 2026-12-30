@@ -27,7 +27,12 @@ function condition(c: Condition, ancestors = new Set<Condition>()): boolean {
 }
 
 /** @brief 检查脚本内的实际跳转目标、条件、声音和场景，不执行奖励或剧情。 */
-export function inspectRooms(project: Project, issues: string[], hasScene?: (id: string) => boolean) {
+export function inspectRooms(
+  project: Project,
+  issues: string[],
+  hasScene?: (id: string) => boolean,
+  hasVoice?: (id: number) => boolean,
+) {
   const rooms = new Set(project.rooms.map((r) => r.id))
   function gate(event: Gate, path: string) {
     if (event.when !== undefined && !condition(event.when)) issues.push(path + '.when 条件无效')
@@ -68,9 +73,11 @@ export function inspectRooms(project: Project, issues: string[], hasScene?: (id:
     if (
       'voice' in event &&
       event.voice !== undefined &&
-      (!Number.isFinite(event.voice) || event.voice < 0)
+      (!Number.isSafeInteger(event.voice) || event.voice < 0)
     )
       issues.push(path + '.voice 无效声线')
+    else if ('voice' in event && event.voice !== undefined && hasVoice && !hasVoice(event.voice))
+      issues.push(path + '.voice 未注册声线 ' + event.voice)
     visited.delete(event)
   }
   for (const room of project.rooms) {

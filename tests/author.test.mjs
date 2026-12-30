@@ -145,3 +145,33 @@ test('预检按独立训练角色应用控制插件并定位首个故障波次',
   assert.equal(report.simulated, 0)
   assert.match(report.issues.join('\n'), /encounters.warden.waves\[0\].*soul.motion.*bad gust/)
 })
+
+test('作者可提供自己的声库，预检未选分支、富文本和复数译文中的声线编号', () => {
+  const g = invalid()
+  g.locales.en.record = { one: '{voice:off}Hello', other: '{voice:33}Hi{voice:33}.' }
+  g.rooms[0].npcs[0].lines = [
+    {
+      text: '{voice:42}Hello',
+      voice: 0,
+      choices: [
+        {
+          text: 'Next',
+          lines: [
+            { voice: 21, text: '{voice:-1}?' },
+            { voice: 0.5, text: '...' },
+          ],
+        },
+      ],
+    },
+  ]
+  const plain = validateProject(g).issues.filter((x) => x.includes('声线'))
+  assert.equal(plain.length, 1)
+  const checks = validateProject(g, { hasVoice: (v) => v === 0 || v === 42 }).issues.filter((x) =>
+    x.includes('声线'),
+  )
+  assert.equal(checks.length, 4, JSON.stringify(checks))
+  assert.ok(checks.some((x) => x.includes('.lines[0].voice 未注册声线 21')))
+  assert.ok(checks.some((x) => x.includes('project.en.record.other 未注册声线 33')))
+  assert.ok(checks.some((x) => x.includes('无效声线 {voice:-1}')))
+  assert.ok(checks.some((x) => x.includes('.lines[1].voice 无效声线')))
+})

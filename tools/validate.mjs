@@ -15,8 +15,10 @@ import { playerMessages } from '../src/player/locales/index.ts'
 import { siteMessages } from '../src/locales/index.ts'
 import { Game, engineMessages } from '../src/engine/index.ts'
 import { project } from '../src/example/project.ts'
+import { VoiceBank } from '../src/player/sound/voice.ts'
 import { scene } from '../src/example/scenes.ts'
 
+const bank = new VoiceBank()
 const game = new Game(project)
 const languages = Object.keys(exampleMessages)
 const extra = verifyLanguages(imports)
@@ -30,6 +32,7 @@ const report = assertProject(project, {
   player: true,
   simulate: 30,
   hasScene: (id) => !!scene(id, game),
+  hasVoice: (id) => bank.has(id),
 })
 const keys = new Set(
   [engineMessages, project.locales, ...Object.values(catalogs)].flatMap((pack) =>
@@ -43,6 +46,7 @@ assertProject(short, {
   catalogs: { player: playerMessages },
   player: true,
   simulate: 16,
+  hasVoice: (id) => bank.has(id),
 })
 const makerKeys = new Set([
   ...Object.keys(short.locales['zh-CN']),

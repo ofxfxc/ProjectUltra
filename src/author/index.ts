@@ -21,6 +21,8 @@ export interface CheckOptions {
   catalogs?: Readonly<Record<string, Catalog>>
   /** @brief 用于识别过场 ID 的函数。不要在此启动播放。 */
   hasScene?: (id: string) => boolean
+  /** @brief 可选声库查询。检查剧情分支、行内标签、各语言译文及复数形式，不播放声音。 */
+  hasVoice?: (id: number) => boolean
   /** @brief 在每波用静止输入试跑的最长秒数，默认 0。只对可信的脚本运行。 */
   simulate?: number
   /** @brief 检查默认 Canvas 玩家界面的队伍和敌人数上限，并要求至少一个遭遇。 */
@@ -78,7 +80,8 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
     if (!report.encounters) issues.push('播放器需要至少一个遭遇')
     if (project.heroes.length > 3) issues.push('默认播放器最多同时显示三名队员')
   }
-  report.lines = check('rooms', () => inspectRooms(project, issues, options.hasScene)) ?? 0
+  report.lines =
+    check('rooms', () => inspectRooms(project, issues, options.hasScene, options.hasVoice)) ?? 0
   const game = check('project', () => new Game(project))
   if (game)
     check('checkpoint', () => {
@@ -90,7 +93,7 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
       ...options.catalogs,
       ...(project.locales ? { project: project.locales } : {}),
     }
-    issues.push(...checkCatalogs(packs, project, []))
+    issues.push(...checkCatalogs(packs, project, [], options.hasVoice))
     if (options.languages?.length) {
       for (const [id, pack] of Object.entries(packs)) {
         // 引擎可使用主语言回退。仅对作者显式选择的语言包要求完整覆盖。

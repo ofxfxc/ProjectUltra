@@ -11,10 +11,32 @@ export function checkCatalogs(
   packs: Readonly<Record<string, Catalog>>,
   content: unknown,
   langs: readonly string[] = ['zh-CN', 'en', 'ja'],
+  hasVoice?: (id: number) => boolean,
 ) {
   const issues: string[] = []
   const known = new Set<string>()
+  function checkTags(value: unknown, path: string) {
+    if (!hasVoice || typeof value !== 'string' || !value.includes('{voice:')) return
+    const reported = new Set<string>()
+    for (const [, tag] of value.matchAll(/\{voice:([^{}]*)\}/g)) {
+      if (tag === 'off' || reported.has(tag)) continue
+      const n = Number(tag)
+      if (!/^\d+$/.test(tag) || !Number.isSafeInteger(n))
+        issues.push(path + ' 无效声线 {voice:' + tag + '}')
+      else if (!hasVoice(n)) issues.push(path + ' 未注册声线 ' + tag)
+      reported.add(tag)
+    }
+  }
   for (const [group, pack] of Object.entries(packs)) {
+    if (hasVoice) {
+      for (const [locale, entries] of Object.entries(pack))
+        for (const [key, value] of Object.entries(entries)) {
+          const path = group + '.' + locale + '.' + key
+          if (value && typeof value === 'object')
+            for (const [form, text] of Object.entries(value)) checkTags(text, path + '.' + form)
+          else checkTags(value, path)
+        }
+    }
     if (!langs.length) {
       for (const entries of Object.values(pack)) for (const key of Object.keys(entries)) known.add(key)
       continue
@@ -50,6 +72,7 @@ export function checkCatalogs(
   }
   const seen = new Set<object>()
   function walk(node: unknown, path: string) {
+    checkTags(node, path)
     if (typeof node === 'string' && /^@[\w.-]+$/.test(node) && !known.has(node.slice(1)))
       issues.push(path + ' 未定义 ' + node)
     if (node && typeof node === 'object' && !seen.has(node) && !ArrayBuffer.isView(node)) {
