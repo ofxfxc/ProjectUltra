@@ -27,6 +27,7 @@ import { readArtBook } from '../author/cast.ts'
 import { drawAsset, prepareSprite, sampleSprite } from './sprite-art.ts'
 import { costumeFrame } from './costume.ts'
 import { artStyle, applyArt, lookupArt } from './wardrobe.ts'
+import { SpriteDirector } from './director.ts'
 import { bindSpriteTrack } from './sprite-track.ts'
 import { drawSprite } from './sheet.ts'
 import { fitLabel, label } from './typography.ts'
@@ -86,6 +87,7 @@ export function pluginKit() {
     applyArt,
     lookupArt,
     bindSpriteTrack,
+    SpriteDirector,
     drawSprite,
     drawTiles,
     fitLabel,

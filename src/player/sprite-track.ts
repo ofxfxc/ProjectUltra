@@ -19,6 +19,8 @@ export type SpriteAxis = 'x' | 'y' | 'angle' | 'scale' | 'opacity'
 export interface SpriteTrackOptions extends Omit<PoseOptions<SpriteAxis>, 'angles' | 'clips'> {
   slots: readonly string[]
   priority?: number
+  /** @brief 临时反应只播放一轮，忽略片段的 repeat 和 next。 */
+  oneShot?: boolean
   style?: SpriteOptions
   /** @brief 完成后保持最后一帧或把绘制交还给下一层。另一段 play 可随时接管。默认保持。 */
   finish?: 'hold' | 'release'
@@ -29,12 +31,13 @@ export interface SpriteTrackOptions extends Omit<PoseOptions<SpriteAxis>, 'angle
 }
 const origin = { x: 0, y: 0, angle: 0, scale: 1, opacity: 1 }
 
-function poses(asset: SpriteAsset, transform: SpriteTrackOptions['transform']) {
+function poses(asset: SpriteAsset, transform: SpriteTrackOptions['transform'], oneShot = false) {
   return Object.fromEntries(
     Object.entries(asset.clips).map(([name, clip]) => [
       name,
       {
         ...clip,
+        ...(oneShot ? { repeat: 1, next: undefined } : {}),
         frames: clip.frames.map((frame, i) => {
           const delta = transform?.(name, i, frame.value)
           synchronous(delta)
@@ -80,7 +83,7 @@ export function bindSpriteTrack(
   const track = new PoseTrack<SpriteAxis>(owner, {
     id: options.id,
     initial: options.initial,
-    clips: poses(sheet, options.transform),
+    clips: poses(sheet, options.transform, options.oneShot),
     angles: ['angle'],
     phases: options.phases?.slice(),
     snapshots: options.snapshots,

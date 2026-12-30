@@ -704,4 +704,5 @@ export {
   type CostumeView,
   type CostumeOptions,
 } from './wardrobe.ts'
+export { SpriteDirector, type DirectorOptions, type ArtSignal } from './director.ts'
 export { bindSpriteTrack, type SpriteTrackOptions, type SpriteAxis } from './sprite-track.ts'
