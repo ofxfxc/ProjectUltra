@@ -8,15 +8,111 @@
 
 ## Canvas 播放器　`project-ultra/player`
 
-[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleLook`](#player-BattleLook) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`InventoryCard`](#player-InventoryCard) · [`InventoryCardContext`](#player-InventoryCardContext) · [`InventoryCardStyle`](#player-InventoryCardStyle) · [`InventoryCardView`](#player-InventoryCardView) · [`LookContext`](#player-LookContext) · [`LookOptions`](#player-LookOptions) · [`LookPart`](#player-LookPart) · [`MenuHit`](#player-MenuHit) · [`Mode`](#player-Mode) · [`ModelOptions`](#player-ModelOptions) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyFormationContext`](#player-PartyFormationContext) · [`PartyPlacement`](#player-PartyPlacement) · [`PartyPose`](#player-PartyPose) · [`PixelFrames`](#player-PixelFrames) · [`PixelGeometry`](#player-PixelGeometry) · [`PixelHit`](#player-PixelHit) · [`PixelModel`](#player-PixelModel) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`SaveLayout`](#player-SaveLayout) · [`SavePage`](#player-SavePage) · [`SavePointOptions`](#player-SavePointOptions) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteCache`](#player-SpriteCache) · [`SpriteOptions`](#player-SpriteOptions) · [`StrikeContext`](#player-StrikeContext) · [`StrikeStyle`](#player-StrikeStyle) · [`StrikeView`](#player-StrikeView) · [`StyleLayer`](#player-StyleLayer) · [`TargetBadge`](#player-TargetBadge) · [`TargetBadgeView`](#player-TargetBadgeView) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`applyBattleLook`](#player-applyBattleLook) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`enemyPlacement`](#player-enemyPlacement) · [`enemySlots`](#player-enemySlots) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`fitPixels`](#player-fitPixels) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`inventoryCards`](#player-inventoryCards) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`localSlots`](#player-localSlots) · [`lookFields`](#player-lookFields) · [`menuHit`](#player-menuHit) · [`music`](#player-music) · [`paintInventoryCard`](#player-paintInventoryCard) · [`paintSavePoint`](#player-paintSavePoint) · [`paintStrike`](#player-paintStrike) · [`paintTarget`](#player-paintTarget) · [`paintTargetBadge`](#player-paintTargetBadge) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`partyAnchor`](#player-partyAnchor) · [`partyCards`](#player-partyCards) · [`partyPlacement`](#player-partyPlacement) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`present`](#player-present) · [`readBattleLook`](#player-readBattleLook) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`saveHit`](#player-saveHit) · [`saveLayout`](#player-saveLayout) · [`savePoint`](#player-savePoint) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`traceBoundary`](#player-traceBoundary) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices)
+[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ArenaView`](#player-ArenaView) · [`ArtMatch`](#player-ArtMatch) · [`ArtSignal`](#player-ArtSignal) · [`AssetStyle`](#player-AssetStyle) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BattleLook`](#player-BattleLook) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Costume`](#player-Costume) · [`CostumeOptions`](#player-CostumeOptions) · [`CostumeView`](#player-CostumeView) · [`Cue`](#player-Cue) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`DirectorOptions`](#player-DirectorOptions) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`InventoryCard`](#player-InventoryCard) · [`InventoryCardContext`](#player-InventoryCardContext) · [`InventoryCardStyle`](#player-InventoryCardStyle) · [`InventoryCardView`](#player-InventoryCardView) · [`LookContext`](#player-LookContext) · [`LookOptions`](#player-LookOptions) · [`LookPart`](#player-LookPart) · [`MenuHit`](#player-MenuHit) · [`Mode`](#player-Mode) · [`ModelOptions`](#player-ModelOptions) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyFormationContext`](#player-PartyFormationContext) · [`PartyPlacement`](#player-PartyPlacement) · [`PartyPose`](#player-PartyPose) · [`PixelFrames`](#player-PixelFrames) · [`PixelGeometry`](#player-PixelGeometry) · [`PixelHit`](#player-PixelHit) · [`PixelModel`](#player-PixelModel) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`RecordedVoice`](#player-RecordedVoice) · [`SaveLayout`](#player-SaveLayout) · [`SavePage`](#player-SavePage) · [`SavePointOptions`](#player-SavePointOptions) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SpriteAxis`](#player-SpriteAxis) · [`SpriteCache`](#player-SpriteCache) · [`SpriteDirector`](#player-SpriteDirector) · [`SpriteOptions`](#player-SpriteOptions) · [`SpriteRequest`](#player-SpriteRequest) · [`SpriteSample`](#player-SpriteSample) · [`SpriteTrackOptions`](#player-SpriteTrackOptions) · [`SpriteView`](#player-SpriteView) · [`StrikeContext`](#player-StrikeContext) · [`StrikeStyle`](#player-StrikeStyle) · [`StrikeView`](#player-StrikeView) · [`StyleLayer`](#player-StyleLayer) · [`TargetBadge`](#player-TargetBadge) · [`TargetBadgeView`](#player-TargetBadgeView) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WorldView`](#player-WorldView) · [`actionPose`](#player-actionPose) · [`applyArt`](#player-applyArt) · [`applyBattleLook`](#player-applyBattleLook) · [`artStyle`](#player-artStyle) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`bindSpriteTrack`](#player-bindSpriteTrack) · [`costumeFrame`](#player-costumeFrame) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawAsset`](#player-drawAsset) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`enemyPlacement`](#player-enemyPlacement) · [`enemyPoses`](#player-enemyPoses) · [`enemySlots`](#player-enemySlots) · [`fallbackFonts`](#player-fallbackFonts) · [`fitLabel`](#player-fitLabel) · [`fitPixels`](#player-fitPixels) · [`foeAnchor`](#player-foeAnchor) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`inventoryCards`](#player-inventoryCards) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`loadSprite`](#player-loadSprite) · [`localSlots`](#player-localSlots) · [`lookFields`](#player-lookFields) · [`lookupArt`](#player-lookupArt) · [`menuHit`](#player-menuHit) · [`music`](#player-music) · [`paintInventoryCard`](#player-paintInventoryCard) · [`paintSavePoint`](#player-paintSavePoint) · [`paintStrike`](#player-paintStrike) · [`paintTarget`](#player-paintTarget) · [`paintTargetBadge`](#player-paintTargetBadge) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`partyAnchor`](#player-partyAnchor) · [`partyCards`](#player-partyCards) · [`partyPlacement`](#player-partyPlacement) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`prepareSpeech`](#player-prepareSpeech) · [`prepareSprite`](#player-prepareSprite) · [`present`](#player-present) · [`readBattleLook`](#player-readBattleLook) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`sampleSprite`](#player-sampleSprite) · [`saveHit`](#player-saveHit) · [`saveLayout`](#player-saveLayout) · [`savePoint`](#player-savePoint) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`spriteCostume`](#player-spriteCostume) · [`startPacked`](#player-startPacked) · [`styles`](#player-styles) · [`toggleAudio`](#player-toggleAudio) · [`traceBoundary`](#player-traceBoundary) · [`unlock`](#player-unlock) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices) · [`walkingPoses`](#player-walkingPoses)
 
 ## 创作校验　`project-ultra/author`
 
-[`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`ReviewOptions`](#author-ReviewOptions) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`validateProject`](#author-validateProject)
+[`ArtBinding`](#author-ArtBinding) · [`ArtBook`](#author-ArtBook) · [`ArtOutput`](#author-ArtOutput) · [`ArtRoute`](#author-ArtRoute) · [`ArtSource`](#author-ArtSource) · [`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`Raster`](#author-Raster) · [`ReviewOptions`](#author-ReviewOptions) · [`SpriteAsset`](#author-SpriteAsset) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`artBytes`](#author-artBytes) · [`artLimits`](#author-artLimits) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`copyBinding`](#author-copyBinding) · [`createSpriteAsset`](#author-createSpriteAsset) · [`decodePng`](#author-decodePng) · [`decodeQoi`](#author-decodeQoi) · [`encodePng`](#author-encodePng) · [`encodeQoi`](#author-encodeQoi) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`readArtBook`](#author-readArtBook) · [`readSpriteAsset`](#author-readSpriteAsset) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`reviseSprite`](#author-reviseSprite) · [`routeLimits`](#author-routeLimits) · [`spriteLimits`](#author-spriteLimits) · [`spritePixels`](#author-spritePixels) · [`validateProject`](#author-validateProject)
 
 ## 可选绘制工具　`project-ultra/kit`
 
-[`Cast`](#kit-Cast) · [`FixtureIcon`](#kit-FixtureIcon) · [`FixturePose`](#kit-FixturePose) · [`GardenPaint`](#kit-GardenPaint) · [`GardenReader`](#kit-GardenReader) · [`GardenTile`](#kit-GardenTile) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`PromptLayout`](#kit-PromptLayout) · [`PromptOptions`](#kit-PromptOptions) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`castAreas`](#kit-castAreas) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawFixture`](#kit-drawFixture) · [`drawGarden`](#kit-drawGarden) · [`drawGardenTile`](#kit-drawGardenTile) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`envoyInks`](#kit-envoyInks) · [`facet`](#kit-facet) · [`fixtureIcons`](#kit-fixtureIcons) · [`frame`](#kit-frame) · [`gardenId`](#kit-gardenId) · [`gardenKind`](#kit-gardenKind) · [`gardenSize`](#kit-gardenSize) · [`gardenSolids`](#kit-gardenSolids) · [`gardenTiles`](#kit-gardenTiles) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`layoutPrompt`](#kit-layoutPrompt) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`placePrompt`](#kit-placePrompt) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle) · [`walkerFrame`](#kit-walkerFrame)
+[`Cast`](#kit-Cast) · [`FixtureIcon`](#kit-FixtureIcon) · [`FixturePose`](#kit-FixturePose) · [`GardenPaint`](#kit-GardenPaint) · [`GardenReader`](#kit-GardenReader) · [`GardenTile`](#kit-GardenTile) · [`Ink`](#kit-Ink) · [`Pixel`](#kit-Pixel) · [`PromptLayout`](#kit-PromptLayout) · [`PromptOptions`](#kit-PromptOptions) · [`Prop`](#kit-Prop) · [`beacon`](#kit-beacon) · [`castAreas`](#kit-castAreas) · [`castFocus`](#kit-castFocus) · [`createTheme`](#kit-createTheme) · [`drawCast`](#kit-drawCast) · [`drawEnemy`](#kit-drawEnemy) · [`drawFixture`](#kit-drawFixture) · [`drawGarden`](#kit-drawGarden) · [`drawGardenTile`](#kit-drawGardenTile) · [`drawHarbor`](#kit-drawHarbor) · [`drawParty`](#kit-drawParty) · [`drawPortrait`](#kit-drawPortrait) · [`drawPrompt`](#kit-drawPrompt) · [`drawWalker`](#kit-drawWalker) · [`envoyInks`](#kit-envoyInks) · [`facet`](#kit-facet) · [`fixtureIcons`](#kit-fixtureIcons) · [`frame`](#kit-frame) · [`gardenId`](#kit-gardenId) · [`gardenKind`](#kit-gardenKind) · [`gardenSize`](#kit-gardenSize) · [`gardenSolids`](#kit-gardenSolids) · [`gardenTiles`](#kit-gardenTiles) · [`glint`](#kit-glint) · [`glow`](#kit-glow) · [`grid`](#kit-grid) · [`island`](#kit-island) · [`keeper`](#kit-keeper) · [`layer`](#kit-layer) · [`layoutPrompt`](#kit-layoutPrompt) · [`light`](#kit-light) · [`outlined`](#kit-outlined) · [`placePrompt`](#kit-placePrompt) · [`random`](#kit-random) · [`sky`](#kit-sky) · [`stamp`](#kit-stamp) · [`text`](#kit-text) · [`tower`](#kit-tower) · [`twinkle`](#kit-twinkle) · [`walkerFrame`](#kit-walkerFrame)
+
+## [src/author/art.ts](../src/author/art.ts)
+
+<a id="author-SpriteAsset"></a>
+
+### `SpriteAsset`
+
+来自 `project-ultra/author`
+
+一份图像、若干可复用动作。由 createSpriteAsset 或 readSpriteAsset 校验并深冻结。
+
+```ts
+export interface SpriteAsset {
+  readonly format: 'ultra.sprite/1';
+  readonly width: number;
+  readonly height: number;
+  readonly pixels: string;
+  readonly clips: SpriteClips;
+  readonly credit?: string;
+}
+```
+
+#### `pixels`
+
+QOI 文件的标准 Base64 文本，无数据 URL 前缀。
+
+#### `credit`
+
+留在导出文件里的作者和许可证信息。
+
+<a id="author-spriteLimits"></a>
+
+### `spriteLimits`
+
+来自 `project-ultra/author`
+
+按单个可交换图集计算的上限。frames 包括所有标签引用的帧，encoded 单位是字符。
+
+```ts
+export const spriteLimits: Readonly<{
+    side: 4096;
+    pixels: number;
+    encoded: number;
+    tags: 64;
+    frames: 2048;
+    credit: 1024;
+}>;
+```
+
+<a id="author-createSpriteAsset"></a>
+
+### `createSpriteAsset`
+
+来自 `project-ultra/author`
+
+从一张 sRGB 位图和任意来源的 SpriteClips 构建可保存的图集。整个过程同步，不依赖画布。
+
+```ts
+export function createSpriteAsset(raster: Raster, clips: SpriteClips, credit?: string): SpriteAsset;
+```
+
+<a id="author-readSpriteAsset"></a>
+
+### `readSpriteAsset`
+
+来自 `project-ultra/author`
+
+清洗未知数据并校验图像、裁切区域、标签与时间。已校验的不可变实例可在编辑历史之间安全共享。
+
+```ts
+export function readSpriteAsset(input: unknown): SpriteAsset;
+```
+
+<a id="author-spritePixels"></a>
+
+### `spritePixels`
+
+来自 `project-ultra/author`
+
+解出新缓冲区。改动返回的像素不会影响原图、其他人物或撤销历史。
+
+```ts
+export function spritePixels(asset: SpriteAsset): Raster;
+```
+
+<a id="author-reviseSprite"></a>
+
+### `reviseSprite`
+
+来自 `project-ultra/author`
+
+编辑动画或署名时沿用已经校验的原始像素，跳过重复的解码。传入 undefined 的 credit 可清空署名。
+
+```ts
+export function reviseSprite(asset: SpriteAsset, changes: Partial<Pick<SpriteAsset, 'clips' | 'credit'>>): SpriteAsset;
+```
 
 ## [src/author/aseprite.ts](../src/author/aseprite.ts)
 
@@ -30,10 +126,147 @@
 
 - 参数 `data`　Aseprite 导出的未旋转单图集元数据。没有标签时生成 default 循环。
 - 参数 `cues`　按导出帧编号附加动画标记，例如在第 3 帧播放脚步。
+- 参数 `limits`　处理用户文件时可先限定原始帧数、标签数和所有标签引用的总帧数。在展开重叠范围前执行。
 - **返回值**　可直接传给 Animator 的片段字典。没有读取 meta.image 指向的文件。
 
 ```ts
-export function importAseprite(data: unknown, cues?: Readonly<Record<number, string>>): SpriteClips;
+export function importAseprite(data: unknown, cues?: Readonly<Record<number, string>>, limits?: {
+    frames: number;
+    tags: number;
+}): SpriteClips;
+```
+
+## [src/author/cast.ts](../src/author/cast.ts)
+
+<a id="author-ArtSource"></a>
+
+### `ArtSource`
+
+来自 `project-ultra/author`
+
+图集的资源 ID 不随作者改名、角色退场或切换语言而改变。
+
+```ts
+export interface ArtSource {
+  id: string;
+  name: string;
+  asset: SpriteAsset;
+}
+```
+
+<a id="author-ArtBinding"></a>
+
+### `ArtBinding`
+
+来自 `project-ultra/author`
+
+对象的默认姿势映射和定位。scale 为整数像素倍数，0 按目标区域适配。rate 为速度百分比。
+
+```ts
+export interface ArtBinding {
+  source: string;
+  scale?: number;
+  dx?: number;
+  dy?: number;
+  rate?: number;
+  flip?: boolean;
+  aliases?: Record<string, string>;
+  routes?: ArtRoute[];
+}
+```
+
+<a id="author-ArtBook"></a>
+
+### `ArtBook`
+
+来自 `project-ultra/author`
+
+可跨作品携带的像素和绑定。一个图集可同时供多个角色使用，每个位置可以独立解绑。
+
+```ts
+export interface ArtBook {
+  format: 'ultra.art/1';
+  sources: ArtSource[];
+  bindings: Record<string, ArtBinding>;
+}
+```
+
+<a id="author-artLimits"></a>
+
+### `artLimits`
+
+来自 `project-ultra/author`
+
+适用于一次单页导入。容量为转义后的 UTF-8 字节数，上限不含其他剧情数据。
+
+```ts
+export const artLimits: Readonly<{
+    readonly sources: 24;
+    readonly bindings: 96;
+    readonly pixels: number;
+    readonly bytes: number;
+    readonly scale: readonly [
+        0,
+        16
+    ];
+    readonly dx: readonly [
+        -384,
+        384
+    ];
+    readonly dy: readonly [
+        -216,
+        216
+    ];
+    readonly rate: readonly [
+        5,
+        500
+    ];
+}>;
+```
+
+<a id="author-copyBinding"></a>
+
+### `copyBinding`
+
+来自 `project-ultra/author`
+
+复制一个已校验的绑定，包括所有可编辑的事件与标记，不与原对象共用引用。
+
+```ts
+export function copyBinding(before: Readonly<ArtBinding>): {
+    source: string;
+    scale?: number;
+    dx?: number;
+    dy?: number;
+    rate?: number;
+    flip?: boolean;
+    aliases?: Record<string, string>;
+    routes?: ArtRoute[];
+};
+```
+
+<a id="author-artBytes"></a>
+
+### `artBytes`
+
+来自 `project-ultra/author`
+
+计算单页中美术配置的实际转义大小。编辑绑定或其他剧情时复用已验证图集的长度。
+
+```ts
+export function artBytes(book: ArtBook): number;
+```
+
+<a id="author-readArtBook"></a>
+
+### `readArtBook`
+
+来自 `project-ultra/author`
+
+校验存档内的绑定、图集和引用。返回可编辑副本，图集本身保持不可变。
+
+```ts
+export function readArtBook(value: unknown): ArtBook;
 ```
 
 ## [src/author/catalogs.ts](../src/author/catalogs.ts)
@@ -143,6 +376,84 @@ export function validateProject(project: Project, options?: CheckOptions): Proje
 export function assertProject(project: Project, options?: CheckOptions): ProjectReport;
 ```
 
+## [src/author/png/index.ts](../src/author/png/index.ts)
+
+<a id="author-decodePng"></a>
+
+### `decodePng`
+
+来自 `project-ultra/author`
+
+解码静态 PNG，包括索引色、低位灰度、透明色与 Adam7。
+
+以 sRGB 解释样本，不套用外部色彩配置。拒绝 16 位和 APNG，避免静默降精度或丢帧。
+
+```ts
+export function decodePng(bytes: Uint8Array): Promise<Raster>;
+```
+
+<a id="author-encodePng"></a>
+
+### `encodePng`
+
+来自 `project-ultra/author`
+
+输出 8 位静态 RGBA PNG。保留完全透明像素的 RGB；不收录来源文件的文本和路径。
+
+```ts
+export function encodePng({ width, height, data, colorspace, }: Raster): Promise<Uint8Array<ArrayBuffer>>;
+```
+
+## [src/author/qoi.ts](../src/author/qoi.ts)
+
+<a id="author-Raster"></a>
+
+### `Raster`
+
+来自 `project-ultra/author`
+
+未预乘、按行存储的 RGBA 像素，可直接传入 ImageData 或交给 Node.js 工具。
+
+```ts
+export interface Raster {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8Array | Uint8ClampedArray;
+  readonly colorspace?: 0 | 1;
+}
+```
+
+#### `colorspace`
+
+0 表示 sRGB 与线性 alpha，1 表示全线性。缺省为 0。
+
+<a id="author-encodeQoi"></a>
+
+### `encodeQoi`
+
+来自 `project-ultra/author`
+
+无损编码 RGBA。保留透明像素的色彩。最大图像为 16,777,216 像素。
+
+```ts
+export function encodeQoi(image: Raster): Uint8Array;
+```
+
+<a id="author-decodeQoi"></a>
+
+### `decodeQoi`
+
+来自 `project-ultra/author`
+
+严格读取一张 QOI，超预算、截断、越界重复、尾随数据都在导入阶段报告。
+
+- 参数 `bytes`　包含文件头和结束标记的字节视图，支持非零偏移。
+- 参数 `limit`　允许的最大像素数。默认与硬上限均为 16,777,216。
+
+```ts
+export function decodeQoi(bytes: Uint8Array, limit?: number): Raster;
+```
+
 ## [src/author/review.ts](../src/author/review.ts)
 
 <a id="author-ReviewOptions"></a>
@@ -221,6 +532,61 @@ export interface WaveReview {
 
 ```ts
 export function reviewWave(project: Project, data: unknown, options?: ReviewOptions): WaveReview;
+```
+
+## [src/author/routes.ts](../src/author/routes.ts)
+
+<a id="author-ArtOutput"></a>
+
+### `ArtOutput`
+
+来自 `project-ultra/author`
+
+每次进入同名标记时交给宿主处理的消息。
+
+```ts
+export interface ArtOutput {
+  cue: string;
+  signal: string;
+}
+```
+
+<a id="author-ArtRoute"></a>
+
+### `ArtRoute`
+
+来自 `project-ultra/author`
+
+从一个外部输入转到一段动作。默认只走一个周期，follow 可保留原标签的循环和后继。
+
+```ts
+export interface ArtRoute {
+  input: string;
+  clip: string;
+  follow?: boolean;
+  until?: string;
+  outputs?: ArtOutput[];
+}
+```
+
+#### `until`
+
+在下一次收到此输入时中止，尚未进入的帧不会产生输出。
+
+<a id="author-routeLimits"></a>
+
+### `routeLimits`
+
+来自 `project-ultra/author`
+
+单个使用位置可接收的输入数、每次输入的输出数与各名字的最大 UTF-16 长度。
+
+```ts
+export const routeLimits: Readonly<{
+    readonly routes: 16;
+    readonly outputs: 8;
+    readonly length: 80;
+}>;
 ```
 
 ## [src/author/translation.ts](../src/author/translation.ts)
@@ -12461,6 +12827,18 @@ export interface NpcMotion extends NpcDrive {
 export function castAreas(world: World, project?: (at: Point) => Rect | undefined): Rect[];
 ```
 
+<a id="kit-castFocus"></a>
+
+### `castFocus`
+
+来自 `project-ultra/kit`
+
+先保留交谈对象的脸，再保留队长的脸。区域触发器不占用人物空间。
+
+```ts
+export function castFocus(world: World): Rect[];
+```
+
 ## [src/kit/art/island.ts](../src/kit/art/island.ts)
 
 <a id="kit-island"></a>
@@ -12506,36 +12884,14 @@ export function random(seed: number): () => number;
 在 384 × 216 的网格中绘制背景，每格对应两个逻辑像素。
 
 ```ts
-export class Pixel {
-  readonly c: CanvasRenderingContext2D;
-  constructor(c: CanvasRenderingContext2D);
-  rect(x: number, y: number, w: number, h: number, color: string | CanvasGradient): void;
-  oval(x: number, y: number, a: number, b: number, color: string | CanvasGradient): void;
-  line(x: number, y: number, ex: number, ey: number, color: string): void;
+export class Pixel extends Pen<CanvasRenderingContext2D> {
   glow(x: number, y: number, r: number, color: string, alpha: number): void;
-  star(x: number, y: number, r: number, color: string): void;
 }
 ```
-
-#### `rect`
-
-绘制像素矩形，位置与宽高均就近取整。
-
-#### `oval`
-
-用水平扫描线填充椭圆。
-
-#### `line`
-
-绘制单像素线段。
 
 #### `glow`
 
 绘制柔光，传入六位十六进制色值。
-
-#### `star`
-
-绘制十字星。
 
 <a id="kit-layer"></a>
 
@@ -12558,7 +12914,7 @@ export function layer(draw: (p: Pixel) => void, width?: number, height?: number)
 用扫描线填充整数像素多边形，顶点按边界顺序给出，末点自动连回起点。
 
 ```ts
-export function facet(p: Pixel, color: string, ...v: Vertex[]): void;
+export function facet(p: Pick<Pixel, 'rect'>, color: string, ...v: Vertex[]): void;
 ```
 
 ## [src/kit/art/sky.ts](../src/kit/art/sky.ts)
@@ -12644,10 +13000,15 @@ export type Prop = {
 ```ts
 export interface Cast {
   objects?: (c: Ink, npc: NPC, world: World, time: number) => void;
+  mark?: (c: Ink, npc: NPC, world: World, time: number) => void;
   props?: (c: Ink, world: World, cast: Prop[]) => void;
   walker?: typeof drawWalker;
 }
 ```
+
+#### `mark`
+
+贴图替换后继续显示的交互、警觉或其他状态标记，仍遵守遮挡顺序。
 
 <a id="kit-drawCast"></a>
 
@@ -12658,7 +13019,7 @@ export interface Cast {
 按遮挡顺序绘制角色。隐藏的 NPC 和触发区不会参与排序。
 
 ```ts
-export function drawCast(c: Ink, game: Game, time: number, { props, objects, walker }?: Cast): void;
+export function drawCast(c: Ink, game: Game, time: number, { props, mark, objects, walker }?: Cast): void;
 ```
 
 ## [src/kit/fixtures.ts](../src/kit/fixtures.ts)
@@ -14166,6 +14527,86 @@ export class SpriteCache {
 
 - 参数 `paint`　仅在未命中时调用，绘制到独立透明画布的局部坐标。
 
+## [src/player/costume.ts](../src/player/costume.ts)
+
+<a id="player-Costume"></a>
+
+### `Costume`
+
+来自 `project-ultra/player`
+
+交给贴图前仍可修改的单次绘制请求。slots 和 poses 均按从前到后的顺序选取。
+
+```ts
+export interface Costume extends Point {
+  slots: string[];
+  poses: SpriteRequest[];
+  anchor: Point;
+  fit: {
+      w: number;
+      h: number;
+  };
+  time: number;
+}
+```
+
+<a id="player-costumeFrame"></a>
+
+### `costumeFrame`
+
+来自 `project-ultra/player`
+
+自动缩放时锚点与可用区域。编辑器、预览和正式游戏取相同参数。
+
+```ts
+export function costumeFrame(place: SpriteView['place'] | 'npc' | 'walker'): {
+    anchor: {
+        x: number;
+        y: number;
+    };
+    fit: {
+        w: number;
+        h: number;
+    };
+};
+```
+
+<a id="player-walkingPoses"></a>
+
+### `walkingPoses`
+
+来自 `project-ultra/player`
+
+带朝向的动作优先。缺少横向单侧动作时尝试镜像另一侧。每个跟随者都用自己的步行时钟。
+
+```ts
+export function walkingPoses(actor: Readonly<Actor>): SpriteRequest[];
+```
+
+<a id="player-enemyPoses"></a>
+
+### `enemyPoses`
+
+来自 `project-ultra/player`
+
+每个敌人按自身反应、口型、最近一次发射阶段选动作。状态标签都可独立省略。
+
+```ts
+export function enemyPoses(pose: Readonly<EnemyPose>): SpriteRequest[];
+```
+
+<a id="player-spriteCostume"></a>
+
+### `spriteCostume`
+
+来自 `project-ultra/player`
+
+独立卡面优先于战斗造型，队员与敌人按稳定身份匹配。每次调用返回新的布局和姿势列表。
+
+```ts
+export function spriteCostume(view: SpriteView): Costume;
+```
+
 ## [src/player/dialogue-layout.ts](../src/player/dialogue-layout.ts)
 
 <a id="player-DialogueStyle"></a>
@@ -14180,6 +14621,8 @@ export class SpriteCache {
 export interface DialogueStyle extends Typeface {
   bounds?: Partial<Rect>;
   avoid?: readonly Readonly<Rect>[];
+  focus?: readonly Readonly<Rect>[];
+  portraitOverflow?: 'column' | 'face' | 'visible';
   balance?: boolean;
   portraitSize?: number;
   nameSize?: number;
@@ -14196,6 +14639,14 @@ export interface DialogueStyle extends Typeface {
 #### `avoid`
 
 在上、下方选择遮挡面积较小的一侧。矩形用屏幕像素表示，显式 bounds.y 优先。
+
+#### `focus`
+
+按给定顺序优先避开关键部位，如说话者与主角的脸。空间不足时边距可缩至 6 像素。
+
+#### `portraitOverflow`
+
+column 保留头像周围留白，face 严格裁切，visible 给自定义演出越界绘制。
 
 #### `balance`
 
@@ -14266,6 +14717,7 @@ export interface DialoguePanel {
 export interface DialogueLayout {
   bounds: Rect;
   face?: Rect;
+  portraitClip?: Rect;
   left: number;
   right: number;
   nameY: number;
@@ -14362,6 +14814,80 @@ export class DialogueBox {
 #### `draw`
 
 绘制姓名、头像、彩色文字与分支。主题可以包裹或完全替换绘制。
+
+## [src/player/director.ts](../src/player/director.ts)
+
+<a id="player-ArtSignal"></a>
+
+### `ArtSignal`
+
+来自 `project-ultra/player`
+
+标记对应的一个操作。接收方自行决定解释哪些名称。
+
+```ts
+export interface ArtSignal extends Marker {
+  input: string;
+  signal: string;
+  slot: string;
+  track: PoseTrack<SpriteAxis>;
+}
+```
+
+<a id="player-DirectorOptions"></a>
+
+### `DirectorOptions`
+
+来自 `project-ultra/player`
+
+每个游戏、房间或临时活动可使用自己的时域和消息解释器。
+
+```ts
+export interface DirectorOptions {
+  id: string;
+  phases?: readonly SimulationPhase[];
+  priority?: number;
+  when?: SpriteTrackOptions['when'];
+  output?: (event: Readonly<ArtSignal>) => void;
+}
+```
+
+<a id="player-SpriteDirector"></a>
+
+### `SpriteDirector`
+
+来自 `project-ultra/player`
+
+一组受作用域约束的角色演出。一次输入可启动多个位置。对同一位置再次触发时，只有获准的新动作才接替原动作。
+
+与 applyArt 相互独立。没有活动演出时不安装图层。播放结束后恢复通常的动作采样。
+
+```ts
+export class SpriteDirector {
+  readonly scope: GameScope;
+  constructor(owner: GameScope, art: ArtBook, options: DirectorOptions);
+  at(slot: string): PoseTrack<SpriteAxis> | undefined;
+  stop(slot?: string): void;
+  fire(input: string, targets?: readonly string[]): number;
+  step(dt: number): void;
+}
+```
+
+#### `at`
+
+可在播放中插入变换、改速、替换片段和排队。
+
+#### `stop`
+
+只撤销指定位置。没有参数时释放所有活动演出，之后仍可重新触发。
+
+#### `fire`
+
+把输入转发给指定目标或全组。返回实际启动的动作数。
+
+#### `step`
+
+未配置 phases 时显式推进。回调中新启动的其他轨道从下一步开始，避免重复消费这一帧的时间。
 
 ## [src/player/effects/particles.ts](../src/player/effects/particles.ts)
 
@@ -14996,6 +15522,40 @@ export type BoardView = {
 };
 ```
 
+<a id="player-SpriteView"></a>
+
+### `SpriteView`
+
+来自 `project-ultra/player`
+
+原画层。替换贴图时保留受击位移、阴影、护盾、命中闪光和文字。
+
+队员 x/y 为脚底，portrait 和 enemy 的原点在图形中心。trail 是出招残影。
+card 和 bag 已裁切到各自面板的安全区域，适合单独指定头像。
+
+```ts
+export type SpriteView = Point & ((BattleView & {
+    place: 'party' | 'trail' | 'card';
+    index: number;
+    pose: PartyPose;
+    action?: ActionPose;
+}) | (BattleView & {
+    place: 'enemy';
+    index: number;
+    pose: EnemyPose;
+}) | (WorldView & {
+    place: 'bag';
+    index: number;
+    pose: PartyPose;
+}) | (WorldView & {
+    place: 'portrait';
+    key: string;
+    line: Dialogue;
+    speaking: boolean;
+    expression?: string;
+}));
+```
+
 <a id="player-layers"></a>
 
 ### `layers`
@@ -15004,10 +15564,14 @@ export type BoardView = {
 
 默认渲染器的可替换组件。world 和 battle 包住完整画面，npc、walker 位于地图相机内，enemy 位于局部原点。
 
+<details>
+<summary>展开完整声明</summary>
+
 ```ts
 export const layers: {
     world: PaintLayer<WorldView>;
     map: PaintLayer<WorldView>;
+    sprite: PaintLayer<SpriteView>;
     npc: PaintLayer<WorldView & {
         npc: NPC;
     }>;
@@ -15086,6 +15650,8 @@ export const layers: {
     soul: PaintLayer<BoardView>;
 };
 ```
+
+</details>
 
 ## [src/player/locales/index.ts](../src/player/locales/index.ts)
 
@@ -15849,6 +16415,7 @@ export function pluginKit(): Readonly<{
     layers: {
         world: PaintLayer<import("./layers.ts").WorldView>;
         map: PaintLayer<import("./layers.ts").WorldView>;
+        sprite: PaintLayer<import("./layers.ts").SpriteView>;
         npc: PaintLayer<import("./layers.ts").WorldView & {
             npc: engine.NPC;
         }>;
@@ -16160,6 +16727,20 @@ export function pluginKit(): Readonly<{
     voicePCM: typeof voicePCM;
     voices: readonly import("./index.ts").Voice[];
     decodeAudio: typeof decodeAudio;
+    readSpriteAsset: typeof readSpriteAsset;
+    reviseSprite: typeof reviseSprite;
+    createSpriteAsset: typeof createSpriteAsset;
+    spritePixels: typeof spritePixels;
+    readArtBook: typeof readArtBook;
+    drawAsset: typeof drawAsset;
+    prepareSprite: typeof prepareSprite;
+    sampleSprite: typeof sampleSprite;
+    costumeFrame: typeof costumeFrame;
+    artStyle: typeof artStyle;
+    applyArt: typeof applyArt;
+    lookupArt: typeof lookupArt;
+    bindSpriteTrack: typeof bindSpriteTrack;
+    SpriteDirector: typeof SpriteDirector;
     drawSprite: typeof drawSprite;
     drawTiles: typeof drawTiles;
     fitLabel: typeof fitLabel;
@@ -17012,6 +17593,167 @@ export class PixelStage {
 
 把低分辨率缓冲贴入任意画布，遵守调用者的裁剪、缩放与透明度。
 
+## [src/player/sprite-art.ts](../src/player/sprite-art.ts)
+
+<a id="player-SpriteRequest"></a>
+
+### `SpriteRequest`
+
+来自 `project-ultra/player`
+
+依次尝试一组姿势。seconds 是动作局部秒数，progress 可用于将一个完整周期对齐到出招阶段。
+
+```ts
+export interface SpriteRequest {
+  name: string;
+  seconds?: number;
+  progress?: number;
+  mirror?: boolean;
+}
+```
+
+<a id="player-AssetStyle"></a>
+
+### `AssetStyle`
+
+来自 `project-ultra/player`
+
+每个对象的绘制参数。同一图集可以有不同的名称映射、翻转、速度与缩放。
+
+```ts
+export interface AssetStyle extends SpriteOptions {
+  aliases?: Readonly<Record<string, string>>;
+  rate?: number;
+  fit?: {
+      w: number;
+      h: number;
+  };
+}
+```
+
+#### `fit`
+
+scale 未指定时，按未裁切帧在此区域内等比缩放。放大时取整数像素倍数。
+
+<a id="player-SpriteSample"></a>
+
+### `SpriteSample`
+
+来自 `project-ultra/player`
+
+已选中的动作、单帧和实际绘制参数。可供调试、点击检测和自定义层复用。
+
+```ts
+export interface SpriteSample {
+  name: string;
+  frame: SpriteFrame;
+  seconds: number;
+  options: SpriteOptions;
+}
+```
+
+<a id="player-prepareSprite"></a>
+
+### `prepareSprite`
+
+来自 `project-ultra/player`
+
+在加载场景内预热共享纹理。不会改变动作或逻辑时钟。
+
+```ts
+export function prepareSprite(asset: SpriteAsset): void;
+```
+
+<a id="player-sampleSprite"></a>
+
+### `sampleSprite`
+
+来自 `project-ultra/player`
+
+选择第一个可用的动作。若都缺失，按 idle、default、首个标签的顺序回退。
+
+每个请求可有不同的时钟。缺少受击图时，回退到待机图也能继续原本的呼吸节奏。
+
+```ts
+export function sampleSprite(asset: SpriteAsset, poses: readonly SpriteRequest[], time: number, style?: AssetStyle): SpriteSample;
+```
+
+<a id="player-drawAsset"></a>
+
+### `drawAsset`
+
+来自 `project-ultra/player`
+
+在给定脚底或锚点绘制一帧。多个角色共享纹理和动画数据，姿势与时间互不影响。
+
+```ts
+export function drawAsset(c: Ink, asset: SpriteAsset, x: number, y: number, poses: readonly SpriteRequest[], time: number, style?: AssetStyle): SpriteSample;
+```
+
+## [src/player/sprite-track.ts](../src/player/sprite-track.ts)
+
+<a id="player-SpriteAxis"></a>
+
+### `SpriteAxis`
+
+来自 `project-ultra/player`
+
+平移用当前空间的像素，角度用弧度，缩放与透明度使用倍率。
+
+```ts
+export type SpriteAxis = 'x' | 'y' | 'angle' | 'scale' | 'opacity';
+```
+
+<a id="player-SpriteTrackOptions"></a>
+
+### `SpriteTrackOptions`
+
+来自 `project-ultra/player`
+
+可在与自动姿势相同的目标上临时安装有事件标记的演出，包含该对象的继承目标。
+
+```ts
+export interface SpriteTrackOptions extends Omit<PoseOptions<SpriteAxis>, 'angles' | 'clips'> {
+  slots: readonly string[];
+  priority?: number;
+  oneShot?: boolean;
+  style?: SpriteOptions;
+  finish?: 'hold' | 'release';
+  transform?: (clip: string, index: number, frame: Readonly<SpriteFrame>) => Partial<Pose<SpriteAxis>>;
+  when?: (view: Readonly<CostumeView>, track: PoseTrack<SpriteAxis>) => boolean;
+}
+```
+
+#### `oneShot`
+
+临时反应只播放一轮，忽略片段的 repeat 和 next。
+
+#### `finish`
+
+完成后保持最后一帧或把绘制交还给下一层。另一段 play 可随时接管。默认保持。
+
+#### `transform`
+
+只在安装时读取各个姿势。相邻变换按每一帧的缓动插值，图像离散切换。
+
+#### `when`
+
+只影响可见性，不会消耗逻辑时间。
+
+<a id="player-bindSpriteTrack"></a>
+
+### `bindSpriteTrack`
+
+来自 `project-ultra/player`
+
+播放带标记、排队、插值和快照的原画。返回原生 PoseTrack，支持现有动画事件与 effects。
+
+phases 与 PoseTrack 一致。指定时跟随对应逻辑步，否则由宿主显式 step。一个轨道的所有目标共享一个游标，重复绘制不触发 cue。
+
+```ts
+export function bindSpriteTrack(owner: GameScope, input: SpriteAsset, options: SpriteTrackOptions): PoseTrack<SpriteAxis>;
+```
+
 ## [src/player/storage.ts](../src/player/storage.ts)
 
 <a id="player-localSlots"></a>
@@ -17181,4 +17923,107 @@ export function label(c: Ink, value: string, x: number, y: number, width: number
     size: number;
     width: number;
 };
+```
+
+## [src/player/wardrobe.ts](../src/player/wardrobe.ts)
+
+<a id="player-CostumeView"></a>
+
+### `CostumeView`
+
+来自 `project-ultra/player`
+
+原始对象和画布上下文。npc 和 walker 使用地图坐标，其他场合与 layers.sprite 相同。
+
+```ts
+export type CostumeView = SpriteView | (WorldView & {
+    place: 'walker';
+    actor: Actor;
+    index: number;
+}) | (WorldView & {
+    place: 'npc';
+    npc: NPC;
+});
+```
+
+<a id="player-CostumeOptions"></a>
+
+### `CostumeOptions`
+
+来自 `project-ultra/player`
+
+运行时可改目标、动作优先顺序、局部时钟、锚点和位置。返回 false 将本次处理交还给下一层。
+
+```ts
+export interface CostumeOptions {
+  priority?: number;
+  preload?: boolean;
+  plan?: (costume: Costume, view: Readonly<CostumeView>) => void | false;
+}
+```
+
+<a id="player-artStyle"></a>
+
+### `artStyle`
+
+来自 `project-ultra/player`
+
+把作者使用的整数百分比和自动缩放标记转成采样参数。
+
+```ts
+export function artStyle(pick: Pick<Costume, 'anchor' | 'fit'>, binding: Readonly<ArtBinding>): {
+    anchor: import("../engine/arena.ts").Point;
+    fit: {
+        w: number;
+        h: number;
+    };
+    rate: number;
+    scale: number | undefined;
+    aliases: Record<string, string> | undefined;
+    flipX: boolean | undefined;
+};
+```
+
+<a id="player-ArtMatch"></a>
+
+### `ArtMatch`
+
+来自 `project-ultra/player`
+
+图集查询结果。可修改定位和别名副本，保持像素与帧定义只读。
+
+```ts
+export interface ArtMatch {
+  key: string;
+  source: ArtSource;
+  binding: ArtBinding;
+}
+```
+
+<a id="player-lookupArt"></a>
+
+### `lookupArt`
+
+来自 `project-ultra/player`
+
+按绘制顺序查找已安装的静态绑定。先选高优先级画册，再按给定的候选位置查找。
+
+不运行 plan 和绘制回调。查找仅限该游戏实例的活动作用域，卸载后自动露出下层画册。
+
+```ts
+export function lookupArt(events: GameBus, slots: string | readonly string[]): ArtMatch | undefined;
+```
+
+<a id="player-applyArt"></a>
+
+### `applyArt`
+
+来自 `project-ultra/player`
+
+为该作用域安装可卸载的原画。缺少绑定时保留原主题，旧项目不需要额外图集。
+
+安装前校验所有图像与引用。图集按身份共享，动作取自当前对象，不在绘制时推进脚本或发送事件。
+
+```ts
+export function applyArt(scope: GameScope, input: ArtBook, options?: CostumeOptions): import("../engine/index.ts").Cancel;
 ```
