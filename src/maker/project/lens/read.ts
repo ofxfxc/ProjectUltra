@@ -6,6 +6,7 @@ import { patchKeys } from '../ground.ts'
 import {
   eyeEase,
   flatShot,
+  thicknessRange,
   heightRange,
   lensKeys,
   lensLimits,
@@ -74,7 +75,15 @@ export function readLens(value: unknown): LensPlan {
     const tile = pick(gardenTiles, name, 'lens.relief')
     relief[tile] = integer(h, heightRange, 'lens.relief.' + name)
   }
+  const raw = input.cutout ?? []
+  valid(input.cutout !== null && Array.isArray(raw) && raw.length <= gardenTiles.length, 'lens.cutout')
+  const cutout = Array.from(raw, (v, i) => pick(gardenTiles, v, 'lens.cutout.' + i))
+  valid(new Set(cutout).size === cutout.length, 'lens.cutout')
   return {
+    ...(cutout.length ? { cutout } : {}),
+    ...(input.thickness === undefined
+      ? {}
+      : { thickness: integer(input.thickness, thicknessRange, 'lens.thickness') }),
     shots,
     pixel,
     controls: input.controls,

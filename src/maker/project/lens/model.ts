@@ -21,6 +21,7 @@ export const lensLimits = {
 } as const
 export const eyeEase = ['smooth', 'in', 'out', 'linear', 'hold'] as const
 export const maxShots = 16
+export const thicknessRange = [0, 192] as const
 export const heightRange = [0, 144] as const
 export const lensKeys = Object.keys(lensLimits) as (keyof typeof lensLimits)[]
 
@@ -44,6 +45,10 @@ export interface LensPlan {
   controls: boolean
   sky: string
   horizon: string
+  /** @brief 选中图块不绘制地面和高墙。通行性仍按画笔设置。 */
+  cutout?: GardenTile[]
+  /** @brief 地面向下延伸的厚度，0 表示不绘制底座。 */
+  thickness?: number
   relief: Partial<Record<GardenTile, number>>
 }
 

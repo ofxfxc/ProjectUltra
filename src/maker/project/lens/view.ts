@@ -5,7 +5,7 @@ import { drawPrompt, ProjectedField, type Cast, type Ink } from '../../../kit/in
 import { mapStamp } from '../costumes.ts'
 import { drawReceipts } from '../receipt.ts'
 import type { RoomLens } from './binding.ts'
-import { buildRelief, groundStamp } from './relief.ts'
+import { buildRelief, groundStamp, cutFloor } from './relief.ts'
 
 function horizon(c: Ink, eye: Projection, time: number, { plan }: RoomLens) {
   const g = c.createLinearGradient(0, 0, 0, 432)
@@ -52,8 +52,14 @@ export function paintField(
   field.draw(c, game, time, camera, {
     terrainKey: sample,
     stampKey: mapStamp,
-    buildKey: layers.relief.active(game.events) ? undefined : JSON.stringify(plan.relief),
-    terrain: (ctx) => layers.terrain.draw(game.events, { c: ctx, ...shared }, () => terrain(ctx)),
+    buildKey: layers.relief.active(game.events)
+      ? undefined
+      : JSON.stringify([plan.relief, plan.thickness]),
+    terrain: (ctx) =>
+      layers.terrain.draw(game.events, { c: ctx, ...shared }, () => {
+        terrain(ctx)
+        cutFloor(ctx, plan, grid)
+      }),
     build: (stage, floor) =>
       layers.relief.draw(game.events, { c, ...shared, stage, floor }, () =>
         buildRelief(stage, floor, plan, game.world),

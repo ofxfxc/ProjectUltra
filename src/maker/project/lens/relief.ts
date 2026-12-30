@@ -1,8 +1,15 @@
 /** @file 从本帧已求值的地板生成凸起面，图块切换时同步重排墙体。碰撞仍由 TileBoard 控制。 */
 import type { TileBoard, World } from '../../../engine/index.ts'
-import { gardenKind, gardenSize, type GardenTile } from '../../../kit/index.ts'
+import {
+  gardenKind,
+  gardenSize,
+  type GardenTile,
+  type Ink,
+  type TileContour,
+} from '../../../kit/index.ts'
 import type { PixelStage, PixelTexture } from '../../../player/index.ts'
 import { cols, rows, groundLayer } from '../ground.ts'
+import { foundation, openings, punch } from './platform.ts'
 import { siding } from './sides.ts'
 import type { LensPlan } from './model.ts'
 
@@ -19,13 +26,14 @@ interface Layout {
   material: string
   moving: boolean
   blocks: Ridge[]
+  mask?: TileContour
 }
 const layouts = new WeakMap<TileBoard, Layout>()
 
 /** @brief 墙体和地面的动画需求只随画笔、通道和格子版本变化。每张活动地图仅留一版。 */
 function layout(plan: LensPlan, grid: TileBoard) {
   const { revision } = grid
-  const material = JSON.stringify(plan.relief)
+  const material = JSON.stringify([plan.relief, plan.cutout])
   const last = layouts.get(grid)
   if (last?.revision === revision && last.material === material) return last
   let moving = false
@@ -34,6 +42,10 @@ function layout(plan: LensPlan, grid: TileBoard) {
     let last: Ridge | undefined
     for (let col = 0; col < cols; col++) {
       const tile = gardenKind(grid.get(groundLayer, col, row) ?? 0)
+      if (tile && plan.cutout?.includes(tile)) {
+        last = undefined
+        continue
+      }
       if (tile === 'star' || tile === 'light' || tile === 'pool' || tile === 'deep') moving = true
       const height = tile && plan.relief[tile]
       if (!tile || !height) {
@@ -47,7 +59,7 @@ function layout(plan: LensPlan, grid: TileBoard) {
       }
     }
   }
-  const value = { revision, material, moving, blocks: result }
+  const value = { revision, material, moving, blocks: result, mask: openings(grid, plan.cutout) }
   layouts.set(grid, value)
   return value
 }
@@ -61,7 +73,16 @@ export function ridges(plan: LensPlan, world: World) {
 export function groundStamp(plan: LensPlan, grid: TileBoard, time: number) {
   if (grid.get(groundLayer, 0, 0) === undefined) return
   const sheet = layout(plan, grid)
-  return sheet.revision + '/' + (sheet.moving ? Math.floor(time * 15) : '-')
+  return (
+    [sheet.revision, plan.cutout?.join(',') ?? ''].join('/') +
+    '/' +
+    (sheet.moving ? Math.floor(time * 15) : '-')
+  )
+}
+
+/** @brief 在地块绘制之后、地面物件之前打孔。绘制层接管时可选择保留或覆盖孔洞。 */
+export function cutFloor(c: Ink, plan: LensPlan, grid: TileBoard) {
+  if (plan.cutout?.length) punch(c, layout(plan, grid).mask)
 }
 
 /** @brief 深度只影响画面。顶面从活动底图取样，夜色、灯光和机关变化不需要另一份图集。 */
@@ -69,12 +90,12 @@ export function buildRelief(stage: PixelStage, texture: PixelTexture, plan: Lens
   const p = stage.camera.pose
   const rise = Math.min(1, Math.abs(Math.sin(p.tilt)) * 2)
   if (rise < 1e-6) return
-  const base = { x: 0, y: 0, z: -18 }
-  stage.box(
-    base,
-    { x: texture.width, y: texture.height, z: 17.98 },
-    { top: 0x161730, ...siding('base', 18, texture.width, texture.height) },
-    'field/base',
+  foundation(
+    stage,
+    texture.width,
+    texture.height,
+    plan.thickness,
+    plan.cutout?.length ? layout(plan, world.tiles).mask : undefined,
   )
   if (!Object.keys(plan.relief).length || !world.tiles.at(groundLayer, { x: 2, y: 2 })) return
   const { blocks } = layout(plan, world.tiles)
