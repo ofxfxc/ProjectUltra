@@ -27,6 +27,13 @@ export async function authorReel(p, hook = async () => {}) {
   await click('objects-tab')
   await set('piece-template', 'talk')
   await click('piece-add')
+  if (!(await p.isVisible('#piece-plane'))) await p.click('#piece-depth > summary')
+  await set('piece-plane', 'front')
+  await set('piece-dim', 'dimYes')
+  await edit('piece-opacity', 78)
+  await edit('piece-offset', -15)
+  await hook('Depth')
+  await p.click('#piece-depth > summary')
   await edit('piece-label', '终点站')
   await edit('piece-text', '你忘了拿车票。')
   await click('piece-speech')
@@ -106,6 +113,10 @@ export async function authorReel(p, hook = async () => {}) {
   const [file] = await Promise.all([p.waitForEvent('download'), p.click('dialog [data-download=html]')])
   const page = await readFile(await file.path(), 'utf8')
   const d = importFile(page)
+  assert.equal(d.pieces[0].plane, 'front')
+  assert.equal(d.pieces[0].dim, true)
+  assert.equal(d.pieces[0].opacity, 78)
+  assert.equal(d.pieces[0].offset, -15)
   const tracks = d.pieces[0].speech[0].reel.tracks
   assert.deepEqual(
     tracks.map((t) => t.kind),

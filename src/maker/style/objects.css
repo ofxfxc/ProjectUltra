@@ -309,3 +309,20 @@
   color: #ffdf88;
   min-width: 0;
 }
+
+#piece-depth {
+  padding-block: 4px;
+}
+#piece-depth summary {
+  color: var(--a);
+  cursor: pointer;
+  padding-block: 5px;
+  font-size: 14px;
+}
+#piece-depth .pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#piece-depth select {
+  width: 100%;
+}

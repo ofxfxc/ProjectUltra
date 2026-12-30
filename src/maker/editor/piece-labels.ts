@@ -1,5 +1,21 @@
 /** @file 地图物件、信号和静态预览。每种外形的名称与离线图册共用。 */
 export const pieceLabels = {
+  'piece.depth': ['图层与遮挡', 'Layers & occlusion', 'レイヤーと重なり'],
+  'piece.plane': ['绘制层', 'Layer', 'レイヤー'],
+  'piece.floor': ['地面', 'Ground', '地面'],
+  'piece.feet': ['按脚底', 'Feet', '足元順'],
+  'piece.front': ['前景', 'Foreground', '前景'],
+  'piece.dim': ['遮住主角时', 'Over hero', '主人公と重なる時'],
+  'piece.autoDim': ['默认', 'Default', '標準'],
+  'piece.dimYes': ['淡化', 'Fade', '薄くする'],
+  'piece.dimNo': ['保持原样', 'Keep', 'そのまま'],
+  'piece.offset': ['排序偏移', 'Depth offset', '順序の補正'],
+  'piece.opacity': ['不透明度 %', 'Opacity %', '不透明度 %'],
+  'piece.depthHint': [
+    '同层偏移越大，越靠前。透明或移到地面的物件仍可阻挡和交互。',
+    'Larger offsets draw in front within a layer. Transparent objects can still block movement and receive input.',
+    '同じ層では補正が大きいほど手前。透明にしても当たり判定や操作は残ります。',
+  ],
   'speech.row': ['台词', 'Line', 'セリフ'],
   'speech.option': ['选项', 'Choice', '選択肢'],
   'trace.title': ['地图记录', 'Field log', 'マップ記録'],

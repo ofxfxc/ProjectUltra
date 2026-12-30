@@ -5,6 +5,8 @@ import {
   type GameBus,
   type GameScope,
   type Game,
+  type NPC,
+  type Actor,
   type Cutscene,
   type Dialogue,
   type Encounter,
@@ -150,8 +152,25 @@ function validateTarget(style: TargetStyle) {
     throw new TypeError('无效的目标标记')
 }
 
+/** @brief 大层越大越靠前。同层按 y 升序排列，透明度不改变碰撞与可交互性。 */
+export interface DepthStyle {
+  plane: number
+  y: number
+  alpha: number
+}
+/** @brief 排序前的游戏对象。脚底仍使用地图坐标，视觉深度可以独立于脚底。 */
+export type DepthContext = { game: Game; time: number } & (
+  | { kind: 'npc'; npc: NPC }
+  | { kind: 'walker'; index: number; actor: Actor }
+  | { kind: 'prop'; id?: string }
+)
+
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  depth: new StyleLayer<DepthStyle, DepthContext>('depth', (s) => {
+    if (![s.plane, s.y, s.alpha].every(Number.isFinite) || s.alpha < 0 || s.alpha > 1)
+      throw RangeError('地图图层或透明度无效')
+  }),
   /** @brief 在播放前按场景编号解析过场。每次进入都应返回一个独立时钟。 */
   scene: new StyleLayer<
     { create?: (id: string, game: Game) => Cutscene<Ink> | undefined },

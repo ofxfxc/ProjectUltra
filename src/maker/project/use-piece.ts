@@ -1,10 +1,10 @@
 /** @file 每个可见物件拥有自己的监听作用域。遵守 npc:before、drop、pickup 与 checkpoint 的原有协议。 */
 import { reward } from './settlement.ts'
 import type { Game, ObjectLife, Plugin, World } from '../../engine/index.ts'
-import { savePoint, sfx } from '../../player/index.ts'
+import { styles, savePoint, sfx } from '../../player/index.ts'
 import { mountDoor } from './passage.ts'
 import { districts, type Atlas } from './atlas.ts'
-import type { Piece } from './pieces.ts'
+import { planes, type Piece } from './pieces.ts'
 import { landingAt } from './landing.ts'
 import { send } from './signals.ts'
 import { activeLight, opened, prize, readPrize } from './fixtures.ts'
@@ -97,7 +97,35 @@ export function scenePieces(d: Atlas): Plugin {
     api: 1,
     setup(api) {
       api.forRooms(({ room }, scope) => {
-        if (catalog.has(room.id)) listenReceipts(api.game, scope)
+        const objects = catalog.get(room.id)
+        if (!objects) return
+        listenReceipts(api.game, scope)
+        if (
+          !Array.from(objects.values()).some(
+            (p) =>
+              p.plane !== undefined ||
+              p.opacity !== undefined ||
+              p.offset !== undefined ||
+              p.dim !== undefined,
+          )
+        )
+          return
+        styles.depth.patch(
+          scope,
+          (base, view) => {
+            if (view.kind !== 'npc') return base
+            const p = objects.get(view.npc.id)
+            if (!p) return base
+            const plane = planes.indexOf(p.plane ?? 'feet') - 1
+            const dim = p.dim ?? plane === 0
+            return {
+              plane,
+              y: base.y + (p.offset ?? 0),
+              alpha: ((p.opacity ?? 100) / 100) * (dim ? base.alpha : 1),
+            }
+          },
+          -10,
+        )
       })
       api.forObjects((life) => {
         const objects = catalog.get(life.room)

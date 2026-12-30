@@ -10,6 +10,7 @@ import { openFoot, type PatchKey } from '../project/ground.ts'
 import { travelLimits } from '../project/placement.ts'
 import {
   channels,
+  planes,
   clearStart,
   footprint,
   newPiece,
@@ -117,7 +118,13 @@ export function makePiece(
 
 /** @brief 重叠时优先选中已经抓住的物件，其次是画在前景的一件。 */
 export function pickPiece(pieces: readonly Piece[], at: Point, selected?: Piece) {
-  const order = [...pieces].reverse().sort((a, b) => b.y - a.y)
+  const order = [...pieces]
+    .reverse()
+    .sort(
+      (a, b) =>
+        planes.indexOf(b.plane ?? 'feet') - planes.indexOf(a.plane ?? 'feet') ||
+        b.y + (b.offset ?? 0) - a.y - (a.offset ?? 0),
+    )
   if (selected) order.unshift(selected)
   return order.find((p) => {
     const b = footprint(p)

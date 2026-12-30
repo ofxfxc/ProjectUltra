@@ -17,6 +17,8 @@ export { portraits, type Icon }
 export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle', 'door'] as const
 export const sensors = ['key', 'touch'] as const
 export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
+export const planes = ['floor', 'feet', 'front'] as const
+export const paintRange = { offset: [-1536, 1536], opacity: [0, 100] } as const
 export const grants = ['gold', 'tea', 'heal'] as const
 export const limits = { amount: [1, 99], chance: [0, 100], reach: [24, 320] } as const
 export type Operation = (typeof acts)[number]
@@ -29,6 +31,12 @@ export interface Piece extends Point {
   pose?: Channel
   /** @brief 相对脚底的矩形。省略时跟随图标，换装不改变占地。 */
   body?: Rect
+  /** @brief 视觉排序独立于碰撞、交互和存档位置。同层按脚底加偏移的结果排列。 */
+  plane?: (typeof planes)[number]
+  offset?: number
+  opacity?: number
+  /** @brief 挡住主角时是否淡化。地面与前景默认不淡化。 */
+  dim?: boolean
   pin?: Pin
   solid: boolean
   show: (typeof showWhen)[number]
@@ -118,12 +126,21 @@ export function readPieces(value: unknown, map: Placement) {
     const id = p.id
     valid(typeof id === 'string' && /^prop-[a-z0-9]{1,24}$/.test(id) && !ids.has(id), name + '.id')
     ids.add(id)
+    valid(p.dim === undefined || typeof p.dim === 'boolean', name + '.dim')
     valid(typeof p.solid === 'boolean', name + '.solid')
     if (p.pin !== undefined) valid(!p.solid && p.act === 'idle', name + '.pin')
     const piece: Piece = {
       id,
       x: integer(p.x, mapLimits.x, name + '.x'),
       y: integer(p.y, mapLimits.y, name + '.y'),
+      ...(p.plane === undefined ? {} : { plane: pick(planes, p.plane, name + '.plane') }),
+      ...(p.dim === undefined ? {} : { dim: p.dim }),
+      ...(p.offset === undefined
+        ? {}
+        : { offset: integer(p.offset, paintRange.offset, name + '.offset') }),
+      ...(p.opacity === undefined
+        ? {}
+        : { opacity: integer(p.opacity, paintRange.opacity, name + '.opacity') }),
       icon: pick(portraits, p.icon, name + '.icon'),
       ...(p.pose === undefined ? {} : { pose: pick(channels, p.pose, name + '.pose') }),
       solid: p.solid,
