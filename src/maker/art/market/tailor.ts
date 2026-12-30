@@ -168,3 +168,30 @@ export function sleeve(p: Pixel, kit: boolean, from: Joint, to: Joint, far = fal
   disc(p, x, y + 1, 2, ink, kit ? nut : skin)
   p.rect(x, y, 2, 1, kit ? peach : light)
 }
+
+/** @brief 战斗里手腕的行程较长。上臂是衣袖，前臂更细，肘部根据举手、前推和拉弓分别折叠。 */
+export function reaching(p: Pixel, kit: boolean, shoulder: Joint, hand: Joint) {
+  const [x, y] = shoulder,
+    [u, v] = hand
+  const lift = v < y - 3
+  const dx = u - x
+  const forward = dx >= 0 ? 1 : -1
+  const elbow: Joint = [
+    x + Math.round(dx * (lift ? 0.78 : 0.46)),
+    lift ? Math.max(y - 2, Math.min(y + 1, v + 6)) : Math.max(y + 1, Math.min(y + 5, v + 2)),
+  ]
+  const wrist: Joint = [u - forward, v + (lift ? 2 : 0)]
+  const coat = kit ? nut : peach,
+    lit = kit ? toast : white
+  stroke(p, shoulder, elbow, 3, ink)
+  stroke(p, elbow, wrist, 2, ink)
+  stroke(p, shoulder, elbow, 2, coat)
+  stroke(p, elbow, wrist, 1, kit ? toast : skin)
+  p.line(x, y - 1, elbow[0], elbow[1] - 1, lit)
+  p.rect(x - 1, y - 1, 2, 2, lit)
+  disc(p, ...elbow, 2, ink, kit ? pool : maroon)
+  p.rect(elbow[0], elbow[1] - 1, 1, 2, kit ? mint : gold)
+  p.rect(elbow[0] + forward, elbow[1] + 1, 1, 1, kit ? bay : scarlet)
+  disc(p, u, v, 2, ink, kit ? nut : skin)
+  p.rect(u - 1, v - 1, 2, 1, kit ? peach : light)
+}
