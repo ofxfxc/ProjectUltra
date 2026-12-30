@@ -83,6 +83,10 @@ const cast: Record<string, string> = {}
 export function characters(names: Record<string, string>) {
   Object.assign(cast, names)
 }
+/** @brief 名称的全部语言变体，用于离线查找角色和动作。 */
+export function synonyms(key: string) {
+  return [key, ...(labels[key] ?? [])].join(' ')
+}
 export function label(key: string) {
   const i = document.documentElement.lang === 'en' ? 1 : document.documentElement.lang === 'ja' ? 2 : 0
   return cast[key] ?? labels[key]?.[i] ?? key

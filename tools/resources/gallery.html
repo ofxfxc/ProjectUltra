@@ -97,6 +97,7 @@
         outline-offset: 3px;
       }
       button,
+      #search,
       select {
         background: #19152a;
         border: 1px solid #47385e;
@@ -107,6 +108,29 @@
         cursor: pointer;
         min-width: 0;
         max-width: 100%;
+      }
+      #filter {
+        margin: 0 0 15px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #search {
+        cursor: text;
+        flex: 1;
+        max-width: 34em;
+        min-width: 0;
+      }
+      #matches {
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (min-width: 801px) {
+        #sprites > div:first-child {
+          position: sticky;
+          align-self: start;
+          top: 12px;
+        }
       }
       button:hover,
       select:hover {
@@ -287,6 +311,10 @@
     </header>
     <nav id="tabs"></nav>
     <main>
+      <div id="filter" role="search">
+        <input type="search" id="search" autocomplete="off" spellcheck="false" />
+        <output for="search" id="matches" aria-live="polite"></output>
+      </div>
       <section id="sprites">
         <div>
           <div class="line">

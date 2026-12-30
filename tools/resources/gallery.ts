@@ -1,11 +1,15 @@
 /** @file 素材包直接从本地 PNG 与 WAV 预览，不请求网络或读取存档。 */
-import { characters, label, spriteLabel, roles } from './names.ts'
+import { finder } from './find.ts'
+import { characters, label, spriteLabel, roles, synonyms } from './names.ts'
 import { matchLocale } from '../../src/engine/i18n.ts'
 import { viewer, type SpriteFile } from './player.ts'
 
 const copy = {
   title: ['创作素材', 'Creator resources', '創作用素材'],
-  sprites: ['角色动画', 'Sprites', 'キャラクター'],
+  sprites: ['角色与物件', 'Sprites', 'キャラと物'],
+  search: ['搜名称、动作、文件名', 'Search name, clip or file', '名前・動作・ファイル名'],
+  voiceSearch: ['搜角色、#编号或文件名', 'Search character, #ID or file', '名前・#番号・ファイル名'],
+  none: ['没有匹配项', 'No matches', '該当なし'],
   effects: ['音效', 'Effects', '効果音'],
   voices: ['对白音节', 'Voice clips', 'セリフ音'],
   tracks: ['循环曲', 'Music', 'ループ曲'],
@@ -68,6 +72,24 @@ const audio = select<HTMLAudioElement>('audio')
 const names = select('#names')
 const library = select('#library')
 const tabs = select('#tabs')
+const index = finder(select<HTMLInputElement>('#search'), select<HTMLOutputElement>('#matches'))
+function alias(id: string) {
+  return [synonyms(id), ...Object.values(data.cast).map((cast) => cast[id])].join(' ')
+}
+function spriteTerms(file: SpriteFile) {
+  const cut = file.name.indexOf('-')
+  return [
+    file.src,
+    file.path,
+    synonyms(file.name.slice(0, cut)),
+    alias(file.name.slice(cut + 1)),
+    ...file.tags.flatMap((tag) => [tag, ...tag.split('-').map(synonyms)]),
+  ].join(' ')
+}
+function soundTerms(clip: Sound) {
+  if (clip.type === 'voices') return clip.src + ' #' + clip.id + ' ' + alias(roles[clip.id!])
+  return clip.src + ' ' + synonyms(clip.type === 'tracks' ? 'track-' + clip.name : clip.name)
+}
 
 function button(label: string, selected: boolean, action: () => void) {
   const item = document.createElement('button')
@@ -125,6 +147,7 @@ function refresh(next: Group) {
   select('#data').hidden = media || mode === 'sprites'
   roster.active(mode === 'sprites')
   if (!media) audio.pause()
+  if (mode === 'sprites') index(mode, names, data.sprites.map(spriteTerms), tr('search'), tr('none'))
   if (media) {
     audio.setAttribute('aria-label', tr(mode))
     const sounds = data.audio.filter((clip) => clip.type === mode)
@@ -141,6 +164,13 @@ function refresh(next: Group) {
         return note(el, (clip.bpm ? clip.bpm + ' BPM · ' : '') + duration)
       }),
     )
+    index(
+      mode,
+      library,
+      sounds.map(soundTerms),
+      tr(mode === 'voices' ? 'voiceSearch' : 'search'),
+      tr('none'),
+    )
   }
   if (mode === 'waves' || mode === 'locales') {
     select('#hint').textContent = tr(mode === 'waves' ? 'waveHint' : 'localeHint')
@@ -149,6 +179,11 @@ function refresh(next: Group) {
         ? data.waves.map((w) => link(w.names[field.value], w.src, w.frames + ' ' + tr('tick')))
         : data.locales.map((pack) => link(pack.name, pack.src, pack.count + ' ' + tr('keys')))),
     )
+    const keys =
+      mode === 'waves'
+        ? data.waves.map((w) => [w.src, ...Object.values(w.names)].join(' '))
+        : data.locales.map((p) => p.src)
+    index(mode, select('#files'), keys, tr('search'), tr('none'))
   }
 }
 
