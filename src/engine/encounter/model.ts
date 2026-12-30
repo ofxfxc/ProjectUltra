@@ -13,6 +13,8 @@ export type WaveFactory = (round: number, combat: Combat, agent?: EnemyAgent) =>
 
 /** @brief 一个练习情境中的选令阶段。按真实出手顺序填写，未指定的空闲队员自动防御。 */
 export interface PracticeTurn {
+  /** @brief 本轮计划开始前调动参战者，使用与正式战斗相同的原子校验。 */
+  lineup?: import('../combat.ts').Deployment
   commands?: readonly Command[]
   /** @brief 攻击时机。省略时按满分，数组按队员原始下标索引。 */
   quality?: number | readonly number[]
@@ -23,6 +25,8 @@ export interface PracticeTurn {
  * @details 从新战斗开始按顺序结算指令，跳过前面回合的弹幕，只模拟最后一回合的攻击。
  */
 export interface PracticeScenario {
+  /** @brief 通过 Encounter.rehearse 启用跳过回合的行动、换阵、选招、离场、阶段与回合事件。 */
+  reactive?: boolean
   name: string
   /** @brief 默认首回合全员防御。 */
   turns?: readonly PracticeTurn[]

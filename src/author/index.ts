@@ -4,7 +4,6 @@ import { inspectRooms } from './rooms.ts'
 import {
   Game,
   practiceCount,
-  practiceArena,
   advanceTime,
   routeActivity,
   engineMessages,
@@ -131,7 +130,7 @@ export function validateProject(project: Project, options: CheckOptions = {}): P
           const host = new Game(project, undefined, undefined, { role: 'practice' })
           try {
             const battle = host.encounter(id)
-            const arena = practiceArena(battle.spec, battle.combat, i, battle.scope)
+            const arena = battle.rehearse(i)
             const limit = Math.min(seconds, arena.duration)
             for (let n = 0; n / 60 < limit && arena.remaining; n++) {
               const dt = Math.min(1 / 60, limit - n / 60)

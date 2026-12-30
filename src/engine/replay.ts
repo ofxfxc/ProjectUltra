@@ -2,7 +2,7 @@
 import { advanceTime, routeActivity, topActivity } from './events/index.ts'
 import type { Plugin } from './plugins.ts'
 import { Game, type Project } from './game.ts'
-import { practiceArena, practiceTop } from './encounter.ts'
+import { practiceTop } from './encounter.ts'
 import type { Arena, Point } from './arena.ts'
 import {
   checkWave,
@@ -49,8 +49,7 @@ export class WaveRun {
       extensions: this.extensions,
     })
     try {
-      const { spec, combat, scope } = this.host.encounter(encounter)
-      this.arena = practiceArena(spec, combat, wave, scope)
+      this.arena = this.host.encounter(encounter).rehearse(wave)
     } catch (error) {
       this.host.dispose()
       throw error

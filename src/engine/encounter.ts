@@ -53,6 +53,7 @@ export {
 import { BattleLineup, type Lineup } from './encounter/lineup.ts'
 export type { Lineup, LineupPoint, LineupTicket, LineupRequest } from './encounter/lineup.ts'
 import { Opposition } from './encounter/opposition.ts'
+import { buildPractice } from './encounter/practice.ts'
 export { practiceArena, practiceCount, practiceName, practiceTop } from './encounter/practice.ts'
 export { composeWaves, createArena } from './encounter/strategy.ts'
 export type { SpeechFrame } from './encounter/speech.ts'
@@ -248,6 +249,25 @@ export class Encounter {
         this.events.emit('battle:round', { battle: this, round: this.round }, this.id)
     })
     this.readouts.publish(this)
+  }
+
+  /** @brief 在一场全新且独立的遭遇上构造练习。支持需要个体行为、换阵和中间回合事件的情境。 */
+  rehearse(index: number) {
+    if (
+      this.story ||
+      this.finished ||
+      this.scope.disposed ||
+      this.stage !== 'command' ||
+      this.combat.plans.length ||
+      this.round
+    )
+      throw new Error('练习需要独立的新遭遇')
+    this.start()
+    return buildPractice(this.spec, this.combat, index, this.scope, {
+      battle: this,
+      lifecycle: this.lifecycle,
+      queue: this.queue,
+    })
   }
 
   /** @brief 释放此战斗注册的临时监听与计时器。 */

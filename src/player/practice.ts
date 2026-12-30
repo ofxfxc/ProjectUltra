@@ -1,7 +1,6 @@
 import {
   routeActivity,
   advanceTime,
-  practiceArena,
   practiceCount,
   practiceTop,
   practiceName,
@@ -49,7 +48,7 @@ export class Practice {
   }
 
   private create(battle: Encounter, index: number) {
-    return practiceArena(battle.spec, battle.combat, index, battle.scope)
+    return battle.rehearse(index)
   }
 
   /** @brief 切换为显式录制或回放，使用该次试跑独立的战斗状态与时钟。 */

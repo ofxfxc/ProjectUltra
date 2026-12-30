@@ -3240,6 +3240,7 @@ export class Encounter {
   injuredParty: readonly number[];
   constructor(spec: EncounterSpec, heroes: Hero[], items?: Item[], notify?: FeedbackSink, i18n?: I18n, retry?: Retry, context?: EncounterContext);
   start(): void;
+  rehearse(index: number): import("./arena.ts").Arena;
   dispose(): void;
   get attacker(): number;
   get meter(): number;
@@ -3354,6 +3355,10 @@ export class Encounter {
 #### `start`
 
 存档验证及宿主赋值之后才派发开始事件。重复调用无效。
+
+#### `rehearse`
+
+在一场全新且独立的遭遇上构造练习。支持需要个体行为、换阵和中间回合事件的情境。
 
 #### `dispose`
 
@@ -4109,10 +4114,15 @@ export type WaveFactory = (round: number, combat: Combat, agent?: EnemyAgent) =>
 
 ```ts
 export interface PracticeTurn {
+  lineup?: import('../combat.ts').Deployment;
   commands?: readonly Command[];
   quality?: number | readonly number[];
 }
 ```
+
+#### `lineup`
+
+本轮计划开始前调动参战者，使用与正式战斗相同的原子校验。
 
 #### `quality`
 
@@ -4130,11 +4140,16 @@ export interface PracticeTurn {
 
 ```ts
 export interface PracticeScenario {
+  reactive?: boolean;
   name: string;
   turns?: readonly PracticeTurn[];
   previous?: WaveReport;
 }
 ```
+
+#### `reactive`
+
+通过 Encounter.rehearse 启用跳过回合的行动、换阵、选招、离场、阶段与回合事件。
 
 #### `turns`
 

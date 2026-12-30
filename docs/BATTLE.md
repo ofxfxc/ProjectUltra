@@ -363,6 +363,28 @@ export function secondTurn(project: Project, id: string) {
 - 系统结算前几轮的指令，跳过前几轮的弹幕、受击和波后反应，只在最后一轮运行敌方策略。依赖上一波接触统计的选招可提供 `previous`。想测试完整的状态变化，请在 [Encounter 连战测试](../tests/live-waves.test.mjs) 中推进所有回合。
 - [双敌检票](../src/example/railway/inspection.ts) 使用相同的两套波次，按回合交换发射者。[守夜人](../src/example/chapter.ts) 前两轮全员攻击，随后防御，进入第 5 回合时剩 72/286 HP，再次使出的钟摆会加速。两者都沿用正式战斗的工厂。
 
+### 复现由事件触发的增援
+
+纯模型的 `practiceArena(spec, combat, index)` 适合只依赖数值的波次。每个 `PracticeTurn` 可以在 `lineup` 声明这一轮下令前的换人。若增援来自行动结果、退场、阶段变化或前一轮的选招，请在情境上开启 `reactive: true`，在**独立**遭遇上调用 `battle.rehearse(index)`。工作台、回放、播放器和预检已经采用这个入口。
+
+```ts
+import { Game, type Project } from 'project-ultra'
+
+export function exercise(source: Project, id: string, index: number) {
+  const game = new Game(source, undefined, undefined, { role: 'practice' })
+  try {
+    const battle = game.encounter(id)
+    const arena = battle.rehearse(index)
+    arena.update(1 / 60, new Set(['left']))
+    return battle.combat.agents.filter((a) => a.active).map((a) => a.id)
+  } finally {
+    game.dispose()
+  }
+}
+```
+
+跳过的回合会派发行动结果、调用每名敌人的决策、执行状态结算和换人，只有最后一轮实际生成弹幕。选令小游戏的结果要填入 `commands` 里的 `data`，依赖前一波命中情况的分支要提供 `previous`。这条路径不模拟被跳过的弹幕接触，也不会替玩家操作菜单。[换阵练习测试](../tests/rehearse.test.mjs)
+
 ## 录制与验证
 
 训练、录制和定位都会加载项目内置插件。工作台开始录制时还会锁定已安装的扩展。文件中只保留按键、指针和结果摘要。要在别的设备复现自定义运动，先在宿主安装同版本扩展。新录制以 60 Hz 采集输入，活动中的确认键也会保留按下边沿。回放定位会重建整段进度，程序化创建的 `WaveRun` 用完后调用 `dispose()`。
