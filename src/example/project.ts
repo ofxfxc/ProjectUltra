@@ -1,4 +1,6 @@
 import { payphone, relayStation, relics } from './relay/station.ts'
+import { headland, tideObjects } from './tide/room.ts'
+import { tidefold } from './tide/scene.ts'
 import { nightline } from './relay/connections.ts'
 import { relay } from './relay/encounter.ts'
 import { angler } from './angler/encounter.ts'
@@ -20,8 +22,8 @@ const bounds = { x: 48, y: 278, w: 672, h: 102 }
 export const project: Project = {
   id: 'ultra-demo-1',
   locales: { ...exampleMessages, ...imports },
-  plugins: [nightline],
-  prefabs: relics,
+  plugins: [nightline, tidefold],
+  prefabs: { ...relics, ...tideObjects },
   armorSlots: 2,
   migrations: [
     (save) => {
@@ -365,5 +367,6 @@ export const project: Project = {
     { ...station.room, follow, facing: 'right' },
     { ...coach.room, follow, facing: 'right' },
     relayStation,
+    headland,
   ],
 }

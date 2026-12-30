@@ -9,9 +9,9 @@ export const foot = 354
 export const stepPlate = { x: 278, y: 301 }
 export const seal = { x: 562, y: 132, width: 20 }
 export const steps = [
-  { id: 'low', x: 300, y: 297, length: 152 },
-  { id: 'middle', x: 419, y: 237, length: 144 },
-  { id: 'upper', x: 529, y: 181, length: 108 },
+  { id: 'low', x: 306, y: 297, length: 176 },
+  { id: 'middle', x: 430, y: 237, length: 174 },
+  { id: 'upper', x: 503, y: 181, length: 118 },
 ]
 export const views: Record<View, CameraPose> = {
   pier: { ...flatView, y: 266, cy: 268, tilt: 0.84, yaw: -0.1, zoom: 0.97 },

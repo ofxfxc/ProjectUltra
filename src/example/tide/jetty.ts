@@ -172,7 +172,23 @@ export function bridge(stage: PixelStage, fold: number, rung: boolean, open: boo
       }
     }
   }
-  if (fold > 0.98) return
+  if (fold > 0.02) {
+    // 关闭时侧面投影是一条竖向的能量闸，阻挡范围与地图格的 x 一致。
+    const screen = new Mason(stage, 'locks')
+    const level = 226 * fold
+    const x = seal.x,
+      y = board.front - 3
+    if (!open) {
+      screen.box(x + 6, y - 5, 0, 8, 8, level, { top: pale, front: 0xc5325a, left: plum, right: ink })
+      screen.facade(x + 8, y + 4, 0, 3, level, 0xff8672)
+      for (let i = 0; i <= 4; i++) {
+        const h = (level * i) / 4
+        screen.box(x, y - 6, h - 2, 20, 12, 9, darkIron)
+        screen.facade(x + 4, y + 8, h, 12, 4, 0xff4669)
+      }
+    }
+    if (fold > 0.98) return
+  }
   const gate = new Mason(stage, 'locks')
   const a = seal.x + seal.width / 2
   gate.ground(a - 10, board.y, 1, 20, board.front - board.y, ink)
