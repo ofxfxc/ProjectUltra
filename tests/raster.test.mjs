@@ -13,7 +13,8 @@ test(
         import {Arena} from './src/engine/index.ts'
         import {rasterize} from './src/player/arena/raster.ts'
         import {drawArena} from './src/player/arena/view.ts'
-        window.ultra={Arena,rasterize,drawArena}
+        import {wrapProjectile,brushes} from './src/player/arena/brushes.ts'
+        window.ultra={Arena,rasterize,drawArena,wrapProjectile,brushes}
       `,
         resolveDir: process.cwd(),
       },
@@ -57,6 +58,18 @@ test(
           return changed
         }
         const circleDiff = difference()
+        let brushCount = 0
+        const stop = window.ultra.wrapProjectile(a.scope, 'seal', ({ c, bullet }) => {
+          c.fillStyle = '#fd58ac'
+          c.fillRect(bullet.x - 10, bullet.y - 10, 20, 20)
+          brushCount++
+        })
+        const one = a.bullets[411]
+        Object.assign(one, { kind: 'seal', x: 130, y: 76 })
+        const mixed = rasterize(c, a, () => {}, undefined, window.ultra.brushes(a.events))
+        const blended = difference()
+        stop()
+        one.kind = 'normal'
         const rect = a.emit({
           x: 42,
           y: 218,
@@ -88,9 +101,24 @@ test(
         })
         rect.warning = 0.2
         const warning = rasterize(c, a, () => {})
-        return { can, circleDiff, rectDiff, rotatedDiff, reject, painted, debug, warning }
+        return {
+          mixed,
+          blended,
+          brushCount,
+          can,
+          circleDiff,
+          rectDiff,
+          rotatedDiff,
+          reject,
+          painted,
+          debug,
+          warning,
+        }
       })
       assert.equal(result.can, 600)
+      assert.equal(result.mixed, 411)
+      assert.equal(result.blended, 0)
+      assert.equal(result.brushCount, 2)
       assert.equal(result.circleDiff, 0)
       assert.equal(result.rectDiff, 0)
       assert.ok(result.rotatedDiff <= 100, result.rotatedDiff + ' pixels at the rotated silhouette')

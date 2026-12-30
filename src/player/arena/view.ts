@@ -1,4 +1,5 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
+import { brushes } from './brushes.ts'
 import { layers } from '../layers.ts'
 import { colorOf, rasterize, threshold } from './raster.ts'
 import { sparks } from './contacts.ts'
@@ -199,13 +200,20 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
       drawUnderlay(c, a)
       layers.graze.draw(a.events, view, () => grazeLayer(c, a, options.drawGraze))
       const custom = layers.projectile.active(a.events)
+      const kinds = brushes(a.events)
       const sprite = (b: Bullet) => {
         if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
+      }
+      const styled = (b: Bullet) => {
+        const brush = kinds?.get(b.kind)
+        if (brush) brush.draw(a.events, { ...view, bullet: b }, () => sprite(b))
+        else sprite(b)
       }
       const single = (b: Bullet) => {
         const r = b.extent
         if (b.x + r < left || b.x - r > right || b.y + r < top || b.y - r > bottom) return
-        if (custom) layers.projectile.draw(a.events, { ...view, bullet: b }, () => sprite(b))
+        if (custom) layers.projectile.draw(a.events, { ...view, bullet: b }, () => styled(b))
+        else if (kinds) styled(b)
         else sprite(b)
         if (b.exposure && b.lit) {
           c.fillStyle = '#fff'
@@ -225,7 +233,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
         (!options.drawBullet || options.customKinds) &&
         a.bullets.length >= threshold
       )
-        rasterize(c, a, single, options.customKinds)
+        rasterize(c, a, single, options.customKinds, kinds)
       else for (const b of a.bullets) single(b)
       drawPowers(c, a)
       sparks(c, a, options.drawContact)

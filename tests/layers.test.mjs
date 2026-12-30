@@ -6,10 +6,12 @@ import {
   styles,
   paintTension,
   PaintLayer,
+  wrapProjectile,
   drawBattle,
   paintInventoryCard,
   DialogueBox,
 } from '../src/player/index.ts'
+import { brushes } from '../src/player/arena/brushes.ts'
 import { drawCast } from '../src/kit/cast.ts'
 import { project } from '../src/example/project.ts'
 
@@ -296,4 +298,58 @@ test('对话肖像和背包使用同一原画接口。翻页不产生新的逻�
   assert.equal(c.nesting, 0)
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
+})
+
+test('定向弹体画笔按总线、类别和优先级隔离，装饰、报错、注销不污染默认绘制', () => {
+  const bus = new EventBus(),
+    other = new EventBus(),
+    root = new EventScope(bus, 'rig'),
+    short = root.fork()
+  const trace = []
+  const draw = () => {
+    const original = () => trace.push('base')
+    const layer = brushes(bus)?.get('pin')
+    if (layer) layer.draw(bus, { c: canvas() }, original)
+    else original()
+  }
+  assert.throws(() => wrapProjectile(root, '', () => {}), TypeError)
+  const remove = wrapProjectile(root, 'pin', (_, next) => {
+    trace.push('in')
+    next()
+  })
+  wrapProjectile(
+    short,
+    'pin',
+    (_, next) => {
+      trace.push('out')
+      next()
+    },
+    3,
+  )
+  wrapProjectile(short, 'bar', () => assert.fail())
+  assert.equal(brushes(other), undefined)
+  draw()
+  short.dispose()
+  assert.equal(brushes(bus).size, 1)
+  draw()
+  const clear = wrapProjectile(
+    root,
+    'pin',
+    () => {
+      throw Error('broken')
+    },
+    9,
+  )
+  draw()
+  draw()
+  assert.equal(bus.diagnostics.issues.length, 1)
+  clear()
+  remove()
+  remove()
+  assert.equal(brushes(bus), undefined)
+  draw()
+  assert.deepEqual(trace, ['out', 'in', 'base', 'in', 'base', 'in', 'base', 'in', 'base', 'base'])
+  root.dispose()
+  wrapProjectile(root, 'pin', () => {})
+  assert.equal(brushes(bus), undefined)
 })

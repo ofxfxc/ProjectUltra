@@ -119,6 +119,7 @@ export function rasterize(
   a: Arena,
   single: (b: Bullet) => void,
   customKinds?: readonly string[],
+  brushes?: ReadonlyMap<string, unknown>,
 ) {
   const { left, top, right, bottom } = a.box
   const x = Math.floor(left),
@@ -157,7 +158,8 @@ export function rasterize(
       b.kind === 'pulse' ||
       b.shape?.type === 'capsule' ||
       (b.shape ? b.extent > 48 || b.shape.width % 2 !== 0 || b.shape.height % 2 !== 0 : b.radius > 16) ||
-      customKinds?.includes(b.kind)
+      customKinds?.includes(b.kind) ||
+      brushes?.has(b.kind)
     ) {
       flush(i)
       single(b)
