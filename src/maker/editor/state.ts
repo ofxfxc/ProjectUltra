@@ -1,5 +1,5 @@
 /** @file 编辑选区、历史与保存。不会把输入框、播放器等 DOM 对象序列化。 */
-import { eighthBell } from '../examples/bell.ts'
+import type { Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
 import type { Draft } from '../project/draft.ts'
@@ -32,19 +32,16 @@ export class Session {
   readonly board = new Board()
   readonly sample = new LookSample()
   private readonly primary = new History(initial())
-  private copy?: History
-  private separate = false
+  readonly copies = new Map<Example, History>()
+  private selected?: Example
+  get example() {
+    return this.selected
+  }
   get temporary() {
-    return this.separate
-  }
-  get hasCopy() {
-    return !!this.copy
-  }
-  get copyTitle() {
-    return this.copy?.draft.lines[this.draft.locale].title
+    return !!this.selected
   }
   get history() {
-    return this.separate ? this.copy! : this.primary
+    return this.selected ? this.copies.get(this.selected)! : this.primary
   }
   pane: Pane = 'story'
   target: Target = 'spawn'
@@ -88,12 +85,16 @@ export class Session {
   }
 
   /** @brief 范例和原稿各有一套撤销记录和试玩档。只在首次进入时生成范例，临时副本不进浏览器缓存。 */
-  swap() {
+  swap(item?: Example) {
     this.history.split()
-    this.copy ??= new History(eighthBell(this.draft.locale))
-    this.separate = !this.separate
+    if (item && !this.copies.has(item))
+      this.copies.set(item, new History(item.create(this.draft.locale)))
+    this.selected = item
     this.selectStory()
-    if (this.temporary && this.draft.pieces?.length) {
+    if (item && this.draft.map.ground) {
+      this.pane = 'map'
+      this.board.floor.editing = true
+    } else if (item && this.draft.pieces?.length) {
       this.pane = 'map'
       this.board.id = this.draft.pieces[0].id
     }

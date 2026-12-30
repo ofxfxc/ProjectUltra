@@ -1,5 +1,9 @@
 /* 临时副本与作者原稿始终可辨。 */
-#sample-open {
+#examples {
+  display: grid;
+  gap: 6px;
+}
+#examples button {
   width: 100%;
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr) auto auto;
@@ -10,22 +14,22 @@
   border-color: #28535c;
   color: var(--ink);
 }
-#sample-open:hover {
+#examples button:hover {
   border-color: var(--a);
   background: #142831;
 }
-#sample-open b,
-#sample-open span:last-child {
+#examples button b,
+#examples button span:last-child {
   color: var(--a);
   font-weight: 500;
   font-size: 14px;
 }
-#sample-name {
+#examples span[id] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#sample-mark {
+#examples canvas {
   width: 46px;
   image-rendering: pixelated;
 }
@@ -53,16 +57,16 @@
   border-color: #83633a;
 }
 @media (max-width: 400px) {
-  #sample-open {
+  #examples button {
     grid-template-columns: 34px minmax(0, 1fr) auto auto;
     gap: 4px;
     font-size: 13px;
     padding-right: 6px;
   }
-  #sample-open b {
+  #examples button b {
     font-size: 12px;
   }
-  #sample-mark {
+  #examples canvas {
     width: 34px;
   }
   #sample-bar {

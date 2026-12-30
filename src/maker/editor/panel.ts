@@ -12,7 +12,7 @@ import {
   type Score,
 } from '../project/draft.ts'
 import { button, el, options, select, setText, translate } from './dom.ts'
-import { bellLines } from '../examples/bell-lines.ts'
+import { shelfPanel } from './shelf-panel.ts'
 import { PlacementUI } from './placement.ts'
 import { LookEditor } from './look-editor.ts'
 import { changeWave } from '../project/tactics.ts'
@@ -124,12 +124,14 @@ export class Panel {
   readonly look: LookEditor
   readonly rules: RulePanel
   readonly matrix: Matrix
+  private readonly shelf: () => void
   private readonly placement: PlacementUI
   private readonly book: Session
   private readonly sync: (() => void)[] = []
   private readonly numbers: (() => void)[] = []
   constructor(s: Session) {
     this.book = s
+    this.shelf = shelfPanel(s)
     this.look = new LookEditor(s)
     this.rules = new RulePanel(s)
     this.matrix = new Matrix(s)
@@ -244,14 +246,7 @@ export class Panel {
     el('name').title = title
     button('undo').disabled = !s.history.canUndo
     button('redo').disabled = !s.history.canRedo
-    const open = button('sample-open')
-    open.hidden = s.temporary
-    open.title = t('copy.tip')
-    open.setAttribute('aria-description', open.title)
-    el('sample-bar').hidden = !s.temporary
-    const exampleTitle = s.copyTitle || bellLines[d.locale].title
-    setText(el('sample-name'), exampleTitle)
-    setText(el('sample-action'), t(s.hasCopy ? 'copy.resume' : 'copy.open'))
+    this.shelf()
     el('cache').parentElement!.classList.toggle('warning', !s.saved && !s.temporary)
     setText(el('cache'), t(s.temporary ? 'copy.temp' : s.saved ? 'saveOk' : 'noSave'))
   }

@@ -2,7 +2,7 @@
 import { dropDraft } from './drop.ts'
 import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
-import { eighthBell } from '../examples/bell.ts'
+import { shelf, type Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
 import { gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
 import { button, el, input, setText } from './dom.ts'
@@ -79,23 +79,24 @@ export function files(s: Session, kit: Kit, settle: () => void) {
       send(s.draft.id + '-look.mjs', lookModule(s.draft), 'text/javascript;charset=utf-8')
   }
   // 附件跟随各自的草稿。切换时仅交换引用，创作页不执行作者的 JS。
-  let other: typeof modules.files = []
-  function swap() {
+  const bundles = new WeakMap<Session['history'], typeof modules.files>()
+  function swap(item?: Example) {
     settle()
     pending++
     el('note').hidden = true
-    const current = [...modules.files]
-    modules.reset(other)
-    other = current
-    s.swap()
-    button(s.temporary ? 'sample-back' : 'sample-open').focus()
+    const old = s.example
+    bundles.set(s.history, [...modules.files])
+    s.swap(item)
+    modules.reset(bundles.get(s.history))
+    button(item ? 'sample-back' : old!.id + '-open').focus()
   }
-  button('sample-open').onclick = button('sample-back').onclick = swap
+  for (const item of shelf) button(item.id + '-open').onclick = () => swap(item)
+  button('sample-back').onclick = () => swap()
   button('sample-reset').onclick = () => {
-    if (!s.temporary) return
+    if (!s.example) return
     pending++
     modules.reset()
-    s.replace(eighthBell(s.draft.locale))
+    s.replace(s.example.create(s.draft.locale))
   }
   button('new').onclick = () => {
     pending++

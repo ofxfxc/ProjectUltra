@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { importFile } from '../src/maker/files.ts'
+import { bowlOfMoonlight } from '../src/maker/examples/moon.ts'
 import { eighthBell } from '../src/maker/examples/bell.ts'
 
 export async function exampleCopy(page) {
@@ -72,6 +73,34 @@ export async function exampleCopy(page) {
   await state('edit/story')
   assert.equal(await title(), '晴天修船')
   assert.equal(await page.textContent('#sample-name'), '九声')
+  assert.equal(await page.textContent('#modules-list code'), 'primary.mjs')
+
+  // 从第二部作品落笔、导出再还原，不串用主稿或另一副本的附件和撤销记录。
+  await hit('moon-open')
+  await state('edit/map')
+  assert.ok(await page.isVisible('#floor-studio'))
+  assert.equal(await page.locator('#modules-list code').count(), 0)
+  await hit('export')
+  const [moon] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('dialog [data-download=html]'),
+  ])
+  const second = importFile(await readFile(await moon.path(), 'utf8'))
+  assert.notEqual(second.id, draft.id)
+  assert.deepEqual(second, bowlOfMoonlight('zh-CN', second.id))
+  await tab('story')
+  await page.fill('#edit-title', '汤摊')
+  await hit('sample-back')
+  assert.equal(await page.textContent('#moon-name'), '汤摊')
+  assert.equal(await page.textContent('#sample-name'), '九声')
+  await hit('moon-open')
+  await hit('sample-reset')
+  await state('edit/story')
+  assert.equal(await title(), second.lines['zh-CN'].title)
+  await hit('undo')
+  assert.equal(await title(), '汤摊')
+  await hit('sample-back')
+  assert.deepEqual(await cache(), main)
   assert.equal(await page.textContent('#modules-list code'), 'primary.mjs')
   await hit('undo')
   assert.equal(await title(), original)

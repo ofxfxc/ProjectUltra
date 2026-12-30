@@ -9,8 +9,7 @@ import { send } from './download.ts'
 
 /** @brief 试玩时展示当前回放，退出后显示手动保留的版本。原稿和范例相互隔离。 */
 export class RunPanel {
-  private readonly main = new Takes()
-  private readonly copy = new Takes()
+  private readonly banks = new WeakMap<Session['history'], Takes>()
   private readonly root = el('rehearsal')
   private readonly issue = el('run-error')
   private readonly cue = select('run-cue')
@@ -59,7 +58,12 @@ export class RunPanel {
   }
 
   private get bank() {
-    return this.book.temporary ? this.copy : this.main
+    const key = this.book.history
+    const existing = this.banks.get(key)
+    if (existing) return existing
+    const bank = new Takes()
+    this.banks.set(key, bank)
+    return bank
   }
 
   get stored() {

@@ -1,5 +1,5 @@
 /** @file 一幕剧场。可选的浏览器创作页，玩家版不引入编辑器和 ZIP 依赖。 */
-import { drawEnemy, drawFixture } from '../kit/index.ts'
+import { drawEnemy } from '../kit/index.ts'
 import { fitPixels, type Player } from '../player/index.ts'
 import { matchLocale } from '../engine/index.ts'
 import { languages } from './project/draft.ts'
@@ -21,9 +21,6 @@ document.fonts.add(font)
 const mark = el<HTMLCanvasElement>('mark').getContext('2d')!
 mark.scale(0.45, 0.45)
 drawEnemy(mark, 0, 142, 113, 1.9, 0)
-drawFixture(el<HTMLCanvasElement>('sample-mark').getContext('2d')!, 'flower', 32, 48, 0.34, {
-  active: true,
-})
 const book = new Session()
 const lang = new URLSearchParams(location.search).get('lang')
 if (lang) {
