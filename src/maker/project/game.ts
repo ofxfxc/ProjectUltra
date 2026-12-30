@@ -20,6 +20,7 @@ import { settleBattles } from './settlement.ts'
 import { ensemble } from './ensemble.ts'
 import { fieldText, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
+import { speechPanels } from './speech-panel.ts'
 import { stageBlocking } from './blocking.ts'
 import { battleCircuit } from './circuit.ts'
 import { remarks } from './reactions.ts'
@@ -63,6 +64,8 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (pieces.length) plugins.push(scenePieces(draft))
   if (places.some(([, page]) => page.lens)) plugins.push(lensPlan(draft))
   if (places.some(([, page]) => page.logic?.length)) plugins.push(roomLogic(draft))
+  const panels = speechPanels(pieces)
+  if (panels) plugins.push(panels)
   const scenes = storyboards(pieces, draft.art)
   if (scenes) plugins.push(scenes)
   if (pieces.some(pinned)) plugins.push(attachments(draft))

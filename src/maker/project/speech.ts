@@ -1,4 +1,5 @@
 /** @file 可编排的地图对白。条件和动作同样适用于整行、某个选项或无声事件。 */
+import { readSpeechStyle, type SpeechStyle } from './speech-style.ts'
 import { readReel, type Reel } from './reel.ts'
 import { patchKeys, type PatchKey } from './ground.ts'
 import { ranges } from './limits.ts'
@@ -38,6 +39,8 @@ export interface Speech extends Decision {
   face?: (typeof speakers)[number] | `portrait/${string}`
   /** @brief 表情由头像的 face.<名称> 和 face.<名称>.talk 动作决定。 */
   expression?: string
+  /** @brief 同一行台词和回答附言复用这份样式。 */
+  panel?: SpeechStyle
   answers?: Answer[]
   /** @brief 等待本行确认前播放的分镜。跳过时不会自动提交本行。 */
   reel?: Reel
@@ -156,6 +159,7 @@ export function readSpeech(value: unknown, at: string): Speech[] {
       )
       line.expression = row.expression
     }
+    if (row.panel !== undefined) line.panel = readSpeechStyle(row.panel, label + '.panel')
     if (row.reel !== undefined) line.reel = readReel(row.reel, label + '.reel')
     if (row.answers !== undefined) line.answers = answers(row.answers, label + '.answers')
     if (mark(row, 'auto', label)) {

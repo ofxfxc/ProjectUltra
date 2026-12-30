@@ -32,6 +32,8 @@ function sample(line: Speech, answer = -1): Speech {
     speed,
     face,
     manner,
+    expression: line.expression,
+    panel: line.panel,
     text: reply ?? text,
     ...(!reply && line.answers ? { answers: line.answers.map((a) => ({ text: a.text })) } : {}),
   }
