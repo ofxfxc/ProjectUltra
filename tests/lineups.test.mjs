@@ -398,3 +398,57 @@ test('战斗暂存可按来源取消或改写，后置记录保留真实来源�
   assert.equal(stageSignal(b, 'B', 'toggle'), undefined)
   g.dispose()
 })
+
+test('在真实波次擦弹，标记先传给角色的选招记忆。剧情胜利时才出现在地图', async () => {
+  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  for (const veto of [false, true]) {
+    const { d, id, role } = script()
+    const seed = {
+      ...newCue('fire', []),
+      id: 'seed',
+      repeat: 1,
+      count: 1,
+      x: 56,
+      y: 50,
+      speed: 0,
+      warning: 0,
+      size: 10,
+    }
+    const mark = {
+      ...newCue('mark', []),
+      id: 'chime',
+      send: { channel: 'O', write: 'on' },
+      when: { from: 'seed', on: 'graze', limit: 1, age: 0, consume: true },
+    }
+    for (const w of d.waves) w.chart = { duration: 700, grid: false, cues: [seed, mark] }
+    const g = new Game(makeGame(readDraft(d)))
+    enter(g, id)
+    const b = g.battle
+    const attempts = [],
+      staged = []
+    g.events.on('user:pier.cue', (e) => {
+      if (e.target !== 'chime') return
+      attempts.push(e.data)
+      if (veto) e.cancel()
+      else e.data.cue.send.channel = 'P'
+    })
+    g.events.on('user:pier.staged', ({ data }) => staged.push(data))
+    turn(g, defend, defend)
+    assert.equal(attempts.length, 1)
+    assert.equal(attempts[0].origin, 1)
+    assert.equal(attempts[0].source, 0)
+    assert.equal(staged.length, veto ? 0 : 1)
+    if (!veto) {
+      assert.equal(staged[0].source, role)
+      assert.equal(staged[0].move, 'chart/0/chime')
+    }
+    assert.equal(b.combat.agents[0].memory.get(wire('P')), !veto)
+    assert.equal(g.world.has(wire('P')), false)
+    win(g, true)
+    assert.equal(g.world.has(wire('P')), !veto)
+    assert.equal(g.world.has(wire('O')), false)
+    assert.equal(mark.send.channel, 'O')
+    assert.equal(g.diagnostics.issues.length, 0)
+    g.dispose()
+  }
+})

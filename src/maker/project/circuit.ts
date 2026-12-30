@@ -1,5 +1,8 @@
 /** @file 战斗沿用场景信号。选招记录各自独立，共享开关只在剧情战斗胜利时提交。 */
 import type { EnemyAgent, Encounter, Plugin } from '../../engine/index.ts'
+import { sfx } from '../../player/index.ts'
+import type { ChartEvent } from './chart/events.ts'
+import { soundKeys } from './chart/model.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
@@ -82,6 +85,7 @@ export function rulebooks(draft: Draft) {
 /** @brief 按编队顺序处理已被采纳的招式。试战、重试与失败不会修改地图。 */
 export function battleCircuit(draft: Draft): Plugin {
   const tables = rulebooks(draft)
+  const markers = draft.waves.some((w) => w.chart?.cues.some((c) => c.kind === 'mark' && c.enabled))
   return {
     id: 'pier/circuit',
     api: 1,
@@ -95,6 +99,31 @@ export function battleCircuit(draft: Draft): Plugin {
           for (const [channel, value] of values) agent.memory.set(wire(channel), value)
         }
         battle.combat.agents.forEach(copy)
+        // 只有真实对局接收标记。拖动时间轴和验算回放可读取同一事件，不能发声音或提交剧情。
+        if (markers && api.game.role !== 'practice')
+          scope.on('user:pier.cued', ({ data }) => {
+            const e = data as ChartEvent | undefined
+            const mark = e?.cue
+            if (
+              !e ||
+              e.result !== 'applied' ||
+              !e.arena ||
+              e.arena !== battle.arena ||
+              mark?.kind !== 'mark'
+            )
+              return
+            if (mark.sound !== 'none' && soundKeys.includes(mark.sound)) sfx(mark.sound)
+            if (!mark.send || e.source === undefined) return
+            const owner = battle.combat.agents[e.source]
+            if (owner)
+              stageSignal(
+                battle,
+                mark.send.channel,
+                mark.send.write,
+                owner.id,
+                'chart/' + e.wave + '/' + mark.id,
+              )
+          })
         scope.on('enemy:enter', ({ data }) => {
           if (data.battle === battle) copy(data.agent)
         })
