@@ -106,3 +106,31 @@ test('房间和插件可用同一段乐谱切换编配，失效的编配规则�
   assert.equal(resolve(), song)
   game.dispose()
 })
+
+test('每首内置曲都能按角色接管声部，循环重用同一份谱', async () => {
+  const { tempo, sceneLoop } = await import('../src/player/index.ts')
+  assert.equal(Object.keys(tempo).length, 7)
+  for (const id of Object.keys(tempo)) {
+    const song = sceneLoop(id)
+    assert.equal(sceneLoop(id), song)
+    const parts = ['air', 'answer', 'bass', 'lead']
+    if (id !== 'quiet') parts.push('pulse')
+    assert.deepEqual(Object.keys(song.mix).sort(), parts)
+    assert.equal(song.lines.length, 256)
+    assert.ok(song.lines.every((line) => line.length <= 32))
+    assert.equal(song.bpm, tempo[id])
+    const muted = arrangeLoop(song, Object.fromEntries(parts.map((p) => [p, 0])))
+    for (let i = 0; i < 256; i++)
+      playLoop(
+        {
+          play() {
+            assert.fail('muted ' + id)
+          },
+        },
+        muted,
+        i,
+        0,
+      )
+  }
+  assert.throws(() => sceneLoop('constructor'))
+})

@@ -1,6 +1,6 @@
 /** @file 共享的 Web Audio 播放器。用户手势触发前不会创建音频设备。 */
 import { cooldown, effect, voiceBank, type Cue } from './sound/effects.ts'
-import { playStep, tempo, isBand, sceneLoop, type MusicScene } from './sound/music.ts'
+import { tempo, sceneLoop, type MusicScene } from './sound/music.ts'
 import { advanceLoop, isScore, playLoop, validateTone } from './sound/program.ts'
 export {
   composeLoop,
@@ -72,19 +72,15 @@ function stopClock() {
 function schedule() {
   if (!ready() || !context || !buses || scene === 'off') return
   const track = scene
-  if (typeof track !== 'string' && !isScore(track)) return
+  if (!isScore(track)) return
   const now = context.currentTime
-  const pattern = typeof track !== 'string'
-  const seconds = pattern ? track.unit : 15 / tempo[track],
-    steps = pattern ? track.steps : 256,
-    repeatFrom = pattern ? track.repeatFrom : 0
+  const { unit: seconds, steps, repeatFrom } = track
   if (next < now) {
     step = advanceLoop(step, Math.floor((now - next) / seconds), steps, repeatFrom)
     next = now + 0.008
   }
   while (next < now + 0.11) {
-    if (pattern) playLoop(buses.score, track, step, next)
-    else playStep(buses.score, track, step, next)
+    playLoop(buses.score, track, step, next)
     step = advanceLoop(step, 1, steps, repeatFrom)
     next += seconds
   }
@@ -165,10 +161,11 @@ export function sfx(cue: Cue, voice = 0): void {
  * @param value 内置曲名、off、分声部乐谱或已解码的循环音轨。可在首次手势前预选。
  */
 export function music(value: Score): void {
-  if (typeof value === 'string' && value !== 'off' && isBand(value)) value = sceneLoop(value)
+  if (typeof value === 'string' && value !== 'off') {
+    if (!Object.hasOwn(tempo, value)) throw new TypeError('无效的场景音轨')
+    value = sceneLoop(value)
+  }
   if (scene === value) return
-  if (typeof value === 'string' && value !== 'off' && !Object.hasOwn(tempo, value))
-    throw new TypeError('无效的场景音轨')
   // 同一时间轴的另一份编配仅影响此后调度的音符，已经起音的尾音自然衰减。
   if (isScore(value) && isScore(scene) && value.lines === scene.lines) {
     scene = value

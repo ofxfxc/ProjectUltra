@@ -1,6 +1,6 @@
 /** @file 七首原创芯片乐。每拍分为四步，16 小节一循环。 */
 import type { Bus, Tone } from './synth.ts'
-import { composeLoop, playLoop, type SynthScore } from './program.ts'
+import { composeLoop, playLoop, type WriteTone, type SynthScore } from './program.ts'
 import { fair } from './fair.ts'
 import { clatter } from './clatter.ts'
 import { ascent } from './ascent.ts'
@@ -326,7 +326,10 @@ function drums(bus: Pick<Bus, 'play'>, t: number, beat: number, bar: number, tra
  * @param time Web Audio 上下文的绝对起音时刻。
  */
 export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, time: number) {
-  if (isBand(track)) return playLoop(bus, sceneLoop(track), step % 256, time)
+  playLoop(bus, sceneLoop(track), step % 256, time)
+}
+type Part = 'bass' | 'pulse' | 'air' | 'lead' | 'answer'
+function classic(at: WriteTone, track: Classic, step: number) {
   const beat = step % 16,
     bar = Math.floor(step / 16) % 16
   const chord = harmony[track][bar]
@@ -336,6 +339,7 @@ export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, tim
     boss = track === 'boss'
   const pitch = (degree: number) => chord[degree % 4] + Math.floor(degree / 4) * 12
   function note(
+    part: Part,
     wave: Tone[0],
     midi: number,
     gate: number,
@@ -345,32 +349,32 @@ export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, tim
     attack = 0.005,
   ) {
     const f = hz(midi)
-    bus.play(time, [wave, f, f, gate * unit, peak, delay * unit, pan, attack])
+    at(step, part, [wave, f, f, gate * unit, peak, delay * unit, pan, attack])
   }
-  if (!quiet) drums(bus, time, beat, bar, track)
+  if (!quiet) drums({ play: (_, tone) => at(step, 'pulse', tone) }, 0, beat, bar, track)
   if (world || quiet) {
     if (beat === 0) {
-      note('triangle', chord[0], quiet ? 18 : 9, 0.17)
+      note('bass', 'triangle', chord[0], quiet ? 18 : 9, 0.17)
       for (let j = 1; j < 4; j++)
-        note('sine', chord[j] + 12, quiet ? 24 : 16, 0.065, (j - 2) * 0.61, j * 0.11, 0.24)
+        note('air', 'sine', chord[j] + 12, quiet ? 24 : 16, 0.065, (j - 2) * 0.61, j * 0.11, 0.24)
     }
-    if (world && beat === 9) note('triangle', chord[2], 6, 0.104)
+    if (world && beat === 9) note('bass', 'triangle', chord[2], 6, 0.104)
     if ([1, 6, 10, 14].includes(beat) && (!quiet || beat === 6 || beat === 14)) {
       const n = pitch([2, 0, 3, 1][Math.floor(beat / 4)]) + 12
-      note('triangle', n, quiet ? 8 : 4, quiet ? 0.048 : 0.067, beat % 3 === 0 ? -0.46 : 0.46)
+      note('air', 'triangle', n, quiet ? 8 : 4, quiet ? 0.048 : 0.067, beat % 3 === 0 ? -0.46 : 0.46)
     }
   } else {
     const accents = boss ? [0, 2, 3, 6, 8, 10, 11, 14] : [0, 3, 6, 8, 11, 14]
     if (accents.includes(beat)) {
       const n = beat === 6 || beat === 14 ? chord[2] : chord[0] + (beat === 3 || beat === 11 ? 12 : 0)
-      note('triangle', n, 3.6, 0.191)
-      note('chip', n, 2.6, 0.061)
+      note('bass', 'triangle', n, 3.6, 0.191)
+      note('bass', 'chip', n, 2.6, 0.061)
     }
     if (beat % 2 === 1 || (bar % 4 === 3 && beat >= 12)) {
       const n = pitch([0, 2, 1, 3, 4, 3, 1, 2][Math.floor(beat / 2)]) + 12
-      note('chip', n, 1.8, 0.048, beat % 4 === 1 ? -0.38 : 0.38)
+      note('air', 'chip', n, 1.8, 0.048, beat % 4 === 1 ? -0.38 : 0.38)
     }
-    if (boss && beat % 4 === 0) note('sawtooth', chord[2] + 12, 2, 0.032, 0.2)
+    if (boss && beat % 4 === 0) note('air', 'sawtooth', chord[2] + 12, 2, 0.032, 0.2)
   }
   const phrase = lead[track][(bar + (bar >= 8 ? 3 : 0)) % 8]
   for (const [offset, degree, gate] of phrase) {
@@ -378,15 +382,15 @@ export function playStep(bus: Pick<Bus, 'play'>, track: Track, step: number, tim
     const n = pitch(degree) + 24
     const attack = quiet ? 0.039 : 0.007
     const wave = quiet ? 'sine' : world ? 'triangle' : boss ? 'square' : 'chip'
-    note(wave, n, gate * 1.6, boss ? 0.063 : 0.118, -0.09, 0, attack)
-    if (!quiet) note('triangle', n - 12, gate * 1.35, 0.069, 0.14)
-    note('sine', n, gate * 1.36, 0.039, 0.42, world || quiet ? 3 : 2)
+    note('lead', wave, n, gate * 1.6, boss ? 0.063 : 0.118, -0.09, 0, attack)
+    if (!quiet) note('lead', 'triangle', n - 12, gate * 1.35, 0.069, 0.14)
+    note('answer', 'sine', n, gate * 1.36, 0.039, 0.42, world || quiet ? 3 : 2)
     if (bar >= 8 && offset === phrase[0][0])
-      note('triangle', pitch((degree + 2) % 4) + 24, gate * 2, 0.045, -0.47, 1)
+      note('answer', 'triangle', pitch((degree + 2) % 4) + 24, gate * 2, 0.045, -0.47, 1)
   }
 }
 
-export function isBand(track: Track): track is Group {
+function isBand(track: Track): track is Group {
   return Object.hasOwn(band, track)
 }
 const compiled = new Map<Track, SynthScore>()
@@ -401,7 +405,7 @@ export function sceneLoop(track: Track): SynthScore {
     ? band[track](bpm)
     : composeLoop({ bpm, steps: 256 }, (at) => {
         for (let i = 0; i < 256; i++) {
-          playStep({ play: (_, tone) => at(i, tone[0], tone) }, track, i, 0)
+          classic(at, track, i)
         }
       })
   compiled.set(track, song)
