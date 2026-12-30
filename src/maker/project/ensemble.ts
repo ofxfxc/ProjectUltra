@@ -25,7 +25,9 @@ function conductor(d: Draft, cast: ReturnType<typeof members>) {
       const score = d.waves[row.wave]
       const w = row === leader ? score : { ...score, mode: field.mode, tilt: 0 }
       const wave =
-        w === score && !part.shift && part.direction === 'right' ? row.wave : scoreWave(w, part)
+        w === score && !part.shift && part.direction === 'right'
+          ? row.wave
+          : scoreWave(w, part, row === leader, row.wave)
       return { ...row, wave, ...(part.delay ? { delay: (row.delay ?? 0) + part.delay / 1000 } : {}) }
     })
   }
@@ -45,7 +47,7 @@ export function ensemble(draft: Draft, id = firstBattle): EncounterSpec {
     ...(tp === undefined ? {} : { tp }),
     menu: menuFor(d),
     waveNames: d.waves.map(() => '@rain'),
-    waves: d.waves.map((w) => scoreWave(w)),
+    waves: d.waves.map((w, i) => scoreWave(w, undefined, true, i)),
     enemies: cast.map(({ key, role }) => ({
       id: key,
       seed: ((Number(key.slice(6)) + 1) * 2654435761) >>> 0,
