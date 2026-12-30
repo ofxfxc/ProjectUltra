@@ -695,3 +695,5 @@ export {
   type SpriteRequest,
   type SpriteSample,
 } from './sprite-art.ts'
+export { walkingPoses, enemyPoses, spriteCostume, type Costume } from './costume.ts'
+export { applyArt, type CostumeView, type CostumeOptions } from './wardrobe.ts'
