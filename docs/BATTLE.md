@@ -176,7 +176,7 @@ export const usher: Enemy = {
 
 ### 调整侧边 TP 条
 
-可在 `Skin.gauge` 放一个 `TensionStyle`。`x` 和 `y` 定位槽，`width` 和 `height` 设置宽高，左侧留 36 像素给标题与读数。`enter: 0` 立即出现。`dark`、`fill`、`full`、`cost`、`shortfall` 和 `reserved` 分别设置暗战、正常、满值、消耗预览、不足与预留的颜色。`meterOnly` 可隐藏数字。也可以在对局中替换。
+可在 `Skin.gauge` 放一个 `TensionStyle`。`x` 和 `y` 定位槽，`flow` 选择填充方向，默认 `up`，也可以设为 `down`、`right` 或 `left`。`width` 是厚度，`height` 是长度。把竖条改成横条时，数值和标题仍然正立。竖条的侧标预留 36 像素，横条的侧标至少留 88 像素。靠近画面边缘时，读数会自动移到有空位的一侧。`enter: 0` 立即出现。`dark`、`fill`、`full`、`cost`、`shortfall` 和 `reserved` 分别设置暗战、正常、满值、消耗预览、不足与预留的颜色。`meterOnly` 可隐藏数字。也可以在对局中替换。
 
 ```ts
 import type { Encounter } from 'project-ultra'
@@ -199,6 +199,30 @@ export function meter(b: Encounter) {
 ```
 
 `v.amount` 按日志回放，`v.front` 和 `v.trail` 是快慢两条动画进度。可直接用这三个数画自己的能量装置。存档和实际扣费只看战斗模型。
+
+![向右充能的 TP 槽](images/tp-right.png)
+
+下面把一个阈值记号放在 40 TP 处，并在本回合即将消耗的区间上方画一条白线。把 `right` 换成 `left`，试试消耗区间会怎么变。`tensionPoint` 返回前沿的中心，`tensionRange` 给出两个读数之间的矩形。它们也能用于入场中的槽体。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { layers, styles, tensionPoint, tensionRange } from 'project-ultra/player'
+
+export function ticketGauge(b: Encounter) {
+  const life = b.scope.fork()
+  styles.gauge.patch(life, s => ({ ...s, flow: 'right', x: 28, y: 10, height: 260 }))
+  layers.gaugeFill.wrap(life, ({ c, layout, readout }, next) => {
+    next()
+    const p = tensionPoint(layout, 40)
+    const end = readout.available
+    const cost = tensionRange(layout, end - readout.cost, end)
+    c.fillStyle = '#fff'
+    c.fillRect(p.x - 1, p.y - 4, 2, 8)
+    c.fillRect(cost.x, cost.y - 2, cost.w, 2)
+  })
+  return () => life.dispose()
+}
+```
 
 ### 改变 TP 又能让玩家反悔
 
@@ -264,6 +288,35 @@ export function hidden(life: EnemyLife) {
 [目标行与命中测试](../tests/targets.test.mjs) · [独立界面组件](../src/player/battle/targets.ts)
 
 指针使用 `menuHit(battle, { x, y })`，可得到选项索引、`'previous'`、`'next'`、`'back'` 或 `undefined`。表头里的返回和翻页跟着表格移动。作者改过坐标的选项优先命中，点在状态条上也能选中同一行。
+
+### 选敌时试算这一轮
+
+![三行各自假设选中该敌人。斜线表示预计减少的部分，第三行显示 88 到 65](images/forecast.png)
+
+在「外观 → 选敌」打开试算。`forecast: 'focused'` 只算光标所在行。`'candidates'` 把每一行分别当成这次的目标。图中三行都有斜线，选定后仍然只打一个。`'hidden'` 关闭自动试算，也是默认值。自定义 `gainColor`、`lossColor` 可以改变斜纹颜色。读数只显示色条时不生成数字说明，隐藏情报时移除 HP 与饶恕的预估、刻度和说明。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function advise(b: Encounter) {
+  return styles.target.patch(b.scope, (s, { target }) => ({
+    ...s,
+    forecast: target.side === 'enemy' ? 'candidates' : 'focused',
+    lossColor: '#ff795d',
+    gainColor: '#abffea',
+  }))
+}
+
+export function currentChoice(b: Encounter) {
+  const preview = b.previewTarget()
+  return preview?.steps.map(step => step.action)
+}
+```
+
+自己做 HUD 时，`Encounter.previewTarget()` 在选敌页读取当前项，也可以传入另一行的选项。直接操作指令时用 `Combat.previewTurn(command, quality)`。两者在阵容副本上结算已经选择的指令和这一项。默认假设全部攻击正中。尚未决定的队友指令和接下来的敌方攻击都不在估计范围内。
+
+脚本决定的反应可能写入进度。遇到无法安全预演的指令时会返回 `undefined`。行动还没选定具体招式时也不猜结果。想自行演示盾值、引信或倒计时，可以给任意 `TargetMeter` 填 `next`（0 至 1）和 `previewNote`，它们优先于试算。[试算与实际结算的对照用例](../tests/forecast.test.mjs)
 
 ### 选中谁和翻到哪一页
 
