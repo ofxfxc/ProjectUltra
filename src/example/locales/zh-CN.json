@@ -398,5 +398,7 @@
   "relay.postmark": "收件人已签字。旁边落了一粒米。",
   "relay.replyHeard": "信封里是张手写的食谱。\n「炒饭，三人份。不放葱。——岬」",
   "relay.replyFixed": "七处空白都补上了。墨水有点洇。\n「这回，换我记得她的话。——岬」",
-  "relay.replyKept": "「今天我还没听。先去吃了早饭。——岬」"
+  "relay.replyKept": "「今天我还没听。先去吃了早饭。——岬」",
+  "relay.incoming": "转接请求",
+  "relay.daybreak": "夜班结束"
 }

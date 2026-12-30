@@ -1,5 +1,6 @@
 /** @file 码头篇过场脚本。分轨控制背景、角色、音效、字幕与转场。 */
 import { Cutscene, type Track, type Game, type I18n } from '../engine/index.ts'
+import { relayScene } from './relay/film.ts'
 import { undertow } from './angler/scene.ts'
 import { railScene } from './railway/scenes.ts'
 import { sfx } from '../player/index.ts'
@@ -145,5 +146,5 @@ export function scene(id: string, g: Game) {
   if (id === 'undertow') return undertow(g.i18n)
   if (id === 'strike') return strike(g.i18n)
   if (id === 'sunrise' || id === 'midnight') return ending(id === 'sunrise', g.i18n)
-  return railScene(id, g)
+  return relayScene(id, g) ?? railScene(id, g)
 }

@@ -398,5 +398,7 @@
   "relay.postmark": "受け取り済み。サインの横にご飯粒がひとつ。",
   "relay.replyHeard": "手書きのレシピ。「チャーハン、３人分。ネギ抜き。ミサキより」",
   "relay.replyFixed": "７つの空白に　にじんだ文字。「今度は私が母さんの言葉を覚えておくね。ミサキより」",
-  "relay.replyKept": "「まだ聞いてない。先に朝ごはんを食べたよ。ミサキより」"
+  "relay.replyKept": "「まだ聞いてない。先に朝ごはんを食べたよ。ミサキより」",
+  "relay.incoming": "転送依頼",
+  "relay.daybreak": "夜勤明け"
 }

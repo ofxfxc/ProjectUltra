@@ -398,5 +398,7 @@
   "relay.postmark": "Signed for. A grain of rice beside the signature.",
   "relay.replyHeard": "A handwritten recipe. “Fried rice for three. No scallions. —Misaki”",
   "relay.replyFixed": "Seven gaps, filled in. A little ink has run. “This time I’ll remember her words. —Misaki”",
-  "relay.replyKept": "“I haven’t listened yet. I had breakfast first. —Misaki”"
+  "relay.replyKept": "“I haven’t listened yet. I had breakfast first. —Misaki”",
+  "relay.incoming": "INCOMING CALL",
+  "relay.daybreak": "END OF SHIFT"
 }
