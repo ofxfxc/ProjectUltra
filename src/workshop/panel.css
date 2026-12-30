@@ -397,3 +397,80 @@
 #bubble-contrast:empty {
   display: none;
 }
+
+#inspector #signals[open] > :not(summary) {
+  margin-top: 8px;
+}
+#inspector #signal-select,
+#trace-doc {
+  width: 100%;
+}
+#inspector #signal-select {
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+  border-radius: 5px;
+}
+#signal-select option {
+  padding: 3px 6px;
+}
+#signal-select option:checked {
+  background: #493578;
+  color: #fff;
+}
+#signal-info {
+  background: #181328;
+  border: 1px solid #46355e;
+  padding: 10px;
+  border-radius: 5px;
+}
+#signal-info .row {
+  flex-wrap: wrap;
+}
+#signal-key {
+  font:
+    bold 15px ui-monospace,
+    monospace;
+  color: #fff;
+}
+#signal-total,
+#signal-kind {
+  color: #cebafa;
+  font-variant-numeric: tabular-nums;
+}
+#signal-kind[data-request] {
+  color: #ffcd7b;
+}
+#signal-caption {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+#inspector #signal-types {
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+  user-select: text;
+}
+#inspector #signal-direct {
+  color: #ffcd7b;
+}
+#signals .row:has(button) {
+  flex-wrap: wrap;
+}
+#signals .row button {
+  flex: 1 0 min(138px, 100%);
+  white-space: normal;
+}
+#signals label:has(#signal-search) {
+  flex-wrap: wrap;
+}
+#signal-search {
+  min-width: min(132px, 100%) !important;
+}
+#signals small {
+  display: block;
+  line-height: 1.5;
+}
+#signals [hidden] {
+  display: none;
+}

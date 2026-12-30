@@ -206,6 +206,35 @@
     <div id="addon-active"></div>
     <output id="addon-message" aria-live="polite"></output>
   </details>
+  <details id="signals">
+    <summary data-i18n="signals.title"></summary>
+    <label>
+      <span data-i18n="signals.search"></span>
+      <input id="signal-search" type="text" spellcheck="false" maxlength="90" autocomplete="off" />
+    </label>
+    <div class="row">
+      <label>
+        <input id="signal-veto" type="checkbox" />
+        <span data-i18n="signals.only"></span>
+      </label>
+      <output id="signal-total" for="signal-search signal-veto"></output>
+    </div>
+    <select id="signal-select" size="5" aria-labelledby="signal-caption"></select>
+    <section id="signal-info">
+      <div class="row">
+        <code id="signal-key"></code>
+        <span id="signal-kind"></span>
+      </div>
+      <p id="signal-caption"></p>
+      <pre id="signal-types"></pre>
+      <small data-i18n="signals.direct" id="signal-direct"></small>
+    </section>
+    <div class="row">
+      <button id="signal-trace" data-i18n="signals.trace"></button>
+      <button id="signal-export" data-i18n="signals.export"></button>
+    </div>
+    <small data-i18n="signals.note"></small>
+  </details>
   <details id="events">
     <summary data-i18n="trace.title"></summary>
     <div class="row">
@@ -226,6 +255,7 @@
     <select id="trace-events" size="5" aria-labelledby="trace-label"></select>
     <small data-i18n="trace.chain" id="trace-label"></small>
     <pre id="trace-chain"></pre>
+    <button id="trace-doc" data-i18n="signals.inspect" disabled></button>
     <small id="trace-label-errors" data-i18n="trace.errors"></small>
     <pre id="trace-errors" aria-labelledby="trace-label-errors"></pre>
     <div class="row">

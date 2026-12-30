@@ -1,6 +1,7 @@
 import { outputOptions, optimization, inlineScript, emitPage } from '../starter/output.mjs'
 import { embedFont } from './notices.mjs'
 import { build } from 'esbuild'
+import { signals } from './signals.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 
@@ -25,7 +26,10 @@ async function bundle(edition = 'workshop') {
     target: 'es2020',
     charset: 'utf8',
     ...optimization(profile, debug || profile.serve),
-    define: { __WORKSHOP__: String(!adventure) },
+    define: {
+      __WORKSHOP__: String(!adventure),
+      __SIGNALS__: adventure ? '[]' : JSON.stringify(signals()),
+    },
     sourcemap: debug ? 'inline' : false,
     legalComments: 'none',
   })

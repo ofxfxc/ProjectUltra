@@ -2,6 +2,7 @@
 import type { Diagnostics, EventRecord } from '../engine/index.ts'
 import type { Player } from '../player/index.ts'
 import { downloadJSON } from './files.ts'
+import { signalTools } from './signals.ts'
 
 const denseTypes = [
   'activity:input',
@@ -95,6 +96,7 @@ export function feedbackTools(p: Player) {
       last = key
     }
     const id = Number(log.value)
+    reference.link(all.find((row) => row.id === id)?.type)
     details.textContent = id
       ? d
           .causes(id)
@@ -106,6 +108,16 @@ export function feedbackTools(p: Player) {
     bind(true)
     refresh()
   }
+  const reference = signalTools(tr, (name) => {
+    const restart = !run.checked || (!dense.checked && denseTypes.includes(name))
+    box.open = run.checked = true
+    if (denseTypes.includes(name)) dense.checked = true
+    filter.value = name
+    if (restart) reset()
+    else refresh()
+    log.focus({ preventScroll: true })
+    box.scrollIntoView({ block: 'nearest' })
+  })
   run.onchange = dense.onchange = reset
   filter.oninput = refresh
   log.onchange = () => {
@@ -137,6 +149,7 @@ export function feedbackTools(p: Player) {
     )
   }
   return (now: number, visible: boolean) => {
+    if (visible) reference.refresh()
     if (!visible && !run.checked) return
     bind()
     if (!visible || !box.open || now < at) return
