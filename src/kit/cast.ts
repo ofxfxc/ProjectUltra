@@ -7,7 +7,25 @@ import { drawWalker } from './walkers.ts'
 import { keeper } from './sprites.ts'
 
 /** @brief 额外的遮挡层。y 为物件接触地面的纵坐标。 */
-export type Prop = { id?: string; plane?: number; y: number; alpha?: number; draw: () => void }
+export type Prop = {
+  id?: string
+  plane?: number
+  x?: number
+  y: number
+  alpha?: number
+  draw: (c?: Ink) => void
+}
+
+/** @brief 一次场景采样得到的可重绘对象。x 和 foot 是原锚点，y 是经过深度规则修正后的排序位置。 */
+export interface CastItem {
+  who: DepthContext
+  x: number
+  foot: number
+  y: number
+  plane: number
+  alpha: number
+  draw: (c: Ink) => void
+}
 
 /** @brief 混合图层的可选绘图回调。 */
 export interface Cast {
@@ -23,25 +41,25 @@ function defaultNPC(c: Ink, npc: NPC, _world: World, time: number) {
 }
 
 /** @brief 按遮挡顺序绘制角色。隐藏的 NPC 和触发区不会参与排序。 */
-export function drawCast(
-  c: Ink,
+export function collectCast(
+  canvas: Ink,
   game: Game,
   time: number,
   { props, mark, objects = defaultNPC, walker = drawWalker }: Cast = {},
 ) {
   const world = game.world
-  const cast: Prop[] = []
+  const cast: CastItem[] = []
   const add = (prop: Prop, who: DepthContext) => {
     const { plane, y, alpha } = styles.depth.resolve(
       game.events,
       { plane: prop.plane ?? 0, y: prop.y, alpha: prop.alpha ?? 1 },
       who,
     )
-    cast.push({ plane, y, alpha, draw: prop.draw })
+    cast.push({ who, x: prop.x ?? 0, foot: prop.y, plane, y, alpha, draw: prop.draw })
   }
   if (props) {
     const extra: Prop[] = []
-    props(c, world, extra)
+    props(canvas, world, extra)
     for (const p of extra) add(p, { game, time, kind: 'prop', id: p.id })
   }
   for (const npc of world.npcs) {
@@ -50,9 +68,10 @@ export function drawCast(
       npc.y > world.hero.y && npc.y - world.hero.y < 66 && Math.abs(world.hero.x - npc.x) < 30
     add(
       {
+        x: npc.x,
         y: npc.y,
         alpha: occludes ? 0.45 : 1,
-        draw() {
+        draw(c = canvas) {
           layers.npc.draw(game.events, { c, game, time, npc }, () => objects(c, npc, world, time))
           mark?.(c, npc, world, time)
         },
@@ -65,8 +84,9 @@ export function drawCast(
     const actor = actors[i]
     add(
       {
+        x: actor.x,
         y: actor.y,
-        draw() {
+        draw(c = canvas) {
           layers.walker.draw(game.events, { c, game, time, index: i, actor }, () =>
             walker(c, i, actor, time, game.party[i].hp === 0),
           )
@@ -75,15 +95,22 @@ export function drawCast(
       { kind: 'walker', game, time, index: i, actor },
     )
   }
-  cast.sort((a, b) => (a.plane ?? 0) - (b.plane ?? 0) || a.y - b.y)
-  for (const entry of cast) {
-    if (!entry.alpha) continue
-    c.save()
-    try {
-      if (entry.alpha !== 1) c.globalAlpha *= entry.alpha
-      entry.draw()
-    } finally {
-      c.restore()
-    }
+  return cast.sort((a, b) => a.plane - b.plane || a.y - b.y)
+}
+
+/** @brief 在原始地图坐标系中绘制已采样的一件物件。 */
+export function paintCastItem(c: Ink, entry: CastItem) {
+  if (!entry.alpha) return
+  c.save()
+  try {
+    if (entry.alpha !== 1) c.globalAlpha *= entry.alpha
+    entry.draw(c)
+  } finally {
+    c.restore()
   }
+}
+
+/** @brief 按脚底顺序画出队伍、物件和 NPC，与投影视图共用装扮和扩展钩子。 */
+export function drawCast(c: Ink, game: Game, time: number, options: Cast = {}) {
+  for (const item of collectCast(c, game, time, options)) paintCastItem(c, item)
 }
