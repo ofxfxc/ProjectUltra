@@ -136,7 +136,7 @@ export class Workspace {
       row.asset = reviseSprite(row.asset, { clips })
       for (const binding of Object.values(d.art!.bindings)) {
         if (binding.source !== row.id) continue
-        if (binding.routes?.some((r) => r.clip === name)) throw Error('art.clip')
+        if (binding.routes?.some((r) => r.clip === name || r.stance === name)) throw Error('art.clip')
         for (const [key, value] of Object.entries(binding.aliases ?? {}))
           if (value === name) alias(binding, key, '')
       }

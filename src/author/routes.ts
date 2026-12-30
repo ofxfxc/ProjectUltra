@@ -12,6 +12,8 @@ export interface ArtRoute {
   input: string
   clip: string
   follow?: boolean
+  /** @brief 动作获准开始时切换常态。省略则保留，null 恢复默认；作用域结束时自动清除。 */
+  stance?: string | null
   /** @brief 在下一次收到此输入时中止，尚未进入的帧不会产生输出。 */
   until?: string
   outputs?: ArtOutput[]
@@ -52,6 +54,12 @@ export function readRoutes(value: unknown, asset: SpriteAsset, path: string): Ar
     requireField(Object.hasOwn(asset.clips, clip), at + '.clip')
     const route: ArtRoute = { input, clip }
     if (v.until !== undefined) route.until = key(v.until, at + '.until')
+    if (v.stance === null) route.stance = null
+    else if (v.stance !== undefined) {
+      const name = key(v.stance, at + '.stance')
+      requireField(Object.hasOwn(asset.clips, name), at + '.stance')
+      route.stance = name
+    }
     if (v.follow !== undefined) {
       requireField(typeof v.follow === 'boolean', at + '.follow')
       route.follow = v.follow

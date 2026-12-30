@@ -110,3 +110,56 @@ test('在标记处切换输出映射。新轨道不会在同一轮再次消费 d
   assert.deepEqual(scope.events.diagnostics.issues, [])
   scope.dispose()
 })
+
+test('常态按使用位置持有，临时受击不抹掉状态，拦下事件或离开作用域不会泄漏', () => {
+  const scope = owner(),
+    book = playbook()
+  const [turn, clear] = book.bindings[key].routes
+  turn.stance = 'knock'
+  clear.stance = null
+  const d = new SpriteDirector(scope, book, { id: 'stage' })
+  const open = () => ({
+    slots: [key],
+    poses: [{ name: 'hurt', seconds: 0.2, mirror: true }, { name: 'idle' }],
+  })
+  const pose = open()
+  d.adapt(pose)
+  assert.deepEqual(pose, open())
+  assert.equal(d.setStance('unused', 'knock'), false)
+  assert.equal(d.setStance(key, 'missing'), false)
+  assert.equal(d.fire('enter', [key]), 1)
+  assert.equal(d.stance(key), 'knock')
+  assert.equal(d.stance(hero), undefined)
+  d.step(1)
+  assert.ok(!d.at(key))
+  assert.ok(!layers.npc.active(scope.events))
+  d.adapt(pose)
+  assert.deepEqual(pose.poses, [
+    { name: 'knock.hurt', seconds: 0.2, mirror: true },
+    { name: 'hurt', seconds: 0.2, mirror: true },
+    { name: 'knock' },
+    { name: 'idle' },
+  ])
+  const stop = scope.on('animation:before', (e) => e.cancel('blocked'))
+  assert.equal(d.fire('visit', [key]), 0)
+  assert.equal(d.stance(key), 'knock')
+  stop()
+  assert.equal(d.fire('visit', [key]), 1)
+  assert.equal(d.stance(key), undefined)
+  assert.ok(d.setStance(hero, 'lamp'))
+  d.stop()
+  assert.equal(d.stance(hero), 'lamp')
+  scope.dispose()
+  assert.equal(d.stance(hero), undefined)
+  assert.equal(d.setStance(hero, 'lamp'), false)
+})
+test('画册拒绝指向丢失或伪造标签的常态', () => {
+  const scope = owner()
+  for (const value of ['', 'broken', '__proto__', 1, {}]) {
+    const book = playbook()
+    book.bindings[key].routes[1].stance = value
+    assert.throws(() => new SpriteDirector(scope, book, { id: 'stage' }), /stance/)
+  }
+  assert.equal(scope.size, 0)
+  scope.dispose()
+})

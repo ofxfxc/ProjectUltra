@@ -117,6 +117,10 @@ export async function artBrowser(page) {
   await click('next')
   assert.equal(await get('flag').innerText(), '◆ doorbell')
   await choose('until', 'targetExit')
+  await choose('stance', '/ready')
+  await choose('stance', 'reset')
+  await click('undo')
+  assert.equal(await get('stance').inputValue(), '/ready')
   await choose('output-0', 'sound/bellLow')
   await choose('output-1', 'switch/F/toggle')
   await choose('clip', 'idle')
@@ -147,6 +151,7 @@ export async function artBrowser(page) {
     {
       input: 'targetAttack',
       until: 'targetExit',
+      stance: 'ready',
       clip: 'salute',
       outputs: [
         { cue: 'doorbell', signal: 'sound/bellLow' },

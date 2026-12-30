@@ -146,6 +146,14 @@ export function connections(change: Change) {
     input('art-cue').focus()
     input('art-cue').select()
   }
+  const stance = select('art-stance')
+  stance.onchange = () =>
+    change((w) =>
+      w.editRoute((r) => {
+        if (!stance.value) delete r.stance
+        else r.stance = stance.value === 'reset' ? null : stance.value.slice(1)
+      }),
+    )
   const until = select('art-until')
   until.onchange = () =>
     change((w) =>
@@ -180,7 +188,11 @@ export function connections(change: Change) {
     trigger.value = w.input
     trigger.title = w.input
     const tip = el('art-event-tip')
-    edit.hidden = chain.parentElement!.hidden = until.parentElement!.hidden = !route
+    edit.hidden =
+      stance.parentElement!.hidden =
+      chain.parentElement!.hidden =
+      until.parentElement!.hidden =
+        !route
     if (!route) {
       el('art-output-list').replaceChildren()
       setText(tip, tr('art.chooseTag'))
@@ -192,6 +204,12 @@ export function connections(change: Change) {
       ...[...options].map(([key, label]) => new Option(label, key)),
     )
     until.value = route.until ?? ''
+    stance.replaceChildren(
+      new Option(tr('art.keep'), ''),
+      new Option(tr('art.resetPose'), 'reset'),
+      ...Object.keys(match.row.asset.clips).map((tag) => new Option(tag, '/' + tag)),
+    )
+    stance.value = route.stance === null ? 'reset' : route.stance ? '/' + route.stance : ''
     chain.checked = !!route.follow
     const { cues, loop } = collectCues(match.row.asset, route)
     const orphan = route.outputs?.some((o) => !cues.has(o.cue))

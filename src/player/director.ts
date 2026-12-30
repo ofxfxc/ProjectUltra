@@ -5,6 +5,7 @@ import { synchronous } from '../engine/events/diagnostics.ts'
 import type { SpriteAsset } from '../author/art.ts'
 import type { ArtRoute } from '../author/routes.ts'
 import { readArtBook, type ArtBook, type ArtBinding } from '../author/cast.ts'
+import type { Costume } from './costume.ts'
 import { bindSpriteTrack, type SpriteAxis, type SpriteTrackOptions } from './sprite-track.ts'
 
 /** @brief 标记对应的一个操作。接收方自行决定解释哪些名称。 */
@@ -32,6 +33,8 @@ type Active = { shot: Shot; track: PoseTrack<SpriteAxis> }
 export class SpriteDirector {
   readonly scope: GameScope
   private options: DirectorOptions
+  private sheets = new Map<string, SpriteAsset>()
+  private states = new Map<string, string>()
   private routes = new Map<string, Shot[]>()
   private active = new Map<string, Active>()
   private starting = new Exclusive()
@@ -49,6 +52,7 @@ export class SpriteDirector {
     const { bindings, sources } = readArtBook(art)
     const assets = new Map(sources.map((s) => [s.id, s.asset]))
     for (const [slot, binding] of Object.entries(bindings)) {
+      this.sheets.set(slot, assets.get(binding.source)!)
       for (const route of binding.routes ?? []) {
         const list = this.routes.get(route.input) ?? []
         list.push({ slot, binding, route, asset: assets.get(binding.source)! })
@@ -63,6 +67,8 @@ export class SpriteDirector {
         if (this.active.size && phases.has(data.phase)) this.step(data.dt)
       })
     scope.own(() => {
+      this.states.clear()
+      this.sheets.clear()
       this.routes.clear()
       this.active.clear()
     })
@@ -72,6 +78,35 @@ export class SpriteDirector {
   at(slot: string) {
     return this.active.get(slot)?.track
   }
+  /** @brief 常态不占用播放轨。动画自然结束或被其他动作打断后仍然保留，直到主动恢复或离场。 */
+  stance(slot: string) {
+    return this.states.get(slot)
+  }
+
+  /** @brief 按使用位置切换常态标签。传 null 恢复默认。未绑定、已释放或标签不存在时返回 false。 */
+  setStance(slot: string, tag: string | null) {
+    const sheet = this.sheets.get(slot)
+    if (!sheet || this.scope.disposed) return false
+    if (tag === null) this.states.delete(slot)
+    else {
+      if (!Object.hasOwn(sheet.clips, tag)) return false
+      this.states.set(slot, tag)
+    }
+    return true
+  }
+
+  /** @brief 在 applyArt 的 plan 阶段调用。常态名为 dusk 时先找 dusk.hurt、再找 hurt。普通待机用 dusk。 */
+  adapt(pick: Costume) {
+    if (!this.states.size) return
+    const slot = pick.slots.find((key) => this.sheets.has(key))
+    const stance = slot && this.states.get(slot)
+    if (!stance) return
+    pick.poses = pick.poses.flatMap((row) => [
+      { ...row, name: row.name === 'idle' ? stance : stance + '.' + row.name },
+      row,
+    ])
+  }
+
   /** @brief 只撤销指定位置。没有参数时释放所有活动演出，之后仍可重新触发。 */
   stop(slot?: string) {
     if (slot !== undefined) this.at(slot)?.scope.dispose()
@@ -91,7 +126,10 @@ export class SpriteDirector {
       for (const shot of list) {
         if (this.scope.disposed) break
         if (targets && !targets.includes(shot.slot)) continue
-        if (this.start(shot)) count++
+        if (this.start(shot)) {
+          if (shot.route.stance !== undefined) this.setStance(shot.slot, shot.route.stance)
+          count++
+        }
       }
       return count
     })

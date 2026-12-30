@@ -1,6 +1,14 @@
 /** @file 连接面板。标签与事件键分离，切换语言不改变行为。 */
 export const eventLabels = {
   'fire.targetExit': ['移开敌方目标', 'Leave target', '対象から外す'],
+  'art.stance': ['之后的常态', 'Resting pose', '動作後の構え'],
+  'art.keep': ['保持当前常态', 'Keep current pose', '今の構えを保つ'],
+  'art.resetPose': ['恢复默认常态', 'Restore default pose', '元の構えに戻す'],
+  'art.persistPose': [
+    '动作开始时切换。受击、发言等临时动作结束后回到这里，直到重新指定或离场。',
+    'Changes when the event starts. Returns here after speech or hits until changed or the scene ends.',
+    'イベント開始で切り替え。被弾や発言の後も、次の指定または退場までこの構えに戻ります。',
+  ],
   'art.until': ['提前中止条件', 'Stop early on', '途中で止める条件'],
   'art.never': ['不中止', 'No interruption', 'なし'],
   'art.automatic': ['常规姿势', 'Poses', '通常動作'],

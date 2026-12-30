@@ -2,6 +2,7 @@
 import type { ArtBook } from '../../author/index.ts'
 import type { Encounter, GameScope, Plugin, World } from '../../engine/index.ts'
 import { SpriteDirector, sfx, type ArtSignal } from '../../player/index.ts'
+import { assignDirector } from './costumes.ts'
 import { battleSignals } from './battle-signals.ts'
 import { stageSignal } from './circuit.ts'
 import { effectOf, switchSignal } from './motion-events.ts'
@@ -41,6 +42,7 @@ function scene(book: ArtBook, scope: GameScope, world: World) {
     phases: ['world', 'dialogue', 'scene', 'inventory'],
     output: receiver(scope, world),
   })
+  assignDirector(world, d)
   extend(scope, d)
   const last = new Map(channels.map((c) => [c, world.has(wire(c))]))
   scope.on('script:after', () => {
@@ -73,6 +75,7 @@ function fight(book: ArtBook, scope: GameScope, world: World, b: Encounter) {
     output: receiver(scope, world, b),
     when: (view) => 'battle' in view && view.battle === b,
   })
+  assignDirector(b, d)
   extend(scope, d, b)
   scope.on('battle:step', ({ data }) => {
     if (data.battle === b) d.step(data.dt)
