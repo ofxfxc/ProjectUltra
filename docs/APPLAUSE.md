@@ -61,6 +61,19 @@ E 和 G 记录演出经过。`safe` 和 `quiet` 表示整场结局。可以先�
 | [performances.ts](../src/maker/project/performances.ts) · [notices.ts](../src/maker/project/notices.ts) | 身体动作与选敌文字可以独立替换 |
 | [用例](../tests/maker-duet.test.mjs) | 两种离场顺序、混合结局、临时禁令、读档和三种语言 |
 
+## 把画面和结算对上
+
+先看一个人，再看同一件事怎样传给另一个人。下面的顺序可以直接在单页里重现。离线手册里点开文件名能看到带行号的源码。
+
+| 操作 | 观察 | 源码入口 |
+| --- | --- | --- |
+| 在左侧敲铃再买票 | B 只改变开场。把第一轮的射击改掉，两个演员仍会向铃声鞠躬 | [开场铃](../src/maker/examples/duet-hall.ts) · [动作绑定](../src/maker/examples/duet-art.ts) · [个人选招](../src/maker/examples/duet.ts) |
+| 两人都攻击昼先生 | 分开按两次确认。命中越准越容易让他疲惫。再次选敌，蓝色图标与状态短句来自两处 | [判定轨道](../src/engine/encounter/timing.ts) · [疲惫条件](../src/engine/combat/status.ts) · [状态短句](../src/maker/project/notices.ts) |
+| 让他战败 | 弦小姐的下一招改写指令顺序、攻击可用性和锁定提示。各项可单独关闭 | [规则](../src/maker/examples/duet.ts) · [菜单合并](../src/maker/project/menu.ts) |
+| 重新开始。澜鼓掌，小烬防御 | 16 TP 恰好够下一轮谢幕。两张谱面的弹体仍各自保留来源 | [防御结算](../src/engine/combat/execute.ts) · [合奏](../src/maker/project/ensemble.ts) |
+| 同一轮请他谢幕并饶恕 | 用掉 16 TP，补完饶恕进度，再检查能否退场。可以试着交换角色的行动顺序 | [结算组](../src/maker/project/tuning.ts) · [两人的配合](../src/maker/project/ensemble.ts) |
+| 陪弦小姐转圈，下一轮献花再饶恕 | 回到地图时能找到赠票。两件物品坐标相同，各自读取不同的结局标记 | [剧情入口](../src/maker/project/game.ts) · [舞台与票根](../src/maker/examples/duet-hall.ts) |
+
 ## Applause for Two
 
 Walk up to the ticket machine and press Z. Pick the first option. Use the first ACT on a puppet and have your partner defend. Next turn use the second ACT on that same puppet and have your partner Spare them. Hold Z during the light wave. Repeat with the other puppet, then read the ticket near the stage. Try ringing the bell to the left before you enter.
