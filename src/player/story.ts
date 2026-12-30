@@ -1,3 +1,4 @@
+import { synchronous } from '../engine/events/diagnostics.ts'
 import { layers } from './layers.ts'
 import type { DialogueTheme } from './dialogue-layout.ts'
 import { advanceTime, routeActivity, type Game, type Point, type Cutscene } from '../engine/index.ts'
@@ -29,6 +30,7 @@ export class StoryUI {
   private pointer?: Point
   private scene?: Cutscene<Ink>
   private played = false
+  private brokenFrame = false
 
   /** @brief 演出占用输入时，菜单与角色移动都暂停。 */
   get playing() {
@@ -41,8 +43,10 @@ export class StoryUI {
     this.played = true
     if (game.events.emit('scene:start', { world: game.world, id }, id).cancelled) return
     try {
+      this.brokenFrame = false
       this.scene = this.skin.scene?.(id, game)
-      this.scene?.update(0)
+      synchronous(this.scene)
+      synchronous(this.scene?.update(0))
     } catch (error) {
       this.scene = undefined
       game.diagnostics.fault('scene', 'start', error, id)
@@ -103,11 +107,10 @@ export class StoryUI {
     this.prepare(game)
     if (this.scene) {
       const id = w.dialogue?.scene
-      let skipped = pressed.has('back') || pressed.has('ok')
+      let skipped = this.brokenFrame || pressed.has('back') || pressed.has('ok')
       advanceTime(game.events, dt, 'scene')
       try {
-        if (skipped) this.scene.skip()
-        else this.scene.update(dt)
+        synchronous(skipped ? this.scene.skip() : this.scene.update(dt))
       } catch (error) {
         skipped = true
         game.diagnostics.fault('scene', 'step', error, id)
@@ -176,9 +179,16 @@ export class StoryUI {
     const c = this.c
     const view = { c, game: g, time: this.actorTime }
     if (this.scene) {
+      if (this.brokenFrame) return
       c.save()
-      layers.scene.draw(g.events, view, () => this.scene?.draw(c))
-      c.restore()
+      try {
+        layers.scene.draw(g.events, view, () => synchronous(this.scene?.draw(c)))
+      } catch (error) {
+        this.brokenFrame = true
+        g.diagnostics.fault('scene', 'draw', error, g.world.dialogue?.scene)
+      } finally {
+        c.restore()
+      }
       return
     }
     if (!g.battle) {

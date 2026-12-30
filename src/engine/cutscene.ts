@@ -1,3 +1,5 @@
+import { synchronous } from './events/diagnostics.ts'
+
 /** @brief 一个画面轨道。at 与 duration 均以秒为单位，重叠轨道按声明顺序合成。 */
 export interface Track<T> {
   at: number
@@ -56,7 +58,7 @@ export class Cutscene<T> {
     if (this.done) return
     this.clock = Math.min(this.duration, this.clock + dt)
     while (this.next < this.events.length && this.events[this.next].at <= this.clock)
-      this.events[this.next++].enter?.()
+      synchronous(this.events[this.next++].enter?.())
   }
 
   /** @brief 跳过余下演出和未触发的提示音。 */
@@ -69,7 +71,7 @@ export class Cutscene<T> {
     if (this.done) return
     for (const { at, duration, draw } of this.tracks) {
       const elapsed = this.clock - at
-      if (elapsed >= 0 && elapsed < duration) draw?.(target, elapsed / duration, elapsed)
+      if (elapsed >= 0 && elapsed < duration) synchronous(draw?.(target, elapsed / duration, elapsed))
     }
   }
 }

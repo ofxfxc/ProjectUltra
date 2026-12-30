@@ -92,3 +92,46 @@ test('训练沿用该独立战斗的插件与时钟，实况弹幕每物理步�
   a.update(1 / 60, keys)
   assert.deepEqual(local, ['arena', 'arena'])
 })
+
+test('坏演出画笔只报告一次。暂停时不推进，下一步才发出跳过事件并交还对话', () => {
+  const game = new Game({ ...project, rooms: [room] })
+  const ends = []
+  let depth = 0
+  const ui = new StoryUI(
+    {
+      ...canvas,
+      save() {
+        depth++
+      },
+      restore() {
+        depth--
+      },
+    },
+    {
+      scene: () =>
+        new Cutscene({
+          duration: 1,
+          at: 0,
+          draw() {
+            throw new Error('cloud renderer')
+          },
+        }),
+    },
+  )
+  game.scope.on('scene:end', (e) => ends.push([e.data.id, e.data.skipped]))
+  game.world.interact('cloud')
+  ui.step(game, 0.02, keys, keys)
+  ui.draw(game)
+  ui.draw(game)
+  assert.equal(depth, 0)
+  assert.equal(ui.playing, true)
+  assert.deepEqual(ends, [])
+  assert.equal(game.diagnostics.issues.at(-1).count, 1)
+  assert.equal(game.diagnostics.issues.at(-1).site, 'draw')
+  ui.step(game, 0.02, keys, tap)
+  assert.deepEqual(ends, [['intro', true]])
+  assert.ok(game.world.dialogue)
+  ui.step(game, 0.02, keys, tap)
+  ui.step(game, 0.02, keys, tap)
+  assert.equal(game.world.dialogue, undefined)
+})
