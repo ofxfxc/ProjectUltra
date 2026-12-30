@@ -1,10 +1,18 @@
 /** @file 折页拨盘、目标文字与就近交互标。对话、菜单和存档页打开时自动退场。 */
-import { topActivity, type Game } from '../../engine/index.ts'
+import {
+  topActivity,
+  type Game,
+  type World,
+  type GameScope,
+  type Point,
+  type Rect,
+} from '../../engine/index.ts'
 import { Pixel, facet } from '../../kit/art/pixel.ts'
 import { text, type Ink } from '../../player/paint.ts'
 import { fontFace } from '../../player/typography.ts'
 import type { PixelStage } from '../../player/space/stage.ts'
-import { viewOrder, stand } from './layout.ts'
+import { styles } from '../../player/styles.ts'
+import { viewOrder, stand, folding } from './layout.ts'
 import { flightLevel } from './messenger.ts'
 import { dial } from './fold.ts'
 import type { TideScene } from './scene.ts'
@@ -93,4 +101,40 @@ export function ribbon(
     text(c, caption, 384, 403, 18, paper, 'center', half * 2 - 44)
   }
   c.restore()
+}
+
+/** @brief 避让投影后的队伍、对话对象和纸鸥。让作者指定的样式与按钮区域同时生效。 */
+export function conversation(w: World, scene: TideScene, scope: GameScope) {
+  styles.dialogue.patch(
+    scope,
+    (style, { line }) => {
+      const lens = scene.rig.projection()
+      const fold = folding(lens.pose.tilt)
+      const avoid: Rect[] = []
+      const reserve = (p: Point, height: number, rise = 0) => {
+        const at = lens.project(stand(p, fold, rise))
+        if (!at) return
+        const r = Math.round(27 * at.scale),
+          h = Math.round(height * at.scale)
+        avoid.push({ x: at.x - r, y: at.y - h, w: 2 * r, h: h + 6 })
+      }
+      reserve(w.hero, 78)
+      for (const a of w.followers) reserve(a, 76)
+      for (const n of w.npcs)
+        if (n.id === w.interlocutor || (n.id === 'gull' && w.interlocutor === 'keeper')) {
+          reserve(n, anchor[n.id] ?? 65, n.id === 'gull' ? flightLevel(w, fold) : 0)
+        }
+      return {
+        avoid,
+        size: 22,
+        lineHeight: 26,
+        choiceSize: 21,
+        nameSize: 18,
+        speakerColor: line.portrait === 'paper' ? mint : gold,
+        ...style,
+        bounds: { h: 146, ...style.bounds },
+      }
+    },
+    -15,
+  )
 }

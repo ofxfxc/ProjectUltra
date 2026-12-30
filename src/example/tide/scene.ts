@@ -6,6 +6,7 @@ import { foldingRoom, selection, type FoldingRoom } from './fold.ts'
 import { flecks } from './spray.ts'
 import { guide } from './messenger.ts'
 import { foot } from './layout.ts'
+import { conversation } from './ribbon.ts'
 import { address } from './room.ts'
 
 export interface TideScene extends FoldingRoom {
@@ -194,6 +195,7 @@ export const tidefold: Plugin = {
       if (room.id !== 'tidefold') return
       const scene = build(game, scope)
       scenes.set(w, scene)
+      conversation(w, scene, scope)
       scope.on(
         'dialogue:end',
         () => {

@@ -12,10 +12,10 @@ export const tideObjects: Prefabs = {
     passable: true,
     interaction: { reach: 49 },
     lines: [
-      { text: '@tide.coldStamp', requires: 'tide.return.frozen' },
-      { text: '@tide.crackedStamp', requires: 'tide.return.defeated' },
-      { text: '@tide.napping', requires: 'tide.return.pacified' },
-      { text: '@tide.cleanStamp', requires: 'tide.return.spared' },
+      { speaker: '', text: '@tide.coldStamp', requires: 'tide.return.frozen' },
+      { speaker: '', text: '@tide.crackedStamp', requires: 'tide.return.defeated' },
+      { speaker: '', text: '@tide.napping', requires: 'tide.return.pacified' },
+      { speaker: '', text: '@tide.cleanStamp', requires: 'tide.return.spared' },
     ],
   },
   stamped: {
@@ -39,6 +39,7 @@ export const sailboard: NPC = {
   interaction: { reach: 51, promptY: -86 },
   lines: [
     {
+      speaker: '',
       text: '@tide.crossing',
       choices: [{ text: '@tide.ride', set: 'tide.sail' }, { text: '@tide.wait' }],
     },
@@ -71,6 +72,7 @@ const slip: NPC = {
   interaction: { reach: 39 },
   lines: [
     {
+      speaker: '',
       text: '@tide.leave',
       choices: [{ text: '@tide.ride', set: 'tide.leave' }, { text: '@tide.wait' }],
     },
@@ -107,6 +109,7 @@ const keeper: NPC = {
     { ...usher, text: '@tide.note', unless: 'tide.done' },
     { ...messenger, text: '@tide.birdQuestion', unless: 'tide.done' },
     {
+      speaker: '',
       text: '@tide.ask',
       unless: 'tide.done',
       choices: [
@@ -130,9 +133,9 @@ const keeper: NPC = {
       ],
     },
     { ...usher, text: '@tide.after', requires: 'tide.done', unless: 'tide.quiet' },
-    { text: '@tide.frost', requires: 'tide.tock.frozen' },
-    { text: '@tide.hat', requires: 'tide.tock.defeated' },
-    { text: '@tide.dream', requires: 'tide.tock.pacified' },
+    { speaker: '', text: '@tide.frost', requires: 'tide.tock.frozen' },
+    { speaker: '', text: '@tide.hat', requires: 'tide.tock.defeated' },
+    { speaker: '', text: '@tide.dream', requires: 'tide.tock.pacified' },
   ],
 }
 
