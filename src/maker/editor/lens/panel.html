@@ -1,0 +1,178 @@
+<dialog id="lens-dialog" aria-labelledby="lens-title">
+  <div class="lens-top">
+    <div class="lens-heading">
+      <small id="lens-room"></small>
+      <h2 id="lens-title" data-t="lens.title"></h2>
+    </div>
+    <div class="lens-undo">
+      <button id="lens-undo" data-hint="undo">
+        <svg viewBox="0 0 20 20"><path d="M7 4 2 9l5 5M2 9h10q5 0 5 6" /></svg>
+      </button>
+      <button id="lens-redo" data-hint="redo">
+        <svg viewBox="0 0 20 20"><path d="m13 4 5 5-5 5m5-5H8q-5 0-5 6" /></svg>
+      </button>
+    </div>
+    <button id="lens-cancel" data-t="talk.cancel"></button>
+    <button class="primary" id="lens-apply" data-t="lens.apply"></button>
+  </div>
+  <div id="lens-work">
+    <div class="lens-screen">
+      <div class="lens-film">
+        <nav id="lens-shots" data-hint="lens.shots"></nav>
+        <div class="lens-actions">
+          <button id="lens-new" data-t="lens.add"></button>
+          <button id="lens-copy" data-t="lens.copy"></button>
+          <button id="lens-left" data-hint="lens.left">←</button>
+          <button id="lens-right" data-hint="lens.right">→</button>
+          <button id="lens-delete" data-t="lens.delete"></button>
+        </div>
+      </div>
+      <div class="lens-image">
+        <canvas id="lens-frame" width="768" height="432" data-hint="lens.drag" tabindex="0"></canvas>
+        <div id="lens-failure" role="alert" hidden></div>
+      </div>
+      <div class="lens-clock">
+        <button id="lens-play" data-t="lens.play"></button>
+        <input type="range" min="0" max="1000" value="1000" id="lens-scrub" data-hint="lens.scrub" />
+        <output for="lens-scrub" id="lens-time"></output>
+      </div>
+      <div class="lens-status">
+        <span id="lens-path"></span>
+        <label>
+          <input type="checkbox" id="lens-grid" />
+          <span data-t="lens.grid"></span>
+        </label>
+      </div>
+      <small class="lens-tip" data-t="lens.drag"></small>
+    </div>
+    <div class="lens-inspector">
+      <nav class="lens-tabs">
+        <button id="lens-lens" data-t="lens.view"></button>
+        <button id="lens-cue" data-t="lens.trigger"></button>
+        <button id="lens-land" data-t="lens.room"></button>
+      </nav>
+      <div class="lens-inside">
+        <div id="lens-nav">
+          <canvas width="768" height="432" id="lens-map" tabindex="0" data-hint="lens.map"></canvas>
+          <div class="lens-tools">
+            <button id="lens-focus" data-t="lens.point"></button>
+            <button id="lens-pawn" data-t="lens.actor"></button>
+            <button id="lens-draw" data-t="lens.area"></button>
+          </div>
+          <small id="lens-note"></small>
+        </div>
+        <div id="lens-box-lens" class="lens-group">
+          <div class="lens-presets">
+            <button id="lens-flat" data-t="lens.flat"></button>
+            <button id="lens-tilt" data-t="lens.tilted"></button>
+            <button id="lens-space" data-t="lens.space"></button>
+          </div>
+          <div class="lens-pair">
+            <label>
+              <span data-t="lens.x"></span>
+              <input id="shot-x" type="number" />
+            </label>
+            <label>
+              <span data-t="lens.y"></span>
+              <input id="shot-y" type="number" />
+            </label>
+          </div>
+          <div id="lens-sliders"></div>
+          <div class="lens-pair">
+            <label>
+              <span data-t="lens.duration"></span>
+              <input id="shot-duration" type="number" />
+            </label>
+            <label>
+              <span data-t="lens.ease"></span>
+              <select id="shot-ease"></select>
+            </label>
+          </div>
+          <small data-t="lens.flow"></small>
+        </div>
+        <div id="lens-box-cue" class="lens-group" hidden>
+          <p id="lens-default" data-t="lens.default"></p>
+          <div id="lens-gates" class="lens-group">
+            <div class="lens-pair">
+              <label>
+                <span data-t="sky.key"></span>
+                <select id="shot-when"></select>
+              </label>
+              <label>
+                <span data-t="sky.unless"></span>
+                <select id="shot-unless"></select>
+              </label>
+            </div>
+            <label>
+              <input type="checkbox" id="shot-area" />
+              <span data-t="lens.zone"></span>
+            </label>
+            <div id="shot-region" class="lens-pair">
+              <label>
+                <span>X</span>
+                <input type="number" id="shot-area-x" />
+              </label>
+              <label>
+                <span>Y</span>
+                <input type="number" id="shot-area-y" />
+              </label>
+              <label>
+                <span data-t="lens.w"></span>
+                <input type="number" id="shot-area-w" />
+              </label>
+              <label>
+                <span data-t="lens.h"></span>
+                <input type="number" id="shot-area-h" />
+              </label>
+            </div>
+            <label>
+              <input id="shot-lock" type="checkbox" />
+              <span data-t="lens.lock"></span>
+            </label>
+            <small data-t="lens.rule"></small>
+          </div>
+        </div>
+        <div id="lens-box-land" class="lens-group" hidden>
+          <label>
+            <input type="checkbox" id="lens-controls" />
+            <span data-t="lens.controls"></span>
+          </label>
+          <label>
+            <input type="checkbox" id="lens-screenWalk" />
+            <span data-t="lens.move"></span>
+          </label>
+          <label>
+            <span data-t="lens.pixel"></span>
+            <select id="lens-pixel">
+              <option value="1">768 × 432</option>
+              <option value="2">384 × 216</option>
+              <option value="3">256 × 144</option>
+            </select>
+          </label>
+          <div class="lens-pair">
+            <label>
+              <span data-t="lens.sky"></span>
+              <input id="lens-sky" type="color" />
+            </label>
+            <label>
+              <span data-t="lens.horizon"></span>
+              <input id="lens-horizon" type="color" />
+            </label>
+          </div>
+          <div class="lens-pair">
+            <label>
+              <span data-t="lens.tile"></span>
+              <select id="lens-tile"></select>
+            </label>
+            <label>
+              <span data-t="lens.height"></span>
+              <input type="number" id="lens-height" />
+            </label>
+          </div>
+          <div id="lens-blocks"></div>
+          <small data-t="lens.blocks"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

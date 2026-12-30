@@ -53,6 +53,7 @@ export async function makerPage(kit) {
   const acts = await readFile('src/maker/editor/act-set.html', 'utf8')
   const lineups = await readFile('src/maker/editor/lineup.html', 'utf8')
   const storyboard = await readFile('src/maker/editor/reel/panel.html', 'utf8')
+  const camera = await readFile('src/maker/editor/lens/panel.html', 'utf8')
   const speech = await readFile('src/maker/editor/speech/panel.html', 'utf8')
   const markup = (await readFile('src/maker/page.html', 'utf8'))
     .replace('<!-- RULE ORDER -->', () => series.replaceAll('@id', 'order-rule'))
@@ -61,7 +62,7 @@ export async function makerPage(kit) {
     .replace('<!-- PHASES -->', () => phases)
     .replace('<!-- LINEUPS -->', () => lineups)
     .replace('<!-- ART -->', () => art)
-    .replace('<!-- SPEECH -->', () => speech + storyboard)
+    .replace('<!-- SPEECH -->', () => speech + storyboard + camera)
   const page = markup
     .replace(
       '<!-- LICENSE -->',
