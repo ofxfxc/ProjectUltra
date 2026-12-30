@@ -29,6 +29,8 @@ export async function authorLens(p) {
   await set('lang', 'en')
   await tab('story')
   await hit('film-open')
+  await hit('sample-reset')
+  await set('lang', 'en')
   await tab('map')
   if (await p.isHidden('#lens-open')) await hit('room-more')
   await hit('lens-open')
@@ -158,6 +160,7 @@ export async function authorLens(p) {
     tilt: 0,
   })
   const lens = d.lens
+  assert.equal(d.locale, 'en')
   assert.equal(lens.shots.length, 4)
   assert.deepEqual(lens.cutout, ['deep'])
   assert.equal(lens.thickness, 46)

@@ -28,6 +28,9 @@ export async function authorLogic(p) {
   await set('lang', 'ja')
   await tab('story')
   await click('film-open')
+  // 示例副本会保留上次编辑。先恢复影院，避免其他用例中 P 触发的锁定镜头接管切镜。
+  await click('sample-reset')
+  await set('lang', 'ja')
   await tab('map')
   if (await p.isHidden('#logic-open')) await click('room-more')
   await click('lens-open')
@@ -100,6 +103,8 @@ export async function authorLogic(p) {
   const [file] = await Promise.all([p.waitForEvent('download'), p.click('dialog [data-download=html]')])
   const html = await readFile(await file.path(), 'utf8')
   const d = importFile(html)
+  assert.equal(d.lens.shots.length, 3)
+  assert.equal(d.locale, 'ja')
   assert.equal(d.logic.length, 1)
   const r = d.logic[0]
   assert.deepEqual(
