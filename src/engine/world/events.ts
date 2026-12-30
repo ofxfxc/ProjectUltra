@@ -56,6 +56,14 @@ export interface ObjectRequest {
   instance?: Entity
 }
 
+/** @brief 插件可以在入场时绑定，也可以在运行期间接管已经存在的场景。 */
+export interface RoomVisit {
+  world: World
+  room: Room
+  from?: string
+  reason: 'start' | 'travel' | 'restore' | 'attach'
+}
+
 /** @brief 地图、场景、剧情控制和追击的内置事件。 */
 export interface WorldEvents {
   'object:before': ObjectRequest
@@ -68,7 +76,7 @@ export interface WorldEvents {
   'world:step': WorldInput
   'room:before': Travel
   'room:leave': Travel
-  'room:enter': { world: World; room: Room; from?: string; reason: 'start' | 'travel' | 'restore' }
+  'room:enter': RoomVisit & { reason: 'start' | 'travel' | 'restore' }
   'npc:before': { world: World; npc: NPC; source: 'key' | 'contact' | 'script' }
   'npc:signal': { world: World; npc: NPC; signal: FieldSignal }
   'npc:interact': { world: World; npc: NPC; source: 'key' | 'contact' | 'script' }

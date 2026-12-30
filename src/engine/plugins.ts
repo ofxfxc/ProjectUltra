@@ -1,4 +1,7 @@
 /** @file 受信任的同步插件。加载模块由宿主完成，纯逻辑层不接触网络或 DOM。 */
+import { bindEach } from './events/bind.ts'
+import type { RoomVisit } from './world/events.ts'
+import type { EnemyLife, BattleEvents } from './encounter/events.ts'
 import type { Encounter } from './encounter.ts'
 import type { GameScope } from './events/game-events.ts'
 import type { Game } from './game.ts'
@@ -31,31 +34,58 @@ export class PluginContext extends EventScope<GameEvents> {
     return (this.game.battle?.memory ?? this.game.memory).space(this.owner)
   }
 
-  /** @brief 在已有与未来的战斗中各安装一次。返回的撤销函数、战斗结束或插件卸载都会清理对应资源。 */
+  /** @brief 立即接管当前和后续房间。首次激活前安装的插件只收到一次 start。 */
+  forRooms(install: (visit: RoomVisit, scope: GameScope) => void | Cancel): Cancel {
+    return bindEach<GameEvents, RoomVisit>(
+      this,
+      (watch, visit) => {
+        watch.on('room:enter', ({ data }) => visit(data, data.world.scene))
+        const { world } = this.game
+        if (world.active) visit({ world, room: world.room, reason: 'attach' }, world.scene)
+      },
+      install,
+    )
+  }
+
+  /** @brief 在已有与未来的战斗中各安装一次。战斗结束、主动撤销或卸载插件都会清理资源。 */
   forBattles(install: (battle: Encounter, scope: GameScope) => void | Cancel): Cancel {
-    const watch = this.fork()
-    const attached = new WeakSet<Encounter>()
-    const visit = (battle: Encounter) => {
-      if (attached.has(battle) || battle.scope.disposed || watch.disposed) return
-      const scope = watch.fork(battle.scope)
-      attached.add(battle)
-      try {
-        const release = install(battle, scope)
-        synchronous(release)
-        if (typeof release === 'function') scope.own(release)
-      } catch (error) {
-        scope.dispose()
-        throw error
-      }
-    }
-    watch.on('battle:start', (e) => visit(e.data.battle))
-    try {
-      for (const battle of this.game.battles) visit(battle)
-    } catch (error) {
-      watch.dispose()
-      throw error
-    }
-    return () => watch.dispose()
+    return bindEach<GameEvents, Encounter>(
+      this,
+      (watch, visit) => {
+        watch.on('battle:start', ({ data: { battle } }) => visit(battle, battle.scope))
+        for (const battle of this.game.battles) visit(battle, battle.scope)
+      },
+      install,
+    )
+  }
+
+  /** @brief 按敌人实例安装。回调中的 scope 同时属于本插件和这名敌人。 */
+  forEnemies(install: (life: EnemyLife) => void | Cancel): Cancel {
+    return bindEach<GameEvents, EnemyLife>(
+      this,
+      (watch, visit) => {
+        watch.on('enemy:enter', ({ data }) => visit(data, data.scope))
+        for (const battle of this.game.battles)
+          for (const life of battle.enemies) if (life.agent.active) visit(life, life.scope)
+      },
+      (life, scope) => install({ ...life, scope }),
+    )
+  }
+
+  /** @brief 接管战斗中的弹幕，包括加载时已经开始的波次。 */
+  forWaves(install: (wave: BattleEvents['wave:start']) => void | Cancel): Cancel {
+    return bindEach<GameEvents, BattleEvents['wave:start']>(
+      this,
+      (watch, visit) => {
+        watch.on('wave:start', ({ data }) => visit(data, data.scope))
+        for (const battle of this.game.battles) {
+          const arena = battle.arena,
+            scope = battle.waveScope
+          if (arena && scope) visit({ battle, arena, scope }, scope)
+        }
+      },
+      (wave, scope) => install({ ...wave, scope }),
+    )
   }
 
   /** @brief 以唯一名称提供能力。随插件卸载自动撤销。 */

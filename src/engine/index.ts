@@ -54,6 +54,7 @@ export * from './events/index.ts'
 export { PluginHost, PluginContext, pluginAPI, type Plugin } from './plugins.ts'
 export type {
   WorldEvents,
+  RoomVisit,
   WorldInput,
   Travel,
   StoryAction,

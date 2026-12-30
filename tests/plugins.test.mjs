@@ -245,3 +245,73 @@ test('战败重试重放同一随机序列，战斗局部状态与监听随战�
   assert.ok(!g.events.wants('user:alarm'))
   assert.equal(g.events.dice.state, 1)
 })
+
+test('场景绑定覆盖首次激活、运行中接管、跨图、读档和插件退出；故障房间不影响下一次入场', () => {
+  const visits = []
+  function make(id) {
+    return plugin(id, (api) => {
+      api.forRooms(({ reason, room }, scope) => {
+        visits.push(id + '+' + reason + '/' + room.id)
+        scope.own(() => visits.push(id + '-'))
+        if (room.id === 'bad') throw Error('broken background')
+      })
+    })
+  }
+  const rooms = ['open', 'bad', 'end'].map((id) => ({ id, spawn: { x: 100, y: 80 } }))
+  const g = new Game({ ...project, rooms, plugins: [make('a')] })
+  assert.deepEqual(visits, ['a+start/open'])
+  g.plugins.install(make('b'))
+  const save = g.save()
+  assert.equal(visits[1], 'b+attach/open')
+  assert.ok(g.world.travel('bad'))
+  assert.ok(g.world.travel('end'))
+  assert.equal(g.diagnostics.issues.filter((x) => x.code === 'binding').length, 2)
+  assert.ok(g.restore(save))
+  assert.ok(g.plugins.uninstall('a'))
+  g.dispose()
+  for (const key of ['a', 'b']) {
+    const seen = visits.filter((x) => x.startsWith(key))
+    assert.deepEqual(
+      seen.slice(1),
+      ['-', '+travel/bad', '-', '+travel/end', '-', '+restore/open', '-'].map((s) => key + s),
+    )
+  }
+})
+
+test('热装到波次中，插件、敌人与弹幕任意一方结束都会释放绑定，新波次无重复注册', () => {
+  const g = new Game(project)
+  const b = g.encounter('relay')
+  const turn = () => {
+    for (let i = 0; i < 3; i++) b.submit({ kind: 'defend', target: 0 })
+    for (let i = 0; i < 24 && b.stage !== 'wave'; i++) key(b)
+    assert.equal(b.stage, 'wave')
+  }
+  turn()
+  const enemy = new Set(),
+    waves = []
+  const ext = plugin('react', (api) => {
+    api.forEnemies(({ agent, scope }) => {
+      enemy.add(agent)
+      scope.own(() => enemy.delete(agent))
+    })
+    api.forWaves(({ arena, scope }) => {
+      waves.push({ arena, scope })
+    })
+  })
+  assert.deepEqual(g.plugins.install(ext), ['react'])
+  assert.equal(enemy.size, 2)
+  assert.equal(waves.length, 1)
+  assert.equal(waves[0].arena, b.arena)
+  for (let i = 0; i < 150 && b.stage === 'wave'; i++) b.step(0.08, free, free)
+  assert.ok(waves[0].scope.disposed)
+  turn()
+  assert.equal(waves.length, 2)
+  assert.ok(!waves[1].scope.disposed)
+  assert.ok(g.plugins.uninstall('react'))
+  assert.ok(waves[1].scope.disposed)
+  assert.ok(!b.waveScope.disposed)
+  assert.equal(enemy.size, 0)
+  assert.equal(b.scope.disposed, false)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

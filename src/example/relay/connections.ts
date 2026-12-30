@@ -52,10 +52,9 @@ export const nightline: Plugin = {
   api: 1,
   setup(api) {
     const w = api.game.world
-    api.on('room:enter', ({ data: { room } }) => {
-      if (room.id === 'relay') stationRoom(w, api.fork(w.scene))
+    api.forRooms(({ room }, shore) => {
+      if (room.id === 'relay') stationRoom(w, shore)
       if (room.id === 'pier' && room.npcs?.some((n) => n.id === 'hotline')) {
-        const shore = api.fork(w.scene)
         watch(w, { id: 'ring', from: '$hero', to: 'hotline', radius: 103 }, shore)
         shore.on(
           'sense:enter',

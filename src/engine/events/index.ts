@@ -13,6 +13,7 @@ export {
   type Payload,
   type Listen,
 } from './bus.ts'
+export { bindEach, type Discover } from './bind.ts'
 export { Flow, type Task } from './flow.ts'
 export {
   Memory,
