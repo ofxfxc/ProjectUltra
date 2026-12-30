@@ -313,3 +313,35 @@ test('后置事件能区别整组被取消、部分弹体被挡下和全部放�
   assert.equal(a.emitted, 5)
   assert.deepEqual(received, ['blocked', 'partial', 'applied'])
 })
+
+test('延迟反应向画笔提供事件发生时的本地坐标。监听器篡改快照不影响后续发射', () => {
+  const a = wave(
+    fire('seed', { angle: 90, speed: 120, rule: 'decoration' }),
+    fire('echo', {
+      when: when('seed', 'age', 200),
+      at: 150,
+      anchor: 'contact',
+      aim: 'heading',
+      angle: 0,
+      x: 50,
+      y: 50,
+      speed: 0,
+      rule: 'decoration',
+    }),
+  )
+  let result
+  a.scope.on('user:pier.cue', ({ data }) => {
+    if (data.impact) data.impact.x = -999
+  })
+  a.scope.on('user:pier.cued', ({ data }) => {
+    if (data.impact) result = data.impact
+  })
+  advance(a, 48)
+  const bullet = a.bullets.find((b) => b.trace === 'chart/echo')
+  close(result.x, 384)
+  close(result.y, 64)
+  close(result.angle, Math.PI / 2)
+  close(bullet.x, result.x)
+  close(bullet.y, result.y)
+  assert.notEqual(a.bullets[0].y, result.y)
+})

@@ -1,6 +1,7 @@
 /** @file 轨道执行前后的扩展契约。触发器和重复次数在编排时固定，发射点和效果可逐次替换。 */
 import type { Arena } from '../../../engine/index.ts'
 import type { Cue } from './model.ts'
+import type { Impact } from './aim.ts'
 import type { Entry } from './queue.ts'
 import { readCue } from './read.ts'
 
@@ -12,6 +13,8 @@ export interface ChartEvent {
   /** @brief 本组编号从零开始。origin 为触发本次反应的母弹编号。 */
   part: number
   origin?: number
+  /** @brief 反应发生时的碰撞坐标与朝向。按值传递，监听器不会改写母弹或其他待发轨。 */
+  impact?: Impact
   cue: Cue
   result?: Played
 }
@@ -50,6 +53,7 @@ export function perform(a: Arena, row: Entry, run: (cue: Cue) => Played, wave?: 
     wave,
     part: row.part,
     origin: row.impact?.id,
+    ...(row.impact && { impact: { ...row.impact } }),
     cue: copy(cue),
   })
   const act = (cue: Cue) => {
