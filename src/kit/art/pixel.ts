@@ -5,10 +5,10 @@ export function random(seed: number) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
-/** @brief 在 384 × 216 的网格中绘制背景，每格对应两个逻辑像素。 */
-export class Pixel {
-  readonly c: CanvasRenderingContext2D
-  constructor(c: CanvasRenderingContext2D) {
+/** @internal 可绘制到浏览器画布或离线整数图集。 */
+export class Pen<C extends Pick<CanvasRenderingContext2D, 'fillStyle' | 'fillRect'>> {
+  readonly c: C
+  constructor(c: C) {
     this.c = c
   }
 
@@ -37,6 +37,17 @@ export class Pixel {
       c.fillRect(Math.round(x + ((ex - x) * i) / n), Math.round(y + ((ey - y) * i) / n), 1, 1)
   }
 
+  /** @brief 绘制十字星。 */
+  star(x: number, y: number, r: number, color: string) {
+    this.rect(x - r, y, r * 2 + 1, 1, color)
+    this.rect(x, y - r, 1, 2 * r + 1, color)
+    if (r > 2) this.rect(x - 1, y - 1, 3, 3, color)
+    this.rect(x, y, 1, 1, '#fffdea')
+  }
+}
+
+/** @brief 在 384 × 216 的网格中绘制背景，每格对应两个逻辑像素。 */
+export class Pixel extends Pen<CanvasRenderingContext2D> {
   /** @brief 绘制柔光，传入六位十六进制色值。 */
   glow(x: number, y: number, r: number, color: string, alpha: number) {
     const g = this.c.createRadialGradient(x, y, 0, x, y, r)
@@ -47,14 +58,6 @@ export class Pixel {
     this.c.globalCompositeOperation = 'lighter'
     this.rect(x - r, y - r, r * 2, r * 2, g)
     this.c.restore()
-  }
-
-  /** @brief 绘制十字星。 */
-  star(x: number, y: number, r: number, color: string) {
-    this.rect(x - r, y, r * 2 + 1, 1, color)
-    this.rect(x, y - r, 1, 2 * r + 1, color)
-    if (r > 2) this.rect(x - 1, y - 1, 3, 3, color)
-    this.rect(x, y, 1, 1, '#fffdea')
   }
 }
 
@@ -71,7 +74,7 @@ export function layer(draw: (p: Pixel) => void, width = 768, height = 432) {
 
 type Vertex = [number, number]
 /** @brief 用扫描线填充整数像素多边形，顶点按边界顺序给出，末点自动连回起点。 */
-export function facet(p: Pixel, color: string, ...v: Vertex[]) {
+export function facet(p: Pick<Pixel, 'rect'>, color: string, ...v: Vertex[]) {
   if (
     v.length < 3 ||
     v.some(([x, y]) => !Number.isSafeInteger(Math.round(x)) || !Number.isSafeInteger(Math.round(y)))

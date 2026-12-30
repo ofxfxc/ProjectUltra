@@ -72,6 +72,8 @@ export async function assemble(stage, version, commit) {
       unpack(files, await read(file), 'Maps/' + title + '/')
     }
   }
+  await include('-Iris.zip', 'Sprites/Iris.zip')
+  unpack(files, await read('-Iris.zip'), 'Sprites/Iris/')
   for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow'])
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
   const bundled = Buffer.from(files.get('Play/Nightline-plugins.html')).toString()

@@ -6,6 +6,8 @@ import { basename, join, resolve } from 'node:path'
 import { tryResources } from './resources/upgrade.mjs'
 import { withResources } from './resources.mjs'
 import { packTo } from './npm.mjs'
+import { spriteArchive } from '../src/maker/art/package.ts'
+import { iris } from '../src/maker/art/iris/index.ts'
 import { makerPage } from './maker.mjs'
 import { createKit } from './maker/kit.mjs'
 import { packExamples } from './maker/examples.mjs'
@@ -50,6 +52,7 @@ try {
   if ((await makerPage(kit)) !== (await readFile(join(stage, name + '-maker.html'), 'utf8')))
     throw Error('创作页和当前发行包不一致，请重新构建')
   await packExamples(stage, name, kit)
+  await writeFile(join(stage, name + '-Iris.zip'), await spriteArchive(iris(), 'Iris'))
   await packPlugin(stage, tgz)
   const starter = join(stage, name + '-starter.zip')
   await checkStarter(tgz, async (cwd) => {
