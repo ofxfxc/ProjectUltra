@@ -62,6 +62,12 @@ function words(zh: string, en: string, ja: string) {
   return { 'zh-CN': zh, en, ja }
 }
 export const moonText = {
+  boardName: words('渡桥须知', 'Bridge guide', '橋の案内'),
+  soupName: words('汤摊存档', 'Save at the stall', '屋台でセーブ'),
+  wellName: words('井边的小蛙', 'Tree frog', '井戸のカエル'),
+  noteName: words('碗底的纸条', 'A damp note', 'ぬれたメモ'),
+  chipName: words('白瓷片', 'Porcelain chip', '白いかけら'),
+  kettleName: words('收下谢礼', 'Take the gift', 'お礼をもらう'),
   sign: words(
     '夜市渡桥\n请踩东西两头的方砖。点一盏灯，就有一座桥。\n\n小字写着「两盏都亮，我就能看清你们的脸了。呱。」',
     'NIGHT MARKET\nStep on the square tiles at either end. One lamp, one bridge.\n\nTiny letters below. “Light both and I can see your faces. Ribbit.”',

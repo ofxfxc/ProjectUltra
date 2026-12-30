@@ -8,6 +8,7 @@ import { integer, object, pick, translated, valid, type Translation } from './sc
 
 export const maxPieces = 20
 export const messageLength = 220
+export const promptLength = 24
 export { portraits, type Icon }
 export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle'] as const
 export const sensors = ['key', 'touch'] as const
@@ -33,6 +34,8 @@ export interface Piece extends Point {
   chance: number
   write: (typeof pulses)[number]
   channel: Channel
+  /** @brief 交互提示和物件列表共用的短名。单种语言留空时按用途显示。 */
+  label?: Translation
   text: Translation
 }
 
@@ -111,8 +114,11 @@ export function readPieces(value: unknown, map: Placement) {
       reach: integer(p.reach, limits.reach, name + '.reach'),
       write: pick(pulses, p.write, name + '.write'),
       channel: pick(channels, p.channel, name + '.channel'),
+      ...(p.label === undefined ? {} : { label: translated(p.label, promptLength, name + '.label') }),
       text: translated(p.text, messageLength, name + '.text'),
     }
+    if (piece.label)
+      valid(!Object.values(piece.label).some((text) => text.includes('\n')), name + '.label')
     valid(clearStart(map, piece), name + '.position')
     return piece
   })

@@ -7,6 +7,7 @@ import {
   grants,
   limits,
   messageLength,
+  promptLength,
   portraits,
   pulses,
   sensors,
@@ -34,6 +35,15 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   const art = el<HTMLCanvasElement>('piece-sample')
   const ctx = art.getContext('2d')!
   const solid = input('piece-solid')
+  const name = input('piece-label')
+  name.maxLength = promptLength
+  name.oninput = () => {
+    const p = s.board.selected(s.draft)
+    if (!p) return
+    const label = { 'zh-CN': '', en: '', ja: '', ...p.label, [s.draft.locale]: name.value }
+    edit({ label: Object.values(label).some(Boolean) ? label : undefined }, 'piece-label')
+  }
+  name.onblur = () => s.history.split()
   const text = el<HTMLTextAreaElement>('piece-text')
   text.maxLength = messageLength
   text.oninput = () => {
@@ -109,6 +119,12 @@ export function pieceFields(s: Session, edit: ChangePiece) {
       setText(el('piece-length'), text.value.length + '/' + messageLength)
     }
     const idle = p.act === 'idle'
+    el('piece-prompt').hidden = idle || p.sensor !== 'key'
+    name.lang = tag
+    name.placeholder = s.tr(`act.${p.act}`)
+    setText(el('piece-label-hint'), s.tr('piece.label') + ' · ' + tag)
+    const value = p.label?.[tag] ?? ''
+    if (name.value !== value) name.value = value
     el('piece-method').hidden = idle
     el('piece-pulse').hidden = idle
     el('piece-reward').hidden = p.act !== 'drop' && p.act !== 'take'

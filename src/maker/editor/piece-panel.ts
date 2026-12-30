@@ -168,7 +168,9 @@ export class PiecePanel {
     el('piece-preview').hidden = !chosen && !draft.map.ground
     this.state(pieces)
     if (!chosen) return
-    const names = pieces.map((p, i) => i + 1 + ' · ' + iconName(s, p.icon))
+    const names = pieces.map(
+      (p, i) => i + 1 + ' · ' + (p.label?.[s.draft.locale].trim() || iconName(s, p.icon)),
+    )
     const list = this.list.options
     if (
       list.length !== pieces.length ||

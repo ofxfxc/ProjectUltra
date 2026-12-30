@@ -34,7 +34,7 @@ export class FieldLog {
     this.root.hidden = false
     const labels = new Map<string, string>()
     for (const [index, p] of (draft.pieces ?? []).entries()) {
-      const label = '#' + (index + 1) + ' ' + iconName(s, p.icon)
+      const label = '#' + (index + 1) + ' ' + (p.label?.[s.draft.locale].trim() || iconName(s, p.icon))
       labels.set(p.id, label)
       labels.set(prize(p.id), label + ' · ' + tr('trace.drop'))
     }

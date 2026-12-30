@@ -207,6 +207,7 @@ test('物件导入逐项校验。出现条件、通道和 ID 只接受声明值�
     y: 460,
     icon: 'other',
     text: null,
+    label: { 'zh-CN': '看', en: 'line\nnew', ja: '' },
   })) {
     assert.throws(() => readDraft(field({ ...base, [key]: value })), new RegExp('pieces.0.' + key))
   }
@@ -218,6 +219,7 @@ test('物件导入逐项校验。出现条件、通道和 ID 只接受声明值�
 
 test('单语分享清除其他语言的物件稿，保留可编辑的源文件', () => {
   const p = prop('talk')
+  p.label = { 'zh-CN': '读告示', en: 'Private name', ja: '' }
   p.text = { 'zh-CN': '别碰那盏灯。', en: 'Secret line', ja: '{test}' }
   const d = field(p)
   assert.deepEqual(issue(d), { locale: 'ja', key: 'piece.text', reason: 'braces' })
@@ -228,6 +230,8 @@ test('单语分享清除其他语言的物件稿，保留可编辑的源文件',
     script: '',
   })
   assert.ok(!html.includes('Secret line'))
+  assert.ok(!html.includes('Private name'))
+  assert.deepEqual(importFile(html).pieces[0].label, { 'zh-CN': '读告示', en: '', ja: '' })
   assert.equal(d.pieces[0].text.en, 'Secret line')
   assert.deepEqual(importFile(html).pieces[0].text, { 'zh-CN': p.text['zh-CN'], en: '', ja: '' })
 })

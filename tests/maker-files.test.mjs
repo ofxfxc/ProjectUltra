@@ -6,7 +6,7 @@ import { textLimits, languages, readDraft } from '../src/maker/project/draft.ts'
 import { maxRules, maxTests, remarkLength, nextRule } from '../src/maker/project/tactics.ts'
 import { blankGround, size, patchKeys, underFoot } from '../src/maker/project/ground.ts'
 import { gardenId } from '../src/kit/index.ts'
-import { maxPieces, messageLength, newPiece } from '../src/maker/project/pieces.ts'
+import { maxPieces, messageLength, promptLength, newPiece } from '../src/maker/project/pieces.ts'
 import { lookFields } from '../src/player/index.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { gamePage, gameArchive, importFile, issue } from '../src/maker/files.ts'
@@ -119,7 +119,11 @@ test('所有模块同时写满，三语文本含需转义的尖括号，单页�
   d.tactics = { rules, fallback: 'cycle' }
   for (const tag of languages) {
     for (const [field, size] of Object.entries(textLimits)) d.lines[tag][field] = '<'.repeat(size)
-    for (const p of d.pieces) p.text[tag] = '<'.repeat(messageLength)
+    for (const p of d.pieces) {
+      p.text[tag] = '<'.repeat(messageLength)
+      p.label ??= {}
+      p.label[tag] = '<'.repeat(promptLength)
+    }
     for (const r of rules) r.say[tag] = '<'.repeat(remarkLength)
   }
   const html = gamePage(d, kit)

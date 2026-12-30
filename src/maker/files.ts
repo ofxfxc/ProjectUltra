@@ -33,7 +33,9 @@ export function importFile(source: string) {
 /** @brief 空白词条可暂存但不发布，花括号留给 TypeScript 版的文字特效。 */
 export function issue(
   d: Draft,
-): { locale: Locale; key: Field | 'piece.text'; reason: 'empty' | 'braces' } | undefined {
+):
+  | { locale: Locale; key: Field | 'piece.text' | 'piece.label'; reason: 'empty' | 'braces' }
+  | undefined {
   for (const locale of d.multilingual ? languages : [d.locale]) {
     for (const key of fields) {
       const value = d.lines[locale][key]
@@ -42,6 +44,8 @@ export function issue(
     }
     if (d.pieces?.some((p) => /[{}]/.test(p.text[locale])))
       return { locale, key: 'piece.text', reason: 'braces' }
+    if (d.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
+      return { locale, key: 'piece.label', reason: 'braces' }
     if (d.tactics?.rules.some((r) => /[{}]/.test(r.say[locale])))
       return { locale, key: 'taunt', reason: 'braces' }
   }
@@ -54,7 +58,10 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
-      for (const piece of copy.pieces ?? []) piece.text[tag] = ''
+      for (const piece of copy.pieces ?? []) {
+        piece.text[tag] = ''
+        if (piece.label) piece.label[tag] = ''
+      }
       for (const rule of copy.tactics?.rules ?? []) rule.say[tag] = ''
     }
   }

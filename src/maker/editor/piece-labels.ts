@@ -49,6 +49,7 @@ export const pieceLabels = {
   'piece.chance': ['掉落概率 (%)', 'Drop chance (%)', 'ドロップ率 (%)'],
   'piece.write': ['触发后', 'After use', '作動後'],
   'piece.channel': ['发送通道', 'Send to', '送信先'],
+  'piece.label': ['交互短名', 'Prompt label', '操作名'],
   'piece.text': ['物件文本', 'Object text', 'オブジェクトの文'],
   'piece.save': ['存档标题', 'Save title', 'セーブ名'],
   'piece.noText': ['留空使用默认文本', 'Blank uses default text', '空欄なら初期の文を使用'],

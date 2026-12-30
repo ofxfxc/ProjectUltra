@@ -81,15 +81,39 @@ function put(key: string, x: number, y: number, op: Operation, patch: Partial<Pi
 
 export function marketStalls() {
   return [
-    put('market', 309, 294, 'talk', { text: text.sign, reach: 86 }),
-    put('soup', 456, 294, 'save', { text: text.lamp }),
+    put('market', 309, 294, 'talk', { label: text.boardName, text: text.sign, reach: 86 }),
+    put('soup', 456, 294, 'save', { label: text.soupName, text: text.lamp }),
     put('west', 132, 309, 'idle', { icon: 'lantern', pose: 'A', show: 'always', solid: false }),
     put('east', 636, 309, 'idle', { icon: 'lantern', pose: 'B', show: 'always', solid: false }),
     put('well', 322, 101, 'idle', { icon: 'well', pose: 'C', show: 'always' }),
-    put('frog', 452, 111, 'talk', { icon: 'frog', pose: 'D', text: text.frog, show: 'safe' }),
-    put('bowl', 355, 234, 'talk', { icon: 'bowl', text: text.letter, show: 'on', watch: 'C' }),
-    put('chip', 528, 112, 'talk', { icon: 'bowl', text: text.shard, show: 'quiet' }),
-    put('kettle', 256, 108, 'drop', { show: 'safe', gift: 'tea', amount: 2, write: 'on', channel: 'D' }),
+    put('frog', 452, 111, 'talk', {
+      label: text.wellName,
+      icon: 'frog',
+      pose: 'D',
+      text: text.frog,
+      show: 'safe',
+    }),
+    put('bowl', 355, 234, 'talk', {
+      label: text.noteName,
+      icon: 'bowl',
+      text: text.letter,
+      show: 'on',
+      watch: 'C',
+    }),
+    put('chip', 528, 112, 'talk', {
+      label: text.chipName,
+      icon: 'bowl',
+      text: text.shard,
+      show: 'quiet',
+    }),
+    put('kettle', 256, 108, 'drop', {
+      label: text.kettleName,
+      show: 'safe',
+      gift: 'tea',
+      amount: 2,
+      write: 'on',
+      channel: 'D',
+    }),
     put('tip', 538, 121, 'take', { show: 'on', watch: 'D', amount: 15 }),
     put('mint', 210, 355, 'take', { icon: 'heart', gift: 'heal', show: 'done' }),
   ]

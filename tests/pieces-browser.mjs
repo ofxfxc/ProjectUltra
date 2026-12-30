@@ -19,6 +19,7 @@ async function exported(page) {
   const html = await readFile(await file.path(), 'utf8')
   const d = importFile(html)
   assert.equal(d.pieces.length, 5)
+  assert.equal(d.pieces[0].label['zh-CN'], '路费')
   const trial = await page.context().browser().newPage()
   trial.setDefaultTimeout(12000)
   const errors = []
@@ -78,7 +79,9 @@ export async function authorPieces(page) {
   await hit('objects-tab')
   assert.ok(await page.isVisible('#piece-empty'))
   await add('take', 264)
+  assert.ok(await page.isHidden('#piece-label'))
   await select('sensor', 'key')
+  await set('label', '路费')
   await select('write', 'on')
   await set('amount', 23)
   await add('drop', 238)

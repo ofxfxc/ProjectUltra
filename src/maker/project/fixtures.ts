@@ -27,6 +27,7 @@ export function fieldText(d: Draft, tag: Locale) {
   for (const [i, key] of acts.entries()) text['prop.' + key] = labels[i]
   for (const p of d.pieces ?? []) {
     const fallback = p.act === 'save' ? d.lines[tag].title : signs[tag]
+    if (p.label) text[p.id + '.label'] = p.label[tag].trim() || labels[acts.indexOf(p.act)]
     text[p.id] = p.text[tag].trim() ? p.text[tag] : fallback
   }
   return text
@@ -65,7 +66,7 @@ export function fixture(p: Piece): NPC {
     x: p.x,
     y: p.y,
     ...visibility(p),
-    name: '@prop.' + p.act,
+    name: p.label ? '@' + p.id + '.label' : '@prop.' + p.act,
     tags: ['pier-piece', iconTag(p.icon)],
     data: { channel: p.channel, write: p.write, act: p.act, signal },
     passable: !p.solid,
