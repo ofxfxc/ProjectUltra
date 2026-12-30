@@ -153,3 +153,16 @@ export function drawAsset(
   drawSprite(c, surface(sheet, compiled(sheet)), pick.frame, x, y, pick.options)
   return pick
 }
+
+/** @internal 已有逻辑帧游标的剧本轨直接寻址，不按浮点时钟逆推到某一帧。 */
+export function drawTrackedFrame(
+  c: Ink,
+  asset: SpriteAsset,
+  name: string,
+  frame: number,
+  style: AssetStyle,
+) {
+  const record = compiled(asset)
+  const scale = fit(style, record.width, record.height)
+  drawSprite(c, surface(asset, record), asset.clips[name].frames[frame].value, 0, 0, { ...style, scale })
+}

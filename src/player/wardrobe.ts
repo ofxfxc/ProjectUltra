@@ -53,6 +53,27 @@ function mapCostume(view: Extract<CostumeView, WorldView & { place: 'walker' | '
   return { ...base, x: npc.x, y: npc.y, slots, poses }
 }
 
+/** @internal 图集与脚本轨共用一组分派和生命周期。 */
+export function costumeLayer(
+  scope: GameScope,
+  paint: (view: CostumeView, next: () => void) => void,
+  priority: number,
+) {
+  const remove = [
+    layers.sprite.wrap(scope, paint, priority),
+    layers.walker.wrap(scope, (view, next) => paint({ ...view, place: 'walker' }, next), priority),
+    layers.npc.wrap(scope, (view, next) => paint({ ...view, place: 'npc' }, next), priority),
+  ]
+  return () => {
+    for (const cleanup of remove) cleanup()
+  }
+}
+
+/** @internal 按实际出现的位置选择世界或战斗姿势。 */
+export function costumeOf(view: CostumeView) {
+  return view.place === 'npc' || view.place === 'walker' ? mapCostume(view) : spriteCostume(view)
+}
+
 /**
  * @brief 为该作用域安装可卸载的原画。缺少绑定时保留原主题，旧项目不需要额外图集。
  * @details 安装前校验所有图像与引用。图集按身份共享，动作取自当前对象，不在绘制时推进脚本或发送事件。
@@ -62,7 +83,7 @@ export function applyArt(scope: GameScope, input: ArtBook, options: CostumeOptio
   const byId = new Map(book.sources.map((row) => [row.id, row.asset]))
   if (options.preload) for (const image of byId.values()) prepareSprite(image)
   const paint = (view: CostumeView, next: () => void) => {
-    const pick = view.place === 'npc' || view.place === 'walker' ? mapCostume(view) : spriteCostume(view)
+    const pick = costumeOf(view)
     const result = options.plan?.(pick, view)
     synchronous(result)
     if (result === false) return next()
@@ -82,13 +103,5 @@ export function applyArt(scope: GameScope, input: ArtBook, options: CostumeOptio
     }
     next()
   }
-  const priority = options.priority ?? 0
-  const remove = [
-    layers.sprite.wrap(scope, paint, priority),
-    layers.walker.wrap(scope, (view, next) => paint({ ...view, place: 'walker' }, next), priority),
-    layers.npc.wrap(scope, (view, next) => paint({ ...view, place: 'npc' }, next), priority),
-  ]
-  return () => {
-    for (const cleanup of remove) cleanup()
-  }
+  return costumeLayer(scope, paint, options.priority ?? 0)
 }
