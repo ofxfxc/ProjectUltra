@@ -25,11 +25,16 @@ const stage = await mkdtemp(join(target, '.prepare-'))
 try {
   for (const [file, suffix] of [
     ['adventure', ''],
+    ['nightline', '-nightline'],
+    ['dist/web/nightline', '-nightline-compact'],
     ['index', '-workshop'],
     ['debug', '-debug'],
     ['maker', '-maker'],
   ]) {
     await copyFile(file + '.html', join(stage, name + suffix + '.html'))
+  }
+  for (const extension of ['afterglow', 'intercom', 'field-notes']) {
+    await copyFile('addons/' + extension + '.mjs', join(stage, name + '-' + extension + '.mjs'))
   }
   const tgz = await packTo(stage)
   // 已通过浏览器验收的页面必须恰好包含本次发行的库包，不能在上传前静默换包。

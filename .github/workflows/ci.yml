@@ -51,6 +51,10 @@ jobs:
             debug.html
             maker.html
             adventure.html
+            nightline.html
+            dist/web/nightline.html
+            dist/web/nightline.html.report.json
+            addons/*.mjs
             index.html
             docs/API.md
           if-no-files-found: error
