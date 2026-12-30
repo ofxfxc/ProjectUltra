@@ -1,4 +1,6 @@
 /** @file 选招页。编辑选中项与试战记录不进入剧本。 */
+import { asSeries, seriesPanel } from './series-panel.ts'
+import { usesWave } from '../project/series.ts'
 import { members } from '../project/members.ts'
 import {
   aim,
@@ -46,6 +48,8 @@ function choice<T extends string>(
 /** @brief 展示稳定的招式编号。支持从弹幕页回查引用这波的规则。 */
 export class RulePanel {
   private readonly book: Session
+  private readonly repeat: ReturnType<typeof seriesPanel>
+  private readonly base: ReturnType<typeof seriesPanel>
   private readonly paint: (r: Rule) => void
   private readonly speech = el<HTMLTextAreaElement>('rule-say')
   private readonly list = select('rule')
@@ -58,6 +62,17 @@ export class RulePanel {
       if (s.role().tactics?.rules[this.index])
         s.edit((d) => fn(s.role(d).tactics!.rules[this.index]), group)
     }
+    this.repeat = seriesPanel(s, 'order-rule', (op, group) =>
+      edit((rule) => {
+        if (typeof rule.wave === 'object') op(rule.wave)
+      }, group),
+    )
+    this.base = seriesPanel(s, 'order-base', (op, group) =>
+      s.edit((d) => {
+        const order = s.role(d).tactics?.fallback
+        if (typeof order === 'object') op(order)
+      }, group),
+    )
     const values = ruleFields(s, edit)
     const mode = choice(
       'mode',
@@ -133,8 +148,15 @@ export class RulePanel {
     button('rule-link').onclick = () => {
       const match = members(s.draft).find(({ role }) => linked(role.tactics, s.index))
       if (match) s.focusFoe(match.key)
-      this.index = Math.max(0, s.role().tactics?.rules.findIndex((r) => r.wave === s.index) ?? 0)
+      const t = s.role().tactics
+      const i = t?.rules.findIndex((r) => usesWave(r.wave, s.index)) ?? -1
+      this.index = Math.max(0, i)
       this.open(true)
+      const track = i < 0 ? t?.fallback : t?.rules[i]?.wave
+      if (typeof track === 'object') {
+        const k = track.steps.indexOf(s.index)
+        if (k >= 0) select((i < 0 ? 'order-base' : 'order-rule') + '-step-' + k).focus()
+      }
     }
     this.list.onchange = () => {
       this.index = this.list.selectedIndex
@@ -145,7 +167,8 @@ export class RulePanel {
     button('rule-remove').onclick = () => {
       s.edit((d) => {
         s.role(d).tactics?.rules.splice(this.index, 1)
-        if (!s.role(d).tactics?.rules.length) delete s.role(d).tactics
+        const t = s.role(d).tactics
+        if (!t?.rules.length && typeof t?.fallback !== 'object') delete s.role(d).tactics
       })
     }
     button('rule-test').onclick = () => {
@@ -157,12 +180,17 @@ export class RulePanel {
     }
     select('rule-wave').onchange = () =>
       edit((r) => {
-        r.wave = result(select('rule-wave').value)
+        const key = select('rule-wave').value
+        r.wave = key === 'series' ? asSeries(r.wave, s.draft.waves.length) : result(key)
       })
     select('rule-fallback').onchange = () =>
       s.edit((d) => {
         const key = select('rule-fallback').value
-        s.role(d).tactics!.fallback = key === 'cycle' ? key : result(key)
+        const role = s.role(d)
+        const t = (role.tactics ??= { rules: [], fallback: 'cycle' })
+        if (key === 'series') t.fallback = asSeries(t.fallback, d.waves.length)
+        else if (!t.rules.length) delete role.tactics
+        else t.fallback = key === 'cycle' ? key : result(key)
       })
     for (const field of captions) {
       const input = el<HTMLInputElement>('rule-' + field)
@@ -205,22 +233,34 @@ export class RulePanel {
     this.index = all.length
     s.edit((d) => {
       const table = (s.role(d).tactics ??= { rules: [], fallback: 'cycle' })
-      table.rules.push(source ? { ...source, id: rule.id } : rule)
+      table.rules.push(source ? { ...structuredClone(source), id: rule.id } : rule)
     })
   }
 
   private waveList(id: string, wave: Fallback) {
     const { draft, tr } = this.book
     const node = select('rule-' + id)
-    const keys = draft.waves.map((_, i) => String(i))
-    keys.push('rest')
+    const keys: string[] =
+      id === 'fallback' && !this.book.role().tactics?.rules.length
+        ? []
+        : [...draft.waves.map((_, i) => String(i)), 'rest']
     if (id === 'fallback') keys.push('cycle')
+    keys.push('series')
     options(node, keys, (v, i) =>
-      v === 'rest' || v === 'cycle'
+      v === 'rest' || v === 'cycle' || v === 'series'
         ? tr(`rule.${v}`)
         : tr('pattern') + ' ' + (i + 1) + ' · ' + tr(draft.waves[i].mode),
     )
-    node.value = String(wave)
+    node.value = typeof wave === 'object' ? 'series' : String(wave)
+  }
+
+  /** @brief 连续输入种子时预览立即刷新，保留其他规则输入框的光标。 */
+  refreshOrder() {
+    if (!this.opened) return
+    const table = this.book.role().tactics
+    const rule = table?.rules[this.index]
+    if (rule) this.repeat(rule.wave, rule.id)
+    this.base(table?.fallback ?? 'cycle')
   }
 
   draw() {
@@ -244,7 +284,9 @@ export class RulePanel {
     setText(el('rule-count'), all.length ? String(all.length) : '')
     if (!this.opened) return
     el('rule-form').hidden = !rule
-    el('rule-empty').hidden = !!rule
+    el('rule-empty').hidden = !!rule || typeof table?.fallback === 'object'
+    this.waveList('fallback', table?.fallback ?? 'cycle')
+    this.refreshOrder()
     this.list.hidden = button('rule-copy').hidden = button('rule-remove').hidden = !rule
     button('rule-add').disabled = button('rule-copy').disabled = all.length >= maxRules
     if (!table || !rule) return
@@ -262,7 +304,6 @@ export class RulePanel {
     )
     button('rule-test').disabled = rule.tests.length >= maxTests
     this.waveList('wave', rule.wave)
-    this.waveList('fallback', table.fallback)
     for (const field of captions) {
       const input = el<HTMLInputElement>('rule-' + field)
       const caption = rule[field]?.[draft.locale] ?? ''

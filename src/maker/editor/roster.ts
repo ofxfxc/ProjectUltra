@@ -48,7 +48,7 @@ export function rosterPanel(s: Session, rules: RulePanel) {
     s.edit((d) => {
       d.conduct = conduct.value as (typeof parts)[number]
     })
-  const part = () => s.role().part ?? staging(Math.min(2, Number(s.foe.slice(6))))
+  const part = () => s.role().part ?? staging(Number(s.foe.slice(6)))
   function patch(change: Partial<Part>, group?: string) {
     const next = { ...part(), ...change }
     s.edit((d) => {

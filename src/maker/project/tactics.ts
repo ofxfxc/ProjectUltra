@@ -2,6 +2,8 @@
 import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
 import { channels, writes, type Channel } from './pieces.ts'
 import { members } from './members.ts'
+import { readOutcome, usesWave, moveReferences, type Outcome, type Fallback } from './series.ts'
+export type { Outcome, Fallback } from './series.ts'
 import { maxOnstage } from './lineups.ts'
 import { maxWaves } from './limits.ts'
 import type { Draft, Score } from './draft.ts'
@@ -105,8 +107,6 @@ export type Check = {
   op: (typeof ordering)[number]
   value: number
 }
-export type Outcome = number | 'rest'
-export type Fallback = Outcome | 'cycle'
 
 /** @brief limit 为 0 时不设上限。语句留空的语言沿用该语言的默认发言。 */
 export interface Rule {
@@ -171,9 +171,14 @@ function readCheck(raw: unknown, name: string, ids?: ReadonlySet<string>): Check
 /** @brief 逐项复制，所有非休息选项都必须引用当前工程内的弹幕。 */
 export function readTactics(value: unknown, count: number, ids?: ReadonlySet<string>): Tactics {
   const t = object(value, 'tactics')
-  valid(Array.isArray(t.rules) && t.rules.length > 0 && t.rules.length <= maxRules, 'tactics.rules')
+  const fallback = t.fallback === 'cycle' ? 'cycle' : readOutcome(t.fallback, count, 'tactics.fallback')
+  valid(
+    Array.isArray(t.rules) &&
+      (t.rules.length > 0 || typeof fallback === 'object') &&
+      t.rules.length <= maxRules,
+    'tactics.rules',
+  )
   const ruleIds = new Set<number>()
-  const outcome = (v: unknown, name: string) => (v === 'rest' ? v : integer(v, [0, count - 1], name))
   const rules: Rule[] = t.rules.map((raw, i) => {
     const name = 'tactics.rules.' + i
     const r = object(raw, name)
@@ -192,7 +197,7 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
       cooldown: read('cooldown'),
       limit: read('limit'),
       target: pick(aim, r.target, name + '.target'),
-      wave: outcome(r.wave, name + '.wave'),
+      wave: readOutcome(r.wave, count, name + '.wave'),
       lock: pick(seals, r.lock, name + '.lock'),
       menu: pick(nextMenu, r.menu, name + '.menu'),
       say: translated(r.say, remarkLength, name + '.say'),
@@ -214,12 +219,12 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
         : {}),
     }
   })
-  return { rules, fallback: t.fallback === 'cycle' ? 'cycle' : outcome(t.fallback, 'tactics.fallback') }
+  return { rules, fallback }
 }
 
 /** @brief 禁止直接删掉仍被引用的波次，避免让另一个攻击静悄悄顶替它。 */
 export function linked(t: Tactics | undefined, index: number) {
-  return t?.fallback === index || !!t?.rules.some((r) => r.wave === index)
+  return usesWave(t?.fallback, index) || !!t?.rules.some((r) => usesWave(r.wave, index))
 }
 
 /** @brief 在同一条撤销记录中插入或删除一波，同时迁移所有引用。 */
@@ -238,7 +243,7 @@ export function changeWave(d: Draft, index: number, insert?: Score) {
       return false
     d.waves.splice(index, 1)
   }
-  const shift = (x: Outcome) => (typeof x === 'number' && x >= index ? x + (insert ? 1 : -1) : x)
+  const shift = (x: Outcome) => moveReferences(x, index, insert ? 1 : -1)
   for (const { role } of lineup) {
     const table = role.tactics
     if (!table) continue

@@ -68,7 +68,12 @@ export function phraseKey(key: string, field: string) {
   return key === firstId ? field : key + '-' + field
 }
 
-/** @brief 从右、从左、偏两轨进入。默认把重复发射错开，作者可改回同帧。 */
+/** @brief 编号相邻的角色从不同侧进入。每对错两轨，长名单仍给同侧成员不同的起拍，作者可随时改回。 */
 export function staging(index: number): Part {
-  return { direction: index % 2 ? 'left' : 'right', delay: index * 175, shift: index === 2 ? 2 : 0 }
+  const pair = Math.floor(index / 2)
+  return {
+    direction: index % 2 ? 'left' : 'right',
+    delay: (index % 6) * 175 + (Math.floor(index / 6) % 4) * 28,
+    shift: (pair * 2 + Math.floor(pair / 4)) % 8,
+  }
 }

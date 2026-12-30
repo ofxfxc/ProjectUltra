@@ -10,9 +10,7 @@ import { scoreWave } from './wave.ts'
 
 /** @brief 所有弹体共享一个战场。领奏者决定心形和旋转，合奏者保留自己的谱面、伤害、速度和起拍。 */
 function conductor(d: Draft, cast: ReturnType<typeof members>) {
-  const parts = new Map(
-    cast.map(({ key, role }) => [key, role.part ?? staging(Math.min(Number(key.slice(6)), 2))]),
-  )
+  const parts = new Map(cast.map(({ key, role }) => [key, role.part ?? staging(Number(key.slice(6)))]))
   return ({ intents, round, combat }: TeamTurn): readonly AttackIntent[] => {
     const players = intents.filter((r) => typeof r.wave === 'number' && d.waves[r.wave])
     if (!players.length) return intents
@@ -62,6 +60,6 @@ export function ensemble(draft: Draft, id = firstBattle): EncounterSpec {
       const { key, role } = cast[ctx.index] ?? cast[0]
       return choice(d, key, role, ctx, 'cycle')
     },
-    ...(cast.length > 1 || d.part ? { coordinate: conductor(d, cast) } : {}),
+    ...(cast.length > 1 || cast[0]?.role.part ? { coordinate: conductor(d, cast) } : {}),
   }
 }

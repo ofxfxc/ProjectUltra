@@ -3,6 +3,7 @@ import { castRules, findRole, type Role } from '../project/members.ts'
 import { wire } from '../project/fixtures.ts'
 import { activeMove } from '../project/circuit.ts'
 import { channels } from '../project/pieces.ts'
+import { seriesTrack } from '../project/series.ts'
 import { factChannel, signalFact, type Check } from '../project/tactics.ts'
 import type { EnemyAgent, MoveDecision } from '../../engine/index.ts'
 import type { Draft } from '../project/draft.ts'
@@ -72,9 +73,15 @@ function report(book: Session, agent: EnemyAgent, role: Role, decision: MoveDeci
   const label = (id: string) => {
     const rule = table?.rules.find((r) => moveKey(r.id) === id)
     const wave = rule?.wave ?? table?.fallback ?? 'cycle'
-    const action = typeof wave === 'number' ? tr('pattern') + ' ' + (wave + 1) : tr(`rule.${wave}`)
+    const choice = decision.choices.find((c) => c.id === id)
+    const step = choice?.used ?? 0
+    const track = typeof wave === 'object' ? seriesTrack(wave, agent.id, rule?.id) : undefined
+    const mark = track ? ' · ' + tr('series.step') + ' ' + (track.indexAt(step) + 1) + ' → ' : ''
+    const part = typeof wave === 'object' ? track!.at(step) : wave
+    const action =
+      mark + (typeof part === 'number' ? tr('pattern') + ' ' + (part + 1) : tr(`rule.${part}`))
     const name = id === cycleKey ? tr('rule.fallback') : tr('rule.title') + ' ' + rule?.id
-    return name + ' · ' + action
+    return name + (track ? '' : ' · ') + action
   }
   const accepted = activeMove(agent, decision.round + 1)
   const chosen = accepted ? label(accepted) : tr('pick.skipped')

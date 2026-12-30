@@ -38,7 +38,7 @@ export function enlist(d: Draft, copy?: string, battle = firstBattle) {
     ...(source?.tactics ? { tactics: structuredClone(source.tactics) } : {}),
     ...(source?.localLook && { localLook: structuredClone(source.localLook) }),
     ...(source?.blocking && { blocking: { ...source.blocking } }),
-    part: source?.part ? { ...source.part } : staging(Math.min(n, 2)),
+    part: source?.part ? { ...source.part } : staging(n),
   }
   if (copy && d.art) {
     const art = d.art.bindings

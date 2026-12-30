@@ -252,7 +252,7 @@ export class Panel {
       wave.value = String(s.index)
       button('add').disabled = button('copy').disabled = n >= maxWaves
       this.rules.draw()
-    }
+    } else if (s.pane === 'battle') this.rules.refreshOrder()
     this.roster()
     this.acts()
     for (const fn of this.numbers) fn()

@@ -8,6 +8,7 @@ import {
   type Intent,
 } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
+import { seriesTrack } from './series.ts'
 import { actWords, actKey, statusKey } from './acts.ts'
 import { firstId, members, phraseKey, type Role } from './members.ts'
 import { wire } from './fixtures.ts'
@@ -169,9 +170,15 @@ export function choice(
   const offset = Number.isSafeInteger(index) ? index : 0
   // 单人轮值时按本人实际使用过几次轮换谱面推进，避免偶数队员只用到奇数谱面。
   const turn = draft.conduct === 'solo' ? ctx.agent.timesUsed(cycleKey) : ctx.round
+  // 规则抢占、同伴先手和暂离战场不会消耗其他序列的步骤。
+  const wave =
+    typeof result === 'object'
+      ? seriesTrack(result, key, rule?.id).at(ctx.agent.timesUsed(rule ? moveKey(rule.id) : cycleKey))
+      : result === 'cycle'
+        ? (turn + offset) % draft.waves.length
+        : result
   return {
-    wave:
-      result === 'rest' ? undefined : result === 'cycle' ? (turn + offset) % draft.waves.length : result,
+    wave: wave === 'rest' ? undefined : wave,
     target: rule?.target === 'auto' ? undefined : rule?.target,
     lines: [
       {

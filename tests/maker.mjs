@@ -13,6 +13,7 @@ import { authorWorld } from './world-import-browser.mjs'
 import { exampleCopy } from './example-browser.mjs'
 import { authorFloor } from './floor-browser.mjs'
 import { authorPieces } from './pieces-browser.mjs'
+import { authorSeries } from './series-browser.mjs'
 import { authorActs } from './act-browser.mjs'
 import { authorLineups } from './lineups-browser.mjs'
 import { authorSpeech } from './speech-browser.mjs'
@@ -385,6 +386,7 @@ async function studio(page, html, root) {
   await authorSpeech(page)
   await authorLineups(page)
   await authorActs(page)
+  await authorSeries(page)
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
   console.log('PASS 三语创作、保存恢复、连续笔画、逐帧接手、七种预设、草稿与发行导入')

@@ -1,0 +1,85 @@
+/** @file 用可见控件编辑普通和特殊序列，核对引用保护、撤销、实时预演与单页回读。 */
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { importFile } from '../src/maker/files.ts'
+import { seriesTrack } from '../src/maker/project/series.ts'
+
+export async function authorSeries(p, snap = async () => {}) {
+  const click = (id) => p.click('#' + id)
+  const set = (id, v) => p.selectOption('#' + id, String(v))
+  const read = (id) => p.inputValue('#' + id)
+  const tab = (key) => p.click('[data-tab="' + key + '"]')
+  if (await p.isVisible('dialog[open]')) await click('close')
+  await p.setViewportSize({ width: 1352, height: 940 })
+  await click('new')
+  await set('lang', 'zh-CN')
+  await tab('waves')
+  await click('add')
+  await set('edit-mode', 'dash')
+  await click('add')
+  await set('edit-mode', 'shot')
+  await tab('battle')
+  await click('rule-tab')
+  await set('rule-fallback', 'series')
+  assert.equal(await p.locator('#order-base-steps .order-line:visible').count(), 3)
+  await click('order-base-add')
+  await set('order-base-step-3', 'rest')
+  await set('order-base-order', 'pingPong')
+  assert.match(await p.textContent('#order-base-path'), /1 · 2 · 3 · – · 3 · 2 · 1/)
+  const row = p.locator('#order-base-steps .order-line').nth(1)
+  await row.locator('button').nth(1).click()
+  assert.equal(await read('order-base-step-0'), '1')
+  await click('undo')
+  assert.equal(await read('order-base-step-0'), '0')
+  await p.locator('#order-base-steps .order-line').nth(1).locator('button').first().click()
+  assert.equal(await read('wave'), '1')
+  assert.ok(await p.isDisabled('#remove'))
+  await click('rule-link')
+  assert.ok(await p.isVisible('#order-base'))
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'order-base-step-1')
+  await snap('Base')
+  await click('rule-add')
+  await set('rule-wave', 'series')
+  await click('order-rule-add')
+  await set('order-rule-step-1', 'rest')
+  await click('order-rule-add')
+  await set('order-rule-step-2', 0)
+  await set('order-rule-order', 'shuffle')
+  await click('order-rule-sync')
+  await p.fill('#order-rule-number', '345')
+  const track = seriesTrack({ steps: [1, 'rest', 0], order: 'shuffle', seed: 345 }, 'enemy-0', 1)
+  assert.equal(
+    await p.textContent('#order-rule-path'),
+    Array.from({ length: 12 }, (_, i) => (track.at(i) === 'rest' ? '–' : String(track.at(i) + 1))).join(
+      ' · ',
+    ),
+  )
+  await snap('Rule')
+  await click('rule-copy')
+  await set('order-rule-step-1', 2)
+  await set('rule', 1)
+  assert.equal(await read('order-rule-step-1'), 'rest')
+  await click('rule-remove')
+  await click('rule-remove')
+  assert.equal(await read('rule-fallback'), 'series')
+  assert.equal(await read('order-base-step-3'), 'rest')
+  await click('undo')
+  assert.equal(await read('rule-wave'), 'series')
+  await tab('waves')
+  await set('wave', 0)
+  await click('copy')
+  await set('wave', 2)
+  assert.ok(await p.isDisabled('#remove'))
+  await click('rule-link')
+  assert.equal(await read('order-rule-step-0'), '2')
+  assert.equal(await read('order-base-step-1'), '2')
+  await click('export')
+  const [file] = await Promise.all([
+    p.waitForEvent('download'),
+    p.click('dialog [data-download="html"]'),
+  ])
+  const d = importFile(await readFile(await file.path(), 'utf8'))
+  assert.deepEqual(d.tactics.fallback, { steps: [0, 2, 3, 'rest'], order: 'pingPong' })
+  assert.deepEqual(d.tactics.rules[0].wave, { steps: [2, 3, 0], order: 'shuffle', seed: 345 })
+  console.log('PASS 常规和逐招序列、顺序预演、同步种子、复制、换位、撤销、引用与单页回读')
+}
