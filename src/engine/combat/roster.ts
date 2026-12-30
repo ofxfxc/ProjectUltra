@@ -1,5 +1,6 @@
 import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
+import { canTire } from './status.ts'
 import { readSequence } from './sequence.ts'
 import { integer, requireStat, validateEffect, validateStatus } from './rules.ts'
 
@@ -81,7 +82,7 @@ export function createEnemy(enemy: Enemy): EnemyState {
     requireStat(integer(act.cost ?? 0, 0, 100), act.name)
     return { ...act, helpers: act.helpers && act.helpers !== 'all' ? [...act.helpers] : act.helpers }
   })
-  return {
+  const result: EnemyState = {
     ...enemy,
     gates,
     acts,
@@ -95,6 +96,23 @@ export function createEnemy(enemy: Enemy): EnemyState {
     ...(enemy.openingStatuses && { openingStatuses: statuses.map((s) => ({ ...s })) }),
     statuses,
   }
+  const o = enemy.opening
+  if (o !== undefined) {
+    requireStat(o !== null && typeof o === 'object' && !Array.isArray(o), enemy.name)
+    const { stage = 0, stageTurns = 0, hp = enemy.hp, mercy = 0, fatigue = 0 } = o
+    requireStat(integer(stage, 0, gates?.length ?? 0), enemy.name + '.stage')
+    const gate = gates?.[stage]
+    requireStat(
+      integer(stageTurns) && (gate?.timeout === undefined || stageTurns < gate.timeout),
+      enemy.name + '.stageTurns',
+    )
+    requireStat(integer(hp, gate?.hp ?? 1, enemy.hp), enemy.name + '.hp')
+    requireStat(integer(mercy, 0, gate?.mercy ?? 100), enemy.name + '.mercy')
+    requireStat(integer(fatigue, 0, enemy.fatigueLimit ?? 100), enemy.name + '.fatigue')
+    Object.assign(result, { opening: { ...o }, stage, stageTurns, hp, mercy, fatigue })
+    result.tired = canTire(result)
+  }
+  return result
 }
 
 type ResolvedRules = Readonly<BattleRules & Required<Pick<BattleRules, 'defendTP' | 'hitTP'>>>

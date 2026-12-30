@@ -136,6 +136,20 @@ export interface Act {
   ) => ActEffect
 }
 
+/** @brief 指定敌方实例登场时的进度，适合援军、战斗重逢和分阶段练习。未经过的事件不会补发。 */
+export interface EnemyOpening {
+  /** @brief 从 0 起算。等于门槛数时为末段。 */
+  stage?: number
+  /** @brief 在当前阶段已完成的回合数。必须小于本阶段时限。 */
+  stageTurns?: number
+  /** @brief 当前 HP 必须在本阶段下限与配置的满血值之间。 */
+  hp?: number
+  /** @brief 当前进度不能高于本阶段的饶恕上限。 */
+  mercy?: number
+  /** @brief 已积累的疲劳值。存在阶段锁时依旧无法安眠。 */
+  fatigue?: number
+}
+
 /** @brief 敌人配置。每名敌人拥有独立的交互列表及饶恕增量。 */
 export interface Enemy {
   /** @brief 候场中的敌人不选招、不占用屏幕位置，不计算胜负和招募。 */
@@ -158,6 +172,8 @@ export interface Enemy {
   spareGain?: number
   /** @brief 入场时的增益与限制。候场者只在部署后开始计回合。 */
   openingStatuses?: readonly Readonly<BattleStatus>[]
+  /** @brief 仅设置此刻的数值。当前状态请用 openingStatuses 单独指定。 */
+  opening?: Readonly<EnemyOpening>
   /** @brief 未满时的反应。与行动共享上下文、伤害和阶段规则。返回 mercy 会覆盖固定增量。 */
   onRefuse?: Act['perform']
   /** @brief 受击后进入疲惫的剩余生命比例。默认一半，false 禁用按血量疲惫。 */

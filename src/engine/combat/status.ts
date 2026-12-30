@@ -83,11 +83,18 @@ export function support(
   return true
 }
 
+/** @brief 入场与每回合使用同一套疲惫判据。 */
+export function canTire(e: EnemyState) {
+  const threshold = e.tiredAt ?? 0.5
+  return (
+    !e.gates?.[e.stage] &&
+    ((threshold !== false && e.hp <= e.maxHp * threshold) || e.fatigue >= (e.fatigueLimit ?? 100))
+  )
+}
+
 /** @brief 生命门槛和疲劳均可触发安眠条件。未通过阶段锁的首领免疫。 */
 export function checkTired(e: EnemyState, index: number, events: Changes) {
-  if (e.tired || !present(e) || e.gates?.[e.stage]) return
-  const threshold = e.tiredAt ?? 0.5
-  if ((threshold !== false && e.hp <= e.maxHp * threshold) || e.fatigue >= (e.fatigueLimit ?? 100)) {
+  if (!e.tired && present(e) && canTire(e)) {
     e.tired = true
     events.push({ side: 'enemy', target: index, kind: 'tired', amount: 0 })
   }
