@@ -30,6 +30,8 @@ function report(e: unknown): Label {
     case 'art.mismatch':
     case 'art.files':
     case 'art.tag':
+    case 'art.duration':
+    case 'art.repeat':
     case 'art.clip':
       return ('art.err.' + name.slice(4)) as Label
     case 'png.animated':
@@ -105,6 +107,7 @@ export function artPanel(session: Session, settle: () => void) {
     const p = piece ? session.board.selected(session.draft) : undefined
     w = new Workspace(session.draft, p ? 'npc/' + p.id : 'enemy/enemy-0')
     lock(false)
+    el<HTMLDetailsElement>('art-keys').open = false
     el<HTMLDetailsElement>('art-cut').open = false
     el<HTMLDetailsElement>('art-manage').open = false
     el<HTMLDetailsElement>('art-layout').open = true

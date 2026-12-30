@@ -41,7 +41,7 @@ export class Monitor {
     button('art-prev').onclick = () => this.seek(this.frame - 1)
     button('art-next').onclick = () => this.seek(this.frame + 1)
     this.slider.oninput = () => this.seek(this.slider.valueAsNumber - 1)
-    button('art-play').onclick = () => this.toggle(!this.paused)
+    button('art-play').onclick = () => (this.paused ? this.toggle(false) : this.pause())
     button('art-actual').onclick = () => {
       this.zoom = !this.zoom
       this.draw()
@@ -135,12 +135,24 @@ export class Monitor {
     this.draw()
     if (!pause && !play.disabled) this.ticket = requestAnimationFrame(this.update)
   }
-  private seek(i: number) {
+  /** @brief 反向段对应同一张原画。重复使用同一格的不同关键帧仍分开编辑。 */
+  get keyIndex() {
+    const timeline = this.timeline
+    const clip = timeline && this.model?.source?.asset.clips[timeline.name]
+    if (!timeline || !clip) return 0
+    return this.frame < clip.frames.length ? this.frame : timeline.ends.length - this.frame
+  }
+  onSeek?: (index: number) => void
+  pause() {
+    this.seek(this.frame)
+  }
+  seek(i: number) {
     if (!this.timeline) return
     const ends = this.timeline.ends
     this.frame = (i + ends.length) % ends.length
     this.time = ((ends[this.frame - 1] ?? 0) + ends[this.frame]) / 2
     this.toggle(true)
+    this.onSeek?.(this.keyIndex)
   }
   private update = (now: number) => {
     if (!this.model || this.paused || !this.timeline) return

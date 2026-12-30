@@ -98,6 +98,47 @@
               <button id="art-fit" data-t="art.reset"></button>
             </div>
           </details>
+          <details id="art-keys">
+            <summary data-t="art.timing"></summary>
+            <div class="art-line">
+              <strong id="art-key-title"></strong>
+              <button id="art-now" data-t="art.here"></button>
+            </div>
+            <div class="art-pair">
+              <label>
+                <span data-t="art.keyIndex"></span>
+                <select id="art-key-index"></select>
+              </label>
+              <label>
+                <span data-t="art.duration"></span>
+                <input id="art-ms" type="number" step="any" min="0.1" max="3600000" />
+              </label>
+              <label>
+                <span data-t="art.cue"></span>
+                <input id="art-cue" type="text" spellcheck="false" maxlength="80" />
+              </label>
+              <label>
+                <span data-t="art.ease"></span>
+                <select id="art-ease"></select>
+              </label>
+              <label>
+                <span data-t="art.cycles"></span>
+                <input id="art-cycles" type="number" step="1" min="0" />
+              </label>
+              <label>
+                <span data-t="art.follow"></span>
+                <select id="art-follow"></select>
+              </label>
+            </div>
+            <div class="art-line">
+              <label class="art-check">
+                <input id="art-key-ping" type="checkbox" />
+                <span data-t="art.ping"></span>
+              </label>
+              <output id="art-period"></output>
+            </div>
+            <small id="art-key-help" data-t="art.timeHelp"></small>
+          </details>
           <details id="art-cut">
             <summary data-t="art.slicing"></summary>
             <div class="art-pair">

@@ -111,3 +111,49 @@ test('原图格子命中与取整后的绘制一致，四周留白和右下边�
   assert.equal(cellAt(art, { columns: 8, rows: 1.5 }, left, top), undefined)
   assert.equal(sheetWindow({ width: 1, height: 4096 }).width, 1)
 })
+test('单帧修改保留原图、同格的其他帧和往返时长。标记和后继只由逻辑轨执行', async () => {
+  const { retime } = await import('../src/maker/art/timing.ts')
+  const { cut } = await import('../src/maker/art/grid.ts')
+  const { Animator } = await import('../src/engine/index.ts')
+  const source = library().sources[0].asset
+  const before = cut(source, 'tag', {
+    columns: 4,
+    rows: 1,
+    order: '1,1,2',
+    fps: 4,
+    ping: true,
+    loop: true,
+  })
+  const after = retime(before, 'tag', 1, { ms: 20, cue: '  tap  ', ease: 'smooth', next: '高兴' })
+  const tag = after.clips.tag
+  assert.equal(after.pixels, source.pixels)
+  assert.deepEqual(after.clips.idle, before.clips.idle)
+  assert.deepEqual(tag.frames[0], before.clips.tag.frames[0])
+  assert.equal(tag.frames[1].duration, 0.02)
+  assert.equal(tag.frames[1].ease, 'smooth')
+  assert.equal(tag.frames[1].cue, 'tap')
+  assert.equal(tag.repeat, 1)
+  const actor = new Animator(after.clips, 'tag')
+  const hits = actor.update(0.541)
+  assert.deepEqual(
+    hits.map((h) => [h.frame, h.cue]),
+    [
+      [1, 'tap'],
+      [1, 'tap'],
+    ],
+  )
+  assert.equal(actor.name, '高兴')
+  const clean = retime(after, 'tag', 1, { repeat: 0, cue: '', ease: '', pingPong: false }).clips.tag
+  assert.equal(clean.repeat, 'loop')
+  assert.equal(clean.pingPong, false)
+  assert.equal(clean.next, undefined)
+  assert.deepEqual(Object.keys(clean.frames[1]), ['value', 'duration'])
+  for (const edit of [
+    { ms: 0 },
+    { ms: Infinity },
+    { repeat: -1 },
+    { next: 'toString' },
+    { cue: 'a\nb' },
+  ])
+    assert.throws(() => retime(before, 'tag', 0, edit))
+})

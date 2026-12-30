@@ -4,6 +4,7 @@ import { inspectGrid, sequence, type Slice } from '../../art/grid.ts'
 import { input, select, options, setText, button, el } from '../dom.ts'
 import { translator, type Label } from '../labels.ts'
 import { roles, motionTitle } from './motion.ts'
+import { keyEditor } from './keys.ts'
 import type { Monitor } from './monitor.ts'
 import type { Workspace } from './workspace.ts'
 import type { Subject } from './catalog.ts'
@@ -106,6 +107,7 @@ function bindingForm(binding: ArtBinding) {
 
 /** @brief 按对象拆分布局变更。片段写入由按钮触发，不因浏览到其他动作而改写标签。 */
 export function fields(monitor: Monitor, change: Change) {
+  const keys = keyEditor(monitor, change)
   let start = ''
   let irregular = new Set<string>()
   const signature = () => JSON.stringify([input('art-tag').value, grid()])
@@ -278,6 +280,7 @@ export function fields(monitor: Monitor, change: Change) {
     )
     select('art-scale').value = String(match?.binding.scale ?? 0)
     monitor.show(w.model, tr)
+    keys(w)
     previewGrid()
   }
 }
