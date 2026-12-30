@@ -1,6 +1,6 @@
 /** @file 美术窗口。只有应用时修改 Session。打开外部数据仅解析字节，不挂载 HTML 或脚本。 */
-import { inflateSync, strFromU8 } from 'fflate'
-import { encodePng, readSpriteAsset, spritePixels, type SpriteAsset } from '../../../author/index.ts'
+import { sample } from '../../art/sample.ts'
+import { encodePng, spritePixels } from '../../../author/index.ts'
 import { readArtwork } from '../../art/files.ts'
 import { spriteArchive } from '../../art/package.ts'
 import { button, el, input, setText } from '../dom.ts'
@@ -11,15 +11,6 @@ import { Monitor } from './monitor.ts'
 import { fields, type Change } from './fields.ts'
 import { Workspace } from './workspace.ts'
 
-declare const __IRIS__: string
-let courier: SpriteAsset | undefined
-function sample() {
-  if (!courier) {
-    const compressed = Uint8Array.from(atob(__IRIS__), (c) => c.charCodeAt(0))
-    courier = readSpriteAsset(JSON.parse(strFromU8(inflateSync(compressed))))
-  }
-  return courier
-}
 function report(e: unknown): Label {
   const name = e instanceof Error ? e.message : ''
   switch (name) {
