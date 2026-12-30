@@ -63,24 +63,25 @@ export class LookEditor {
 
   draw() {
     const { draft, sample, tr } = this.session
+    const role = this.session.role()
     const { part } = sample
     el('target-preview').hidden = part !== 'target'
     if (part === 'target') {
-      const hp = sample.health(draft.hp)
+      const hp = sample.health(role.hp)
       const range = input('look-health')
-      range.max = String(draft.hp)
+      range.max = String(role.hp)
       range.value = String(hp)
-      const caption = hp + ' / ' + draft.hp
+      const caption = hp + ' / ' + role.hp
       setText(el('health-text'), caption)
       range.setAttribute('aria-valuetext', caption)
       const tired = input('look-tired')
-      tired.disabled = hp <= draft.hp / 2
+      tired.disabled = hp <= role.hp / 2
       tired.checked = tired.disabled || sample.tired
       el('look-condition').title = tr('preview.fatigue')
       setText(el('tired-text'), tr(tired.disabled ? 'preview.low' : 'preview.tired'))
     }
     const speaker = el('look-speaker')
-    const rules = draft.tactics?.rules ?? []
+    const rules = role.tactics?.rules ?? []
     speaker.hidden = part !== 'bubble' || !rules.length
     if (!speaker.hidden) {
       const field = select('look-source')

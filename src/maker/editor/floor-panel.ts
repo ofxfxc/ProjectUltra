@@ -1,4 +1,5 @@
 /** @file 地面面板。编辑条件只影响取景和按条件试玩，落盘时只写入普通地面数据。 */
+import { castRules } from '../project/members.ts'
 import { gardenKind, gardenSolids } from '../../kit/index.ts'
 import {
   blankGround,
@@ -206,7 +207,7 @@ export class FloorPanel {
       k !== 'done' &&
       !g.plates.some((p) => p.channel === k) &&
       !draft.pieces?.some((p) => sends(p) && p.channel === k) &&
-      !draft.tactics?.rules.some((r) => r.send?.channel === k)
+      !castRules(draft).some((r) => r.send?.channel === k)
     el('floor-link').hidden = !missing
     if (missing) setText(el('floor-link'), k + ' · ' + tr('piece.noWire'))
     this.brush()

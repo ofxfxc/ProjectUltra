@@ -1,4 +1,6 @@
 /** @file 每个输入只绑定一次。打字或拖动期间保留浏览器焦点、光标和输入法。 */
+import { foeFields, type FoeField } from '../project/members.ts'
+import { rosterPanel } from './roster.ts'
 import { maxWaves } from '../project/limits.ts'
 import { voices } from '../../player/index.ts'
 import { preset } from '../defaults.ts'
@@ -56,13 +58,14 @@ function numberBox(box: HTMLElement, key: Scale, book: Session) {
   range.oninput = () => {
     const n = Number(range.value)
     book.edit((d) => {
-      if (global(key)) d[key] = n
+      if (key === 'hp' || key === 'mercy') book.role(d)[key] = n
+      else if (global(key)) d[key] = n
       else d.waves[book.index][key] = n
     }, key)
   }
   range.onchange = () => book.history.split()
   return () => {
-    const n = global(key) ? book.draft[key] : book.score[key]
+    const n = global(key) ? (key === 'rate' ? book.draft.rate : book.role()[key]) : book.score[key]
     range.value = String(n)
     setText(output, key === 'mercy' ? n + '% / ' + (100 - n) + '%' : n + unit[key])
   }
@@ -77,7 +80,8 @@ function selector(box: HTMLElement, key: Choice, book: Session) {
   list.onchange = () => {
     const v = list.value
     book.edit((d) => {
-      if (isVoice(key)) d[key] = Number(v)
+      if (key === 'enemyVoice') book.role(d)[key] = Number(v)
+      else if (isVoice(key)) d[key] = Number(v)
       else if (key === 'effect') d.effect = v as Draft['effect']
       else if (key === 'mode') d.waves[book.index].mode = v as Score['mode']
       else d.menu = v as Draft['menu']
@@ -87,7 +91,9 @@ function selector(box: HTMLElement, key: Choice, book: Session) {
     options(list, choices[key], (v, i) =>
       isVoice(key) ? '#' + i + ' · ' + voices[i].pitch + ' Hz' : book.tr(v as Label),
     )
-    list.value = String(key === 'mode' ? book.score.mode : book.draft[key])
+    list.value = String(
+      key === 'mode' ? book.score.mode : key === 'enemyVoice' ? book.role()[key] : book.draft[key],
+    )
   }
 }
 
@@ -96,13 +102,15 @@ function message(box: HTMLElement, key: Field, book: Session) {
   const rows = box.dataset.rows
   const node = rows ? document.createElement('textarea') : document.createElement('input')
   node.id = 'edit-' + key
+  const personal = (field: Field): field is FoeField => foeFields.some((name) => name === field)
   node.maxLength = textLimits[key]
   if (node instanceof HTMLTextAreaElement) node.rows = Number(rows)
   box.append(node)
   node.oninput = () => {
     const value = node.value
     book.edit((d) => {
-      d.lines[d.locale][key] = value
+      if (personal(key)) book.role(d).lines[d.locale][key] = value
+      else d.lines[d.locale][key] = value
     }, key)
   }
   node.onfocus = () => {
@@ -114,7 +122,9 @@ function message(box: HTMLElement, key: Field, book: Session) {
   }
   node.onblur = () => book.history.split()
   return () => {
-    const value = book.draft.lines[book.draft.locale][key]
+    const value = personal(key)
+      ? book.role().lines[book.draft.locale][key]
+      : book.draft.lines[book.draft.locale][key]
     if (node.value !== value) node.value = value
     node.lang = book.draft.locale
   }
@@ -125,6 +135,7 @@ export class Panel {
   readonly look: LookEditor
   readonly rules: RulePanel
   readonly matrix: Matrix
+  private readonly roster: () => void
   private readonly shelf: () => void
   private readonly placement: PlacementUI
   private readonly book: Session
@@ -135,6 +146,7 @@ export class Panel {
     this.shelf = shelfPanel(s)
     this.look = new LookEditor(s)
     this.rules = new RulePanel(s)
+    this.roster = rosterPanel(s, this.rules)
     this.matrix = new Matrix(s)
     this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
@@ -238,6 +250,7 @@ export class Panel {
       button('add').disabled = button('copy').disabled = n >= maxWaves
       this.rules.draw()
     }
+    this.roster()
     for (const fn of this.numbers) fn()
     if (s.pane === 'look') this.look.draw()
     if (s.pane === 'waves') this.matrix.draw()

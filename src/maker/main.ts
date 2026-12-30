@@ -59,7 +59,7 @@ function update(p: Player) {
   pause.disabled = !!r?.done
   if (!r) {
     if (stage.mode === 'map' || stage.mode === 'world') fieldLog.update(book, p)
-    picks.update(book, p.battle?.combat.agents[0])
+    picks.update(book, p.battle?.combat.agents)
     return
   }
   recordings.update(r, p.paused)
@@ -106,7 +106,8 @@ function view(live: boolean) {
   setText(button('try'), t(action))
   if (!live) {
     setText(el('view'), t('editor'))
-    setText(el('hint'), t(sample ? 'sampleHelp' : help))
+    const group = book.pane === 'battle' && book.draft.foes?.length
+    setText(el('hint'), t(sample ? 'sampleHelp' : group ? 'cast.trial' : help))
     return
   }
   const field = stage.mode === 'world' || stage.mode === 'map'

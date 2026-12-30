@@ -2,6 +2,7 @@
 import type { Example } from '../examples/shelf.ts'
 import { fresh } from '../defaults.ts'
 import { importFile } from '../files.ts'
+import { firstId, findRole } from '../project/members.ts'
 import type { Draft } from '../project/draft.ts'
 import type { Target } from '../project/placement.ts'
 import type { Pane, Line } from './stage.ts'
@@ -53,6 +54,20 @@ export class Session {
   get draft() {
     return this.history.draft
   }
+  /** @brief 只保留选中的编号，撤销、重做或换位后重新取得对应的角色实例。 */
+  foe = firstId
+  role(draft = this.draft) {
+    return findRole(draft, this.foe) ?? draft
+  }
+  focusFoe(id: string) {
+    this.history.split()
+    this.foe = id
+    this.sample.who = id
+    this.sample.remaining = undefined
+    this.sample.tired = false
+    this.sample.speakerRule = 0
+    this.sample.at.bubble = 1
+  }
   get score() {
     return this.draft.waves[this.index]
   }
@@ -73,6 +88,7 @@ export class Session {
     }
   }
   private change(full: boolean) {
+    if (!findRole(this.draft, this.foe)) this.focusFoe(firstId)
     this.sample.plain = false
     this.index = Math.min(this.index, this.draft.waves.length - 1)
     this.persist()
@@ -104,10 +120,7 @@ export class Session {
 
   private selectStory() {
     this.board.reset()
-    this.sample.speakerRule = 0
-    this.sample.remaining = undefined
-    this.sample.tired = false
-    this.sample.at.bubble = 1
+    this.focusFoe(firstId)
     this.index = 0
     this.column = 2
     this.line = 'hello'

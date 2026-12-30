@@ -1,0 +1,57 @@
+/** @file 编队页、出手顺序和单个对手的判定。 */
+export const castLabels = {
+  'cast.trial': [
+    '试战时用 ↑ ↓ 选敌。每次敌方出招后，可在画面下方查看各自的选招记录。',
+    'Use ↑ ↓ to pick a target. Check each enemy’s move log below the stage after they act.',
+    '↑ ↓ で敵を選びます。攻撃後、画面の下で敵ごとの抽選結果を確認できます。',
+  ],
+  'cast.who': ['正在编辑的对手', 'Editing enemy', '編集する敵'],
+  'cast.view': ['预览对手', 'Preview enemy', 'プレビュー対象'],
+  'cast.add': ['＋ 对手', '+ Enemy', '＋ 敵'],
+  'cast.settings': ['编队与弹幕起点', 'Formation & entrances', '編成と発射位置'],
+  'cast.conduct': ['出手方式', 'Turn order', '攻撃の順序'],
+  'cast.together': ['一起出手', 'Together', '同時に攻撃'],
+  'cast.rotate': ['轮流领奏', 'Take turns leading', '交代で指揮'],
+  'cast.solo': ['轮流单独出手', 'One at a time', '一人ずつ攻撃'],
+  'cast.help.together': [
+    '同时发弹。排在最前的出手者决定心形模式和战场转角。',
+    'All fire together. The first attacker sets the heart mode and arena angle.',
+    '全員が同時に攻撃。最初に撃つ敵がハートのモードと枠の角度を決めます。',
+  ],
+  'cast.help.rotate': [
+    '同时发弹。每回合换一位出手者决定心形模式和战场转角。',
+    'All fire together. Control of the heart mode and arena angle passes to the next attacker each turn.',
+    '全員が同時に攻撃。毎ターン交代でハートのモードと枠の角度を決めます。',
+  ],
+  'cast.help.solo': [
+    '每回合只有一位在场对手选招，按站位轮换。',
+    'Only one enemy chooses a move per turn. Absent fighters are skipped.',
+    '一人ずつ順番に技を選びます。退場した敵は飛ばします。',
+  ],
+  'cast.entrance': ['来弹方向', 'Entrance', '発射方向'],
+  'cast.right': ['从右', 'From right', '右から'],
+  'cast.left': ['从左', 'From left', '左から'],
+  'cast.delay': ['延迟 (ms)', 'Delay (ms)', '遅延 (ms)'],
+  'cast.shift': ['下移轨数', 'Lane shift ↓', '下へずらす'],
+  'cast.earlier': ['前移', 'Earlier', '前へ'],
+  'cast.later': ['后移', 'Later', '後へ'],
+  'cast.shared': [
+    '开场提示、默认菜单和弹幕库由全组共用。',
+    'The greeting, default menu and wave library are shared.',
+    '導入文・初期メニュー・弾幕の一覧は全員で共有します。',
+  ],
+  'cast.main': [
+    '原始对手保留在剧本里，可以换位或修改。',
+    'The original enemy can be edited or moved, but stays in the cast.',
+    '最初の敵は固定です。内容と順番を変えられます。',
+  ],
+  'cast.reference': ['查看引用规则', 'Open linked rule', '参照元の条件へ'],
+  'cast.failure': [
+    '无法复制。请检查画册容量与绑定数。',
+    'Could not copy. Check the artwork and binding limits.',
+    '複製できません。画像容量と割り当て数を確認してください。',
+  ],
+  'cast.subject': ['判定对象', 'Test subject', '判定の対象'],
+  'cast.self': ['出招者自己', 'Self', '技を使う本人'],
+  'cast.yes': ['1 表示是，0 表示否。', '1 means yes, 0 means no.', '1 は「はい」、0 は「いいえ」です。'],
+} as const

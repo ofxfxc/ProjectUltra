@@ -1,4 +1,5 @@
 /** @file 月池庭院是普通的地面数据，删除或改画每一格都不依赖模板身份。 */
+import { castRules } from '../project/members.ts'
 import { gardenId, gardenSolids, type GardenTile } from '../../kit/index.ts'
 import { blankGround, cols, rows, underFoot, size, type Ground } from '../project/ground.ts'
 import { mapLimits, targets, type Placement } from '../project/placement.ts'
@@ -52,9 +53,7 @@ export function spareWire(d: Draft) {
     .find(
       (c) =>
         !d.pieces?.some((p) => watches(p, c) || (sends(p) && p.channel === c)) &&
-        !d.tactics?.rules.some(
-          (r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c),
-        ),
+        !castRules(d).some((r) => r.send?.channel === c || r.tests.some((t) => t.fact === 'wire' + c)),
     )
 }
 

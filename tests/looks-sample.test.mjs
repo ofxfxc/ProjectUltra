@@ -72,3 +72,35 @@ test('预览可直接排版指定规则的发言，无译文时回落到本语�
   sample.speakerRule = 4
   assert.equal(text(), d.lines[d.locale].taunt)
 })
+
+test('选敌和气泡预览按身份追踪角色，换位不改对手状态，不执行其他人的 AI', async () => {
+  const { enlist, moveRole } = await import('../src/maker/casting.ts')
+  const d = fresh(),
+    v = new LookSample()
+  v.who = enlist(d)
+  const guest = d.foes[0]
+  guest.hp = 200
+  guest.lines[d.locale].taunt = 'The second voice'
+  const rule = nextRule([], 0)
+  rule.say[d.locale] = 'This is my rule.'
+  guest.tactics = { rules: [rule], fallback: 'rest' }
+  d.tactics = { rules: [nextRule([], 0)], fallback: 'cycle' }
+  for (const target of [1, 0]) {
+    v.part = 'target'
+    v.remaining = 37
+    v.inspect(d, (b) => {
+      assert.equal(b.cursor, target)
+      assert.equal(targetReadout(b).hp, 37)
+      assert.equal(b.combat.enemies[1 - target].hp, d.hp)
+    })
+    v.part = 'bubble'
+    for (const id of [0, 1]) {
+      v.speakerRule = id
+      v.inspect(d, (b) => {
+        assert.equal(b.speech.full, id ? 'This is my rule.' : 'The second voice')
+        assert.ok(b.combat.agents.every((a) => !a.lastDecision))
+      })
+    }
+    moveRole(d, v.who, -1)
+  }
+})

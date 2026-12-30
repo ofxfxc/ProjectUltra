@@ -32,7 +32,7 @@ export function audition(book: Session) {
         active = { context: ctx, node }
         node.setAttribute('aria-pressed', 'true')
         hint(node, book.tr(id))
-        const voice = voices[book.draft[key]]
+        const voice = voices[key === 'enemyVoice' ? book.role().enemyVoice : book.draft.voice]
         const rate = 24000
         const dt = Math.ceil(Math.max(1 / book.draft.rate, voice.interval) * rate)
         const samples = [0, 1, 2, 4, 5, 6]

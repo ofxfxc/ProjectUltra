@@ -1,6 +1,8 @@
 /** @file 选招页。编辑选中项与试战记录不进入剧本。 */
+import { members } from '../project/members.ts'
 import {
   aim,
+  checks,
   combine,
   linked,
   maxRules,
@@ -51,7 +53,8 @@ export class RulePanel {
   constructor(s: Session) {
     this.book = s
     const edit: ChangeRule = (fn, group) => {
-      if (s.draft.tactics?.rules[this.index]) s.edit((d) => fn(d.tactics!.rules[this.index]), group)
+      if (s.role().tactics?.rules[this.index])
+        s.edit((d) => fn(s.role(d).tactics!.rules[this.index]), group)
     }
     const values = ruleFields(s, edit)
     const mode = choice(
@@ -115,6 +118,7 @@ export class RulePanel {
       write(r.send?.write ?? 'none')
       output.value = r.send?.channel ?? 'A'
       el('rule-output').hidden = el('rule-signal-help').hidden = !r.send
+      el('rule-binary').hidden = !r.tests.some((c) => !signalFact(c.fact) && checks[c.fact][1] === 1)
       el('rule-wires').hidden = !r.tests.some((c) => signalFact(c.fact))
       values(r)
       mode(r.mode)
@@ -125,7 +129,9 @@ export class RulePanel {
     button('rule-base').onclick = () => this.open(false)
     button('rule-tab').onclick = () => this.open(true)
     button('rule-link').onclick = () => {
-      this.index = Math.max(0, s.draft.tactics?.rules.findIndex((r) => r.wave === s.index) ?? 0)
+      const match = members(s.draft).find(({ role }) => linked(role.tactics, s.index))
+      if (match) s.focusFoe(match.key)
+      this.index = Math.max(0, s.role().tactics?.rules.findIndex((r) => r.wave === s.index) ?? 0)
       this.open(true)
     }
     this.list.onchange = () => {
@@ -136,15 +142,15 @@ export class RulePanel {
     button('rule-copy').onclick = () => this.add(true)
     button('rule-remove').onclick = () => {
       s.edit((d) => {
-        d.tactics?.rules.splice(this.index, 1)
-        if (!d.tactics?.rules.length) delete d.tactics
+        s.role(d).tactics?.rules.splice(this.index, 1)
+        if (!s.role(d).tactics?.rules.length) delete s.role(d).tactics
       })
     }
     button('rule-test').onclick = () => {
       edit((r) => {
         if (r.tests.length < maxTests) r.tests.push({ fact: 'round', op: 'gte', value: 2 })
       })
-      const i = s.draft.tactics!.rules[this.index].tests.length - 1
+      const i = s.role().tactics!.rules[this.index].tests.length - 1
       select('fact-' + i).focus({ preventScroll: true })
     }
     select('rule-wave').onchange = () =>
@@ -154,7 +160,7 @@ export class RulePanel {
     select('rule-fallback').onchange = () =>
       s.edit((d) => {
         const key = select('rule-fallback').value
-        d.tactics!.fallback = key === 'cycle' ? key : result(key)
+        s.role(d).tactics!.fallback = key === 'cycle' ? key : result(key)
       })
     this.speech.maxLength = remarkLength
     this.speech.oninput = () =>
@@ -162,6 +168,12 @@ export class RulePanel {
         r.say[s.draft.locale] = this.speech.value
       }, 'rule-say')
     this.speech.onblur = () => s.history.split()
+  }
+
+  focus(key: string, index = 0) {
+    this.book.focusFoe(key)
+    this.index = index
+    this.open(true)
   }
 
   private open(value: boolean) {
@@ -173,13 +185,13 @@ export class RulePanel {
 
   private add(copy: boolean) {
     const s = this.book
-    const all = s.draft.tactics?.rules ?? []
+    const all = s.role().tactics?.rules ?? []
     if (all.length >= maxRules) return
     const source = copy ? all[this.index] : undefined
     const rule = nextRule(all, s.index)
     this.index = all.length
     s.edit((d) => {
-      const table = (d.tactics ??= { rules: [], fallback: 'cycle' })
+      const table = (s.role(d).tactics ??= { rules: [], fallback: 'cycle' })
       table.rules.push(source ? { ...source, id: rule.id } : rule)
     })
   }
@@ -201,11 +213,11 @@ export class RulePanel {
   draw() {
     const s = this.book
     const { tr, draft } = s
-    const table = draft.tactics
+    const table = s.role().tactics
     const all = table?.rules ?? []
     this.index = Math.min(this.index, Math.max(0, all.length - 1))
     const rule = all[this.index]
-    const bound = linked(table, s.index)
+    const bound = members(draft).some(({ role }) => linked(role.tactics, s.index))
     el('rule-link').hidden = !bound
     button('remove').disabled = draft.waves.length === 1 || bound
     if (s.pane !== 'battle') {
@@ -233,7 +245,7 @@ export class RulePanel {
     el('rule-always').hidden = !!rule.tests.length
     el('rule-tests').hidden = !rule.tests.length
     el('rule-opening').hidden = !rule.tests.some((c) =>
-      ['hits', 'grazes', 'purifies', 'parries'].includes(c.fact),
+      ['hits', 'grazes', 'purifies', 'parries', 'struck', 'skimmed'].includes(c.fact),
     )
     button('rule-test').disabled = rule.tests.length >= maxTests
     this.waveList('wave', rule.wave)

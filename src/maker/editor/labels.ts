@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { castLabels } from './cast-labels.ts'
 import { eventLabels } from './art/event-labels.ts'
 import { artLabels } from './art/labels.ts'
 import { tiledLabels } from './tiled-labels.ts'
@@ -10,6 +11,7 @@ import { lookLabels } from './look-labels.ts'
 import { languages, type Locale } from '../project/draft.ts'
 
 export const labels = {
+  ...castLabels,
   ...artLabels,
   ...eventLabels,
   ...pieceLabels,

@@ -1,4 +1,5 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { members } from '../project/members.ts'
 import { dropDraft } from './drop.ts'
 import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
@@ -31,7 +32,12 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     setText(el('explain'), t(d.multilingual ? 'all' : 'one'))
     const why = issue(d)
     el('invalid').hidden = !why
-    if (why) setText(el('invalid'), why.locale + ' · ' + t(why.key) + ' · ' + t(why.reason))
+    if (why) {
+      const cast = members(d)
+      const i = cast.findIndex((a) => a.key === why.foe)
+      const prefix = i < 0 ? '' : i + 1 + ' · ' + (cast[i].role.lines[why.locale].moth || '—') + ' · '
+      setText(el('invalid'), why.locale + ' · ' + prefix + t(why.key) + ' · ' + t(why.reason))
+    }
     for (const node of dialog.querySelectorAll<HTMLButtonElement>('[data-download]')) {
       node.disabled = node.dataset.download !== 'json' && (!!why || modules.busy)
     }

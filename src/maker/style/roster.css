@@ -1,0 +1,110 @@
+/* 编队栏。窄屏仍允许选择长名字。 */
+.cast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 13px;
+}
+.cast select,
+.cast button,
+.cast input {
+  min-height: 36px;
+  font-size: 14px;
+  padding: 6px 8px;
+}
+.cast small {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.cast .sheet {
+  gap: 10px;
+}
+#foe {
+  font-weight: 600;
+  color: var(--b);
+}
+#foe-add,
+#foe-ref,
+#foe-art {
+  color: var(--a);
+  border-color: #32756f;
+}
+#foe-art {
+  display: grid;
+  place-items: center;
+  width: 38px;
+}
+#foe-art svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+#foe-error,
+.cast [aria-invalid='true'] {
+  color: var(--pink);
+}
+#formation > summary {
+  font-size: 14px;
+  color: var(--dim);
+  cursor: pointer;
+}
+#formation[open] > summary {
+  margin-bottom: 10px;
+  color: var(--a);
+}
+#foe-ref {
+  overflow-wrap: anywhere;
+}
+.foe-part,
+.foe-sort {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.foe-sort {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.foe-sort button {
+  padding-inline: 2px;
+}
+.foe-part label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.foe-part label span {
+  font-size: 13px;
+}
+.foe-part input {
+  font-variant-numeric: tabular-nums;
+  color: var(--a);
+}
+#rule-tests select[id^='who-'] {
+  grid-column: 1/-1;
+  color: var(--b);
+}
+#rule-tests > div:has(select[id^='who-']:not([hidden])) {
+  border-left: 2px solid var(--edge);
+  padding-left: 6px;
+}
+@media (max-width: 410px) {
+  .cast select,
+  .cast input,
+  .cast button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .foe-sort {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .foe-part {
+    grid-template-columns: 1.15fr 1fr 1fr;
+  }
+}
+#pick-list .pick-name {
+  color: var(--a);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}

@@ -1,5 +1,7 @@
 /** @file 条件行和选招参数。选项只来自剧本格式限定的集合。 */
+import { members } from '../project/members.ts'
 import {
+  individual,
   bounds,
   checks,
   signalFact,
@@ -23,6 +25,13 @@ function condition(s: Session, i: number, edit: ChangeRule) {
   const box = document.createElement('div')
   const key = document.createElement('select')
   const op = document.createElement('select')
+  const who = document.createElement('select')
+  who.id = 'who-' + i
+  who.onchange = () =>
+    edit((r) => {
+      if (who.value) r.tests[i].who = who.value
+      else delete r.tests[i].who
+    })
   const remove = document.createElement('button')
   key.id = 'fact-' + i
   op.id = 'op-' + i
@@ -33,11 +42,12 @@ function condition(s: Session, i: number, edit: ChangeRule) {
       r.tests[i].value = v
     }, group),
   )
-  box.append(key, op, value.node, remove)
+  box.append(key, op, value.node, remove, who)
   key.onchange = () =>
     edit((r) => {
       const fact = key.value as Fact
-      if (signalFact(fact) && !signalFact(r.tests[i].fact)) {
+      if (!individual(fact)) delete r.tests[i].who
+      if (checks[fact][1] === 1 && checks[r.tests[i].fact][1] !== 1) {
         r.tests[i].op = 'eq'
         r.tests[i].value = 1
       }
@@ -64,6 +74,17 @@ function condition(s: Session, i: number, edit: ChangeRule) {
       const name = facts[j]
       return signalFact(name) ? tr('rule.read') + ' ' + factChannel(name) : tr(`fact.${name}`)
     })
+    who.hidden = !individual(test.fact) || !s.draft.foes?.length
+    if (!who.hidden) {
+      const cast = members(s.draft)
+      options(who, ['', ...cast.map((a) => a.key)], (_, j) => {
+        if (!j) return tr('cast.self')
+        const row = cast[j - 1]
+        return tr('cast.subject') + ' · ' + j + ' · ' + (row.role.lines[s.draft.locale].moth || '—')
+      })
+      who.value = test.who ?? ''
+      hint(who, tr('cast.subject') + number)
+    }
     key.value = test.fact
     op.value = test.op
     value.draw(test.value, checks[test.fact])

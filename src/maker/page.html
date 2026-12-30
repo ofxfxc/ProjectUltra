@@ -239,6 +239,10 @@
           </button>
         </nav>
         <div class="pane" id="look" hidden>
+          <label id="look-foe-row" hidden>
+            <span data-t="cast.view"></span>
+            <select id="look-foe"></select>
+          </label>
           <button class="art-entry" id="look-art" data-art-open="enemy">
             <svg><use href="#i-look" /></svg>
             <span data-t="art.title"></span>
@@ -575,6 +579,45 @@
           </div>
         </div>
         <div class="pane" id="battle" hidden>
+          <div class="cast">
+            <div class="rule-line">
+              <select id="foe" data-hint="cast.who"></select>
+              <button id="foe-add" data-t="cast.add"></button>
+              <button id="foe-art" data-art-open="enemy" data-hint="art.title">
+                <svg aria-hidden="true"><use href="#i-look" /></svg>
+              </button>
+            </div>
+            <details id="formation">
+              <summary data-t="cast.settings"></summary>
+              <div class="sheet">
+                <div id="foe-group" class="sheet">
+                  <label>
+                    <span data-t="cast.conduct"></span>
+                    <select id="conduct"></select>
+                  </label>
+                  <small id="conduct-help"></small>
+                </div>
+                <div class="foe-part">
+                  <label>
+                    <span data-t="cast.entrance"></span>
+                    <select id="foe-direction"></select>
+                  </label>
+                  <label id="foe-delay-row"><span data-t="cast.delay"></span></label>
+                  <label id="foe-shift-row"><span data-t="cast.shift"></span></label>
+                </div>
+                <div class="foe-sort">
+                  <button id="foe-earlier" data-t="cast.earlier"></button>
+                  <button id="foe-later" data-t="cast.later"></button>
+                  <button id="foe-copy" data-t="copy"></button>
+                  <button id="foe-remove" data-t="remove"></button>
+                </div>
+                <small id="foe-main" data-t="cast.main"></small>
+                <button id="foe-ref" hidden></button>
+                <small data-t="cast.shared"></small>
+              </div>
+            </details>
+            <small role="alert" data-t="cast.failure" id="foe-error" hidden></small>
+          </div>
           <div class="pair switcher">
             <button id="rule-base" data-t="rule.base"></button>
             <button id="rule-tab">
@@ -619,6 +662,7 @@
                 </div>
                 <small id="rule-always" data-t="rule.always"></small>
                 <div id="rule-tests"></div>
+                <small id="rule-binary" hidden data-t="cast.yes"></small>
                 <small id="rule-wires" hidden data-t="rule.wireHelp"></small>
                 <small id="rule-opening" hidden data-t="rule.opening"></small>
               </div>

@@ -1,4 +1,5 @@
 /** @file 管理地图物件的新增、选择、撤销回显与八个信号的取景。 */
+import { castRules, members } from '../project/members.ts'
 import type { Point } from '../../engine/index.ts'
 import { acts, channels, clearStart, maxPieces, type Operation, type Piece } from '../project/pieces.ts'
 import { button, el, options, select, setText } from './dom.ts'
@@ -97,7 +98,8 @@ export class PiecePanel {
     const links = el('piece-links')
     links.hidden = !routes.length
     if (routes.length) setText(links, tr('piece.outputs') + ' · ' + routes.join(', '))
-    const rules = this.book.draft.tactics?.rules ?? []
+    const d = this.book.draft
+    const rules = castRules(d)
     const related = rules.filter(
       (r) =>
         (r.send && watches(p, r.send.channel)) ||
@@ -105,7 +107,19 @@ export class PiecePanel {
     )
     const uses = el('piece-rules')
     uses.hidden = !related.length
-    if (related.length) setText(uses, tr('rule.links') + ' · ' + related.map((r) => r.id).join(', '))
+    if (related.length)
+      setText(
+        uses,
+        tr('rule.links') +
+          ' · ' +
+          related
+            .map((r) => {
+              if (!d.foes?.length) return r.id
+              const row = members(d).find((a) => a.role.tactics?.rules.includes(r))
+              return (row?.role.lines[d.locale].moth || '—') + ' #' + r.id
+            })
+            .join(', '),
+      )
     const ground = this.book.draft.map.ground
     const missing = channels.filter(
       (c) =>
@@ -121,7 +135,7 @@ export class PiecePanel {
   private state(pieces: readonly Piece[]) {
     const { board, draft } = this.book,
       ground = draft.map.ground,
-      rules = draft.tactics?.rules ?? []
+      rules = castRules(draft)
     this.ending.value = board.ending
     for (const [i, b] of this.switches.entries()) {
       const key = channels[i]

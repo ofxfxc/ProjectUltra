@@ -8,7 +8,8 @@ import {
   type Skin,
 } from '../../player/index.ts'
 import { motion } from '../../player/effects/motion.ts'
-import { remarks, moveKey } from '../project/reactions.ts'
+import { members, firstId, phraseKey } from '../project/members.ts'
+import { moveKey } from '../project/reactions.ts'
 import { makeGame } from '../project/game.ts'
 import type { Draft } from '../project/draft.ts'
 
@@ -17,6 +18,7 @@ const ok = new Set(['ok'])
 
 /** @brief 只有取景状态随面板保留。示例中的 TP、伤害、饶恕进度和对白页不会进入剧本。 */
 export class LookSample {
+  who = firstId
   part: LookPart = 'gauge'
   plain = false
   speakerRule = 0
@@ -32,37 +34,38 @@ export class LookSample {
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
     // 示例中的队员动作只用于取景，避免触发作者编写的应对策略。
-    const tag = draft.locale
-    const text =
-      this.part === 'bubble' && this.speakerRule
-        ? remarks(draft, tag)[moveKey(this.speakerRule)]
-        : undefined
-    const lines =
-      text === undefined
-        ? draft.lines
-        : {
-            ...draft.lines,
-            [tag]: { ...draft.lines[tag], taunt: text },
+    const cast = members(draft)
+    const index = Math.max(
+      0,
+      cast.findIndex((a) => a.key === this.who),
+    )
+    const { key, role } = cast[index]
+    const rule = role.tactics?.rules.find((r) => r.id === this.speakerRule)
+    const line = phraseKey(key, rule ? moveKey(rule.id) : 'taunt')
+    const project = makeGame({ ...draft, look: this.plain ? undefined : draft.look })
+    const scene = project.encounters.dusk
+    scene.tp = this.at.gauge
+    scene.enemies = scene.enemies.map((e) => ({ ...e, moves: undefined }))
+    scene.coordinate = undefined
+    scene.strategy = (ctx) =>
+      ctx.index === index
+        ? {
+            wave: 0,
+            lines: [{ text: '@' + line, voice: role.enemyVoice, speed: draft.rate, hold: 0.78 }],
           }
-    const project = makeGame({
-      ...draft,
-      lines,
-      tactics: undefined,
-      look: this.plain ? undefined : draft.look,
-    })
-    project.encounters.dusk.tp = this.at.gauge
+        : undefined
     const tr = new I18n(project.locale, playerMessages, project.locales)
     const game = new Game(project, undefined, tr, { role: 'trial' })
     try {
       const battle = game.encounter('dusk')
-      this.arrange(battle)
+      this.arrange(battle, index)
       return render(battle)
     } finally {
       game.dispose()
     }
   }
 
-  private arrange(b: Encounter) {
+  private arrange(b: Encounter, index: number) {
     const def = { kind: 'defend', target: 0 } as const
     switch (this.part) {
       case 'gauge':
@@ -77,15 +80,16 @@ export class LookSample {
         c.plan(def)
         c.resolve()
         const mercy = this.at.target
-        const hp = c.enemies[0].hp
-        c.respond(0, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
+        const hp = c.enemies[index].hp
+        c.respond(index, { damage: hp - this.health(hp), mercy, fatigue: this.tired ? 100 : 0 })
         c.endWave()
         b.choose(0)
+        b.focus(index)
         break
       }
       case 'strike':
-        b.submit({ kind: 'attack', target: 0 })
-        b.submit({ kind: 'attack', target: 0 })
+        b.submit({ kind: 'attack', target: index })
+        b.submit({ kind: 'attack', target: index })
         if (b.timing) b.step((b.timing.lead * this.at.strike) / 100, none, none)
         break
       case 'bubble':
