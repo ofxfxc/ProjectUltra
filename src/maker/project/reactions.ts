@@ -116,12 +116,14 @@ export function choice(
 ): Intent {
   const index = Number(key.slice(6))
   const offset = Number.isSafeInteger(index) ? index : 0
+  // 单人轮值时按本人实际使用过几次轮换谱面推进，避免偶数队员只用到奇数谱面。
+  const turn = draft.conduct === 'solo' ? ctx.agent.timesUsed(cycleKey) : ctx.round
   return {
     wave:
       result === 'rest'
         ? undefined
         : result === 'cycle'
-          ? (ctx.round + offset) % draft.waves.length
+          ? (turn + offset) % draft.waves.length
           : result,
     target: rule?.target === 'auto' ? undefined : rule?.target,
     lines: [
@@ -138,8 +140,8 @@ export function choice(
 /** @brief 最低层固定保留一个兜底意图。冷却或次数耗尽时可轮换、休息或指定一波。 */
 export function repertoire(draft: Draft, key = firstId, role: Role = draft): EnemyMove[] | undefined {
   const t = role.tactics
-  if (!t) return
-  const moves = t.rules.map(
+  if (!t && !draft.foes?.length && draft.conduct!=='solo') return
+  const moves = (t?.rules??[]).map(
     (rule): EnemyMove => ({
       id: moveKey(rule.id),
       priority: rule.priority,
@@ -154,7 +156,7 @@ export function repertoire(draft: Draft, key = firstId, role: Role = draft): Ene
     id: cycleKey,
     priority: -1,
     when: (ctx) => canAct(draft, ctx),
-    intent: (ctx) => choice(draft, key, role, ctx, t.fallback),
+    intent: (ctx) => choice(draft, key, role, ctx, t?.fallback??'cycle'),
   })
   return moves
 }

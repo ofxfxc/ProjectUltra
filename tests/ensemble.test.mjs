@@ -198,3 +198,13 @@ test('轮流领奏每回合只改变共享心形，两个来源都真正发射',
   )
   stop()
 })
+
+test('无选招表的两名对手轮值，两套谱面都能在各自回合播到',()=>{
+ const d=duo()
+ d.conduct='solo'
+ const {g,shots,fields,stop}=match(d)
+ for(let i=0;i<4;i++)turn(g,defend,defend)
+ assert.deepEqual(fields,['free','dash','dash','free'])
+ assert.deepEqual(shots.map(s=>[s.source,s.damage]),[[0,2],[1,3],[0,3],[1,2]])
+ stop()
+})
