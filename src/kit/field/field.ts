@@ -86,6 +86,7 @@ export class ProjectedField {
             cutoff: 1,
             opacity: item.alpha,
             depthAt: order,
+            upright: appearance.upright,
             through: 'field/floor',
             overlay: front,
           }),

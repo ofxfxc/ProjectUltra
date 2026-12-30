@@ -4,6 +4,7 @@ import type { Point } from '../../engine/world/model.ts'
 import { boxFaces, high, visible } from './faces.ts'
 import { surface, type Surface, type SurfaceStyle } from './surface.ts'
 import { allocate, packed, raster, type Buffers } from './raster.ts'
+import { uprightDepth } from './upright.ts'
 import { billboard, type BillboardOptions, type PixelTexture } from './billboard.ts'
 import type { Ink } from '../paint.ts'
 
@@ -140,6 +141,7 @@ export class PixelStage {
       options,
       options.through ? this.ids.get(options.through) : undefined,
       sorting,
+      options.upright ? uprightDepth(sorting ?? point, this.lens.pose) : undefined,
     )
   }
 

@@ -2,6 +2,7 @@
 import type { Rect } from '../../engine/world/model.ts'
 import type { Projected, Position3 } from '../../engine/view/projection.ts'
 import type { Ink } from '../paint.ts'
+import type { uprightDepth } from './upright.ts'
 import { cover } from './compose.ts'
 import { area, packed, type Buffers } from './raster.ts'
 
@@ -26,6 +27,8 @@ export interface BillboardOptions {
   opacity?: number
   /** @brief 用参考点的深度决定遮挡与拾取，图像位置和缩放仍由锚点决定。 */
   depthAt?: Position3
+  /** @brief 从指定的参考点向上竖起深度平面，让人物头顶挡住背后的墙面。 */
+  upright?: boolean
   /** @brief 允许阴影或脚下的衣摆盖过指定底图。 */
   through?: string
   /** @brief 绘制时忽略已有深度，仍向后续绘制提供自己的深度。 */
@@ -71,6 +74,7 @@ export function billboard(
   options: BillboardOptions,
   through?: number,
   sorting?: Projected,
+  axis?: ReturnType<typeof uprightDepth>,
 ) {
   const { width, height, pixels, depths, tags } = target
   const { scale = 1, anchorX = 0.5, anchorY = 1, flip, cutoff = 128 } = options
@@ -97,7 +101,7 @@ export function billboard(
     throw new RangeError('角色透明度超出范围')
   if (opacity === 0) return
   const size = (p.scale * scale) / pixel,
-    z = sorting ? sorting.depth * sorting.scale : p.depth * p.scale
+    refZ = sorting ? sorting.depth * sorting.scale : p.depth * p.scale
   const x = p.x / pixel - anchorX * source.w * size,
     y = p.y / pixel - anchorY * source.h * size
   const lo = Math.max(0, Math.ceil(x - 0.5)),
@@ -113,7 +117,10 @@ export function billboard(
     const src =
       (source.y + Math.min(source.h - 1, Math.max(0, Math.floor((v + 0.5 - y) / size)))) * tex.width +
       source.x
+    const rowZ = axis ? refZ + axis.y * ((v + 0.5) * pixel - axis.oy) : refZ
     for (let u = lo, j = v * width + lo; u < hi; u++, j++) {
+      const z = axis ? rowZ + axis.x * ((u + 0.5) * pixel - axis.ox) : rowZ
+      if (axis && (z > axis.near || z <= axis.far)) continue
       if (z < depths[j] && !options.overlay && through !== tags[j]) continue
       const col = Math.min(source.w - 1, Math.max(0, Math.floor((u + 0.5 - x) / size)))
       const idx = src + (flip ? source.w - 1 - col : col)

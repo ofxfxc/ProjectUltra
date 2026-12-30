@@ -8,6 +8,8 @@ export interface FieldAppearance {
   kind?: 'ground' | 'actor' | 'front' | 'hidden'
   /** @brief 指定后按物件锚点立起贴图，沿几何面逐像素处理遮挡。 */
   panel?: PanelPose
+  /** @brief 按经过锚点的立面计算角色与地形之间的深度。 */
+  upright?: boolean
   bounds?: Rect
   lift?: number
   scale?: number
