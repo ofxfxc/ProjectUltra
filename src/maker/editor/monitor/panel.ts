@@ -23,6 +23,7 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
     open = button('trace-open'),
     info = el('trace-result')
   let current: Player | undefined
+  let replay: Player['waveRun']
   let release: (() => void) | undefined
   let draft: Session['draft'] | undefined
   let state = ''
@@ -55,32 +56,46 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
   }
   function render() {
     const p = current
-    const next = [watch.value, !!p, p?.paused, p?.paused ? p.frames : 0, log.version].join('/')
+    const frame = replay?.frames ?? p?.frames ?? 0
+    const next = [watch.value, !!p, p?.paused, p?.paused ? frame : 0, log.version].join('/')
     if (next === state) return
     state = next
     const active = watch.value !== 'off'
-    step.hidden = !p || !active
+    step.hidden = !p || !active || !!replay
     step.disabled = !p?.paused
     open.hidden = !active && !log.recent.length
     setText(el('trace-count'), String(log.recent.length))
     const stop = log.stopped
     info.hidden = !active || !p?.paused
     if (!info.hidden && p) {
-      const hit = stop && stop.frame === p.frames
+      const hit = stop && stop.frame === frame
       const label = hit ? s.tr('log.hit') + ' · ' + labelRow(s, stop).text : s.tr('log.paused')
-      setText(info, label + ' · ' + s.tr('log.frame') + ' ' + p.frames)
-      info.dataset.frame = String(p.frames)
+      setText(info, label + ' · ' + s.tr('log.frame') + ' ' + frame)
+      info.dataset.frame = String(frame)
       info.toggleAttribute('data-hit', !!hit)
     }
   }
   function bind() {
     const p = current
     if (!p) return
-    p.pauseOverlay = watch.value === 'off'
-    if (p.pauseOverlay) {
+    p.pauseOverlay = !replay && watch.value === 'off'
+    if (watch.value === 'off') {
       release?.()
       release = undefined
     } else if (!release) {
+      if (replay) {
+        const run = replay
+        const scope = run.arena.scope.fork()
+        // WaveRun 在接触结算完才增加帧计数。面板和录像都以已完成的帧数为准。
+        log.attach(
+          undefined,
+          scope,
+          () => run.frames + 1,
+          () => p.pauseAfterFrame(),
+        )
+        release = () => scope.dispose()
+        return
+      }
       release = p.extensions.forRole(p.mode === 'battle' ? 'trial' : 'story', (g, scope) =>
         log.attach(
           g,
@@ -115,7 +130,7 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
   return {
     edit() {
       release?.()
-      current = release = undefined
+      current = release = replay = undefined
       if (draft !== s.draft) {
         if (draft?.id !== s.draft.id) log.watch = ''
         const key = draft?.id === s.draft.id ? watch.value : 'off'
@@ -135,18 +150,20 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
         watch.value = key
         state = ''
       }
-      bar.hidden = !['map', 'battle'].includes(s.pane) && !log.recent.length
+      bar.hidden = !['map', 'battle', 'waves'].includes(s.pane) && !log.recent.length
       render()
     },
     reset() {
       release?.()
-      current = release = undefined
+      current = release = replay = undefined
       log.clear()
       bar.hidden = true
     },
     update(p: Player) {
-      if (current !== p) {
+      if (current !== p || replay !== p.waveRun) {
         release?.()
+        if (replay !== p.waveRun) log.clear()
+        replay = p.waveRun
         release = undefined
         current = p
         bar.hidden = false

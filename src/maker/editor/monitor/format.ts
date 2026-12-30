@@ -27,7 +27,7 @@ function target(s: Session, a: Order) {
 export function labelRow(s: Session, r: RecordRow) {
   const { tr, draft: d } = s
   const label = tr(`log.${r.kind}`)
-  const room = nameOfRoom(d, r.room)
+  const room = r.room ? nameOfRoom(d, r.room) : tr('pattern')
   const name = (id: string) => district(d, r.room)?.logic?.find((row) => row.id === id)?.title || id
   const warn =
     'result' in r && ['blocked', 'partial', 'fault', 'miss', 'denied', 'cancelled'].includes(r.result)

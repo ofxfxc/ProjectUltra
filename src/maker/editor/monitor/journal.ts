@@ -17,7 +17,7 @@ export class Journal {
   get recent(): readonly RecordRow[] {
     return this.rows
   }
-  attach(g: Game, scope: GameScope, frames: () => number, pause: () => void) {
+  attach(g: Game | undefined, scope: GameScope, frames: () => number, pause: () => void) {
     const diag = scope.diagnostics
     if (!diag.tracing) {
       diag.trace(128, [
@@ -32,11 +32,6 @@ export class Journal {
       ])
       scope.own(() => diag.trace(0))
     }
-    const capture = () => channels.map((c) => g.world.has(wire(c)))
-    let flags = capture()
-    scope.on('game:restore', () => {
-      flags = capture()
-    })
     const record = (e: Signal<unknown>, note: Note) => {
       const frame = frames()
       const chain = diag
@@ -44,7 +39,7 @@ export class Journal {
         .slice(-10)
         .map((a) => a.type.slice(0, 80) + (a.target ? ' [' + a.target.slice(0, 50) + ']' : ''))
       if (!chain.length) chain.push(e.type)
-      const row = { frame, room: g.world.room.id, id: e.id, chain, ...note }
+      const row = { frame, room: g?.world.room.id ?? '', id: e.id, chain, ...note }
       if (this.rows.length >= limit) this.rows.shift()
       this.rows.push(row)
       this.version++
@@ -61,20 +56,27 @@ export class Journal {
         }
       }
     }
-    // 同一逻辑帧内的两次翻转必须都出现。尽早取样，避免嵌套的动画或结算把它们抵消。
-    scope.on(
-      'script:after',
-      (e) => {
-        for (const [i, channel] of channels.entries()) {
-          const before = flags[i],
-            after = g.world.has(wire(channel))
-          if (before === after) continue
-          flags[i] = after
-          record(e, { kind: 'map', channel, before, after, by: e.data.npc })
-        }
-      },
-      { priority: 1000 },
-    )
+    if (g) {
+      const capture = () => channels.map((c) => g.world.has(wire(c)))
+      let flags = capture()
+      scope.on('game:restore', () => {
+        flags = capture()
+      })
+      // 同一逻辑帧内的两次翻转必须都出现。尽早取样，避免嵌套的动画或结算把它们抵消。
+      scope.on(
+        'script:after',
+        (e) => {
+          for (const [i, channel] of channels.entries()) {
+            const before = flags[i],
+              after = g.world.has(wire(channel))
+            if (before === after) continue
+            flags[i] = after
+            record(e, { kind: 'map', channel, before, after, by: e.data.npc })
+          }
+        },
+        { priority: 1000 },
+      )
+    }
     observeNotes(scope, record)
   }
 }

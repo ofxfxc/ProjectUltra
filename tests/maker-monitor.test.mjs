@@ -240,3 +240,44 @@ test('外观插件填错字号时拒绝这一层，并报告招式和字段，�
   b.dispose()
   g.dispose()
 })
+
+test('独立波次的断点按录像帧号记录。拖动后重新绑定，不重播被跳过的标记', async () => {
+  const { newCue } = await import('../src/chart/model.ts')
+  const { WaveRun } = await import('../src/engine/index.ts')
+  const d = fresh()
+  const a = newCue('mark', [], 160)
+  const b = newCue('mark', [a], 820)
+  d.waves[0].chart = { duration: 1500, grid: false, cues: [a, b] }
+  const game = makeGame(d)
+  const log = new Journal()
+  const pauses = []
+  log.watch = 'mark'
+  const attach = (run) =>
+    log.attach(
+      undefined,
+      run.arena.scope.fork(),
+      () => run.frames + 1,
+      () => pauses.push(log.stopped.frame),
+    )
+  const run = new WaveRun(game, 'dusk', 0)
+  attach(run)
+  for (let i = 0; i < 240 && !run.done; i++) {
+    const before = pauses.length
+    run.step()
+    if (pauses.length !== before) assert.equal(run.frames, pauses.at(-1))
+  }
+  assert.equal(pauses.length, 2)
+  assert.ok(log.recent.every((r) => r.room === ''))
+  const tape = run.tape()
+  run.dispose()
+  log.clear()
+  const seek = WaveRun.replay(game, tape, pauses[0])
+  attach(seek)
+  for (let i = 0; i < 240 && !seek.done; i++) seek.step()
+  assert.equal(seek.verified, true)
+  assert.equal(pauses.length, 3)
+  assert.equal(pauses[1], pauses[2])
+  assert.equal(log.stopped.cue, b.id)
+  assert.deepEqual(seek.arena.events.diagnostics.issues, [])
+  seek.dispose()
+})
