@@ -16,6 +16,7 @@ export interface ArtRoute {
   until?: string
   outputs?: ArtOutput[]
 }
+/** @brief 单个使用位置可接收的输入数、每次输入的输出数与各名字的最大 UTF-16 长度。 */
 export const routeLimits = Object.freeze({ routes: 16, outputs: 8, length: 80 } as const)
 
 function requireField(ok: unknown, key: string): asserts ok {
