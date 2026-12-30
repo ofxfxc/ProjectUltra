@@ -45,12 +45,24 @@ export function freeSpot(d: District, item: Piece, followers: readonly Point[] =
   const mapLimits = travelLimits(d.map)
   const [x0, x1] = mapLimits.x,
     [y0, y1] = mapLimits.y
-  const half = footprint(item).w / 2
+  const box = footprint(item),
+    half = box.w / 2,
+    shift = box.x + half,
+    dyBox = box.y + box.h / 2
   const people = [d.map.spawn, ...(d.map.guide === false ? [] : [d.map.post]), ...followers]
   if (d.map.behavior !== 'absent') people.push(d.map.rover)
   const busy = [
-    ...people.map(({ x, y }) => ({ x, y, half: 17, height: 68 })),
-    ...(d.pieces ?? []).map((p) => ({ x: p.x, y: p.y, half: footprint(p).w / 2, height: 52 })),
+    ...people.map(({ x, y }) => ({ x, y, half: 17, height: 68, gap: 28 })),
+    ...(d.pieces ?? []).map((p) => {
+      const b = footprint(p)
+      return {
+        x: p.x + b.x + b.w / 2,
+        y: p.y + b.y + b.h / 2,
+        half: b.w / 2,
+        height: 52,
+        gap: Math.max(28, (b.h + box.h) / 2 + 4),
+      }
+    }),
   ]
 
   // 选点用整数网格，按距离比较；最后才允许美术重叠，始终保护出发点和向导。
@@ -61,15 +73,15 @@ export function freeSpot(d: District, item: Piece, followers: readonly Point[] =
       let score = (x - item.x) ** 2 + 2.25 * (y - item.y) ** 2
       if (score >= cost) continue
       for (const p of busy) {
-        const dx = Math.abs(p.x - x),
-          dy = Math.abs(p.y - y)
-        if (dx >= half + p.half + 18 || dy >= p.height) continue
-        if (dx < half + p.half + 8 && dy < 28) {
+        const dx = Math.abs(p.x - x - shift),
+          dy = Math.abs(p.y - y - dyBox)
+        if (dx >= half + p.half + 18 || dy >= Math.max(p.height, p.gap, box.h / 2 + 6)) continue
+        if (dx < half + p.half + 8 && dy < Math.max(p.gap, box.h / 2 + 6)) {
           score = Infinity
           break
         }
         // 地面放得下，但会遮住另一件物体的上半部。优先选择没有遮挡的空位。
-        score += 1_000_000 + (half + p.half + 18 - dx) * (p.height - dy)
+        score += 1_000_000 + (half + p.half + 18 - dx) * (Math.max(p.height, p.gap, box.h / 2 + 6) - dy)
       }
       // 满地是墙仍可添加装饰物，但只要有空地就优先落在那里。
       if (d.map.ground && !openFoot(d.map.ground, { x, y })) score += 4_000_000
@@ -108,7 +120,10 @@ export function pickPiece(pieces: readonly Piece[], at: Point, selected?: Piece)
   const order = [...pieces].reverse().sort((a, b) => b.y - a.y)
   if (selected) order.unshift(selected)
   return order.find((p) => {
-    const w = footprint(p).w / 2 + 6
+    const b = footprint(p)
+    const w = b.w / 2 + 6
+    if (at.x >= p.x + b.x && at.x <= p.x + b.x + b.w && at.y >= p.y + b.y && at.y <= p.y + b.y + b.h)
+      return true
     return (
       (Math.abs(p.x - at.x) <= w && at.y >= p.y - 48 && at.y <= p.y + 7) ||
       (Math.abs(p.x - at.x) <= 14 && at.y > p.y + 7 && at.y <= p.y + 35)

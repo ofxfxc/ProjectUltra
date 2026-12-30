@@ -617,6 +617,20 @@
                   <span data-t="piece.solid"></span>
                 </label>
               </div>
+              <label id="body-check">
+                <input type="checkbox" id="body-on" />
+                <span data-t="piece.shape"></span>
+              </label>
+              <div class="sheet" id="body-controls" hidden>
+                <div class="pair">
+                  <label id="body-field-x"><span>X</span></label>
+                  <label id="body-field-y"><span>Y</span></label>
+                  <label id="body-field-w"><span data-t="piece.width"></span></label>
+                  <label id="body-field-h"><span data-t="piece.height"></span></label>
+                </div>
+                <small data-t="piece.shapeHint"></small>
+                <strong hidden id="body-warn" role="status" data-t="piece.tooFar"></strong>
+              </div>
               <p role="status" id="piece-blocked" hidden data-t="piece.blocked"></p>
               <div class="pair" id="piece-method">
                 <label>
@@ -638,6 +652,7 @@
                     <span data-t="door.anchor"></span>
                     <select id="door-anchor"></select>
                   </label>
+                  <label id="door-gap"><span data-t="door.stride"></span></label>
                   <div class="pair">
                     <label>
                       <span data-t="door.facing"></span>

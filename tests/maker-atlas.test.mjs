@@ -261,3 +261,35 @@ test('门的开合、条件取反与独立外观通道分别取值。门洞的�
   assert.equal(fixturePose(other.world, npc).active, true)
   other.dispose()
 })
+
+test('落脚距离与矩形偏移独立。障碍从右侧开始，贴边通行。旧稿仍用44像素', () => {
+  const d = house()
+  d.pieces[0].route.stride = 88
+  const p = d.rooms[0].pieces[0]
+  p.body = { x: 12, y: -15, w: 46, h: 28 }
+  const copy = readDraft(d)
+  p.body.x = -99
+  const g = run(copy)
+  const w = g.world
+  assert.ok(w.interact('prop-up'))
+  assert.equal(w.hero.x, 216)
+  assert.equal(w.obstacle({ x: 128, y: 330 }), undefined)
+  assert.equal(w.obstacle({ x: 176, y: 330 })?.id, 'prop-home')
+  assert.equal(w.obstacle({ x: 193, y: 330 }), undefined)
+  assert.ok(w.interact('prop-home'))
+  assert.equal(w.hero.x, 622)
+  g.dispose()
+})
+test('不能拖入出生点、自定义非法边界或伪造传送距离', () => {
+  const d = house(),
+    p = d.pieces[0]
+  p.body = { x: d.map.spawn.x - p.x - 2, y: d.map.spawn.y - p.y - 2, w: 12, h: 12 }
+  assert.throws(() => readDraft(d), /position/)
+  p.solid = false
+  assert.doesNotThrow(() => readDraft(d))
+  p.body.w = 0
+  assert.throws(() => readDraft(d), /body.w/)
+  delete p.body
+  p.route.stride = NaN
+  assert.throws(() => readDraft(d), /stride/)
+})

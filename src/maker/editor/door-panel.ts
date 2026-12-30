@@ -1,6 +1,7 @@
 /** @file 每扇门各自选择目的地、落点与门锁。链接按编号保存，列表的顺序只供作者查看。 */
 import { district, nameOfRoom } from '../project/atlas.ts'
-import { cuts, facings, type Route } from '../project/route.ts'
+import { numeric } from './numeric.ts'
+import { strideRange, cuts, facings, type Route } from '../project/route.ts'
 import { patchKeys, type PatchKey } from '../project/ground.ts'
 import type { Piece } from '../project/pieces.ts'
 import type { Session } from './state.ts'
@@ -23,6 +24,11 @@ export function doorPanel(s: Session, edit: ChangePiece) {
   const require = select('door-require'),
     unless = select('door-unless')
   const jump = button('door-open')
+  const stride = numeric(s, 'door-stride', (v, group) => {
+    const r = route()
+    if (r) return edit({ route: { ...r, stride: v || undefined } }, group)
+  })
+  el('door-gap').append(stride.node)
   function patch(data: Partial<Route>) {
     const r = route()
     if (r) edit({ route: { ...r, ...data } })
@@ -54,6 +60,8 @@ export function doorPanel(s: Session, edit: ChangePiece) {
     el('door-options').hidden = !r
     setText(el('door-note'), s.tr(r ? 'door.signal' : 'door.noRoute'))
     if (!r) return
+    stride.draw(r.stride ?? 0, strideRange)
+    el('door-gap').hidden = !r.anchor
     const page = district(s.draft, r.to)
     const points: [string, string][] = (page?.pieces ?? []).map((obj, i) => [
       obj.id,

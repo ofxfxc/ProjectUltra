@@ -61,6 +61,7 @@
   background: #090e1e;
   border-radius: 4px;
 }
+#body-check,
 #piece-wall {
   display: flex;
   align-items: center;
@@ -68,11 +69,13 @@
   min-height: 40px;
   cursor: pointer;
 }
+#body-check input,
 #piece-wall input {
   width: 18px;
   height: 18px;
   margin: 0;
 }
+#body-check span,
 #piece-wall span {
   margin: 0;
 }
@@ -123,6 +126,10 @@
   color: var(--b);
 }
 #piece-unwired,
+#body-controls {
+  gap: 8px;
+}
+#body-warn,
 #piece-blocked {
   color: var(--pink);
   font-size: 14px;

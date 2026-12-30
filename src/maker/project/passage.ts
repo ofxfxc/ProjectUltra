@@ -33,8 +33,16 @@ export function* destinations(page: District, route: Route): Generator<Point> {
     for (const turn of [0, 1, 3, 2]) {
       const [dx, dy] = vectors[facings[(start + turn) % 4]]
       // 避开接触半径，以便落地后再次靠近同一扇门。
-      const margin = anchor.sensor === 'touch' ? Math.max(anchor.reach + 12, 44) : 44
-      for (const step of [margin, margin + 16, margin + 32, 32, 24]) {
+      const gap = route.stride || 44
+      const margin = anchor.sensor === 'touch' ? Math.max(anchor.reach + 12, gap) : gap
+      for (const step of [
+        margin,
+        margin + 16,
+        margin + 32,
+        ...(gap !== 44 ? [44, 60, 76] : []),
+        32,
+        24,
+      ]) {
         if (anchor.sensor === 'touch' && step <= anchor.reach) continue
         const at = { x: anchor.x + step * dx, y: anchor.y + step * dy }
         if (!page.map.ground || openFoot(page.map.ground, at)) yield at

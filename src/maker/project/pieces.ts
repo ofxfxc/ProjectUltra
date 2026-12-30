@@ -1,7 +1,7 @@
 /** @file 可摆放的物件。外形、碰撞、可见条件、交互、奖励和信号独立编排。 */
 import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
-import type { Point } from '../../engine/index.ts'
+import type { Point, Rect } from '../../engine/index.ts'
 import { fixtureIcons as portraits, type FixtureIcon as Icon } from '../../kit/index.ts'
 import { readSpeech, type Speech } from './speech.ts'
 import { readRoute, type Route } from './route.ts'
@@ -17,7 +17,7 @@ export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle', 'door'] a
 export const sensors = ['key', 'touch'] as const
 export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
 export const grants = ['gold', 'tea', 'heal'] as const
-export const limits = { amount: [1, 99], chance: [0, 100], reach: [24, 100] } as const
+export const limits = { amount: [1, 99], chance: [0, 100], reach: [24, 320] } as const
 export type Operation = (typeof acts)[number]
 
 /** @brief id 存在读档记录中。移动、删除相邻对象和改外观都不会改变 id。 */
@@ -26,6 +26,8 @@ export interface Piece extends Point {
   icon: Icon
   /** @brief 指定控制外形的通道。不指定时跟随自身行为。 */
   pose?: Channel
+  /** @brief 相对脚底的矩形。省略时跟随图标，换装不改变占地。 */
+  body?: Rect
   solid: boolean
   show: (typeof showWhen)[number]
   watch: Channel
@@ -47,8 +49,16 @@ export interface Piece extends Point {
   text: Translation
 }
 
+export const footprintLimits = { w: [1, 768], h: [1, 432], x: [-768, 768], y: [-432, 432] } as const
+function readBox(value: unknown, name: string): Rect {
+  const b = object(value, name)
+  const num = (k: keyof Rect) => integer(b[k], footprintLimits[k], name + '.' + k)
+  return { x: num('x'), y: num('y'), w: num('w'), h: num('h') }
+}
+
 /** @brief 物件占地是脚下的矩形，栅栏比普通物件宽。 */
-export function footprint(p: Pick<Piece, 'icon'>) {
+export function footprint(p: Pick<Piece, 'icon' | 'body'>) {
+  if (p.body) return { ...p.body }
   const half = p.icon === 'fence' ? 29 : p.icon === 'well' ? 23 : 12
   return { x: -half, y: -6, w: half * 2, h: 12 }
 }
@@ -56,9 +66,10 @@ export function footprint(p: Pick<Piece, 'icon'>) {
 /** @brief 出生点和向导周围保留可落脚的空间。其余物件可以重叠，例如把开门前后两种外形放在同一位置。 */
 export function clearStart(map: Placement, p: Piece) {
   if (!p.solid) return true
-  const { w } = footprint(p)
+  const { x, y, w, h } = footprint(p)
   return (map.guide === false ? [map.spawn] : [map.spawn, map.post]).every(
-    (at) => Math.abs(p.x - at.x) >= w / 2 + 8 || Math.abs(p.y - at.y) >= 12,
+    (at) =>
+      at.x <= p.x + x - 8 || at.x >= p.x + x + w + 8 || at.y <= p.y + y - 6 || at.y >= p.y + y + h + 6,
   )
 }
 
@@ -113,6 +124,7 @@ export function readPieces(value: unknown, map: Placement) {
       icon: pick(portraits, p.icon, name + '.icon'),
       ...(p.pose === undefined ? {} : { pose: pick(channels, p.pose, name + '.pose') }),
       solid: p.solid,
+      ...(p.body === undefined ? {} : { body: readBox(p.body, name + '.body') }),
       ...(p.speech === undefined ? {} : { speech: readSpeech(p.speech, name + '.speech') }),
       act: pick(acts, p.act, name + '.act'),
       sensor: pick(sensors, p.sensor, name + '.sensor'),
