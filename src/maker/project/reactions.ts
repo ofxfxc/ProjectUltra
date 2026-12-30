@@ -1,24 +1,23 @@
 /** @file 把作者的条件与反应编译为引擎的普通招式。没有独立的回合循环或随机源。 */
-import type { EnemyMove, EnemyTurn, Intent } from '../../engine/index.ts'
+import {
+  allyEffect,
+  departureSeal,
+  type MoveProbe,
+  type EnemyMove,
+  type EnemyTurn,
+  type Intent,
+} from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
-import { actWords } from './acts.ts'
+import { actWords, actKey, statusKey } from './acts.ts'
 import { firstId, members, phraseKey, type Role } from './members.ts'
 import { wire } from './fixtures.ts'
-import {
-  captions,
-  factChannel,
-  signalFact,
-  type Check,
-  type Fact,
-  type Fallback,
-  type Rule,
-} from './tactics.ts'
+import { captions, factChannel, signalFact, type Fact, type Fallback, type Rule } from './tactics.ts'
 
 export const moveKey = (id: number) => 'rule-' + id
 export const cycleKey = 'fallback'
 
 /** @brief 同回合读取结算结果，上回合读取弹幕接触。开场没有上一波，即使比较零次也不会命中。 */
-export function readFact(ctx: EnemyTurn, key: Fact, who?: string) {
+export function readFact(ctx: EnemyTurn, key: Fact, who?: string, ref?: number) {
   const { combat, previous } = ctx
   const agent = who === undefined ? ctx.agent : combat.agents.find((a) => a.id === who)
   if (!agent) return
@@ -38,6 +37,37 @@ export function readFact(ctx: EnemyTurn, key: Fact, who?: string) {
       return Number(enemy.outcome === key)
     case 'tired':
       return Number(enemy.tired)
+    case 'status':
+      return Number(
+        enemy.statuses.some((s) => ref === undefined || s.id === phraseKey(agent.id, statusKey(ref))),
+      )
+    case 'shield':
+      return enemy.statuses.reduce((n, s) => n + (s.shield ?? 0), 0)
+    case 'fatigue':
+      return Math.min(100, Math.floor((enemy.fatigue * 100) / (enemy.fatigueLimit ?? 100)))
+    case 'phase':
+      return enemy.stage + 1
+    case 'sealedSpare':
+      return Number(!!departureSeal(enemy, 'spare'))
+    case 'sealedPacify':
+      return Number(!!departureSeal(enemy, 'pacify'))
+    case 'performed':
+      return combat.results.filter(
+        (row) =>
+          row.plan.command.kind === 'act' &&
+          row.plan.command.target === index &&
+          !row.blocked &&
+          (ref === undefined || row.act === actKey(ref)),
+      ).length
+    case 'blocked':
+      return combat.results.filter(
+        (row) =>
+          row.blocked &&
+          row.plan.command.target === index &&
+          !['item', 'defend'].includes(row.plan.command.kind) &&
+          (row.plan.command.kind !== 'magic' ||
+            !allyEffect(combat.party[row.plan.actor].skills[row.plan.command.index].effect)),
+      ).length
     case 'aimed':
     case 'spoken':
       return combat.results.filter(
@@ -87,13 +117,18 @@ export function readFact(ctx: EnemyTurn, key: Fact, who?: string) {
     }
   }
 }
-export function matches(rule: Rule, ctx: EnemyTurn) {
-  const test = ({ fact, who, op, value }: Check) => {
-    const n = readFact(ctx, fact, who)
-    if (n === undefined) return false
-    return op === 'gte' ? n >= value : op === 'lte' ? n <= value : n === value
+export function matches(rule: Rule, ctx: EnemyTurn, observe?: MoveProbe) {
+  // 每个事实均为纯查询。即使第一项已经满足“任一”，仍为调试器保留本次所有读数。
+  if (!rule.tests.length) return true
+  const each = rule.mode === 'all'
+  let ok = each
+  for (const { fact, who, ref, op, value } of rule.tests) {
+    const n = readFact(ctx, fact, who, ref)
+    const hit = n !== undefined && (op === 'gte' ? n >= value : op === 'lte' ? n <= value : n === value)
+    observe?.(fact, n, hit)
+    if (hit !== each) ok = !each
   }
-  return !rule.tests.length || (rule.mode === 'all' ? rule.tests.every(test) : rule.tests.some(test))
+  return ok
 }
 
 /** @brief 每种语言独立回落。运行中切换语言后仍按词典解析，不拼接指令。 */
@@ -160,7 +195,7 @@ export function repertoire(draft: Draft, key = firstId, role: Role = draft): Ene
       weight: rule.weight,
       cooldown: rule.cooldown,
       limit: rule.limit || undefined,
-      when: (ctx) => canAct(draft, ctx) && matches(rule, ctx),
+      when: (ctx, observe) => canAct(draft, ctx) && matches(rule, ctx, observe),
       intent: (ctx) => choice(draft, key, role, ctx, rule.wave, rule),
     }),
   )

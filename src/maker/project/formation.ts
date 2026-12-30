@@ -102,5 +102,18 @@ export function readRoster(src: Record<string, unknown>, count: number) {
     roster.order = src.order.slice()
   }
   if (src.conduct !== undefined) roster.conduct = pick(parts, src.conduct, 'conduct')
-  return { ...roster, ...options(src) }
+  const main = options(src)
+  const rows = [{ ...main, id: firstId }, ...foes]
+  for (const role of rows) {
+    for (const r of role.tactics?.rules ?? [])
+      for (const [i, t] of r.tests.entries()) {
+        if (t.ref === undefined) continue
+        const page = rows.find((x) => x.id === (t.who ?? role.id))?.actSet
+        valid(
+          (t.fact === 'status' ? page?.statuses : page?.actions)?.some((x) => x.id === t.ref),
+          role.id + '.tactics.rule-' + r.id + '.tests.' + i + '.ref',
+        )
+      }
+  }
+  return { ...roster, ...main }
 }

@@ -180,3 +180,24 @@
     font-size: 18px;
   }
 }
+
+#pick-list li:has(.pick-facts) {
+  flex-wrap: wrap;
+}
+#pick-list .pick-facts {
+  flex: 1 0 100%;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  padding-bottom: 3px;
+  font-variant-numeric: tabular-nums;
+}
+#pick-list .pick-facts span {
+  text-align: left;
+  color: #f4aa94;
+  overflow-wrap: anywhere;
+}
+#pick-list .pick-facts [data-match='true'] {
+  color: #a3eaca;
+}

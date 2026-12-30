@@ -1,5 +1,5 @@
 /** @file 条件行和选招参数。选项只来自剧本格式限定的集合。 */
-import { members } from '../project/members.ts'
+import { findRole, members } from '../project/members.ts'
 import {
   individual,
   bounds,
@@ -26,9 +26,17 @@ function condition(s: Session, i: number, edit: ChangeRule) {
   const key = document.createElement('select')
   const op = document.createElement('select')
   const who = document.createElement('select')
+  const ref = document.createElement('select')
+  ref.id = 'ref-' + i
+  ref.onchange = () =>
+    edit((r) => {
+      if (ref.value) r.tests[i].ref = Number(ref.value)
+      else delete r.tests[i].ref
+    })
   who.id = 'who-' + i
   who.onchange = () =>
     edit((r) => {
+      delete r.tests[i].ref
       if (who.value) r.tests[i].who = who.value
       else delete r.tests[i].who
     })
@@ -42,10 +50,11 @@ function condition(s: Session, i: number, edit: ChangeRule) {
       r.tests[i].value = v
     }, group),
   )
-  box.append(key, op, value.node, remove, who)
+  box.append(key, op, value.node, remove, who, ref)
   key.onchange = () =>
     edit((r) => {
       const fact = key.value as Fact
+      if (fact !== r.tests[i].fact) delete r.tests[i].ref
       if (!individual(fact)) delete r.tests[i].who
       if (checks[fact][1] === 1 && checks[r.tests[i].fact][1] !== 1) {
         r.tests[i].op = 'eq'
@@ -84,6 +93,19 @@ function condition(s: Session, i: number, edit: ChangeRule) {
       })
       who.value = test.who ?? ''
       hint(who, tr('cast.subject') + number)
+    }
+    const isStatus = test.fact === 'status'
+    const set = findRole(s.draft, test.who ?? s.foe)?.actSet
+    const rows = isStatus ? set?.statuses : test.fact === 'performed' ? set?.actions : undefined
+    ref.hidden = !rows?.length
+    if (rows?.length) {
+      options(ref, ['', ...rows.map((item) => String(item.id))], (_, j) => {
+        if (!j) return tr(isStatus ? 'rule.anyStatus' : 'rule.anyAction')
+        const row = rows[j - 1]
+        return row.id + ' · ' + (row.name[s.draft.locale].trim() || '—')
+      })
+      ref.value = test.ref ? String(test.ref) : ''
+      hint(ref, tr(isStatus ? 'actBook.status' : 'actBook.action') + number)
     }
     key.value = test.fact
     op.value = test.op

@@ -2,6 +2,7 @@
 import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
 import { channels, writes, type Channel } from './pieces.ts'
 import { members } from './members.ts'
+import { maxOnstage } from './lineups.ts'
 import { maxWaves } from './limits.ts'
 import type { Draft, Score } from './draft.ts'
 
@@ -42,7 +43,15 @@ export const checks = {
   parries: [0, 999],
   purifies: [0, 999],
   standing: [0, 2],
-  present: [0, 3],
+  present: [0, maxOnstage],
+  performed: [0, 2],
+  blocked: [0, 2],
+  status: [0, 1],
+  shield: [0, 9999],
+  fatigue: [0, 100],
+  phase: [1, 99],
+  sealedSpare: [0, 1],
+  sealedPacify: [0, 1],
   active: [0, 1],
   tired: [0, 1],
   spared: [0, 1],
@@ -78,9 +87,24 @@ export function individual(fact: Fact) {
     'spoken',
     'struck',
     'skimmed',
+    'status',
+    'performed',
+    'blocked',
+    'shield',
+    'fatigue',
+    'phase',
+    'sealedSpare',
+    'sealedPacify',
   ].includes(fact)
 }
-export type Check = { fact: Fact; who?: string; op: (typeof ordering)[number]; value: number }
+/** @brief ref 指 who（缺省为自己）行动或状态表里的稳定编号，省略即不限编号。 */
+export type Check = {
+  fact: Fact
+  who?: string
+  ref?: number
+  op: (typeof ordering)[number]
+  value: number
+}
 export type Outcome = number | 'rest'
 export type Fallback = Outcome | 'cycle'
 
@@ -134,8 +158,10 @@ function readCheck(raw: unknown, name: string, ids?: ReadonlySet<string>): Check
   const fact = pick(Object.keys(checks) as Fact[], c.fact, name + '.fact')
   if (c.who !== undefined)
     valid(individual(fact) && typeof c.who === 'string' && ids?.has(c.who), name + '.who')
+  if (c.ref !== undefined) valid(fact === 'status' || fact === 'performed', name + '.ref')
   return {
     fact,
+    ...(c.ref === undefined ? {} : { ref: integer(c.ref, [1, 9999], name + '.ref') }),
     ...(c.who === undefined ? {} : { who: c.who }),
     op: pick(ordering, c.op, name + '.op'),
     value: integer(c.value, checks[fact], name + '.value'),

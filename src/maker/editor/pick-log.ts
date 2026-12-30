@@ -3,7 +3,7 @@ import { castRules, findRole, type Role } from '../project/members.ts'
 import { wire } from '../project/fixtures.ts'
 import { activeMove } from '../project/circuit.ts'
 import { channels } from '../project/pieces.ts'
-import { signalFact } from '../project/tactics.ts'
+import { factChannel, signalFact, type Check } from '../project/tactics.ts'
 import type { EnemyAgent, MoveDecision } from '../../engine/index.ts'
 import type { Draft } from '../project/draft.ts'
 import { cycleKey, moveKey } from '../project/reactions.ts'
@@ -93,7 +93,47 @@ function report(book: Session, agent: EnemyAgent, role: Role, decision: MoveDeci
     box.dataset.move = c.id
     box.dataset.reason = reasonKey
     box.append(label(c.id), reason)
+    const rule = table?.rules.find((r) => moveKey(r.id) === c.id)
+    if (rule && c.observations?.length) {
+      const checklist = document.createElement('small')
+      checklist.className = 'pick-facts'
+      c.observations.forEach(({ value, matched }, i) => {
+        const test = rule.tests[i]
+        if (!test) return
+        const item = document.createElement('span')
+        item.dataset.match = String(matched)
+        const op = { gte: '≥', lte: '≤', eq: '=' }[test.op]
+        const actual = value === undefined ? '—' : String(value)
+        setText(
+          item,
+          (matched ? '✓ ' : '× ') +
+            explain(book, agent.id, test) +
+            '  ' +
+            actual +
+            ' ' +
+            op +
+            ' ' +
+            test.value,
+        )
+        checklist.append(item)
+      })
+      box.append(checklist)
+    }
     return box
   })
   return { chosen, rows }
+}
+
+/** @brief 用选招快照中的数字解释当时的判定。只回查词条，不重新调用 when 或脚本。 */
+function explain(s: Session, actor: string, test: Check) {
+  const { tr, draft } = s
+  const { fact, ref, who } = test
+  if (signalFact(fact)) return tr('rule.read') + ' ' + factChannel(fact)
+  const subject = findRole(draft, who ?? actor)
+  const named = subject && who ? subject.lines[draft.locale].moth + ' · ' : ''
+  const set = subject?.actSet
+  const word = !ref
+    ? undefined
+    : (fact === 'status' ? set?.statuses : set?.actions)?.find((r) => r.id === ref)?.name[draft.locale]
+  return named + tr(`fact.${fact}`) + (word ? ' · ' + word : '')
 }
