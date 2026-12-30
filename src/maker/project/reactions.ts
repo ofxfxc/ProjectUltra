@@ -1,6 +1,7 @@
 /** @file 把作者的条件与反应编译为引擎的普通招式。没有独立的回合循环或随机源。 */
 import type { EnemyMove, EnemyTurn, Intent } from '../../engine/index.ts'
 import type { Draft, Locale } from './draft.ts'
+import { firstId, members, phraseKey, type Role } from './members.ts'
 import { wire } from './fixtures.ts'
 import { factChannel, signalFact, type Check, type Fact, type Fallback, type Rule } from './tactics.ts'
 
@@ -88,30 +89,56 @@ export function matches(rule: Rule, ctx: EnemyTurn) {
 
 /** @brief 每种语言独立回落。运行中切换语言后仍按词典解析，不拼接指令。 */
 export function remarks(draft: Draft, locale: Locale) {
-  return Object.fromEntries(
-    (draft.tactics?.rules ?? []).map((r) => [
-      moveKey(r.id),
-      r.say[locale].trim() ? r.say[locale] : draft.lines[locale].taunt,
-    ]),
-  )
+  const text: Record<string, string> = {}
+  for (const { key, role } of members(draft)) {
+    const lines = role.lines[locale]
+    if (key !== firstId)
+      for (const [field, value] of Object.entries(lines)) text[phraseKey(key, field)] = value
+    for (const r of role.tactics?.rules ?? [])
+      text[phraseKey(key, moveKey(r.id))] = r.say[locale].trim() ? r.say[locale] : lines.taunt
+  }
+  return text
 }
 
-/** @brief 最低层固定保留一个兜底意图。冷却或次数耗尽时可轮换、休息或指定一波。 */
-export function repertoire(draft: Draft): EnemyMove[] | undefined {
-  const t = draft.tactics
-  if (!t) return
-  const send = (ctx: EnemyTurn, result: Fallback, rule?: Rule): Intent => ({
-    wave: result === 'rest' ? undefined : result === 'cycle' ? ctx.round % draft.waves.length : result,
+/** @brief 单独出手时先筛掉候场者的招式，不抽取随机数、不扣可用次数。 */
+export function canAct(draft: Draft, ctx: EnemyTurn) {
+  return draft.conduct !== 'solo' || !ctx.live || ctx.live[ctx.round % ctx.live.length] === ctx.agent
+}
+
+/** @brief 没有指定波次时，各角色从不同位置开始轮换。举例中的编号不随换位变化。 */
+export function choice(
+  draft: Draft,
+  key: string,
+  role: Role,
+  ctx: EnemyTurn,
+  result: Fallback,
+  rule?: Rule,
+): Intent {
+  const index = Number(key.slice(6))
+  const offset = Number.isSafeInteger(index) ? index : 0
+  return {
+    wave:
+      result === 'rest'
+        ? undefined
+        : result === 'cycle'
+          ? (ctx.round + offset) % draft.waves.length
+          : result,
     target: rule?.target === 'auto' ? undefined : rule?.target,
     lines: [
       {
-        text: rule ? '@' + moveKey(rule.id) : '@taunt',
-        voice: draft.enemyVoice,
+        text: '@' + phraseKey(key, rule ? moveKey(rule.id) : 'taunt'),
+        voice: role.enemyVoice,
         speed: draft.rate,
         hold: 0.78,
       },
     ],
-  })
+  }
+}
+
+/** @brief 最低层固定保留一个兜底意图。冷却或次数耗尽时可轮换、休息或指定一波。 */
+export function repertoire(draft: Draft, key = firstId, role: Role = draft): EnemyMove[] | undefined {
+  const t = role.tactics
+  if (!t) return
   const moves = t.rules.map(
     (rule): EnemyMove => ({
       id: moveKey(rule.id),
@@ -119,10 +146,15 @@ export function repertoire(draft: Draft): EnemyMove[] | undefined {
       weight: rule.weight,
       cooldown: rule.cooldown,
       limit: rule.limit || undefined,
-      when: (ctx) => matches(rule, ctx),
-      intent: (ctx) => send(ctx, rule.wave, rule),
+      when: (ctx) => canAct(draft, ctx) && matches(rule, ctx),
+      intent: (ctx) => choice(draft, key, role, ctx, rule.wave, rule),
     }),
   )
-  moves.push({ id: cycleKey, priority: -1, intent: (ctx) => send(ctx, t.fallback) })
+  moves.push({
+    id: cycleKey,
+    priority: -1,
+    when: (ctx) => canAct(draft, ctx),
+    intent: (ctx) => choice(draft, key, role, ctx, t.fallback),
+  })
   return moves
 }

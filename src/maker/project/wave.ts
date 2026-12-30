@@ -6,6 +6,7 @@ import {
   type Shot,
   type WaveFactory,
 } from '../../engine/index.ts'
+import type { Part } from './members.ts'
 import type { Score, Brush } from './draft.ts'
 
 const box = { left: 266, right: 502, top: 40, bottom: 232 }
@@ -27,10 +28,15 @@ function path(w: Score, row: number) {
       : box.top + 12 + row * 24
   return { x: box.right, y, dx: -w.speed, dy: 0 }
 }
-function launch(a: Arena, w: Score, column: number, row: number, mark: Brush) {
+function launch(a: Arena, w: Score, column: number, row: number, mark: Brush, part?: Part) {
   if (mark === '.') return
+  const at = path(w, (row + (part?.shift ?? 0)) % 8)
+  if (part?.direction === 'left') {
+    at.x = cx * 2 - at.x
+    at.dx = -at.dx
+  }
   const shot: Shot = {
-    ...path(w, row),
+    ...at,
     trace: `score/${column}/${row}`,
     radius: w.mode === 'guard' ? 6 : 8.5,
     damage: w.damage,
@@ -44,7 +50,16 @@ function launch(a: Arena, w: Score, column: number, row: number, mark: Brush) {
       shot.reward = 0
       shot.onEvent = (e, b, arena) => {
         if (e.kind === 'purify')
-          arena.emit({ x: b.x, y: b.y, dx: -18, dy: 0, rule: 'tp', reward: 4, radius: 7, lifetime: 1.6 })
+          arena.emit({
+            x: b.x,
+            y: b.y,
+            dx: part?.direction === 'left' ? 18 : -18,
+            dy: 0,
+            rule: 'tp',
+            reward: 4,
+            radius: 7,
+            lifetime: 1.6,
+          })
       }
     }
   }
@@ -52,7 +67,7 @@ function launch(a: Arena, w: Score, column: number, row: number, mark: Brush) {
 }
 
 /** @brief 按列发射。最后一列穿过战斗框后才收场，给初学者留出反应时间。 */
-export function scoreWave(w: Score): WaveFactory {
+export function scoreWave(w: Score, part?: Part): WaveFactory {
   const interval = w.beat / 1000
   const lead = 0.36
   const last = lead + (w.columns.length - 1) * interval
@@ -76,7 +91,7 @@ export function scoreWave(w: Score): WaveFactory {
           a.reshape({ rotation: (degrees * Math.PI) / 180 }, interval)
         }
         for (const [row, mark] of Array.from(w.columns[col]).entries())
-          launch(a, w, col, row, mark as Brush)
+          launch(a, w, col, row, mark as Brush, part)
       },
     }),
   })

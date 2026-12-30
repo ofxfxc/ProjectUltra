@@ -7,12 +7,11 @@ import { messages } from '../../../starter/src/messages.ts'
 import { languages, type Draft } from './draft.ts'
 import { groundStory, plane } from './ground-story.ts'
 import { travelArea, wandering } from './placement.ts'
-import { scoreWave } from './wave.ts'
+import { ensemble } from './ensemble.ts'
 import { fieldText, fixture, packageDrop } from './fixtures.ts'
 import { prizePrefab, scenePieces } from './use-piece.ts'
 import { battleCircuit } from './circuit.ts'
-import { menuFor } from './menu.ts'
-import { remarks, repertoire } from './reactions.ts'
+import { remarks } from './reactions.ts'
 
 const effect = { plain: '', shake: '{shake:1}', wave: '{wave:2}', gold: '{color:#ffcd57}' }
 
@@ -47,7 +46,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
   if (ground) plugins.push(groundStory(ground))
   if (pieces?.length) plugins.push(scenePieces(pieces))
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
-  if (draft.tactics || reels) plugins.push(battleCircuit(draft.tactics?.rules ?? []))
+  if (draft.tactics || draft.foes?.length || reels) plugins.push(battleCircuit(draft))
   if (reels && draft.art) plugins.push(performances(draft.art, options.arrival))
   const guide = { portrait: 'guide', voice, speed }
   return {
@@ -68,29 +67,7 @@ export function makeGame(draft: Draft, options: { arrival?: boolean } = {}): Pro
     ],
     items: [{ name: '@tea', count: 2, heal: 30, tp: 8 }],
     battleRules: { attackTP: true, transition: { enter: 0.5, exit: 0.28 }, downTurns: 3 },
-    encounters: {
-      dusk: {
-        flavor: '@flavor',
-        menu: menuFor(draft),
-        waveNames: draft.waves.map(() => '@rain'),
-        waves: draft.waves.map(scoreWave),
-        enemies: [
-          {
-            name: '@moth',
-            hp: draft.hp,
-            moves: repertoire(draft),
-            acts: [
-              { name: '@dance', mercy: draft.mercy },
-              { name: '@sing', mercy: 100 - draft.mercy, cost: 16 },
-            ],
-          },
-        ],
-        strategy: ({ round }) => ({
-          wave: round % draft.waves.length,
-          lines: [{ text: '@taunt', voice: draft.enemyVoice, speed, hold: 0.78 }],
-        }),
-      },
-    },
+    encounters: { dusk: ensemble(draft) },
     rooms: [
       {
         id: 'pier',

@@ -1,0 +1,59 @@
+/** @file 把一幕剧场的编队和谱面编译成标准遭遇。战斗规则和伤害归属仍由核心引擎处理。 */
+import type { EncounterSpec, AttackIntent, TeamTurn } from '../../engine/index.ts'
+import type { Draft } from './draft.ts'
+import { members, phraseKey, staging } from './members.ts'
+import { menuFor } from './menu.ts'
+import { canAct, choice, repertoire } from './reactions.ts'
+import { scoreWave } from './wave.ts'
+
+/** @brief 所有弹体共享一个战场。领奏者决定心形和旋转，合奏者保留自己的谱面、伤害、速度和起拍。 */
+function conductor(d: Draft, cast: ReturnType<typeof members>) {
+  const parts = new Map(
+    cast.map(({ key, role }) => [key, role.part ?? staging(Math.min(Number(key.slice(6)), 2))]),
+  )
+  return ({ intents, round, combat }: TeamTurn): readonly AttackIntent[] => {
+    const players = intents.filter((r) => typeof r.wave === 'number' && d.waves[r.wave])
+    if (!players.length) return intents
+    const leader = players[d.conduct === 'rotate' ? round % players.length : 0]
+    const field = d.waves[leader.wave as number]
+    return intents.map((row) => {
+      if (typeof row.wave !== 'number' || !d.waves[row.wave]) return row
+      const id = combat.agents[row.source]?.id
+      const part = parts.get(id)
+      if (!part) return row
+      const score = d.waves[row.wave]
+      const w = row === leader ? score : { ...score, mode: field.mode, tilt: 0 }
+      const wave =
+        w === score && !part.shift && part.direction === 'right' ? row.wave : scoreWave(w, part)
+      return { ...row, wave, ...(part.delay ? { delay: (row.delay ?? 0) + part.delay / 1000 } : {}) }
+    })
+  }
+}
+
+/** @brief 每个敌人有独立名字、行动表、状态、声线、随机序列和招式冷却。 */
+export function ensemble(d: Draft): EncounterSpec {
+  const cast = members(d)
+  return {
+    flavor: '@flavor',
+    menu: menuFor(d),
+    waveNames: d.waves.map(() => '@rain'),
+    waves: d.waves.map((w) => scoreWave(w)),
+    enemies: cast.map(({ key, role }) => ({
+      id: key,
+      seed: ((Number(key.slice(6)) + 1) * 2654435761) >>> 0,
+      name: '@' + phraseKey(key, 'moth'),
+      hp: role.hp,
+      moves: repertoire(d, key, role),
+      acts: [
+        { name: '@' + phraseKey(key, 'dance'), mercy: role.mercy },
+        { name: '@' + phraseKey(key, 'sing'), mercy: 100 - role.mercy, cost: 16 },
+      ],
+    })),
+    strategy(ctx) {
+      if (!canAct(d, ctx)) return
+      const { key, role } = cast[ctx.index] ?? cast[0]
+      return choice(d, key, role, ctx, 'cycle')
+    },
+    ...(cast.length > 1 || d.part ? { coordinate: conductor(d, cast) } : {}),
+  }
+}
