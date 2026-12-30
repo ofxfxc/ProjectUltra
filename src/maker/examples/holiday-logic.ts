@@ -52,8 +52,71 @@ export function events(locale: Locale, i: number): RoomRule[] {
         120,
       ),
     ]
-  if (i) return []
+  if (i === 2) {
+    const ticket = [gate('G'), gate('L', true)]
+    const board: Order = { phase: 'enter', type: 'call', actor: 'prop-queue' }
+    return [
+      make(
+        'leave',
+        t('第一次自己带路', 'Mica leads', 'スミが先に行く'),
+        [...ticket, { type: 'escort', state: 'trail' }],
+        [
+          wire('I', 'off'),
+          wire('N'),
+          { phase: 'enter', type: 'depart', x: 630, y: 283, speed: 106, dir: 'up' },
+        ],
+      ),
+      make(
+        'arrive',
+        t('打开检票门', 'Open the gate', '改札を開く'),
+        [...ticket, gate('I', true), { type: 'escort', state: 'arrived' }],
+        [ring('bellHigh'), wire('I')],
+        240,
+      ),
+      make(
+        'return',
+        t('等小棠跟上', 'Wait for Tang', 'トウを待つ'),
+        [...ticket, gate('N'), gate('I')],
+        [wire('N', 'off')],
+        380,
+      ),
+      make(
+        'pair',
+        t('两个人上车', 'Board together', 'ふたりで乗る'),
+        [
+          ...ticket,
+          gate('H'),
+          gate('I'),
+          gate('N', true),
+          { type: 'escort', state: 'arrived' },
+          { type: 'distance', actor: '$hero', other: '$ally1', radius: 88 },
+        ],
+        [board],
+        160,
+      ),
+      make(
+        'single',
+        t('这班车留给小墨', 'One ticket for Mica', 'スミの一人旅'),
+        [...ticket, gate('H', true), gate('I'), gate('N', true), { type: 'escort', state: 'arrived' }],
+        [board],
+        680,
+      ),
+      make(
+        'home',
+        t('下车后一起回去', 'Walk home', '帰り道'),
+        [gate('L'), gate('I')],
+        [wire('N', 'off'), wire('I', 'off'), { phase: 'enter', type: 'recall', speed: 174 }],
+      ),
+    ]
+  }
   return [
+    make(
+      'mail',
+      t('小墨收到包裹', 'Mica gets the parcel', 'スミへの小包'),
+      [gate('M'), { type: 'present', actor: 'prop-mail-prize', not: true }, gate('P', true)],
+      [wire('P')],
+      200,
+    ),
     make(
       'hello',
       t('电梯里有人', 'Someone in the lift', 'だれかいる'),

@@ -41,6 +41,20 @@ export function camera(i: number): LensPlan {
         track: { ...freshTrack('$ally1'), halfLife: 120, lead: 24 },
       }),
     )
+  if (i === 2)
+    shots.push(
+      shot('carriage', {
+        when: 'N',
+        lock: true,
+        cy: 260,
+        tilt: 22,
+        yaw: -6,
+        zoom: 114,
+        distance: 1130,
+        follow: 65,
+        track: { ...freshTrack('$ally1'), halfLife: 180, lead: 25 },
+      }),
+    )
   return { ...freshLens(), shots, cutout: ['deep'], thickness: 28, relief: {} }
 }
 

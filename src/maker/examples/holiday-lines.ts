@@ -5,6 +5,8 @@ import type { Translation } from '../project/schema.ts'
 
 export const t = (zh: string, en: string, ja: string): Translation => ({ 'zh-CN': zh, en, ja })
 export const sign = {
+  tram: t('假日线 · 车厢', 'Holiday line · carriage', '休日線・ゴンドラ'),
+  platform: t('十三号站', 'Platform 13', '十三番のりば'),
   windfin: t('风向鱼 · 飞行服', 'Windfin · pilot', 'カゼノコイ・操縦士'),
   punch: t('打卡钟 · 值勤', 'Punchclock · work', 'タイムくん・当番'),
   scarf: t('流光围巾', 'Trailing scarf', '光のマフラー'),
@@ -57,9 +59,7 @@ const base = {
     'くつをはいた影が、ずらりと干されている。',
   ),
   rain: t('阵风', 'Gust', '突風'),
-  dance: t('松绳', 'Untie', 'ほどく'),
-  sing: t('拨慢', 'Set back', '針をもどす'),
-} satisfies Record<keyof Lines, Translation>
+} satisfies Record<Exclude<keyof Lines, 'dance' | 'sing'>, Translation>
 export const holidayLines = Object.fromEntries(
   (['zh-CN', 'en', 'ja'] as const).map((tag) => [
     tag,

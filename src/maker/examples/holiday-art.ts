@@ -2,6 +2,8 @@
 import type { ArtBook, ArtBinding } from '../../author/index.ts'
 import type { Locale } from '../project/draft.ts'
 import { sign } from './holiday-lines.ts'
+import { platform } from '../art/holiday/platform.ts'
+import { tram } from '../art/holiday/tram.ts'
 import { horizon, cirrus } from '../art/holiday/sky.ts'
 import { skyline, blocks } from '../art/holiday/city.ts'
 import { windfin } from '../art/holiday/fish.ts'
@@ -17,6 +19,8 @@ import { tang, mica } from '../art/holiday/walk.ts'
 
 export const skies = ['horizon', 'cirrus', 'skyline', 'blocks', 'cable'] as const
 const sources = {
+  tram,
+  platform,
   windfin,
   punch,
   umbrella,
@@ -65,7 +69,7 @@ export function holidayArt(locale: Locale): ArtBook {
     )
     put('mill' + i, 'fixtures')
     if (i > 0) {
-      put('linen' + i, 'linen')
+      if (i === 1) put('linen' + i, 'linen')
       put('west' + i, 'fixtures', { aliases: { idle: 'arrows', off: 'dark', on: 'arrows' }, flip: true })
     }
     put('rail' + i, 'rail', i === 1 ? { aliases: { idle: 'split' } } : {})
@@ -108,6 +112,7 @@ export function holidayArt(locale: Locale): ArtBook {
   put('mail', 'fixtures', { aliases: { idle: 'mail', off: 'mail', on: 'open' } })
   put('mail-prize', 'fixtures', { aliases: { idle: 'tea' } })
   for (const id of ['book', 'manual']) put(id, 'fixtures', { aliases: { idle: 'desk' } })
+  put('queue', 'platform')
   put('windsock', 'windsock')
   put('call', 'lift')
   put('up', 'lift')

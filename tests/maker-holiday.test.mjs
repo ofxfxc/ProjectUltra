@@ -121,9 +121,13 @@ test('先试电梯再离开踏板，独立等待、归队与落物不重复', ()
   const before = g.bag[0].count
   const prize = get()
   assert.ok(prize)
+  tick(g, 60)
+  assert.ok(!has(g, 'P'))
   move(g, prize.x)
   if (get()) use(g, 'mail-prize')
   assert.equal(g.bag[0].count, before + 1)
+  tick(g, 20)
+  assert.ok(has(g, 'P'))
   reload(g)
   move(g, 128)
   use(g, 'mail')
@@ -222,38 +226,40 @@ for (const [fin, clock] of [
   [true, false],
   [false, false],
 ]) {
-  test('值班员与风向鱼分别结算 · ' + [fin, clock].join('/'), () => {
-    const g = start(),
-      b = reach(g)
-    const launches = []
-    b.scope.on('arena:volley', (e) => launches.push(e.data.volley.source))
-    round(g, fin ? act(0) : strike(0), clock ? act(0, 1) : strike(1))
-    assert.deepEqual([...new Set(launches)].sort(), [0, 1])
-    round(g, fin ? act(1) : strike(0), clock ? act(1, 1) : strike(1))
-    launches.length = 0
-    if (!b.finished) {
-      const fresh = (i, safe) => (!b.combat.agents[i].active ? guard : safe ? spare(i) : strike(i))
-      round(g, fresh(0, fin), fresh(1, clock))
-    }
-    assert.ok(!launches.some((n) => (n === 0 && fin) || (n === 1 && clock)))
-    for (let n = 0; n < 3 && !b.finished; n++) {
-      const id = b.combat.agents.findIndex((a) => a.active)
-      round(g, strike(id), strike(id))
-    }
-    outcome(g, fin, clock)
-    const present = (id) => g.world.npcs.some((n) => n.id === 'prop-' + id)
-    assert.ok(!present('wind') && !present('clock'))
-    assert.equal(present('windoff'), fin)
-    assert.equal(present('clockoff'), clock)
-    if (fin) assert.match(use(g, 'windoff')[0], clock ? /转过身/ : /几点/)
-    if (clock) {
-      move(g, 649)
-      assert.match(use(g, 'clockoff')[0], fin ? /一秒/ : /尾巴/)
-    }
-    move(g, 686)
-    assert.equal(g.world.nearby?.id, 'prop-east1')
-    g.dispose()
-  })
+  for (const together of [true, false])
+    test('签字与车票分别结算 · ' + [fin, clock, together ? '同行' : '等车'].join('/'), () => {
+      const g = start(),
+        b = reach(g)
+      const launches = []
+      b.scope.on('arena:volley', (e) => launches.push(e.data.volley.source))
+      round(g, fin ? act(0) : strike(0), clock ? act(0, 1) : strike(1))
+      assert.deepEqual([...new Set(launches)].sort(), [0, 1])
+      round(g, fin ? act(1) : strike(0), clock ? act(1, 1) : strike(1))
+      launches.length = 0
+      if (!b.finished) {
+        const fresh = (i, safe) => (!b.combat.agents[i].active ? guard : safe ? spare(i) : strike(i))
+        round(g, fresh(0, fin), fresh(1, clock))
+      }
+      assert.ok(!launches.some((n) => (n === 0 && fin) || (n === 1 && clock)))
+      for (let n = 0; n < 3 && !b.finished; n++) {
+        const id = b.combat.agents.findIndex((a) => a.active)
+        round(g, strike(id), strike(id))
+      }
+      outcome(g, fin, clock)
+      const present = (id) => g.world.npcs.some((n) => n.id === 'prop-' + id)
+      assert.ok(!present('wind') && !present('clock'))
+      assert.equal(present('windoff'), fin)
+      assert.equal(present('clockoff'), clock)
+      if (fin) assert.match(use(g, 'windoff')[0], clock ? /转过身/ : /几点/)
+      if (clock) {
+        move(g, 649)
+        assert.match(use(g, 'clockoff')[0], fin ? /一秒/ : /尾巴/)
+      }
+      move(g, 686)
+      assert.equal(g.world.nearby?.id, 'prop-east1')
+      roof(g, together, fin ? (clock ? /印章/ : /鱼鳞/) : clock ? /问号/ : /签过字/, clock)
+      g.dispose()
+    })
 }
 test('合力松网后风向鱼先走，搭档主动歇一回合，随后只剩印章', () => {
   const g = start(),
@@ -270,5 +276,93 @@ test('合力松网后风向鱼先走，搭档主动歇一回合，随后只剩�
   round(g, act(1, 1), guard)
   round(g, spare(1), guard)
   outcome(g, true, true)
+  g.dispose()
+})
+
+function roof(g, together, mark, save) {
+  use(g, 'east1')
+  tick(g, 63)
+  assert.equal(g.world.room.id, 'room-free')
+  move(g, 384)
+  const rows = use(g, 'book', together ? 0 : 1)
+  assert.match(rows[0], mark)
+  assert.equal(rows.length, 5)
+  assert.equal(has(g, 'H'), together)
+  assert.ok(has(g, 'G'))
+  tick(g, 52)
+  assert.equal(g.world.followerStatus(0), 'moving')
+  assert.equal(eye(g), 'carriage')
+  if (save) reload(g)
+  tick(g, 256)
+  assert.equal(g.world.followerStatus(0), 'arrived')
+  assert.equal(has(g, 'I'), true)
+  assert.equal(eye(g), 'sky')
+  if (together) {
+    assert.equal(g.world.dialogue, undefined)
+    if (save) reload(g)
+    move(g, 588)
+    tick(g, 24)
+  }
+  const ending = say(g)
+  assert.equal(ending.length, 4)
+  assert.match(ending[1], together ? /半步/ : /十一分钟/)
+  assert.equal(has(g, 'L'), true)
+  tick(g, 188)
+  assert.equal(g.world.followerStatus(0), 'trail')
+  assert.ok(!has(g, 'I') && !has(g, 'N'))
+  reload(g)
+  move(g, 384)
+  assert.match(use(g, 'book')[0], together ? /眼睛/ : /厨房/)
+  move(g, 85)
+  use(g, 'west2')
+  tick(g, 60)
+  assert.equal(g.world.room.id, 'room-span')
+  move(g, 685)
+  use(g, 'east1')
+  tick(g, 90)
+  move(g, 384)
+  assert.match(use(g, 'book')[0], together ? /眼睛/ : /厨房/)
+  assert.equal(g.world.followerStatus(0), 'trail')
+  assert.deepEqual(g.diagnostics.issues, [])
+}
+
+test('在检票门边折返，回到月台可继续同一趟行程', () => {
+  const g = start('ja')
+  lift(g)
+  cross(g)
+  move(g, 641)
+  const first = use(g, 'clock')
+  assert.match(first[0], /次の方/)
+  round(g, act(0), act(0, 1))
+  round(g, act(1), act(1, 1))
+  round(g, spare(0), spare(1))
+  outcome(g, true, true)
+  move(g, 685)
+  use(g, 'east1')
+  tick(g, 70)
+  move(g, 388)
+  use(g, 'book', 0)
+  tick(g, 265)
+  assert.ok(has(g, 'I') && has(g, 'G') && has(g, 'H') && !has(g, 'L'))
+  move(g, 78)
+  use(g, 'west2')
+  tick(g, 70)
+  assert.equal(g.world.room.id, 'room-span')
+  reload(g)
+  move(g, 682)
+  use(g, 'east1')
+  tick(g, 48)
+  assert.ok(!has(g, 'I'))
+  assert.equal(eye(g), 'carriage')
+  tick(g, 280)
+  assert.equal(g.world.followerStatus(0), 'arrived')
+  move(g, 595)
+  tick(g, 40)
+  assert.match(say(g)[0], /足もと/)
+  tick(g, 220)
+  reload(g)
+  assert.ok(has(g, 'L') && has(g, 'H'))
+  assert.equal(g.world.followerStatus(0), 'trail')
+  assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })

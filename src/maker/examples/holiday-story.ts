@@ -101,9 +101,9 @@ export function shift(clockFirst = false): Speech[] {
   const clock: Speech = {
     ...desk.clock,
     text: t(
-      '下一位！\n……这里怎么有一张卡，打了三百六十五个上班孔？',
+      '下一位！\n谁在一张卡上打了三百六十五个上班孔？',
       'Next!\n…Who punched in 365 times on the same card?',
-      '次の方！\n……このカード、出勤の穴が三百六十五個もあるぞ。',
+      '次の方！\nこのカード、出勤の穴が三百六十五個！',
     ),
   }
   const fish: Speech = {
@@ -187,16 +187,6 @@ export function offDuty(clock: boolean): Speech[] {
             '時報はいつも、あのしっぽが鳴らしてた。\n今日は、きみが鳴らしてくれる？',
           )
         : t('……现在，几点了？', '…What time is it?', '……いま、何時？'),
-    }),
-  ]
-}
-export function book(): Speech[] {
-  return [
-    bubble({
-      name: sign.mica,
-      face: 'ally',
-      voice: 7,
-      text: t('这栏要签我的名字。', 'This space is for my name.', 'ここ、ぼくの名前を書くんだ。'),
     }),
   ]
 }

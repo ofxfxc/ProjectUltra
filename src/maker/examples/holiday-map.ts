@@ -8,7 +8,8 @@ import { sign, t } from './holiday-lines.ts'
 import { camera, roofMap } from './holiday-cuts.ts'
 import { skies } from './holiday-art.ts'
 import { events } from './holiday-logic.ts'
-import { ring, manual, shift, offDuty, book } from './holiday-story.ts'
+import { ring, manual, shift, offDuty } from './holiday-story.ts'
+import { book, aboard } from './holiday-end.ts'
 
 const prop = (id: string, x: number, y: number, act: Operation, details: Partial<Piece>): Piece => ({
   ...newPiece('prop-' + id, { x, y }, act),
@@ -139,7 +140,14 @@ function walkway(locale: Locale) {
 }
 function dryingRoom(locale: Locale) {
   return landing(2, locale, [
-    rope(2),
+    prop('queue', 626, 244, 'talk', {
+      reach: 72,
+      fold: frontWall(),
+      pose: 'I',
+      body: { x: -91, y: -16, w: 182, h: 16 },
+      label: sign.platform,
+      speech: aboard(),
+    }),
     prop('west2', 78, 350, 'door', {
       reach: 62,
       label: sign.back,
