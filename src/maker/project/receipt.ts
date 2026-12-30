@@ -77,13 +77,21 @@ export function listenReceipts(game: Game, scope: GameScope) {
   })
 }
 
-export function drawReceipts(c: Ink, w: World) {
+export function drawReceipts(
+  c: Ink,
+  w: World,
+  project?: (at: Point) => (Point & { scale: number }) | undefined,
+) {
   const rows = captions.get(w)
   if (!rows?.length) return
   c.save()
   for (const p of rows) {
     c.globalAlpha = Math.min(1, (1.2 - p.age) * 5)
-    outlined(c, p.text, p.x, Math.round(p.y - 18 * (1 - Math.exp(-p.age * 5))), 21, p.color)
+    const pixel = project?.({ x: p.x, y: p.y + 54 })
+    if (project && !pixel) continue
+    const y = pixel ? pixel.y - 54 * pixel.scale : p.y
+    const x = pixel ? Math.max(76, Math.min(692, pixel.x)) : p.x
+    outlined(c, p.text, x, Math.max(18, Math.round(y - 18 * (1 - Math.exp(-p.age * 5)))), 21, p.color)
   }
   c.restore()
 }

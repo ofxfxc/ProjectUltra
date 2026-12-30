@@ -717,6 +717,8 @@ export {
   type BattleView,
   type BoardView,
   type WorldView,
+  type ProjectedView,
+  type ReliefView,
   type SpriteView,
 } from './layers.ts'
 export { actionPose, type ActionPose } from './effects/windup.ts'

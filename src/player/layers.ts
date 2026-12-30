@@ -1,5 +1,7 @@
 /** @file 可组合的表现层。逻辑事件推进状态，绘制装饰器只读取状态，重绘不会派发游戏事件。 */
 import type {
+  Projection,
+  WorldCamera,
   Actor,
   Arena,
   Bullet,
@@ -15,6 +17,8 @@ import type {
   Point,
   Cancel,
 } from '../engine/index.ts'
+import type { PixelStage } from './space/stage.ts'
+import type { PixelTexture } from './space/billboard.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import type { InventoryCardView } from './inventory-cards.ts'
 import type { ActionPose } from './effects/windup.ts'
@@ -108,6 +112,10 @@ export class PaintLayer<T extends { c: Ink }> {
 
 /** @brief 宿主地图视图。底图、过场、对白、物品栏和角色使用同一个游戏实例。 */
 export type WorldView = { c: Ink; game: Game; time: number }
+/** @brief 同一帧的地图投影。地板使用地图坐标，远景使用屏幕坐标。 */
+export type ProjectedView = WorldView & { camera: Projection; view: WorldCamera }
+/** @brief 在墙体和几何阶段用 stage 画三维对象。floor 是已捕获的地面纹理。 */
+export type ReliefView = ProjectedView & { stage: PixelStage; floor: PixelTexture }
 /** @brief 战斗视图。time 只供表现使用，逻辑时刻请读 battle.elapsed 或 arena.time。 */
 export type BattleView = { c: Ink; battle: Encounter; time: number }
 /** @brief 弹幕局部空间。frame 在旋转之前，其余层已应用当前旋转。 */
@@ -142,6 +150,9 @@ export const layers = {
   sceneTrack: new PaintLayer<SceneTrackView>('sceneTrack'),
   world: new PaintLayer<WorldView>('world'),
   map: new PaintLayer<WorldView>('map'),
+  horizon: new PaintLayer<ProjectedView>('horizon'),
+  terrain: new PaintLayer<ProjectedView>('terrain'),
+  relief: new PaintLayer<ReliefView>('relief'),
   viewSwitch: new PaintLayer<ViewSwitchPanel>('viewSwitch'),
   sprite: new PaintLayer<SpriteView>('sprite'),
   npc: new PaintLayer<WorldView & { npc: NPC }>('npc'),
