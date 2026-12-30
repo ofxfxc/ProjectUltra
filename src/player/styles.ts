@@ -17,6 +17,7 @@ import type {
   PartyPlacement,
 } from './battle/formation.ts'
 import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
+import type { ListStyle, ListRow } from './battle/entries.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { InventoryCardStyle, InventoryCardContext } from './inventory-cards.ts'
@@ -200,6 +201,21 @@ export const styles = {
       )
     )
       throw new TypeError('判定条方向、文字或颜色无效')
+  }),
+  list: new StyleLayer<ListStyle, ListRow>('list', (s) => {
+    if (
+      (s.helpers !== undefined && !['faces', 'marks', 'hidden'].includes(s.helpers)) ||
+      (s.prices !== undefined && !['line', 'hint', 'both', 'hidden'].includes(s.prices)) ||
+      (s.hintPage !== undefined && (!Number.isSafeInteger(s.hintPage) || s.hintPage < 0)) ||
+      (s.hintSeconds !== undefined && !(s.hintSeconds > 0 && Number.isFinite(s.hintSeconds))) ||
+      [s.size, s.hintSize, s.lineHeight, s.priceSize].some(
+        (x) => x !== undefined && !Number.isFinite(x),
+      ) ||
+      [s.font, s.color, s.selected, s.muted, s.price, s.divider, s.warning].some(
+        (x) => x !== undefined && typeof x !== 'string',
+      )
+    )
+      throw new RangeError('无效的子菜单样式')
   }),
   target: new StyleLayer<TargetStyle, TargetRow>('target', validateTarget),
   gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>(

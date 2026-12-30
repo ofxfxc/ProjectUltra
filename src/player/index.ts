@@ -80,6 +80,15 @@ export {
   type TargetMeter,
   type TargetStatView,
 } from './battle/targets.ts'
+export {
+  paintEntry,
+  paintHelper,
+  type ListStyle,
+  type ListView,
+  type HelperView,
+  type ListRow,
+} from './battle/entries.ts'
+export { paintDescription, type DescriptionView } from './battle/description.ts'
 export { paintTargetCaption, captionSpace, type TargetCaptionView } from './battle/target-caption.ts'
 export { targetLayout, type TargetColumn } from './battle/target-geometry.ts'
 export { paintTargetBadge, type TargetBadge, type TargetBadgeView } from './battle/badges.ts'

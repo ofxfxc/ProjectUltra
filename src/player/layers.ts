@@ -20,6 +20,8 @@ import type { InventoryCardView } from './inventory-cards.ts'
 import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
 import type { StrikeView } from './battle/timing.ts'
+import type { DescriptionView } from './battle/description.ts'
+import type { ListView, HelperView } from './battle/entries.ts'
 import type { TargetCaptionView } from './battle/target-caption.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
@@ -167,6 +169,9 @@ export const layers = {
   bubble: new PaintLayer<BubbleView & { c: Ink }>('bubble'),
   card: new PaintLayer<BattleView & { index: number; x: number; w: number; first: number }>('card'),
   commands: new PaintLayer<BattleView>('commands'),
+  entry: new PaintLayer<ListView>('entry'),
+  helper: new PaintLayer<HelperView>('helper'),
+  description: new PaintLayer<DescriptionView>('description'),
   button: new PaintLayer<BattleView & { button: MenuButton }>('button'),
   cursor: new PaintLayer<BattleView & { button: MenuButton }>('cursor'),
   arena: new PaintLayer<BoardView>('arena'),

@@ -107,6 +107,7 @@ export function options(
         return [
           {
             id,
+            owner: b.agents[target].id,
             ...(a.id && { key: 'act:id:' + a.id }),
             text: tr.resolve(a.name),
             hint: pick.locked && a.lockedHint ? tr.resolve(a.lockedHint) : hint,

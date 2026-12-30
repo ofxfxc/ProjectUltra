@@ -93,6 +93,8 @@ export interface Option {
   lockHint?: Text
   /** @brief 行动条件、队友或 TP 导致的限制。不依赖本地化文字。 */
   obstacle?: ActObstacle
+  /** @brief 这组行动所属的对手实例。 */
+  owner?: string
   helpers?: readonly number[]
   /** @brief 渲染消耗预览，不在此扣费。 */
   cost?: number

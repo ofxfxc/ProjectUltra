@@ -1,19 +1,14 @@
 import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
-import { notePage } from './battle/note-pages.ts'
+import { listEntry, drawEntry, type ListView } from './battle/entries.ts'
+import { describeEntry } from './battle/description.ts'
+import type { Skin } from './battle.ts'
 import { drawTargetCaption } from './battle/target-caption.ts'
-import { targetMessage, targetRow, type TargetStyle } from './battle/targets.ts'
+import { targetMessage, targetRow } from './battle/targets.ts'
 import { drawRetry } from './battle/retry.ts'
-import { timing, type StrikeStyle } from './battle/timing.ts'
+import { timing } from './battle/timing.ts'
 import { tell } from './speech.ts'
-import {
-  paginate,
-  typeset,
-  cursorPoint,
-  type Encounter,
-  type Rect,
-  type MenuButton,
-} from '../engine/index.ts'
+import { cursorPoint, type Encounter, type Rect, type MenuButton } from '../engine/index.ts'
 import { frame, stamp, text, glint, type Ink } from './paint.ts'
 import { beat } from './effects/motion.ts'
 
@@ -167,84 +162,52 @@ function button(c: Ink, b: Encounter, slot: MenuButton, time: number) {
   c.beginPath()
   c.rect(x, y, w, h)
   c.clip()
-  if (slot.list) {
-    const cy = y + Math.floor(h / 2)
-    const tint =
-      opt.cost && opt.cost > b.combat.availableTP ? '#b694b8' : signal(opt, time) ? '#ffe650' : white
-    const icon = opt.helpers?.length ? (opt.helpers.length > 1 ? '++ ' : '+ ') : ''
-    text(c, icon + opt.text, x + 34, cy, Math.min(h - 4, 24), tint, 'left', w - 42)
-  } else {
-    const edge =
-      opt.disabled && focus ? '#ff7a77' : signal(opt, time) ? '#fff' : focus ? '#ffed3e' : orange
-    const cx = x + Math.floor(w / 2)
-    c.fillStyle = edge
-    c.fillRect(x + 2, y, w - 4, h)
-    c.fillRect(x, y + 2, w, h - 4)
-    c.fillStyle =
-      opt.disabled && focus ? '#4f182f' : focus ? (signal(opt, time) ? '#fff' : '#fff11c') : '#000'
-    c.fillRect(x + 2, y + 2, w - 4, h - 4)
-    const ink = opt.disabled && focus ? '#fff2e7' : focus ? '#050307' : edge
-    const symbol = opt.icon
-    const glyph =
-      typeof symbol === 'string' ? icons[actionKinds.indexOf(symbol)] : (symbol ?? icons[opt.id])
-    if (glyph?.length) {
-      const cols = glyph.reduce((n, s) => Math.max(n, s.length), 1)
-      const scale = Math.max(
-        1,
-        Math.min(2, Math.floor((w - 6) / cols), Math.floor((h - 6) / glyph.length)),
-      )
-      stamp(
-        c,
-        glyph,
-        cx - Math.floor((cols * scale) / 2),
-        y + Math.floor((h - glyph.length * scale) / 2),
-        scale,
-        ink,
-      )
-    } else
-      text(
-        c,
-        typeof symbol === 'string' ? symbol : opt.text,
-        cx,
-        y + Math.round(h / 2),
-        Math.min(18, h - 6),
-        ink,
-        'center',
-        w - 6,
-      )
-    if (opt.disabled) {
-      c.globalAlpha = 1
-      c.fillStyle = '#fa3652'
-      const length = Math.min(w - 6, h - 6)
-      for (let j = 0; j < length; j += 2)
-        c.fillRect(cx - Math.floor(length / 2) + j, y + Math.floor((h + length) / 2) - j - 2, 4, 3)
-    }
+  const edge =
+    opt.disabled && focus ? '#ff7a77' : signal(opt, time) ? '#fff' : focus ? '#ffed3e' : orange
+  const cx = x + Math.floor(w / 2)
+  c.fillStyle = edge
+  c.fillRect(x + 2, y, w - 4, h)
+  c.fillRect(x, y + 2, w, h - 4)
+  c.fillStyle =
+    opt.disabled && focus ? '#4f182f' : focus ? (signal(opt, time) ? '#fff' : '#fff11c') : '#000'
+  c.fillRect(x + 2, y + 2, w - 4, h - 4)
+  const ink = opt.disabled && focus ? '#fff2e7' : focus ? '#050307' : edge
+  const symbol = opt.icon
+  const glyph =
+    typeof symbol === 'string' ? icons[actionKinds.indexOf(symbol)] : (symbol ?? icons[opt.id])
+  if (glyph?.length) {
+    const cols = glyph.reduce((n, s) => Math.max(n, s.length), 1)
+    const scale = Math.max(
+      1,
+      Math.min(2, Math.floor((w - 6) / cols), Math.floor((h - 6) / glyph.length)),
+    )
+    stamp(
+      c,
+      glyph,
+      cx - Math.floor((cols * scale) / 2),
+      y + Math.floor((h - glyph.length * scale) / 2),
+      scale,
+      ink,
+    )
+  } else
+    text(
+      c,
+      typeof symbol === 'string' ? symbol : opt.text,
+      cx,
+      y + Math.round(h / 2),
+      Math.min(18, h - 6),
+      ink,
+      'center',
+      w - 6,
+    )
+  if (opt.disabled) {
+    c.globalAlpha = 1
+    c.fillStyle = '#fa3652'
+    const length = Math.min(w - 6, h - 6)
+    for (let j = 0; j < length; j += 2)
+      c.fillRect(cx - Math.floor(length / 2) + j, y + Math.floor((h + length) / 2) - j - 2, 4, 3)
   }
   c.restore()
-}
-
-const hints = new WeakMap<Ink, { key: string; pages: string[][] }>()
-
-/** @brief 提示中的消耗和协作信息支持自动折行。只在文案或字体变化时重新测量。 */
-function measureHint(c: Ink, hint: string) {
-  const key = (typeof document === 'undefined' ? '' : document.fonts?.status) + ':' + hint
-  const existing = hints.get(c)
-  if (existing?.key === key) return existing.pages
-  c.save()
-  c.font = '18px UltraPixel,monospace'
-  const pages = paginate(typeset(hint), {
-    width: 250,
-    rows: 3,
-    lineHeight: 20,
-    measure: (g) => Math.round(c.measureText(g).width),
-  }).map((letters) => {
-    const lines = ['', '', '']
-    for (const letter of letters) lines[letter.y / 20] += letter.value
-    return lines
-  })
-  c.restore()
-  hints.set(c, { key, pages })
-  return pages
 }
 
 function footer(c: Ink, b: Encounter, time: number) {
@@ -285,20 +248,6 @@ function footer(c: Ink, b: Encounter, time: number) {
     )
     if (totalPages > 1) text(c, '◀ ' + (b.page + 1) + '/' + totalPages + ' ▶', 536, 398, 16, orange)
     if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
-  } else {
-    c.fillStyle = '#574068'
-    c.fillRect(475, 338, 2, 80)
-    const hint = fault || locked || opt?.hint || ''
-    const pages = measureHint(c, hint)
-    const { page } = notePage(c, b, hint, pages.length, 2.4)
-    const lines = pages[page]
-    for (let i = 0; i < 3; i++)
-      text(c, lines[i], 492, 345 + i * 20, 18, fault ? '#ff786a' : white, 'left', 252)
-    if (totalPages > 1)
-      text(c, '◀   ' + (b.page + 1) + ' / ' + totalPages + '   ▶', 570, 409, 17, orange)
-    else if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), 492, 409, 16, orange, 'left')
-    else if (opt.cost && opt.cost > b.combat.availableTP)
-      text(c, 'TP −' + (opt.cost - b.combat.availableTP), 492, 409, 16, '#ff8981', 'left')
   }
   if (back)
     text(c, b.i18n.t('ui.back'), 737, b.stage === 'command' ? 398 : 409, 16, '#ddd3f1', 'right', 84)
@@ -312,14 +261,13 @@ export function commands(
   lines: number,
   colors: readonly string[],
   time = b.elapsed,
-  targets?: TargetStyle,
-  strike?: StrikeStyle,
+  skin: Skin,
   occupied?: readonly Rect[],
 ) {
   const { stage } = b
   frame(c, 0, 326, 768, 106, '#fff', '#000', 4)
   if (stage === 'speech') return tell(c, b)
-  if (stage === 'timing') return timing(c, b, colors, strike)
+  if (stage === 'timing') return timing(c, b, colors, skin.strike)
   if (stage === 'escaped') {
     text(c, b.i18n.resolve(b.departure?.title ?? '@ui.departed'), 384, 357, 24, '#9ae4ff', 'center', 696)
     text(c, story ? b.i18n.t('ui.map') : b.i18n.t('ui.restart'), 384, 402, 17)
@@ -369,19 +317,30 @@ export function commands(
   let headingRight: number | undefined
   let focused: ReturnType<typeof targetRow>
   let header: ReturnType<typeof targetRow>
-  for (const slot of buttons)
+  let entry: ListView | undefined
+  let clipped = false
+  for (const slot of buttons) {
+    const row = slot.list && !slot.table ? listEntry(view, slot, skin) : undefined
+    if (row?.selected) entry = row
     layers.button.draw(b.events, { ...view, button: slot }, () => {
+      if (row) {
+        const short = drawEntry(row)
+        if (row.selected) clipped = short
+        return
+      }
       if (!slot.table) return button(c, b, slot, time)
-      const result = targetRow(view, slot, targets, header?.header)
+      const result = targetRow(view, slot, skin.targets, header?.header)
       if (slot.index % 3 === 0) header = result
       if (slot === buttons[0]) headingRight = result?.headingRight
       if (result?.view.selected) focused = result
     })
+  }
   if (buttons[0]?.table) {
     const notice = targetMessage(view, buttons[0], headingRight)
     if (focused && focused.clipped !== undefined)
       drawTargetCaption(focused.view, buttons, focused.clipped, notice, occupied)
-  } else footer(c, b, time)
+  } else if (entry) describeEntry(entry, clipped)
+  else footer(c, b, time)
   const selected = buttons.find((slot) => slot.index === b.cursor)
   if (selected && (selected.list || selected.marker || b.menu.hazards?.length))
     layers.cursor.draw(b.events, { c, battle: b, time, button: selected }, () =>

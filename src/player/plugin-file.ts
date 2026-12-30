@@ -4,6 +4,8 @@ import * as paint from './paint.ts'
 import { paintStrike } from './battle/timing.ts'
 import { paintTargetBadge } from './battle/badges.ts'
 import { targetLayout } from './battle/target-geometry.ts'
+import { paintEntry, paintHelper } from './battle/entries.ts'
+import { paintDescription } from './battle/description.ts'
 import { paintTargetCaption, captionSpace } from './battle/target-caption.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
 import { traceBoundary } from './arena/border.ts'
@@ -69,6 +71,9 @@ export function pluginKit() {
     paintStrike,
     paintTarget,
     paintTargetStat,
+    paintEntry,
+    paintHelper,
+    paintDescription,
     paintTargetCaption,
     captionSpace,
     targetLayout,
