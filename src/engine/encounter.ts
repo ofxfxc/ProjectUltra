@@ -29,15 +29,9 @@ import { prepareStrikes, stepStrikes } from './encounter/strikes.ts'
 export type { TimingChart, StrikeGrade } from './encounter/strikes.ts'
 import { type AttackTrack, attackPattern } from './encounter/timing.ts'
 export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/timing.ts'
+export { castPose, sampleCast, type CastTiming, type CastPose } from './encounter/cast.ts'
 import { beat, cues, cuePoints } from './encounter/playback.ts'
-export {
-  beat,
-  impactTime,
-  playback,
-  castPose,
-  type CastPose,
-  type EnemyPose,
-} from './encounter/playback.ts'
+export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
 import { I18n } from './i18n.ts'
 import { MenuTrack, rearrange, layout } from './encounter/menu.ts'
 export {

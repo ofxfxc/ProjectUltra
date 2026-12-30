@@ -1,4 +1,5 @@
 import { equivalentOutline, validateOutline } from '../arena/outline.ts'
+import { validateCast } from './cast.ts'
 import { validateStatus } from '../combat/rules.ts'
 import type { GameScope } from '../events/game-events.ts'
 import type { Lifecycle } from './lifecycle.ts'
@@ -86,6 +87,7 @@ export function decide(
           b.party[intent.target].reserve)
       )
         throw new RangeError('无效攻击目标')
+      if (intent.cast !== undefined) validateCast(intent.cast)
       if (intent.inflict) validateStatus(intent.inflict)
       if (intent.lines !== undefined) {
         if (!Array.isArray(intent.lines)) throw new TypeError('发言列表必须是数组')
@@ -94,6 +96,7 @@ export function decide(
             !line ||
             (typeof line.text !== 'string' && typeof line.text?.key !== 'string') ||
             (line.hold !== undefined && (!Number.isFinite(line.hold) || line.hold < 0)) ||
+            (line.voice !== undefined && (!Number.isSafeInteger(line.voice) || line.voice < 0)) ||
             (line.speaker !== undefined && typeof line.speaker !== 'string')
           )
             throw new TypeError('无效的敌人发言')

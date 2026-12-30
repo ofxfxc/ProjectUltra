@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Encounter, playback, beat } from '../src/engine/index.ts'
+import { Encounter, playback, beat, sampleCast, castPose } from '../src/engine/index.ts'
 import { motion } from '../src/player/effects/motion.ts'
 
 const A = {
@@ -178,4 +178,58 @@ test('武器姿势经过蓄力、命中和收势，目标闪光与伤害数字�
   assert.ok(actionPose(b).reach < 0.25)
   step(0.11)
   assert.equal(actionPose(b), undefined)
+})
+
+test('可在任何时间独立取样一招，跳过零长阶段，没发射不会伪造出手', () => {
+  const timing = { prepare: 0.5, release: 0.25, recover: 0.5 }
+  assert.deepEqual(sampleCast(-0.25, timing, -1), {
+    phase: 'prepare',
+    progress: 0.5,
+    age: -0.25,
+    volley: -1,
+  })
+  assert.equal(sampleCast(0, timing, -1).phase, 'hold')
+  assert.equal(sampleCast(-1, timing).progress, 0)
+  assert.equal(sampleCast(0.125, timing).progress, 0.5)
+  assert.deepEqual(sampleCast(0.5, timing, 3), { phase: 'recover', progress: 0.5, age: 0.5, volley: 3 })
+  assert.equal(sampleCast(0.75, timing).phase, 'hold')
+  const still = { prepare: 0, release: 0, recover: 0 }
+  for (const t of [-1, 0, 0.05, 2]) assert.equal(sampleCast(t, still).phase, 'hold')
+  for (const invalid of [{ release: -1 }, { prepare: NaN }, { recover: Infinity }, false, null])
+    assert.throws(() => sampleCast(0, invalid))
+  assert.throws(() => sampleCast(NaN))
+  assert.throws(() => sampleCast(0, undefined, -2))
+})
+
+test('两人同一帧发射时各自使用策略返回的动作时长，只有一次实发判定', () => {
+  const wave = () => ({
+    box: { left: 0, right: 110, top: 0, bottom: 100 },
+    duration: 1,
+    pattern(a) {
+      if (!a.time) a.emit({ x: 8, y: 8, dx: 0, dy: 0 })
+    },
+  })
+  const b = new Encounter(
+    {
+      enemies: [enemy, enemy],
+      waves: [wave],
+      strategy: ({ index }) => ({
+        wave: 0,
+        cast: index ? { release: 0.04, recover: 0.2 } : { release: 0.21, recover: 0.42 },
+      }),
+    },
+    [A],
+  )
+  b.choose(5)
+  press(b, 0)
+  const poses = () => playback(b).foes.map((e) => e.cast.phase)
+  b.step(0.1, new Set(), new Set())
+  assert.deepEqual(poses(), ['release', 'recover'])
+  b.step(0.23, new Set(), new Set())
+  assert.deepEqual(poses(), ['recover', 'hold'])
+  assert.deepEqual(
+    [0, 1].map((i) => b.arena.volley(i).count),
+    [1, 1],
+  )
+  assert.equal(castPose(b, 8), undefined)
 })

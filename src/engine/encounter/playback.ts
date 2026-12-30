@@ -1,3 +1,4 @@
+import { castPose, type CastPose } from './cast.ts'
 import type { ActionResult, Resolution } from '../combat.ts'
 import type { Encounter } from '../encounter.ts'
 import type { ActionCue } from './events.ts'
@@ -57,36 +58,6 @@ export function cues(rows: readonly ActionResult[], from: number, to: number, no
     else if (has('defend')) notify('defend')
     else if (has('mercy') || has('status')) notify('pulse')
   })
-}
-
-/** @brief 按攻击者、实际发射和延迟独立采样的动作，不以同一动画套用整个敌方。 */
-export interface CastPose {
-  phase: 'prepare' | 'hold' | 'release' | 'recover'
-  progress: number
-  volley: number
-  age: number
-}
-
-/** @brief 按本次攻击的局部时间和最近发射计算蓄力、出手、收势状态。 */
-export function castPose(b: Encounter, index: number): CastPose | undefined {
-  if (b.stage !== 'wave' || !b.arena || !b.combat.agents[index].active) return
-  const intent = b.intents.find((i) => i.source === index && i.wave !== undefined)
-  if (!intent) return
-  const wave = b.waveFrame
-  const fired = b.arena.volley(index)
-  const volley = fired?.index ?? -1
-  const age = b.arena.globalTime - (fired?.start ?? Math.round((intent.delay ?? 0) * 120) / 120)
-  if (wave?.phase === 'exit') return { phase: 'recover', progress: 1 - wave.open, age, volley }
-  if (fired) {
-    if (age < 0.115) return { phase: 'release', progress: age / 0.115, age, volley }
-    if (age < 0.31) return { phase: 'recover', progress: (age - 0.115) / 0.195, age, volley }
-    return { phase: 'hold', progress: 1, age, volley }
-  }
-  const left =
-    (wave?.phase === 'enter' ? (1 - wave.open) * (b.spec.rules?.transition?.enter ?? 0) : 0) - age
-  return left > 0
-    ? { phase: 'prepare', progress: Math.max(0, 1 - left / 0.36), age: -left, volley }
-    : { phase: 'hold', progress: 1, age, volley }
 }
 
 /** @brief 当前要绘制的敌人状态。age 是从反应开始到现在的秒数。 */

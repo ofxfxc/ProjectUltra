@@ -312,6 +312,26 @@ export function moveCrew(b: Encounter) {
 
 敌方可以在 `menu` 内重排按钮、反转方向、移动选项、锁定指令和发射光标弹幕。保持这个函数纯净，同一时间绘制和指针命中都会查询它。连续运动用同一 `id`，瞬移或重新出现时换一个，避免把两次位置之间误算为运动路径。预警不扣血，原生 `locked` 不锁防御，菜单伤害至少留下 1 HP。自定义指令树可以自行安排防御。示例见[节拍长的菜单谱](../src/example/strategies.ts)。
 
+### 单独调整起手、出手和收势
+
+给 `Intent.cast` 传一份 `CastTiming`，在 `enemy:intent` 或 `team:intents` 也可以替换。`prepare`、`release` 和 `recover` 分别控制三个阶段的秒数，省略时取 0.36、0.115、0.195。设成 0 能跳过一段。若希望起手动作完整播放，给这层弹幕留出对应的 `delay` 或进场时间。
+
+```ts
+import { sampleCast, type EnemyStrategy } from 'project-ultra'
+
+const swing = { prepare: 0.48, release: 0.12, recover: 0.28 }
+export const throwBell: EnemyStrategy = ({ round }) => ({
+  wave: 0,
+  delay: swing.prepare,
+  cast: round > 2 ? { ...swing, recover: 0.11 } : swing,
+})
+
+// 图集和编辑器也能采样。负数表示起手，零是实发的那一刻。
+export const frames = Array.from({ length: 20 }, (_, i) => sampleCast((i - 10) / 20, swing))
+```
+
+画笔从 `pose.cast` 取 `phase`、`progress`、`age` 和 `volley`。蓄力结束后若尚未射出弹体，姿势停在 `hold`。新的 `arena:volley` 只重启对应来源的出手动作。同一轮发射多颗弹体不会叠加一串后坐力，收框时姿势跟随框的收回进度。时长只影响演出。命中、伤害和回放仍按弹幕时钟结算。参见[角色节奏](../src/example/gestures.ts)和[零点的手臂动作](../src/example/tide/operators.ts)。
+
 ## 从打开菜单到效果落地
 
 `EncounterSpec.commands` 支持多级节点、原生命令、动态可见性、子页和自定义执行函数。用键名识别选项。打开子页的路径为 `menu:before`、`menu:open`、实际切页、`menu:after`。要在上级入口拦截，监听 `menu:open`。要知道新按钮的坐标，等 `menu:after` 再查 `battle.buttons`。用 `commands.patch` 改树，用 `menuEffects.patch` 改命中框、标记点、导航和危险物。

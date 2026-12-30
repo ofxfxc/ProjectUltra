@@ -1,3 +1,4 @@
+import type { CastTiming } from './cast.ts'
 import type { EnemyAgent } from '../combat/agent.ts'
 import type { Encounter } from '../encounter.ts'
 import type { Cancel } from '../events/lifetime.ts'
@@ -170,6 +171,8 @@ export interface Intent {
   wave?: number | WaveFactory
   /** @brief 从敌方回合开始到本层发射起点的秒数，按 120 Hz 物理帧对齐。 */
   delay?: number
+  /** @brief 本次意图独立的动作时长，实发时由 arena:volley 重新计算姿势。 */
+  cast?: CastTiming
   lines?: readonly Speech[]
   target?: number | 'all' | 'weakest' | 'strongest' | 'rotate'
   /** @brief 子弹穿透护盾并造成伤害时附加的状态。 */
