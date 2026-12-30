@@ -1,0 +1,169 @@
+/** @file 波次录像的保存、读回和定位。只在暂停或结束后校验，游戏逐帧运行时不反复模拟。 */
+import type { WaveRun, WaveTape } from '../../engine/index.ts'
+import { inspectTake, recordingFile, recordingLimit, Takes, type Take } from '../recording.ts'
+import type { Session } from './state.ts'
+import type { Label } from './labels.ts'
+import { button, el, input, options, select, setText } from './dom.ts'
+import { send } from './download.ts'
+
+/** @brief 试玩时展示当前回放，退出后显示手动保留的版本。原稿和范例相互隔离。 */
+export class RunPanel {
+  private readonly main = new Takes()
+  private readonly copy = new Takes()
+  private readonly root = el('rehearsal')
+  private readonly issue = el('run-error')
+  private readonly cue = select('run-cue')
+  private readonly picker = input('run-file')
+  private readonly book: Session
+  private active?: Take
+  private current?: WaveRun
+  private at = -1
+  private epoch = 0
+
+  constructor(book: Session, play: () => void, seek: (frame: number) => void) {
+    this.book = book
+    button('run-replay').onclick = play
+    button('run-keep').onclick = () => {
+      if (!this.active) return
+      this.bank.keep(this.active)
+      this.draw(this.active, true)
+    }
+    button('run-remove').onclick = () => {
+      this.bank.remove(book.draft, book.index)
+      this.reset()
+    }
+    button('run-open').onclick = () => this.picker.click()
+    this.picker.onchange = () => void this.load()
+    button('run-save').onclick = () => {
+      const take = this.active ?? this.stored
+      if (take)
+        send(
+          book.draft.id + '-wave-' + (book.index + 1) + '.json',
+          recordingFile(take),
+          'application/json;charset=utf-8',
+        )
+    }
+    const jump = (lead: number) => {
+      const event = (this.active ?? this.stored)?.cues[this.cue.selectedIndex]
+      if (!event) return
+      if (!this.active) play()
+      seek(Math.max(0, event.frame - lead))
+    }
+    button('run-jump').onclick = () => jump(0)
+    button('run-lead').onclick = () => jump(30)
+  }
+
+  private get bank() {
+    return this.book.temporary ? this.copy : this.main
+  }
+
+  get stored() {
+    return this.bank.get(this.book.draft, this.book.index)
+  }
+
+  private error(key: Label) {
+    setText(this.issue, this.book.tr(key))
+    this.issue.hidden = false
+  }
+
+  private async load() {
+    const file = this.picker.files?.[0]
+    this.picker.value = ''
+    if (!file) return
+    const epoch = ++this.epoch
+    if (file.size > recordingLimit) return this.error('record.size')
+    try {
+      const value = await file.text()
+      if (this.epoch !== epoch) return
+      const take = inspectTake(this.book.draft, this.book.index, JSON.parse(value))
+      if (typeof take === 'string') return this.error(take)
+      this.bank.keep(take)
+      this.reset()
+    } catch {
+      if (this.epoch === epoch) this.error('record.invalid')
+    }
+  }
+
+  private draw(take: Take | undefined, live: boolean) {
+    const t = this.book.tr,
+      status = el('run-result')
+    const keep = button('run-keep')
+    this.issue.hidden = true
+    this.root.hidden = false
+    const saved = this.stored
+    this.root.dataset.status = take?.status ?? 'none'
+    const pinned = take && take === saved
+    keep.hidden = !live || !take
+    keep.disabled = !!pinned
+    setText(keep, t(pinned ? 'record.saved' : saved ? 'record.replace' : 'record.use'))
+    button('run-replay').hidden = button('run-remove').hidden = live || !take
+    button('run-open').hidden = live
+    button('run-save').hidden = !take
+    setText(el('run-help'), t(take ? 'record.private' : 'record.empty'))
+    if (take) {
+      const { frames, result } = take.tape
+      setText(
+        status,
+        [
+          t(`record.${take.status}`),
+          frames + ' ' + t('frame'),
+          t('record.hits') + ' ' + result.hits,
+          t('record.grazes') + ' ' + result.grazes,
+        ].join(' · '),
+      )
+    } else setText(status, '')
+    const cues = take?.cues ?? []
+    el('run-events').hidden = !cues.length
+    const selected = this.cue.value
+    options(
+      this.cue,
+      cues.map(({ frame, kind, id }) => frame + '/' + kind + '/' + id),
+      (_, i) => {
+        const { frame, kind, id } = cues[i]
+        return 'F' + frame + ' · ' + t(`contact.${kind}`) + ' #' + id
+      },
+    )
+    if (cues.length) {
+      this.cue.value = selected
+      if (this.cue.selectedIndex < 0)
+        this.cue.selectedIndex = Math.max(
+          0,
+          cues.findIndex((c) => c.kind === 'hit'),
+        )
+    }
+  }
+
+  reset(live = false, preview?: Take) {
+    this.epoch++
+    this.active = preview
+    this.current = undefined
+    this.at = -1
+    this.root.hidden = true
+    if (!live && this.book.pane === 'waves') this.draw(this.stored, false)
+  }
+
+  /** @brief 回放拖动时复用完整的接触列表。接手后第一帧开始独立录制。 */
+  update(run: WaveRun, paused: boolean) {
+    if (!paused && !run.done) {
+      this.root.hidden = true
+      if (!run.replaying) this.active = undefined
+      return
+    }
+    if (this.current === run && this.at === run.frames && !this.root.hidden) return
+    this.current = run
+    this.at = run.frames
+    if (!run.replaying) this.active = undefined
+    if (!this.active) {
+      const data: WaveTape | undefined = run.tape()
+      if (!data) return
+      const current = inspectTake(this.book.draft, this.book.index, data)
+      if (typeof current === 'string') {
+        this.draw(undefined, true)
+        this.error(current)
+        return
+      }
+      this.active = current
+    } else if (!this.root.hidden) return
+    this.draw(this.active, true)
+  }
+}

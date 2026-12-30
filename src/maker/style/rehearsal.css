@@ -1,0 +1,71 @@
+/* 录像面板放在播放控件后。键盘从时间轴逐步移到接触记录。 */
+#rehearsal {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #2b2b43;
+  font-size: 14px;
+}
+.run-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#run-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+#run-result {
+  color: var(--b);
+}
+[data-status='clear'] #run-result {
+  color: var(--a);
+}
+#run-events {
+  margin-top: 11px;
+}
+#run-cue {
+  flex: 1;
+  min-width: min(100%, 194px);
+  margin: 0;
+  font-size: 14px;
+}
+#run-actions {
+  margin-top: 10px;
+}
+#rehearsal button {
+  min-height: 36px;
+  font-size: 14px;
+  padding: 6px 12px;
+}
+#run-jump,
+#run-replay,
+#run-keep {
+  color: var(--a);
+  border-color: #386364;
+}
+#run-help {
+  flex: 1;
+  min-width: min(100%, 202px);
+  line-height: 1.6;
+}
+#run-error {
+  color: #fba0bc;
+  margin-top: 9px;
+  line-height: 1.5;
+}
+@media (max-width: 430px) {
+  #rehearsal button {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  #run-cue {
+    min-width: 100%;
+  }
+  .run-row {
+    gap: 6px;
+  }
+  #run-result:not(:empty) {
+    width: 100%;
+  }
+}

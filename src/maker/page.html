@@ -142,6 +142,27 @@
           <span aria-hidden="true">✦</span>
           <p id="hint"></p>
         </div>
+        <section id="rehearsal" hidden aria-labelledby="run-name">
+          <div class="run-row">
+            <strong id="run-name" data-t="record.title"></strong>
+            <span id="run-result" role="status"></span>
+          </div>
+          <div id="run-events" class="run-row" hidden>
+            <select id="run-cue" data-hint="record.cue"></select>
+            <button id="run-jump" data-t="record.jump"></button>
+            <button id="run-lead" data-t="record.earlier" data-hint="record.beforeTip"></button>
+          </div>
+          <div class="run-row" id="run-actions">
+            <button id="run-keep" data-hint="record.savedTip"></button>
+            <button id="run-replay" data-t="record.play"></button>
+            <button id="run-open" data-t="record.open"></button>
+            <input id="run-file" type="file" hidden accept=".json,application/json" />
+            <button id="run-save" data-t="record.save"></button>
+            <button id="run-remove" data-t="record.remove"></button>
+            <small id="run-help"></small>
+          </div>
+          <p id="run-error" hidden role="alert"></p>
+        </section>
         <details id="field-report" hidden open>
           <summary>
             <span data-t="trace.title"></span>

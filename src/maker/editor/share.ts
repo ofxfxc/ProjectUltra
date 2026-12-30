@@ -8,17 +8,7 @@ import { gameArchive, gamePage, importFile, issue, type Kit } from '../files.ts'
 import { button, el, input, setText } from './dom.ts'
 import type { Session } from './state.ts'
 import type { Label } from './labels.ts'
-
-function send(name: string, data: BlobPart, type: string) {
-  const url = URL.createObjectURL(new Blob([data], { type }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 30000)
-}
+import { send } from './download.ts'
 
 /** @brief 打开失败时保留当前进度。不完整的剧本仍可保存草稿。 */
 export function files(s: Session, kit: Kit, settle: () => void) {

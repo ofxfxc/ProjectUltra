@@ -1,6 +1,6 @@
 /** @file 所有预览都由 Player 绘制。静帧不运行 requestAnimationFrame，试玩不写剧情存档。 */
 import { Trials } from './trial.ts'
-import { topActivity, WaveRun } from '../../engine/index.ts'
+import { topActivity, WaveRun, type WaveTape } from '../../engine/index.ts'
 import { Player, unlock, pauseAudio } from '../../player/index.ts'
 import { createTheme } from '../../kit/index.ts'
 import { drawMap } from '../project/map.ts'
@@ -16,7 +16,7 @@ import { demonstration } from '../example.ts'
 
 export type Pane = 'story' | 'map' | 'battle' | 'waves' | 'look'
 export type Line = 'hello' | 'safe' | 'quiet'
-export type Mode = Exclude<Pane, 'look'> | 'world' | 'demo'
+export type Mode = Exclude<Pane, 'look'> | 'world' | 'demo' | 'record'
 export type Shot = {
   draft: Draft
   index: number
@@ -119,8 +119,9 @@ export class Stage {
   }
 
   /** @brief 以同一份剧本从开场、当前对白、战斗或指定波次起跑。 */
-  play({ draft, index, line, board }: Shot, mode: Mode, resume = false) {
+  play({ draft, index, line, board }: Shot, mode: Mode, resume = false, recording?: WaveTape) {
     this.stop()
+    if (mode === 'record' && !recording) return false
     const fieldTest = mode === 'map' && board.editing
     const p = new Player(this.canvas, project(draft, mode), fieldTest ? theme : skin(draft, mode))
     this.mode = mode
@@ -139,12 +140,10 @@ export class Stage {
     p.pause(false)
     if (mode === 'story') dialogue(p, line, false)
     if (mode === 'battle') p.switchMode('battle')
-    if (mode === 'waves' || mode === 'demo') {
+    if (mode === 'waves' || mode === 'demo' || mode === 'record') {
       p.pauseOverlay = false
-      const run =
-        mode === 'demo'
-          ? WaveRun.replay(p.project, demonstration(p.project, index, draft.waves[index]))
-          : new WaveRun(p.project, 'dusk', index)
+      const tape = mode === 'demo' ? demonstration(p.project, index, draft.waves[index]) : recording
+      const run = tape ? WaveRun.replay(p.project, tape) : new WaveRun(p.project, 'dusk', index)
       p.runWave(run)
     }
     for (const button of this.controls) p.input.bindButton(button, button.dataset.key!)

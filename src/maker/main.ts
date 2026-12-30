@@ -9,6 +9,7 @@ import { el, button, input, setText } from './editor/dom.ts'
 import { audition } from './editor/audition.ts'
 import { FieldLog } from './editor/field-log.ts'
 import { PickLog } from './editor/pick-log.ts'
+import { RunPanel } from './editor/run-panel.ts'
 import { Panel } from './editor/panel.ts'
 import { files } from './editor/share.ts'
 import { Stage, type Mode } from './editor/stage.ts'
@@ -43,6 +44,11 @@ const stage = new Stage(
   Array.from(document.querySelectorAll<HTMLElement>('[data-key]')),
   update,
 )
+const recordings = new RunPanel(
+  book,
+  () => run('record'),
+  (frame) => stage.seek(frame),
+)
 let painting = 0
 
 function update(p: Player) {
@@ -57,6 +63,7 @@ function update(p: Player) {
     picks.update(book, p.battle?.combat.agents[0])
     return
   }
+  recordings.update(r, p.paused)
   const total = r.total ?? r.frames
   if (frame.max !== String(total)) frame.max = String(total)
   if (frame.value !== String(r.frames)) frame.value = String(r.frames)
@@ -84,7 +91,8 @@ function view(live: boolean) {
   el('static').hidden = live
   el('live').hidden = !live
   el('touch').hidden = !live
-  el('seeker').hidden = !live || !(stage.mode === 'waves' || stage.mode === 'demo')
+  el('seeker').hidden =
+    !live || !(stage.mode === 'waves' || stage.mode === 'demo' || stage.mode === 'record')
   const t = book.tr
   const sample = book.pane === 'waves' && original(book.score)
   button('demo').hidden = !sample
@@ -109,6 +117,7 @@ book.refresh = (full) => {
   picks.reset(book.draft)
   panel.draw(full)
   view(false)
+  recordings.reset()
   painting = requestAnimationFrame(() => {
     const pages = stage.still(book, book.pane, book.column)
     if (pages !== undefined) panel.look.preview(pages)
@@ -119,7 +128,9 @@ function run(mode: Mode, resume = false) {
   cancelAnimationFrame(painting)
   fieldLog.reset()
   picks.reset()
-  if (!stage.play(book, mode, resume)) {
+  const preview = mode === 'record' ? recordings.stored : undefined
+  recordings.reset(true, preview)
+  if (!stage.play(book, mode, resume, preview?.tape)) {
     book.refresh(false)
     setText(el('hint'), book.tr('trial.error'))
     return
