@@ -41,7 +41,9 @@ export function absorb(unit: Fighter, damage: number) {
       damage -= used
       return { ...s, shield: s.shield - used }
     })
-    .filter((s) => s.shield !== 0 || s.attack || s.defense || s.regen || s.seal)
+    .filter(
+      (s) => s.shield !== 0 || s.attack || s.defense || s.regen || s.seal || s.pause || s.awareness,
+    )
   return damage
 }
 
@@ -92,12 +94,30 @@ export function canTire(e: EnemyState) {
   )
 }
 
-/** @brief 生命门槛和疲劳均可触发安眠条件。未通过阶段锁的首领免疫。 */
+/** @brief 重新计算临时覆盖。仅影响此时的疲惫资格，不重置累计值。 */
+export function refreshTired(e: EnemyState) {
+  // 首次覆盖前记住当前值，避免无关状态或扩展设置的疲惫被后来的状态刷新抹去。
+  const natural = e.exhausted ?? e.tired
+  let tired = natural,
+    overridden = false
+  for (const s of e.statuses)
+    if (s.awareness) {
+      overridden = true
+      tired = s.awareness === 'tired'
+    }
+  if (overridden || natural) e.exhausted = natural
+  else if (e.exhausted !== undefined) delete e.exhausted
+  e.tired = !e.gates?.[e.stage] && tired
+}
+
+/** @brief 生命门槛和疲劳均可触发安眠条件。一次结算只报告最终变化。 */
 export function checkTired(e: EnemyState, index: number, events: Changes) {
-  if (!e.tired && present(e) && canTire(e)) {
-    e.tired = true
-    events.push({ side: 'enemy', target: index, kind: 'tired', amount: 0 })
-  }
+  if (!present(e)) return
+  const before = e.tired
+  if (canTire(e)) e.exhausted = true
+  refreshTired(e)
+  if (e.tired !== before)
+    events.push({ side: 'enemy', target: index, kind: e.tired ? 'tired' : 'wake', amount: 0 })
 }
 
 function tick(unit: Fighter) {

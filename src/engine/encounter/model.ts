@@ -167,6 +167,7 @@ export interface Response {
   damage?: number
   mercy?: number
   fatigue?: number
+  dispel?: string
   status?: BattleStatus
 }
 

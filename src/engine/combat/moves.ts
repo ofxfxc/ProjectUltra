@@ -1,5 +1,6 @@
 /** @file 只做招式筛选和抽签。意图执行、冷却、次数和事件由所属敌人提交。 */
 import { synchronous } from '../events/diagnostics.ts'
+import type { BattleStatus } from './model.ts'
 import type { EnemyTurn } from '../encounter/model.ts'
 import type { EnemyMove } from './agent.ts'
 
@@ -29,6 +30,8 @@ export interface MoveRating {
 export interface MoveDecision {
   readonly round: number
   readonly choices: readonly MoveRating[]
+  /** @brief 暂停出手的状态快照。此时 choices 为空，没有运行任何条件或抽签。 */
+  readonly pausedBy?: Readonly<BattleStatus>
   readonly rolled?: string
   readonly move?: string
 }

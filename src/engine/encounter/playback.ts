@@ -117,7 +117,7 @@ export function playback(b: Encounter) {
         if (age < 0) {
           if (kind === 'damage') f.hp += amount
           if (kind === 'mercy') f.mercy -= amount
-          if (kind === 'tired') f.tired = false
+          if (kind === 'tired' || kind === 'wake') f.tired = !f.tired
           if (toggledSpare) f.spareSealed = !f.spareSealed
           continue
         }

@@ -385,6 +385,12 @@
     "en": "After a move is drawn, redirect move to an eligible peer or cancel before it costs a use.",
     "ja": "抽選後に同じ優先度の有効な技へ変更できます。ここで中止すると回数は減りません。"
   },
+  "enemy:skip": {
+    "target": "agent.id",
+    "cancel": false,
+    "en": "A status blocked an enemy turn. The snapshot identifies the effect. Removing it now affects later turns.",
+    "ja": "状態によって行動が見送られました。原因の状態は変更できません。ここで解除しても今回の抽選は行いません。"
+  },
   "enemy:withdraw": {
     "target": "agent.id",
     "cancel": false,

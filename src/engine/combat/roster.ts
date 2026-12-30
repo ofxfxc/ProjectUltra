@@ -1,6 +1,6 @@
 import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
-import { canTire } from './status.ts'
+import { canTire, refreshTired } from './status.ts'
 import { readSequence } from './sequence.ts'
 import { integer, requireStat, validateEffect, validateStatus } from './rules.ts'
 
@@ -110,8 +110,9 @@ export function createEnemy(enemy: Enemy): EnemyState {
     requireStat(integer(mercy, 0, gate?.mercy ?? 100), enemy.name + '.mercy')
     requireStat(integer(fatigue, 0, enemy.fatigueLimit ?? 100), enemy.name + '.fatigue')
     Object.assign(result, { opening: { ...o }, stage, stageTurns, hp, mercy, fatigue })
-    result.tired = canTire(result)
+    if (canTire(result)) result.exhausted = true
   }
+  refreshTired(result)
   return result
 }
 

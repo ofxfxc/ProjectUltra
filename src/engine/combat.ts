@@ -34,6 +34,7 @@ import {
   healHero,
   finishTurn,
   checkTired,
+  refreshTired,
 } from './combat/status.ts'
 export { departureSeal } from './combat/status.ts'
 export { allyEffect } from './combat/rules.ts'
@@ -289,13 +290,16 @@ export class Combat {
     const unit = this.statusTarget(side, target)
     if (!unit) return false
     addStatus(unit, status)
+    if (side === 'enemy') refreshTired(this.roster.foes[target])
     return true
   }
 
   /** @brief 由解谜、场景事件或插件移除单项状态。与 affect 共用单位索引，结束或离场后返回 false。 */
   dispel(side: 'party' | 'enemy', target: number, id: string) {
     const unit = this.statusTarget(side, target)
-    return unit ? removeStatus(unit, id) : false
+    if (!unit || !removeStatus(unit, id)) return false
+    if (side === 'enemy') refreshTired(this.roster.foes[target])
+    return true
   }
   private statusTarget(side: 'party' | 'enemy', target: number) {
     if (!integer(target) || this.state === 'won' || this.state === 'lost') return

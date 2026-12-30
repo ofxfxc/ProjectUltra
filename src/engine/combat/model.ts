@@ -44,6 +44,10 @@ export interface BattleStatus {
   harmful?: boolean
   /** @brief 暂停饶恕、安眠或两种离场方式。已有进度与疲惫不丢失，同名状态刷新或到期后重算。 */
   seal?: 'spare' | 'pacify' | 'peace'
+  /** @brief 在敌方生效。最后施加的清醒或疲惫覆盖自然疲惫，解除后还原。阶段限制始终优先。 */
+  awareness?: 'awake' | 'tired'
+  /** @brief 在敌方生效。跳过选招并暂停后续发射，场上已有弹体和原来的计时不受影响。 */
+  pause?: boolean
 }
 
 /** @brief 法术效果。治疗自动指向友方。纯增益使用 ally 指定友方。 */
@@ -263,6 +267,8 @@ export type EnemyState = Enemy & {
   outcome?: Resolution
   fatigue: number
   tired: boolean
+  /** @brief 已因生命或疲劳达到疲惫条件。临时清醒时仍为真。 */
+  exhausted?: boolean
   stage: number
   stageTurns: number
   /** @brief 最近一次跨阶段的原因。供后续选招、演出与分支查询。 */
@@ -297,6 +303,7 @@ export interface BattleChange {
     | 'dodge'
     | 'heal'
     | 'tired'
+    | 'wake'
     | 'mercy'
     | 'status'
     | 'shield'

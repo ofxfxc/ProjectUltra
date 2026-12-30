@@ -29,6 +29,8 @@ function same(a: Readonly<BattleStatus>, b: Readonly<BattleStatus>) {
     a.regen === b.regen &&
     a.shield === b.shield &&
     a.harmful === b.harmful &&
+    a.pause === b.pause &&
+    a.awareness === b.awareness &&
     a.seal === b.seal
   )
 }

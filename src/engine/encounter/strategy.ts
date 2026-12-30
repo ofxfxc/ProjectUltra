@@ -29,10 +29,18 @@ export function decide(
   runtime?: Lifecycle,
 ): AttackIntent[] {
   const live = b.agents.filter((a) => a.active)
+  const skipped = new Set<number>()
+  const lead = spec.wavePolicy === 'shared' ? live.find((a) => a.canAttack) : undefined
   const intents: AttackIntent[] = []
   const automatic = new Map<number, number>()
   for (const agent of live) {
     const { index, state: enemy } = agent
+    const status = agent.recordPause()
+    if (status) {
+      skipped.add(index)
+      runtime?.skip(agent, status)
+      continue
+    }
     const ctx = { combat: b, enemy, index, agent, live, round: b.round, previous }
     let intent: Intent | undefined
     try {
@@ -40,7 +48,7 @@ export function decide(
       else if (enemy.moves)
         intent = agent.choose(ctx, runtime && ((proposal) => runtime.select(agent, proposal)))
       else if (spec.strategy) intent = spec.strategy(ctx)
-      else if (spec.wavePolicy !== 'shared' || agent === live[0]) {
+      else if (spec.wavePolicy !== 'shared' || agent === lead) {
         const wave = (b.round + (spec.wavePolicy === 'shared' ? 0 : index)) % spec.waves.length
         const duplicate = automatic.get(wave) ?? 0
         automatic.set(wave, duplicate + 1)
@@ -85,7 +93,7 @@ export function decide(
       const agent = b.agents[intent?.source]
       if (!agent || !Number.isSafeInteger(intent.source)) throw new RangeError('不存在的攻击来源')
       owner = agent.id
-      if (!agent.active) return false
+      if (!agent.canAttack || skipped.has(agent.index)) return false
       if (
         intent.target !== undefined &&
         intent.target !== 'all' &&
@@ -205,7 +213,7 @@ export function composeWaves(
           duration: Math.max(...layers.map((l) => l.start + l.options.duration)),
           pattern(a, dt) {
             for (const { options, intent, start } of layers) {
-              if (b.agents[intent.source] && !b.agents[intent.source].active) continue
+              if (b.agents[intent.source] && !b.agents[intent.source].canAttack) continue
               const fire = options.pattern,
                 t = a.globalTime - start
               if (fire && t >= 0 && t < options.duration) {

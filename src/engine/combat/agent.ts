@@ -60,6 +60,14 @@ export class EnemyAgent {
   get active() {
     return present(this.state)
   }
+  /** @brief 暂停出手的首个状态，不影响 active、选敌、招募或该实例的事件作用域。 */
+  get pausedBy() {
+    return this.state.statuses.find((s) => s.pause)
+  }
+  /** @brief 是否在场并允许本次选招或继续发射。 */
+  get canAttack() {
+    return this.active && !this.pausedBy
+  }
   get lastMove() {
     return this.previous
   }
@@ -76,6 +84,14 @@ export class EnemyAgent {
   get lastDecision() {
     return this.decision
   }
+  /** @internal 记录此次停手的原因，保留上次真实招式、冷却、随机流及各招累计次数。 */
+  recordPause() {
+    const effect = this.pausedBy
+    if (!effect) return
+    const pausedBy = Object.freeze({ ...effect })
+    this.decision = Object.freeze({ round: this.combat.round, choices: Object.freeze([]), pausedBy })
+    return pausedBy
+  }
   /**
    * @brief 每次只抽取一次。未生成意图时不计使用次数或冷却。
    * @param ctx 本实例的回合上下文。
@@ -84,6 +100,7 @@ export class EnemyAgent {
   choose(ctx: EnemyTurn, select?: (proposal: MoveDecision) => string | undefined) {
     if (!this.active) return
     if (ctx.agent !== this || this.drawing) throw Error('无效或重复选招 ' + this.id)
+    if (this.recordPause()) return
     this.drawing = true
     try {
       const moves = this.state.moves ?? []
