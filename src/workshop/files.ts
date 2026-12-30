@@ -1,10 +1,15 @@
 /** @file 工作台本地数据交换，文件内容不参与脚本编译。 */
 export function downloadJSON(name: string, data: unknown, pretty = false) {
   const body = JSON.stringify(data, null, pretty ? 2 : 0)
-  const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }))
+  downloadFile(name + '.json', body, 'application/json')
+}
+
+/** @brief 用独立文件类型和明确的扩展名导出。 */
+export function downloadFile(filename: string, body: string, type: string) {
+  const url = URL.createObjectURL(new Blob([body], { type }))
   const a = document.createElement('a')
   a.href = url
-  a.download = name + '.json'
+  a.download = filename
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }

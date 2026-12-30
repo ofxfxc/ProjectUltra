@@ -86,6 +86,108 @@
     <button id="tools-restore" data-i18n="tools.restore" disabled></button>
     <small data-i18n="tools.note"></small>
   </fieldset>
+  <details id="bubbles">
+    <summary data-i18n="bubble.title"></summary>
+    <label>
+      <span data-i18n="bubble.applyTo"></span>
+      <select id="bubble-target"></select>
+    </label>
+    <label class="bubble-copy">
+      <span data-i18n="bubble.sample"></span>
+      <textarea id="bubble-line" rows="2" maxlength="512"></textarea>
+    </label>
+    <div class="bubble-stage"><img id="bubble-preview" alt="" /></div>
+    <div class="row bubble-nav">
+      <button id="bubble-prev" aria-labelledby="bubble-prev-label">◁</button>
+      <span id="bubble-prev-label" hidden data-i18n="bubble.prev"></span>
+      <output id="bubble-page" aria-live="polite"></output>
+      <button id="bubble-next" aria-labelledby="bubble-next-label">▷</button>
+      <span id="bubble-next-label" hidden data-i18n="bubble.next"></span>
+    </div>
+    <label>
+      <span data-i18n="bubble.font"></span>
+      <input
+        type="text"
+        id="bubble-font"
+        placeholder="UltraPixel"
+        list="bubble-faces"
+        maxlength="80"
+        autocomplete="off"
+      />
+      <datalist id="bubble-faces">
+        <option value="UltraPixel"></option>
+        <option value="system-ui"></option>
+        <option value="sans-serif"></option>
+        <option value="serif"></option>
+        <option value="monospace"></option>
+      </datalist>
+    </label>
+    <div class="bubble-sliders">
+      <label>
+        <span data-i18n="bubble.size"></span>
+        <input type="range" id="bubble-size" value="18" min="10" max="38" />
+        <output></output>
+      </label>
+      <label>
+        <span data-i18n="bubble.leading"></span>
+        <input type="range" id="bubble-leading" value="22" min="10" max="48" />
+        <output></output>
+      </label>
+      <label>
+        <span data-i18n="bubble.padding"></span>
+        <input type="range" id="bubble-padding" value="10" min="2" max="22" />
+        <output></output>
+      </label>
+      <label>
+        <span data-i18n="bubble.width"></span>
+        <input type="range" id="bubble-width" value="180" min="76" max="240" step="2" />
+        <output></output>
+      </label>
+      <label>
+        <span data-i18n="bubble.rows"></span>
+        <input type="range" id="bubble-rows" value="4" min="1" max="8" />
+        <output></output>
+      </label>
+      <label>
+        <span data-i18n="bubble.tail"></span>
+        <input type="range" id="bubble-tail" value="16" min="0" max="34" />
+        <output></output>
+      </label>
+    </div>
+    <label>
+      <span data-i18n="bubble.align"></span>
+      <select id="bubble-align">
+        <option value="left" data-i18n="bubble.left"></option>
+        <option value="center" data-i18n="bubble.center"></option>
+        <option value="right" data-i18n="bubble.right"></option>
+      </select>
+    </label>
+    <div class="row bubble-colors">
+      <label>
+        <input type="color" id="bubble-fg" value="#080610" />
+        <span data-i18n="bubble.fg"></span>
+      </label>
+      <label>
+        <input type="color" id="bubble-bg" value="#fffefa" />
+        <span data-i18n="bubble.bg"></span>
+      </label>
+      <label>
+        <input type="color" id="bubble-border" value="#020107" />
+        <span data-i18n="bubble.border"></span>
+      </label>
+    </div>
+    <output id="bubble-contrast" role="status"></output>
+    <label>
+      <input type="checkbox" id="bubble-live" />
+      <span data-i18n="bubble.live"></span>
+    </label>
+    <div class="row">
+      <button id="bubble-reset" data-i18n="bubble.reset"></button>
+      <button id="bubble-export" data-i18n="bubble.export"></button>
+    </div>
+    <output id="bubble-error" role="alert"></output>
+    <small data-i18n="bubble.note"></small>
+  </details>
   <details id="addons">
     <summary data-i18n="plugin.title"></summary>
     <small data-i18n="plugin.trust"></small>

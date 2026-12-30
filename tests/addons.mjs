@@ -1,5 +1,8 @@
 /** @file 离线单页显式导入本地 ESM。通过公开控件与诊断下载检验，不读取私有游戏变量。 */
 import { openChrome } from '../tools/chrome.mjs'
+import { pluginKit, styles } from '../src/player/index.ts'
+import { Game } from '../src/engine/index.ts'
+import { project } from '../src/example/project.ts'
 import { firefox } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -80,11 +83,66 @@ try {
   await page.click('#tools-close')
   await page.keyboard.press('z')
   await page.waitForSelector('#screen[data-state^="battle/target/"]')
+  await page.keyboard.press('F3')
+  await page.click('#bubbles summary')
+  await page.selectOption('#bubble-target', { label: 'Reel · relay #2' })
+  const sample = 'Test dialogue never exported. '
+  await page.fill('#bubble-line', sample.repeat(6))
+  await page.fill('#bubble-size', '26')
+  await page.fill('#bubble-font', 'Cormorant Garamond')
+  await page.selectOption('#bubble-align', 'right')
+  await page.fill('#bubble-fg', '#fffefa')
+  assert.match(await page.textContent('#bubble-contrast'), /1.00/)
+  await page.fill('#bubble-fg', '#180078')
+  assert.equal(await page.textContent('#bubble-contrast'), '')
+  assert.match(await page.textContent('#bubble-page'), /^1 \/ .*26px/)
+  await page.click('#bubble-next')
+  assert.match(await page.textContent('#bubble-page'), /^2 \//)
+  await page.click('#bubble-prev')
+  assert.equal(await page.isDisabled('#bubble-prev'), true)
+  await page.check('#bubble-live')
+  await page.locator('#addon-active').filter({ hasText: 'workshop/preview-bubble' }).waitFor()
+  const [design] = await Promise.all([page.waitForEvent('download'), page.click('#bubble-export')])
+  assert.match(design.suggestedFilename(), /^ultra-bubble-\d+\.mjs$/)
+  const source = await readFile(await design.path(), 'utf8')
+  assert.ok(!source.includes(sample))
+  await page.click('#bubble-reset')
+  assert.equal(await page.isChecked('#bubble-live'), false)
+  assert.equal(await page.inputValue('#bubble-font'), '')
+  await page.waitForSelector('#addon-active button', { state: 'detached' })
+  await load(mod(design.suggestedFilename(), source))
+  await status('bubble/design-')
+  assert.equal(await remove.count(), 1)
+  const author = await import('data:text/javascript,' + encodeURIComponent(source))
+  const game = new Game(project)
+  const battle = game.encounter('relay')
+  const [id] = game.plugins.install(author.default(pluginKit()))
+  const apply = (source, b = battle) =>
+    styles.bubble.resolve(b.events, { size: 16 }, { battle: b, line: { source } })
+  assert.deepEqual(apply(0), { size: 16 })
+  assert.equal(apply(1).size, 26)
+  assert.equal(apply(1).align, 'right')
+  assert.equal(apply(1).font, '"Cormorant Garamond"')
+  assert.equal(apply(1).color, '#180078')
+  assert.deepEqual(apply(1, game.encounter('warden')), { size: 16 })
+  assert.ok(game.plugins.uninstall(id))
+  assert.deepEqual(apply(1), { size: 16 })
+  game.dispose()
+  await remove.first().click()
+  // 同名第三方脚本不能被预览按钮覆盖或误卸载。
+  await load(mod('same-id.mjs', 'export default {id:"workshop/preview-bubble",api:1,setup(){}}'))
+  await status('workshop/preview-bubble')
+  await page.click('#bubble-live')
+  await page.locator('#bubble-error').filter({ hasText: 'workshop/preview-bubble' }).waitFor()
+  assert.equal(await page.isChecked('#bubble-live'), false)
+  await page.click('#bubble-reset')
+  assert.equal(await remove.count(), 1)
+  await remove.first().click()
   assert.deepEqual(events, [])
   console.log(
     'PASS ' +
       browser.browserType().name() +
-      ' · 离线加载扩展、API 校验、战斗热装、可撤销错误、事件因果链和导出诊断',
+      ' · 离线加载扩展、API 校验、战斗热装、可撤销错误、事件因果链、导出诊断与实测气泡插件',
   )
 } finally {
   await browser.close()

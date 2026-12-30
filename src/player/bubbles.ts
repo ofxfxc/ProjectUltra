@@ -1,6 +1,7 @@
 /** @file 敌方气泡布局与绘制。台词携带组件名，主题负责排版与绘制。 */
 import {
   paginate,
+  typeset,
   glyphOffset,
   type Glyph,
   type Letter,
@@ -296,4 +297,45 @@ export function balloon(c: Ink, b: Encounter, positions: readonly Point[], theme
     }
     if (failed) drawDefault()
   })
+}
+
+/** @internal 工作台使用游戏的排版、外框和文本绘制，独立预览不创建或推进战斗。 */
+export function bubbleSample(
+  c: Ink,
+  source: string,
+  style: BubbleStyle,
+  foes: number,
+  page: number,
+  speaker = 0,
+  party = 3,
+) {
+  const glyphs = typeset(source)
+  const frame: SpeechFrame = {
+    source: speaker,
+    speaker: '',
+    text: source,
+    full: source,
+    done: true,
+    page: 0,
+    pages: 1,
+    glyphs,
+    shown: glyphs.length,
+    clock: 0,
+    talking: false,
+  }
+  const layout = layoutBubble(c, frame, foeAnchor(foes, speaker), party, foes, style)
+  frame.pages = layout.pages.length
+  frame.page = Math.min(frame.pages - 1, Math.max(0, page))
+  const { body, tip } = layout
+  c.canvas.width = Math.max(270, tip.x - body.x + 22)
+  c.canvas.height = Math.max(104, body.h + 22)
+  c.save()
+  c.translate(
+    Math.round((c.canvas.width - (tip.x - body.x)) / 2) - body.x,
+    Math.round((c.canvas.height - body.h) / 2) - body.y,
+  )
+  shell(c, layout, style)
+  print(c, layout, style, frame, layout.pages[frame.page])
+  c.restore()
+  return { page: frame.page, pages: frame.pages, body, size: layout.size }
 }

@@ -7,6 +7,7 @@ export function addonTools(player: Player) {
   const picker = document.getElementById('addon-file') as HTMLInputElement
   const list = document.getElementById('addon-active')!
   const status = document.getElementById('addon-message')!
+  let last = ''
   let key = '',
     args: Record<string, string> = {},
     locale = -1
@@ -17,6 +18,7 @@ export function addonTools(player: Player) {
     status.textContent = tr.t(id, values)
   }
   function show() {
+    last = player.extensions.ids.join('|')
     locale = tr.version
     if (key) status.textContent = tr.t(key, args)
     list.replaceChildren(
@@ -66,6 +68,6 @@ export function addonTools(player: Player) {
     }
   }
   return () => {
-    if (locale !== tr.version) show()
+    if (locale !== tr.version || last !== player.extensions.ids.join('|')) show()
   }
 }
