@@ -1,4 +1,5 @@
 /** @file 楼层、门、补给、地图对白和可回看的结尾。没有按房间名称分派的脚本。 */
+import { defaultPin } from '../project/pin.ts'
 import { newPiece, type Piece, type Operation } from '../project/pieces.ts'
 import { homeId, type Route } from '../project/route.ts'
 import type { District, Atlas } from '../project/atlas.ts'
@@ -141,6 +142,15 @@ export function stationMap(): Atlas {
   ])
   const yard = stage(3, [
     door(3, false, 'fade'),
+    piece('carry', 405, 325, 'idle', {
+      label: l.raincoat,
+      icon: 'flower',
+      solid: false,
+      show: 'on',
+      watch: 'D',
+      pose: 'E',
+      pin: { ...defaultPin('leader'), across: true, bob: 2, period: 1300, dx: -15, dy: -24, turn: true },
+    }),
     piece('red', 403, 300, 'talk', {
       body: { x: -28, y: -16, w: 56, h: 23 },
       label: l.raincoat,

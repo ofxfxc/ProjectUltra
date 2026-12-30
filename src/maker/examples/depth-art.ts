@@ -61,6 +61,7 @@ export function depthArt(locale: Locale): ArtBook {
           { input: 'volley', clip: 'volley' },
         ],
       },
+      'npc/prop-carry': { source: 'umbrella', scale: 1 },
       'npc/prop-red': {
         source: 'umbrella',
         scale: 1,
