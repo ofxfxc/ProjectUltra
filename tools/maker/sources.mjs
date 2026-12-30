@@ -1,8 +1,7 @@
 /** @file 保留玩法目录的模块边界。路径统一为 ZIP 格式，子目录也通过公开库入口引用引擎。 */
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-
-const core = ['engine', 'player', 'kit', 'author']
+import { modules, groups } from '../modules.mjs'
 /** @brief 只复制命名合规的 TypeScript 源文件。不跟随符号链接。 */
 export async function projectSources(root = 'src/maker/project') {
   const files = {}
@@ -18,8 +17,8 @@ export async function projectSources(root = 'src/maker/project') {
       }
       if (!row.isFile() || key === 'entry.ts' || !/^[a-z][a-z0-9-]*\.ts$/.test(row.name)) continue
       let text = await readFile(file, 'utf8')
-      for (const tag of core) {
-        const name = tag === 'engine' ? 'project-ultra' : 'project-ultra/' + tag
+      for (const tag of modules) {
+        const name = groups[tag][0]
         text = text.replaceAll("'" + up + '../../' + tag + "/index.ts'", "'" + name + "'")
       }
       text = text.replaceAll(

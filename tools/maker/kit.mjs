@@ -1,4 +1,5 @@
 /** @file 复用独立模板的浏览器入口和构建脚本，在创作页打包时提供固定版本的引擎。 */
+import { aliases } from '../modules.mjs'
 import { projectSources } from './sources.mjs'
 import { build } from 'esbuild'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -17,11 +18,7 @@ async function gameScript() {
     charset: 'utf8',
     target: 'es2020',
     write: false,
-    alias: {
-      'project-ultra/kit': './src/kit/index.ts',
-      'project-ultra/player': './src/player/index.ts',
-      'project-ultra': './src/engine/index.ts',
-    },
+    alias: aliases,
     plugins: [
       {
         name: 'pier',

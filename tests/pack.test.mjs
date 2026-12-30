@@ -1,4 +1,6 @@
 /** @file 在两份权限不同、源码相同的目录打包，验证没有改动源文件。 */
+import { groups, modules as entries } from '../tools/modules.mjs'
+import manifest from '../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
@@ -7,6 +9,18 @@ import { tmpdir } from 'node:os'
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+test('工具链和发布包使用相同的公开入口与声明', () => {
+  assert.deepEqual([...manifest.files].sort(), entries.map((k) => 'dist/' + k).sort())
+  assert.equal(Object.keys(manifest.exports).length, entries.length)
+  for (const key of entries) {
+    const spec = groups[key][0].replace(/^project-ultra/, '.')
+    assert.deepEqual(manifest.exports[spec], {
+      types: './dist/' + key + '/index.d.ts',
+      import: './dist/' + key + '/index.js',
+    })
+  }
+})
+
 const modulePath = new URL('../tools/npm.mjs', import.meta.url).href
 test('分发库内文件模式一致，归档和模板锁定值不依赖检出权限', async () => {
   const root = await mkdtemp(join(tmpdir(), 'ultra pack test '))
@@ -14,7 +28,7 @@ test('分发库内文件模式一致，归档和模板锁定值不依赖检出�
     async function pack(mode) {
       const cwd = join(root, mode.toString(8))
       await mkdir(cwd)
-      const modules = ['engine', 'kit', 'author', 'player'].map((name) => 'dist/' + name)
+      const modules = entries.map((name) => 'dist/' + name)
       const write = async (file, body) => {
         await writeFile(join(cwd, file), body)
         await chmod(join(cwd, file), mode)

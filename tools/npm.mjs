@@ -1,4 +1,5 @@
 /** @file 使用启动当前脚本的 npm，保留含空格的路径且不经过命令解释器。 */
+import { modules } from './modules.mjs'
 import { execFileSync } from 'node:child_process'
 import { chmod, copyFile, lstat, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -15,8 +16,6 @@ export function npm(args, cwd = process.cwd(), quiet = false) {
   })
 }
 
-const modules = ['engine', 'player', 'author', 'kit']
-
 // npm pack 会把原文件的权限写进 tar，进而改变嵌入模板的 integrity。
 // 只在私有临时目录规范化副本，不修改检出目录、进程 umask 和最终附件权限。
 async function stage(source, target) {
@@ -31,7 +30,7 @@ async function stage(source, target) {
   } else throw new Error('Invalid package entry: ' + source)
 }
 
-/** @brief 将四个编译模块、许可、说明和包清单打成独立 tar 包。 */
+/** @brief 将各个编译模块、许可、说明和包清单打成独立 tar 包。 */
 export async function packTo(dir) {
   await mkdir(dir, { recursive: true })
   const base = await mkdtemp(join(tmpdir(), 'ultra-package-'))

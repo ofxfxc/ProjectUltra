@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { groups } from './modules.mjs'
 import { signals, signalGuide } from './signals.mjs'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
@@ -93,15 +94,9 @@ const config = ts.getParsedCommandLineOfConfigFile(
   },
 )
 const program = ts.createProgram(config.fileNames, config.options)
-// 只收录 package.json 暴露的四个入口，追踪多级 re-export 至原始声明。
+// 只收录 package.json 暴露的入口，追踪多级 re-export 至原始声明。
 const checker = program.getTypeChecker()
 const publicNames = new Map()
-const groups = {
-  engine: ['project-ultra', '核心规则'],
-  player: ['project-ultra/player', 'Canvas 播放器'],
-  author: ['project-ultra/author', '创作校验'],
-  kit: ['project-ultra/kit', '可选绘制工具'],
-}
 const relativePath = (file) => relative('.', file.fileName).split(sep).join('/')
 for (const [folder, [specifier]] of Object.entries(groups)) {
   const entry = program.getSourceFile('src/' + folder + '/index.ts')
@@ -167,7 +162,7 @@ for (const [file, names] of publicNames)
 if (missing.length) throw Error('缺少 Doxygen @brief 的公开符号\n' + missing.join('\n'))
 const output = [
   '# ProjectUltra API',
-  '从四个公开入口的 TypeScript 声明和 Doxygen 注释生成。修改源码后运行 `npm run docs` 更新。',
+  '从公开入口的 TypeScript 声明和 Doxygen 注释生成。修改源码后运行 `npm run docs` 更新。',
 ]
 for (const [folder, [specifier, label]] of Object.entries(groups)) {
   const links = [...documented]
