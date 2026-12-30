@@ -208,7 +208,7 @@ export class PlatformMotion {
     g.move(p, origin[side], bounds(w), radius, dt, this.clock, c.drop, {
       reach: horizontal ? 3 : 7,
       limits: (end) => {
-        const span = platformSpan(w.room, origin, end, g.pull, cfg.height)
+        const span = platformSpan(w.room, origin, end, g.pull, cfg.height, w.npcs)
         if (Math.abs(end[side] - span.side) > 1e-7) this.lateral = 0
         return span
       },

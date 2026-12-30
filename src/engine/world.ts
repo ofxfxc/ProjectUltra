@@ -20,7 +20,7 @@ import type { ObjectRequest } from './world/events.ts'
 import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
-import { checkBody } from './world/body.ts'
+import { base as defaultBody, checkBody } from './world/body.ts'
 import { checkInteraction } from './world/terrain.ts'
 import type { AgentSave, SignalSink } from './world/pursuit.ts'
 export type { AgentSave, SignalSink, Behaviour, FieldSignal } from './world/pursuit.ts'
@@ -37,6 +37,7 @@ import type {
   Interaction,
   NPC,
   Point,
+  Rect,
   Room,
   Verdict,
   Gate,
@@ -115,6 +116,8 @@ export class World {
   readonly memory: Memory
   /** @brief 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。 */
   readonly interactions: Pipeline<Interaction, { world: World; npc: NPC; distance: number }>
+  /** @brief 以脚底为局部原点修改物件占地。返回 null 仅使其可穿过，不改变互动、接触与绘图。 */
+  readonly bodies: Pipeline<Rect | null, { world: World; npc: Readonly<NPC> }>
   /** @brief 覆盖同伴位置和动作，索引和人数保持不变。绘图、感知和脚本读取同一结果。 */
   readonly formation: Pipeline<readonly Readonly<Actor>[], World>
   private location: GameScope
@@ -166,6 +169,13 @@ export class World {
     this.narration = new Narration(this, grant)
     const owner = context.owner ?? new EventScope(this.events, 'world')
     this.interactions = new Pipeline(owner, 'world.interactions', checkInteraction)
+    this.bodies = new Pipeline<Rect | null, { world: World; npc: Readonly<NPC> }>(
+      owner,
+      'world.bodies',
+      (r) => {
+        if (r !== null) checkBody(r)
+      },
+    )
     this.formation = new Pipeline<readonly Readonly<Actor>[], World>(
       owner,
       'world.formation',
@@ -265,8 +275,24 @@ export class World {
   selectObjects<T>(map: (npc: NPC, definition: Readonly<NPC>) => T): T[] {
     const out: T[] = []
     for (const n of this.room.npcs ?? []) {
-      if (this.progress.allows(n) && (!n.hiddenBy || !this.has(n.hiddenBy)))
-        out.push(map(this.patrols.resolve(n), n))
+      if (!this.progress.allows(n) || (n.hiddenBy && this.has(n.hiddenBy))) continue
+      const npc = this.patrols.resolve(n)
+      if (!this.bodies.size || npc.zone) {
+        out.push(map(npc, n))
+        continue
+      }
+      const local = npc.passable ? null : { ...(npc.body ?? defaultBody) }
+      const body = this.bodies.sample(local, { world: this, npc })
+      out.push(
+        map(
+          body === local
+            ? npc
+            : body === null
+              ? { ...npc, passable: true }
+              : { ...npc, body, passable: false },
+          n,
+        ),
+      )
     }
     return out
   }

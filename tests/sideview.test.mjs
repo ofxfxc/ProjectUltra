@@ -210,3 +210,31 @@ test('动态控制器有稳定的快照名，损坏的局部速度不会污染�
   new PlatformMotion(w, { snapshot: false })
   assert.equal(w.save().components, undefined)
 })
+
+test('横版可落在实体物件上。脚下物件改成可穿透就继续下落，再次落地可以起跳', () => {
+  const block = {
+    id: 'crate',
+    name: 'box',
+    lines: [],
+    x: 78,
+    y: 199,
+    body: { x: -48, y: -29, w: 96, h: 37 },
+  }
+  const { w, p, events, run } = scene({ spawn: { x: 78, y: 74 }, npcs: [block] })
+  run(120)
+  near(w.hero.y, 167)
+  assert.ok(p.grounded)
+  const undo = w.bodies.patch(() => null, w.scene)
+  run(120)
+  near(w.hero.y, 239)
+  assert.ok(p.grounded)
+  assert.deepEqual(events, [
+    ['land', undefined],
+    ['leave', undefined],
+    ['land', undefined],
+  ])
+  undo()
+  run(1, ['up'], ['up'])
+  assert.equal(p.gravity.jumps, 1)
+  assert.ok(!p.grounded)
+})

@@ -1,7 +1,7 @@
 /** @file NPC 和模板物件共用的局部占地。和图像、交互范围及事件区域独立。 */
 import type { NPC, Rect, Point } from './model.ts'
 
-const base = { x: -9, y: -6, w: 18, h: 12 }
+export const base = { x: -9, y: -6, w: 18, h: 12 }
 
 /** @brief 非空且有限。局部矩形可相对 NPC 脚底向任意方向平移。 */
 export function checkBody(r: Rect) {

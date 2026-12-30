@@ -9766,6 +9766,10 @@ export class World {
       npc: NPC;
       distance: number;
   }>;
+  readonly bodies: Pipeline<Rect | null, {
+      world: World;
+      npc: Readonly<NPC>;
+  }>;
   readonly formation: Pipeline<readonly Readonly<Actor>[], World>;
   get snapshots(): SceneSnapshots;
   get active(): boolean;
@@ -9857,6 +9861,10 @@ export class World {
 #### `interactions`
 
 调整手动交互对象的候选规则，供按键与提示共同查询。覆盖函数应保持纯净。
+
+#### `bodies`
+
+以脚底为局部原点修改物件占地。返回 null 仅使其可穿过，不改变互动、接触与绘图。
 
 #### `formation`
 

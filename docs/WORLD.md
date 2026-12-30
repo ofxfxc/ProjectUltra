@@ -265,6 +265,20 @@ const rect = objectBody(stall) // x = 153，y = 142
 
 默认占地为 `{x:-9,y:-6,w:18,h:12}`。队员脚底宽 14、高 6，贴着边缘可以走。移动、生成初始队形和 `openGround` 搜索落点都使用这个边界。`passable` 与 `zone` 对象仍允许穿行。脚下刚出现实体时允许走出，离开后再次走近就会受阻。`body` 只调整队伍的阻挡判定，巡逻寻路与视线继续以房间地形为准。
 
+在游戏运行时可通过 `world.bodies` 叠加局部规则。返回矩形将替换占地，返回 `null` 只允许穿过，保留接触与对话。横版重力也使用这些实体作为支撑和头顶障碍。以下规则让角色在铃响之后能穿过栅栏。
+
+```ts
+import type { GameScope, World } from 'project-ultra'
+
+export function gate(w: World, life: GameScope) {
+  w.bodies.patch((body, { npc, world }) =>
+    npc.id === 'fence' && world.has('bell') ? null : body,
+    life)
+}
+```
+
+只返回新值，不修改输入。规则可能因物件枚举、渲染、移动而多次采样。不要在规则中递归查询 `w.npcs`。绑定到 `w.scene` 或状态作用域时，离开地图或状态会自动恢复。失败的规则仅记录诊断，沿用上一层的有效值。
+
 ## 按条件投放战利品
 
 在 `project.prefabs` 登记 `parcel`，可以沿用上面的领取插件。此例在获胜并返回世界后抽一次。允许放空的概率为四分之一。点亮信标后额外加入一个有特殊标记的候选项。脚本可按敌人、胜利方式或剧情进度自由生成表。
