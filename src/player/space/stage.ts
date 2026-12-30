@@ -128,7 +128,19 @@ export class PixelStage {
   /** @brief 面向镜头的透明像素贴图。避开无效深度，按脚底和其他几何体逐像素判遮挡。 */
   sprite(at: Position3, texture: PixelTexture, id?: string, options: BillboardOptions = {}) {
     const point = this.lens.project(at)
-    if (point) billboard(this.buffer, point, this.pixel, texture, this.tag(id), options)
+    if (!point) return
+    const sorting = options.depthAt ? this.lens.project(options.depthAt) : undefined
+    if (options.depthAt && !sorting) return
+    billboard(
+      this.buffer,
+      point,
+      this.pixel,
+      texture,
+      this.tag(id),
+      options,
+      options.through ? this.ids.get(options.through) : undefined,
+      sorting,
+    )
   }
 
   /** @brief 用最后一帧的深度和 ID 返回命中对象，坐标相对当前视口左上角。 */

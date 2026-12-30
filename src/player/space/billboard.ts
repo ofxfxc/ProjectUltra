@@ -1,5 +1,6 @@
 /** @file 面朝镜头的像素角色。用透明度裁剪轮廓，未命中的像素不覆盖背景的深度和对象标识。 */
-import type { Projected } from '../../engine/view/projection.ts'
+import type { Rect } from '../../engine/world/model.ts'
+import type { Projected, Position3 } from '../../engine/view/projection.ts'
 import type { Ink } from '../paint.ts'
 import { area, packed, type Buffers } from './raster.ts'
 
@@ -18,6 +19,16 @@ export interface BillboardOptions {
   flip?: boolean
   /** @brief 透明度低于此值的像素可穿透，范围 1 到 255。 */
   cutoff?: number
+  /** @brief 共享图集中的像素裁片，锚点相对裁片计算。 */
+  source?: Rect
+  /** @brief 设为 0 至 1 时按源透明度与底图混合，未给出时仍沿用直接写入。 */
+  opacity?: number
+  /** @brief 用参考点的深度决定遮挡与拾取，图像位置和缩放仍由锚点决定。 */
+  depthAt?: Position3
+  /** @brief 允许阴影或脚下的衣摆盖过指定底图。 */
+  through?: string
+  /** @brief 绘制时忽略已有深度，仍向后续绘制提供自己的深度。 */
+  overlay?: boolean
 }
 
 /** @brief 从离散像素图案生成纹理。没有调色板条目的字符保持透明，0x000000 仍是实心黑色。 */
@@ -57,6 +68,8 @@ export function billboard(
   tex: PixelTexture,
   id: number,
   options: BillboardOptions,
+  through?: number,
+  sorting?: Projected,
 ) {
   const { width, height, pixels, depths, tags } = target
   const { scale = 1, anchorX = 0.5, anchorY = 1, flip, cutoff = 128 } = options
@@ -68,23 +81,54 @@ export function billboard(
   )
     throw new RangeError('角色贴图参数不合法')
   if (area(tex.width, tex.height) !== tex.pixels.length) throw new RangeError('角色像素尺寸不符')
+  const { opacity, source = { x: 0, y: 0, w: tex.width, h: tex.height } } = options
+  if (
+    ![source.x, source.y, source.w, source.h].every(Number.isSafeInteger) ||
+    source.w < 1 ||
+    source.h < 1 ||
+    source.x < 0 ||
+    source.y < 0 ||
+    source.x + source.w > tex.width ||
+    source.y + source.h > tex.height
+  )
+    throw new RangeError('角色图集裁片越界')
+  if (opacity !== undefined && (!Number.isFinite(opacity) || opacity < 0 || opacity > 1))
+    throw new RangeError('角色透明度超出范围')
+  if (opacity === 0) return
   const size = (p.scale * scale) / pixel,
-    z = p.depth * p.scale
-  const x = p.x / pixel - anchorX * tex.width * size,
-    y = p.y / pixel - anchorY * tex.height * size
+    z = sorting ? sorting.depth * sorting.scale : p.depth * p.scale
+  const x = p.x / pixel - anchorX * source.w * size,
+    y = p.y / pixel - anchorY * source.h * size
   const lo = Math.max(0, Math.ceil(x - 0.5)),
-    hi = Math.min(width, Math.ceil(x + tex.width * size - 0.5))
+    hi = Math.min(width, Math.ceil(x + source.w * size - 0.5))
   const start = Math.max(0, Math.ceil(y - 0.5)),
-    end = Math.min(height, Math.ceil(y + tex.height * size - 0.5))
+    end = Math.min(height, Math.ceil(y + source.h * size - 0.5))
   const bytes = new Uint8Array(tex.pixels.buffer, tex.pixels.byteOffset, tex.pixels.byteLength)
+  const destination =
+    opacity === undefined
+      ? undefined
+      : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength)
   for (let v = start; v < end; v++) {
-    const src = Math.floor((v + 0.5 - y) / size) * tex.width
+    const src =
+      (source.y + Math.min(source.h - 1, Math.max(0, Math.floor((v + 0.5 - y) / size)))) * tex.width +
+      source.x
     for (let u = lo, j = v * width + lo; u < hi; u++, j++) {
-      if (z < depths[j]) continue
-      const col = Math.floor((u + 0.5 - x) / size)
-      const idx = src + (flip ? tex.width - 1 - col : col)
-      if (bytes[idx * 4 + 3] < cutoff) continue
-      pixels[j] = tex.pixels[idx]
+      if (z < depths[j] && !options.overlay && through !== tags[j]) continue
+      const col = Math.min(source.w - 1, Math.max(0, Math.floor((u + 0.5 - x) / size)))
+      const idx = src + (flip ? source.w - 1 - col : col)
+      const alpha = bytes[idx * 4 + 3]
+      if (alpha < cutoff) continue
+      if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {
+        const a = (alpha * opacity) / 255,
+          b = ((1 - a) * destination[j * 4 + 3]) / 255,
+          coverage = a + b
+        if (coverage < 0.5 / 255) continue
+        for (let channel = 0; channel < 3; channel++) {
+          const out = j * 4 + channel
+          destination[out] = (bytes[idx * 4 + channel] * a + destination[out] * b) / coverage
+        }
+        destination[j * 4 + 3] = coverage * 255
+      } else pixels[j] = tex.pixels[idx]
       depths[j] = z
       tags[j] = id
     }

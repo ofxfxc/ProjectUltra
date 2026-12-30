@@ -149,3 +149,38 @@ test('768×432 原稿以二倍和三倍像素缩小，整图、分片、平铺�
     }
   }
 })
+
+test('角色共用图集，半透明混色、隐身与翻面只影响各自占用的像素', () => {
+  const stage = new PixelStage(16, 8, 1)
+  const tex = pixelTexture(['modu'], { m: 0xff0080, o: 0xff0000, d: 0, u: 0x3300cc })
+  const pose = pt(7, 4)
+  const view = { source: { x: 1, y: 0, w: 2, h: 1 }, opacity: 0.5, flip: true }
+  stage.begin(new Projection(), 0xffffff)
+  stage.sprite(pose, tex, 'hero', view)
+  const color = (x, y) => Array.from(new Uint8Array(stage.pixels.buffer, (y * 16 + x) * 4, 4))
+  assert.deepEqual(color(6, 3), [128, 128, 128, 255])
+  assert.deepEqual(color(7, 3), [255, 128, 128, 255])
+  assert.equal(stage.pick(6, 3).id, 'hero')
+  assert.equal(stage.pick(8, 3), undefined)
+  stage.sprite(pose, tex, 'veil', { opacity: 0 })
+  assert.equal(stage.pick(6, 3).id, 'hero')
+  stage.begin(new Projection())
+  stage.sprite(pose, tex, 'veil', view)
+  assert.deepEqual(color(7, 3), [255, 0, 0, 128])
+  for (const wrong of [{ opacity: -1 }, { opacity: Infinity }, { source: { x: 1, y: 0, w: 4, h: 1 } }])
+    assert.throws(() => stage.sprite(pose, tex, 'wrong', wrong), RangeError)
+})
+test('只穿过指定地面。拾取使用排序深度，最后的前景不受栏杆遮挡', () => {
+  const stage = new PixelStage(16, 8, 1)
+  const cloth = pixelTexture(['rrrr'], { r: 0x333333 })
+  stage.surface({ ...board, at: pt(0, 0, 4) }, tex, 'ground')
+  stage.box(pt(5, 0, 0), pt(2, 7, 6), 0, 'rail')
+  stage.sprite(pt(7, 4), cloth, 'shadow', { through: 'ground' })
+  assert.equal(stage.pick(5, 3).id, 'rail')
+  assert.equal(stage.pick(7, 3).id, 'shadow')
+  stage.sprite(pt(7, 4), cloth, 'actor', { depthAt: pt(7, 4, 7) })
+  assert.equal(stage.pick(5, 3).id, 'actor')
+  near(stage.pick(5, 3).world.z, 7)
+  stage.sprite(pt(7, 4), cloth, 'front', { overlay: true })
+  assert.equal(stage.pick(5, 3).id, 'front')
+})
