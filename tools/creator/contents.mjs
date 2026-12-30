@@ -1,0 +1,90 @@
+/** @file 手册导航共用的三语词条。路径同时是目录项与搜索别名的键。 */
+export const languages = ['zh-CN', 'en', 'ja']
+const groups = [
+  [
+    ['开始', 'Start', 'はじめに'],
+    [
+      ['README', '使用说明', 'Project overview', 'プロジェクト概要'],
+      ['docs/QUICKSTART.en', 'English guide', 'English guide', 'English guide'],
+      ['docs/QUICKSTART.ja', '日本語ガイド', '日本語ガイド', '日本語ガイド'],
+      ['docs/PLAY', '剧情攻略', 'Controls and routes', '操作と攻略'],
+      ['docs/TIDEFOLD', '折潮岬制作笔记', 'Inside Tidefold', '潮折り岬の制作ノート'],
+      ['docs/NIGHTLINE', '夜间回线制作笔记', 'Inside The Night Line', '夜間回線の制作ノート'],
+      ['docs/RESEARCH', '玩法与设计资料', 'Design references', '設計の参考資料'],
+    ],
+  ],
+  [
+    ['创作', 'Create', '制作'],
+    [
+      ['docs/lesson/README', '第一课 · 小灯蛾的假条', 'First lesson', '最初のレッスン'],
+      ['docs/MAKER', '一幕剧场', 'Pocket Stage', 'ひと幕シアター'],
+      ['MyGame', '修改示例工程', 'Edit the starter', 'ひな形を改造する'],
+      ['docs/AUTHORING', '创建完整项目', 'Start a project', 'プロジェクトの作成'],
+      ['docs/CAMPAIGN', '连续剧情', 'Chapters and continuity', '連続する章と分岐'],
+      ['docs/WORLD', '地图、跟随和追击', 'Maps, followers and pursuit', 'マップと追従・追跡'],
+      ['docs/CAMERA', '相机、三维投影与拾取', 'Camera, 3D and picking', 'カメラ・3D 投影と選択'],
+      ['docs/BEHAVIOUR', '状态机与效用 AI', 'State machines and utility AI', '状態遷移と効用 AI'],
+      ['docs/SCENES', '对白和过场', 'Dialogue and cutscenes', '会話とイベントシーン'],
+      ['docs/BATTLE', '战斗和弹幕', 'Battle and bullet patterns', '戦闘と弾幕'],
+      ['docs/BUBBLES', '气泡和排版', 'Bubbles and typography', '吹き出しと文字組み'],
+    ],
+  ],
+  [
+    ['扩展', 'Extend', '拡張'],
+    [
+      ['docs/EVENTS', '事件与存档', 'Events and saves', 'イベントとセーブ'],
+      ['docs/SIGNALS', '事件索引', 'Event reference', 'イベント索引'],
+      ['docs/PLUGINS', '加载第三方插件', 'Load plugins', 'プラグインの読込'],
+      ['MyPlugin', '修改回潮插件', 'Edit the Recall plugin', 'プラグインを改造する'],
+      ['docs/API', 'API · 按名称检索', 'API reference', 'API 索引'],
+      ['docs/BUILD', '构建与优化', 'Build and optimize', 'ビルドと最適化'],
+      ['docs/PERFORMANCE', '性能与开销', 'Performance', '性能と負荷'],
+      ['docs/DEVELOPMENT', '调试与发布', 'Debug and release', 'デバッグと配布'],
+    ],
+  ],
+  [
+    ['资源', 'Assets', '素材'],
+    [
+      ['Assets', '素材目录', 'Asset catalog', '素材の一覧'],
+      ['docs/RESOURCES', '接入资源', 'Import resources', '素材の組み込み'],
+      ['docs/SPRITES', '动画与图集', 'Animation and sprites', 'アニメと画像'],
+      ['docs/SOUND', '声音与配乐', 'Sound and music', '音と音楽'],
+      ['docs/I18N', '多语言', 'Localization', '多言語対応'],
+      ['docs/TILED', 'Tiled 地图', 'Tiled maps', 'Tiled マップ'],
+    ],
+  ],
+]
+export const phrases = {
+  menu: ['目录', 'Guides', '目次'],
+  close: ['关闭目录　×', 'Close　×', '閉じる　×'],
+  studio: ['工作台', 'Workshop', 'ワークショップ'],
+  maker: ['一幕剧场', 'Maker', '制作'],
+  assets: ['素材', 'Assets', '素材'],
+  home: ['回到首页', 'Home', 'ホーム'],
+  top: ['回到顶部', 'Top', '先頭へ'],
+  language: ['界面语言', 'Interface language', '表示言語'],
+  search: [
+    '搜索标题、事件、API 和文件名　/',
+    'Find a heading, event, API or file　/',
+    '見出し、イベント、API、ファイル名を検索　/',
+  ],
+  none: [
+    '没有匹配项。试试 menu:open、Arena 或 气泡。',
+    'No match. Try menu:open or Arena.',
+    '該当なし。menu:open や Arena でお試しください。',
+  ],
+  'body-zh-CN': ['正文为简体中文', 'Article in Simplified Chinese', '本文は簡体字中国語です'],
+  'body-en': ['正文为英文', 'Article in English', '本文は英語です'],
+  'body-ja': ['正文为日文', 'Article in Japanese', '本文は日本語です'],
+}
+export const nav = groups.map(([header, rows], index) => {
+  const id = 'section-' + index
+  phrases[id] = header
+  return [
+    id,
+    rows.map(([page, ...labels]) => {
+      phrases[page] = labels
+      return page
+    }),
+  ]
+})

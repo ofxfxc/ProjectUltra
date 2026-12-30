@@ -4,6 +4,8 @@ import test from 'node:test'
 import { zipSync, strToU8 } from 'fflate'
 import { pack, unpack } from '../tools/creator/archive.mjs'
 import { audit, readKit } from '../tools/creator/verify.mjs'
+import { languages, nav, phrases } from '../tools/creator/contents.mjs'
+import { layout } from '../tools/creator/layout.mjs'
 import { linesOf } from '../tools/creator/code.mjs'
 
 const bytes = (value) => Buffer.from(value, 'utf8')
@@ -63,5 +65,24 @@ test('TypeScript 的导出行号与源文件对齐。原文中的字符串不被
   for (const [i, line] of lines.entries()) {
     assert.equal((line.match(/<i /g) ?? []).length, (line.match(/<\/i>/g) ?? []).length)
     if (i) assert.equal(line.replace(/<[^>]+>/g, ''), demo[i])
+  }
+})
+
+test('手册中英日目录共用稳定页面地址。禁用脚本时也能从入门页读目录和导航', () => {
+  const pages = nav.flatMap(([, items]) => items)
+  assert.equal(pages.length, new Set(pages).size)
+  for (const [id, terms] of Object.entries(phrases)) {
+    assert.equal(terms.length, languages.length, id)
+    assert.ok(
+      terms.every((text) => typeof text === 'string' && text.trim()),
+      id,
+    )
+  }
+  for (const [i, path] of ['README', 'docs/QUICKSTART.en', 'docs/QUICKSTART.ja'].entries()) {
+    const html = layout('Manual/' + path + '.html', '<title>', '', { version: '0', commit: '1234567' })
+    assert.ok(html.includes('<html id="top" lang="' + languages[i] + '">'))
+    assert.equal(html.match(/aria-current="page"/g)?.length, 1)
+    assert.ok(html.includes('&lt;title&gt;'))
+    for (const page of pages) assert.ok(html.includes(phrases[page][i]), page)
   }
 })

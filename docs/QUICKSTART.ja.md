@@ -4,7 +4,7 @@
 
 ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作るための非公式エンジンです。フィールドの探索、仲間との会話、ターン制のコマンド選択、リアルタイムの弾幕を一つの作品にまとめられます。サンプル『借りものの明日』は全二章のオリジナル作品です。
 
-[オフライン制作キット](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-CreatorKit.zip)をすべて展開し、`index.html` を開いて右上で日本語を選びます。短編、制作ツール、素材の一覧、ゲームと拡張用の TypeScript プロジェクトが入っています。マニュアルでは `/` キーでイベント、API、ファイルを検索できます。技術資料の本文は主に中国語です。
+[オフライン制作キット](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-CreatorKit.zip)をすべて展開し、`index.html` を開いて右上で日本語を選びます。短編、制作ツール、素材の一覧、ゲームと拡張用の TypeScript プロジェクトが入っています。マニュアルでは `/` キーでイベント、API、ファイルを検索できます。目次で表示言語を選べます。`/` キーを押して「カメラ ３Ｄ」や「効用 AI」で検索してみてください。リンク先でも目次や検索欄は日本語で表示されます。技術資料の本文は主に中国語です。
 
 ワークショップで F3 を押して「イベント索引」を開き、`menu:open` を選びます。「このイベントを記録」を押して戦闘中に攻撃を選ぶと、相手を選ぶ画面が開くまでの経緯を確認できます。「カウンターを書き出す」で作ったファイルはローカルプラグインから読み込めます。[TypeScript 拡張のサンプル](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.7.0/ProjectUltra-v0.7.0-plugin-starter.zip)も利用できます。
 

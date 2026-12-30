@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { signals } from '../signals.mjs'
 import { escape, relative, codeView } from './code.mjs'
 import { layout } from './layout.mjs'
+import { languages, phrases } from './contents.mjs'
 import { home } from './home.mjs'
 
 /** @brief 把目录型引用转到同一份快照里的 README 或可浏览的文件列表。 */
@@ -152,6 +153,7 @@ export async function handbook(files, options) {
     )
   for (const [src, page] of pages) {
     const { title, output } = markdown(src, page, read(src), route, record)
+    if (/\/(?:API|SIGNALS)\.html$/.test(page)) record('Guide', title, page)
     put(page, layout(page, title, output, options))
   }
   for (const [dir, page] of route.indexes) put(page, layout(page, dir, route.list(dir, page), options))
@@ -161,7 +163,11 @@ export async function handbook(files, options) {
   }
   const asset = (name) => readFile(new URL(name, import.meta.url), 'utf8')
   put('Manual/manual.css', await asset('manual.css'))
-  put('Manual/manual.js', 'const records=' + JSON.stringify(records) + '\n' + (await asset('manual.js')))
+  const index = JSON.stringify({ records, languages, phrases })
+  put(
+    'Manual/manual.js',
+    `const { records, languages, phrases } = ${index}\n` + (await asset('manual.js')),
+  )
   put('index.html', await home(options.version, api.length, entries.length))
   return { pages: pages.size, code: route.source.size, records, api: api.length, events: entries.length }
 }

@@ -295,15 +295,18 @@ details summary {
   nav {
     display: none;
     position: fixed;
-    top: 57px;
+    top: 59px;
     left: 0;
-    bottom: 0;
+    height: calc(100vh - 59px);
+    height: calc(100dvh - 59px);
     max-height: none;
+    overscroll-behavior: contain;
+    scroll-padding-top: 50px;
     background: #fffdf5;
     z-index: 10;
     width: min(88vw, 310px);
     box-shadow: 4px 14px 20px #11162529;
-    padding: 18px;
+    padding: 0 18px 18px;
   }
   nav:target {
     display: block;
@@ -313,7 +316,13 @@ details summary {
   }
   #close {
     display: block;
-    padding-bottom: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #fffdf5;
+    padding: 13px 7px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #d5ded8;
   }
   article {
     max-width: none;
@@ -515,4 +524,30 @@ article p:has(> a[id]:target) + h3 code {
   .signals td:nth-child(5):before {
     content: 'data　';
   }
+}
+
+.language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 0 0 16px 7px;
+}
+.language select {
+  font: inherit;
+  color: inherit;
+  background-color: #fffdf5;
+  border: 1px solid #778687;
+  padding: 5px;
+  border-radius: 4px;
+}
+.language select:focus-visible {
+  outline: 3px solid #d36d3c;
+  outline-offset: 3px;
+}
+#body-language {
+  font-size: 13px;
+  color: #536276;
 }

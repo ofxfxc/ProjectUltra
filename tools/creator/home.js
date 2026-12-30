@@ -7,7 +7,7 @@ function localize(code) {
   lang.value = languages[idx]
   document.documentElement.lang = lang.value
   for (const el of document.querySelectorAll('[data-key]')) el.textContent = copy[el.dataset.key][idx]
-  for (const a of document.querySelectorAll('[data-localize]'))
+  for (const a of document.querySelectorAll('[data-localize], a[href^="Manual/"]'))
     a.href = a.getAttribute('href').split('?')[0] + '?lang=' + lang.value
   document.querySelector('[data-guide]').href = pages[idx]
 }
