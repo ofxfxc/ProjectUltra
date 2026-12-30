@@ -162,6 +162,32 @@ export class Projection {
     return points.length < 3 ? [] : points.map((v) => this.screen(v))
   }
 
+  /**
+   * @brief 把摇杆或按键的屏幕方向换成地表方向，保留世界速度。
+   * @details 在角色脚底计算透视投影的局部斜率。平面侧向退化或角色在近面之后时返回 undefined。
+   */
+  groundDirection(at: Position3, input: Point): Point | undefined {
+    const here = this.project(at)
+    if (!here || ![input.x, input.y].every(Number.isFinite)) return
+    const { cx, cy, zoom, perspective } = this.pose
+    const h = ((here.x - cx) * perspective) / zoom,
+      v = ((here.y - cy) * perspective) / zoom
+    const a = this.right.x + h * this.normal.x,
+      b = this.right.y + h * this.normal.y
+    const c = this.down.x + v * this.normal.x,
+      d = this.down.y + v * this.normal.y
+    const determinant = a * d - b * c
+    if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-10) return
+    const speed = Math.hypot(input.x, input.y)
+    if (!speed) return { x: 0, y: 0 }
+    const x = d * input.x - b * input.y,
+      y = a * input.y - c * input.x
+    const scale = (Math.sign(determinant) * speed) / Math.hypot(x, y)
+    return Number.isFinite(x * scale) && Number.isFinite(y * scale)
+      ? { x: x * scale, y: y * scale }
+      : undefined
+  }
+
   /** @brief 产生可与任意三维物体相交的射线。正交相机的所有射线平行。 */
   ray(pixel: Point): PickRay {
     const { cx, cy, zoom, perspective: k } = this.pose

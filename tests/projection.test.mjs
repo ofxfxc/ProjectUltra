@@ -130,3 +130,32 @@ test('批绘顶点复用同一槽，与完整多边形每个顶点逐位相等�
     assert.deepEqual(slot, before)
   }
 })
+
+test('在透视和旋转镜头中沿屏幕方向行走，按世界距离保持速度，退化视角不产生瞬移', () => {
+  for (const tilt of [0, 0.75, 1.13, 2.2])
+    for (const yaw of [-0.73, 0, 0.26, Math.PI / 2])
+      for (const roll of [0, 0.62]) {
+        const eye = new Projection({ tilt, yaw, roll, perspective: 1 / 890 })
+        for (const at of [
+          { x: 599, y: 111 },
+          { x: 88, y: 388, z: 34 },
+        ]) {
+          for (const v of [
+            { x: 0, y: 1 },
+            { x: 0, y: -1 },
+            { x: 1, y: 0 },
+            { x: 90, y: -90 },
+          ]) {
+            const p = eye.groundDirection(at, v)
+            near(Math.hypot(p.x, p.y), Math.hypot(v.x, v.y))
+            const a = eye.project(at),
+              b = eye.project({ ...at, x: at.x + p.x / 60, y: at.y + p.y / 60 })
+            near((b.x - a.x) * v.y, (b.y - a.y) * v.x)
+            assert.ok((b.x - a.x) * v.x + (b.y - a.y) * v.y > 0)
+          }
+        }
+      }
+  assert.equal(new Projection({ tilt: Math.PI / 2 }).groundDirection(origin, { x: 1, y: 0 }), undefined)
+  assert.equal(new Projection().groundDirection(origin, { x: 1, y: Infinity }), undefined)
+  assert.deepEqual(new Projection().groundDirection(origin, { x: 0, y: 0 }), { x: 0, y: 0 })
+})
