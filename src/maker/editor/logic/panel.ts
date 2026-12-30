@@ -40,6 +40,7 @@ export function openLogic(s: Session, id?: string) {
   if (id) b.select(b.rows.findIndex((r) => r.id === id))
   const list = select('logic-list')
   const ui: Refresh = {
+    assumed: new Map(),
     preview: paint,
     mark: (i) => stage.mark(i),
     form,
@@ -77,6 +78,7 @@ export function openLogic(s: Session, id?: string) {
     button('logic-add-test').disabled = !r || r.tests.length >= limits.checks
     button('logic-add-action').disabled = !r || r.actions.length >= limits.orders
     settings(s, b, ui)
+    ui.assumed.clear()
     rows(s, b, ui)
     paint()
     const control = document.getElementById(focus ?? previous ?? '')

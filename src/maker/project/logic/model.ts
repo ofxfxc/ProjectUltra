@@ -1,6 +1,7 @@
 /** @file 房间规则的可保存描述。代码扩展可直接将任意谓词和动作交给 TriggerSet。 */
 import type { Direction, Rect, TriggerEdge, FollowerStatus } from '../../../engine/index.ts'
 import type { GardenTile } from '../../../kit/index.ts'
+import type { Topic } from './topics.ts'
 import type { PatchKey } from '../ground.ts'
 import type { Channel, Write } from '../signals.ts'
 
@@ -17,9 +18,19 @@ export const checks = [
   'escort',
   'stock',
   'key',
+  'heard',
   'always',
 ] as const
-export const orders = ['wire', 'call', 'focus', 'sound', 'depart', 'hold', 'recall'] as const
+export const orders = [
+  'wire',
+  'call',
+  'focus',
+  'sound',
+  'depart',
+  'hold',
+  'recall',
+  'broadcast',
+] as const
 export const comparisons = ['all', 'any', 'one'] as const
 export const phases = ['enter', 'pulse', 'leave'] as const
 export const stocks = ['money', 'bag', 'leader', 'ally'] as const
@@ -91,6 +102,7 @@ export type Fact = { not?: boolean } & (
   | { type: 'escort'; state: FollowerStatus }
   | { type: 'stock'; stock: (typeof stocks)[number]; min: number }
   | { type: 'key'; key: (typeof keys)[number]; held: boolean }
+  | { type: 'heard'; actor: string; topic: Topic; within: number }
   | { type: 'always' }
 )
 
@@ -98,6 +110,7 @@ export type Fact = { not?: boolean } & (
 export type Order = { phase: TriggerEdge['phase'] } & (
   | { type: 'wire'; channel: Channel; write: Write }
   | { type: 'call'; actor: string }
+  | { type: 'broadcast'; actor: string; name: string }
   | { type: 'depart'; x: number; y: number; speed: number; dir: Direction | 'keep' }
   | { type: 'hold'; dir: Direction | 'keep' }
   | { type: 'recall'; speed: number }

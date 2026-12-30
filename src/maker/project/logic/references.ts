@@ -23,7 +23,11 @@ export function missing(page: District, rule: RoomRule) {
   const canCall = actors(page, true)
   const absent = new Set<string>()
   for (const part of [...rule.tests, ...rule.actions]) {
-    if ('actor' in part && !(part.type === 'call' ? canCall : all).includes(part.actor))
+    if (
+      'actor' in part &&
+      !(part.type === 'heard' && part.actor === '*') &&
+      !(part.type === 'call' ? canCall : all).includes(part.actor)
+    )
       absent.add(part.actor)
     if ('other' in part && !all.includes(part.other)) absent.add(part.other)
     if ('shot' in part && !page.lens?.shots.some((s) => s.id === part.shot)) absent.add(part.shot)

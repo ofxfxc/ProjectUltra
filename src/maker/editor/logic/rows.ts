@@ -1,5 +1,5 @@
 /** @file 每个条件、动作单独编辑。改类型才重建字段，常规参数修改仅刷新预演。 */
-import { checks, orders, phases, type Order, type Fact } from '../../project/logic/model.ts'
+import { checks, orders, phases, limits, type Order, type Fact } from '../../project/logic/model.ts'
 import type { Session } from '../state.ts'
 import { el } from '../dom.ts'
 import { Controls, keycap, part } from './controls.ts'
@@ -9,6 +9,7 @@ import { parameters } from './arguments.ts'
 
 type Section = 'tests' | 'actions'
 export interface Refresh {
+  readonly assumed: Map<number, number>
   /** @brief 只更新测试数据、标记和历史按钮。 */
   preview: () => void
   /** @brief 条件结构变化时更新字段，并将键盘焦点还给原控件。 */
@@ -112,6 +113,24 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     if (!action && 'actor' in data) ui.inspect(i, false)
     ui.preview()
   })
+  if (item.type === 'heard') {
+    const assumptions = part('div', 'logic-assume')
+    const controls = fields.child(assumptions)
+    let age = 0
+    controls.tick('mock', tr('logic.mock'), false, (on) => {
+      if (on) ui.assumed.set(i, age)
+      else ui.assumed.delete(i)
+      node.disabled = !on
+      ui.preview()
+    })
+    const node = controls.number('ago', tr('logic.ago'), age, [0, limits.ms], (ms) => {
+      age = ms
+      if (!node.disabled) ui.assumed.set(i, age)
+      ui.preview()
+    })
+    node.disabled = true
+    box.append(assumptions)
+  }
   if (item.type === 'depart') {
     const title = tr('logic.selectMark')
     const dest = keycap(title, title, () => ui.mark(i))

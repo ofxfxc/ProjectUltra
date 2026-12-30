@@ -1,4 +1,5 @@
 /** @file 事件类型之间切换时保留仍有意义的引用。没有目标的类型不可新建。 */
+import { defaultName } from '../../project/logic/topics.ts'
 import type { District } from '../../project/atlas.ts'
 import type { Channel } from '../../project/signals.ts'
 import { actors } from '../../project/logic/references.ts'
@@ -15,7 +16,7 @@ export function canMake(page: District, type: FactKind | OrderKind) {
 /** @brief 保留否定、观察者、视距和目标。新建后仍可独立选择观察者和被观察者。 */
 export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
   const inv = old?.not ? { not: true } : {}
-  const actor = old && 'actor' in old ? old.actor : '$hero'
+  const actor = old && 'actor' in old && old.actor !== '*' ? old.actor : '$hero'
   const other =
     old && 'other' in old
       ? old.other
@@ -46,6 +47,14 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
       return { type, ...inv, stock: 'money', min: 1 }
     case 'escort':
       return { type, ...inv, state: 'arrived' }
+    case 'heard':
+      return {
+        type,
+        ...inv,
+        actor: actor === '$hero' || actor === '$ally1' ? '*' : actor,
+        topic: 'use.key',
+        within: 0,
+      }
     case 'always':
       return { type, ...inv }
     case 'shot':
@@ -64,6 +73,8 @@ export function makeOrder(page: District, type: OrderKind, old?: Order, channel:
       return { type, phase, speed: 248 }
     case 'wire':
       return { type, phase, channel, write: 'on' }
+    case 'broadcast':
+      return { type, phase, actor: old && 'actor' in old ? old.actor : '$hero', name: defaultName }
     case 'call':
       return { type, phase, actor: actors(page, true)[0] }
     case 'focus':

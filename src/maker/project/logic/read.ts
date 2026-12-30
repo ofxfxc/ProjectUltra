@@ -1,4 +1,5 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
+import { messageName, isTopic } from './topics.ts'
 import { gardenTiles } from '../../../kit/index.ts'
 import { object, valid, pick, integer, readActor as actor } from '../schema.ts'
 import { channels, writes } from '../signals.ts'
@@ -44,6 +45,18 @@ function fact(raw: unknown, path: string): Fact {
   const type = pick(checks, r.type, path + '.type')
   const inverse = r.not === undefined ? {} : { not: bool(r.not, path + '.not') }
   switch (type) {
+    case 'heard': {
+      const topic =
+        typeof r.topic === 'string' && r.topic.length <= 132 ? r.topic.normalize('NFC') : r.topic
+      valid(isTopic(topic), path + '.topic')
+      return {
+        type,
+        ...inverse,
+        actor: r.actor === '*' ? '*' : actor(r.actor, path + '.actor'),
+        topic,
+        within: integer(r.within, [0, limits.ms], path + '.within'),
+      }
+    }
     case 'escort':
       return { type, ...inverse, state: pick(escortStates, r.state, path + '.state') }
     case 'always':
@@ -100,6 +113,11 @@ export function readOrder(raw: unknown, path: string): Order {
   const phase = pick(phases, r.phase, path + '.phase')
   const type = pick(orders, r.type, path + '.type')
   switch (type) {
+    case 'broadcast': {
+      const name = messageName(r.name)
+      valid(!!name, path + '.name')
+      return { type, phase, name, actor: actor(r.actor, path + '.actor') }
+    }
     case 'hold':
     case 'depart': {
       const dir = r.dir === 'keep' ? 'keep' : pick(facings, r.dir, path + '.dir')

@@ -10,6 +10,8 @@ function target(s: Session, a: Order) {
   switch (a.type) {
     case 'wire':
       return s.channel(a.channel) + ' · ' + s.tr(`send.${a.write}`)
+    case 'broadcast':
+      return a.actor + ' · ' + a.name
     case 'call':
       return a.actor
     case 'focus':

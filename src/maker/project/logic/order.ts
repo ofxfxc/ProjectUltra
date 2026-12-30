@@ -45,6 +45,9 @@ function perform(a: Order, w: World): boolean {
       const expected = a.write === 'toggle' ? !w.has(wire(a.channel)) : a.write === 'on'
       return send(w, a.channel, a.write) === expected
     }
+    case 'broadcast':
+      w.events.emit('user:pier.message', a.name, a.actor)
+      return true
     case 'call':
       return w.interact(a.actor)
     case 'focus':

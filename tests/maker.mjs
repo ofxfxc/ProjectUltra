@@ -23,6 +23,7 @@ import { authorWires } from './wiring-browser.mjs'
 import { authorHoliday } from './holiday-browser.mjs'
 import { authorFilm } from './film-browser.mjs'
 import { authorLens, playLens } from './lens-browser.mjs'
+import { authorMessages } from './messages-browser.mjs'
 import { authorLogic, playLogic } from './logic-browser.mjs'
 import { authorReel } from './reel-browser.mjs'
 import { authorSpeech } from './speech-browser.mjs'
@@ -402,6 +403,7 @@ async function studio(page, html, root) {
   await authorFilm(page)
   await authorHoliday(page)
   await authorMoveLook(page)
+  await authorMessages(page)
   const shotChart = await authorChart(page)
   await playChart(page.context().browser(), shotChart)
   await authorWires(page)

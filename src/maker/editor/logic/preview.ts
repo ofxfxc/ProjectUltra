@@ -56,7 +56,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     draw.setAttribute('aria-pressed', String(edit))
     stand.setAttribute('aria-pressed', String(!goal && !edit))
     canvas.dataset.mode = goal ? 'goal' : edit ? 'area' : 'actor'
-    const frame = probe.read()
+    const frame = probe.read(b.rule?.tests, ui.assumed)
     const actor = frame.actors.get(target.value)
     face.disabled = !actor
     face.value = actor?.dir ?? ''
@@ -125,6 +125,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   function reset() {
     dest.select()
     probe.reset()
+    if (ui.assumed.size) ui.form()
     target.value = '$hero'
     simulate(s, probe, refresh)
     refresh(true)

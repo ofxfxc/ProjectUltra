@@ -8,17 +8,23 @@ import {
   type Game,
 } from '../../../engine/index.ts'
 import { gardenKind } from '../../../kit/index.ts'
+import { watchId } from './topics.ts'
 import { groundLayer } from '../ground.ts'
 import { gateName } from '../ground-story.ts'
 import type { Fact, RoomRule } from './model.ts'
 
 /** @brief 同一逻辑步只收集一次可见角色和物件。编辑器可移动副本，不接触原有角色状态。 */
-export function observation(game: Game, keys?: Pick<WorldInput, 'held' | 'pressed'>) {
+export function observation(
+  game: Game,
+  keys?: Pick<WorldInput, 'held' | 'pressed'>,
+  recent?: ReadonlyMap<string, number>,
+) {
   const w = game.world
   const d = worldCamera(w)?.director
   const actors = new Map(sceneSubjects(w).map((a) => [a.id, a]))
   return {
     actors,
+    recent,
     world: w,
     escort: w.followerStatus(0),
     patrol: (id: string) => w.agent(id)?.state,
@@ -39,6 +45,8 @@ export type ObservationFrame = ReturnType<typeof observation>
 function check(row: Fact, frame: ObservationFrame) {
   const { world, actors } = frame
   switch (row.type) {
+    case 'heard':
+      return frame.recent?.has(watchId(row)) ?? false
     case 'escort':
       return row.state === frame.escort
     case 'always':

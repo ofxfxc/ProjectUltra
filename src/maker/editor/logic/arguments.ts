@@ -19,6 +19,7 @@ import { travelLimits } from '../../project/placement.ts'
 import { zoneLimits } from '../lens/geometry.ts'
 import type { Session } from '../state.ts'
 import { actorName } from '../actor-name.ts'
+import { eventField, messageField } from './topics.ts'
 import { Controls, part } from './controls.ts'
 
 type Key = (typeof keys)[number]
@@ -71,9 +72,9 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
     c.select(
       'actor',
       tr('logic.actor'),
-      actors(page, item.type === 'call'),
+      item.type === 'heard' ? ['*', ...actors(page)] : actors(page, item.type === 'call'),
       item.actor,
-      (v) => actorName(s, v),
+      (v) => (v === '*' ? tr('logic.allActors') : actorName(s, v)),
       (actor) => change({ actor }),
       'logic-ref',
     )
@@ -105,6 +106,17 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       (v) => write(v === 'yes'),
     )
   switch (item.type) {
+    case 'broadcast':
+      messageField(c, s, item.name, (name, g) => change({ name }, g))
+      return
+    case 'heard': {
+      const tip = eventField(c, s, item, (topic, g) => change({ topic }, g))
+      c.number('within', tr('logic.within'), item.within, [0, limits.ms], (within, g) =>
+        change({ within }, g),
+      )
+      c.wrap.append(tip)
+      return
+    }
     case 'escort':
       c.select(
         'state',

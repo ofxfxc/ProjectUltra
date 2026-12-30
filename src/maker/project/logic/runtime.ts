@@ -9,6 +9,7 @@ import {
   type WorldInput,
 } from '../../../engine/index.ts'
 import { district, type District, type Atlas } from '../atlas.ts'
+import { messages } from './messages.ts'
 import { missing } from './references.ts'
 import { matches, observation, type ObservationFrame } from './facts.ts'
 import { activated } from './order.ts'
@@ -30,6 +31,7 @@ function attach(game: Game, w: World, scope: GameScope, page: District) {
     return false
   })
   if (!rules.length) return
+  const recent = messages(w, scope, rules)
   const queue = new Orders(rules)
   let accepted = new Set<string>()
 
@@ -113,7 +115,7 @@ function attach(game: Game, w: World, scope: GameScope, page: District) {
     'world:step',
     ({ data }) => {
       if (blocked.has(data) || !queue.flush(game, scope)) return
-      bank.step(observation(game, data), data.dt)
+      bank.step(observation(game, data, recent?.sample(data.dt)), data.dt)
       queue.flush(game, scope)
     },
     { priority: -100 },

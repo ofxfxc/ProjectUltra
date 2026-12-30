@@ -59,6 +59,9 @@ export class Controls {
     this.prefix = prefix
     this.finish = finish
   }
+  split() {
+    this.finish()
+  }
   child(host: HTMLElement) {
     return new Controls(host, this.prefix, this.finish)
   }

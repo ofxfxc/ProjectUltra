@@ -3,6 +3,8 @@ import type { Direction, Game, Point } from '../../../engine/index.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { gateName } from '../../project/ground-story.ts'
 import { observation, type ObservationFrame } from '../../project/logic/facts.ts'
+import { watchId } from '../../project/logic/topics.ts'
+import type { Fact } from '../../project/logic/model.ts'
 import type { keys, states } from '../../project/logic/model.ts'
 
 type Press = (typeof keys)[number] | ''
@@ -46,7 +48,7 @@ export class Sample {
     this.stock = frame.stock
     this.shot = frame.shot
   }
-  read(): ObservationFrame {
+  read(tests: readonly Fact[] = [], assumed?: ReadonlyMap<number, number>): ObservationFrame {
     const keys = this.key ? [this.key] : []
     const frame = observation(this.game, {
       held: new Set(keys),
@@ -56,6 +58,7 @@ export class Sample {
       const actor = frame.actors.get(id)
       if (actor) Object.assign(actor, pose)
     }
+    if (assumed?.size) frame.recent = simulatedEvents(tests, assumed)
     const patrol = frame.patrol
     const state = this.state
     return {
@@ -78,4 +81,25 @@ export class Sample {
     })
     return true
   }
+}
+
+/** @brief 只给判定器临时数据。相同来源的条件能共享消息，取最近一次，不向正在编辑的房间发送。 */
+export function simulatedEvents(tests: readonly Fact[], assumed: ReadonlyMap<number, number>) {
+  const view = new Map<string, number>()
+  for (const [i, ms] of assumed) {
+    const source = tests[i]
+    if (source?.type !== 'heard' || !Number.isFinite(ms) || ms < 0) continue
+    for (const t of tests) {
+      if (
+        t.type !== 'heard' ||
+        t.topic !== source.topic ||
+        (t.actor !== '*' && t.actor !== source.actor)
+      )
+        continue
+      if (ms > 0 && ms >= t.within) continue
+      const key = watchId(t)
+      view.set(key, Math.min(view.get(key) ?? Infinity, ms / 1000))
+    }
+  }
+  return view
 }

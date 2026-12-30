@@ -1,0 +1,241 @@
+/** @file 物件和自定义消息到房间条件的真实事件链。 */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Game } from '../src/engine/index.ts'
+import { fresh } from '../src/maker/defaults.ts'
+import { makeGame } from '../src/maker/project/game.ts'
+import { readDraft } from '../src/maker/project/draft.ts'
+import { newPiece } from '../src/maker/project/pieces.ts'
+import { wire } from '../src/maker/project/signals.ts'
+import { missing, remapRules } from '../src/maker/project/logic/references.ts'
+import { newRule } from '../src/maker/project/logic/model.ts'
+import { readRules } from '../src/maker/project/logic/read.ts'
+import { simulatedEvents } from '../src/maker/editor/logic/sample.ts'
+import { condition, observation } from '../src/maker/project/logic/facts.ts'
+import { builtins } from '../src/maker/project/logic/topics.ts'
+import { eventTitle } from '../src/maker/editor/logic/topics.ts'
+import { translator } from '../src/maker/editor/labels.ts'
+
+const off = new Set()
+const step = (g, n = 1) => {
+  for (let k = 0; k < n; k++) g.step(1 / 60, off, off)
+}
+const heard = (topic, actor = '*', within = 0) => ({ type: 'heard', topic, actor, within })
+const event = (id, tests, actions) => ({ ...newRule([]), id, tests, actions })
+const send = (name, actor = '$hero') => ({ phase: 'enter', type: 'broadcast', actor, name })
+const turn = (channel, write = 'on', phase = 'enter') => ({ phase, type: 'wire', channel, write })
+const load = (d) => new Game(makeGame(readDraft(d)))
+const on = (g, ch) => g.world.has(wire(ch))
+function script() {
+  const d = fresh()
+  d.map.guide = false
+  d.map.behavior = 'absent'
+  return d
+}
+
+test('从自定义事件到下一帧的后续动作。同名消息能限定对象，读档只处理一次', () => {
+  const d = script()
+  d.logic = [
+    event('first', [heard('msg.开场', '$ally1')], [send('灯明かり'), turn('A')]),
+    event('then', [heard('msg.灯明かり'), { type: 'gate', key: 'A' }], [turn('B', 'toggle')]),
+    event('other', [heard('msg.灯明かり', '$ally1')], [turn('C')]),
+  ]
+  const g = load(d)
+  g.scope.emit('user:pier.message', '开场', '$hero')
+  step(g)
+  assert.ok(!on(g, 'A'))
+  g.scope.emit('user:pier.message', '开场', '$ally1')
+  step(g)
+  assert.ok(on(g, 'A'))
+  assert.ok(!on(g, 'B'))
+  assert.ok(g.restore(g.save()))
+  step(g)
+  assert.ok(on(g, 'B'))
+  assert.ok(!on(g, 'C'))
+  assert.ok(g.restore(g.save()))
+  step(g, 10)
+  assert.ok(on(g, 'B'))
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+
+test('有效期与编辑器预演一致，组合多个事件，存档跨过半途也不会重计时', () => {
+  const d = script()
+  const keys = [heard('msg.one', '*', 1000), heard('msg.two', '$ally1')]
+  d.logic = [event('both', keys, [turn('A')])]
+  for (const frames of [0, 59, 60]) {
+    const g = load(d)
+    g.scope.emit('user:pier.message', 'one', '$hero')
+    if (frames > 0) {
+      step(g, Math.ceil(frames / 2))
+      assert.ok(g.restore(g.save()))
+      step(g, Math.floor(frames / 2))
+    }
+    g.scope.emit('user:pier.message', 'two', '$ally1')
+    step(g)
+    assert.equal(on(g, 'A'), frames < 60)
+    const frame = observation(
+      g,
+      undefined,
+      simulatedEvents(
+        keys,
+        new Map([
+          [0, (frames * 1000) / 60],
+          [1, 0],
+        ]),
+      ),
+    )
+    assert.equal(
+      keys.every((row) => condition(row, frame)),
+      on(g, 'A'),
+    )
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+  }
+})
+test('拒绝非法消息名，不用脚本求值。复制房间后保持来源、去向、掉落物与通配符', () => {
+  const d = script()
+  d.pieces = [newPiece('prop-a', { x: 425, y: 322 }, 'drop')]
+  const rules = [
+    event(
+      'listen',
+      [heard('drop.spawned', 'prop-a'), heard('pickup.taken', 'prop-a-prize'), heard('msg.合図')],
+      [send('ok', 'prop-a')],
+    ),
+  ]
+  assert.deepEqual(missing(d, rules[0]), [])
+  const rows = readRules(structuredClone(rules))
+  remapRules(rows, new Map([['prop-a', 'prop-b']]))
+  assert.deepEqual(
+    [...rows[0].tests, ...rows[0].actions].map((r) => r.actor),
+    ['prop-b', 'prop-b-prize', '*', 'prop-b'],
+  )
+  assert.deepEqual(missing(d, rows[0]), ['prop-b', 'prop-b-prize'])
+  for (const key of [
+    null,
+    '',
+    'msg.',
+    'msg.a.b',
+    'msg.<script>',
+    'msg.' + 'p'.repeat(33),
+    'pickup.lie',
+  ]) {
+    assert.throws(() => readRules([event('listen', [heard(key)], [send('ok')])]), /topic/)
+  }
+  for (const n of [undefined, -1, 0.5, 600001, '2200']) {
+    const h = { ...heard('use.key'), within: n }
+    assert.throws(() => readRules([event('listen', [h], [send('ok')])]), /within/)
+  }
+  for (const name of [null, '', '<script>', 'a/b', 'two words']) {
+    assert.throws(() => readRules([event('listen', [heard('use.key')], [send(name)])]), /name/)
+  }
+  for (const locale of ['zh-CN', 'en', 'ja'])
+    for (const t of builtins) {
+      const text = eventTitle(translator(locale), t)
+      assert.ok(text && !text.includes('undefined'), locale + ' ' + t)
+    }
+})
+test('同名消息被两条循环规则转发时每步最多各采样一次，换房间清理未消费的消息', async () => {
+  const { addRoom } = await import('../src/maker/editor/rooms.ts')
+  const d = script()
+  const room = addRoom(d, 'pier', 'blank')
+  d.logic = [event('one', [heard('msg.a')], [send('b')]), event('two', [heard('msg.b')], [send('a')])]
+  const g = load(d)
+  const sent = []
+  g.scope.on('user:pier.message', ({ data }) => sent.push(data))
+  g.scope.emit('user:pier.message', 'a', '$hero')
+  step(g, 40)
+  assert.equal(sent.length, 41)
+  assert.deepEqual(sent.slice(-3), ['a', 'b', 'a'])
+  assert.ok(g.world.travel(room, d.rooms[0].map.spawn))
+  step(g, 2)
+  assert.equal(sent.length, 41)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
+
+test('抽取和领取分别按机器与掉落物触发。存档中的原上限在读档后保留，满包后可回来拿', () => {
+  const d = script()
+  const before = load(d)
+  const n = before.bag[0].count
+  assert.ok(n > 0)
+  before.dispose()
+  const cap = n + 2
+  const box = {
+    ...newPiece('prop-box', { x: 480, y: 330 }, 'drop'),
+    gift: 'tea',
+    capacity: cap,
+    amount: 3,
+  }
+  d.pieces = [box]
+  d.logic = [
+    event('spawn', [heard('drop.spawned', box.id)], [turn('A')]),
+    event('full', [heard('pickup.full', 'prop-box-prize')], [turn('B')]),
+    event('taken', [heard('pickup.taken', 'prop-box-prize')], [turn('C')]),
+    event('used', [heard('use.script', box.id)], [turn('D')]),
+  ]
+  const g = load(d)
+  assert.ok(g.world.interact(box.id))
+  step(g)
+  assert.ok(on(g, 'A') && on(g, 'D'))
+  const saved = g.save()
+  g.dispose()
+  box.capacity = 99
+  box.amount = 1
+  const after = load(d)
+  assert.ok(after.restore(saved))
+  const collect = () => {
+    assert.ok(after.world.interact('prop-box-prize'))
+    step(after)
+  }
+  collect()
+  assert.ok(on(after, 'B') && !on(after, 'C'))
+  assert.equal(after.bag[0].count, n)
+  after.bag[0].count--
+  collect()
+  assert.ok(on(after, 'C'))
+  assert.equal(after.bag[0].count, cap)
+  assert.equal(after.world.interact('prop-box-prize'), false)
+  assert.deepEqual(after.diagnostics.issues, [])
+  after.dispose()
+})
+test('直接拾取遵守它的局部持有上限，其他来源仍能发放。畸形上限被拒绝', () => {
+  const d = script()
+  const item = {
+    ...newPiece('prop-cup', { x: 460, y: 330 }, 'take'),
+    sensor: 'key',
+    gift: 'tea',
+    amount: 2,
+    capacity: 1,
+  }
+  d.pieces = [item, { ...item, id: 'prop-well', x: 520, capacity: 0 }]
+  const g = load(d)
+  const before = g.bag[0].count
+  assert.ok(g.world.interact(item.id))
+  assert.equal(g.bag[0].count, before)
+  assert.ok(g.world.interact('prop-well'))
+  assert.equal(g.bag[0].count, before + 2)
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+  for (const cap of [null, 1.1, 10000, -1, '3'])
+    assert.throws(() => readDraft({ ...d, pieces: [{ ...item, capacity: cap }] }), /capacity/)
+})
+
+test('输入法与自定义事件使用相同的规范形式，保留文字附标和数字', () => {
+  const d = script()
+  d.logic = [
+    event('accent', [heard('msg.ソ\u3099ラ')], [send('Cafe\u0301')]),
+    event('race', [heard('msg.Café')], [turn('A')]),
+    event('bell', [heard('msg.घंटी-2')], [turn('B')]),
+  ]
+  const view = readDraft(d)
+  assert.equal(view.logic[0].tests[0].topic, 'msg.ゾラ')
+  assert.equal(view.logic[0].actions[0].name, 'Café')
+  const g = load(d)
+  g.scope.emit('user:pier.message', 'ソ\u3099ラ', '$hero')
+  g.scope.emit('user:pier.message', 'घंटी-2', '$hero')
+  step(g, 2)
+  assert.ok(on(g, 'A') && on(g, 'B'))
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})
