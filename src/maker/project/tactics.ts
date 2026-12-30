@@ -8,6 +8,7 @@ import type { Draft, Score } from './draft.ts'
 export const maxRules = 16
 export const maxTests = 4
 export const remarkLength = 112
+export const noticeLength = 32
 export interface Transmission {
   channel: Channel
   write: (typeof writes)[number]
@@ -94,6 +95,8 @@ export interface Rule {
   menu: (typeof nextMenu)[number]
   lock: (typeof seals)[number]
   say: Translation
+  /** @brief 本招实际执行后，下一回合显示在本人的选敌行内。 */
+  notice?: Translation
   send?: Transmission
 }
 
@@ -161,6 +164,9 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
       lock: pick(seals, r.lock, name + '.lock'),
       menu: pick(nextMenu, r.menu, name + '.menu'),
       say: translated(r.say, remarkLength, name + '.say'),
+      ...(r.notice === undefined
+        ? {}
+        : { notice: translated(r.notice, noticeLength, name + '.notice') }),
       ...(send
         ? {
             send: {

@@ -282,7 +282,7 @@
           </label>
           <small id="look-local-info" hidden data-t="scope.personal"></small>
           <label id="look-speaker" hidden>
-            <span data-t="rule.preview"></span>
+            <span id="look-speaker-label" data-t="rule.preview"></span>
             <select id="look-source"></select>
           </label>
           <div id="look-fields"></div>
@@ -744,6 +744,10 @@
               <label>
                 <span data-t="rule.say"></span>
                 <textarea id="rule-say" rows="2"></textarea>
+              </label>
+              <label>
+                <span data-t="rule.notice"></span>
+                <input id="rule-notice" type="text" />
               </label>
               <div class="rule-group">
                 <div id="rule-weights" class="pair"></div>

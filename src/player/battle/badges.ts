@@ -12,6 +12,8 @@ export interface TargetBadge {
   glyph?: readonly string[]
   text?: string
   width?: number
+  /** @brief 自动测量文字时的最大占位宽度。默认 72，仍受状态区总宽度限制。 */
+  maxWidth?: number
 }
 
 /** @brief 标记的实际占地。hidden 仅在末尾的汇总格有内容。 */
@@ -46,7 +48,9 @@ function measure(
       ? limit(badge.width, 16, 1, 768)
       : cols
         ? cols * scale
-        : Math.ceil(fitLabel(c, badge.text ?? '', 72, 16, 14, style.font).width)
+        : Math.ceil(
+            fitLabel(c, badge.text ?? '', limit(badge.maxWidth, 72, 1, 768), 16, 14, style.font).width,
+          )
   return { badge, scale, width, hidden }
 }
 

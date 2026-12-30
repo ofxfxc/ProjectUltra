@@ -2,7 +2,8 @@
 import type { Plugin } from '../../engine/index.ts'
 import { applyBattleLook, type LookContext } from '../../player/index.ts'
 import type { Draft } from './draft.ts'
-import { members, type PersonalLook } from './members.ts'
+import { showNotices } from './notices.ts'
+import { castRules, members, type PersonalLook } from './members.ts'
 
 /** @brief 分开判断说话人和选敌行，不用当前光标代替正在绘制的对象。 */
 function subject(row: LookContext) {
@@ -23,11 +24,13 @@ export function appearance(draft: Draft): Plugin | undefined {
     if (value.target) patch.target = { ...look?.target, ...value.target }
     personal.set(key, patch)
   }
-  if (!look && !personal.size) return
+  const notices = castRules(draft).some((r) => r.notice)
+  if (!look && !personal.size && !notices) return
   return {
     id: 'pier/appearance',
     api: 1,
     setup(scope) {
+      if (notices) showNotices(scope, draft)
       if (look)
         applyBattleLook(scope, look, {
           priority: -10,

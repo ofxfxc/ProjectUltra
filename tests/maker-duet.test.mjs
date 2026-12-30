@@ -1,6 +1,7 @@
 /** @file 日月剧团实玩。三语分别先送走两名木偶，检查舞台、赠票、碰撞、开关与载入。 */
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { styles } from '../src/player/index.ts'
 import { Game } from '../src/engine/index.ts'
 import { assertProject } from '../src/author/index.ts'
 import { issue } from '../src/maker/files.ts'
@@ -54,6 +55,11 @@ function house(lang, ring = false) {
   return { g, b, modes, moves, voices }
 }
 
+function notice(b, index) {
+  const target = { index, id: b.combat.agents[index].id, side: 'enemy' }
+  const style = styles.target.resolve(b.events, {}, { battle: b, target })
+  return style.badges?.find((mark) => mark.id === 'notice')?.text
+}
 function close(g, peace, lang, channel = peace ? 'E' : 'G') {
   assert.equal(g.battle.stage, 'won')
   g.step(1 / 60, off, ok)
@@ -82,6 +88,8 @@ for (const lang of languages) {
         assert.equal(b.combat.enemies[target].outcome, 'spared')
         if (target === first) {
           assert.equal(g.world.has(wire('E')), false)
+          assert.equal(notice(b, 1 - first), duetText.applause[lang])
+          assert.equal(notice(b, first), undefined)
           assert.deepEqual(voices[1], [(first ? duetText.dayRelief : duetText.moonRelief)[lang]])
         }
       }
@@ -95,14 +103,18 @@ test('先按开场铃会换成射击。搭档被击败时反转选令并暂时�
   const { g, b, modes, voices } = house('zh-CN', true)
   turn(g, defend, defend)
   assert.equal(modes[0], 'shot')
+  assert.equal(notice(b, 0), duetText.counting['zh-CN'])
+  assert.equal(notice(b, 1), duetText.counting['zh-CN'])
   for (let i = 0; i < 4 && b.combat.agents[0].active; i++) turn(g, attack, attack)
   assert.equal(b.combat.enemies[0].outcome, 'defeated')
   assert.deepEqual(voices.at(-1), [duetText.moonLoss['zh-CN']])
   assert.equal(modes.at(-1), 'dash')
   assert.equal(b.menu.reverse, true)
   assert.deepEqual(b.menu.locked, ['attack'])
+  assert.equal(notice(b, 1), duetText.oneBow['zh-CN'])
   turn(g, defend, defend)
   assert.equal(b.menu.locked, undefined)
+  assert.equal(notice(b, 1), undefined)
   const hit = { ...attack, target: 1 }
   for (let i = 0; i < 4 && b.combat.agents[1].active; i++) turn(g, hit, hit)
   close(g, false, 'zh-CN')

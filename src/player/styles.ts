@@ -79,6 +79,7 @@ function validateTarget(style: TargetStyle) {
           !m?.id ||
           typeof m.color !== 'string' ||
           (m.width !== undefined && (!Number.isFinite(m.width) || m.width < 1)) ||
+          (m.maxWidth !== undefined && (!Number.isFinite(m.maxWidth) || m.maxWidth < 1)) ||
           (m.text !== undefined && typeof m.text !== 'string') ||
           (m.glyph !== undefined &&
             (!Array.isArray(m.glyph) || m.glyph.some((s: unknown) => typeof s !== 'string'))),

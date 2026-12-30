@@ -57,6 +57,10 @@ export const tacticLabels = {
   'rule.reverse': ['反转方向键', 'Reverse input', '左右を反転'],
   'rule.fallback': ['无匹配规则时', 'If none match', '該当なし'],
   'rule.preview': ['预览发言', 'Line to preview', 'プレビューするセリフ'],
+  'rule.notice': ['下回合选敌时的状态', 'Next turn’s target note', '次ターンの状態表示'],
+  'rule.noticeTip': ['留空不显示，例如「正在读条」', 'Optional, e.g. “Charging”', '任意。例「準備中」'],
+  'rule.showNotice': ['预览招式后的状态', 'State after a move', '技の後の状態'],
+  'rule.noNotice': ['未出招', 'Before a move', '技の前'],
   'rule.say': ['专属发言', 'Special line', '専用セリフ'],
   'rule.sayTip': [
     '留空沿用此语言的攻击前发言。',

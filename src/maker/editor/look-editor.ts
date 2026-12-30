@@ -100,14 +100,18 @@ export class LookEditor {
     }
     const speaker = el('look-speaker')
     const rules = role.tactics?.rules ?? []
-    speaker.hidden = part !== 'bubble' || !rules.length
+    const speaking = part === 'bubble'
+    speaker.hidden = !(speaking ? rules.length : part === 'target' && rules.some((r) => r.notice))
     if (!speaker.hidden) {
       const field = select('look-source')
+      setText(el('look-speaker-label'), tr(speaking ? 'rule.preview' : 'rule.showNotice'))
       const ids = ['0', ...rules.map((r) => String(r.id))]
       if (!ids.includes(String(sample.speakerRule))) sample.speakerRule = 0
-      if (field.dataset.keys !== draft.locale + ids.join(',')) {
-        options(field, ids, (id) => (id === '0' ? tr('taunt') : tr('rule.title') + ' ' + id))
-        field.dataset.keys = draft.locale + ids.join(',')
+      if (field.dataset.keys !== part + draft.locale + ids.join(',')) {
+        options(field, ids, (id) =>
+          id === '0' ? tr(speaking ? 'taunt' : 'rule.noNotice') : tr('rule.title') + ' ' + id,
+        )
+        field.dataset.keys = part + draft.locale + ids.join(',')
       }
       field.value = String(sample.speakerRule)
     }

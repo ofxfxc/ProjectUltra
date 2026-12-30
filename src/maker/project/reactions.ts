@@ -94,8 +94,10 @@ export function remarks(draft: Draft, locale: Locale) {
     const lines = role.lines[locale]
     if (key !== firstId)
       for (const [field, value] of Object.entries(lines)) text[phraseKey(key, field)] = value
-    for (const r of role.tactics?.rules ?? [])
+    for (const r of role.tactics?.rules ?? []) {
       text[phraseKey(key, moveKey(r.id))] = r.say[locale].trim() ? r.say[locale] : lines.taunt
+      if (r.notice) text[phraseKey(key, 'notice-' + r.id)] = r.notice[locale].trim().replace(/\s+/g, ' ')
+    }
   }
   return text
 }

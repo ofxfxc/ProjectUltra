@@ -79,6 +79,7 @@ function repertoire(day: boolean): Tactics {
   add(9, 3, [test('defeated', other), test('frozen', other)], {
     mode: 'any',
     say: day ? t.dayLoss : t.moonLoss,
+    notice: t.oneBow,
     limit: 1,
     menu: 'reverse',
     lock: 'attack',
@@ -88,11 +89,13 @@ function repertoire(day: boolean): Tactics {
   add(9, 2, [test('spared', other), test('pacified', other)], {
     mode: 'any',
     say: day ? t.dayRelief : t.moonRelief,
+    notice: t.applause,
     limit: 1,
     send: { channel: 'E', write: 'on' },
   })
   add(8, day ? 4 : 1, [test('wireB'), { fact: 'round', op: 'eq', value: 1 }], {
     say: day ? t.encore : t.turn,
+    notice: t.counting,
     menu: 'drift',
     limit: 1,
   })

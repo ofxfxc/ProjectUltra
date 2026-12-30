@@ -77,6 +77,7 @@ export async function authorRoster(p) {
   await set('fact-0', 'active')
   await set('who-0', 'enemy-0')
   await p.fill('#rule-say', '我们还在。')
+  await p.fill('#rule-notice', '合奏中')
   await set('rule-write', 'on')
   await set('rule-channel', 'C')
   await click('foe-art')
@@ -86,6 +87,7 @@ export async function authorRoster(p) {
   await p.click('[data-look="target"]')
   assert.equal(await get('look-foe'), 'enemy-1')
   assert.equal(await p.getAttribute('#look-health', 'max'), '300')
+  await set('look-source', '1')
   await set('look-scope', 'personal')
   await set('look-target-readout', 'hp')
   await set('look-scope', 'all')
@@ -182,5 +184,6 @@ export async function authorRoster(p) {
   assert.equal(foe.lines['zh-CN'].dance, '借火')
   assert.deepEqual(foe.part, { direction: 'left', delay: 501, shift: 5 })
   assert.equal(foe.tactics.rules[0].tests[0].who, 'enemy-0')
+  assert.equal(foe.tactics.rules[0].notice['zh-CN'], '合奏中')
   console.log('PASS 编队、角色引用、个人招式、共享信号、预览与作品导出')
 }

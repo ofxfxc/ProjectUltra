@@ -124,6 +124,9 @@ export const duetText = {
     'He’s out there!\nI’ve never seen him clap.',
     '客席にいる！\nあの人の拍手、初めて。',
   ),
+  oneBow: say('独自谢幕', 'Solo bow', '一人の礼'),
+  applause: say('等你鼓掌', 'Listening', '拍手待ち'),
+  counting: say('在数拍子', 'Counting', '拍を数える'),
   dayLoss: say(
     '第三拍本来是她的。\n……谁来接？',
     'Beat three was hers.\nWho takes it now?',

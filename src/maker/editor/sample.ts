@@ -11,6 +11,7 @@ import {
 } from '../../player/index.ts'
 import { motion } from '../../player/effects/motion.ts'
 import { members, firstId, phraseKey } from '../project/members.ts'
+import { showNotices } from '../project/notices.ts'
 import { moveKey } from '../project/reactions.ts'
 import { makeGame } from '../project/game.ts'
 import type { Draft } from '../project/draft.ts'
@@ -78,6 +79,8 @@ export class LookSample {
     const game = new Game(project, undefined, tr, { role: 'trial' })
     try {
       const battle = game.encounter('dusk')
+      if (this.part === 'target' && rule?.notice)
+        showNotices(battle.scope, draft, { actor: key, rule: rule.id })
       this.arrange(battle, index)
       return render(battle)
     } finally {
