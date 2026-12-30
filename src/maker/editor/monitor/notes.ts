@@ -2,6 +2,8 @@
 import type { ChartEvent, Played } from '../../../chart/events.ts'
 import { kinds, type CueKind } from '../../../chart/model.ts'
 import type { GameScope, Signal, FollowerStatus } from '../../../engine/index.ts'
+import { lookFields, type LookPart } from '../../../player/looks/model.ts'
+import type { MoveLook } from '../../project/move-look.ts'
 import { isChannel } from '../../project/channel-names.ts'
 import type { Channel } from '../../project/signals.ts'
 import type { Activation, OrderResult, FiredRule, ActionReport } from '../../project/logic/order.ts'
@@ -9,7 +11,17 @@ import type { StageRecord } from '../../project/circuit.ts'
 import type { Order } from '../../project/logic/model.ts'
 import { readOrder } from '../../project/logic/read.ts'
 
+export type LookState = 'request' | 'applied' | 'blocked' | 'ended' | 'fault'
 export type Note =
+  | {
+      kind: 'look'
+      battle: string
+      actor: string
+      move: string
+      round: number
+      parts: LookPart[]
+      result: LookState
+    }
   | {
       kind: 'cue'
       wave: number
@@ -28,11 +40,49 @@ export type Note =
   | { kind: 'battle'; battle: string; result: 'start' | 'won' | 'lost' | 'escaped' }
   | { kind: 'enemy'; battle: string; foe: string; result: 'spared' | 'pacified' | 'frozen' | 'defeated' }
 export type RecordRow = Note & { frame: number; room: string; chain: string[]; id: number }
-export type BreakOn = '' | '*' | 'mark' | Channel
+export type BreakOn = '' | '*' | 'mark' | 'look' | Channel
 export const limit = 256
 
 /** @brief 项目插件同样可以向开放通道派发事件。检查记录所需字段，不执行传进来的动作。 */
 export function observeNotes(scope: GameScope, record: (e: Signal<unknown>, note: Note) => void) {
+  // 临时界面只记组件名。拒绝任意键，不保留插件传入的颜色表、函数、对象或战斗实例。
+  for (const [key, result] of [
+    ['user:pier.look', 'request'],
+    ['user:pier.lookApplied', 'applied'],
+    ['user:pier.lookBlocked', 'blocked'],
+    ['user:pier.lookEnded', 'ended'],
+  ] as const)
+    scope.on(
+      key,
+      (e) => {
+        const v = e.data as (MoveLook & { reason?: unknown }) | undefined
+        if (
+          !v ||
+          typeof v.battle?.id !== 'string' ||
+          v.battle.events !== scope.events ||
+          typeof v.actor !== 'string' ||
+          !/^enemy-(0|[1-9]\d{0,5})$/.test(v.actor) ||
+          typeof v.move !== 'string' ||
+          !/^rule-[1-9]\d{0,3}$/.test(v.move) ||
+          !Number.isSafeInteger(v.round) ||
+          v.round < 0
+        )
+          return
+        const parts = (Object.keys(lookFields) as LookPart[]).filter(
+          (p) => v.look && Object.hasOwn(v.look, p),
+        )
+        record(e, {
+          kind: 'look',
+          battle: v.battle.id.slice(0, 80),
+          actor: v.actor,
+          move: v.move,
+          round: v.round,
+          parts,
+          result: result === 'blocked' && v.reason === 'fault' ? 'fault' : result,
+        })
+      },
+      { priority: 1000 },
+    )
   // 常规发射的后续组沿用同一条起拍记录，避免密集射击挤掉前因。每次反应仍有独立记录。
   scope.on('user:pier.cued', (e) => {
     const v = e.data as ChartEvent | undefined

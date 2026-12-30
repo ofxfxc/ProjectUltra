@@ -33,6 +33,14 @@ export function labelRow(s: Session, r: RecordRow) {
     'result' in r && ['blocked', 'partial', 'fault', 'miss', 'denied', 'cancelled'].includes(r.result)
   function describe(r: RecordRow) {
     switch (r.kind) {
+      case 'look':
+        return [
+          findRole(d, r.actor)?.lines[d.locale].moth || r.actor,
+          tr('pick.turn') + ' ' + (r.round + 1),
+          tr('rule.title') + ' ' + r.move.slice(5),
+          ...r.parts.map((p) => tr(`look.${p}`)),
+          tr(`log.${r.result}`),
+        ].join(' · ')
       case 'cue': {
         const row = d.waves[r.wave]?.chart?.cues.find((c) => c.id === r.cue)
         return [

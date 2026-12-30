@@ -56,11 +56,24 @@ export function moveLooks(
     const rule = tables.get(actor)?.get(move)
     if (!rule?.look) return
     const details: MoveLook = { battle, actor, move, round, look: readBattleLook(rule.look) }
+    const stamp = { battle, actor, move, round }
     const apply = () => {
       if (parent.disposed || life.scope.disposed) return
-      const look = readBattleLook(details.look)
+      let look: BattleLook
+      try {
+        look = readBattleLook(details.look)
+      } catch (error) {
+        parent.diagnostics.fault(
+          'move-look',
+          actor + '/' + move,
+          error,
+          parent.owner,
+          parent.events.current,
+        )
+        return 'fault' as const
+      }
+      if (!Object.keys(look).length || parent.disposed || life.scope.disposed) return
       const duration = parent
-      const stamp = { battle, actor, move, round }
       // 平级时先出场者优先。每个字段独立继承，未改动的颜色与布局仍由其他层决定。
       const remove = stack.add(duration, look, {
         priority: 2 + (maxOnstage + 1) * rule.priority + maxOnstage - source,
@@ -74,10 +87,17 @@ export function moveLooks(
       })
       if (duration.events.wants('user:pier.lookApplied'))
         duration.emit('user:pier.lookApplied', { ...stamp, look }, actor)
+      return true
     }
-    if (!trial && parent.events.wants('user:pier.look'))
-      parent.request('user:pier.look', details, apply, actor)
-    else apply()
+    if (!trial && parent.events.wants('user:pier.look')) {
+      const done = parent.request('user:pier.look', details, apply, actor)
+      if (done !== true && !battle.scope.disposed && parent.events.wants('user:pier.lookBlocked'))
+        battle.scope.emit(
+          'user:pier.lookBlocked',
+          { ...stamp, reason: done === 'fault' ? 'fault' : 'blocked' },
+          actor,
+        )
+    } else apply()
   }
   if (preview) {
     plugin.forBattles((battle, scope) =>

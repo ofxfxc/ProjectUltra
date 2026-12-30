@@ -139,3 +139,104 @@ test('断点能在真实弹幕标记处停帧，同帧多个事件都保留，�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('追踪外观的请求、拦截、生效与释放。只保留核准组件名称和出手当时的角色编号', async () => {
+  const { nextRule } = await import('../src/maker/project/tactics.ts')
+  const { enlist } = await import('../src/maker/casting.ts')
+  const d = fresh()
+  enlist(d)
+  for (const role of [d, d.foes[0]])
+    role.tactics = {
+      rules: [{ ...nextRule([], 0), limit: 1, wave: 'rest', look: { target: { readout: 'hp' } } }],
+      fallback: 'rest',
+    }
+  const g = new Game(makeGame(d))
+  const b = g.encounter('dusk')
+  const log = new Journal()
+  const pauses = []
+  let frame = 0
+  log.watch = 'look'
+  log.attach(
+    g,
+    g.scope,
+    () => frame,
+    () => pauses.push([log.stopped.result, frame]),
+  )
+  b.scope.on('user:pier.look', (e) => {
+    if (e.target === 'enemy-0') e.data.look.bubble = { size: 20 }
+    else e.cancel()
+  })
+  const turn = () => {
+    for (let i = 0; i < 2; i++) assert.ok(b.submit({ kind: 'defend', target: 0 }))
+    for (let i = 0; i < 240 && b.stage !== 'command'; i++) {
+      frame++
+      b.step(1 / 60, off, new Set(['ok']))
+    }
+    assert.equal(b.stage, 'command')
+  }
+  turn()
+  turn()
+  b.scope.emit('user:pier.lookApplied', { battle: b, actor: 'enemy-3', move: 'rule-nine', round: 1 })
+  b.scope.emit('user:pier.lookEnded', { battle: { id: 2 } })
+  const list = log.recent.filter((n) => n.kind === 'look')
+  assert.deepEqual(
+    list.map((n) => [n.actor, n.result, n.parts]),
+    [
+      ['enemy-0', 'request', ['target']],
+      ['enemy-0', 'applied', ['target', 'bubble']],
+      ['enemy-1', 'request', ['target']],
+      ['enemy-1', 'blocked', []],
+      ['enemy-0', 'ended', []],
+    ],
+  )
+  assert.deepEqual(
+    pauses.map((p) => p[0]),
+    ['applied', 'ended'],
+  )
+  assert.ok(list.every((n) => n.round === 0 && n.move === 'rule-1' && n.battle === 'dusk'))
+  assert.doesNotMatch(JSON.stringify(list), /readout|size|enemy-3/)
+  assert.deepEqual(g.diagnostics.issues, [])
+  b.dispose()
+  g.dispose()
+})
+
+test('外观插件填错字号时拒绝这一层，并报告招式和字段，下一招照常生效', async () => {
+  const { nextRule } = await import('../src/maker/project/tactics.ts')
+  const d = fresh()
+  d.tactics = {
+    rules: [{ ...nextRule([], 0), wave: 'rest', look: { bubble: { size: 21 } } }],
+    fallback: 'rest',
+  }
+  const g = new Game(makeGame(d))
+  const b = g.encounter('dusk')
+  const log = new Journal()
+  log.attach(
+    g,
+    g.scope,
+    () => 0,
+    () => {},
+  )
+  b.scope.on(
+    'user:pier.look',
+    ({ data }) => {
+      data.look.bubble.size = -1
+    },
+    { once: true },
+  )
+  for (let n = 0; n < 2; n++) {
+    for (let i = 0; i < 2; i++) assert.ok(b.submit({ kind: 'defend', target: 0 }))
+    for (let i = 0; i < 240 && b.stage !== 'command'; i++) b.step(1 / 60, off, new Set(['ok']))
+    assert.equal(b.stage, 'command')
+  }
+  assert.deepEqual(
+    log.recent.filter((n) => n.kind === 'look').map((n) => n.result),
+    ['request', 'fault', 'request', 'applied'],
+  )
+  assert.equal(g.diagnostics.issues.length, 1)
+  const [issue] = g.diagnostics.issues
+  assert.equal(issue.code, 'move-look')
+  assert.equal(issue.site, 'enemy-0/rule-1')
+  assert.equal(issue.message, 'look.bubble.size')
+  b.dispose()
+  g.dispose()
+})
