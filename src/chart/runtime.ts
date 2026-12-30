@@ -1,5 +1,5 @@
 /** @file 将可编辑的发射、战斗框和心形编译为标准 Pattern。源工程可单独复用，播放时不依赖 DOM。 */
-import { regularOutline, type Arena, type Pattern } from '../../../engine/index.ts'
+import { regularOutline, type Arena, type Pattern } from '../engine/index.ts'
 import { pictureKind, markPicture } from './image.ts'
 import { ChartClock } from './clock.ts'
 import { perform, type Played } from './events.ts'

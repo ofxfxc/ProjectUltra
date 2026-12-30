@@ -1,5 +1,5 @@
 /** @file 时间轴的视图契约。标签按词典校验，任意输入只显示为文本。 */
-import type { Cue } from '../../project/chart/model.ts'
+import type { Cue } from '../../../chart/model.ts'
 import type { Session } from '../state.ts'
 import type { Palette } from './palette.ts'
 import type { chartWords } from './words.ts'

@@ -1,8 +1,9 @@
 /** @file 以当前战场取样发射坐标。预览引导线与实战使用同一组公式。 */
-import type { Arena, Bullet, Box, Shot, Point } from '../../../engine/index.ts'
+import type { Arena, Bullet, Box, Shot, Point } from '../engine/index.ts'
 import type { Fire } from './model.ts'
 
 export const radians = Math.PI / 180
+/** @brief 触发一刻的母弹位置与行进方向。angle 使用弧度。 */
 export interface Impact extends Point {
   id: number
   angle: number

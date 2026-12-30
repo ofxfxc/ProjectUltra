@@ -63,7 +63,8 @@
     "dist/engine",
     "dist/player",
     "dist/author",
-    "dist/kit"
+    "dist/kit",
+    "dist/chart"
   ],
   "exports": {
     ".": {
@@ -81,6 +82,10 @@
     "./player": {
       "types": "./dist/player/index.d.ts",
       "import": "./dist/player/index.js"
+    },
+    "./chart": {
+      "types": "./dist/chart/index.d.ts",
+      "import": "./dist/chart/index.js"
     }
   }
 }

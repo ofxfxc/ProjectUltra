@@ -1,8 +1,7 @@
 /** @file 战斗沿用场景信号。选招记录各自独立，共享开关只在剧情战斗胜利时提交。 */
 import type { EnemyAgent, Encounter, Plugin } from '../../engine/index.ts'
 import { sfx } from '../../player/index.ts'
-import type { ChartEvent } from './chart/events.ts'
-import { soundKeys } from './chart/model.ts'
+import { soundKeys, type ChartEvent } from '../../chart/index.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'

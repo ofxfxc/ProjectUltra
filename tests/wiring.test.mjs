@@ -106,7 +106,7 @@ test('美术输出、选招、跨场次结算和地面编辑均能反查，保�
 })
 
 test('弹幕标记按稳定轨道 ID 寻址，禁用、零概率、定时超寿命和跨越波尾的上游都不作有效来源', async () => {
-  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { newCue } = await import('../src/chart/model.ts')
   const { cause } = await import('../src/maker/editor/chart/sketch.ts')
   const d = fresh()
   const root = { ...newCue('fire', []), at: 320, life: 1700 }

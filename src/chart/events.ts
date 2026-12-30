@@ -1,11 +1,13 @@
 /** @file 轨道执行前后的扩展契约。触发器和重复次数在编排时固定，发射点和效果可逐次替换。 */
-import type { Arena } from '../../../engine/index.ts'
+import type { Arena } from '../engine/index.ts'
 import type { Cue } from './model.ts'
 import type { Impact } from './aim.ts'
 import type { Entry } from './queue.ts'
 import { readCue } from './read.ts'
 
+/** @brief 实际执行结果。部分弹体或变形被拒绝时为 partial。 */
 export type Played = 'applied' | 'blocked' | 'partial'
+/** @brief user:pier.cue 请求和 user:pier.cued 通知的内容。只有通知含 result。 */
 export interface ChartEvent {
   arena: Arena
   source?: number

@@ -1,6 +1,6 @@
 /** @file 试玩调试记录。只保留模拟帧、短标识和经过检查的动作，不保留游戏和插件对象。 */
-import type { ChartEvent, Played } from '../../project/chart/events.ts'
-import { kinds, type CueKind } from '../../project/chart/model.ts'
+import type { ChartEvent, Played } from '../../../chart/events.ts'
+import { kinds, type CueKind } from '../../../chart/model.ts'
 import type { GameScope, Signal, FollowerStatus } from '../../../engine/index.ts'
 import { isChannel } from '../../project/channel-names.ts'
 import type { Channel } from '../../project/signals.ts'

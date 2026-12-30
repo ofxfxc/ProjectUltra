@@ -6,7 +6,7 @@ import {
   type Shot,
   type WaveFactory,
 } from '../../engine/index.ts'
-import { chartPattern } from './chart/runtime.ts'
+import { chartPattern } from '../../chart/index.ts'
 import type { Part } from './members.ts'
 import type { Score, Brush } from './draft.ts'
 

@@ -1,5 +1,5 @@
 /** @file 每份谱的独立时钟。主轨从演员的入场时间起算，子轨接收同一演员的真实弹体事件。 */
-import { Dice, type Bullet, type Contact } from '../../../engine/index.ts'
+import { Dice, type Bullet, type Contact } from '../engine/index.ts'
 import type { Chart, Cue } from './model.ts'
 import { Queue, type Entry } from './queue.ts'
 import { pointOf, type Impact } from './aim.ts'

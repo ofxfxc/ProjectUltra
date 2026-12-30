@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fresh } from '../src/maker/defaults.ts'
-import { newCue } from '../src/maker/project/chart/model.ts'
+import { newCue } from '../src/chart/model.ts'
 import { Simulator } from '../src/maker/editor/chart/sim.ts'
 import { sketch, sketches } from '../src/maker/editor/chart/sketch.ts'
 import { inspectTake } from '../src/maker/recording.ts'

@@ -1,5 +1,5 @@
 /** @file 时间轴的小根堆。相同时间遵循剧本顺序，再按同一轨道接收事件的顺序执行。 */
-import type { Bullet } from '../../../engine/index.ts'
+import type { Bullet } from '../engine/index.ts'
 import type { Impact } from './aim.ts'
 import type { Cue } from './model.ts'
 

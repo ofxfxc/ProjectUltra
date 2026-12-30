@@ -8,7 +8,7 @@ import {
 } from '../../../author/index.ts'
 import type { Draft } from '../../project/draft.ts'
 import { scenery } from '../../project/atlas.ts'
-import { projectiles } from '../../project/chart/image.ts'
+import { projectiles } from '../../../chart/image.ts'
 import { reelSprites } from '../../project/reel.ts'
 import { assign, alias, register, resolveSource, removeSource } from '../../art/library.ts'
 import type { Imported } from '../../art/files.ts'

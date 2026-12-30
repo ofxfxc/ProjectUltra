@@ -1,6 +1,6 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
-import { inkForShots } from './chart/painter.ts'
+import { inkForShots } from '../../chart/index.ts'
 import { roomLogic } from './logic/runtime.ts'
 import { lensPlan } from './lens/binding.ts'
 import { storyboards } from './storyboards.ts'

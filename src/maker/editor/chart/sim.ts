@@ -3,9 +3,9 @@ import { WaveRun, type WaveTape, type Point, type InputRun } from '../../../engi
 import { buttons, controls } from '../../../engine/replay/tape.ts'
 import { makeGame } from '../../project/game.ts'
 import type { Draft } from '../../project/draft.ts'
-import type { Chart, Mark } from '../../project/chart/model.ts'
-import type { ChartEvent } from '../../project/chart/events.ts'
-import type { Impact } from '../../project/chart/aim.ts'
+import type { Chart, Mark } from '../../../chart/model.ts'
+import type { ChartEvent } from '../../../chart/events.ts'
+import type { Impact } from '../../../chart/aim.ts'
 
 export interface Reaction {
   at: number

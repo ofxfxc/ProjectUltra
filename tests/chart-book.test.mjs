@@ -6,7 +6,7 @@ import { preset } from '../src/maker/defaults.ts'
 import { ChartBook, earliest, visibleSpan, snap } from '../src/maker/editor/chart/book.ts'
 import { cause, sketch, sketches } from '../src/maker/editor/chart/sketch.ts'
 import { scoreWave } from '../src/maker/project/wave.ts'
-import { budget, readChart } from '../src/maker/project/chart/read.ts'
+import { budget, readChart } from '../src/chart/read.ts'
 
 test('次序与触发来源使用不同身份。不能删除仍有子轨的发射器', () => {
   const b = new ChartBook()

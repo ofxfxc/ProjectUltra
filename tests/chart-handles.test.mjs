@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Arena } from '../src/engine/index.ts'
-import { newCue } from '../src/maker/project/chart/model.ts'
+import { newCue } from '../src/chart/model.ts'
 import { guides, nearest } from '../src/maker/editor/chart/handles.ts'
 const make = (rotation = 0) =>
   new Arena({ duration: 6, box: { left: 200, right: 400, top: 20, bottom: 120 }, rotation })

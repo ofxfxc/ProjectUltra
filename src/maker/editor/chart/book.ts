@@ -7,8 +7,8 @@ import {
   type Cue,
   type CueKind,
   type Source,
-} from '../../project/chart/model.ts'
-import { readChart } from '../../project/chart/read.ts'
+} from '../../../chart/model.ts'
+import { readChart } from '../../../chart/read.ts'
 import { Journal } from '../journal.ts'
 
 type Frame = { chart: Chart; index: number }

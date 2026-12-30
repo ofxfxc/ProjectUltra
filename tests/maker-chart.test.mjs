@@ -11,8 +11,8 @@ import {
   eventLimit,
   cuesLimit,
   kinds,
-} from '../src/maker/project/chart/model.ts'
-import { readChart, budget } from '../src/maker/project/chart/read.ts'
+} from '../src/chart/model.ts'
+import { readChart, budget } from '../src/chart/read.ts'
 
 const fire = (items = [], at = 0) => newCue('fire', items, at)
 const after = (from, on = 'graze', limit = 1) => ({ from, on, age: 600, limit, consume: false })

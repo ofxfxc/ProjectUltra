@@ -1,7 +1,12 @@
 /** @file 从不可信剧本恢复弹幕时间轴。先断开引用，后检查图结构、时间与最坏情况下的开销。 */
-import { integer, object, pick, valid } from '../schema.ts'
+import {
+  inputInteger as integer,
+  inputObject as object,
+  inputChoice as pick,
+  assertInput as valid,
+} from '../author/index.ts'
 import { readPicture } from './image.ts'
-import { channels, writes } from '../signals.ts'
+import { channels, writes } from './signals.ts'
 import {
   aims,
   anchors,
@@ -152,6 +157,7 @@ export function checkLinks(cues: readonly Cue[], path = 'chart') {
   }
 }
 
+/** @brief 从外部数据构建独立副本。检查字段、循环引用、触发上限和同一波内的最大发射数。失败时用字段路径抛出 RangeError。 */
 export function readChart(raw: unknown, path = 'chart'): Chart {
   const data = object(raw, path)
   valid(Array.isArray(data.cues) && data.cues.length <= cuesLimit, path + '.cues')

@@ -1,9 +1,10 @@
 /** @file 弹幕时间轴的交换格式。位置按框内百分比，时间按毫秒，角度按顺时针度数。 */
-import type { Contact, HitRule, Pull, SoulMode } from '../../../engine/index.ts'
+import type { Contact, HitRule, Pull, SoulMode } from '../engine/index.ts'
 import type { Picture } from './image.ts'
-import type { Channel, Write } from '../signals.ts'
+import type { Channel, Write } from './signals.ts'
 
 export const kinds = ['fire', 'frame', 'heart', 'mark'] as const
+/** @brief 内置心形控制模式。轨道可随接触、定时或其他插件改变控制方式。 */
 export const controls = [
   'free',
   'gravity',
@@ -79,6 +80,7 @@ export const frameKeys = {
   sides: [0, 48],
 } as const
 export const heartKeys = { impulse: [-1500, 1500] } as const
+/** @brief 标记轨可传出的音效键。宿主订阅完成事件后自行播放。 */
 export const soundKeys = [
   'none',
   'bellHigh',
@@ -106,6 +108,7 @@ export interface Source extends Params<typeof conditionKeys> {
   on: (typeof causes)[number]
   consume: boolean
 }
+/** @brief 所有轨道的标识、标题和触发计划。at 用毫秒，chance 用整数百分比。 */
 export interface Schedule extends Params<typeof timeKeys> {
   id: string
   title: string
@@ -132,6 +135,7 @@ export interface Fire extends Schedule, Params<typeof fireKeys> {
 export interface Frame extends Schedule, Params<typeof frameKeys> {
   kind: 'frame'
 }
+/** @brief 切换控制方式，进入重力模式时还可以设置方向和初速度。 */
 export interface Heart extends Schedule, Params<typeof heartKeys> {
   kind: 'heart'
   mode: SoulMode
@@ -144,8 +148,11 @@ export interface Mark extends Schedule {
   send?: { channel: Channel; write: Write }
 }
 
+/** @brief 一次发射、边界变形、切换控制方式或传出剧情标记。 */
 export type Cue = Fire | Frame | Heart | Mark
+/** @brief newCue 接受的轨道种类。 */
 export type CueKind = Cue['kind']
+/** @brief 时间轴的可交换表示。duration 用毫秒。多个敌人可以共用一份数据，执行状态相互独立。 */
 export interface Chart {
   /** @brief 可选的八拍格与时间轴并行。开启时，整波时长取两者较长者。 */
   grid: boolean
@@ -153,6 +160,7 @@ export interface Chart {
   cues: Cue[]
 }
 
+/** @brief 创建没有轨道的时间轴，默认六秒。grid 留给宿主决定是否同时演奏节拍轨。 */
 export const createChart = (duration = 6000): Chart => ({ grid: true, duration, cues: [] })
 
 export function nextId(rows: readonly Cue[]) {
@@ -161,6 +169,7 @@ export function nextId(rows: readonly Cue[]) {
   while (ids.has('cue-' + n)) n++
   return 'cue-' + n
 }
+/** @brief 用现有列表中尚未使用的标识创建一条轨道。调用方自行修改并插入列表。 */
 export function newCue<K extends CueKind>(
   kind: K,
   rows: readonly Cue[],

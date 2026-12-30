@@ -1,7 +1,7 @@
 /** @file 给试跑和正式游戏装载相同的图集。没有画笔时引擎仍使用原判定和颜色。 */
-import type { ArtBook } from '../../../author/index.ts'
-import type { Bullet, Plugin } from '../../../engine/index.ts'
-import { drawAsset, wrapProjectile } from '../../../player/index.ts'
+import type { ArtBook } from '../author/index.ts'
+import type { Bullet, Plugin } from '../engine/index.ts'
+import { drawAsset, wrapProjectile } from '../player/index.ts'
 import { inkScale, invisible } from './ink.ts'
 import { pictureKind, pictureOf, type Picture } from './image.ts'
 
@@ -11,6 +11,7 @@ export function tilt(b: Bullet, mode: Picture['turn']) {
   if (mode === 'flight' && (b.dx || b.dy)) return Math.atan2(b.dy, b.dx)
   return b.angle
 }
+/** @brief 用原画库给发射轨安装可释放的造型插件，缺少图像时保留默认形状。 */
 export function inkForShots(book: ArtBook): Plugin {
   const catalog = new Map(book.sources.map((s) => [s.id, s.asset]))
   const anchor = { x: 0.5, y: 0.5 }

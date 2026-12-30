@@ -1,7 +1,7 @@
 /** @file 仅供作者使用的弹幕试跑记录。可独立导出给 project-ultra/author 或 WaveRun 校验。 */
 import { reviewWave } from '../author/review.ts'
 import type { Contact, WaveTape } from '../engine/index.ts'
-import { readChart } from './project/chart/read.ts'
+import { readChart } from '../chart/read.ts'
 import type { Draft, Score } from './project/draft.ts'
 import { makeGame } from './project/game.ts'
 

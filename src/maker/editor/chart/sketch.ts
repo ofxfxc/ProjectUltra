@@ -6,8 +6,8 @@ import {
   type Chart,
   type Fire,
   type Source,
-} from '../../project/chart/model.ts'
-import { readChart } from '../../project/chart/read.ts'
+} from '../../../chart/model.ts'
+import { readChart } from '../../../chart/read.ts'
 
 export const sketches = ['fan', 'bloom', 'beam', 'orbit', 'answer'] as const
 export type Sketch = (typeof sketches)[number]

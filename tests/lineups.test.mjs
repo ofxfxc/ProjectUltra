@@ -400,7 +400,7 @@ test('战斗暂存可按来源取消或改写，后置记录保留真实来源�
 })
 
 test('在真实波次擦弹，标记先传给角色的选招记忆。剧情胜利时才出现在地图', async () => {
-  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { newCue } = await import('../src/chart/model.ts')
   for (const veto of [false, true]) {
     const { d, id, role } = script()
     const seed = {
@@ -454,7 +454,7 @@ test('在真实波次擦弹，标记先传给角色的选招记忆。剧情胜�
 })
 
 test('新建单人剧本未编写选招逻辑时，标记也能传信', async () => {
-  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { newCue } = await import('../src/chart/model.ts')
   const d = fresh()
   const p = newPiece('prop-market', { x: 566, y: 334 }, 'talk')
   p.speech = [{ text: copy(''), auto: true, challenge: true }]

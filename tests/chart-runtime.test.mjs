@@ -4,10 +4,10 @@ import assert from 'node:assert/strict'
 import { Arena } from '../src/engine/index.ts'
 import { preset } from '../src/maker/defaults.ts'
 import { scoreWave } from '../src/maker/project/wave.ts'
-import { readChart } from '../src/maker/project/chart/read.ts'
-import { Queue } from '../src/maker/project/chart/queue.ts'
-import { newCue } from '../src/maker/project/chart/model.ts'
-import { chartPattern } from '../src/maker/project/chart/runtime.ts'
+import { readChart } from '../src/chart/read.ts'
+import { Queue } from '../src/chart/queue.ts'
+import { newCue } from '../src/chart/model.ts'
+import { chartPattern } from '../src/chart/runtime.ts'
 
 const step = 1 / 120,
   idle = new Set()

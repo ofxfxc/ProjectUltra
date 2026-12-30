@@ -1,7 +1,7 @@
 /** @file 编排控制器。对话框独享暂存和历史，取消时释放试跑，应用时一次写回选中的作品。 */
 import type { WaveTape } from '../../../engine/index.ts'
-import { kinds, spanRange } from '../../project/chart/model.ts'
-import { readChart } from '../../project/chart/read.ts'
+import { kinds, spanRange } from '../../../chart/model.ts'
+import { readChart } from '../../../chart/read.ts'
 import { button, el, input, options, select, setText } from '../dom.ts'
 import type { Session } from '../state.ts'
 import { ChartBook, earliest, snap } from './book.ts'

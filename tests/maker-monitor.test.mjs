@@ -98,7 +98,7 @@ test('有界追踪不覆盖外部诊断，卸载不改变模拟结果，导出�
 })
 
 test('断点能在真实弹幕标记处停帧，同帧多个事件都保留，后续发射组不占额外行', async () => {
-  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { newCue } = await import('../src/chart/model.ts')
   const { newPiece } = await import('../src/maker/project/pieces.ts')
   const { turn, defend, ok } = await import('./one-act.mjs')
   const d = fresh()

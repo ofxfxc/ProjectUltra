@@ -1,7 +1,7 @@
 /** @file 属性检查器。字段定位到当前轨道的对象，编辑不会覆盖同一页其它未失焦的控件。 */
 import { options, setText } from '../dom.ts'
 import type { ChartBook } from './book.ts'
-import type { Cue } from '../../project/chart/model.ts'
+import type { Cue } from '../../../chart/model.ts'
 import { numberField, type ChartUI, type Bounds, type Setting } from './ui.ts'
 
 export function field(

@@ -1,6 +1,6 @@
 /** @file 仅以当前动作的未裁切尺寸适配弹体。第一次使用时检查整张图的透明帧，不在逐弹循环扫描像素。 */
-import { spritePixels, type SpriteAsset } from '../../../author/index.ts'
-import type { SpriteFrame } from '../../../engine/index.ts'
+import { spritePixels, type SpriteAsset } from '../author/index.ts'
+import type { SpriteFrame } from '../engine/index.ts'
 
 export type Extent = { width: number; height: number }
 const compiled = new WeakMap<SpriteAsset, Map<string, Extent>>()

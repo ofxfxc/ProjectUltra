@@ -2,16 +2,10 @@
 import type { ArtSource, SpriteAsset } from '../../../author/index.ts'
 import { drawAsset } from '../../../player/index.ts'
 import { readArtwork } from '../../art/files.ts'
-import { inkScale } from '../../project/chart/ink.ts'
+import { inkScale } from '../../../chart/ink.ts'
 import { glints, glintTags } from '../../art/market/glints.ts'
-import {
-  orientations,
-  blends,
-  spriteBounds,
-  hasPicture,
-  type Picture,
-} from '../../project/chart/image.ts'
-import type { Fire } from '../../project/chart/model.ts'
+import { orientations, blends, spriteBounds, hasPicture, type Picture } from '../../../chart/image.ts'
+import type { Fire } from '../../../chart/model.ts'
 import { report } from '../art/report.ts'
 import { hint, setText } from '../dom.ts'
 import type { Session } from '../state.ts'

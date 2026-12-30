@@ -1,7 +1,12 @@
 /** @file 弹体造型的存档结构。图集和动作按名字引用，图片始终来自作品的像素库。 */
-import type { Bullet } from '../../../engine/index.ts'
-import type { ArtBook } from '../../../author/index.ts'
-import { integer, object, pick, valid } from '../schema.ts'
+import type { Bullet } from '../engine/index.ts'
+import type { ArtBook } from '../author/index.ts'
+import {
+  inputInteger as integer,
+  inputObject as object,
+  inputChoice as pick,
+  assertInput as valid,
+} from '../author/index.ts'
 import type { Chart } from './model.ts'
 
 export const orientations = ['upright', 'body', 'flight'] as const
@@ -56,6 +61,7 @@ export const pictureKind = 'pier/art'
 export function markPicture(b: Bullet, style: Picture) {
   pictures.set(b, style)
 }
+/** @brief 查询实际弹体的造型。未绑定图集时返回 undefined。 */
 export function pictureOf(b: Bullet) {
   return pictures.get(b)
 }

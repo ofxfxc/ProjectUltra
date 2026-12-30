@@ -19,7 +19,7 @@ import {
   type Frame,
   type Heart,
   type Mark,
-} from '../../project/chart/model.ts'
+} from '../../../chart/model.ts'
 import { channels, writes } from '../../project/signals.ts'
 import type { Session } from '../state.ts'
 import { button, el, input, setText } from '../dom.ts'

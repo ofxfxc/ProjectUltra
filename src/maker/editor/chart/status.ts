@@ -1,6 +1,6 @@
 /** @file 时间、来源和预算提示。只在增删轨道或修改属性时重算。 */
-import { eventLimit, kinds, projectileLimit } from '../../project/chart/model.ts'
-import { budget } from '../../project/chart/read.ts'
+import { eventLimit, kinds, projectileLimit } from '../../../chart/model.ts'
+import { budget } from '../../../chart/read.ts'
 import { button, el, input, setText } from '../dom.ts'
 import { earliest, unreachable, lastStart, type ChartBook } from './book.ts'
 import { title, type Translate } from './ui.ts'

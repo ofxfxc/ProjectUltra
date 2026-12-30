@@ -1,7 +1,7 @@
 /** @file 画布的拖动坐标。抓取时冻结参考系，拖动后的重算不会把握点推向新的瞄准目标。 */
 import { Board, regularOutline, type Point, type Arena } from '../../../engine/index.ts'
-import { origin, direction, radians, type Impact } from '../../project/chart/aim.ts'
-import { fireKeys, frameKeys, type Cue, type Fire, type Frame } from '../../project/chart/model.ts'
+import { origin, direction, radians, type Impact } from '../../../chart/aim.ts'
+import { fireKeys, frameKeys, type Cue, type Fire, type Frame } from '../../../chart/model.ts'
 import { bound, type Bounds } from './ui.ts'
 
 export interface Grip {

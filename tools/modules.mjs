@@ -3,6 +3,7 @@ export const groups = {
   engine: ['project-ultra', '核心规则'],
   player: ['project-ultra/player', 'Canvas 播放器'],
   author: ['project-ultra/author', '创作校验'],
+  chart: ['project-ultra/chart', '弹幕时间轴'],
   kit: ['project-ultra/kit', '可选绘制工具'],
 }
 export const modules = Object.keys(groups)

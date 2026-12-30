@@ -99,7 +99,7 @@ test('谱面坐标从实际弹体读取。分裂和发射前的空格不会打�
 })
 
 test('一分钟时间轴可完整录制。擦弹保留轨道来源，重命名不泄露备注，不同触发拒绝错配', async () => {
-  const { newCue } = await import('../src/maker/project/chart/model.ts')
+  const { newCue } = await import('../src/chart/model.ts')
   const d = fresh()
   const f = {
     ...newCue('fire', []),

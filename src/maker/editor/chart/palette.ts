@@ -1,8 +1,8 @@
 /** @file 弹幕窗口的临时图集。导入时不改原稿，应用时仅带回仍有发射轨引用的新资源。 */
 import { readArtBook, type ArtSource, type SpriteAsset } from '../../../author/index.ts'
 import { register } from '../../art/library.ts'
-import { projectiles, type Picture } from '../../project/chart/image.ts'
-import type { Chart } from '../../project/chart/model.ts'
+import { projectiles, type Picture } from '../../../chart/image.ts'
+import type { Chart } from '../../../chart/model.ts'
 import type { Draft } from '../../project/draft.ts'
 
 export function binding(s: ArtSource): Picture {
