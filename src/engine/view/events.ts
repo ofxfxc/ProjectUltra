@@ -1,4 +1,6 @@
 /** @file 镜头指令及过渡进度事件。每个事件以相机自身的 ID 为目标。 */
+import type { CameraInput, WorldCamera } from './world-camera.ts'
+import type { World } from '../world.ts'
 import type { Keyframe } from '../animation.ts'
 import type { CameraPose } from './projection.ts'
 import type { CameraRig } from './rig.ts'
@@ -22,6 +24,10 @@ export interface CameraFrame {
 
 /** @brief 每台相机使用自己的事件目标，不受反复渲染或多视口数量影响。 */
 export interface CameraEvents {
+  /** @brief 当前房间已注册一台可访问的镜头。房间退出或镜头释放时撤销。 */
+  'camera:bind': { world: World; view: WorldCamera }
+  /** @brief 手动切换视角之前，可改写方向或取消。 */
+  'camera:input': CameraInput
   /** @brief 转场开始前。可改写目标、时长或缓动，也可取消并保留已有过渡。 */
   'camera:before': CameraMove
   /** @brief 已接收一次新的相机动作。 */

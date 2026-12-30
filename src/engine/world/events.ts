@@ -1,4 +1,5 @@
 /** @file 地图、剧本和场景钩子。所有目标名都相对当前房间。 */
+import type { WorldPick } from '../view/world-camera.ts'
 import type { TileBoard, TileChange, TileRequest, TileCrossing } from '../tiles/board.ts'
 import type { PlatformJump, PlatformContact } from '../physics/platform.ts'
 import type { NpcDrive, NpcMotion } from './steering.ts'
@@ -85,6 +86,8 @@ export interface WorldEvents {
   'tile:leave': TileCrossing
   /** @brief 空闲地图上的点击。point 为逻辑屏幕像素。取消后不再补发确认键。 */
   'world:tap': { world: World; point: Point }
+  /** @brief 已算出点击的可见物体与地面坐标。可重定向 object 或取消后续响应。 */
+  'world:pick': WorldPick
   /** @brief 可修改横版起跳力度或取消跳跃。 */
   'platform:jump': PlatformJump
   /** @brief 立足或离开平台、实体地形和边界。 */

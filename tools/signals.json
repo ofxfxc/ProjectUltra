@@ -283,11 +283,23 @@
     "en": "Change or cancel a camera move before the previous transition is interrupted.",
     "ja": "先行の演出を保ったままカメラ移動の要求を変更・中止できます。"
   },
+  "camera:bind": {
+    "target": "view.id",
+    "cancel": false,
+    "en": "A room camera is ready. Its controls and projection live until the room or its owner closes.",
+    "ja": "部屋のカメラを登録しました。部屋か所有者が終了するまで有効です。"
+  },
   "camera:end": {
     "target": "camera.id",
     "cancel": false,
     "en": "The camera move completed, was replaced or stopped.",
     "ja": "カメラ移動の完了、差し替え、停止です。"
+  },
+  "camera:input": {
+    "target": "view.id",
+    "cancel": true,
+    "en": "Intercept a manual camera change from the keyboard, gamepad, pointer or a script.",
+    "ja": "キー、パッド、ポインター、スクリプトによる手動の視点変更を差し替えたり取り消したりできます。"
   },
   "camera:start": {
     "target": "camera.id",
@@ -886,6 +898,12 @@
     "en": "Subscribe to sample the party and patrols after each movement substep.",
     "ja": "購読すると移動の細分ステップごとに隊列と巡回位置が届きます。",
     "direct": true
+  },
+  "world:pick": {
+    "target": "world.room.id",
+    "cancel": true,
+    "en": "A tap has been mapped into the room. Inspect the visible surface and ground separately, redirect the object, or cancel the default response.",
+    "ja": "タップした画面位置を部屋の座標に変換しました。手前の面と地面を分けて参照し、対象の変更や取り消しができます。"
   },
   "world:pressure": {
     "target": "obstacle.id",
