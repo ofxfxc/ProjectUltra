@@ -39,7 +39,7 @@ import { type AttackTrack, attackPattern } from './encounter/timing.ts'
 export { AttackTrack, type StrikeLane, type AttackPattern } from './encounter/timing.ts'
 export { castPose, sampleCast, type CastTiming, type CastPose } from './encounter/cast.ts'
 import { beat, cues, cuePoints } from './encounter/playback.ts'
-export { beat, impactTime, playback, type EnemyPose } from './encounter/playback.ts'
+export { beat, impactTime, playback, type EnemyPose, type HeroPose } from './encounter/playback.ts'
 import { I18n, type Text } from './i18n.ts'
 import { MenuTrack, rearrange, layout, capacity } from './encounter/menu.ts'
 export {

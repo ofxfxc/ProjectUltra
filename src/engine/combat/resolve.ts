@@ -4,6 +4,7 @@ import type { BattleDraft } from './roster.ts'
 import { present } from './rules.ts'
 import { orderedPlans } from './sequence.ts'
 import { immediate, credit } from './tension.ts'
+import { recordConditions } from './condition-history.ts'
 import { execute } from './execute.ts'
 
 /** @brief 每次只模拟一次输入。延后结算、TP 上限、提前胜利与实际执行完全同序。 */
@@ -11,14 +12,23 @@ export function resolveQueue(
   draft: BattleDraft,
   queue: readonly Plan[],
   quality: number | readonly number[],
-  before?: (p: Plan) => void,
-  after?: (row: ActionResult) => void,
+  {
+    before,
+    after,
+    history,
+  }: {
+    before?: (p: Plan) => void
+    after?: (row: ActionResult) => void
+    history?: boolean
+  } = {},
 ) {
   const results: ActionResult[] = []
   for (const plan of orderedPlans(draft, queue)) {
     const timing = typeof quality === 'number' ? quality : (quality[plan.actor] ?? 0)
     before?.(plan)
-    const row = execute(draft, plan, timing)
+    const row = history
+      ? recordConditions(draft, () => execute(draft, plan, timing))
+      : execute(draft, plan, timing)
     results.push(row)
     if (immediate(draft, plan)) credit(draft, row)
     if (!draft.foes.some(present)) break

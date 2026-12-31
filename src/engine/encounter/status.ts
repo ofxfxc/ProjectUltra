@@ -2,9 +2,11 @@
 import type { BattleStatus } from '../combat.ts'
 import type { Encounter } from '../encounter.ts'
 
+import { empty, matchingStatuses, same, freezeStatuses } from '../combat/condition-history.ts'
+export { matchingStatuses, freezeStatuses }
+
 type Side = 'enemy' | 'party'
 type Effects = readonly Readonly<BattleStatus>[]
-const empty: Effects = Object.freeze([])
 
 /** @brief 一项临时效果的净变化。id 是效果 ID，unit 是敌人实例 ID、队员 ID 或缺省下标。 */
 export interface BattleStatusDelta {
@@ -16,34 +18,6 @@ export interface BattleStatusDelta {
   readonly kind: 'add' | 'update' | 'remove'
   readonly previous?: Readonly<BattleStatus>
   readonly current?: Readonly<BattleStatus>
-}
-
-function same(a: Readonly<BattleStatus>, b: Readonly<BattleStatus>) {
-  return (
-    a.id === b.id &&
-    a.name === b.name &&
-    a.turns === b.turns &&
-    a.sustain === b.sustain &&
-    a.attack === b.attack &&
-    a.defense === b.defense &&
-    a.regen === b.regen &&
-    a.shield === b.shield &&
-    a.harmful === b.harmful &&
-    a.pause === b.pause &&
-    a.awareness === b.awareness &&
-    a.seal === b.seal
-  )
-}
-
-export function matchingStatuses(a: Effects = empty, b: Effects = empty) {
-  if (a === b) return true
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false
-  return true
-}
-
-export function freezeStatuses(list: Effects): Effects {
-  return list.length ? Object.freeze(list.map((s) => Object.freeze({ ...s }))) : empty
 }
 
 /** @brief 冻结单位当前的临时效果。无效下标返回空表，查询没有副作用。 */

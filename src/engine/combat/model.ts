@@ -322,12 +322,23 @@ export interface BattleChange {
   toggledSpare?: true
 }
 
+/** @brief 这一击引起的状态净变化。两张状态表相互独立，复活前的倒地倒数可用于倒放。 */
+export interface ConditionChange {
+  readonly side: 'party' | 'enemy'
+  readonly index: number
+  readonly previous: readonly Readonly<BattleStatus>[]
+  readonly current: readonly Readonly<BattleStatus>[]
+  readonly down?: Readonly<{ from: number; to: number }>
+}
+
 /** @brief 一条已结算的指令，包含每个目标的独立表现事件。 */
 export interface ActionResult {
   /** @brief 结算时条件不再成立等造成的无效行动，保留资源。命中后被闪避或吸收不在此列。 */
   blocked?: 'condition' | 'gone' | 'full' | 'awake' | 'sealed' | 'no-effect'
   /** @brief 真正执行的行动 ID。条件失效、目标离场或行动未提供 ID 时省略。 */
   act?: string
+  /** @brief 实际执行时在同一行动内合并，未变更则省略。动画通过 action:cue 在命中时读取。 */
+  conditions?: readonly ConditionChange[]
   plan: Plan
   message: Text
   changes: readonly BattleChange[]

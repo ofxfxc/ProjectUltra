@@ -304,15 +304,13 @@ export class Combat {
     this.resolving = true
     try {
       this.results = this.roster.transact((draft) =>
-        resolveQueue(
-          draft,
-          this.orders.queue,
-          quality,
-          (plan) => {
+        resolveQueue(draft, this.orders.queue, quality, {
+          history: true,
+          before: (plan) => {
             this.rejected = plan
           },
-          (row) => lines.push(this.i18n.resolve(row.message)),
-        ),
+          after: (row) => lines.push(this.i18n.resolve(row.message)),
+        }),
       )
     } finally {
       this.resolving = false

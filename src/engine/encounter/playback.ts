@@ -1,5 +1,6 @@
 import { castPose, type CastPose } from './cast.ts'
-import { departureSeal, type ActionResult, type Resolution } from '../combat.ts'
+import { freezeStatuses } from '../combat/condition-history.ts'
+import { departureSeal, type BattleStatus, type ActionResult, type Resolution } from '../combat.ts'
 import type { Encounter } from '../encounter.ts'
 import type { ActionCue } from './events.ts'
 import type { FeedbackSink } from './model.ts'
@@ -60,8 +61,18 @@ export function cues(rows: readonly ActionResult[], from: number, to: number, no
   })
 }
 
+/** @brief 按命中时刻取样的队员读数。状态和倒地倒数与画面上的生命同步。 */
+export interface HeroPose {
+  hp: number
+  down: number
+  defending: boolean
+  statuses: readonly Readonly<BattleStatus>[]
+}
+
 /** @brief 当前要绘制的敌人状态。age 是从反应开始到现在的秒数。 */
 export interface EnemyPose {
+  /** @brief 当前演出时刻的临时效果，包含尚未击穿的护盾。 */
+  statuses?: readonly Readonly<BattleStatus>[]
   cast?: CastPose
   talking?: boolean
   expression?: string
@@ -77,10 +88,16 @@ export interface EnemyPose {
 
 /** @brief 按真实的结算顺序回放，不能提前显示还未发生的治疗、倒地或离场。 */
 export function playback(b: Encounter) {
-  const heroes = b.combat.party.map((h) => ({ hp: h.hp, defending: h.defending }))
+  const heroes: HeroPose[] = b.combat.party.map((h) => ({
+    hp: h.hp,
+    down: h.down,
+    defending: h.defending,
+    statuses: freezeStatuses(h.statuses),
+  }))
   const line = b.stage === 'speech' ? b.speech : undefined
   const foes: EnemyPose[] = b.combat.enemies.map((e, i) => ({
     cast: castPose(b, i),
+    statuses: freezeStatuses(e.statuses),
     talking: line?.source === i && line.talking,
     expression: line?.source === i ? line.face : undefined,
     state:
@@ -101,8 +118,21 @@ export function playback(b: Encounter) {
   let lines = 0
   const leaving = new Set<number>()
   if (b.stage === 'log') {
+    // 从结算终态逆序撤回尚未命中的资源。同一人连续换盾时不能让更晚的一击覆盖前一击。
+    for (let i = b.combat.results.length - 1; i >= 0; i--) {
+      const row = b.combat.results[i]
+      if (b.elapsed + 1e-9 >= i * beat + impactTime(row)) break
+      for (const change of row.conditions ?? []) {
+        if (change.side === 'party') {
+          const h = heroes[change.index]
+          h.statuses = change.previous
+          if (change.down) h.down = change.down.from
+        } else foes[change.index].statuses = change.previous
+      }
+    }
     b.combat.results.forEach((row, i) => {
-      const age = b.elapsed - i * beat - impactTime(row)
+      const offset = b.elapsed - (i * beat + impactTime(row))
+      const age = Math.abs(offset) < 1e-9 ? 0 : offset
       if (age < 0) tp += row.cost - row.gain
       else lines++
       for (const { side, target, amount, kind, toggledSpare } of row.changes) {
