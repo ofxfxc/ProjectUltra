@@ -88,6 +88,7 @@ function supplyForm(ui: Form, host: HTMLElement, row: Supply) {
         p.kind = k
         if (k === 'key') {
           p.heal = p.tp = 0
+          delete p.fieldHeal
           delete p.all
           delete p.cleanse
           delete p.reviveOnly
@@ -107,6 +108,25 @@ function supplyForm(ui: Form, host: HTMLElement, row: Supply) {
       numeric('tp', 'goods.charge', row.tp, limits.tp, (s, i, n) => (s.items[i].tp = n)),
     ),
   )
+  const separate = toggle('separate', tr('goods.separate'), row.fieldHeal !== undefined, (s, i, on) => {
+    if (on) s.items[i].fieldHeal = s.items[i].heal
+    else delete s.items[i].fieldHeal
+  })
+  host.append(
+    row.fieldHeal === undefined
+      ? separate
+      : grid(
+          separate,
+          numeric(
+            'field',
+            'goods.field',
+            row.fieldHeal,
+            limits.heal,
+            (s, i, v) => (s.items[i].fieldHeal = v),
+          ),
+        ),
+  )
+  if (row.fieldHeal !== undefined) host.append(note('goods.splitHint'))
   const flags = part('div', 'goods-flags')
   for (const [k, label] of [
     ['all', 'all'],

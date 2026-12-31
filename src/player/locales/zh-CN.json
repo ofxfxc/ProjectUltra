@@ -107,6 +107,7 @@
   "retry.menu": "C 接受援助",
   "retry.back": "X 回到地图",
   "soul.bounce": "Z 冲上蓝踏板，↑ ↓ 控制影子落在下一块",
+  "bag.splitHeal": "地图 +{field} HP · 战斗 +{battle} HP",
   "bag.combat": "战斗中使用",
   "bag.slot": "{hero} · 选择防具槽",
   "bag.armor": "防具 {slot}",

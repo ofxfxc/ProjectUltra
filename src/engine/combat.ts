@@ -37,7 +37,7 @@ import {
   refreshTired,
 } from './combat/status.ts'
 export { departureSeal } from './combat/status.ts'
-export { allyEffect } from './combat/rules.ts'
+export { battleItem, fieldHealing, allyEffect } from './combat/rules.ts'
 import { Orders } from './combat/orders.ts'
 import { orderedPlans } from './combat/sequence.ts'
 import { protectedTP } from './combat/tension.ts'

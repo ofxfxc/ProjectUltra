@@ -107,6 +107,7 @@
   "retry.menu": "C Retry with aid",
   "retry.back": "X Return to map",
   "soul.bounce": "Z Dash onto blue pads · ↑ ↓ Aim the landing shadow",
+  "bag.splitHeal": "Map +{field} HP · Battle +{battle} HP",
   "bag.combat": "Battle only",
   "bag.slot": "{hero} · Armor slot",
   "bag.armor": "Armor {slot}",

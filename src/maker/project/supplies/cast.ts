@@ -50,6 +50,7 @@ function item(s: Supply): Item {
     kind,
     count,
     heal,
+    ...(s.fieldHeal !== undefined ? { fieldHeal: s.fieldHeal } : {}),
     tp,
     all,
     cleanse,

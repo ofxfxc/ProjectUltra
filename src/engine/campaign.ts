@@ -11,7 +11,7 @@ import {
 } from './exchange.ts'
 export type { Exchange, ExchangeReceipt, ResourceLine } from './exchange.ts'
 import { CatalogOrder } from './catalog.ts'
-import { copyItem } from './combat/rules.ts'
+import { fieldHealing, copyItem } from './combat/rules.ts'
 import { StockLedger, type InventoryOptions, type ItemStock } from './stock.ts'
 export type { InventoryOptions, ItemStock, ItemPlacement, Space } from './stock.ts'
 
@@ -310,14 +310,15 @@ export abstract class Campaign {
     if (this.locked || !index(item, this.bag) || !index(hero, this.party)) return false
     const h = this.party[hero]
     const i = this.bag[item]
-    if (i.kind === 'key' || !i.count || !i.heal) return false
+    const hp = fieldHealing(i)
+    if (!i.count || !hp) return false
     return this.transactions.apply(this, { kind: 'use', item, hero }, () => {
-      if (this.locked || !i.count || !i.heal) return false
+      if (this.locked || !i.count || fieldHealing(i) !== hp) return false
       const targets = (i.all ? this.party : [h]).filter(
         (m) => m.hp < m.maxHp! && (!i.reviveOnly || !m.hp),
       )
       if (!targets.length) return false
-      for (const member of targets) member.hp = Math.min(member.maxHp!, member.hp + i.heal)
+      for (const member of targets) member.hp = Math.min(member.maxHp!, member.hp + hp)
       i.count--
       return true
     })

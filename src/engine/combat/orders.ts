@@ -4,7 +4,7 @@ import { copyValue } from '../events/memory.ts'
 import { budget } from './tension.ts'
 import type { Act, ActObstacle, Command, Plan } from './model.ts'
 import type { Roster } from './roster.ts'
-import { integer, present, canSupport, allyEffect } from './rules.ts'
+import { battleItem, integer, present, canSupport, allyEffect } from './rules.ts'
 
 /** @brief 唯一的选令校验入口。只通过已接受的订单计算可用资源，撤销时不必逆推角色状态。 */
 export class Orders {
@@ -26,7 +26,7 @@ export class Orders {
     return budget(this.roster, this.queue)
   }
   availableItem(index: number) {
-    if (!integer(index, 0, this.roster.bag.length - 1) || this.roster.bag[index].kind === 'key') return 0
+    if (!integer(index, 0, this.roster.bag.length - 1) || !battleItem(this.roster.bag[index])) return 0
     const reserved = this.queue.filter(({ command: c }) => c.kind === 'item' && c.index === index).length
     return this.roster.bag[index].count - reserved
   }

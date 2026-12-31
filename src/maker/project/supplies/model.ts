@@ -35,6 +35,8 @@ export interface Supply extends Named {
   id: SupplyId
   kind: (typeof goodsKinds)[number]
   heal: number
+  /** @brief 地图回复量。省略时跟随战斗数值。 */
+  fieldHeal?: number
   tp: number
   all?: boolean
   cleanse?: boolean

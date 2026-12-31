@@ -107,6 +107,7 @@
   "retry.menu": "C お助けで再戦",
   "retry.back": "X マップに戻る",
   "soul.bounce": "Z で青い台に突進　↑ ↓ で影を次の台に合わせる",
+  "bag.splitHeal": "マップ +{field} HP · 戦闘 +{battle} HP",
   "bag.combat": "戦闘専用",
   "bag.slot": "{hero}・防具を選ぶ",
   "bag.armor": "防具 {slot}",

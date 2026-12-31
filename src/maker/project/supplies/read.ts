@@ -49,16 +49,27 @@ function readItem(raw: unknown, k: string): Supply {
     heal: integer(row.heal, limits.heal, k + '.heal'),
     tp: integer(row.tp, limits.tp, k + '.tp'),
   }
+  if (row.fieldHeal !== undefined) v.fieldHeal = integer(row.fieldHeal, limits.heal, k + '.fieldHeal')
   for (const key of ['all', 'cleanse', 'reviveOnly', 'pocketOnly'] as const) {
     if (row[key] === undefined) continue
     valid(typeof row[key] === 'boolean', k + '.' + key)
     if (row[key]) v[key] = true
   }
   if (v.kind === 'key')
-    valid(!v.heal && !v.tp && !v.cleanse && !v.reviveOnly && !v.all && !v.pocketOnly, k + '.kind')
+    valid(
+      v.fieldHeal === undefined &&
+        !v.heal &&
+        !v.tp &&
+        !v.cleanse &&
+        !v.reviveOnly &&
+        !v.all &&
+        !v.pocketOnly,
+      k + '.kind',
+    )
   else {
-    valid(v.heal || v.tp || v.cleanse, k + '.effect')
-    valid(!v.reviveOnly || v.heal, k + '.reviveOnly')
+    const battle = v.heal || v.tp || v.cleanse
+    valid(battle || v.fieldHeal, k + '.effect')
+    valid(!v.reviveOnly || v.heal || (!battle && v.fieldHeal), k + '.reviveOnly')
   }
   return v
 }

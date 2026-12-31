@@ -1,4 +1,5 @@
 /** @file 从队伍账本生成寄存页面。绘制与按键共享相同的筛选与选项身份。 */
+import { fieldHint } from '../item-hint.ts'
 import type { Game, StorageSelection, Text } from '../../engine/index.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
 import { size, type StorageColumn, type StorageRow, type StoragePage } from './layout.ts'
@@ -44,6 +45,7 @@ export class Shelf {
         if (!show) return
       }
       const entry = game.bag[item]
+      const hint = fieldHint(game.i18n, entry)
       const reason = block?.(view)
       synchronous(reason)
       const disabled =
@@ -63,7 +65,7 @@ export class Shelf {
           ...view,
           key: side + '/' + item,
           label: game.i18n.resolve(entry.name),
-          description: entry.hint ? game.i18n.resolve(entry.hint) : '',
+          description: hint ? game.i18n.resolve(hint) : '',
           blocked: reason || disabled,
         }),
       )

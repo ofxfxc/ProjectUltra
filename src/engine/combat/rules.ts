@@ -7,6 +7,15 @@ export function requireStat(valid: boolean, field: string) {
   if (!valid) throw new RangeError('无效战斗配置：' + field)
 }
 
+/** @brief 探索回复量。重要物品不参与治疗。 */
+export function fieldHealing(item: Readonly<Item>) {
+  return item.kind === 'key' ? 0 : (item.fieldHeal ?? item.heal)
+}
+/** @brief 战斗菜单与战斗指令校验采用相同的可用目录。 */
+export function battleItem(item: Readonly<Item>) {
+  return item.kind !== 'key' && !!(item.heal || item.tp || item.cleanse)
+}
+
 /** @brief 探索与战斗使用同一套物品目录校验。 */
 export function copyItem(item: Item): Item {
   requireStat(
@@ -14,12 +23,13 @@ export function copyItem(item: Item): Item {
       (item.pocketOnly === undefined || typeof item.pocketOnly === 'boolean') &&
       (item.hint === undefined || typeof item.hint === 'string') &&
       integer(item.heal) &&
+      (item.fieldHeal === undefined || integer(item.fieldHeal)) &&
       integer(item.tp ?? 0, 0, 100) &&
       (item.kind === 'key'
-        ? !item.heal && !item.tp && !item.cleanse && !item.reviveOnly
+        ? item.fieldHeal === undefined && !item.heal && !item.tp && !item.cleanse && !item.reviveOnly
         : (item.kind === undefined || item.kind === 'supply') &&
-          !!(item.heal || item.tp || item.cleanse)) &&
-      (!item.reviveOnly || item.heal > 0),
+          (battleItem(item) || fieldHealing(item) > 0)) &&
+      (!item.reviveOnly || item.heal > 0 || (!battleItem(item) && fieldHealing(item) > 0)),
     item.name,
   )
   return { ...item }

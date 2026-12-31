@@ -1,4 +1,6 @@
 /** @file 探索菜单物品与交易行。始终使用目录下标，作者可经 game.panels 按稳定 key 重排。 */
+import { fieldHint } from './item-hint.ts'
+import { fieldHealing } from '../engine/index.ts'
 import type { Game, PanelEntry, Text, Shop } from '../engine/index.ts'
 import { sfx, type Cue } from './audio.ts'
 import { storageBox } from './storage/box.ts'
@@ -13,13 +15,14 @@ export function supplyRows(g: Game, select: (item: number) => void, report: Acti
     pending = Math.min(Number.MAX_SAFE_INTEGER, pending + g.stock.pending(i))
     if (p.kind === 'key' && !p.count) continue
     const key = p.kind === 'key'
+    const heal = fieldHealing(p)
     if (!p.count && g.project.inventory) continue
     rows.push({
       key: 'item/' + i,
       label: tr.resolve(p.name),
       quantity: p.count,
-      meta: key ? tr.t('storage.key') : p.heal ? 'HP +' + p.heal : tr.t('bag.combat'),
-      hint: p.hint,
+      meta: key ? tr.t('storage.key') : heal ? 'HP +' + heal : tr.t('bag.combat'),
+      hint: fieldHint(tr, p),
       muted: !p.count,
       accept: (ui) => {
         if (key) {
@@ -27,7 +30,7 @@ export function supplyRows(g: Game, select: (item: number) => void, report: Acti
           sfx('ok')
           return
         }
-        if (!p.count || !p.heal) {
+        if (!p.count || !heal) {
           report(false, '', 'error')
           return
         }
@@ -65,7 +68,13 @@ export function marketRows(g: Game, shop: Shop, buy: boolean, report: Action): P
       key: kind + '/' + i,
       label: tr.resolve(thing.name),
       quantity: count,
-      hint: full ? '@storage.noSpace' : delivery?.storage ? '@storage.send' : thing.hint,
+      hint: full
+        ? '@storage.noSpace'
+        : delivery?.storage
+          ? '@storage.send'
+          : 'item' in p
+            ? fieldHint(tr, g.bag[p.item])
+            : thing.hint,
       disabled: price === undefined,
       muted: price === undefined || (buy ? full || g.gold < price : !count),
       meta: price === undefined ? '@storage.noSale' : price + ' G',

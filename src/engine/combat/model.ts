@@ -257,8 +257,10 @@ export interface Item {
   /** @brief 道具说明，支持 @词条。 */
   hint?: string
   count: number
-  /** @brief 纯 TP 或净化道具设为 0。 */
+  /** @brief 战斗回复量。纯 TP、净化或仅地图使用的道具设为 0。 */
   heal: number
+  /** @brief 探索时回复量。省略沿用 heal，显式 0 表示不能在地图上治疗。 */
+  fieldHeal?: number
   all?: boolean
   reviveOnly?: boolean
   cleanse?: boolean

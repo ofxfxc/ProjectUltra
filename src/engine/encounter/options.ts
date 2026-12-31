@@ -1,5 +1,5 @@
 import { describeEffect, describeItem } from '../combat/description.ts'
-import { type ActObstacle, type Combat, allyEffect, departureSeal } from '../combat.ts'
+import { type ActObstacle, type Combat, battleItem, allyEffect, departureSeal } from '../combat.ts'
 import type { Text } from '../i18n.ts'
 import type { Option } from './model.ts'
 export const actions = ['attack', 'act', 'magic', 'item', 'spare', 'defend'] as const
@@ -132,7 +132,7 @@ export function options(
           s.cost + ' TP · ' + ((s.hint && tr.resolve(s.hint).trim()) || describeEffect(tr, s.effect)),
       }))
     return b.items.flatMap((s, id) =>
-      s.kind === 'key'
+      !battleItem(s)
         ? []
         : [
             {
