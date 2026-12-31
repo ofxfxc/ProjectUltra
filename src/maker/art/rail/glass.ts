@@ -17,8 +17,8 @@ import {
   bay,
   reef,
   sky,
+  sw,
 } from './ink.ts'
-
 export function glass(p: Pixel, lit: boolean) {
   if (!lit) {
     disc(p, 0, 0, 15, steel, indigo, steel, bay, navy, ink)
@@ -41,4 +41,18 @@ export function glass(p: Pixel, lit: boolean) {
   }
   disc(p, 0, 0, 9, gold, glow, cream)
   crest(p, 0, 0, rust, amber)
+}
+export function shimmer(p: Pixel, k: number) {
+  const n = Number(k >= 5)
+  p.star(17, -81, 2 + n, glow)
+  p.star(-14, -57, 1 + Number(k < 4), cream)
+  p.star(-25, -76, 1 + Number(k === 2), amber)
+  for (let i = 0; i < 6; i++) {
+    const t = (k + i * 3) % 8
+    const dx = 16 + t * 5
+    const x = i % 2 ? dx : -dx
+    const y = [-86, -88, -61, -72, -64, -71][i] + sw[t]
+    p.rect(x, y, 2, 1, t < 4 ? cream : gold)
+    if (t < 3) p.line(x, y, x + (i % 2 ? 3 : -3), y, glow)
+  }
 }

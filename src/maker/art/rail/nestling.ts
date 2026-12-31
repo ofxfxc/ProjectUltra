@@ -21,7 +21,6 @@ import {
   sw,
   cycle,
 } from './ink.ts'
-
 function head(p: Pixel, k: number) {
   p.oval(0, -5, 5, 5, ink)
   p.oval(0, -5, 4, 4, bay)
@@ -81,21 +80,10 @@ function perch(p: Pixel, k: number) {
   p.rect(-2, 0, 2, 1, amber)
   p.rect(2, 0, 2, 1, gold)
 }
-export function arrivals(p: Pixel, k: number) {
+export function arrivals(p: Pixel, k: number, count = 4) {
   for (const [i, x] of [-68, -42, 42, 68].entries()) {
+    if ([0, 2, 3, 1][i] >= count) continue
     at(p, x, -12, () => perch(p, (k + 5 * i) % 8), i % 2 === 1)
-  }
-  const n = Number(k >= 5)
-  p.star(17, -81, 2 + n, glow)
-  p.star(-14, -57, 1 + Number(k < 4), cream)
-  p.star(-25, -76, 1 + Number(k === 2), amber)
-  for (let i = 0; i < 6; i++) {
-    const t = (k + i * 3) % 8
-    const dx = 16 + t * 5
-    const x = i % 2 ? dx : -dx
-    const y = [-86, -88, -61, -72, -64, -71][i] + sw[t]
-    p.rect(x, y, 2, 1, t < 4 ? cream : gold)
-    if (t < 3) p.line(x, y, x + (i % 2 ? 3 : -3), y, glow)
   }
 }
 export const migrant = () =>
@@ -112,16 +100,17 @@ export const migrant = () =>
     },
     { idle: [cycle, 13], perch: [cycle.map((x) => 8 + x), 6] },
   )
+const settle = [8, 9, 10, ...cycle, ...cycle, ...cycle, ...cycle]
 export const roost = () =>
   sheet(
     {
       w: 172,
-      h: 104,
-      count: 8,
+      h: 32,
+      count: 11,
       columns: 4,
       paint(p, n) {
-        at(p, 86, 104, () => arrivals(p, n))
+        at(p, 86, 32, () => arrivals(p, n < 8 ? n : 0, n < 8 ? 4 : n - 7))
       },
     },
-    { idle: [cycle, 7] },
+    { idle: [cycle, 7], land: [settle, 10, false] },
   )

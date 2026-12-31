@@ -1,6 +1,7 @@
 /** @file 暮燕号旧站房。铜绿雨檐、钟楼改成的灯塔和缺了一角的站号牌。 */
 import {
   type Pixel,
+  cycle,
   sheet,
   box,
   tile,
@@ -27,7 +28,7 @@ import {
   blue,
 } from './ink.ts'
 
-import { glass } from './glass.ts'
+import { glass, shimmer } from './glass.ts'
 import { sill } from './sill.ts'
 
 function eaves(p: Pixel, lit: boolean) {
@@ -154,10 +155,14 @@ export const halt = () =>
     {
       w: 192,
       h: 116,
-      count: 2,
+      count: 9,
+      columns: 3,
       paint(p, n) {
-        at(p, 96, 116, () => building(p, !!n))
+        at(p, 96, 116, () => {
+          building(p, !!n)
+          if (n) shimmer(p, n - 1)
+        })
       },
     },
-    { idle: [[0], 1], on: [[1], 1] },
+    { idle: [[0], 1], on: [cycle.map((k) => k + 1), 8] },
   )
