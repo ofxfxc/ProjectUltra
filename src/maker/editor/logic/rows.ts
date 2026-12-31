@@ -6,6 +6,7 @@ import { el } from '../dom.ts'
 import { Controls, keycap, part } from './controls.ts'
 import type { RuleBook } from './book.ts'
 import { canMake, makeTest, makeOrder } from './choices.ts'
+import { messageField } from './topics.ts'
 import { parameters } from './arguments.ts'
 
 type Section = 'tests' | 'actions'
@@ -110,12 +111,18 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     })
   }
   top.append(group)
-  parameters(fields, s, item, (data, group) => {
-    b.edit((r) => Object.assign(r[section][i], data), group)
-    if ('stock' in data) return ui.form()
-    if (!action && 'actor' in data) ui.inspect(i, false)
-    ui.preview()
-  })
+  parameters(
+    fields,
+    s,
+    item,
+    (data, group) => {
+      b.edit((r) => Object.assign(r[section][i], data), group)
+      if ('stock' in data) return ui.form()
+      if (!action && 'actor' in data) ui.inspect(i, false)
+      ui.preview()
+    },
+    b.rows,
+  )
   if (item.type === 'gesture') {
     const group = part('div', 'logic-motion')
     const label = tr('gesture.preview')
@@ -161,6 +168,41 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
   }
   host.append(top)
   if (box.childElementCount) host.append(box)
+  if ('phase' in item) {
+    const details = part('details', 'logic-replies')
+    details.id = prefix + '-result'
+    details.open = !!(item.onDone || item.onFail)
+    const body = part('div', 'logic-settings')
+    const replies = fields.child(body)
+    const names = b.rows.flatMap((r) =>
+      r.tests.flatMap((t) =>
+        t.type === 'heard' && t.topic.startsWith('msg.') ? [t.topic.slice(4)] : [],
+      ),
+    )
+    for (const k of ['onDone', 'onFail'] as const) {
+      const field = messageField(
+        replies,
+        s,
+        item[k] ?? '',
+        (v, g) => {
+          b.edit((r) => {
+            if (v) r.actions[i][k] = v
+            else delete r.actions[i][k]
+          }, g)
+          ui.preview()
+        },
+        true,
+        k,
+      )
+      field.suggest(names)
+    }
+    details.append(
+      part('summary', '', tr('logic.outcome')),
+      body,
+      part('small', '', tr('logic.outHint')),
+    )
+    host.append(details)
+  }
   return host
 }
 

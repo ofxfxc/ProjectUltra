@@ -71,7 +71,13 @@ function area(c: Controls, s: Session, row: Extract<Fact, { type: 'area' }>, cha
 }
 
 /** @brief 列表中的引用使用稳定标识，翻译与标题变化不影响保存值。 */
-export function parameters(c: Controls, s: Session, item: Fact | Order, change: Change) {
+export function parameters(
+  c: Controls,
+  s: Session,
+  item: Fact | Order,
+  change: Change,
+  rules = s.page.logic,
+) {
   const { tr, page } = s
   if (forCompanion(item) && (seatCount(s.draft) !== 2 || (item.ally ?? 1) !== 1))
     c.select(
@@ -236,7 +242,7 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       messageField(c, s, item.name, (name, g) => change({ name }, g))
       return
     case 'heard': {
-      const tip = eventField(c, s, item, (topic, g) => change({ topic }, g))
+      const tip = eventField(c, s, item, (topic, g) => change({ topic }, g), rules)
       c.number('within', tr('logic.within'), item.within, [0, limits.ms], (within, g) =>
         change({ within }, g),
       )

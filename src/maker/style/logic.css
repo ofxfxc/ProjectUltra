@@ -567,3 +567,24 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+
+.logic-replies {
+  min-width: 0;
+  color: var(--dim);
+  font-size: 0.88rem;
+}
+.logic-replies summary {
+  cursor: pointer;
+  min-height: 26px;
+  line-height: 26px;
+}
+.logic-replies[open] summary {
+  color: var(--a);
+  margin-bottom: 6px;
+}
+.logic-replies small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}

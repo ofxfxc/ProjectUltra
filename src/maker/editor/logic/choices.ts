@@ -73,6 +73,12 @@ function mobile(page: District, actor?: string) {
   return actor && rows.includes(actor) ? actor : rows[0]
 }
 export function makeOrder(page: District, type: OrderKind, old?: Order, channel: Channel = 'A'): Order {
+  const next = nextOrder(page, type, old, channel)
+  if (old?.onDone) next.onDone = old.onDone
+  if (old?.onFail) next.onFail = old.onFail
+  return next
+}
+function nextOrder(page: District, type: OrderKind, old: Order | undefined, channel: Channel): Order {
   const target = old && 'ally' in old && old.ally ? { ally: old.ally } : {}
   const phase = old?.phase ?? 'enter'
   const actor = mobile(page, old && 'actor' in old ? old.actor : undefined)

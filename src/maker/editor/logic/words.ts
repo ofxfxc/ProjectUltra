@@ -2,6 +2,14 @@
 import { gestureWords } from './gesture-words.ts'
 export const logicWords = {
   ...gestureWords,
+  'logic.outcome': ['根据结果发送消息', 'Send a message on result', '結果でメッセージを送る'],
+  'logic.onDone': ['成功时', 'On success', '成功した時'],
+  'logic.onFail': ['失败或取消时', 'If blocked or cancelled', '失敗・中止した時'],
+  'logic.outHint': [
+    '留空不发。其他事件可用「刚发生的事件」接收。移动成功表示对象已接单，到达需另查行程或路标。',
+    'Leave blank for none. Listen with a recent event condition. A move succeeds when accepted. Check progress or a cue for arrival.',
+    '空欄なら送信しません。「直近のイベント」で受信します。移動は指示を受けた時点で成功します。到着は移動状況や合図で確認します。',
+  ],
   'logic.destination': ['目标机位', 'Destination shot', '切り替え先'],
   'logic.transition': ['转场方式', 'Transition', '切り替え方'],
   'logic.whenShot': ['判定时间', 'Check when', '判定時点'],

@@ -7,7 +7,7 @@ import {
   type Builtin,
   type Topic,
 } from '../../project/logic/topics.ts'
-import type { Fact } from '../../project/logic/model.ts'
+import type { Fact, RoomRule } from '../../project/logic/model.ts'
 import type { Session } from '../state.ts'
 import type { Label } from '../labels.ts'
 import { hint } from '../dom.ts'
@@ -27,6 +27,7 @@ export function messageField(
   name: string,
   save: (v: string, group: string) => void,
   optional = false,
+  key: 'name' | 'onDone' | 'onFail' = 'name',
 ) {
   const node = part('input')
   node.value = name
@@ -34,7 +35,12 @@ export function messageField(
   node.spellcheck = false
   hint(node, s.tr('logic.msgHint'))
   let current = name
-  const label = c.add('name', s.tr(optional ? 'gesture.cue' : 'logic.msgName'), node, 'logic-ref')
+  const label = c.add(
+    key,
+    s.tr(key === 'name' ? (optional ? 'gesture.cue' : 'logic.msgName') : `logic.${key}`),
+    node,
+    'logic-ref',
+  )
   const apply = () => {
     const text = node.value.normalize('NFC')
     const ok = isName(text) || (optional && text === '')
@@ -65,7 +71,8 @@ export function messageField(
         .slice(0, 150)
         .map((v) => new Option(v, v)),
     )
-    label.querySelector('span')!.textContent = s.tr(marker ? 'logic.markerName' : 'logic.msgName')
+    if (key === 'name')
+      label.querySelector('span')!.textContent = s.tr(marker ? 'logic.markerName' : 'logic.msgName')
   }
   return { label, read: () => current, suggest }
 }
@@ -75,6 +82,7 @@ export function eventField(
   s: Session,
   row: Extract<Fact, { type: 'heard' }>,
   change: (topic: Topic, group?: string) => void,
+  rules: readonly RoomRule[] = s.page.logic ?? [],
 ) {
   const kind = row.topic.startsWith('msg.')
     ? 'message'
@@ -105,8 +113,12 @@ export function eventField(
     if (v === 'marker') field.suggest(names(), true)
     else
       field.suggest(
-        (s.page.logic ?? []).flatMap((r) =>
-          r.actions.flatMap((a) => (a.type === 'broadcast' ? [a.name] : [])),
+        rules.flatMap((r) =>
+          r.actions.flatMap((a) => [
+            a.type === 'broadcast' ? a.name : '',
+            a.onDone ?? '',
+            a.onFail ?? '',
+          ]),
         ),
       )
   }
