@@ -12,7 +12,7 @@
 
 ## 创作校验　`project-ultra/author`
 
-[`ArtBinding`](#author-ArtBinding) · [`ArtBook`](#author-ArtBook) · [`ArtOutput`](#author-ArtOutput) · [`ArtRoute`](#author-ArtRoute) · [`ArtSource`](#author-ArtSource) · [`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`Raster`](#author-Raster) · [`ReviewOptions`](#author-ReviewOptions) · [`SpriteAsset`](#author-SpriteAsset) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`artBytes`](#author-artBytes) · [`artLimits`](#author-artLimits) · [`assertInput`](#author-assertInput) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`copyBinding`](#author-copyBinding) · [`createSpriteAsset`](#author-createSpriteAsset) · [`decodePng`](#author-decodePng) · [`decodeQoi`](#author-decodeQoi) · [`encodePng`](#author-encodePng) · [`encodeQoi`](#author-encodeQoi) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`inputChoice`](#author-inputChoice) · [`inputInteger`](#author-inputInteger) · [`inputObject`](#author-inputObject) · [`readArtBook`](#author-readArtBook) · [`readSpriteAsset`](#author-readSpriteAsset) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`reviseSprite`](#author-reviseSprite) · [`routeLimits`](#author-routeLimits) · [`spriteLimits`](#author-spriteLimits) · [`spritePixels`](#author-spritePixels) · [`validateProject`](#author-validateProject)
+[`ArtBinding`](#author-ArtBinding) · [`ArtBook`](#author-ArtBook) · [`ArtOutput`](#author-ArtOutput) · [`ArtRoute`](#author-ArtRoute) · [`ArtSource`](#author-ArtSource) · [`CheckOptions`](#author-CheckOptions) · [`ProjectReport`](#author-ProjectReport) · [`Raster`](#author-Raster) · [`ReviewOptions`](#author-ReviewOptions) · [`SpriteAsset`](#author-SpriteAsset) · [`TransferOptions`](#author-TransferOptions) · [`TranslationFile`](#author-TranslationFile) · [`TranslationIssue`](#author-TranslationIssue) · [`WaveReview`](#author-WaveReview) · [`WaveTransfer`](#author-WaveTransfer) · [`artBytes`](#author-artBytes) · [`artLimits`](#author-artLimits) · [`assertInput`](#author-assertInput) · [`assertProject`](#author-assertProject) · [`checkCatalogs`](#author-checkCatalogs) · [`copyBinding`](#author-copyBinding) · [`createSpriteAsset`](#author-createSpriteAsset) · [`decodePng`](#author-decodePng) · [`decodeQoi`](#author-decodeQoi) · [`encodePng`](#author-encodePng) · [`encodeQoi`](#author-encodeQoi) · [`exportTranslation`](#author-exportTranslation) · [`importAseprite`](#author-importAseprite) · [`inputChoice`](#author-inputChoice) · [`inputInteger`](#author-inputInteger) · [`inputObject`](#author-inputObject) · [`readArtBook`](#author-readArtBook) · [`readSpriteAsset`](#author-readSpriteAsset) · [`readTranslation`](#author-readTranslation) · [`reviewWave`](#author-reviewWave) · [`reviseSprite`](#author-reviseSprite) · [`routeLimits`](#author-routeLimits) · [`spriteLimits`](#author-spriteLimits) · [`spritePixels`](#author-spritePixels) · [`transferWave`](#author-transferWave) · [`validateProject`](#author-validateProject)
 
 ## 弹幕时间轴　`project-ultra/chart`
 
@@ -669,6 +669,83 @@ export const routeLimits: Readonly<{
     readonly outputs: 8;
     readonly length: 80;
 }>;
+```
+
+## [src/author/transfer.ts](../src/author/transfer.ts)
+
+<a id="author-TransferOptions"></a>
+
+### `TransferOptions`
+
+来自 `project-ultra/author`
+
+只有调用者可以指定目标及扩展。文件不参与选择代码。
+
+```ts
+export interface TransferOptions {
+  encounter?: string;
+  wave?: number;
+  sourceExtensions?: readonly Plugin[];
+  targetExtensions?: readonly Plugin[];
+  idleFrames?: number;
+}
+```
+
+#### `encounter`
+
+目标遭遇。省略时沿用来源的编号。
+
+#### `wave`
+
+接收波次的零基序号。
+
+#### `sourceExtensions`
+
+只为校验原始输入安装的可信扩展。
+
+#### `targetExtensions`
+
+只在实录时安装的目标扩展。
+
+#### `idleFrames`
+
+目标场较长时，最多补多少帧的松键输入。默认 0。未完成的源片段一律不补帧。
+
+<a id="author-WaveTransfer"></a>
+
+### `WaveTransfer`
+
+来自 `project-ultra/author`
+
+原摘要不符时只报告源场结果，不执行目标场。
+
+```ts
+export interface WaveTransfer {
+  source: WaveReview;
+  tape?: WaveTape;
+}
+```
+
+#### `tape`
+
+目标场实际接受的输入和新摘要。这里的命中与擦弹可能不同。
+
+<a id="author-transferWave"></a>
+
+### `transferWave`
+
+来自 `project-ultra/author`
+
+验证一份原始练习，再把已知按键与指针依序送入另一个全新的练习场。
+
+不复制接触事件、增益和无伤判定。目标提前结束时截断输入，目标尚未结束时允许保留短片段。
+- 参数 `source`　产生原始记录的本地工程。
+- 参数 `input`　传给 reviewWave 的数据。
+- 参数 `target`　目标工程，不会修改运行中的游戏。
+- 参数 `options`　目标波次、可信扩展和可选的空闲输入预算。
+
+```ts
+export function transferWave(source: Project, input: unknown, target: Project, options?: TransferOptions): WaveTransfer;
 ```
 
 ## [src/author/translation.ts](../src/author/translation.ts)
@@ -22707,6 +22784,9 @@ export function pluginKit(): Readonly<{
         fair: 108;
         clatter: 174;
         ascent: 138;
+        duskwing: 116;
+        punchcard: 162;
+        homebound: 82;
     }>;
     voiceBank: import("./index.ts").VoiceBank;
     voicePCM: typeof voicePCM;
@@ -23066,6 +23146,9 @@ export const tempo: Readonly<{
     fair: 108;
     clatter: 174;
     ascent: 138;
+    duskwing: 116;
+    punchcard: 162;
+    homebound: 82;
 }>;
 ```
 
