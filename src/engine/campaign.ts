@@ -2,6 +2,14 @@
 import type { GameScope } from './events/game-events.ts'
 import { Transactions } from './transactions.ts'
 import type { Hero, Item } from './combat.ts'
+import {
+  exchangeTerms,
+  planExchange,
+  samePlacement,
+  type Exchange,
+  type ExchangeReceipt,
+} from './exchange.ts'
+export type { Exchange, ExchangeReceipt, ResourceLine } from './exchange.ts'
 import { CatalogOrder } from './catalog.ts'
 import { copyItem } from './combat/rules.ts'
 import { StockLedger, type InventoryOptions, type ItemStock } from './stock.ts'
@@ -417,6 +425,35 @@ export abstract class Campaign {
       (r.gear !== undefined && !index(r.gear, this.catalog))
     )
       throw new RangeError('剧情奖励无效')
+  }
+
+  /** @brief 预览整笔交换的去向。资源、余量或目录编号不合法时返回 undefined。不会发出交易事件。 */
+  previewExchange(value: Exchange): ExchangeReceipt | undefined {
+    if (this.locked) return
+    const terms = exchangeTerms(this, value)
+    return terms && planExchange(this, this.ledger, terms)?.receipt
+  }
+
+  /** @brief 一次成交多项消耗和产物。可用来制作材料合成、钥匙换票或有代价的剧情分支。
+   * @return 只有全部提交时返回 true。拦截、支付不足、容量变化和数值溢出都不会部分入账。
+   */
+  exchange(value: Exchange): boolean {
+    const receipt = this.previewExchange(value)
+    if (!receipt) return false
+    return this.transactions.apply(this, { kind: 'exchange', receipt }, () => {
+      if (this.locked) return false
+      const next = planExchange(this, this.ledger, receipt)
+      if (!next || !samePlacement(receipt, next.receipt)) return false
+      this.account.gold = next.gold
+      next.gear.forEach((count, i) => {
+        this.account.gear[i] = count
+      })
+      next.pocket.forEach((count, i) => {
+        this.bag[i].count = count
+      })
+      this.ledger.load(next.storage, next.pending)
+      return true
+    })
   }
 
   /** @brief 向当前队伍发放一份奖励。战斗中应在获胜剧本或返回世界后结算。 */

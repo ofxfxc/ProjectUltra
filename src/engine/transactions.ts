@@ -1,4 +1,5 @@
 /** @file 不依赖界面的资源结算与可撤销报价。 */
+import type { ExchangeReceipt } from './exchange.ts'
 import type { ItemPlacement } from './stock.ts'
 import type { Campaign, Product, Reward, Shop, Slot } from './campaign.ts'
 import type { GameScope } from './events/game-events.ts'
@@ -21,6 +22,7 @@ export type Transaction = Readonly<
       product: Readonly<Product>
       placement?: ItemPlacement
     }
+  | { kind: 'exchange'; receipt: ExchangeReceipt }
   | { kind: 'heal'; price: number }
   | { kind: 'use'; item: number; hero: number }
   | { kind: 'equip' | 'unequip'; hero: number; gear: number; slot: Slot; previous?: number }

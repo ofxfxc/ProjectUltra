@@ -195,6 +195,13 @@ export class StockLedger {
       return true
     })
   }
+  /** @internal 只在批量结算时创建工作副本。不能透过副本向宿主提交交易。 */
+  copy() {
+    const bag = this.bag.map((item) => ({ ...item }))
+    const book = new StockLedger(bag, this.rules, () => false)
+    book.load(this.reserve, this.due)
+    return { bag, book }
+  }
   snapshot() {
     return {
       ...(this.rules.storage ? { storage: this.reserve.slice() } : {}),
