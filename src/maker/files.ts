@@ -2,6 +2,7 @@
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
+import { crewPhrases, playingCrew } from './project/crew/publish.ts'
 import { actPhrases } from './project/act-set.ts'
 import { members, foeFields, castRules, verse } from './project/members.ts'
 import { districts, maxRooms, scenery } from './project/atlas.ts'
@@ -45,12 +46,14 @@ function chartSpace(d: Draft) {
 function castSpace(d: Draft) {
   const overlays = d.tactics?.rules.flatMap((r) => (r.look ? [r.look] : []))
   if (
+    !d.crew &&
     !d.lineups &&
     !members(d).some(({ role }) => role.actSet || role.tactics?.rules.some((r) => r.look))
   )
     return d.foes?.length ? extraLimit : 0
   const bytes = strToU8(
     JSON.stringify({
+      crew: d.crew,
       lineups: d.lineups,
       foes: d.foes,
       actSet: d.actSet,
@@ -145,6 +148,10 @@ export function issue(d: Draft):
         | Field
         | 'actBook.action'
         | 'actBook.status'
+        | 'crew.memberName'
+        | 'crew.spellName'
+        | 'crew.spellHint'
+        | 'crew.statusName'
         | 'actBook.hint'
         | 'actBook.lockedHint'
         | 'actBook.message'
@@ -170,6 +177,12 @@ export function issue(d: Draft):
       }
   }
   for (const locale of d.multilingual ? languages : [d.locale]) {
+    if (d.crew)
+      for (const { key, id, words, needed } of crewPhrases(playingCrew(d.crew))) {
+        const value = words[locale]
+        const reason = needed && !value.trim() ? 'empty' : /[{}]/.test(value) ? 'braces' : undefined
+        if (reason) return { locale, key, actIndex: id - 1, reason }
+      }
     for (const group of d.lineups ?? [])
       if (/[{}]/.test(group.flavor?.[locale] ?? ''))
         return { locale, battle: group.id, key: 'flavor', reason: 'braces' }
@@ -182,6 +195,7 @@ export function issue(d: Draft):
       }
     }
     for (const key of fields) {
+      if (key === 'friend' && d.crew?.count === 1) continue
       if (d.actSet && (key === 'dance' || key === 'sing')) continue
       const value = d.lines[locale][key]
       if (!value.trim()) return { locale, key, reason: 'empty' }
@@ -238,6 +252,11 @@ export function issue(d: Draft):
 /** @brief 单语发行时，未勾选的译文可能包含私稿，不能进入分发给玩家的页面。 */
 function publicDraft(d: Draft) {
   const copy = readDraft(d)
+  if (copy.crew) {
+    copy.crew = playingCrew(copy.crew)
+    if (copy.crew.count === 1)
+      for (const tag of languages) copy.lines[tag].friend = starterLines(tag).friend
+  }
   for (const p of scenery(copy)) if (p.act !== 'talk') delete p.speech
   // 未分配的草图只保留在编辑稿里。
   if (copy.art) {
@@ -260,6 +279,7 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
+      if (copy.crew) for (const part of crewPhrases(copy.crew)) part.words[tag] = ''
       for (const name of Object.values(copy.channelNames ?? {})) name[tag] = ''
       for (const group of copy.lineups ?? []) {
         if (group.name) group.name[tag] = ''
