@@ -94,3 +94,28 @@ test('预演可分别查看状态、疲惫、安眠与冰封，不借用另一�
   assert.equal(ice.forecast().enemies[0].outcome, 'frozen')
   ice.dispose()
 })
+test('只写一份说明时，其他语言仍能列出群体净化与解除的状态名', () => {
+  const d = fresh(),
+    b = new CrewBook(d)
+  b.addStatus()
+  b.addSpell()
+  b.side('party')
+  b.editSpell((s) => {
+    s.cleanse = true
+    s.dispel = 1
+    s.all = true
+    s.hint = { 'zh-CN': '收起纸甲', en: '', ja: ' ' }
+  })
+  for (const [locale, phrase] of [
+    ['zh-CN', '收起纸甲'],
+    ['en', 'Remove Paper armor'],
+    ['ja', '紙の鎧を解除'],
+  ]) {
+    const t = new CrewTrial(d, b, { ...defaults, locale, aim: false })
+    const hint = t.battle.options[t.battle.cursor].hint
+    assert.ok(hint.includes(phrase), hint)
+    if (locale === 'en') assert.match(hint, /Cleanse/)
+    assert.doesNotMatch(hint, /crew-state/)
+    t.dispose()
+  }
+})

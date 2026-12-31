@@ -130,20 +130,21 @@ export function options(
         hint:
           s.cost +
           ' TP · ' +
-          (s.hint
-            ? tr.resolve(s.hint)
-            : [
-                s.effect.all ? tr.t('hint.all') : '',
-                s.effect.heal ? tr.t('hint.heal', { amount: s.effect.heal }) : '',
-                s.effect.damage ? tr.t('hint.damage', { amount: s.effect.damage }) : '',
-                s.effect.mercy ? tr.t('hint.mercy', { amount: s.effect.mercy }) : '',
-                s.effect.fatigue ? tr.t('hint.fatigue', { amount: s.effect.fatigue }) : '',
-                s.effect.freeze ? tr.t('hint.freeze') : '',
-                s.effect.pacify ? tr.t('hint.pacify') : '',
-                s.effect.status ? tr.resolve(s.effect.status.name) : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')),
+          ((s.hint && tr.resolve(s.hint).trim()) ||
+            [
+              s.effect.all ? tr.t('hint.all') : '',
+              s.effect.heal ? tr.t('hint.heal', { amount: s.effect.heal }) : '',
+              s.effect.damage ? tr.t('hint.damage', { amount: s.effect.damage }) : '',
+              s.effect.mercy ? tr.t('hint.mercy', { amount: s.effect.mercy }) : '',
+              s.effect.fatigue ? tr.t('hint.fatigue', { amount: s.effect.fatigue }) : '',
+              s.effect.freeze ? tr.t('hint.freeze') : '',
+              s.effect.pacify ? tr.t('hint.pacify') : '',
+              s.effect.cleanse ? tr.t('hint.cleanse') : '',
+              s.effect.dispel ? tr.t('hint.dispel', { name: { key: s.effect.dispel } }) : '',
+              s.effect.status ? tr.resolve(s.effect.status.name) : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')),
       }))
     return b.items.map((s, id) => ({
       id,
