@@ -6,6 +6,7 @@ import type { NpcOrder, NpcOutcome, steering } from './steering.ts'
 import { sight, canSee } from './sight.ts'
 import type { Actor, NPC, Patrol, Point, Room } from './model.ts'
 import { touchesAlong, distance, facing, walkable } from './terrain.ts'
+import { npcContactRadius } from './body.ts'
 import { Navigation } from './navigation.ts'
 
 /** @brief 当前动作。search 是失去视线后的搜索，return 是脱离追击后回到巡逻路线。 */
@@ -281,18 +282,15 @@ class Agent {
   ) {
     const { a, spec, npc } = this
     const { chase } = spec
-    const radius =
-      order === undefined && a.journey?.plan.contact === false
-        ? 0
-        : (npc.touch ?? (chase && chase.contact !== false ? 22 : 0))
     let touch = false
     if (order === false) {
       this.stop()
       this.outcome = 'paused'
       return false
     }
+    const radius = npcContactRadius(npc, order === undefined ? a.journey?.plan.contact : order.contact)
     this.sample =
-      radius > 0 && order?.contact !== false
+      radius > 0
         ? (x, y, p) => {
             touch ||= touchesAlong(x, y, p, hero, radius, room)
           }

@@ -1,6 +1,8 @@
 /** @file 调试图层不修改任何碰撞判定。坐标以画布内的逻辑像素为准。 */
 import {
   canSee,
+  npcContactRadius,
+  objectBody,
   cursorPoint,
   sightArea,
   type World,
@@ -54,7 +56,8 @@ export function drawFieldGeometry(c: Ink, w: World, camera: Point = { x: 0, y: 0
   for (const n of w.npcs) {
     const a = w.agent(n.id)
     const chase = n.patrol?.chase
-    const r = n.touch ?? (chase ? 22 : 0)
+    const plan = a?.journey?.plan
+    const r = npcContactRadius(n, plan?.contact)
     if (n.zone) rect(c, n.zone, '#ffdd50')
     else {
       if (a && chase) {
@@ -65,15 +68,27 @@ export function drawFieldGeometry(c: Ink, w: World, camera: Point = { x: 0, y: 0
       }
       const route = n.patrol?.waypoints
       const home = room.npcs?.find((src) => src.id === n.id)
-      if (home && route?.length) {
+      if (plan?.mode === 'path' && a?.journey) {
+        const aim = plan.points[a.journey.index]
+        c.setLineDash([4, 4])
+        path(c, plan.points, '#c6abff', plan.finish === 'loop')
+        c.setLineDash([])
+        if (aim) {
+          path(c, [a, aim], '#fff8c9')
+          ring(c, aim, 4, '#c6abff')
+        }
+      } else if (!plan && home && route?.length) {
         c.setLineDash([3, 5])
         path(c, [home, ...route, home], '#fffb80')
         c.setLineDash([])
       }
       if (r) ring(c, n, r, '#fdec46')
-      if (!n.passable) rect(c, { x: n.x - 16, y: n.y - 9, w: 32, h: 18 }, '#fb8f7a')
+      if (!n.passable) {
+        const b = objectBody(n)
+        rect(c, { x: b.x - 7, y: b.y - 3, w: b.w + 14, h: b.h + 6 }, '#fb8f7a')
+      }
     }
-    const label = n.id + (a ? ' · ' + a.state : '')
+    const label = n.id + (a ? ' · ' + a.state : '') + (plan ? ' · ' + w.npcStatus(n.id) : '')
     c.lineWidth = 3
     c.strokeStyle = '#000'
     c.strokeText(label, n.x, n.y - 36)

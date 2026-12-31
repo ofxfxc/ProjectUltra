@@ -3,6 +3,12 @@ import type { NPC, Rect, Point } from './model.ts'
 
 export const base = { x: -9, y: -6, w: 18, h: 12 }
 
+/** @brief 物件的接触范围。显式半径优先，关闭计划接触时为零，和能否手动交谈无关。 */
+export function npcContactRadius(npc: Pick<NPC, 'touch' | 'patrol'>, contact = true): number {
+  const chase = npc.patrol?.chase
+  return contact ? (npc.touch ?? (chase && chase.contact !== false ? 22 : 0)) : 0
+}
+
 /** @brief 非空且有限。局部矩形可相对 NPC 脚底向任意方向平移。 */
 export function checkBody(r: Rect) {
   if (!r || ![r.x, r.y, r.w, r.h, r.x + r.w, r.y + r.h].every(Number.isFinite) || r.w <= 0 || r.h <= 0)
