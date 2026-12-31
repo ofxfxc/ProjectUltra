@@ -40,6 +40,10 @@ export const quay: Room = {
 - `auto: true` 会立即执行无选项事件。剧情奖励和 `passed` 要等玩家确认胜利才提交。若想先讲一句话，去掉 `auto` 并填入对白。
 - 没有 `waypoints` 时，角色在原地守望。路径会从最后一点返回出生点。`fov` 表示整个视角的度数。`alert` 给玩家反应时间。追击者丢失视线后会去最后看见玩家的位置搜索，超时返回巡逻。`world.agent('watch')` 可以读到 `patrol`、`alert`、`chase`、`search` 或 `return`，以及朝向、速度等运动数据。
 
+## 按事件接管一段行程
+
+用 `world.orderNpc` 给某位角色一串路点或一个跟随目标。到达、等待、失去目标和路被挡住时可以让别人接手。对话期间要看向玩家，可在 `patrol` 上加 `talk: 'hero'`，画笔读 `world.npcFacing(npc)`。完整示例见[从交班到追逐](ACTORS.md)。只接管一个物理步时用下面的 `npc:drive`。
+
 ## 预判一条路能不能走
 
 `world.navigation` 和巡逻员共用当前房间的生效地形。用 `walkable(point)` 查落点，`clear(from, to)` 查两点之间能否直走，`reachable(from, to)` 只判断能否绕行，`route(from, to)` 返回从下一步到终点的折线。原地返回一个点，出界、起终点被挡或无路时返回空数组。数组和点可以交给自己的行为树修改，内部路网不会被改动。

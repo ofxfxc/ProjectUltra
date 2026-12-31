@@ -39,6 +39,10 @@ const line: Line = {
 
 TypeScript 项目可给某一句 `Line` 设置 `layout: 'intercom'`。在 `Skin.dialogue` 的函数中读取 `line.layout`，返回 `{ dock: 'bottom', portraitSide: 'right', size: 20, choicesPerRow: 1 }`。自动停靠会优先避开 `focus` 里的屏幕区域，再比较 `avoid`。明确设置 `bounds.y` 时使用给定的位置。自绘按钮请使用同一个 `DialoguePanel.buttons`，这样触摸和显示能对齐。敌方头顶的发言由[气泡组件](BUBBLES.md)处理。
 
+## 不暂停地图的演出
+
+用[路线、手势和头顶标记](ACTORS.md)让角色一边赶路一边招手。`styles.depth` 可按实例修改局部姿势，`layers.actorMark` 单独画头顶组件。需要完整接管一场戏时，可以组合下面的时间轨道。
+
 ## 给角色一条动作轨道
 
 这个场景在码头上让一名队员跑近、跳起、落地转身，并在起跳时发出提示音。`ActorTrack` 的第二段在 0.6 秒开始。`Cutscene` 的音效轨与动作轨共享同一个起点。演出用到的几何和时间都在引擎侧，`drawWalker` 可以换成你的绘图函数。

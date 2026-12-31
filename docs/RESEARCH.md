@@ -45,6 +45,16 @@
 | `Animeliqite/DELTARUNE-Battle-Engine` · `cd511b6` | `objects/ui/Step_0.gml`、`Draw_0.gml`、`objects/soul/Step_0.gml`                                                                                                                                                                                                                                                                                                           | 与上一项目有相似的绘制结构，不能当作两份独立的规则证据。帧步长和输入回调分开测试。                                           |
 | `KristalTeam/Kristal` · `1331666`                 | [战斗 UI](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/battleui.lua)、[TP](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/tensionbar.lua)、`battle/bullet.lua`、`battle/enemybattler.lua`、`world/follower.lua`、`world/chaserenemy.lua` | 参考按实例分工、标志同时显示、擦弹与命中分流、受击生命周期、跟随历史和巡逻切换。这里由插件作用域、组件画笔和独立时间轴组合。 |
 
+### 一个标记为什么要量两次范围
+
+两份 GameMaker 战斗引擎的 `objects/ui/Draw_0.gml` 都把血条、斜线和数字分开画，一个按全局变量取值，另一个分别取各个角色的值。原始脚本的 TP 显示还区分了当前数值、追赶中的数值和待使用量。Kristal 的 `battleui.lua` 里，疲惫与饶恕可同时成立，图标位置跟着名字长度走。由此可以把**真实读数、状态、绘制和点击**拆开。战斗读数改变时通知一次，字形、指示器和色条则能重画多次。
+
+[选敌标记](BATTLE.md)会先量立绘的稳定占区，再量指示器整个摆动周期占用的空间。只看当前帧，边缘的指示器会反复跳边。把头部留白算成固定值，高帽和大翅膀又容易被遮住。现在导入的角色按图集、锚点和缩放取样，手绘角色也能直接提交自己的占区。
+
+### 巡逻被打断之后
+
+Kristal 的 [Character](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/world/character.lua) 可以转向、走到目标或走路径。[ChaserEnemy](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/world/chaserenemy.lua) 区分警觉、追逐、平时走动和返回路径。创作时还得知道「刚才在哪儿停的」和「哪个动作已经发生过」。这里每个角色分别保存路点索引、剩余停留时间、方向和追击记忆。路点与动画标记都带对象身份。可以用[船梯交班](ACTORS.md)检查追击、换场和读档有没有跳过或重复发出信号。
+
 ### 一颗子弹能触发多少件事
 
 `Deltarune-Source-Code` 的 `obj_dbulletcontroller` 按攻击 ID 调度。`scr_bullet_create` 和 `scr_bullet_inherit` 让弹体沿用伤害、擦弹等参数。`scr_monsterattackidcount` 会统计某个攻击 ID 对应的敌人。DanOlson 和 Animeliqite 的 `objects/attack_parent/Step_0.gml` 把接触、音效、表现和退场放在父对象里。Kristal 的 [Wave](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/wave.lua) 有攻击者查询、生成弹体与战斗框操作，[Bullet](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/bullet.lua) 能决定目标和擦弹回报。
