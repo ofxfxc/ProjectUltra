@@ -1,7 +1,6 @@
 /** @file 房间动作的可编辑点头、转体、受惊和头顶图形。没有输入、计时和绘制副作用。 */
 import type { Clip, Pose } from '../../../engine/index.ts'
-import { actorIcons } from '../../../player/effects/marks.ts'
-import type { LocalPose, FieldEffects } from '../../../player/effects/local-pose.ts'
+import { actorIcons, type LocalPose, type FieldEffects } from '../../../player/index.ts'
 import { readActor, integer, object, pick, valid } from '../schema.ts'
 import { messageName } from './topics.ts'
 

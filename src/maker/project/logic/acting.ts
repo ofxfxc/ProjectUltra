@@ -1,6 +1,6 @@
 /** @file 每人一条临时反应轨。作用域负责交接和卸载，关键帧事件在逻辑时钟中发出。 */
 import { PoseTrack, type World, type GameScope } from '../../../engine/index.ts'
-import { styles, type DepthContext } from '../../../player/styles.ts'
+import { styles, type DepthContext } from '../../../player/index.ts'
 import { object, valid } from '../schema.ts'
 import { gestureClip, gestureFrame, readGesture, type GestureOrder } from './gesture.ts'
 
