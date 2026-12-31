@@ -15,6 +15,7 @@ import {
   type Order,
 } from '../../project/logic/model.ts'
 import { journeyStates, motionRange, stopFacings } from '../../project/movement.ts'
+import { bodyMoves, signs, gestureLimits } from '../../project/logic/gesture.ts'
 import { steeringModes } from '../../project/logic/motion.ts'
 import { actors, movers, needsMotion } from '../../project/logic/references.ts'
 import { travelLimits } from '../../project/placement.ts'
@@ -112,6 +113,28 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       (v) => write(v === 'yes'),
     )
   switch (item.type) {
+    case 'gesture': {
+      c.select(
+        'move',
+        tr('gesture.move'),
+        bodyMoves,
+        item.move,
+        (v) => tr(`gesture.move.${v}`),
+        (move) => change({ move }),
+      )
+      c.select(
+        'sign',
+        tr('gesture.sign'),
+        signs,
+        item.sign,
+        (v) => tr(`gesture.sign.${v}`),
+        (sign) => change({ sign }),
+      )
+      for (const k of ['duration', 'strength', 'height', 'shift', 'size', 'at'] as const)
+        c.number(k, tr(`gesture.${k}`), item[k], gestureLimits[k], (v, g) => change({ [k]: v }, g))
+      messageField(c, s, item.cue, (cue, g) => change({ cue }, g), true)
+      return
+    }
     case 'journey':
       c.select(
         'state',

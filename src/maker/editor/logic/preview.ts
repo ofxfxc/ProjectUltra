@@ -14,6 +14,7 @@ import { actorName } from '../actor-name.ts'
 import type { RuleBook } from './book.ts'
 import type { Refresh } from './rows.ts'
 import { Sample } from './sample.ts'
+import { reactionPreview } from './reaction.ts'
 import { destination } from './destination.ts'
 import { simulate } from './simulate.ts'
 
@@ -25,6 +26,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   const probe = new Sample(game)
   const dest = destination(s, b)
   const canvas = el<HTMLCanvasElement>('logic-map')
+  const reaction = reactionPreview(s, b, game, canvas, signal, () => refresh())
   const background = document.createElement('canvas')
   background.width = canvas.width
   background.height = canvas.height
@@ -38,6 +40,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   options(target, actors(page), (id) => actorName(s, id))
   options(face, facings, (_, n) => tr(`door.${facings[n]}`))
   function refresh(scene = false) {
+    reaction.clear()
     if (scene) {
       const c = background.getContext('2d')!
       c.save()
@@ -217,5 +220,5 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     refresh()
     canvas.focus()
   }
-  return { refresh, inspect, mark }
+  return { refresh, inspect, mark, perform: reaction.show }
 }

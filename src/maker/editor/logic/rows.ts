@@ -17,6 +17,7 @@ export interface Refresh {
   /** @brief 在左侧显示一个条件的可视范围。 */
   inspect: (i: number, draw?: boolean) => void
   mark: (i: number) => void
+  perform: (i: number, n?: number) => void
 }
 
 function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number) {
@@ -113,6 +114,25 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     if (!action && 'actor' in data) ui.inspect(i, false)
     ui.preview()
   })
+  if (item.type === 'gesture') {
+    const group = part('div', 'logic-motion')
+    const label = tr('gesture.preview')
+    const play = keycap(label, label, () => ui.perform(i))
+    play.id = prefix + '-play'
+    play.setAttribute('aria-pressed', 'false')
+    const slider = part('input')
+    slider.id = prefix + '-seek'
+    slider.type = 'range'
+    slider.min = '0'
+    slider.max = '100'
+    slider.value = '0'
+    slider.setAttribute('aria-label', tr('gesture.timeline'))
+    slider.oninput = () => ui.perform(i, slider.valueAsNumber)
+    const percent = part('output', '', '0%')
+    percent.id = prefix + '-percent'
+    group.append(play, slider, percent)
+    box.append(group)
+  }
   if (item.type === 'heard') {
     const assumptions = part('div', 'logic-assume')
     const controls = fields.child(assumptions)

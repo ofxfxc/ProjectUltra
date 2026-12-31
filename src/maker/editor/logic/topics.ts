@@ -25,6 +25,7 @@ export function messageField(
   s: Session,
   name: string,
   save: (v: string, group: string) => void,
+  optional = false,
 ) {
   const node = part('input')
   node.value = name
@@ -32,10 +33,10 @@ export function messageField(
   node.spellcheck = false
   hint(node, s.tr('logic.msgHint'))
   let current = name
-  const label = c.add('name', s.tr('logic.msgName'), node, 'logic-ref')
+  const label = c.add('name', s.tr(optional ? 'gesture.cue' : 'logic.msgName'), node, 'logic-ref')
   const apply = () => {
     const text = node.value.normalize('NFC')
-    const ok = isName(text)
+    const ok = isName(text) || (optional && text === '')
     node.setAttribute('aria-invalid', String(!ok))
     if (ok && current !== text) {
       current = text
@@ -89,6 +90,8 @@ export function eventField(
         }
     }
     for (const p of s.page.paths ?? []) for (const v of p.points) if (v.cue) tags.add(v.cue)
+    for (const rule of s.page.logic ?? [])
+      for (const order of rule.actions) if (order.type === 'gesture' && order.cue) tags.add(order.cue)
     return tags
   }
   function display(v: (typeof choices)[number]) {

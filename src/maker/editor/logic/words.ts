@@ -1,5 +1,7 @@
 /** @file 房间事件编辑器的本地化用语。 */
+import { gestureWords } from './gesture-words.ts'
 export const logicWords = {
+  ...gestureWords,
   'logic.destination': ['目标机位', 'Destination shot', '切り替え先'],
   'logic.transition': ['转场方式', 'Transition', '切り替え方'],
   'logic.whenShot': ['判定时间', 'Check when', '判定時点'],

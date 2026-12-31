@@ -43,6 +43,7 @@ export function openLogic(s: Session, id?: string) {
     assumed: new Map(),
     preview: paint,
     mark: (i) => stage.mark(i),
+    perform: (i, n) => stage.perform(i, n),
     form,
     inspect(i, draw) {
       stage.inspect(i, draw)

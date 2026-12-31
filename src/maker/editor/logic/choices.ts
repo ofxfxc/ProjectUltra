@@ -1,4 +1,5 @@
 /** @file 事件类型之间切换时保留仍有意义的引用。没有目标的类型不可新建。 */
+import { newGesture } from '../../project/logic/gesture.ts'
 import { defaultName } from '../../project/logic/topics.ts'
 import type { District } from '../../project/atlas.ts'
 import type { Channel } from '../../project/signals.ts'
@@ -72,6 +73,8 @@ export function makeOrder(page: District, type: OrderKind, old?: Order, channel:
   const phase = old?.phase ?? 'enter'
   const actor = mobile(page, old && 'actor' in old ? old.actor : undefined)
   switch (type) {
+    case 'gesture':
+      return { phase, ...newGesture(old && 'actor' in old ? old.actor : '$hero') }
     case 'course':
       return { type, phase, actor, path: page.paths![0].id, watch: true }
     case 'go':

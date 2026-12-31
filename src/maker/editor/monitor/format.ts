@@ -11,6 +11,15 @@ import type { Session } from '../state.ts'
 
 function target(s: Session, a: Order) {
   switch (a.type) {
+    case 'gesture':
+      return [
+        actorName(s, a.actor),
+        s.tr(`gesture.move.${a.move}`),
+        s.tr(`gesture.sign.${a.sign}`),
+        a.cue,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     case 'course':
       return a.actor + ' → ' + a.path
     case 'follow':
