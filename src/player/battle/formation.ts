@@ -1,6 +1,7 @@
 /** @file 双方阵型。立绘、光标、伤害、攻击轨迹和气泡共用同一个采样结果。 */
 import type { Encounter, Point, Rect } from '../../engine/index.ts'
 import { styles } from '../styles.ts'
+import { costumeBounds } from '../wardrobe.ts'
 
 /** @brief 立绘中心与缩放。clearance 可指定左侧给身体让出的距离。 */
 export interface EnemyPlacement extends Point {
@@ -64,6 +65,35 @@ export function partyAnchor(count: number, slot: number): PartyPlacement {
   return { x, y: Math.round(156 + ((slot % 3) - (rows - 1) / 2) * 76), scale }
 }
 
+/**
+ * @brief 一列最多三人，取完整画幅预留进攻和跳跃空间。整列共用上限，换动作不改变人物大小。
+ * @details 高个子先下移脚底，仍超出时再等比缩小。换阵取新的在场编号，再交给作者的站位样式。
+ */
+function fitColumn(battle: Encounter, slots: readonly number[], slot: number, at: PartyPlacement) {
+  const first = slot - (slot % 3)
+  const rows = Math.min(3, slots.length - first)
+  if (!rows) return at
+  const start = partyAnchor(slots.length, first).y
+  const end = start + 76 * (rows - 1)
+  const room = rows === 3 ? 108 : rows === 2 ? 142 : 184
+  let scale = at.scale
+  let top = start
+  for (let j = 0; j < rows; j++) {
+    const i = slots[first + j]
+    const id = battle.combat.party[i]?.id ?? String(i)
+    const box = costumeBounds(battle.events, 'party/' + id, 'party')
+    if (!box) continue
+    const height = 12 - box.y
+    const baseline = rows === 1 ? room : room + ((end - room) * j) / (rows - 1)
+    if (height > 0) scale = Math.min(scale, (Math.floor(baseline) - 4) / height)
+    // 第 j 行的位置是首尾两行的线性插值。反推首行最小高度，不遗漏中间的大幅角色。
+    const t = rows === 1 ? 0 : j / (rows - 1)
+    if (t < 1) top = Math.min(room, Math.max(top, Math.ceil((height * scale + 4 - end * t) / (1 - t))))
+  }
+  const y = rows === 1 ? top : Math.round(top + ((end - top) * (slot - first)) / (rows - 1))
+  return { ...at, y, scale }
+}
+
 /** @brief 查询队员站位并应用样式。移动、受击和出招在此基础上叠加。 */
 export function partyPlacement(
   battle: Encounter,
@@ -73,7 +103,7 @@ export function partyPlacement(
 ): PartyPlacement {
   const slot = Math.max(0, slots.indexOf(index))
   const count = Math.max(1, slots.length)
-  const at = partyAnchor(count, slot)
+  const at = fitColumn(battle, slots, slot, partyAnchor(count, slot))
   return styles.party.resolve(
     battle.events,
     { ...at, x: at.x - Math.round(12 * entrance * entrance) },
