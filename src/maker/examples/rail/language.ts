@@ -43,9 +43,7 @@ const text = {
     '時報さんは最後の一分を握りしめている。',
   ),
   rain: t('过站铃', 'Passing bell', '通過ベル'),
-  dance: t('对表', 'Set watches', '時計を合わせる'),
-  sing: t('报站', 'Announce', 'アナウンス'),
-} satisfies Record<keyof Lines, Translation>
+} satisfies Record<Exclude<keyof Lines, 'dance' | 'sing'>, Translation>
 
 export const words = Object.fromEntries(
   languages.map((tag) => [
