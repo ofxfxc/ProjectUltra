@@ -82,6 +82,7 @@
 | --- | --- |
 | 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [158 个事件的触发时机与目标](docs/SIGNALS.md) |
 | 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.15.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
+| 给队伍编排合作行动 | [队伍与魔法](docs/CREW.md) · [路线、追击与交班](docs/ACTORS.md) |
 | 设计多场战斗与电影过场 | [散场以后](docs/FILM.md) · [行动条件、TP 与选敌界面](docs/BATTLE.md) |
 | 编排多间房的分支剧情 | [海底气象台](docs/WEATHER.md) · [批量改地图](docs/TILED.md#整本地图册) |
 | 替换形象，给帧加事件 | [角色、图集与演出](docs/ART.md) · [给能看见玩家的 NPC 安装招呼插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-salute.mjs) |

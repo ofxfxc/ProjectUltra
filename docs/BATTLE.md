@@ -97,6 +97,8 @@ export const beacon: EncounterSpec = {
 
 ## 指令与状态
 
+[队伍与魔法](CREW.md)演示如何把独立的技能表、擦弹加成和合作行动接入创作器与 TypeScript 工程。
+
 - **合作行动**　`by` 限定发起人，`helpers: ['miru']` 预留指定队友，`helpers: 'all'` 需要全队存活且空闲。`perform` 读当前角色、目标和上下文，返回饶恕、疲劳、状态或消息。副作用应交给结果结算，避免撤销时意外改写存档。
 - **资源预留**　默认防御提供 16 TP，后选的队员可以使用同一轮的防御和道具收益。`immediateTP: false` 可关闭预支。`availableTP`、`availableItem`、`preview` 和 `canPlan` 供自定义界面使用。取消会恢复之前的预留。`timing.spacing` 控制多人攻击条的间距，零间距允许同时判定。
 - **受击与离场**　`react` 能闪避或改变威力。`playback` 按实际出手顺序提供受击、格挡、数值和退场姿态。`freeze` 需要致命一击。安抚技能 `pacify` 需要目标疲倦。敌人可以按血量或疲劳进入疲倦。

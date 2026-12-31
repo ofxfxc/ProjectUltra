@@ -68,6 +68,8 @@ const groups = [
       ['docs/AUTHORING', '创建完整项目', 'Start a project', 'プロジェクトの作成'],
       ['docs/CAMPAIGN', '连续剧情', 'Chapters and continuity', '連続する章と分岐'],
       ['docs/WORLD', '地图、跟随和追击', 'Maps, followers and pursuit', 'マップと追従・追跡'],
+      ['docs/ACTORS', '路线、追击与动作', 'Routes, pursuit and gestures', '経路・追跡・しぐさ'],
+      ['docs/CREW', '队伍与魔法', 'Party and magic', '仲間と魔法'],
       ['docs/CAMERA', '相机、三维投影与拾取', 'Camera, 3D and picking', 'カメラ・3D 投影と選択'],
       ['docs/BEHAVIOUR', '状态机与效用 AI', 'State machines and utility AI', '状態遷移と効用 AI'],
       ['docs/SCENES', '对白和过场', 'Dialogue and cutscenes', '会話とイベントシーン'],

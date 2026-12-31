@@ -55,6 +55,10 @@ To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra
 
 Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
 
+### Rehearse a party turn
+
+In the 0.16 editor, open **Party & magic** from Story or Battle. Set the party size to three. Teach the third member a healing spell for 16 TP, set HP to 50% and play the cast. Earlier members defend first. See [Party and magic](CREW.md) for shared statuses and the difference between a JSON draft and a playable build.
+
 ### Cut a film that remembers who made it home
 
 [Play One More Frame](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-OneMoreFrame.html). Two tickets, seven seconds of home movie, one night before the cinema closes. Press Z at the ticket desk. Try making room for Seat Seven before you leave.
