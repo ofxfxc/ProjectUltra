@@ -17,7 +17,14 @@ export class Monitor {
   private changed: () => void
   private duration = 0
   private create: () => Cutscene<CanvasRenderingContext2D> | undefined = () => undefined
-  constructor(c: HTMLCanvasElement, sources: readonly ArtSource[], changed: () => void) {
+  private readonly paused: () => void
+  constructor(
+    c: HTMLCanvasElement,
+    sources: readonly ArtSource[],
+    changed: () => void,
+    paused: () => void,
+  ) {
+    this.paused = paused
     this.canvas = c
     this.sources = sources
     this.changed = changed
@@ -51,6 +58,7 @@ export class Monitor {
     c.imageSmoothingEnabled = false
     c.clearRect(0, 0, 768, 432)
     this.scene?.draw(c)
+    if (!this.raf) this.paused()
     this.changed()
   }
   stop() {
@@ -68,7 +76,7 @@ export class Monitor {
     if (!this.scene) return
     if (this.raf) {
       this.stop()
-      this.changed()
+      this.draw()
       return
     }
     unlock()

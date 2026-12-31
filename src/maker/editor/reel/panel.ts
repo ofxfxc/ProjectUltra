@@ -6,6 +6,7 @@ import type { Session } from '../state.ts'
 import type { Book } from '../speech/book.ts'
 import { Desk } from './desk.ts'
 import { Monitor } from './monitor.ts'
+import { bendThrough, bendTime, guide } from './curve.ts'
 import { timeline } from './timeline.ts'
 import { fields } from './fields.ts'
 
@@ -19,7 +20,13 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
   const language = select('reel-locale')
   language.value = b.locale
   const locale = () => language.value as Locale
-  const monitor = new Monitor(canvas, sources, () => time.tick(monitor))
+  const guides = input('reel-guide')
+  guides.checked = false
+  function overlay() {
+    if (!monitor.running && guides.checked) guide(canvas, d.selected, monitor.time)
+  }
+  const monitor = new Monitor(canvas, sources, () => time.tick(monitor), overlay)
+  guides.onchange = () => monitor.seek(monitor.time)
   const time = timeline(s, d, locale, (i, at) => {
     d.select(i)
     refresh(false, at ?? center())
@@ -29,15 +36,22 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
   const cover = el('reel-cover')
   const color = input('reel-background'),
     background = input('reel-bg')
-  let to = false
+  const anchors = ['from', 'to', 'bend'] as const
+  type Anchor = (typeof anchors)[number]
+  let pos: Anchor = 'from'
   function center() {
     const a = d.selected
     return a ? a.at + Math.floor(a.duration / 2) : 0
   }
-  function endpoint(end: boolean) {
-    to = end
-    button('reel-from-head').setAttribute('aria-pressed', String(!end))
-    button('reel-to-head').setAttribute('aria-pressed', String(end))
+  function endpoint(point: Anchor) {
+    pos = point
+    for (const k of anchors)
+      button('reel-' + k + '-head').setAttribute('aria-pressed', String(k === point))
+    if (point === 'bend') {
+      guides.checked = true
+      const track = d.selected
+      if (track) monitor.seek(track.at + Math.floor(track.duration * bendTime(track)))
+    }
   }
   function refresh(quick = false, position = monitor.time) {
     button('reel-undo').disabled = !d.back
@@ -73,7 +87,7 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
         source && { source: source.id, clip: Object.keys(source.asset.clips)[0] },
       )
       if (!changed) return
-      endpoint(false)
+      endpoint('from')
       refresh(false, at)
       time.reveal()
       el('reel-inspector').scrollTop = 0
@@ -86,8 +100,7 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
   bind('delete', () => update(() => d.remove()))
   bind('up', () => update(() => d.shift(1)))
   bind('down', () => update(() => d.shift(-1)))
-  bind('from-head', () => endpoint(false))
-  bind('to-head', () => endpoint(true))
+  for (const point of anchors) bind(point + '-head', () => endpoint(point))
   bind('start', () => monitor.seek(0))
   bind('play', () => monitor.play())
   bind('cancel', () => modal.close())
@@ -121,7 +134,8 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
     const y = Math.round(((e.clientY - r.top) * 432) / r.height)
     if (
       d.update((track) => {
-        if (to) {
+        if (pos === 'bend') bendThrough(track, x, y)
+        else if (pos === 'to') {
           track.toX = x
           track.toY = y
         } else {
@@ -130,7 +144,12 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
         }
       })
     )
-      refresh(false, center())
+      refresh(
+        false,
+        pos === 'bend' && d.selected
+          ? d.selected.at + Math.floor(d.selected.duration * bendTime(d.selected))
+          : center(),
+      )
   }
   modal.onkeydown = (e) => {
     e.stopPropagation()
@@ -159,7 +178,7 @@ export function openReel(s: Session, b: Book, apply: () => void, focus?: number)
   button('reel-apply').disabled = false
   el('reel-error').hidden = true
   modal.showModal()
-  endpoint(false)
+  endpoint('from')
   refresh(false, center())
   el('reel-layout').scrollTop = el('reel-inspector').scrollTop = 0
   if (d.selected) {

@@ -15,6 +15,8 @@ const defaults = {
   y: 216,
   zoom: 100,
   angle: 0,
+  bendX: 0,
+  bendY: 0,
   alpha: 100,
   fadeIn: 0,
   fadeOut: 0,
@@ -100,6 +102,15 @@ export function fields(d: Desk, s: Session, locale: () => Locale, refresh: (quic
   bind('color', field('color'), (t) => {
     if (t.kind === 'plate' || t.kind === 'caption') t.color = field('color').value
   })
+  field('tangent').onchange = () => {
+    if (
+      d.update((t) => {
+        if (field('tangent').checked) t.tangent = true
+        else delete t.tangent
+      })
+    )
+      refresh()
+  }
   field('flip').onchange = () => {
     if (
       d.update((t) => {
@@ -147,6 +158,7 @@ export function fields(d: Desk, s: Session, locale: () => Locale, refresh: (quic
     }
     if (t.kind === 'caption' || t.kind === 'plate')
       field('color').value = t.color ?? (t.kind === 'caption' ? '#fff9e8' : '#000000')
+    field('tangent').checked = !!t.tangent
     list('ease').value = t.ease ?? 'linear'
     list('sound').value = t.sound ?? ''
     field('cue').value = t.cue ?? ''

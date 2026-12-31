@@ -56,6 +56,16 @@ export const reelLabels = {
   'reel.linear': ['匀速', 'Linear', '等速'],
   'reel.in': ['加速', 'Ease in', '加速'],
   'reel.out': ['减速', 'Ease out', '減速'],
+  'reel.bend': ['弧线', 'Bend', '曲線'],
+  'reel.bendX': ['弧线偏移 X', 'Bend X', '曲線のずれ X'],
+  'reel.bendY': ['弧线偏移 Y', 'Bend Y', '曲線のずれ Y'],
+  'reel.tangent': ['沿路径转向', 'Face along path', '進行方向を向く'],
+  'reel.guide': ['显示路径', 'Show path', '軌跡を表示'],
+  'reel.bendHelp': [
+    '选择「弧线」后在画面上点出经过的位置。偏移归零可恢复直线。',
+    'Select Bend and click where the path should pass. Set both offsets to 0 for a straight line.',
+    '「曲線」を選んで通過点を押します。ずれを両方 0 にすると直線に戻ります。',
+  ],
   'reel.lock': [
     '结束值留空时跟随起点。点击画面可定位。',
     'Blank end values follow the start. Click the image to position.',

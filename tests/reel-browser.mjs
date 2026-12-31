@@ -56,6 +56,16 @@ export async function authorReel(p, hook = async () => {}) {
   assert.ok(Math.abs(Number(await val('reel-toX')) - 576) < 3)
   await click('reel-undo')
   assert.equal(await val('reel-toX'), '565')
+  await click('reel-bend-head')
+  assert.ok(await p.isChecked('#reel-guide'))
+  const picture = await p.locator('#reel-canvas').boundingBox()
+  await p.mouse.click(picture.x + picture.width / 2, picture.y + picture.height * 0.25)
+  assert.ok(Math.abs(Number(await val('reel-bendX')) - 39) < 3)
+  assert.ok(Math.abs(Number(await val('reel-bendY')) + 86) < 3)
+  await edit('reel-bendY', -88)
+  await click('reel-tangent')
+  await hook('Bend')
+  await click('reel-guide')
   await click('reel-add-caption')
   await edit('reel-text', '末班车开往昨天。')
   await edit('reel-y', 317)
@@ -123,6 +133,8 @@ export async function authorReel(p, hook = async () => {}) {
     ['plate', 'sprite', 'caption'],
   )
   assert.equal(tracks[1].toX, 565)
+  assert.equal(tracks[1].bendY, -88)
+  assert.equal(tracks[1].tangent, true)
   assert.equal(tracks[2].sound, 'railway')
   assert.deepEqual(tracks[2].text, {
     'zh-CN': '末班车开往昨天。',

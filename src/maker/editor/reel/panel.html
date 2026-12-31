@@ -156,7 +156,29 @@
             <input type="number" id="reel-angle" aria-labelledby="reel-angle-head reel-from-head" />
             <input type="number" id="reel-endAngle" aria-labelledby="reel-angle-head reel-to-head" />
           </div>
+          <div class="reel-motion">
+            <button id="reel-bend-head" data-t="reel.bend" aria-pressed="false"></button>
+            <label>
+              <span data-t="reel.bendX"></span>
+              <input type="number" id="reel-bendX" />
+            </label>
+            <label>
+              <span data-t="reel.bendY"></span>
+              <input type="number" id="reel-bendY" />
+            </label>
+          </div>
+          <div class="reel-pair">
+            <label class="reel-check">
+              <input type="checkbox" id="reel-tangent" />
+              <span data-t="reel.tangent"></span>
+            </label>
+            <label class="reel-check">
+              <input type="checkbox" id="reel-guide" />
+              <span data-t="reel.guide"></span>
+            </label>
+          </div>
           <small data-t="reel.lock"></small>
+          <small data-t="reel.bendHelp"></small>
           <div class="reel-trio">
             <label>
               <span data-t="reel.fadeIn"></span>
