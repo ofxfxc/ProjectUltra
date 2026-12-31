@@ -1,7 +1,7 @@
 /** @file 给试跑和正式游戏装载相同的图集。没有画笔时引擎仍使用原判定和颜色。 */
 import { readSpriteAsset, type ArtBook } from '../author/index.ts'
 import type { Bullet, Plugin } from '../engine/index.ts'
-import { drawAsset, sampleSprite, drawAssetRegion, wrapProjectile } from '../player/index.ts'
+import { drawAsset, sampleSpriteFrame, drawAssetRegion, wrapProjectile } from '../player/index.ts'
 import { inkScale, invisible, inkPlacement } from './ink.ts'
 import { pictureKind, pictureOf, type Picture } from './image.ts'
 
@@ -36,16 +36,23 @@ export function inkForShots(book: ArtBook): Plugin {
                 : h
           if (!(w && h)) return next()
           if (style.draw === 'over') next()
-          c.save()
+          const angle = tilt(b, style.turn)
+          const x = Math.round(b.x),
+            y = Math.round(b.y)
+          if (angle) c.save()
           let hidden = false
           try {
-            c.translate(Math.round(b.x), Math.round(b.y))
-            c.rotate(tilt(b, style.turn))
+            if (angle) {
+              c.translate(x, y)
+              c.rotate(angle)
+            }
             if (style.fit === 'contain' || style.fit === 'stretch') {
               const factor = style.scale / 100
-              const { frame } = sampleSprite(sheet, [{ name: style.clip }], b.age - b.warning, {
-                rate: style.rate / 100,
-              })
+              const frame = sampleSpriteFrame(
+                sheet,
+                style.clip,
+                (b.age - b.warning) * (style.rate / 100),
+              )
               const dst = inkPlacement(
                 sheet,
                 style.clip,
@@ -55,18 +62,32 @@ export function inkForShots(book: ArtBook): Plugin {
                 style.fit === 'stretch',
               )
               if (!dst) hidden = true
-              else drawAssetRegion(c, sheet, dst.source, dst)
+              else {
+                if (!angle) {
+                  dst.x += x
+                  dst.y += y
+                }
+                drawAssetRegion(c, sheet, dst.source, dst)
+              }
             } else {
               const scale = (inkScale(sheet, style.clip, w, h) * style.scale) / 100
-              const sample = drawAsset(c, sheet, 0, 0, [{ name: style.clip }], b.age - b.warning, {
-                anchor,
-                rate: style.rate / 100,
-                scale,
-              })
+              const sample = drawAsset(
+                c,
+                sheet,
+                angle ? 0 : x,
+                angle ? 0 : y,
+                [{ name: style.clip }],
+                b.age - b.warning,
+                {
+                  anchor,
+                  rate: style.rate / 100,
+                  scale,
+                },
+              )
               hidden = invisible(sample.frame, scale)
             }
           } finally {
-            c.restore()
+            if (angle) c.restore()
           }
           if (
             style.draw === 'beneath' ||

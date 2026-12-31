@@ -189,6 +189,11 @@ export function sampleSprite(
   }
 }
 
+/** @brief 直接按动作名和秒数采样一帧。适合已经选择好动作、需要大量重复绘制的弹体或粒子。 */
+export function sampleSpriteFrame(asset: SpriteAsset, name: string, time: number) {
+  return compiled(readSpriteAsset(asset)).animator.sample(name, time)
+}
+
 /**
  * @brief 将图集内的源矩形按两轴独立缩放到目标矩形，保持像素采样和调用方的画布状态。
  * @details 源区使用图集像素。目标区使用当前画布坐标，允许预先变换原点和角度。零面积不绘制。
@@ -226,10 +231,10 @@ export function drawAssetRegion(
   if (!w || !h || !dest.w || !dest.h) return
   const smooth = c.imageSmoothingEnabled
   try {
-    c.imageSmoothingEnabled = false
+    if (smooth) c.imageSmoothingEnabled = false
     c.drawImage(spriteSurface(sheet), x, y, w, h, dest.x, dest.y, dest.w, dest.h)
   } finally {
-    c.imageSmoothingEnabled = smooth
+    if (smooth) c.imageSmoothingEnabled = true
   }
 }
 

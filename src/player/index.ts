@@ -800,6 +800,7 @@ export {
 export {
   prepareSprite,
   sampleSprite,
+  sampleSpriteFrame,
   spriteBounds,
   spriteCues,
   drawAsset,
