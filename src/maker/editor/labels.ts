@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { sceneWords } from './backdrop/words.ts'
 import { crewWords } from './crew/words.ts'
 import { musicWords } from './music/words.ts'
 import { cacheWords } from './cache-words.ts'
@@ -33,6 +34,7 @@ export const labels = {
   ...actLabels,
   ...musicWords,
   ...crewWords,
+  ...sceneWords,
   ...chartWords,
   ...cacheWords,
   ...phaseLabels,

@@ -1,0 +1,195 @@
+/* 战斗布景。带编队时显示整屏，单看布景时保留 768 / 272，窄屏时将参数置于下方。 */
+#lineup-backdrop {
+  color: var(--b);
+}
+#scene-dialog {
+  width: min(1180px, 96vw);
+  max-width: 96vw;
+  max-height: 95dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  font-size: 14px;
+}
+#scene-dialog[open] {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#scene-dialog :is(h2, h3) {
+  margin: 0;
+  font-size: 17px;
+}
+#scene-dialog :is(input, button, select) {
+  min-width: 0;
+  min-height: 36px;
+  font-size: 14px;
+  margin: 0;
+  padding: 6px 9px;
+}
+#scene-dialog small {
+  color: var(--dim);
+  line-height: 1.55;
+}
+#scene-dialog button[aria-pressed='true'] {
+  color: var(--a);
+  border-color: var(--a);
+}
+#scene-dialog label {
+  color: var(--dim);
+  font-size: 13px;
+  min-width: 0;
+}
+#scene-dialog input[type='number'] {
+  color: var(--a);
+  width: 100%;
+}
+#scene-dialog input[aria-invalid='true'] {
+  color: var(--pink);
+}
+#scene-dialog :is(select, input) {
+  accent-color: var(--a);
+}
+#scene-dialog .scene-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#scene-dialog .scene-line select {
+  min-width: 0;
+  flex: 1 1 126px;
+  width: auto;
+  max-width: 100%;
+}
+#scene-dialog .scene-line label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#scene-dialog .scene-line label:has(select) {
+  flex: 1 1 138px;
+}
+#scene-dialog .scene-line input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+}
+#scene-dialog .scene-line input[type='range'] {
+  flex: 1 1 90px;
+  min-width: 0;
+  padding-inline: 0;
+}
+#scene-dialog footer {
+  justify-content: flex-end;
+}
+#scene-dialog strong {
+  margin-right: auto;
+  font-weight: 500;
+  color: var(--b);
+  overflow-wrap: anywhere;
+}
+#scene-dialog output {
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#scene-time {
+  min-width: 64px;
+  text-align: right;
+}
+.scene-editor {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.55fr) minmax(334px, 1fr);
+  gap: 20px;
+}
+.scene-left,
+.scene-right {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#scene-view {
+  display: block;
+  cursor: move;
+  image-rendering: pixelated;
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--edge);
+  touch-action: none;
+}
+#scene-view:focus-visible {
+  outline: 2px solid var(--a);
+}
+#scene-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 6px;
+  max-height: 12em;
+  overflow: auto;
+}
+#scene-list button {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+#scene-fields,
+#scene-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+#scene-fields label,
+#scene-numbers label {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#scene-numbers label {
+  grid-template-columns: 1fr minmax(65px, 46%);
+  align-items: center;
+}
+#scene-numbers label span {
+  overflow-wrap: anywhere;
+}
+#scene-dialog #scene-tests > div {
+  display: grid;
+  grid-template-columns: minmax(72px, 1fr) 62px minmax(52px, 80px) 32px;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#scene-dialog #scene-tests :is(select, input, button) {
+  padding-inline: 4px;
+  width: 100%;
+}
+#scene-tests [id^='who-'] {
+  grid-column: 1/4;
+}
+@media (max-width: 880px) {
+  #scene-dialog {
+    padding: 14px;
+  }
+  .scene-editor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 480px) {
+  #scene-numbers label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #scene-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #scene-dialog .scene-line label:has(select) {
+    flex-basis: 100%;
+  }
+  #scene-dialog #scene-tests > div {
+    grid-template-columns: minmax(62px, 1fr) 54px minmax(52px, 66px) 32px;
+  }
+}

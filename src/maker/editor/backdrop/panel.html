@@ -1,0 +1,99 @@
+<dialog id="scene-dialog" aria-labelledby="scene-caption">
+  <header class="scene-line">
+    <h2 id="scene-caption" data-t="scene.title"></h2>
+    <strong id="scene-name"></strong>
+    <button id="scene-undo" data-t="undo"></button>
+    <button id="scene-redo" data-t="redo"></button>
+  </header>
+  <div class="scene-editor">
+    <section class="scene-left">
+      <canvas id="scene-view" width="768" height="432" tabindex="0" data-hint="scene.help"></canvas>
+      <div class="scene-line">
+        <button id="scene-play" type="button"></button>
+        <input
+          id="scene-seek"
+          type="range"
+          min="0"
+          max="30000"
+          step="10"
+          value="0"
+          data-hint="scene.seek"
+        />
+        <output id="scene-time"></output>
+      </div>
+      <div class="scene-line">
+        <select id="scene-preview" data-hint="scene.preview">
+          <option value="live" data-t="scene.live"></option>
+          <option value="pass" data-t="scene.pass"></option>
+          <option value="fail" data-t="scene.fail"></option>
+        </select>
+        <label>
+          <input type="checkbox" id="scene-show" checked />
+          <span data-t="scene.show"></span>
+        </label>
+        <label>
+          <input type="checkbox" id="scene-solo" />
+          <span data-t="scene.solo"></span>
+        </label>
+      </div>
+      <small id="scene-hint"></small>
+      <div class="scene-line">
+        <h3 data-t="scene.layer"></h3>
+        <output id="scene-count"></output>
+        <select id="scene-palette" data-hint="scene.source"></select>
+        <button id="scene-new" data-t="scene.add"></button>
+      </div>
+      <div id="scene-list"></div>
+      <div class="scene-line">
+        <button id="scene-back" data-t="scene.back"></button>
+        <button id="scene-ahead" data-t="scene.ahead"></button>
+        <button id="scene-copy" data-t="scene.copy"></button>
+        <button id="scene-remove" data-t="remove"></button>
+      </div>
+    </section>
+    <section class="scene-right">
+      <div id="scene-fields">
+        <label>
+          <span data-t="scene.source"></span>
+          <select id="scene-source"></select>
+        </label>
+        <label>
+          <span data-t="scene.clip"></span>
+          <select id="scene-clip"></select>
+        </label>
+        <label>
+          <span data-t="scene.repeat"></span>
+          <select id="scene-repeat"></select>
+        </label>
+        <label>
+          <span data-t="scene.blend"></span>
+          <select id="scene-blend"></select>
+        </label>
+      </div>
+      <div id="scene-numbers"></div>
+      <div class="scene-line">
+        <label>
+          <span data-t="scene.grid"></span>
+          <select id="scene-grid"></select>
+        </label>
+        <label>
+          <span data-t="scene.during"></span>
+          <select id="scene-during"></select>
+        </label>
+      </div>
+      <small data-t="scene.invert"></small>
+      <div id="scene-tests"></div>
+      <div class="scene-line">
+        <select id="scene-mode" data-hint="music.mode">
+          <option value="all" data-t="rule.all"></option>
+          <option value="any" data-t="rule.any"></option>
+        </select>
+        <button id="scene-add" data-t="rule.test"></button>
+      </div>
+    </section>
+  </div>
+  <footer class="scene-line">
+    <button id="scene-cancel" data-t="scene.cancel"></button>
+    <button id="scene-apply" class="primary" data-t="scene.apply"></button>
+  </footer>
+</dialog>

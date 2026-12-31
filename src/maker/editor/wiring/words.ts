@@ -35,6 +35,7 @@ export const wireWords = {
   'wire.logic': ['房间事件', 'Event', 'イベント'],
   'wire.plate': ['地面触发', 'Tile trigger', '床スイッチ'],
   'wire.floor': ['地形覆盖', 'Tile layer', '地形レイヤー'],
+  'wire.backdrop': ['战斗布景', 'Battle backdrop', '戦闘の背景'],
   'wire.mix': ['战斗声部', 'Battle part', 'バトル曲のパート'],
   'wire.tactics': ['选招规则', 'Tactic', '行動ルール'],
   'wire.payout': ['战斗结算', 'Payout', '戦闘結果'],

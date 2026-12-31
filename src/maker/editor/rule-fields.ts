@@ -25,9 +25,10 @@ export function condition(
   s: Session,
   i: number,
   edit: (fn: (row: Pick<Rule, 'tests'>) => void, group?: string) => void,
-  mix = false,
+  context?: 'music' | 'scene',
 ) {
-  const suffix = (mix ? 'music-' : '') + i
+  const mix = !!context
+  const suffix = (context ? context + '-' : '') + i
   const box = document.createElement('div')
   const key = document.createElement('select')
   const op = document.createElement('select')
@@ -76,10 +77,10 @@ export function condition(
     })
   remove.onclick = () => {
     edit((r) => r.tests.splice(i, 1))
-    ;(box.hidden ? el(mix ? 'music-add' : 'rule-test') : key).focus({ preventScroll: true })
+    ;(box.hidden ? el(context ? context + '-add' : 'rule-test') : key).focus({ preventScroll: true })
   }
   options(op, ordering, (_, j) => comparison[ordering[j]])
-  el(mix ? 'music-tests' : 'rule-tests').append(box)
+  el((context ?? 'rule') + '-tests').append(box)
   return (test?: Check) => {
     box.hidden = !test
     if (!test) return

@@ -85,3 +85,44 @@ test('每张图可由插件单独接管，条件和层序对重绘稳定，释�
     assert.ok(!layers.backdrop.active(game.events))
   }
 })
+
+test('图集、动作、剧情开关反向链接到层号。拖动合并成一次撤销，换位不改变连接', async () => {
+  const { wiring } = await import('../src/maker/editor/wiring/catalog.ts')
+  const { BackdropBook } = await import('../src/maker/editor/backdrop/book.ts')
+  const { Workspace } = await import('../src/maker/editor/art/workspace.ts')
+  const d = setup(),
+    group = d.lineups[0],
+    sheet = d.art.sources[0],
+    view = new BackdropBook(group.backdrop)
+  view.edit((l) => {
+    l.tests.push({ fact: 'wireD', op: 'eq', value: 1 })
+  })
+  view.edit((l) => (l.x = 234), 'drag')
+  view.edit((l) => (l.x = 350), 'drag')
+  view.undo()
+  assert.equal(view.row.x, 384)
+  view.shift(1)
+  view.save(group)
+  assert.equal(group.backdrop.layers[1].id, 'layer-1')
+  const find = () => wiring(d).D.inputs.find((p) => p.at.kind === 'backdrop')
+  assert.deepEqual(find().at, { kind: 'backdrop', battle: 'dusk', layer: 'layer-1' })
+  assert.equal(find().inactive, false)
+  view.edit((l) => (l.opacity = l.rest))
+  assert.equal(find().inactive, false)
+  view.save(group)
+  assert.equal(find().inactive, true)
+  for (const page of [d, ...d.rooms])
+    for (const p of page.pieces ?? []) for (const line of p.speech ?? []) delete line.reel
+  const studio = new Workspace(d, 'npc/prop-evening0')
+  assert.equal(studio.current?.row.id, sheet.id)
+  assert.throws(() => studio.removeTag(view.row.clip), /art.backdrop/)
+  assert.throws(() => studio.remove(), /art.backdrop/)
+  view.add(sheet, true)
+  assert.equal(view.row.id, 'layer-3')
+  view.remove()
+  view.remove()
+  view.remove()
+  view.save(group)
+  assert.equal(group.backdrop, undefined)
+  assert.equal(find(), undefined)
+})

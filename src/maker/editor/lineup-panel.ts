@@ -1,4 +1,5 @@
 /** @file 场次管理。角色库保留全体角色；这里的换位、撤下与规则覆盖只属于当前场次。 */
+import { openBackdrop } from './backdrop/panel.ts'
 import { openLineMusic } from './music/panel.ts'
 import { addBattle, assignRole, battleUse, fixCast, removeBattle, swapSeats } from '../battle-book.ts'
 import {
@@ -101,6 +102,7 @@ export function lineupPanel(s: Session) {
       if (assignRole(d, s.battle, spares.value, true)) s.focusFoe(spares.value)
     })
   button('lineup-music').onclick = () => openLineMusic(s)
+  button('lineup-backdrop').onclick = () => openBackdrop(s)
   song.onchange = () =>
     edit((g) => {
       if (song.value === 'auto') delete g.song

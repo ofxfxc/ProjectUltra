@@ -24,6 +24,7 @@ export type Address =
   | { kind: 'climate'; room: string; index: number }
   | { kind: 'lens' | 'logic'; room: string; id: string }
   | { kind: 'tactics'; foe: string; index: number }
+  | { kind: 'backdrop'; battle: string; layer: string }
   | { kind: 'mix'; battle: string; part: Section }
   | { kind: 'payout'; battle: string; foe?: string; ending: (typeof endings)[number] }
   | { kind: 'chart'; wave: number; id: string }
@@ -107,6 +108,14 @@ function battles(d: Draft, add: Emit) {
             { inactive, match: { op: t.op, value: t.value } },
           )
     }
+    for (const layer of group.backdrop?.layers ?? [])
+      for (const t of layer.tests)
+        if (signalFact(t.fact))
+          add(
+            factChannel(t.fact),
+            { kind: 'backdrop', battle: group.id, layer: layer.id },
+            { inactive: layer.opacity === layer.rest, match: { op: t.op, value: t.value } },
+          )
     const publish = (foe?: string) => {
       const table = foe ? group.payouts?.[foe] : group.settlement
       if (!table) return

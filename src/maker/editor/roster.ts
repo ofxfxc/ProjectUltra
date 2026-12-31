@@ -1,8 +1,9 @@
 /** @file 角色选择是编辑器状态。所有实际编队调整均进入创作器的撤销栈。 */
 import { lineupPanel } from './lineup-panel.ts'
 import { maxCast } from '../project/lineups.ts'
+import { openBackdrop } from './backdrop/panel.ts'
 import { openLineMusic } from './music/panel.ts'
-import { enlist, moveRole, releaseRole, usedBy, scoreUse } from '../casting.ts'
+import { enlist, moveRole, releaseRole, usedBy, scoreUse, backdropUse } from '../casting.ts'
 import { capacity, firstId, members, parts, entrances, staging, type Part } from '../project/members.ts'
 import { partBounds } from '../project/limits.ts'
 import type { Session } from './state.ts'
@@ -47,7 +48,12 @@ export function rosterPanel(s: Session, rules: RulePanel) {
     const music = scoreUse(s.draft, s.foe)
     if (music) {
       rules.showLineup(music.battle)
-      openLineMusic(s, music.part)
+      return openLineMusic(s, music.part)
+    }
+    const stage = backdropUse(s.draft, s.foe)
+    if (stage) {
+      rules.showLineup(stage.battle)
+      openBackdrop(s, stage.layer)
     }
   }
   conduct.onchange = () =>
@@ -91,12 +97,14 @@ export function rosterPanel(s: Session, rules: RulePanel) {
     button('foe-earlier').disabled = at <= 0
     button('foe-later').disabled = at >= keys.length - 1
     const ref = usedBy(d, foe),
-      music = scoreUse(d, foe)
+      music = scoreUse(d, foe),
+      stage = backdropUse(d, foe)
     button('foe-remove').disabled =
-      foe === firstId || !!ref || !!music || !!d.lineups?.some((g) => g.actors.includes(foe))
+      foe === firstId || !!ref || !!music || !!stage || !!d.lineups?.some((g) => g.actors.includes(foe))
     el('foe-main').hidden = foe !== firstId
     const link = button('foe-ref')
-    link.hidden = !ref && !music
+    link.hidden = !ref && !music && !stage
+    if (stage) setText(link, tr('scene.title') + ' · ' + stage.layer + ' →')
     if (music) setText(link, tr('music.title') + ' · ' + tr(`music.${music.part}`) + ' →')
     if (ref) setText(link, tr('cast.reference') + ' · ' + names[keys.indexOf(ref.key)] + ' →')
     const mode = d.conduct ?? 'together'

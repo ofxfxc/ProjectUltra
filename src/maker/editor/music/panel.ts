@@ -80,7 +80,9 @@ export function openMusic(
   el('music-sections').replaceChildren(...tabs.map((t) => t.tab))
   const tests = el('music-tests')
   tests.replaceChildren()
-  const fields = focus ? Array.from({ length: maxTests }, (_, i) => condition(s, i, update, true)) : []
+  const fields = focus
+    ? Array.from({ length: maxTests }, (_, i) => condition(s, i, update, 'music'))
+    : []
   el('music-criteria').hidden = !focus
   el('music-inherit').hidden = !!source.song && source.song !== 'off' && source.song !== 'auto'
   setText(el('music-tips'), tr(focus ? 'music.tips' : 'music.map'))

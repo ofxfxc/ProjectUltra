@@ -87,6 +87,13 @@ export function caption(s: Session, port: Port) {
         const route = d.art?.bindings[a.slot]?.routes?.[a.index]
         return a.slot + ' / ' + (route ? route.input + ' → ' + route.clip : '#' + (a.index + 1))
       }
+      case 'backdrop': {
+        const row = d.lineups
+          ?.find((g) => g.id === a.battle)
+          ?.backdrop?.layers.find((l) => l.id === a.layer)
+        const name = d.art?.sources.find((s) => s.id === row?.source)?.name ?? a.layer
+        return battleTitle(d, a.battle) + ' / ' + name + (row ? ' · ' + row.clip : '')
+      }
       case 'mix':
         return battleTitle(d, a.battle) + ' / ' + tr(`music.${a.part}`)
       case 'payout':

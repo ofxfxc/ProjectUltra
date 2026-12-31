@@ -1,4 +1,5 @@
 /** @file 信号的来源和用途都导航到原来的编辑器。定位不创建新对象和历史。 */
+import { openBackdrop } from '../backdrop/panel.ts'
 import { openLineMusic } from '../music/panel.ts'
 import { findRole } from '../../project/members.ts'
 import { jumpChart } from '../chart/panel.ts'
@@ -39,6 +40,12 @@ export function wireNavigator(
       const i = findRole(s.draft, a.foe)?.tactics?.rules.findIndex((r) => r.id === a.index) ?? 0
       rules.focus(a.foe, Math.max(0, i))
       focus('rule')
+      return
+    }
+    if (a.kind === 'backdrop') {
+      rules.showLineup(a.battle)
+      el<HTMLDetailsElement>('lineups').open = true
+      openBackdrop(s, a.layer)
       return
     }
     if (a.kind === 'mix') {

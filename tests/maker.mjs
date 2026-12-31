@@ -17,6 +17,7 @@ import { authorPieces } from './pieces-browser.mjs'
 import { authorPhases } from './phases-browser.mjs'
 import { authorSeries } from './series-browser.mjs'
 import { authorActs } from './act-browser.mjs'
+import { authorScene } from './scene-browser.mjs'
 import { authorMix } from './music-browser.mjs'
 import { authorLineups } from './lineups-browser.mjs'
 import { authorSignals } from './signals-browser.mjs'
@@ -402,6 +403,7 @@ async function studio(page, html, root) {
   await authorSpeech(page)
   await authorReel(page)
   await authorMix(page)
+  await authorScene(page)
   await authorLineups(page)
   await authorActs(page)
   await authorSeries(page)
