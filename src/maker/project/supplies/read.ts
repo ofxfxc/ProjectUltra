@@ -124,6 +124,7 @@ export function readSupplies(raw: unknown): Supplies {
     gear: list(row.gear, 'supplies.gear', sizes.gear, readGear),
     shops: list(row.shops, 'supplies.shops', sizes.shops, readShop),
   }
+  if (row.nextId !== undefined) result.nextId = integer(row.nextId, [1, 1000000000], 'supplies.nextId')
   const used = result.items.reduce((n, p) => n + (p.kind === 'key' ? 0 : p.count), 0)
   valid(
     result.inventory.pocket === undefined || result.inventory.pocket >= used,

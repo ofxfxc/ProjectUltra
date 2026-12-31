@@ -61,6 +61,8 @@ export interface Counter {
 }
 /** @brief 可选的物资目录。旧工程没有此字段，沿用原背包和初始茶。 */
 export interface Supplies {
+  /** @brief 创作页分配的新编号只增不减，防止重用已经发售过的编号。 */
+  nextId?: number
   gold: number
   inventory: InventoryOptions
   armorSlots: 1 | 2
