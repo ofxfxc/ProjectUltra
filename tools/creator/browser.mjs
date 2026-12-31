@@ -47,6 +47,21 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Play/OneStopFurther.html"]')
+    await page.waitForSelector('canvas[data-state="map"][data-room="pier"]')
+    assert.equal(await page.title(), 'One Stop Further')
+    await page.goto(base + 'index.html#en')
+    await page.click('a[href^="Manual/docs/ONE_STOP.html"]')
+    await page
+      .locator('article a[href*="OneStopFurther.html"]')
+      .filter({ hasText: 'TypeScript' })
+      .first()
+      .click()
+    await page.waitForURL('**/Manual/OneStopFurther.html*')
+    await page.locator('article a[href*="OneStopFurther/src/movement.ts.html"]').first().click()
+    await page.waitForURL('**/OneStopFurther/src/movement.ts.html*')
+    assert.match(await page.textContent('article'), /NpcPlan/)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Play/Whalelight.html"]')
     await page.waitForSelector('canvas[data-state="map"][data-room="pier"]')
     assert.equal(await page.title(), 'Whalelight Fair')

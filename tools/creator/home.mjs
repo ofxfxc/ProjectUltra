@@ -60,6 +60,7 @@ export async function home(version, api, events) {
      const state = [
        'Play/Adventure.html',
        'Play/EighthBell.html',
+       'Play/OneStopFurther.html',
        'Play/Whalelight.html',
        'Play/DayOff.html',
        'Play/OneMoreFrame.html',
@@ -102,6 +103,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/OneStopFurther.html', 'Cast', '多出来的一站', 'One Stop Further', 'もうひと駅'],
     ['Play/Whalelight.html', 'Wave', '鲸灯夜市', 'Whalelight Fair', '鯨灯夜市'],
     ['Play/DayOff.html', 'Lens', '影子放假那天', 'A Day Off', '影の休日'],
     ['Play/OneMoreFrame.html', 'Film', '散场以后', 'One More Frame', 'エンドロールのあとで'],
@@ -195,6 +197,13 @@ ${col(
       '第八课 · 影子放假那天',
       'Lesson · A Day Off',
       '影の休日・制作',
+    ],
+    [
+      'Manual/docs/ONE_STOP.html',
+      'Cast',
+      '第十课 · 多出来的一站',
+      'Lesson · One Stop Further',
+      'もうひと駅・制作',
     ],
     [
       'Manual/docs/WHALELIGHT.html',

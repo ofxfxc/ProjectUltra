@@ -6,6 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
+Play/OneStopFurther.html 《多出来的一站》。左侧车门选等人，上车后到车厢中央按 Z。第十课讲分队、检票战和三个结局。Sprites/Duskwing/Patterns 有八份弹谱和录像。
 Play/Whalelight.html     《鲸灯夜市》。向右领票，再到摊位前按 Z。第九课教你改弹幕、排双人合奏。Sprites/NightMarket/Patterns/ 里有 11 份弹谱和配套的无伤路线。
 Play/DayOff.html         《影子放假那天》。在电梯前按 Z，再踩太阳。第二张地图按 V 放下桥。第八课演示同伴离队、跟拍、信号和断点。剧本在 DayOff/src/draft.json，原画在 Sprites/Rooftop/。
 Play/OneMoreFrame.html   《散场以后》。按 Z 跟检票鹭交谈，拿好两张票。第七课展示个人结算、行动条件和分镜。可编辑的三场战斗在 OneMoreFrame/src/draft.json，原画在 Sprites/Cinema/。
@@ -42,6 +43,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
+Play/OneStopFurther.html  One Stop Further. Wait by the left door. On board, press Z in the middle of the car. Lesson ten covers party routes and three endings. Try eight patterns in Sprites/Duskwing/Patterns.
 Play/Whalelight.html      Whalelight Fair. Walk right for a ticket, then press Z at the stall. In lesson nine, change a pattern and arrange a duet. Find 11 charts and their no-hit routes in Sprites/NightMarket/Patterns/.
 Play/DayOff.html          A Day Off. Press Z at the lift, stand on the sun, then use V on the second roof. Lesson eight covers companion routes, camera tracking and signals. Open DayOff/src/draft.json in Tools/Maker.html. Art is in Sprites/Rooftop/.
 Play/OneMoreFrame.html    One More Frame. Press Z to speak to the heron. Lesson seven covers individual outcomes, conditional ACTs and storyboards. Open OneMoreFrame/src/draft.json in Tools/Maker.html. Art is in Sprites/Cinema/.
@@ -60,6 +62,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
+Play/OneStopFurther.html は『もうひと駅』です。左の扉で待ち、乗車したら車両の中央で Z。第10課では別行動と三つの結末を扱います。弾幕と記録は Sprites/Duskwing/Patterns に八組あります。
 Play/Whalelight.html は『鯨灯夜市』です。右に進んで切符を取り、屋台の前で Z。第9課では弾幕譜と二重奏の編曲を扱います。Sprites/NightMarket/Patterns/ に11組の譜面とノーダメージルートがあります。
 Play/DayOff.html は『影の休日』です。エレベーターの前で Z、太陽の上に立ち、次の屋上で V を押します。第8課では仲間の移動とカメラの追跡、信号を扱います。台本は DayOff/src/draft.json、原画は Sprites/Rooftop/ です。
 Play/OneMoreFrame.html は『エンドロールのあとで』です。Z でもぎりサギに話しかけます。第7課で個別の結末、行動条件、絵コンテを学びます。台本は OneMoreFrame/src/draft.json、原画は Sprites/Cinema/ にあります。

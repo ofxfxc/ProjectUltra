@@ -2,6 +2,8 @@
 
 解压后打开 `index.html`。方向键移动，Z 交谈和确认，X 快进和返回，C 看背包。先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。两次请选同一个目标。多人编队可以对剩余演员重复这两轮。自编剧本的条件和消耗可能不同。也可以选择攻击，观察不同结局。
 
+《多出来的一站》里，到左侧车门按 Z。选择等人，看两名队友分头行动，再上车调查尾厢中央的拉闸。第一轮铃羽对整点先生「对表」，铆钉对剪票燕「修票钳」，微光防御。第二轮两人继续各自的行动，第三轮分别饶恕。再按 Z 下车，调查时钟下方的信号杆。人物路线见 `src/movement.ts`，条件布景见 `src/backdrop.ts`，战后事件见 `src/battle-signals.ts`。
+
 《鲸灯夜市》里，向右走到售票口按 Z，再找摊主。用 `src/mix.ts` 调整每个声部在什么情况下响起。`src/blocking.ts` 控制弹幕期间的站位，`src/circuit.ts` 把弹谱标记交给地图。
 
 《影子放假那天》里，去左侧电梯前按 Z，再站到太阳上。第二张图按 V 放下桥。用 `src/lens/track.ts` 调跟拍，用 `src/logic/runtime.ts` 查看条件和动作的执行顺序。`src/logic/order.ts` 允许插件只改这一次动作。
@@ -45,6 +47,8 @@ npm run dev
 
 ## English
 
+In One Stop Further, go left to the train door, press Z and wait for Wick. Board when he arrives. Pull the brake in the middle of the rear car. Have Pip act on Mr. Sharp and Rivet on Snips for two turns, then spare both. Press Z at the door and check the signal under the clock. Edit routes in `src/movement.ts`, layers in `src/backdrop.ts` and battle events in `src/battle-signals.ts`.
+
 In Whalelight Fair, walk right and press Z at the ticket booth. Visit the stall next. See `src/mix.ts` for conditional music, `src/blocking.ts` for positions during a wave and `src/circuit.ts` for links to the map.
 
 In A Day Off, press Z at the lift, step onto the sun, then use V on the second roof. See `src/lens/track.ts` for camera tracking, `src/logic/runtime.ts` for room triggers and `src/logic/order.ts` for action hooks.
@@ -68,6 +72,8 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+『もうひと駅』では左の扉で Z を押し、灯のおじさんを待ちます。乗車後は車両中央のブレーキを調べましょう。リンは時報さんに、リベットは切符ツバメに二回ずつ行動してから、二人を逃がします。降りたら時計の下の信号機へ。移動経路は `src/movement.ts`、背景は `src/backdrop.ts`、戦闘イベントは `src/battle-signals.ts` にあります。
 
 『鯨灯夜市』では右に進み、切符売り場で Z を押してから屋台に向かいます。条件付きの編曲は `src/mix.ts`、弾幕中の立ち位置は `src/blocking.ts`、マップとの連携は `src/circuit.ts` にあります。
 

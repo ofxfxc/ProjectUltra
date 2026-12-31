@@ -50,6 +50,13 @@ const groups = [
         '第7課・エンドロールのあとで',
       ],
       ['docs/DAY_OFF', '第八课 · 影子放假那天', 'Eighth lesson · A Day Off', '第8課・影の休日'],
+      [
+        'docs/ONE_STOP',
+        '第十课 · 多出来的一站',
+        'Tenth lesson · One Stop Further',
+        '第10課・もうひと駅',
+      ],
+      ['OneStopFurther', '编排人物与场景', 'Direct actors and scenes', '人物と場面の演出'],
       ['docs/WHALELIGHT', '第九课 · 鲸灯夜市', 'Ninth lesson · Whalelight Fair', '第9課・鯨灯夜市'],
       ['Whalelight', '编写条件弹幕与配乐', 'Edit patterns and music', '弾幕とパートを編集'],
       [
