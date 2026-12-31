@@ -23,12 +23,22 @@ export function files(s: Session, kit: Kit, settle: () => void) {
   const modules = attachments(s, refresh)
   let pending = 0
   let notice = 0
-  const toast = (key: Label) => {
+  let lifetime: AbortController | undefined
+  function dismiss() {
     clearTimeout(notice)
+    lifetime?.abort()
+    el('note').hidden = true
+  }
+  // 状态提示只跟随发起的操作。切换编辑内容时释放提示，禁止遮住底部试跑控件。
+  const toast = (key: Label) => {
+    dismiss()
     const output = el('note')
     output.hidden = false
     setText(output, s.tr(key))
-    notice = window.setTimeout(() => (output.hidden = true), 4000)
+    lifetime = new AbortController()
+    for (const event of ['pointerdown', 'keydown', 'input'])
+      document.addEventListener(event, dismiss, { signal: lifetime.signal, capture: true })
+    notice = window.setTimeout(dismiss, 4000)
   }
   function refresh() {
     const d = s.draft,
@@ -155,7 +165,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
   function swap(item?: Example) {
     settle()
     pending++
-    el('note').hidden = true
+    dismiss()
     const old = s.example
     bundles.set(s.history, [...modules.files])
     s.swap(item)

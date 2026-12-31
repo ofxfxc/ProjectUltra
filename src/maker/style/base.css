@@ -646,6 +646,7 @@ body[data-map]:not([data-live]) #game {
   line-height: 1.45;
 }
 #note {
+  pointer-events: none;
   position: fixed;
   z-index: 4;
   bottom: 21px;
