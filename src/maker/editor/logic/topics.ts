@@ -15,7 +15,8 @@ import { part, type Controls } from './controls.ts'
 
 export function eventTitle(tr: Session['tr'], key: Builtin) {
   const [group, outcome] = key.split('.')
-  if (group === 'dialogue' || group === 'pursuit') return tr(('logic.' + key) as Label)
+  if (group === 'dialogue' || group === 'pursuit' || group === 'scene')
+    return tr(('logic.' + key) as Label)
   if (group === 'battle') return tr('log.battle') + ' · ' + tr(('log.' + outcome) as Label)
   return tr(('logic.' + group) as Label) + ' · ' + tr(('trace.' + outcome) as Label)
 }
@@ -83,6 +84,11 @@ export function eventField(
   const choices = ['message', 'marker', ...builtins] as const
   const names = () => {
     const tags = new Set<string>()
+    for (const obj of s.page.pieces ?? [])
+      for (const row of obj.speech ?? [])
+        for (const { cue, sound } of row.reel?.tracks ?? []) {
+          if (cue || sound) tags.add((cue ?? sound)!.normalize('NFC'))
+        }
     for (const source of s.draft.art?.sources ?? []) {
       for (const clip of Object.values(source.asset.clips))
         for (const frame of clip.frames) {
@@ -108,13 +114,15 @@ export function eventField(
   function explain(v: Topic) {
     const owner = v.startsWith('cue.')
       ? 'logic.markerTip'
-      : v.startsWith('msg.')
-        ? 'logic.signalTip'
-        : v.startsWith('battle.')
-          ? 'logic.ownerTip'
-          : /^(pickup|drop)\./.test(v)
-            ? 'logic.itemTip'
-            : undefined
+      : v.startsWith('scene.')
+        ? 'logic.sceneTip'
+        : v.startsWith('msg.')
+          ? 'logic.signalTip'
+          : v.startsWith('battle.')
+            ? 'logic.ownerTip'
+            : /^(pickup|drop)\./.test(v)
+              ? 'logic.itemTip'
+              : undefined
     tip.textContent = [s.tr('logic.heardTip'), ...(owner ? [s.tr(owner)] : [])].join(' ')
   }
   const select = c.select(

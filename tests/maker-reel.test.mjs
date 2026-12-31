@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { Game } from '../src/engine/index.ts'
 import { StoryUI } from '../src/player/story.ts'
 import { styles } from '../src/player/styles.ts'
+import { newRule } from '../src/maker/project/logic/model.ts'
+import { wire } from '../src/maker/project/signals.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { readDraft } from '../src/maker/project/draft.ts'
 import { readSpeech } from '../src/maker/project/speech.ts'
@@ -150,3 +152,51 @@ test('曲线与朝向通过分镜序列化保留，非法偏移或朝向单独�
     assert.throws(() => readReel(raw, 'scene'), new RegExp('scene.tracks.1.' + key))
   }
 })
+
+for (const skip of [false, true])
+  test('房间可以区分完整、跳过和未到达的分镜标记 ' + skip, () => {
+    const d = draft()
+    d.map.guide = false
+    d.map.behavior = 'absent'
+    d.pieces[0].speech[0].reel.tracks[1].cue = 'last'
+    const listen = (id, topic, channel, actor = 'prop-125') => ({
+      ...newRule([]),
+      id,
+      tests: [{ type: 'heard', topic, actor, within: 0 }],
+      actions: [{ type: 'wire', channel, write: 'on', phase: 'enter' }],
+    })
+    d.logic = [
+      listen('start', 'scene.start', 'C'),
+      listen('complete', 'scene.finish', 'D'),
+      listen('skip', 'scene.skip', 'E'),
+      listen('first', 'cue.signal', 'F'),
+      listen('late', 'cue.last', 'G'),
+      listen('other', 'cue.signal', 'H', '$hero'),
+    ]
+    const g = new Game(makeGame(readDraft(d)))
+    assert.ok(g.world.interact('prop-125'))
+    const ui = new StoryUI(
+      {
+        save() {},
+        restore() {},
+        measureText(v) {
+          return { width: v.length * 10 }
+        },
+      },
+      {},
+    )
+    const step = (...k) => ui.step(g, 1 / 60, new Set(), new Set(k))
+    step()
+    assert.ok(ui.playing)
+    if (skip) step('back')
+    else for (let i = 0; i < 100; i++) step()
+    assert.ok(!ui.playing)
+    const flags = () => [...'BCDEFGH'].filter((c) => g.world.has(wire(c))).join('')
+    assert.equal(flags(), '')
+    step('ok')
+    step('ok')
+    for (let i = 0; i < 3; i++) step()
+    assert.equal(flags(), skip ? 'BCEF' : 'BCDFG')
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+  })

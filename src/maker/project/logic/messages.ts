@@ -75,7 +75,30 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
     scope.on('battle:closed', ({ data }) => {
       if (data.battle.story) see(`battle.${data.result}`, '$hero')
     })
+  // 只把当前对白实际播放的分镜归给发起物件，不使用可翻译的讲话人名称。
+  const film = (data: { world: World; id: string }, topic: string) => {
+    const npc = w.interlocutor
+    if (npc && data.world === w && w.dialogue?.scene === data.id) see(topic, npc)
+  }
+  if (groups.has('scene')) {
+    scope.on(
+      'scene:start',
+      (e) => {
+        if (!e.cancelled) film(e.data, 'scene.start')
+      },
+      { priority: -1000 },
+    )
+    scope.on('scene:end', ({ data }) => film(data, data.skipped ? 'scene.skip' : 'scene.finish'))
+  }
   if (groups.has('cue')) {
+    scope.on(
+      'scene:cue',
+      (e) => {
+        const name = messageName(e.data.cue)
+        if (!e.cancelled && name) film(e.data, 'cue.' + name)
+      },
+      { priority: -1000 },
+    )
     scope.on('npc:state', ({ data }) => {
       const name = messageName(data.cue)
       if (name && data.point !== undefined) see('cue.' + name, data.id)
