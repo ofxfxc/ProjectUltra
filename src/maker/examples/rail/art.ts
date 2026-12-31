@@ -8,6 +8,7 @@ import { roof } from '../../art/rail/canopy.ts'
 import { lounge } from '../../art/rail/saloon.ts'
 import { pip, awl, lumen, mole } from '../../art/rail/walk.ts'
 import { pipFace, awlFace, lumeFace, moleFace } from '../../art/rail/faces.ts'
+import { flagger, fitter, firefly } from '../../art/rail/riders.ts'
 import { fixtures } from '../../art/rail/fixtures.ts'
 import { t, names } from './language.ts'
 
@@ -29,6 +30,9 @@ const sources = {
   lumeFace,
   moleFace,
   fixtures,
+  flagger,
+  fitter,
+  firefly,
 }
 export type Sheet = keyof typeof sources
 export const stock: Record<Sheet, Translation> = {
@@ -48,6 +52,9 @@ export const stock: Record<Sheet, Translation> = {
   awlFace: t('铆钉 · 近景', 'Rivet · Face', 'リベット・顔'),
   lumeFace: t('微光 · 近景', 'Lumen · Face', 'ルメ・顔'),
   moleFace: t('灯伯 · 近景', 'Wick · Face', 'おじさん・顔'),
+  flagger: t('铃羽 · 信号牌', 'Pip · Signal', 'リン・合図'),
+  fitter: t('铆钉 · 扳手', 'Rivet · Wrench', 'リベット・レンチ'),
+  firefly: t('微光 · 光棱', 'Lumen · Prism', 'ルメ・プリズム'),
   fixtures: t('站务用品', 'Station gear', '駅の備品'),
 }
 const cache: Partial<Record<Sheet, SpriteAsset>> = {}
@@ -59,13 +66,14 @@ export function actor(source: Sheet, detail: Partial<ArtBinding> = {}): ArtBindi
 }
 export function artwork(tag: Locale, bindings: Record<string, ArtBinding>): ArtBook {
   const cast = ['pip', 'awl', 'lumen'] as const
+  const riders = ['flagger', 'fitter', 'firefly'] as const
   const faces = ['pipFace', 'awlFace', 'lumeFace'] as const
   for (const [i, id] of ['lan', 'ember', 'crew-3'].entries()) {
     const source = faces[i]
     bindings['portrait/' + i] = actor(source, { flip: i === 1 })
     bindings['card/' + id] = actor(source, { scale: 1 })
     bindings['walker/' + id] = actor(cast[i], { walkCycle: 46, runCycle: 64 })
-    bindings['party/' + id] = actor(cast[i], pose('idle.right'))
+    bindings['party/' + id] = actor(riders[i])
   }
   bindings['portrait/prop-runner'] = actor('moleFace', { flip: true })
   return {

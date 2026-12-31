@@ -157,7 +157,7 @@ function awl(p: Pixel, f: Gaze, back: boolean, side: boolean) {
   if (!back) {
     p.oval(side ? 5 : 1, 3, 5, 3, cream)
     if (!side) eye(p, f, -4, 0, brown)
-    eye(p, f, side ? 5 : 3, 0, brown)
+    eye(p, f, side ? 4 : 3, side ? 1 : 0, side ? ink : brown)
     const nose = side ? 8 : 0
     p.rect(nose - 1, 3, 3, 1, shade)
     p.rect(nose, 4, 1, 1, brown)

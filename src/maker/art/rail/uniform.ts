@@ -40,7 +40,7 @@ const fabrics = {
   lumen: [pine, reef, mint, amber, ice],
   mole: [navy, indigo, lilac, brick, red],
 }
-function stitch(p: Pixel, from: Point, to: Point, r: number, colour: string) {
+export function stitch(p: Pixel, from: Point, to: Point, r: number, colour: string) {
   const [a, b] = from,
     [x, y] = to,
     n = Math.max(1, Math.abs(a - x), Math.abs(b - y))
