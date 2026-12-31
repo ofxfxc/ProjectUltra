@@ -1,0 +1,80 @@
+/** @file 给布景和演员分配稳定的插槽。制作器里改图或换动作不必改房间脚本。 */
+import type { ArtBook, ArtBinding, SpriteAsset } from '../../../author/index.ts'
+import type { Locale, Translation } from '../../project/schema.ts'
+import { skies, cirrus, ironworks } from '../../art/rail/horizon.ts'
+import { swallow, vapor } from '../../art/rail/engine.ts'
+import { path } from '../../art/rail/platform.ts'
+import { roof } from '../../art/rail/canopy.ts'
+import { lounge } from '../../art/rail/saloon.ts'
+import { pip, awl, lumen, mole } from '../../art/rail/walk.ts'
+import { pipFace, awlFace, lumeFace, moleFace } from '../../art/rail/faces.ts'
+import { fixtures } from '../../art/rail/fixtures.ts'
+import { t, names } from './language.ts'
+
+const sources = {
+  skies,
+  cirrus,
+  ironworks,
+  swallow,
+  vapor,
+  path,
+  roof,
+  lounge,
+  pip,
+  awl,
+  lumen,
+  mole,
+  pipFace,
+  awlFace,
+  lumeFace,
+  moleFace,
+  fixtures,
+}
+export type Sheet = keyof typeof sources
+export const stock: Record<Sheet, Translation> = {
+  skies: t('河湾日落', 'River sky', '入江の空'),
+  cirrus: t('归燕与云', 'Sky trails', '雲とツバメ'),
+  ironworks: t('工厂高架桥', 'Foundry viaduct', '工場の高架'),
+  swallow: t('暮燕号', 'Duskwing', '夕燕号'),
+  vapor: t('汽笛', 'Steam plumes', '汽笛'),
+  path: t('站台与地毯', 'Flags and carpet', '敷石と絨毯'),
+  roof: t('雨篷与挂钟', 'Platform clock', 'ホームの時計'),
+  lounge: t('车窗与行李', 'Carriage windows', '窓と荷物'),
+  pip: names.pip,
+  awl: names.awl,
+  lumen: names.lumen,
+  mole: names.mole,
+  pipFace: t('铃羽 · 近景', 'Pip · Face', 'リン・顔'),
+  awlFace: t('铆钉 · 近景', 'Rivet · Face', 'リベット・顔'),
+  lumeFace: t('微光 · 近景', 'Lumen · Face', 'ルメ・顔'),
+  moleFace: t('灯伯 · 近景', 'Wick · Face', 'おじさん・顔'),
+  fixtures: t('站务用品', 'Station gear', '駅の備品'),
+}
+const cache: Partial<Record<Sheet, SpriteAsset>> = {}
+export function pose(idle: string, on?: string): Partial<ArtBinding> {
+  return { aliases: { idle, ...(on && { off: idle, on }) } }
+}
+export function actor(source: Sheet, detail: Partial<ArtBinding> = {}): ArtBinding {
+  return { scale: 2, source, ...detail }
+}
+export function artwork(tag: Locale, bindings: Record<string, ArtBinding>): ArtBook {
+  const cast = ['pip', 'awl', 'lumen'] as const
+  const faces = ['pipFace', 'awlFace', 'lumeFace'] as const
+  for (const [i, id] of ['lan', 'ember', 'crew-3'].entries()) {
+    const source = faces[i]
+    bindings['portrait/' + i] = actor(source, { flip: i === 1 })
+    bindings['card/' + id] = actor(source, { scale: 1 })
+    bindings['walker/' + id] = actor(cast[i], { walkCycle: 46, runCycle: 64 })
+    bindings['party/' + id] = actor(cast[i], pose('idle.right'))
+  }
+  bindings['portrait/prop-runner'] = actor('moleFace', { flip: true })
+  return {
+    format: 'ultra.art/1',
+    bindings,
+    sources: (Object.keys(sources) as Sheet[]).map((id) => ({
+      id,
+      name: stock[id][tag],
+      asset: (cache[id] ??= sources[id]()),
+    })),
+  }
+}
