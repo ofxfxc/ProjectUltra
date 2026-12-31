@@ -289,6 +289,32 @@ export function hidden(life: EnemyLife) {
 
 指针使用 `menuHit(battle, { x, y })`，可得到选项索引、`'previous'`、`'next'`、`'back'` 或 `undefined`。表头里的返回和翻页跟着表格移动。作者改过坐标的选项优先命中，点在状态条上也能选中同一行。
 
+### 让立绘旁的标记回应玩家
+
+![金色四角框贴着团团的图集留白，锵仔留在下一行。](images/aim.png)
+
+切到「外观 → 瞄准」，试着给不同敌人设置不同标记。`aim` 随全局外观、角色或招式打包。要在玩家选中时播音效，订阅 `menu:target`，比较 `previous?.id` 和 `current?.id`。放在画笔里会每一帧都播一次。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function mark(battle: Encounter, id: string) {
+  return styles.aim.patch(battle.scope, (style, { target }) => {
+    if (target.id !== id) return style
+    return target.action === 'attack'
+      ? { ...style, shape: 'brackets', color: '#ff7148', gap: 5, pulse: 2, others: 65 }
+      : { ...style, shape: 'diamond', side: 'auto', color: '#6fffb0', size: 16 }
+  })
+}
+```
+
+- `Skin.aim` 提供基础样式。`side` 可选 `left`、`right`、`top`、`bottom` 或 `auto`。自动模式按整个摆动周期计算空位。固定方向会留在场内，要做从场外飞入的效果可以设 `contain: false`。
+- 自绘立绘的作者可在 `styles.formation` 指定 `extent`，它是相对中心、缩放前的矩形。缺省时使用 `costumeBounds` 查询已安装图集的尺寸和偏移，再回退到阵型留白。动画换帧不会反复改变标记大小。
+- `layers.aim` 收到本次的 `body`、`marker`、`bounds`、`side` 和 `target`。用 `paintAim(view)` 复用默认笔触，或用 `aimLayout(body, style, occupied, time)` 单独计算位置。外观层只影响显示，目标、预估和判定保持一致。
+
+[定位与插件回退测试](../tests/aim.test.mjs) · [角色与招式外观的独立导出](../tests/maker-looks.test.mjs)
+
 ### 选敌时试算这一轮
 
 ![三行各自假设选中该敌人。斜线表示预计减少的部分，第三行显示 88 到 65](images/forecast.png)
