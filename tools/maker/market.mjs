@@ -1,11 +1,6 @@
 /** @file 夜市拆件包从同一部普通剧本生成。每份提示路线在打包前实跑并复核。 */
-import { strToU8 } from 'fflate'
-import { shareChart } from '../../src/chart/index.ts'
-import { WaveRun } from '../../src/engine/index.ts'
+import { practiceArchive } from './practice.mjs'
 import { whalelight } from '../../src/maker/examples/market.ts'
-import { makeGame } from '../../src/maker/project/game.ts'
-import { routeFile, inspectTake } from '../../src/maker/recording.ts'
-import { artArchive } from './theatre.mjs'
 import { scripts } from './market-input.mjs'
 import { works } from './works.mjs'
 
@@ -45,25 +40,11 @@ MIT · ProjectUltra contributors · See LICENSE
 /** @brief 相同图集只需导入一次。每份文件自带所需图像，允许直接从空白工程开始。 */
 export async function marketArchive() {
   const draft = whalelight('zh-CN', works.find((w) => w.key === 'market').save)
-  if (draft.waves.length !== scripts.length || scripts.length !== labels.length)
-    throw new Error('Missing Whalelight route')
-  const project = makeGame(draft),
-    entries = Object.create(null)
-  for (const [index, w] of draft.waves.entries()) {
-    const name = 'Patterns/' + String(index + 1).padStart(2, '0') + '-' + labels[index]
-    entries[name + '.chart.json'] = strToU8(JSON.stringify(shareChart(w.chart, draft.art, w)) + '\n')
-    const run = new WaveRun(project, 'dusk', index)
-    try {
-      while (!run.done) {
-        const keys = scripts[index].find(([from, to]) => run.frames >= from && run.frames < to)
-        run.step(new Set(keys?.slice(2)))
-      }
-      const take = inspectTake(draft, index, run.tape())
-      if (take.status !== 'clear') throw new Error('Unverified ' + name + ' ' + (take.status ?? take))
-      entries[name + '.route.json'] = strToU8(routeFile(w, take))
-    } finally {
-      run.dispose()
-    }
-  }
-  return artArchive('NightMarket', draft.art, notes, entries)
+  if (scripts.length !== labels.length) throw new Error('Missing Whalelight route')
+  return practiceArchive(
+    'NightMarket',
+    draft,
+    labels.map((label, i) => [label, scripts[i]]),
+    notes,
+  )
 }

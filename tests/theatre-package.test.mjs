@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { theatreArchive, weatherArchive, rooftopArchive } from '../tools/maker/theatre.mjs'
+import { stationArchive } from '../tools/maker/station.mjs'
+import { further } from '../src/maker/examples/rail/index.ts'
 import { marketArchive } from '../tools/maker/market.mjs'
 import { marketArt } from '../src/maker/examples/market-art.ts'
 import { fresh } from '../src/maker/defaults.ts'
@@ -16,6 +18,7 @@ import { readArtBook } from '../src/author/index.ts'
 import { readArtwork } from '../src/maker/art/files.ts'
 
 for (const [name, archive, create, count, extra = 0] of [
+  ['Duskwing', stationArchive, (tag) => further(tag).art, 27, 16],
   ['NightMarket', marketArchive, marketArt, 23, 22],
   ['Theatre', theatreArchive, theatreArt, 5],
   ['Rooftop', rooftopArchive, holidayArt, 22],
@@ -25,7 +28,7 @@ for (const [name, archive, create, count, extra = 0] of [
     const contents = unzipSync(await archive())
     assert.equal(Object.keys(contents).length, count * 4 + 3 + extra)
     assert.ok(contents.LICENSE.byteLength > 256)
-    if (name === 'NightMarket') verifyRoutes(contents)
+    if (extra) verifyRoutes(contents, extra / 2)
     const manifest = name + '.art.json'
     const { book } = await readArtwork([new File([contents[manifest]], manifest)])
     assert.equal(book.sources.length, count)
@@ -47,9 +50,9 @@ for (const [name, archive, create, count, extra = 0] of [
     }
   })
 
-function verifyRoutes(contents) {
+function verifyRoutes(contents, count) {
   const files = Object.keys(contents).filter((file) => file.endsWith('.chart.json'))
-  assert.equal(files.length, 11)
+  assert.equal(files.length, count)
   const d = fresh('en')
   const json = (file) => JSON.parse(new TextDecoder().decode(contents[file]))
   for (const file of files) {
