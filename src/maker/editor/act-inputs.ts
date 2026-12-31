@@ -10,6 +10,7 @@ import {
   type ActSpec,
   type StatusSpec,
 } from '../project/act-set.ts'
+import { performers } from './performers.ts'
 import { emptyWords } from '../project/speech.ts'
 import type { Translation } from '../project/schema.ts'
 import { el, input, select, options } from './dom.ts'
@@ -120,6 +121,7 @@ export function statusInputs(s: Session, edit: Modify<StatusSpec>) {
 }
 
 export function actInputs(s: Session, edit: Modify<ActSpec>) {
+  const group = performers(s, edit)
   const actor = select('act-actor'),
     needs = select('act-requires'),
     grey = input('act-grey')
@@ -131,6 +133,8 @@ export function actInputs(s: Session, edit: Modify<ActSpec>) {
     edit((row) => {
       if (actor.value === 'any') delete row.actor
       else row.actor = participants[actor.selectedIndex]
+      if (row.actor === 'group') row.group ??= [0]
+      else delete row.group
     })
   needs.onchange = () =>
     edit((row) => {
@@ -165,6 +169,7 @@ export function actInputs(s: Session, edit: Modify<ActSpec>) {
     numbers(item)
     options(actor, participants, (_, i) => s.tr(`actBook.${participants[i]}`))
     actor.value = item.actor ?? 'any'
+    group(item)
     const caption = (a: StatusSpec) => a.id + ' · ' + (a.name[s.draft.locale].trim() || '—')
     const choices = states.flatMap((a) => [String(a.id), String(-a.id)])
     options(needs, ['', ...choices], (v, i) =>

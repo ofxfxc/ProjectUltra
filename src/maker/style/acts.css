@@ -96,3 +96,26 @@
 #act-book .line-check input {
   margin: 0;
 }
+
+#act-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#act-members label {
+  padding: 5px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--paper);
+  max-width: 100%;
+}
+#act-members label[data-away='true'] span {
+  color: var(--pink);
+}
+#act-members input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}

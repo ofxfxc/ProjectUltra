@@ -1,6 +1,7 @@
 /** @file 把同一份行动表编译为引擎的 Act、BattleStatus 与字典。状态身份与译文、版面顺序无关。 */
 import { I18n, type Act, type ActEffect, type BattleStatus, type Enemy } from '../../engine/index.ts'
 import type { ActSet, ActSpec, StatusSpec } from './act-set.ts'
+import { performer } from './act-set.ts'
 import { phraseKey, type Role } from './members.ts'
 import type { Locale } from './schema.ts'
 
@@ -37,6 +38,7 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
   const acts = set.actions.map((a): Act => {
     const condition = a.requires ? lookup(a.requires.status) : undefined
     const absent = !!a.requires?.absent
+    const by = performer(a)
     const effect: ActEffect = {
       ...(a.damage && { damage: a.damage }),
       ...(a.fatigue && { fatigue: a.fatigue }),
@@ -53,8 +55,8 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
       mercy: a.mercy,
       hint: word(key, a.id, 'hint'),
       ...(a.actor === 'team' && { helpers: 'all' }),
-      ...(a.actor === 'lead' && { by: 0 }),
-      ...(a.actor === 'partner' && { by: 1 }),
+      ...(by !== undefined && { by }),
+      ...(a.actor === 'group' && a.group && a.group.length > 1 && { helpers: a.group.slice(1) }),
       ...(condition && {
         when: (_, enemy) => enemy.statuses.some((s) => s.id === condition.id) !== absent,
         ...(a.lockedHint && { lockedHint: word(key, a.id, 'locked') }),

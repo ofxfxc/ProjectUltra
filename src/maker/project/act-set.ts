@@ -6,7 +6,7 @@ export const maxActions = 12
 export const maxStatuses = 8
 export const awareness = ['awake', 'tired'] as const
 export const exits = ['spare', 'pacify', 'peace'] as const
-export const participants = ['any', 'lead', 'partner', 'team'] as const
+export const participants = ['any', 'lead', 'partner', 'team', 'group'] as const
 export const actText = { name: 22, hint: 72, lockedHint: 72, message: 144 } as const
 export const actNotes = ['hint', 'lockedHint', 'message'] as const
 export const actRanges = {
@@ -49,6 +49,8 @@ export interface ActSpec {
   lockedHint?: Translation
   message?: Translation
   actor?: (typeof participants)[number]
+  /** @brief 指定席位。按队列从零递增，首位发起，其余参与者占用自己的本回合行动。 */
+  group?: number[]
   cost: number
   mercy: number
   damage?: number
@@ -60,6 +62,17 @@ export interface ActSpec {
   support?: number
 }
 
+/** @brief 多人组合由队列最前的参与者发起。缺席不会把专属行动交给另一人。 */
+export function performer(a: ActSpec) {
+  switch (a.actor) {
+    case 'lead':
+      return 0
+    case 'partner':
+      return 1
+    case 'group':
+      return a.group?.[0]
+  }
+}
 export interface ActSet {
   statuses: StatusSpec[]
   actions: ActSpec[]

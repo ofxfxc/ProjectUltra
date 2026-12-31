@@ -1,5 +1,6 @@
 /** @file 行动表的实时画面。预览始终创建短命战斗，既不修改角色设置，也不沿用上一轮输入。 */
 import type { Encounter } from '../../engine/index.ts'
+import { performer } from '../project/act-set.ts'
 import { makeStatus } from '../project/acts.ts'
 import { findRole } from '../project/members.ts'
 import { lineupFor } from '../project/lineups.ts'
@@ -34,7 +35,14 @@ export function showAct(b: Encounter, d: Draft, who: string, focus: ActFocus) {
   const index = set.actions.findIndex((a) => a.id === focus.id)
   const choice = set.actions[index]
   if (!choice) return
-  if (choice.actor === 'partner' && b.combat.living.length > 1) b.submit({ kind: 'defend', target: 0 })
+  const required = performer(choice)
+  if (required !== undefined) {
+    if (!b.combat.living.includes(required)) return
+    for (const i of b.combat.living) {
+      if (i === required) break
+      if (!b.submit({ kind: 'defend', target: 0 })) return
+    }
+  }
   if (focus.meet && choice.requires) {
     const effect = status(choice.requires.status)
     if (effect) {

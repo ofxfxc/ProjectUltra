@@ -1,4 +1,5 @@
 /** @file 导入行动表。先确认所有可用的效果编号，再检查条件和动作，不允许静默指向替代项。 */
+import { seats } from './crew/model.ts'
 import { integer, pick, object, valid, translated } from './schema.ts'
 import {
   maxActions,
@@ -78,6 +79,16 @@ export function readActs(value: unknown, who: string): ActSet {
       mercy: integer(src.mercy, actRanges.mercy, k + 'mercy'),
     }
     if (src.actor !== undefined) item.actor = pick(participants, src.actor, k + 'actor')
+    if (item.actor === 'group') {
+      const group = src.group
+      valid(Array.isArray(group) && group.length > 0 && group.length <= seats.length, k + 'group')
+      let first = -1
+      item.group = Array.from(group, (v, i) => {
+        const seat = integer(v, [first + 1, seats.length - 1], k + 'group.' + i)
+        first = seat
+        return seat
+      })
+    } else valid(src.group === undefined, k + 'group')
     for (const field of ['fatigue', 'damage', 'heal'] as const)
       if (src[field] !== undefined) {
         const v = integer(src[field], actRanges[field], k + field)
