@@ -138,3 +138,15 @@ test('发行定位到物件、行与轨。单语页只保留所选字幕，保�
   assert.equal(copy.pieces[0].speech[0].reel.tracks[0].text.ja, '')
   assert.equal(tracks[0].text.ja, '非公開の字幕')
 })
+
+test('曲线与朝向通过分镜序列化保留，非法偏移或朝向单独报告', () => {
+  const r = data()
+  const track = r.tracks[1]
+  Object.assign(track, { bendX: -400, bendY: 3060, tangent: true })
+  assert.deepEqual(readReel(r, 'scene'), r)
+  for (const [key, value] of Object.entries({ bendX: 3073, bendY: NaN, tangent: 1 })) {
+    const raw = structuredClone(r)
+    raw.tracks[1][key] = value
+    assert.throws(() => readReel(raw, 'scene'), new RegExp('scene.tracks.1.' + key))
+  }
+})

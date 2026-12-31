@@ -143,3 +143,27 @@ test('分镜按时间跨轨派发一次。可单独取消声音、替换一轨�
   assert.equal(ui.playing, false)
   assert.equal(game.diagnostics.issues.length, 0)
 })
+
+test('分镜二次弧线经过指定中点，切线朝向和缩放缓动相互独立', () => {
+  const arc = Object.freeze({
+    x: 16,
+    y: 77,
+    toX: 116,
+    toY: 77,
+    bendX: 10,
+    bendY: -25,
+    tangent: true,
+    duration: 900,
+  })
+  const a = scenePose(arc, 0),
+    b = scenePose(arc, 0.5),
+    c = scenePose(arc, 1)
+  assert.deepEqual([a.x, a.y, b.x, b.y, c.x, c.y], [16, 77, 76, 52, 116, 77])
+  assert.equal(a.angle, Math.atan2(-100, 140))
+  assert.equal(c.angle, Math.atan2(100, 60))
+  assert.equal(b.angle, 0)
+  assert.equal(scenePose({ ...arc, angle: 90 }, 0.5).angle, Math.PI / 2)
+  assert.equal(scenePose({ ...arc, flip: true }, 0.5).angle, Math.PI)
+  assert.equal(scenePose({ ...arc, ease: 'in' }, 0.5).y, scenePose(arc, 0.25).y)
+  assert.equal(scenePose({ ...arc, toX: 16 }, 0.5).angle, 0)
+})

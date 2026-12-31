@@ -15,6 +15,8 @@ export const reelRange = {
   y: [-1536, 1536],
   toX: [-1536, 1536],
   toY: [-1536, 1536],
+  bendX: [-3072, 3072],
+  bendY: [-3072, 3072],
   zoom: [1, 1600],
   endZoom: [1, 1600],
   angle: [-1440, 1440],
@@ -59,6 +61,8 @@ function strip(raw: unknown, key: string): Strip {
     'y',
     'toX',
     'toY',
+    'bendX',
+    'bendY',
     'zoom',
     'endZoom',
     'angle',
@@ -68,6 +72,10 @@ function strip(raw: unknown, key: string): Strip {
     'fadeOut',
   ] as const)
     if (v[field] !== undefined) common[field] = n(field)
+  if (v.tangent !== undefined) {
+    valid(typeof v.tangent === 'boolean', key + '.tangent')
+    common.tangent = v.tangent
+  }
   if (v.ease !== undefined) common.ease = pick(easings, v.ease, key + '.ease')
   if (kind === 'sprite') {
     valid(

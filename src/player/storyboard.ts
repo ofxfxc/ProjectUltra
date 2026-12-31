@@ -23,6 +23,11 @@ export interface SceneMotion {
   y?: number
   toX?: number
   toY?: number
+  /** @brief 相对两端连线中点的水平、垂直偏移。二次曲线经过该点，正 Y 朝下，单位为画面像素。 */
+  bendX?: number
+  bendY?: number
+  /** @brief 使用轨迹切线作基础角度。默认以向右为正面，已水平翻转的图像以向左为正面。 */
+  tangent?: boolean
   zoom?: number
   endZoom?: number
   angle?: number
@@ -75,11 +80,23 @@ export function scenePose(track: Readonly<SceneMotion>, progress: number) {
     track.fadeIn ? (p * track.duration) / track.fadeIn : 1,
     track.fadeOut ? ((1 - p) * track.duration) / track.fadeOut : 1,
   )
+  const x = track.x ?? 384,
+    y = track.y ?? 216
+  const u = track.bendX ?? 0,
+    v = track.bendY ?? 0
+  const arc = 4 * t * (1 - t)
+  let bearing = 0
+  if (track.tangent) {
+    const d = 4 - 8 * t,
+      vx = (track.toX ?? x) - x + d * u,
+      vy = (track.toY ?? y) - y + d * v
+    if (vx || vy) bearing = Math.atan2(vy, vx) + ('flip' in track && track.flip ? Math.PI : 0)
+  }
   return {
-    x: blend(track.x ?? 384, track.toX),
-    y: blend(track.y ?? 216, track.toY),
+    x: blend(x, track.toX) + arc * u,
+    y: blend(y, track.toY) + arc * v,
     scale: blend(track.zoom ?? 100, track.endZoom) / 100,
-    angle: (blend(track.angle ?? 0, track.endAngle) * Math.PI) / 180,
+    angle: bearing + (blend(track.angle ?? 0, track.endAngle) * Math.PI) / 180,
     alpha: (Math.min(100, Math.max(0, track.alpha ?? 100)) * fade) / 100,
   }
 }
