@@ -70,9 +70,9 @@ export const motionWords = {
   'move.lens': ['场景镜头', 'Scene camera', 'カメラ'],
   'move.guides': ['网格吸附', 'Snap to grid', 'グリッドに吸着'],
   'move.canvas': [
-    '拖动路点，点空白处插入。方向键微调，按住 Shift 每步 8 像素。',
-    'Drag a stop or click to insert. Nudge with the arrow keys. Hold Shift for 8 px.',
-    '経由地をドラッグ。空いた所を押すと追加。矢印で微調整、Shiftで8 pxずつ移動。',
+    '拖动路点，点空白处插入。方向键微调，Shift 每步 8 像素，空格试走或暂停。',
+    'Drag a stop or click to insert. Nudge with arrows or Shift for 8 px. Space plays or pauses.',
+    '経由地をドラッグ。空いた所で追加。矢印で微調整、Shiftで8 pxずつ移動、スペースで再生・停止。',
   ],
   'move.playing': [
     '方向键移动主角。排练不打开对话、战斗或存档。复位后可继续改图。',

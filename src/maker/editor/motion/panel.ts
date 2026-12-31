@@ -104,6 +104,7 @@ export function openMotion(s: Session, actor?: string) {
     (button('move-' + id).onclick = () => {
       run()
       refresh(true)
+      if (id === 'add' || id === 'append') view.canvas.focus({ preventScroll: true })
     })
   const cast = select('move-person')
   options(cast, roles, (_, i) => players[roles[i]].name[s.draft.locale])

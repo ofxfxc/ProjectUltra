@@ -36,6 +36,8 @@ export async function authorMotion(p, shot = async () => {}) {
   await open('move-open')
   await hit('move-cast')
   await hit('move-add')
+  await p.keyboard.press('Space')
+  await p.waitForSelector('#move-stage[data-play=true]')
   await p.keyboard.press('Escape')
   await p.waitForSelector('#move-dialog', { state: 'hidden' })
   assert.equal((await data()).paths, undefined)
