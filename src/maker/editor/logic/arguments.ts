@@ -132,6 +132,7 @@ export function parameters(
       (v) => write(v === 'yes'),
     )
   switch (item.type) {
+    case 'trade':
     case 'quantity':
     case 'equip':
     case 'unequip':

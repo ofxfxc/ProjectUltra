@@ -1,26 +1,34 @@
 /** @file 将引擎实际发出的消息转成房间内的近期事件。监听随房间释放，不重放旧地图的交互。 */
-import { EventWindow, type EventWatch, type GameScope, type World } from '../../../engine/index.ts'
+import {
+  EventWindow,
+  type EventWatch,
+  type GameScope,
+  type World,
+  type Game,
+} from '../../../engine/index.ts'
 import { markerOwner } from '../stride.ts'
 import type { RoomRule } from './model.ts'
-import { isTopic, messageName, watchId, type Topic } from './topics.ts'
+import { receipts, tradeTopic, type TradeTopic } from './receipts.ts'
+import { isTopic, messageName, watchFor, watchId, type Topic } from './topics.ts'
 
 /** @brief 供调试器定位接收方。记录到达并不等于整条规则已经成立。 */
 export interface MessageReceipt {
   rule: string
   index: number
   actor: string
-  topic: Topic
+  topic: Topic | TradeTopic
   within: number
 }
 
 /** @brief 房间中的事件按暂停后的游戏时间计时。对话或战斗期间到来的消息会等到能自由行动再取样。 */
-export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
+export function messages(g: Game, w: World, scope: GameScope, rules: RoomRule[]) {
   const slots = new Map<string, EventWatch>()
   const groups = new Set<string>()
-  const routes = new Map<Topic, MessageReceipt[]>()
+  const routes = new Map<Topic | TradeTopic, MessageReceipt[]>()
   for (const r of rules)
-    for (const [index, t] of r.tests.entries()) {
-      if (t.type !== 'heard') continue
+    for (const [index, test] of r.tests.entries()) {
+      const t = watchFor(test)
+      if (!t) continue
       const route = routes.get(t.topic) ?? []
       route.push({ rule: r.id, index, topic: t.topic, actor: t.actor, within: t.within })
       routes.set(t.topic, route)
@@ -45,7 +53,7 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
   )
   const see = (topic: string, source: string) => {
     // busy 和找不到物件等直接返回值没有结果事件，编辑器只列出真正可监听的主题。
-    if (!isTopic(topic)) return
+    if (!isTopic(topic) && !tradeTopic(topic)) return
     if (!recent.record(topic, source) || !scope.events.listening('user:pier.heard')) return
     for (const info of routes.get(topic) ?? []) {
       if (scope.disposed) break
@@ -53,6 +61,7 @@ export function messages(w: World, scope: GameScope, rules: RoomRule[]) {
         scope.emit('user:pier.heard', { ...info, actor: source } satisfies MessageReceipt, info.rule)
     }
   }
+  if (groups.has('trade')) receipts(scope, g, see, routes.has('trade.battleUse'))
   if (groups.has('use')) scope.on('npc:interact', ({ data }) => see(`use.${data.source}`, data.npc.id))
   if (groups.has('pursuit'))
     scope.on('npc:signal', ({ data }) => see(`pursuit.${data.signal}`, data.npc.id))

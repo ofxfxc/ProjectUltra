@@ -4,6 +4,7 @@ import { gestureWords } from './gesture-words.ts'
 export const logicWords = {
   ...gestureWords,
   ...cargoWords,
+  'logic.trade': ['物资变动', 'Inventory event', '所持品の変化'],
   'logic.quantity': ['持有数量', 'Item or gear count', '所持数'],
   'logic.transfer': ['存取或使用物品', 'Move or use an item', 'アイテムの移動・使用'],
   'logic.exchange': ['交换物资', 'Exchange goods', '物資の交換'],

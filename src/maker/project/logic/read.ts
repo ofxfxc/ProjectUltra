@@ -1,5 +1,6 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
 import { seats } from '../crew/model.ts'
+import { readTrade } from './receipts.ts'
 import { readQuantity, readCargo } from './cargo.ts'
 import { readGesture } from './gesture.ts'
 import { readMotionAction } from './motion.ts'
@@ -50,6 +51,8 @@ function fact(raw: unknown, path: string): Fact {
   const type = pick(checks, r.type, path + '.type')
   const inverse = r.not === undefined ? {} : { not: bool(r.not, path + '.not') }
   switch (type) {
+    case 'trade':
+      return { ...readTrade(r, path, limits.ms), ...inverse }
     case 'quantity':
       return { ...readQuantity(r, path), ...inverse }
     case 'heard': {

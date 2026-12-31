@@ -1,4 +1,5 @@
 /** @file 房间规则的可保存描述。代码扩展可直接将任意谓词和动作交给 TriggerSet。 */
+import type { TradeFact } from './receipts.ts'
 import { cargoOrders, type Quantity, type CargoOrder } from './cargo.ts'
 import type { GestureOrder } from './gesture.ts'
 import { mobileActions, type MotionAction } from './motion.ts'
@@ -22,6 +23,7 @@ export const checks = [
   'escort',
   'stock',
   'quantity',
+  'trade',
   'key',
   'heard',
   'always',
@@ -109,6 +111,7 @@ export type Fact = { not?: boolean } & (
   | { type: 'patrol'; actor: string; state: (typeof states)[number] }
   | { type: 'journey'; actor: string; state: NpcStatus }
   | { type: 'escort'; ally?: number; state: FollowerStatus }
+  | TradeFact
   | Quantity
   | { type: 'stock'; ally?: number; stock: (typeof stocks)[number]; min: number }
   | { type: 'key'; key: (typeof keys)[number]; held: boolean }

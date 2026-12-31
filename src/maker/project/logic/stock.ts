@@ -56,7 +56,7 @@ export function supplyAction(g: Game, a: CargoOrder) {
   }
 }
 export function* products(row: Fact | Order): Generator<ProductId> {
-  if ('product' in row) yield row.product
+  if ('product' in row && row.product !== '*' && row.product !== 'gold') yield row.product
   if (row.type === 'exchange') {
     for (const p of [...row.pay, ...row.receive]) if (p.product !== 'gold') yield p.product
   }

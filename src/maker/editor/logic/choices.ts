@@ -57,6 +57,8 @@ export function makeTest(page: Page, type: FactKind, old?: Fact, count = 2): Fac
       return { type, ...inv, key: 'ok', held: false }
     case 'gate':
       return { type, ...inv, key: 'A' }
+    case 'trade':
+      return { type, ...inv, kind: 'buy', product: '*', within: 0 }
     case 'quantity': {
       const entry = item(page)
       const product = entry ?? page.supplies!.gear[0].id

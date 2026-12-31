@@ -1,4 +1,6 @@
 /** @file 可直接由房间规则判定的结果。自定义消息只传字符串名和对象编号，不解释为脚本。 */
+import type { Fact } from './model.ts'
+import { tradeRoute, type TradeTopic } from './receipts.ts'
 export const builtins = [
   'use.key',
   'use.contact',
@@ -54,6 +56,15 @@ export function isTopic(v: unknown): v is Topic {
   )
 }
 /** @brief 不同条件可以共享同一条观察记录，时限或者对象不同才需要分开。 */
-export function watchId(item: { topic: Topic; actor: string; within: number }) {
+export interface Watch {
+  topic: Topic | TradeTopic
+  actor: string
+  within: number
+}
+export function watchFor(f?: Fact): Watch | undefined {
+  if (f?.type === 'trade') return tradeRoute(f)
+  if (f?.type === 'heard') return f
+}
+export function watchId(item: Watch) {
   return item.topic + '@' + item.actor + '#' + item.within
 }

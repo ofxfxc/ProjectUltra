@@ -1,4 +1,6 @@
 /** @file 独立格式化，导出的记录仍保留跨语言一致的原始键。 */
+import { tradeTopic } from '../../project/logic/receipts.ts'
+import type { Gift } from '../../project/supplies/model.ts'
 import { grantLabel } from '../supplies/options.ts'
 import { crewName } from '../../project/crew/model.ts'
 import type { Parcel } from '../../project/logic/cargo.ts'
@@ -83,12 +85,16 @@ export function labelRow(s: Session, r: RecordRow) {
       case 'heard':
         return [
           name(r.rule) + ' / ' + (r.index + 1),
-          actorName(s, r.actor, district(d, r.room)),
-          r.topic.startsWith('cue.')
-            ? tr('logic.marker') + ' · ' + r.topic.slice(4)
-            : r.topic.startsWith('msg.')
-              ? r.topic.slice(4)
-              : eventTitle(tr, r.topic as Builtin),
+          tradeTopic(r.topic)
+            ? grantLabel(s, r.actor as Gift)
+            : actorName(s, r.actor, district(d, r.room)),
+          tradeTopic(r.topic)
+            ? tr(r.topic)
+            : r.topic.startsWith('cue.')
+              ? tr('logic.marker') + ' · ' + r.topic.slice(4)
+              : r.topic.startsWith('msg.')
+                ? r.topic.slice(4)
+                : eventTitle(tr, r.topic as Builtin),
           r.within > 0 ? r.within + ' ms' : tr('log.heardFrame'),
         ].join(' · ')
       case 'look':

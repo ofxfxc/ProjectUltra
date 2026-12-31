@@ -1,5 +1,7 @@
 /** @file 物资规则的动态选项。按当前目录选择，行内金额和商品可连续修改且不相互覆盖。 */
 import { gearSlots, type Slot } from '../../../engine/index.ts'
+import { tradable, transactions, type TradeFact } from '../../project/logic/receipts.ts'
+import { limits } from '../../project/logic/model.ts'
 import { crewName, seatCount } from '../../project/crew/model.ts'
 import {
   itemPlaces,
@@ -16,7 +18,11 @@ import type { Session } from '../state.ts'
 import { grantList, grantLabel } from '../supplies/options.ts'
 import { part, keycap, type Controls } from './controls.ts'
 
-type Change = (data: Partial<CargoOrder> | Partial<Quantity>, group?: string, focus?: string) => void
+type Change = (
+  data: Partial<TradeFact> | Partial<CargoOrder> | Partial<Quantity>,
+  group?: string,
+  focus?: string,
+) => void
 function products(s: Session) {
   return grantList(s).filter((v): v is ProductId => v !== 'gold' && v !== 'heal')
 }
@@ -165,9 +171,45 @@ function recipe(c: Controls, s: Session, a: Extract<CargoOrder, { type: 'exchang
   c.wrap.append(part('small', 'logic-event-note', tr('cargo.help')))
 }
 
-export function cargoFields(c: Controls, s: Session, item: Quantity | CargoOrder, change: Change) {
+export function cargoFields(
+  c: Controls,
+  s: Session,
+  item: Quantity | CargoOrder | TradeFact,
+  change: Change,
+) {
   const { tr } = s
   switch (item.type) {
+    case 'trade': {
+      const options: TradeFact['product'][] = ['*', 'gold', ...products(s)]
+      c.select(
+        'kind',
+        tr('cargo.kind'),
+        transactions,
+        item.kind,
+        (v) => tr(`trade.${v}`),
+        (kind) =>
+          change(
+            { kind, product: tradable(kind, item.product) ? item.product : '*' },
+            undefined,
+            c.prefix + '-kind',
+          ),
+        'logic-ref',
+      )
+      c.select(
+        'product',
+        tr('cargo.product'),
+        options.filter((v) => tradable(item.kind, v)),
+        item.product,
+        (v) => (v === '*' ? tr('cargo.match') : grantLabel(s, v)),
+        (product) => change({ product }),
+        'logic-ref',
+      )
+      c.number('within', tr('logic.within'), item.within, [0, limits.ms], (within, k) =>
+        change({ within }, k),
+      )
+      c.wrap.append(part('small', 'logic-event-note', tr('cargo.tradeHelp')))
+      return
+    }
     case 'quantity':
       return amount(c, s, item, change)
     case 'equip':

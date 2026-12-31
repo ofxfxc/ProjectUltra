@@ -8,6 +8,7 @@ import { isChannel } from '../../project/channel-names.ts'
 import type { Channel } from '../../project/signals.ts'
 import type { Activation, OrderResult, FiredRule, ActionReport } from '../../project/logic/order.ts'
 import type { StageRecord } from '../../project/circuit.ts'
+import { tradeTopic } from '../../project/logic/receipts.ts'
 import { isTopic } from '../../project/logic/topics.ts'
 import type { MessageReceipt } from '../../project/logic/messages.ts'
 import { limits } from '../../project/logic/model.ts'
@@ -55,7 +56,7 @@ export function observeNotes(scope: GameScope, record: (e: Signal<unknown>, note
       !r ||
       typeof r.rule !== 'string' ||
       !/^[a-z][a-z0-9_-]{0,39}$/.test(r.rule) ||
-      !isTopic(r.topic) ||
+      (!isTopic(r.topic) && !tradeTopic(r.topic)) ||
       !Number.isSafeInteger(r.index) ||
       r.index < 0 ||
       r.index >= limits.checks ||

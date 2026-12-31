@@ -160,7 +160,7 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     node.disabled = true
     box.append(assumptions)
   }
-  if (item.type === 'heard') {
+  if (item.type === 'heard' || item.type === 'trade') {
     const assumptions = part('div', 'logic-assume')
     const controls = fields.child(assumptions)
     let age = 0

@@ -186,3 +186,153 @@ test('禁止引用不存在的商品，删除保护覆盖条件、每项交易�
     assert.throws(() => readDraft(test))
   }
 })
+
+import { newPiece } from '../src/maker/project/pieces.ts'
+import { Sample } from '../src/maker/editor/logic/sample.ts'
+import { turn, defend, ok } from './one-act.mjs'
+const received = (kind, product = '*', within = 0) => ({ type: 'trade', kind, product, within })
+
+test('监听购买只在实际付款后触发，区分商品，关店后第一次采样生效，回执可读档', () => {
+  const d = script()
+  d.supplies.shops = [
+    { id: 'shop-1', name: language('Kiosk'), stock: [{ product: 'gear-2', price: 5 }] },
+  ]
+  d.pieces = [{ ...newPiece('prop-kiosk', { x: 132, y: 288 }, 'shop'), shop: 'shop-1' }]
+  d.logic = [
+    go('sold', [received('buy', 'gear-2')], point('A')),
+    go('wrong', [received('buy', 'tea')], point('B')),
+    go('any', [received('buy')], point('C')),
+    go('sale', [received('sell', 'gear-2')], point('D')),
+  ]
+  const g = launch(d)
+  assert.ok(g.world.interact('prop-kiosk'))
+  g.step(1 / 60, none, ok)
+  assert.ok(g.shop)
+  const cancel = g.scope.on('campaign:before', (e) => e.cancel(), { target: 'buy' })
+  assert.ok(!g.buy(0))
+  cancel()
+  g.closeShop()
+  tic(g)
+  assert.ok(!g.world.has(wire('C')))
+  assert.ok(g.world.interact('prop-kiosk'))
+  g.step(1 / 60, none, ok)
+  assert.ok(g.buy(0))
+  assert.ok(!g.buy(0))
+  assert.ok(g.sell(0))
+  assert.equal(g.gear[0], 0)
+  g.closeShop()
+  assert.ok(!g.world.has(wire('C')))
+  const other = launch(d)
+  assert.ok(other.restore(g.save()))
+  tic(other)
+  assert.deepEqual(
+    ['A', 'B', 'C', 'D'].map((k) => other.world.has(wire(k))),
+    [true, false, true, true],
+  )
+})
+test('监听已结算的战斗消耗。背包回滚、战前存档和纯演练均不会留下虚构回执', () => {
+  const d = script()
+  d.map.behavior = 'chase'
+  d.map.rover = { x: 390, y: 334 }
+  d.map.turn = { x: 240, y: 334 }
+  d.logic = [
+    go('cup', [received('battleUse', 'tea')], point('A')),
+    go('field', [received('use', 'tea')], point('B')),
+  ]
+  for (const keepItems of [true, false]) {
+    const g = launch(d)
+    for (let i = 0; i < 240 && !g.battle; i++) tic(g)
+    assert.ok(g.battle?.story)
+    turn(g, { kind: 'item', index: 1, target: 0 }, defend)
+    assert.equal(g.battle.combat.items[1].count, 1)
+    const old = launch(d)
+    assert.ok(old.restore(g.save()))
+    tic(old)
+    assert.ok(!old.world.has(wire('A')))
+    assert.equal(old.bag[1].count, 2)
+    assert.ok(g.battle.leave({ id: 'boat', keepItems }))
+    for (let i = 0; i < 8 && (g.battle || g.world.dialogue); i++) g.step(1 / 60, none, ok)
+    tic(g)
+    assert.equal(g.bag[1].count, keepItems ? 1 : 2)
+    assert.equal(g.world.has(wire('A')), keepItems)
+    assert.ok(!g.world.has(wire('B')))
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+    old.dispose()
+  }
+})
+test('交换的支付与所得可分开触发，重复材料只通知一次，模拟变动不写真实物资', () => {
+  const d = script()
+  d.logic = [
+    go('pay', [received('pay', 'tea')], point('A')),
+    go('gain', [received('receive', 'gear-2')], point('B')),
+    go('wrong', [received('receive', 'tea')], point('C')),
+    go('some', [received('pay', '*', 3000)], point('D')),
+  ]
+  const g = launch(d),
+    probe = new Sample(g)
+  const tests = d.logic.flatMap((r) => r.tests)
+  const f = probe.read(tests, new Map([[0, 0]]))
+  assert.deepEqual(
+    tests.map((row) => condition(row, f)),
+    [true, false, false, true],
+  )
+  assert.equal(g.bag[1].count, 2)
+  const events = []
+  g.scope.on('user:pier.heard', (e) => events.push(e.data.rule))
+  assert.ok(g.exchange({ pay: [{ item: 'tea' }, { item: 'tea' }], receive: [{ gear: 'gear-2' }] }))
+  tic(g)
+  assert.deepEqual(events, ['pay', 'some', 'gain'])
+  assert.deepEqual(
+    ['A', 'B', 'C', 'D'].map((k) => g.world.has(wire(k))),
+    [true, true, false, true],
+  )
+  assert.throws(() => {
+    d.logic[0].tests[0] = received('equip', 'tea')
+    readDraft(d)
+  }, /product/)
+})
+
+test('演练和阵亡的角色已经用掉热茶，地图仍保留原数量。重试后直接离场不补发上次的使用消息', () => {
+  const d = script()
+  d.map.guide = true
+  d.logic = [go('empty', [received('battleUse', 'tea')], point('E'))]
+  const options = makeGame(readDraft(d))
+  for (const spec of Object.values(options.encounters)) {
+    spec.rules = { transition: {} }
+    delete spec.strategy
+    for (const enemy of spec.enemies) delete enemy.moves
+    spec.waves = [
+      () => ({
+        duration: 1,
+        box: { left: 0, top: 0, right: 100, bottom: 100 },
+        pattern(a) {
+          if (a.time === 0) a.emit({ x: 50, y: 50, dx: 0, dy: 0, damage: 1000, target: 'all' })
+        },
+      }),
+    ]
+  }
+  const g = new Game(options)
+  const practice = g.encounter(Object.keys(options.encounters)[0])
+  const cmd = { kind: 'item', index: 1, target: 0 }
+  turn({ battle: practice, step: (...a) => practice.step(...a) }, cmd, defend)
+  assert.equal(practice.combat.items[1].count, 1)
+  practice.dispose()
+  tic(g)
+  assert.equal(g.stock.count(1), 2)
+  assert.equal(g.world.has(wire('E')), false)
+  assert.ok(g.world.interact('guide'))
+  for (let i = 0; i < 12 && !g.battle; i++) g.step(1 / 60, none, ok)
+  turn(g, cmd, defend)
+  assert.equal(g.battle.combat.items[1].count, 1)
+  assert.equal(g.battle.stage, 'lost')
+  assert.ok(g.retry())
+  assert.equal(g.battle.combat.items[1].count, 2)
+  assert.ok(g.battle.leave())
+  for (let i = 0; i < 10 && (g.battle || g.world.dialogue); i++) g.step(1 / 60, none, ok)
+  tic(g, 2)
+  assert.ok(!g.battle)
+  assert.equal(g.stock.count(1), 2)
+  assert.equal(g.world.has(wire('E')), false)
+  g.dispose()
+})

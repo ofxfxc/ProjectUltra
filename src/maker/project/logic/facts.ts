@@ -10,6 +10,7 @@ import {
 import { gardenKind } from '../../../kit/index.ts'
 import { available, findItem } from './stock.ts'
 import type { Quantity } from './cargo.ts'
+import { tradeRoute } from './receipts.ts'
 import { watchId } from './topics.ts'
 import { groundLayer } from '../ground.ts'
 import { gateName } from '../ground-story.ts'
@@ -54,6 +55,8 @@ function check(row: Fact, frame: ObservationFrame) {
   switch (row.type) {
     case 'quantity':
       return frame.quantity(row) >= row.min
+    case 'trade':
+      return frame.recent?.has(watchId(tradeRoute(row))) ?? false
     case 'heard':
       return frame.recent?.has(watchId(row)) ?? false
     case 'escort':

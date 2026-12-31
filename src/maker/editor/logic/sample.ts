@@ -3,7 +3,7 @@ import type { Direction, Game, Point, NpcStatus } from '../../../engine/index.ts
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { gateName } from '../../project/ground-story.ts'
 import { observation, type ObservationFrame } from '../../project/logic/facts.ts'
-import { watchId } from '../../project/logic/topics.ts'
+import { watchId, watchFor } from '../../project/logic/topics.ts'
 import type { Fact } from '../../project/logic/model.ts'
 import type { keys, states } from '../../project/logic/model.ts'
 
@@ -100,15 +100,11 @@ export class Sample {
 export function simulatedEvents(tests: readonly Fact[], assumed: ReadonlyMap<number, number>) {
   const view = new Map<string, number>()
   for (const [i, ms] of assumed) {
-    const source = tests[i]
-    if (source?.type !== 'heard' || !Number.isFinite(ms) || ms < 0) continue
-    for (const t of tests) {
-      if (
-        t.type !== 'heard' ||
-        t.topic !== source.topic ||
-        (t.actor !== '*' && t.actor !== source.actor)
-      )
-        continue
+    const source = watchFor(tests[i])
+    if (!source || !Number.isFinite(ms) || ms < 0) continue
+    for (const test of tests) {
+      const t = watchFor(test)
+      if (!t || t.topic !== source.topic || (t.actor !== '*' && t.actor !== source.actor)) continue
       if (ms > 0 && ms >= t.within) continue
       const key = watchId(t)
       view.set(key, Math.min(view.get(key) ?? Infinity, ms / 1000))
