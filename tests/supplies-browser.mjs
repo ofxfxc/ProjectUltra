@@ -2,6 +2,10 @@
 import { strict as assert } from 'node:assert'
 import { readFile } from 'node:fs/promises'
 import { importFile } from '../src/maker/files.ts'
+import { languages } from '../src/maker/project/draft.ts'
+import { makeGame } from '../src/maker/project/game.ts'
+import { assertProject } from '../src/author/index.ts'
+import { playerMessages } from '../src/player/index.ts'
 import { nextInputStep } from './input-step.mjs'
 
 export async function authorSupplies(p, shot = async () => {}) {
@@ -132,6 +136,7 @@ export async function authorSupplies(p, shot = async () => {}) {
   }
   const html = (await download('html')).toString('utf8')
   const copy = importFile(html)
+  assertProject(makeGame(copy), { player: true, catalogs: { player: playerMessages }, languages })
   assert.deepEqual(copy.supplies, book)
   assert.equal(copy.pieces[0].shop, book.shops[0].id)
   if (await p.isHidden('#close')) await hit('export')

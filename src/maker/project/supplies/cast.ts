@@ -1,4 +1,6 @@
 /** @file 从创作目录生成公开队伍经济系统。场景和战后结算通过编号解析到当前目录下标。 */
+import { I18n, describeItem } from '../../../engine/index.ts'
+import { playerMessages } from '../../../player/index.ts'
 import type { Game, GameSave, Gear, Item, Product, Reward, Shop } from '../../../engine/index.ts'
 import type { Locale, Translation } from '../schema.ts'
 import type { Supply, Garment, Supplies, ProductId } from './model.ts'
@@ -19,11 +21,25 @@ export function* supplyPhrases(book: Supplies) {
 }
 export function supplyLines(book: Supplies | undefined, tag: Locale) {
   const lines: Record<string, string> = {}
-  if (book)
-    for (const { id, field, words } of supplyPhrases(book)) {
-      lines[key(id) + (field === 'hint' ? '.hint' : '')] =
-        words[tag].trim() || (field === 'name' ? id : '')
-    }
+  if (!book) return lines
+  const tr = new I18n(tag, playerMessages)
+  for (const entry of [...book.items, ...book.gear, ...book.shops]) {
+    const k = key(entry.id)
+    lines[k] = entry.name[tag].trim() || entry.id
+    if (!('hint' in entry) || !entry.hint) continue
+    const describe = () =>
+      'slot' in entry
+        ? [
+            entry.attack ? tr.t('bag.attack', { n: entry.attack }) : '',
+            entry.defense ? tr.t('bag.defense', { n: entry.defense }) : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : entry.kind === 'key'
+          ? tr.t('storage.key')
+          : describeItem(tr, item(entry))
+    lines[k + '.hint'] = entry.hint[tag].trim() || describe() || lines[k]
+  }
   return lines
 }
 function item(s: Supply): Item {

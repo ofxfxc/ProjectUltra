@@ -232,3 +232,17 @@ test('试用队伍带着同一笔钱和库存逛店、换装、寄存及补领�
   assert.ok(t.game.scope.disposed)
   assert.deepEqual(d, copy)
 })
+
+test('只填写一种语言的可选说明也能离线编译，其余语言按本地效果显示', () => {
+  const d = world()
+  const text = words('请在安静的地方打开。', '', ' ')
+  for (const e of [...d.supplies.items, ...d.supplies.gear]) e.hint = { ...text }
+  assert.equal(issue(d), undefined)
+  const game = makeGame(d)
+  assertProject(game, { player: true, catalogs: { player: playerMessages }, languages, simulate: 16 })
+  assert.equal(game.locales.en['stock.item-1.hint'], 'Key item')
+  assert.match(game.locales.en['stock.tea.hint'], /30 HP/)
+  assert.match(game.locales.en['stock.gear-7.hint'], /DF \+5/)
+  assert.equal(game.locales['zh-CN']['stock.tea.hint'], text['zh-CN'])
+  assert.ok(!JSON.stringify(game.locales.ja).includes(text['zh-CN']))
+})
