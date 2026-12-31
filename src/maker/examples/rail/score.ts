@@ -12,6 +12,10 @@ export const score = scoreBook<Fare>('One Stop Further', (clip) => ({
         ? 'body'
         : 'upright',
   draw: 'instead',
-  scale: 105,
+  fit:
+    clip === 'ticket' || clip === 'hand' || clip === 'feather' || clip === 'valid'
+      ? 'stretch'
+      : 'contain',
+  scale: clip === 'swallow' ? 118 : 105,
   rate: 100,
 }))
