@@ -98,7 +98,12 @@ test('个人样式按稳定身份生效，私有 HP 可以覆盖全局问号。�
   const draft = fresh()
   const key = enlist(draft)
   draft.look = { bubble: { color: '#abcbee', size: 22 }, target: { readout: 'conceal', size: 19 } }
-  draft.foes[0].localLook = { bubble: { color: '#010203' }, target: { readout: 'hp' } }
+  draft.look.aim = { shape: 'chevron', others: 100 }
+  draft.foes[0].localLook = {
+    bubble: { color: '#010203' },
+    target: { readout: 'hp' },
+    aim: { shape: 'diamond' },
+  }
   const d = readDraft(draft)
   assert.throws(() => readDraft({ ...d, localLook: { gauge: { size: 14 } } }), /localLook/)
   const sample = new LookSample()
@@ -125,6 +130,15 @@ test('个人样式按稳定身份生效，私有 HP 可以覆盖全局问号。�
       assert.equal(read(key, 'party').meters[0].text, '?')
       assert.deepEqual(b.events.diagnostics.issues, [])
     })
+    sample.part = 'aim'
+    sample.inspect(d, (b) => {
+      assert.equal(b.options[b.cursor].id, i)
+      const marker = (id) =>
+        styles.aim.resolve(b.events, {}, { battle: b, target: { id, side: 'enemy' } })
+      assert.deepEqual(marker(key), { shape: 'diamond', others: 100 })
+      assert.deepEqual(marker('enemy-0'), { shape: 'chevron', others: 100 })
+      assert.deepEqual(b.events.diagnostics.issues, [])
+    })
     moveRole(d, key, -1)
   }
   sample.part = 'bubble'
@@ -146,7 +160,12 @@ test('个人样式按稳定身份生效，私有 HP 可以覆盖全局问号。�
   g.plugins.install(mod)
   assert.equal(color(0), '#010203')
   assert.equal(color(1), 'blue')
+  const arrow = (id) =>
+    styles.aim.resolve(b.events, {}, { battle: b, target: { side: 'enemy', id } }).shape
+  assert.equal(arrow(key), 'diamond')
+  assert.equal(arrow('enemy-0'), undefined)
   g.plugins.uninstall(mod.id)
+  assert.equal(arrow(key), undefined)
   assert.equal(color(0), 'blue')
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()

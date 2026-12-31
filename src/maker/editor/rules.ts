@@ -246,7 +246,8 @@ export class RulePanel {
     s.personal = false
     s.sample.lookRule = r.id
     s.sample.part =
-      (['gauge', 'target', 'list', 'strike', 'bubble'] as const).find((p) => r.look?.[p]) ?? 'gauge'
+      (['gauge', 'target', 'aim', 'list', 'strike', 'bubble'] as const).find((p) => r.look?.[p]) ??
+      'gauge'
     s.sample.plain = false
     s.sample.at.bubble = 1
     s.pane = 'look'

@@ -59,6 +59,18 @@ export const lookFields = Object.freeze({
     size: range(24, 14, 26),
     valueSize: range(18, 10, 22),
   }),
+  aim: Object.freeze({
+    shape: choice('arrow', 'chevron', 'diamond', 'brackets', 'hidden'),
+    side: choice('auto', 'left', 'right', 'top', 'bottom'),
+    color: color('#ffdf29'),
+    shadow: color('#160813'),
+    others: range(66, 0, 100),
+    size: range(18, 8, 72),
+    gap: range(12, 0, 96),
+    pulse: range(3, 0, 24),
+    dx: range(0, -384, 384),
+    dy: range(0, -240, 240),
+  }),
   list: Object.freeze({
     helpers: choice('faces', 'marks', 'hidden'),
     prices: choice('line', 'hint', 'both', 'hidden'),

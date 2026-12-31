@@ -25,6 +25,7 @@ export function belongs(id: string, row: Readonly<LookContext>) {
   switch (row.part) {
     case 'list':
       return row.owner === id
+    case 'aim':
     case 'target':
       return row.target.side === 'enemy' && row.target.id === id
     case 'bubble':

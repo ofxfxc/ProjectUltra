@@ -9,7 +9,7 @@
   gap: 5px;
 }
 #look-parts {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #look-parts button,
 .look-files button,

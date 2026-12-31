@@ -1,5 +1,6 @@
 /** @file 编辑选区、历史与保存。不会把输入框、播放器等 DOM 对象序列化。 */
 import { isChannel, channelTitle } from '../project/channel-names.ts'
+import { isPersonalLook } from '../project/members.ts'
 import type { BattleLook, LookPart } from '../../player/index.ts'
 import type { Example } from '../examples/shelf.ts'
 import { district, type District } from '../project/atlas.ts'
@@ -88,9 +89,7 @@ export class Session {
   }
   /** @brief 选敌、行动列表与气泡绑定本人。招式也能影响 TP 和判定。 */
   individual(part: LookPart = this.sample.part) {
-    return (
-      (this.personal || !!this.moveLook()) && (part === 'target' || part === 'bubble' || part === 'list')
-    )
+    return (this.personal || !!this.moveLook()) && isPersonalLook(part)
   }
   look(draft = this.draft, part: LookPart = this.sample.part): BattleLook | undefined {
     const move = this.moveLook(draft)

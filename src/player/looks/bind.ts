@@ -1,6 +1,7 @@
 /** @file 把一份外观装到共享画笔。判定、目标、消耗、时间和气泡分页仍来自真实战斗。 */
 import type { GameScope, Encounter, SpeechFrame } from '../../engine/index.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
+import type { AimContext } from '../battle/aim.ts'
 import type { ListRow } from '../battle/entries.ts'
 import type { StrikeContext, StrikeStyle } from '../battle/timing.ts'
 import type { TargetRow, TargetStyle, TargetMeter } from '../battle/targets.ts'
@@ -13,6 +14,7 @@ export type LookContext =
   | ({ part: 'gauge' } & Pick<TensionView, 'battle' | 'time' | 'readout'>)
   | ({ part: 'list' } & ListRow)
   | ({ part: 'target' } & TargetRow)
+  | ({ part: 'aim' } & AimContext)
   | ({ part: 'strike' } & StrikeContext)
   | { part: 'bubble'; battle: Encounter; line: SpeechFrame }
 
@@ -111,6 +113,15 @@ export function bindLooks(
       (s, row) => {
         const style = get({ part: 'target', ...row })?.target
         return style ? restyleTarget(s, row, style) : s
+      },
+      priority,
+    )
+  if (!mask || mask.aim)
+    styles.aim.patch(
+      scope,
+      (s, row) => {
+        const style = get({ part: 'aim', ...row })?.aim
+        return style ? { ...s, ...style } : s
       },
       priority,
     )

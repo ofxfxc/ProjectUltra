@@ -1,4 +1,5 @@
 /** @file 根据画笔声明生成控件。滑动、键入或打开取色器均合并为一个撤销点。 */
+import { isPersonalLook } from '../project/members.ts'
 import type { LookPart, lookFields } from '../../player/index.ts'
 import type { Session } from './state.ts'
 import { hint, options, setText } from './dom.ts'
@@ -17,12 +18,14 @@ function resetIcon() {
 }
 
 function fieldName(part: LookPart, key: string) {
+  if (part === 'aim') return ('aim.' + key) as Label
   if (part === 'list' && key === 'muted') return 'look.disabled'
   if (part === 'gauge' && key === 'width') return 'look.thickness'
   if (part === 'gauge' && key === 'height') return 'look.extent'
   return ('look.' + key) as Label
 }
 function optionName(key: string, v: string) {
+  if (key === 'side' && v === 'auto') return 'aim.auto'
   if (key === 'flow' && v === 'left') return 'value.west'
   if (key === 'flow' && v === 'right') return 'value.east'
   return ('value.' + v) as Label
@@ -106,7 +109,7 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
     const local = book.moveLook() && book.individual(part) ? book.role().localLook : undefined
     const inherited = {
       ...draft.look?.[part],
-      ...(local && (part === 'bubble' || part === 'target' || part === 'list') ? local[part] : {}),
+      ...(local && isPersonalLook(part) ? local[part] : {}),
     }
     const value = attrs ? Reflect.get(attrs, key) : undefined
     const flow = book.look()?.gauge?.flow ?? draft.look?.gauge?.flow
@@ -123,7 +126,7 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
         raw +
           (key === 'captionSeconds' || key === 'hintSeconds'
             ? ' s'
-            : key === 'goalPercent'
+            : key === 'goalPercent' || key === 'others'
               ? '%'
               : key === 'rows' || key === 'ticks'
                 ? ''

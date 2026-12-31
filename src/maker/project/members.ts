@@ -1,6 +1,6 @@
 /** @file 同场对手的编辑模型。首位沿用早期草稿结构，其他角色各有稳定 ID。 */
 import type { Draft, Lines, Locale } from './draft.ts'
-import type { BattleLook } from '../../player/index.ts'
+import type { BattleLook, LookPart } from '../../player/index.ts'
 import type { Gate } from './phases.ts'
 import type { ActSet } from './act-set.ts'
 import type { Tactics } from './tactics.ts'
@@ -30,8 +30,12 @@ export const defaultBlocking = {
   travel: 240,
 }
 export type Blocking = Partial<typeof defaultBlocking>
-/** @brief 角色私有的选敌行、行动列表和对白样式。缺失字段从全局主题逐项继承。 */
-export type PersonalLook = Pick<BattleLook, 'target' | 'bubble' | 'list'>
+/** @brief 角色私有的选敌行、瞄准标记、行动列表和对白样式。缺失字段从全局主题逐项继承。 */
+const privateParts = ['target', 'aim', 'bubble', 'list'] as const satisfies readonly LookPart[]
+export type PersonalLook = Pick<BattleLook, (typeof privateParts)[number]>
+export function isPersonalLook(part: LookPart): part is keyof PersonalLook {
+  return privateParts.some((key) => key === part)
+}
 
 /** @brief 选招、台词、声音与弹幕起点都属于单个角色。 */
 export interface Role {

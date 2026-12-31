@@ -1,4 +1,5 @@
 /** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
+import { isPersonalLook } from '../project/members.ts'
 import { lookFields, type LookPart } from '../../player/index.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
 import { phaseLimits, stageAwareness } from './phase-sample.ts'
@@ -29,7 +30,7 @@ export class LookEditor {
     const part = s.sample.part,
       role = s.role(),
       name = role.lines[draft.locale].moth || s.foe
-    const personal = part === 'target' || part === 'bubble' || part === 'list'
+    const personal = isPersonalLook(part)
     const move = s.moveLook(),
       rules = role.tactics?.rules ?? []
     const menu = select('look-scope')

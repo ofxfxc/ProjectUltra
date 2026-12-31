@@ -51,7 +51,7 @@ export function lookModule({ id, look }: Pick<Draft, 'id' | 'look'>, subject?: s
           '      const id = ' + JSON.stringify(subject),
           '      const matches = row => {',
           '        if (row.part === "list") return row.owner === id',
-          '        if (row.part === "target") return row.target.side === "enemy" && row.target.id === id',
+          '        if (row.part === "target" || row.part === "aim") return row.target.side === "enemy" && row.target.id === id',
           '        if (row.part === "bubble") return row.battle.combat.agents[row.line.source]?.id === id',
           '        return true',
           '      }',

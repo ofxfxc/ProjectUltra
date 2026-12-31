@@ -55,7 +55,7 @@ export class LookSample {
   health(maximum: number) {
     return Math.max(1, Math.min(maximum, this.remaining ?? maximum))
   }
-  at: Record<LookPart, number> = { gauge: 62, target: 42, list: 24, strike: 70, bubble: 1 }
+  at: Record<LookPart, number> = { gauge: 62, target: 42, aim: 0, list: 24, strike: 70, bubble: 1 }
 
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
@@ -85,7 +85,13 @@ export class LookSample {
     const scene = project.encounters[id]
     scene.tp = this.part === 'list' ? this.at.list : this.at.gauge
     // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
-    if (wave >= 0 || this.part === 'target' || this.part === 'bubble' || this.part === 'list')
+    if (
+      wave >= 0 ||
+      this.part === 'target' ||
+      this.part === 'aim' ||
+      this.part === 'bubble' ||
+      this.part === 'list'
+    )
       scene.rules = { ...scene.rules, defendTP: 0 }
     scene.enemies = scene.enemies.map((e, i) => ({
       ...e,
@@ -93,7 +99,7 @@ export class LookSample {
       reserve: this.alone && i !== index,
     }))
     scene.coordinate = undefined
-    if (wave < 0 && this.part === 'target') {
+    if (wave < 0 && (this.part === 'target' || this.part === 'aim')) {
       const { stage, floor, cap } = phaseLimits(role, this.phase)
       const e = scene.enemies[index]
       e.opening = {
@@ -136,6 +142,7 @@ export class LookSample {
       case 'gauge':
         this.gauge.open(b, index)
         break
+      case 'aim':
       case 'target': {
         const c = b.combat
         if (this.sealed)
@@ -182,7 +189,8 @@ export class LookSample {
         })
       }
       motion(b, 0)
-      drawBattle(c, b, 1.2, theme)
+      const time = this.part === 'aim' ? (2 * Math.PI * (1 + this.at.aim / 100)) / 7 : 1.2
+      drawBattle(c, b, time, theme)
       if (!posing && this.part === 'target') this.captionPage = Math.min(pages, this.captionPage)
       this.anchors.length = 0
       if (this.showAnchors) {
