@@ -36,6 +36,7 @@ export interface AimLayout {
   bounds: Rect
   side: Side
 }
+/** @brief 标记层收到的单帧视图。沿用目标身份与当前立绘坐标，style 已合并各层覆盖。 */
 export interface AimView extends AimContext, AimLayout {
   style: Readonly<AimStyle>
 }

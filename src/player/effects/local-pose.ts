@@ -12,6 +12,7 @@ export interface LocalPose {
   scaleY?: number
   angle?: number
 }
+/** @brief 单个地图角色或道具的局部变换和标记。作用于绘制，不改动占地或交互位置。 */
 export interface FieldEffects {
   pose?: Readonly<LocalPose>
   /** @brief 一个角色可以同时显示多种图形，也可以只播放动作。 */

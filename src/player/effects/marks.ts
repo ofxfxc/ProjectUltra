@@ -17,6 +17,7 @@ export interface ActorMark {
   color?: string
   alpha?: number
 }
+/** @brief 当前演员、单个标记和变换前的局部图形区域。box 坐标使用地图像素。 */
 export interface ActorMarkView {
   c: Ink
   who: DepthContext
@@ -160,8 +161,11 @@ const icons = {
   ],
 } as const
 
+/** @brief 可交给默认画笔的图形名。自定义画笔仍可声明其他字符串 ID。 */
 export type ActorIcon = keyof typeof icons
+/** @brief 默认图形名列表，供创作工具生成选项和校验输入。 */
 export const actorIcons = Object.freeze(Object.keys(icons) as ActorIcon[])
+/** @brief 根据脚底位置、标记偏移和画幅求出取整后的矩形。用于平面绘制和投影裁剪。 */
 export function actorMarkBox(mark: Readonly<ActorMark>, x: number, y: number): Rect {
   const w = mark.width ?? 36,
     h = mark.height ?? 36
