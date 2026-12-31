@@ -10,7 +10,8 @@ import {
 } from '../../../engine/index.ts'
 import { district, type District, type Atlas } from '../atlas.ts'
 import { messages } from './messages.ts'
-import { missing } from './references.ts'
+import { missing, actors } from './references.ts'
+import { acting } from './acting.ts'
 import { matches, observation, type ObservationFrame } from './facts.ts'
 import { activated } from './order.ts'
 import { Orders, idle } from './queue.ts'
@@ -31,6 +32,7 @@ function attach(game: Game, w: World, scope: GameScope, page: District) {
     return false
   })
   if (!rules.length) return
+  acting(w, scope, actors(page))
   const recent = messages(w, scope, rules)
   const queue = new Orders(rules, page.paths)
   let accepted = new Set<string>()

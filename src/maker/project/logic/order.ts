@@ -2,6 +2,7 @@
 import { worldCamera, type GameScope, type World, type TriggerEdge } from '../../../engine/index.ts'
 import { sfx } from '../../../player/index.ts'
 import { send, wire } from '../signals.ts'
+import { react } from './acting.ts'
 import { moveActor } from './motion.ts'
 import type { Course } from '../movement.ts'
 import { readOrder } from './read.ts'
@@ -32,6 +33,8 @@ export function activated(scope: GameScope, room: string, edge: TriggerEdge, res
 
 function perform(a: Order, w: World, paths: readonly Course[]): boolean {
   switch (a.type) {
+    case 'gesture':
+      return react(w, a)
     case 'course':
     case 'go':
     case 'follow':

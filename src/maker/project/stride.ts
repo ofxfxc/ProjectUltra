@@ -14,6 +14,7 @@ interface Walker {
 
 /** @brief 尽量映射到房间条件能选到的实例。脚本自建的轨道仍可用「任意对象」匹配。 */
 export function markerOwner(track: string) {
+  if (track.startsWith('pier/gesture/')) return track.slice('pier/gesture/'.length)
   const slot = track.replace(/^pier\/(room|battle)\//, '')
   if (slot.startsWith('npc/')) return slot.slice(4)
   if (slot.startsWith('portrait/')) {

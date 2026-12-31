@@ -1,4 +1,5 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
+import { readGesture } from './gesture.ts'
 import { readMotionAction } from './motion.ts'
 import { journeyStates } from '../movement.ts'
 import { messageName, isTopic } from './topics.ts'
@@ -117,6 +118,8 @@ export function readOrder(raw: unknown, path: string): Order {
   const phase = pick(phases, r.phase, path + '.phase')
   const type = pick(orders, r.type, path + '.type')
   switch (type) {
+    case 'gesture':
+      return { phase, ...readGesture(r, path) }
     case 'course':
     case 'go':
     case 'follow':

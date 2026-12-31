@@ -1,4 +1,5 @@
 /** @file 房间规则的可保存描述。代码扩展可直接将任意谓词和动作交给 TriggerSet。 */
+import type { GestureOrder } from './gesture.ts'
 import { mobileActions, type MotionAction } from './motion.ts'
 import type { NpcStatus, Direction, Rect, TriggerEdge, FollowerStatus } from '../../../engine/index.ts'
 import type { GardenTile } from '../../../kit/index.ts'
@@ -32,6 +33,7 @@ export const orders = [
   'hold',
   'recall',
   'broadcast',
+  'gesture',
   ...mobileActions,
 ] as const
 export const comparisons = ['all', 'any', 'one'] as const
@@ -116,6 +118,7 @@ export type Order = { phase: TriggerEdge['phase'] } & (
   | { type: 'call'; actor: string }
   | { type: 'broadcast'; actor: string; name: string }
   | MotionAction
+  | GestureOrder
   | { type: 'depart'; x: number; y: number; speed: number; dir: Direction | 'keep' }
   | { type: 'hold'; dir: Direction | 'keep' }
   | { type: 'recall'; speed: number }
