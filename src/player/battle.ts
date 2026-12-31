@@ -14,7 +14,8 @@ import { enemyBody, focusEnemy } from './battle/focus.ts'
 import type { AimStyle } from './battle/aim.ts'
 import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
-import { partyCard, partyCards } from './battle/hud.ts'
+import type { PartyCardStyle } from './battle/cards.ts'
+import { drawPartyCard, partyCards } from './battle/hud.ts'
 import { commands } from './commands.ts'
 import { drawArena, type ArenaView } from './arena/view.ts'
 import { frame, grid, stamp, text, type Ink } from './paint.ts'
@@ -45,6 +46,8 @@ export interface Skin {
   gauge?: TensionStyle
   targets?: TargetStyle
   aim?: AimStyle
+  /** @brief 队员卡的血量、头像、护盾和文字。每个队员均可用 styles.card 继续覆盖。 */
+  cards?: PartyCardStyle
   list?: ListStyle
   strike?: StrikeStyle
   /** @brief 敌人头顶或旁边的额外状态条。默认只在行动结算的数值变化后短暂出现。 */
@@ -346,10 +349,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       }
       transition(c, b, s, time)
       c.restore()
-      for (const band of partyCards(b, s.actor))
-        layers.card.draw(b.events, { ...view, ...band }, () =>
-          partyCard(c, b, s, skin, time, band.index, band),
-        )
+      for (const band of partyCards(b, s.actor)) drawPartyCard(view, s, skin, band)
       layers.commands.draw(b.events, view, () =>
         commands(c, b, story, s.pose.lines, colors, time, skin, occupied),
       )

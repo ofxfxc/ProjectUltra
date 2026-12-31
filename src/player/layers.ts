@@ -31,6 +31,7 @@ import type { ListView, HelperView } from './battle/entries.ts'
 import type { ViewSwitchPanel } from './space/switch.ts'
 import type { TargetCaptionView } from './battle/target-caption.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
+import type { PartyCardView } from './battle/cards.ts'
 import type { AimView } from './battle/aim.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
 import type { HealthNumberView } from './battle/numbers.ts'
@@ -191,7 +192,8 @@ export const layers = {
   number: new PaintLayer<HealthNumberView>('number'),
   impact: new PaintLayer<BattleView & { heroes: readonly Point[]; foes: readonly Point[] }>('impact'),
   bubble: new PaintLayer<BubbleView & { c: Ink }>('bubble'),
-  card: new PaintLayer<BattleView & { index: number; x: number; w: number; first: number }>('card'),
+  card: new PaintLayer<PartyCardView>('card'),
+  life: new PaintLayer<PartyCardView>('life'),
   commands: new PaintLayer<BattleView>('commands'),
   entry: new PaintLayer<ListView>('entry'),
   helper: new PaintLayer<HelperView>('helper'),

@@ -3,6 +3,9 @@ import * as engine from '../engine/index.ts'
 import * as paint from './paint.ts'
 import { paintStrike } from './battle/timing.ts'
 import { paintTargetBadge } from './battle/badges.ts'
+import { paintPartyCard, partyCards } from './battle/hud.ts'
+import { partyCardLayout } from './battle/cards.ts'
+import { lifeText, paintPartyLife } from './battle/life.ts'
 import { aimLayout, paintAim } from './battle/aim.ts'
 import { targetLayout } from './battle/target-geometry.ts'
 import { createStoryboard, scenePose, paintSceneTrack } from './storyboard.ts'
@@ -12,7 +15,6 @@ import { paintTargetCaption, captionSpace } from './battle/target-caption.ts'
 import { paintTarget, paintTargetStat } from './battle/targets.ts'
 import { traceBoundary } from './arena/border.ts'
 import { inventoryCards, paintInventoryCard } from './inventory-cards.ts'
-import { partyCards } from './battle/hud.ts'
 import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
 import { paintHealthNumber } from './battle/numbers.ts'
 import { tensionLevel, tensionLayout, tensionPoint, tensionRange } from './battle/gauge-geometry.ts'
@@ -88,6 +90,10 @@ export function pluginKit() {
     paintDescription,
     paintTargetCaption,
     captionSpace,
+    partyCardLayout,
+    lifeText,
+    paintPartyLife,
+    paintPartyCard,
     aimLayout,
     paintAim,
     targetLayout,

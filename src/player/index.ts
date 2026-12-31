@@ -117,7 +117,16 @@ export {
 export { targetLayout, type TargetColumn } from './battle/target-geometry.ts'
 export { paintTargetBadge, type TargetBadge, type TargetBadgeView } from './battle/badges.ts'
 export { traceBoundary } from './arena/border.ts'
-export { partyCards } from './battle/hud.ts'
+export { partyCards, paintPartyCard } from './battle/hud.ts'
+export {
+  partyCardLayout,
+  type PartyCardView,
+  type PartyCardStyle,
+  type PartyCardContext,
+  type PartyCardBand,
+  type PartyCardLayout,
+} from './battle/cards.ts'
+export { lifeText, paintPartyLife } from './battle/life.ts'
 export {
   enemyPlacement,
   enemySlots,

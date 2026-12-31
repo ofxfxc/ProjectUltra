@@ -23,6 +23,7 @@ import type {
 import type { ViewSwitchStyle, ViewSwitchContext } from './space/switch.ts'
 import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { ListStyle, ListRow } from './battle/entries.ts'
+import { validateCard, type PartyCardStyle, type PartyCardContext } from './battle/cards.ts'
 import { validateAim, type AimContext, type AimStyle } from './battle/aim.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
@@ -286,6 +287,7 @@ export const styles = {
     )
       throw new RangeError('无效的子菜单样式')
   }),
+  card: new StyleLayer<PartyCardStyle, PartyCardContext>('card', validateCard),
   aim: new StyleLayer<AimStyle, AimContext>('aim', validateAim),
   target: new StyleLayer<TargetStyle, TargetRow>('target', validateTarget),
   gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>(
