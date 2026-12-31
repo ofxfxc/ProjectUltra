@@ -4,6 +4,18 @@ import { drawActivity } from './activity.ts'
 export { present, drawActivity, type ActivityView } from './activity.ts'
 import { styles } from './styles.ts'
 import { Extensions } from './extensions.ts'
+export { storageBox, type StorageOptions } from './storage/box.ts'
+export {
+  storageLayout,
+  storageHit,
+  type StorageColumn,
+  type StorageRow,
+  type StorageTrack,
+  type StorageLayout,
+  type StoragePage,
+} from './storage/layout.ts'
+export { type StorageRules } from './storage/contents.ts'
+export { paintStorage } from './storage/view.ts'
 export { savePoint, type SavePointOptions } from './save/point.ts'
 export { saveLayout, saveHit, type SavePage, type SaveLayout } from './save/layout.ts'
 export { paintSavePoint } from './save/view.ts'

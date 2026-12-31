@@ -63,8 +63,24 @@ export interface PanelTab extends PanelContext {
   member: number
 }
 
+/** @brief 寄存界面当前选中项。item 为物品目录下标，side 指出本次从哪一栏取出。 */
+export interface StorageSelection {
+  readonly game: Game
+  readonly id: string
+  readonly side: 'pocket' | 'storage' | 'pending'
+  readonly item: number
+  readonly count: number
+}
+
 /** @brief open / close 以页面为目标。before 可取消。after 表示回调执行完成，具体资源是否支付见 campaign:after。 */
 export interface PanelEvents {
+  /** @brief 光标换到新的物品或来源栏。target 为物品下标的十进制文本。 */
+  'storage:focus': StorageSelection
+  /** @brief 玩家要求存取或补领，允许取消或更改件数。最终交易仍经 campaign:before。 */
+  'storage:before': StorageSelection & { amount: number }
+  /** @brief 一次界面操作已结束，success 表示交易已入账。 */
+  'storage:result': StorageSelection & { amount: number; success: boolean }
+
   /** @brief 装备、背包和招募页签切换前。可取消或重定向到另一队员。 */
   'panel:tab': PanelTab
   /** @brief 探索面板或子页已打开。 */

@@ -38,9 +38,19 @@ export function paintSavePoint(c: Ink, view: SavePage, layout: SaveLayout) {
     )
   }
   c.fillStyle = '#736f86'
-  for (const row of [y + 66, y + h - 68]) c.fillRect(x + 24, row, w - 48, 2)
+  for (const row of [y + 66, y + h - (layout.storage ? 116 : 68)]) c.fillRect(x + 24, row, w - 48, 2)
   if (!files.length)
-    label(c, tr.t('point.unavailable'), x + w / 2, y + h / 2, w - 60, 20, '#f49292', undefined, 'center')
+    label(
+      c,
+      tr.t('point.unavailable'),
+      x + w / 2,
+      y + h / 2 - (layout.storage ? 24 : 0),
+      w - 60,
+      20,
+      '#f49292',
+      undefined,
+      'center',
+    )
   for (const [i, f] of files.entries()) {
     const r = layout.rows[i]
     const active = f.slot === selected
@@ -57,6 +67,22 @@ export function paintSavePoint(c: Ink, view: SavePage, layout: SaveLayout) {
     label(c, line, r.x + 114, yy, r.w - (f.state === 'ready' ? 242 : 136), 20, ink)
     if (f.state === 'ready')
       label(c, f.gold + ' G', r.x + r.w - 22, yy, 105, 18, ink, undefined, 'right')
+  }
+  if (layout.storage) {
+    const { x, y, w, h } = layout.storage
+    const enabled = state !== 'confirm' && state !== 'saved'
+    frame(c, x, y, w, h, enabled ? '#72e5db' : '#343045', '#111022', 2)
+    label(
+      c,
+      tr.t('storage.access'),
+      x + w / 2,
+      y + h / 2,
+      w - 20,
+      19,
+      enabled ? '#92fbf3' : '#736c85',
+      undefined,
+      'center',
+    )
   }
   const ok = state === 'saved',
     help = ok ? tr.t('point.done') : tr.t('ui.back')

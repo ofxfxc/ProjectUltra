@@ -68,6 +68,7 @@ export type {
   PanelTab,
   Panel,
   PanelSelection,
+  StorageSelection,
   PanelEvents,
 } from './panels.ts'
 export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'
