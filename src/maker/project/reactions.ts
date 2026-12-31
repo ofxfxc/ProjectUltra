@@ -65,6 +65,11 @@ export function readFact(
     case 'byMercy':
     case 'byTimeout':
       return enemy.crossing?.[key] ? 1 : 0
+    // 读取目标自己的离场条件。ready 只说明本轮能出招，封锁和退场会使这两个判定失效。
+    case 'spareable':
+      return Number(agent.active && enemy.mercy >= 100 && !departureSeal(enemy, 'spare'))
+    case 'pacifiable':
+      return Number(agent.active && !!enemy.tired && !departureSeal(enemy, 'pacify'))
     case 'sealedSpare':
       return Number(!!departureSeal(enemy, 'spare'))
     case 'sealedPacify':

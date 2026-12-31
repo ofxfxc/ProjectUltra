@@ -131,6 +131,8 @@ export const tacticLabels = {
   'fact.byMercy': ['因饶恕转入本阶段', 'Phase from mercy', 'みのがしでこの段階へ'],
   'fact.byTimeout': ['因到时转入本阶段', 'Phase from time limit', '時間切れでこの段階へ'],
   'fact.phase': ['当前阶段', 'Phase', '段階'],
+  'fact.spareable': ['已可饶恕', 'Ready to spare', '見逃せる'],
+  'fact.pacifiable': ['已可安眠', 'Ready to pacify', '眠らせられる'],
   'fact.sealedSpare': ['饶恕被阻止', 'Spare sealed', '見逃し不可'],
   'fact.sealedPacify': ['安眠被阻止', 'Pacify sealed', '眠り不可'],
   'rule.anyStatus': ['任意状态', 'Any status', 'いずれかの状態'],

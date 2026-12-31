@@ -61,6 +61,8 @@ export const checks = {
   byHp: [0, 1],
   byMercy: [0, 1],
   byTimeout: [0, 1],
+  spareable: [0, 1],
+  pacifiable: [0, 1],
   sealedSpare: [0, 1],
   sealedPacify: [0, 1],
   active: [0, 1],
@@ -110,6 +112,8 @@ export function individual(fact: Fact) {
     'byHp',
     'byMercy',
     'byTimeout',
+    'spareable',
+    'pacifiable',
     'sealedSpare',
     'sealedPacify',
   ].includes(fact)

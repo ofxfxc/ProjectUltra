@@ -156,3 +156,29 @@ test('没有被引用的状态可删，仍被条件或施加效果引用的状�
   assert.equal(insertActRow(d.actSet, 'statuses'), undefined)
   assert.doesNotThrow(() => readDraft(d))
 })
+
+test('可出招、可饶恕、可安眠分别检查当前角色的出手状态、离场条件和封锁', () => {
+  const { d, rule } = author()
+  rule.tests = [
+    { fact: 'spareable', op: 'eq', value: 1, who: 'enemy-0' },
+    { fact: 'pacifiable', op: 'eq', value: 1, who: 'enemy-0' },
+  ]
+  const { game, b, c, ctx } = play(d)
+  const read = (fact) => readFact(ctx, fact, 'enemy-0')
+  const row = c.enemies[0]
+  assert.deepEqual([read('ready'), read('spareable'), read('pacifiable')], [1, 0, 0])
+  row.tired = true
+  row.mercy = 100
+  assert.deepEqual([read('ready'), read('spareable'), read('pacifiable')], [1, 0, 1])
+  row.statuses[0].seal = 'pacify'
+  row.statuses[0].pause = true
+  assert.deepEqual([read('ready'), read('spareable'), read('pacifiable')], [0, 1, 0])
+  row.statuses.length = 0
+  assert.equal(matches(rule, ctx), true)
+  assert.equal(readFact(ctx, 'pacifiable', 'enemy-1'), 0)
+  row.spared = true
+  row.outcome = 'spared'
+  assert.deepEqual([read('ready'), read('spareable'), read('pacifiable')], [0, 0, 0])
+  b.dispose()
+  game.dispose()
+})
