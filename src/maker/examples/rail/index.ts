@@ -7,7 +7,7 @@ import { words, notes } from './language.ts'
 import { artwork } from './art.ts'
 import { eight } from './eight.ts'
 import { cabin } from './cabin.ts'
-import { scenery } from './scenery.ts'
+import { terminus } from './terminus.ts'
 
 export function further(locale: Locale = 'zh-CN', id?: string): Draft {
   const d = fresh(locale)
@@ -15,15 +15,14 @@ export function further(locale: Locale = 'zh-CN', id?: string): Draft {
   const slots: Record<string, ArtBinding> = {}
   const station = eight(locale, slots)
   const car = cabin(slots)
-  const deck = scenery('terminus', slots)
-  deck.save(656, 355)
+  const deck = terminus(locale, slots)
   const art = artwork(locale, slots)
   return readDraft({
     ...d,
     ...station,
     rooms: [
       { id: 'room-cabin', ...car },
-      { id: 'room-nine', ...deck.page },
+      { id: 'room-nine', ...deck },
     ],
     ...inspection(locale, art),
     art,
