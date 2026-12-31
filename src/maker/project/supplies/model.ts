@@ -1,0 +1,91 @@
+/** @file 创作页的库存、装备和商店词条。物品引用跟随编号，拖动、改名和翻译不改变编号。 */
+import type { Translation } from '../schema.ts'
+import type { InventoryOptions } from '../../../engine/index.ts'
+import type { seats } from '../crew/model.ts'
+
+export const stockLimits = {
+  capacity: [0, 9999],
+  count: [0, 9999],
+  heal: [0, 99999],
+  tp: [0, 100],
+  attack: [0, 9999],
+  defense: [0, 9999],
+  bonus: [-100, 200],
+  gold: [0, 99999999],
+  price: [0, 99999999],
+} as const
+export const stockSizes = { items: 96, gear: 96, shops: 24, stock: 96 } as const
+export const goodsKinds = ['supply', 'key'] as const
+export const goodsSlots = ['weapon', 'armor'] as const
+export const overflowKinds = ['store', 'refuse'] as const
+export const storageDoors = ['menu', 'point', 'custom'] as const
+export type SupplyId = 'tea' | `item-${number}`
+export type GearId = `gear-${number}`
+export type ShopId = `shop-${number}`
+export type ProductId = SupplyId | GearId
+export type Gift = 'gold' | 'heal' | ProductId
+export type Wearer = (typeof seats)[number]
+interface Named {
+  name: Translation
+  hint?: Translation
+  count: number
+}
+/** @brief 物品行。重要物品可经剧情交出，不在战斗中消耗。 */
+export interface Supply extends Named {
+  id: SupplyId
+  kind: (typeof goodsKinds)[number]
+  heal: number
+  tp: number
+  all?: boolean
+  cleanse?: boolean
+  reviveOnly?: boolean
+  pocketOnly?: boolean
+}
+/** @brief 装备的擦弹加成为百分数，叠加与边界由战斗系统计算。 */
+export interface Garment extends Named {
+  id: GearId
+  slot: (typeof goodsSlots)[number]
+  attack: number
+  defense: number
+  reach?: number
+  tp?: number
+  time?: number
+  wearers?: Wearer[]
+}
+/** @brief 定价跟随店铺而非商品。heal 为一次全队恢复的价格。 */
+export interface Counter {
+  id: ShopId
+  name: Translation
+  stock: { product: ProductId; price: number }[]
+  heal?: number
+}
+/** @brief 可选的物资目录。旧工程没有此字段，沿用原背包和初始茶。 */
+export interface Supplies {
+  gold: number
+  inventory: InventoryOptions
+  armorSlots: 1 | 2
+  items: Supply[]
+  gear: Garment[]
+  shops: Counter[]
+}
+
+/** @brief 开启目录时继承旧工程初始物品，其他属性自由修改。 */
+export function newSupplies(): Supplies {
+  return {
+    gold: 0,
+    inventory: { storage: 0, overflow: 'store', access: 'menu' },
+    armorSlots: 1,
+    items: [
+      {
+        id: 'tea',
+        name: { 'zh-CN': '热茶', en: 'Hot Tea', ja: '温かいお茶' },
+        kind: 'supply',
+        count: 2,
+        heal: 30,
+        tp: 8,
+      },
+    ],
+    gear: [],
+    shops: [],
+  }
+}

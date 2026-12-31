@@ -1,7 +1,9 @@
 /** @file 在剧情事件提交之后、读下一行对白之前执行的场次结算。 */
 import type { Plugin, Reward, Verdict, Game } from '../../engine/index.ts'
 import { channels, writes, send, type Channel, type Write } from './signals.ts'
-import { grants, limits, type Piece } from './pieces.ts'
+import { readGift, productGift } from './supplies/refs.ts'
+import { productReward } from './supplies/cast.ts'
+import { limits, type Piece } from './pieces.ts'
 import { object, pick, integer, valid } from './schema.ts'
 import type { Draft } from './draft.ts'
 import { lineupFor } from './lineups.ts'
@@ -38,7 +40,7 @@ export function readSettlement(value: unknown, at: string) {
     if (row.reward !== undefined) {
       const gift = object(row.reward, slot + '.reward')
       pay.reward = {
-        gift: pick(grants, gift.gift, slot + '.gift'),
+        gift: readGift(gift.gift, slot + '.gift'),
         amount: integer(gift.amount, limits.amount, slot + '.amount'),
       }
     }
@@ -48,9 +50,9 @@ export function readSettlement(value: unknown, at: string) {
   return records
 }
 
-/** @brief 物件和结算使用同一份奖励含义。茶对应当前模板的第一栏道具。 */
-export function reward(p: Pick<Piece, 'gift' | 'amount'>): Reward {
-  if (p.gift === 'tea') return { item: 0, count: p.amount }
+/** @brief 物件和结算使用同一份奖励含义。旧版茶兼容下标 0，带目录的工程使用稳定编号。 */
+export function reward(p: Pick<Piece, 'gift' | 'amount'>, game?: Game): Reward {
+  if (productGift(p.gift)) return productReward(game, p.gift, p.amount)
   if (p.gift === 'heal') return { heal: true }
   return { gold: p.amount }
 }
@@ -65,8 +67,13 @@ function finish(game: Game, id: string, table: Settlement, verdict: Verdict) {
     const flag = 'pier.battle.' + id + '.paid.' + key
     if (!row || (!row.repeat && world.has(flag))) continue
     if (row.reward) {
-      const parcel = reward(row.reward)
-      if (!(row.repeat ? game.award(parcel) : game.awardOnce(flag, parcel))) continue
+      const parcel = reward(row.reward, game)
+      if (
+        !(row.repeat
+          ? game.award(parcel, { defer: true })
+          : game.awardOnce(flag, parcel, { defer: true }))
+      )
+        continue
     } else if (!row.repeat) {
       world.record({ set: flag })
       if (!world.has(flag)) continue

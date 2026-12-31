@@ -38,6 +38,8 @@ function note(game: Game, reward: Reward) {
   if (reward.gold) parts.push('+' + reward.gold + ' G')
   if (reward.item !== undefined)
     parts.push('+' + (reward.count ?? 1) + ' ' + game.i18n.resolve(game.bag[reward.item].name))
+  if (reward.gear !== undefined)
+    parts.push('+' + (reward.count ?? 1) + ' ' + game.i18n.resolve(game.project.gear![reward.gear].name))
   if (reward.heal) parts.push('HP ↑')
   return parts.join(' · ') || '✓'
 }

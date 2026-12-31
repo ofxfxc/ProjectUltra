@@ -2,6 +2,9 @@
 import { readCrew } from './crew/read.ts'
 import type { Crew } from './crew/model.ts'
 import { readArtBook, type ArtBook } from '../../author/index.ts'
+import { readSupplies } from './supplies/read.ts'
+import { checkSupplies } from './supplies/check.ts'
+import type { Supplies } from './supplies/model.ts'
 import { readNames, type ChannelNames } from './channel-names.ts'
 import type { Lineup } from './lineups.ts'
 import { readLineups } from './read-lineups.ts'
@@ -53,6 +56,8 @@ export interface Draft extends Role, Roster, Atlas {
   menu: (typeof menus)[number]
   /** @brief 固定席位、属性与共享法术表。省略时使用兼容的双人阵容。 */
   crew?: Crew
+  /** @brief 队伍库存、装备和店铺。未启用时兼容原有茶和旧进度。 */
+  supplies?: Supplies
   tuning?: Tuning
   /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
   look?: BattleLook
@@ -119,6 +124,7 @@ export function readDraft(value: unknown): Draft {
     hp: number(src, 'hp'),
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
+    ...(src.supplies === undefined ? {} : { supplies: readSupplies(src.supplies) }),
     ...(src.crew === undefined ? {} : { crew: readCrew(src.crew) }),
     ...(src.tuning === undefined ? {} : { tuning: readTuning(src.tuning) }),
     ...(src.art === undefined ? {} : { art: readArtBook(src.art) }),
@@ -129,5 +135,6 @@ export function readDraft(value: unknown): Draft {
   }
   const lineups = readLineups(src.lineups, draft)
   if (lineups) draft.lineups = lineups
+  checkSupplies(draft)
   return draft
 }

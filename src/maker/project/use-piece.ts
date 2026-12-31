@@ -1,7 +1,8 @@
 /** @file 每个可见物件拥有自己的监听作用域。遵守 npc:before、drop、pickup 与 checkpoint 的原有协议。 */
+import { productGift } from './supplies/refs.ts'
 import { reward } from './settlement.ts'
 import type { Game, ObjectLife, Plugin, World } from '../../engine/index.ts'
-import { styles, savePoint, sfx } from '../../player/index.ts'
+import { styles, savePoint, storageBox, sfx } from '../../player/index.ts'
 import { mountDoor } from './passage.ts'
 import { districts, district, type Atlas } from './atlas.ts'
 import { freeLayer } from './lens/panorama.ts'
@@ -38,7 +39,7 @@ function openChest(game: Game, p: Piece) {
     [
       {
         prefab: prizePrefab,
-        data: { gift, amount, ...(gift === 'tea' && capacity ? { capacity } : {}) },
+        data: { gift, amount, ...(productGift(gift) && capacity ? { capacity } : {}) },
         weight: chance,
       },
       { weight: 100 - chance },
@@ -56,6 +57,9 @@ function openChest(game: Game, p: Piece) {
 function use(game: Game, p: Piece) {
   const w = game.world
   switch (p.act) {
+    case 'storage':
+      storageBox(game, { id: p.id, title: p.label ? '@' + p.id + '.label' : undefined })
+      break
     case 'save':
       savePoint(game, {
         id: p.id,
@@ -69,8 +73,11 @@ function use(game: Game, p: Piece) {
       return
     case 'take':
       if (
-        game.loot.take(p.id, reward(p), p.gift === 'tea' && p.capacity ? p.capacity : undefined) !==
-        'taken'
+        game.loot.take(
+          p.id,
+          reward(p, game),
+          productGift(p.gift) && p.capacity ? p.capacity : undefined,
+        ) !== 'taken'
       )
         return
       break
@@ -88,7 +95,7 @@ function bind(game: Game, life: ObjectLife, d: Atlas, p?: Piece) {
     scope.on(
       'npc:interact',
       () => {
-        game.loot.take(id, reward(gift), gift.capacity || undefined)
+        game.loot.take(id, reward(gift, game), gift.capacity || undefined)
       },
       { target: id },
     )
@@ -96,7 +103,8 @@ function bind(game: Game, life: ObjectLife, d: Atlas, p?: Piece) {
   }
   if (!p || p.act === 'idle' || !definition.tags?.includes('pier-piece')) return
   if (p.act === 'door') mountDoor(life, d, p)
-  else if (p.act === 'talk') scope.on('dialogue:end', () => pulse(life.world, p), { target: id })
+  else if (p.act === 'talk' || p.act === 'shop')
+    scope.on('dialogue:end', () => pulse(life.world, p), { target: id })
   else
     scope.on(
       'npc:interact',

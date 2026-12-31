@@ -1,0 +1,165 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game, topActivity } from '../src/engine/index.ts'
+import { assertProject } from '../src/author/index.ts'
+import { playerMessages } from '../src/player/index.ts'
+import { fresh } from '../src/maker/defaults.ts'
+import { readDraft, languages } from '../src/maker/project/draft.ts'
+import { newPiece } from '../src/maker/project/pieces.ts'
+import { makeGame } from '../src/maker/project/game.ts'
+import { gamePage, importFile, issue } from '../src/maker/files.ts'
+import { prize } from '../src/maker/project/fixtures.ts'
+import { newSupplies } from '../src/maker/project/supplies/model.ts'
+const words = (zh, en, ja) => ({ 'zh-CN': zh, en, ja })
+const tap = (g) => g.step(1 / 60, new Set(), new Set(['ok']))
+const piece = (x, act, more) => ({ ...newPiece('prop-' + x, { x, y: 328 }, act), ...more })
+function world() {
+  const s = newSupplies()
+  s.gold = 30
+  s.inventory = { pocket: 2, storage: 2, access: 'point' }
+  s.armorSlots = 2
+  s.items.push({
+    id: 'item-1',
+    name: words('柜门钥匙', 'Locker key', 'ロッカーの鍵'),
+    hint: words('刻有 09', 'Number 09', '番号 09'),
+    kind: 'key',
+    count: 0,
+    heal: 0,
+    tp: 0,
+  })
+  s.gear.push({
+    id: 'gear-7',
+    name: words('护目镜', 'Goggles', 'ゴーグル'),
+    slot: 'armor',
+    attack: 0,
+    defense: 5,
+    reach: 25,
+    time: 10,
+    wearers: ['lan'],
+    count: 0,
+  })
+  s.shops.push({
+    id: 'shop-1',
+    name: words('站台店', 'Platform store', '売店'),
+    stock: [
+      { product: 'tea', price: 6 },
+      { product: 'gear-7', price: 12 },
+    ],
+    heal: 2,
+  })
+  const pieces = [
+    piece(170, 'take', { gift: 'item-1', amount: 1, write: 'on' }),
+    piece(224, 'drop', { gift: 'gear-7', amount: 2 }),
+    piece(310, 'shop', { shop: 'shop-1' }),
+    piece(430, 'storage'),
+    piece(554, 'take', { gift: 'tea', amount: 2 }),
+  ]
+  return { ...fresh(), multilingual: true, supplies: s, pieces }
+}
+function boot(d = world()) {
+  const project = makeGame(readDraft(d)),
+    g = new Game(project)
+  g.i18n.add(playerMessages)
+  return g
+}
+
+test('实战地图拾取重要物品、打开宝箱、保存和读取掉落、换装及领取失败的保留', () => {
+  const d = world(),
+    g = boot(d)
+  assert.deepEqual(readDraft(d).supplies, d.supplies)
+  assert.ok(g.world.interact('prop-170'))
+  assert.equal(g.stock.count(g.itemIndex('item-1')), 1)
+  assert.equal(g.stock.pocket.used, 2)
+  assert.ok(g.world.interact('prop-224'))
+  const second = boot(d)
+  assert.ok(second.restore(g.save()))
+  assert.ok(second.world.interact(prize('prop-224')))
+  assert.equal(second.gear[0], 2)
+  assert.ok(!second.equip(1, 0, 'armor'))
+  assert.ok(second.equip(0, 0, 'armor2'))
+  assert.equal(second.party[0].defense, (g.party[0].defense ?? 0) + 5)
+  assert.equal(second.party[0].grazeBonus.reach, 0.25)
+  assert.equal(second.party[0].grazeBonus.time, 0.1)
+  assert.ok(second.world.interact('prop-554'))
+  assert.equal(second.stock.stored(0), 2)
+  assert.equal(second.stock.count(0), 4)
+  assert.ok(!second.diagnostics.issues.length)
+})
+test('店铺共享物资目录和自定价格。存满后不可扣款，寄存柜是可独立启动的地图物件', () => {
+  const g = boot()
+  assert.ok(g.world.interact('prop-310'))
+  tap(g)
+  assert.ok(g.shop)
+  assert.equal(g.i18n.resolve(g.shop.name), '站台店')
+  assert.ok(g.buy(0) && g.buy(0))
+  assert.ok(!g.buy(0))
+  assert.equal(g.gold, 18)
+  assert.ok(g.buy(1))
+  assert.equal(g.gear[0], 1)
+  assert.equal(g.gold, 6)
+  g.closeShop()
+  assert.ok(g.world.interact('prop-430'))
+  assert.equal(topActivity(g.events)?.id, 'storage/prop-430')
+  topActivity(g.events).finish()
+  assert.ok(!g.diagnostics.issues.length)
+})
+test('启用目录前的茶数量可迁移，添加的新物品从零开始，原工程未启用时不改变存档', () => {
+  const d = world(),
+    old = boot({ ...d, supplies: undefined, pieces: [] })
+  old.stock.give(0)
+  const s = old.save()
+  assert.equal(s.revision, 0)
+  assert.ok(!s.campaign.itemIds)
+  d.supplies.items.reverse()
+  d.supplies.items[0].count = 9
+  const next = boot(d)
+  assert.ok(next.restore(s))
+  assert.equal(next.stock.count(0), 0)
+  assert.equal(next.stock.count(1), 1)
+  assert.equal(next.save().revision, 1)
+})
+test('引用、类型和上限在导入时拦截。面向作者的错误包含定位路径', () => {
+  for (const [change, key] of [
+    [(d) => (d.supplies.gear[0].wearers = ['crew-6']), /wearers/],
+    [(d) => (d.supplies.gear[0].reach = 201), /reach/],
+    [(d) => (d.supplies.items[1].tp = 4), /kind/],
+    [(d) => (d.supplies.items[1].id = 'tea'), /items/],
+    [(d) => (d.supplies.items[1].id = 'item-0'), /items/],
+    [(d) => (d.supplies.items[0].count = 3), /pocket/],
+    [(d) => (d.supplies.shops[0].stock[0].product = 'item-2'), /shop-1/],
+    [(d) => (d.supplies.shops[0].stock[0].product = 'gear-7'), /product/],
+    [(d) => (d.pieces[0].gift = 'gear-1'), /prop-170/],
+    [(d) => (d.pieces[2].shop = 'shop-2'), /prop-310/],
+    [(d) => delete d.supplies, /prop-170/],
+  ]) {
+    const d = world()
+    change(d)
+    assert.throws(() => readDraft(d), key)
+  }
+})
+test('单语成品删除所有未发布供应词条，三语作品指出缺少的物品名并通过项目验证', () => {
+  const d = world()
+  assert.equal(issue(d), undefined)
+  assertProject(makeGame(d), {
+    player: true,
+    catalogs: { player: playerMessages },
+    languages,
+    simulate: 16,
+  })
+  d.supplies.items[1].name.en = ''
+  assert.equal(issue(d).supply, 'item-1')
+  d.supplies.items[1].name.en = 'Private locker'
+  d.multilingual = false
+  const html = gamePage(d, {
+    files: { 'src/page.html': '<body><!-- SCRIPT --></body>', 'vendor/NOTICES.txt': '' },
+    font: '',
+    script: '',
+  })
+  for (const v of ['Private locker', 'Platform store', 'Goggles', 'Number 09'])
+    assert.ok(!html.includes(v))
+  const copy = importFile(html)
+  assert.equal(copy.supplies.items[1].name.en, '')
+  assert.equal(copy.supplies.shops[0].name['zh-CN'], '站台店')
+  assert.equal(copy.supplies.gear[0].name.ja, '')
+  assert.equal(d.supplies.gear[0].name.ja, 'ゴーグル')
+})

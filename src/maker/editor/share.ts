@@ -87,6 +87,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           (why.line === undefined ? '' : t('speech.row') + ' ' + (why.line + 1) + ' · ') +
           (why.track === undefined ? '' : t('reel.track') + ' ' + (why.track + 1) + ' · ') +
           (why.answer === undefined ? '' : t('speech.option') + ' ' + (why.answer + 1) + ' · ') +
+          (why.supply ? why.supply + ' · ' : '') +
           prefix +
           (why.actIndex === undefined ? '' : why.actIndex + 1 + ' · ') +
           (cue ? t('pattern') + ' ' + (cue.wave + 1) + ' / ' + cue.id + ' · ' : '') +

@@ -1,6 +1,7 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
 import { inkForShots } from '../../chart/index.ts'
+import { compileSupplies, supplyLines } from './supplies/cast.ts'
 import { roomLogic } from './logic/runtime.ts'
 import { lensPlan } from './lens/binding.ts'
 import { storyboards } from './storyboards.ts'
@@ -49,6 +50,7 @@ export function makeGame(
           ...lines,
           ...remarks(draft, tag),
           ...crewLines(draft, tag),
+          ...supplyLines(draft.supplies, tag),
           ...Object.fromEntries(
             (draft.lineups ?? [])
               .filter((g) => g.flavor)
@@ -98,7 +100,7 @@ export function makeGame(
     ...(plugins.length ? { plugins } : {}),
     ...(pieces.length ? { prefabs: { [prizePrefab]: packageDrop } } : {}),
     heroes: compileCrew(draft),
-    items: [{ name: '@tea', count: 2, heal: 30, tp: 8 }],
+    ...compileSupplies(draft.supplies),
     battleRules: battleSettings(draft.tuning),
     encounters: Object.fromEntries(lineups(draft).map(({ id }) => [id, ensemble(draft, id)])),
     rooms: geography(draft),

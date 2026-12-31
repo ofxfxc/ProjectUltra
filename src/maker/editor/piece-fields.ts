@@ -1,4 +1,7 @@
 /** @file 物件检查器。选择项与数值范围直接读取剧本格式，打字中间态留在输入框。 */
+import { rewardOptions } from './supplies/options.ts'
+import { productGift } from '../project/supplies/refs.ts'
+import type { Gift, ShopId } from '../project/supplies/model.ts'
 import { hasActivePose, fixtureNames } from '../../kit/objects/names.ts'
 import { artStyle, costumeFrame, drawAsset } from '../../player/index.ts'
 import { resolveSource } from '../art/library.ts'
@@ -7,7 +10,6 @@ import { drawFixture } from '../../kit/index.ts'
 import {
   acts,
   channels,
-  grants,
   limits,
   messageLength,
   pieceTests,
@@ -120,7 +122,25 @@ export function pieceFields(s: Session, edit: ChangePiece) {
   list('show', showWhen, (v) => s.tr(`spawn.${v}`))
   list('watch', channels, s.channel)
   list('sensor', sensors, (v) => s.tr(`sense.${v}`))
-  list('gift', grants, (v) => s.tr(`gift.${v}`))
+  const gift = select('piece-gift'),
+    counter = select('piece-counter')
+  gift.onchange = () => {
+    if (!edit({ gift: gift.value as Gift })) gift.value = s.board.selected(s.page)?.gift ?? 'gold'
+  }
+  counter.onchange = () => {
+    if (!edit({ shop: (counter.value || undefined) as ShopId | undefined }))
+      counter.value = s.board.selected(s.page)?.shop ?? ''
+  }
+  sync.push((p) => {
+    rewardOptions(s, gift)
+    gift.value = p.gift
+    const counters = s.draft.supplies?.shops ?? []
+    el('piece-shop').hidden = p.act !== 'shop'
+    options(counter, ['', ...counters.map((v) => v.id)], (id, i) =>
+      i ? counters[i - 1].name[s.draft.locale].trim() || id : s.tr('goods.noShop'),
+    )
+    counter.value = p.shop ?? ''
+  })
   list('write', pulses, (v) => s.tr(`send.${v}`))
   list('channel', channels, s.channel)
 
@@ -163,6 +183,7 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     } else drawFixture(ctx, p.icon, 36, 52, 0.24, { active })
     const message =
       (p.act === 'talk' && !p.speech) ||
+      p.act === 'shop' ||
       p.act === 'save' ||
       (p.act === 'door' && (!p.route || !!p.route.require))
     el('piece-message').hidden = !message
@@ -189,8 +210,8 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     el('piece-pulse').hidden = idle
     el('piece-reward').hidden = p.act !== 'drop' && p.act !== 'take'
     el('piece-units').hidden = p.gift === 'heal'
-    el('piece-cap').hidden = p.gift !== 'tea'
-    el('piece-limit').hidden = p.gift !== 'tea' || (p.act !== 'drop' && p.act !== 'take')
+    el('piece-cap').hidden = !productGift(p.gift)
+    el('piece-limit').hidden = !productGift(p.gift) || (p.act !== 'drop' && p.act !== 'take')
     setText(
       el('piece-limit'),
       s.tr(p.capacity && p.amount > p.capacity ? 'piece.noSpace' : 'piece.capHint'),

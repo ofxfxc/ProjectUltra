@@ -1,4 +1,6 @@
 /** @file 可摆放的物件。外形、碰撞、可见条件、交互、奖励和信号独立编排。 */
+import { shopId, readGift } from './supplies/refs.ts'
+import type { ShopId, Gift } from './supplies/model.ts'
 import { channels, pulses, type Channel } from './signals.ts'
 export { channels, writes, pulses, type Channel } from './signals.ts'
 import type { Point, Rect } from '../../engine/index.ts'
@@ -19,7 +21,17 @@ export const pieceTests = 8
 export const messageLength = 220
 export const promptLength = 24
 export { portraits, type Icon }
-export const acts = ['save', 'take', 'drop', 'talk', 'switch', 'idle', 'door'] as const
+export const acts = [
+  'save',
+  'take',
+  'drop',
+  'talk',
+  'switch',
+  'idle',
+  'door',
+  'shop',
+  'storage',
+] as const
 export const sensors = ['key', 'touch'] as const
 export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
 export const planes = ['floor', 'feet', 'front'] as const
@@ -63,7 +75,9 @@ export interface Piece extends Point, FlagFilter {
   speech?: Speech[]
   sensor: (typeof sensors)[number]
   reach: number
-  gift: (typeof grants)[number]
+  gift: Gift
+  /** @brief 绑定资料库中的商店，改名不会改变分店。 */
+  shop?: ShopId
   amount: number
   /** @brief 此次领取后允许的道具持有总量。0 或省略沿用不限制，不改变其他来源的上限。 */
   capacity?: number
@@ -112,6 +126,8 @@ export function newPiece(id: string, at: Point, act: Operation): Piece {
     switch: 'lever',
     idle: 'fence',
     door: 'arch',
+    shop: 'notice',
+    storage: 'chest',
   }
   const pickup = act === 'take'
   return {
@@ -175,7 +191,8 @@ export function readPieces(value: unknown, map: Placement) {
       show: pick(showWhen, p.show, name + '.show'),
       ...readFilter(p, name, pieceTests),
       watch: pick(channels, p.watch, name + '.watch'),
-      gift: pick(grants, p.gift, name + '.gift'),
+      gift: readGift(p.gift, name + '.gift'),
+      ...(p.shop === undefined ? {} : { shop: shopId(p.shop, name + '.shop') }),
       amount: integer(p.amount, limits.amount, name + '.amount'),
       ...(p.capacity === undefined
         ? {}

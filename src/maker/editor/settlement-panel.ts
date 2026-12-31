@@ -1,7 +1,9 @@
 /** @file 结算表。切换结果是浏览操作，只有改变奖励或开关才记一笔历史。 */
 import { findRole } from '../project/members.ts'
 import { lineupFor } from '../project/lineups.ts'
-import { grants, limits } from '../project/pieces.ts'
+import { rewardOptions } from './supplies/options.ts'
+import type { Gift } from '../project/supplies/model.ts'
+import { limits } from '../project/pieces.ts'
 import { endings, type Ending, type Payment } from '../project/settlement.ts'
 import { channels, pulses, type Channel, type Write } from '../project/signals.ts'
 import { el, select, input, options } from './dom.ts'
@@ -53,8 +55,7 @@ export function settlementPanel(s: Session) {
   }
   gift.onchange = () =>
     edit((p) => {
-      if (gift.value)
-        p.reward = { gift: gift.value as (typeof grants)[number], amount: p.reward?.amount ?? 1 }
+      if (gift.value) p.reward = { gift: gift.value as Gift, amount: p.reward?.amount ?? 1 }
       else delete p.reward
     })
   letter.onchange = () =>
@@ -80,8 +81,8 @@ export function settlementPanel(s: Session) {
     const row = table?.[key]
     const { tr } = s
     const lang = s.draft.locale
+    rewardOptions(s, gift, true)
     if (lang !== locale) {
-      options(gift, ['', ...grants], (_, i) => (i ? tr(`gift.${grants[i - 1]}`) : tr('line.nothing')))
       options(send, pulses, (_, i) => tr(`send.${pulses[i]}`))
       locale = lang
     }

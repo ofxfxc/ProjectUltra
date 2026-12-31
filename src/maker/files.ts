@@ -2,6 +2,7 @@
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
+import { supplyPhrases } from './project/supplies/cast.ts'
 import { crewPhrases, playingCrew } from './project/crew/publish.ts'
 import { actPhrases } from './project/act-set.ts'
 import { members, foeFields, castRules, verse } from './project/members.ts'
@@ -48,6 +49,7 @@ function castSpace(d: Draft) {
   const overlays = d.tactics?.rules.flatMap((r) => (r.look ? [r.look] : []))
   if (
     !d.crew &&
+    !d.supplies &&
     !d.lineups &&
     !members(d).some(({ role }) => role.actSet || role.tactics?.rules.some((r) => r.look))
   )
@@ -55,6 +57,7 @@ function castSpace(d: Draft) {
   const bytes = strToU8(
     JSON.stringify({
       crew: d.crew,
+      supplies: d.supplies,
       lineups: d.lineups,
       foes: d.foes,
       actSet: d.actSet,
@@ -145,10 +148,13 @@ export function issue(d: Draft):
       foe?: string
       battle?: string
       actIndex?: number
+      supply?: string
       key:
         | Field
         | 'actBook.action'
         | 'actBook.status'
+        | 'goods.name'
+        | 'goods.hint'
         | 'crew.memberName'
         | 'crew.spellName'
         | 'crew.spellHint'
@@ -178,6 +184,13 @@ export function issue(d: Draft):
       }
   }
   for (const locale of d.multilingual ? languages : [d.locale]) {
+    if (d.supplies)
+      for (const { id, words, required, field } of supplyPhrases(d.supplies)) {
+        const v = words[locale]
+        const reason = required && !v.trim() ? 'empty' : /[{}]/.test(v) ? 'braces' : undefined
+        if (reason)
+          return { locale, key: field === 'name' ? 'goods.name' : 'goods.hint', supply: id, reason }
+      }
     if (d.crew)
       for (const { key, id, words, needed } of crewPhrases(playingCrew(d.crew))) {
         const value = words[locale]
@@ -281,6 +294,7 @@ function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
+      if (copy.supplies) for (const part of supplyPhrases(copy.supplies)) part.words[tag] = ''
       if (copy.crew) for (const part of crewPhrases(copy.crew)) part.words[tag] = ''
       for (const name of Object.values(copy.channelNames ?? {})) name[tag] = ''
       for (const group of copy.lineups ?? []) {
