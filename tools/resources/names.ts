@@ -89,6 +89,9 @@ const labels: Record<string, [string, string, string]> = {
   'track-fair': ['把月光称两份', 'Two Measures of Moonlight', '月明かりを二人分'],
   'track-clatter': ['蒸笼打拍子', 'Steam & Rim', 'せいろの手拍子'],
   'track-ascent': ['绳结以上', 'Above the Knot', '結び目の向こう'],
+  'track-duskwing': ['还有一张月台票', 'One More Platform Ticket', '入場券がもう一枚'],
+  'track-punchcard': ['迟到六十秒', 'Sixty Seconds Late', '六十秒の遅刻'],
+  'track-homebound': ['窗台上的脚步', 'Footsteps on the Sill', '窓辺の足音'],
   'track-quiet': ['熄灯之后', 'After Lights Out', '消灯後'],
 }
 

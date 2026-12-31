@@ -12,6 +12,9 @@ export const musicChoices = [
   'fair',
   'clatter',
   'ascent',
+  'duskwing',
+  'punchcard',
+  'homebound',
   'off',
 ] as const
 export const climateLimit = 12

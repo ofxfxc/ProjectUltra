@@ -1,10 +1,13 @@
-/** @file 七首原创芯片乐。每拍分为四步，16 小节一循环。 */
+/** @file 十首原创芯片乐。每拍分为四步，16 小节一循环。 */
 import type { Bus, Tone } from './synth.ts'
 import { composeLoop, playLoop, type WriteTone, type SynthScore } from './program.ts'
 import { fair } from './fair.ts'
 import { clatter } from './clatter.ts'
 import { ascent } from './ascent.ts'
-const band = { fair, clatter, ascent }
+import { duskwing } from './duskwing.ts'
+import { punchcard } from './punchcard.ts'
+import { homebound } from './homebound.ts'
+const band = { fair, clatter, ascent, duskwing, punchcard, homebound }
 
 /** @brief 场景名和每分钟四分音符数。 */
 export const tempo = Object.freeze({
@@ -15,6 +18,9 @@ export const tempo = Object.freeze({
   fair: 108,
   clatter: 174,
   ascent: 138,
+  duskwing: 116,
+  punchcard: 162,
+  homebound: 82,
 })
 
 /** @brief off 停止配乐，保留界面与战斗音效。 */
