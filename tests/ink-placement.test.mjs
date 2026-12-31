@@ -73,3 +73,34 @@ test('车票占满长方形碰撞体，老谱面无须写入新字段，未知�
   assert.deepEqual(readPicture(style, 'x'), style)
   assert.throws(() => readPicture({ ...style, fit: 'shrink' }, 'x'), /x\.fit/)
 })
+
+test('按锚点、镜像、裁切和非整数倍缩放测量动作。不返回可改写缓存的矩形', async () => {
+  const { spriteInkBounds } = await import('../src/player/index.ts')
+  const data = new Uint8Array(4 * 4 * 4)
+  data[(4 * 1 + 2) * 4 + 3] = 255
+  const sheet = createSpriteAsset(
+    { width: 4, height: 4, data },
+    {
+      idle: clip({ x: 0, y: 0, w: 4, h: 4, trim: { x: 4, y: 2, w: 8, h: 10 } }),
+      empty: clip({ x: 0, y: 0, w: 1, h: 1 }),
+    },
+  )
+  const rect = spriteInkBounds(sheet, 'idle', { scale: 2 })
+  assert.deepEqual(rect, { x: 4, y: -14, w: 2, h: 2 })
+  rect.w = 0
+  assert.deepEqual(spriteInkBounds(sheet, 'idle', { scale: 2, flipX: true, flipY: true }), {
+    x: -6,
+    y: 12,
+    w: 2,
+    h: 2,
+  })
+  assert.deepEqual(spriteInkBounds(sheet, 'idle', { scale: 0.5, anchor: { x: 0, y: 0 } }), {
+    x: 3,
+    y: 1,
+    w: 1,
+    h: 1,
+  })
+  assert.equal(spriteInkBounds(sheet, 'empty'), undefined)
+  assert.throws(() => spriteInkBounds(sheet, 'missing'), /art.clip/)
+  assert.throws(() => spriteInkBounds(sheet, 'idle', { scale: 0 }), /sprite.style/)
+})

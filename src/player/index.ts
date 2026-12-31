@@ -809,11 +809,13 @@ export {
   type SpriteRequest,
   type SpriteSample,
 } from './sprite-art.ts'
+export { spriteInkBounds } from './sprite-bounds.ts'
 export { costumeFrame, walkingPoses, enemyPoses, spriteCostume, type Costume } from './costume.ts'
 export {
   artStyle,
   applyArt,
   costumeBounds,
+  npcCostume,
   lookupArt,
   type ArtMatch,
   type CostumeView,

@@ -40,6 +40,7 @@ import { voicePCM, voices } from './sound/voice.ts'
 import { drawTiles } from './tiles.ts'
 import { readSpriteAsset, reviseSprite, createSpriteAsset, spritePixels } from '../author/art.ts'
 import { readArtBook } from '../author/cast.ts'
+import { spriteInkBounds } from './sprite-bounds.ts'
 import {
   drawAsset,
   drawAssetRegion,
@@ -49,7 +50,7 @@ import {
   spriteBounds,
 } from './sprite-art.ts'
 import { costumeFrame } from './costume.ts'
-import { artStyle, costumeBounds, applyArt, lookupArt } from './wardrobe.ts'
+import { artStyle, costumeBounds, applyArt, lookupArt, npcCostume } from './wardrobe.ts'
 import { watchUnitCues } from './battle/unit-cues.ts'
 import { battleSlots, fireBattleArt } from './battle/relations.ts'
 import { SpriteDirector } from './director.ts'
@@ -145,11 +146,13 @@ export function pluginKit() {
     sampleSprite,
     sampleSpriteFrame,
     spriteBounds,
+    spriteInkBounds,
     costumeFrame,
     artStyle,
     applyArt,
     costumeBounds,
     lookupArt,
+    npcCostume,
     bindSpriteTrack,
     watchUnitCues,
     battleSlots,

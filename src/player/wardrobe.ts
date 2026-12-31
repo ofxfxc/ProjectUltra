@@ -1,5 +1,5 @@
 /** @file 按插件作用域安装角色原画。动作筛选与图集解码、物件逻辑和剧情脚本分离。 */
-import type { Actor, GameBus, GameScope, NPC, Rect } from '../engine/index.ts'
+import type { Actor, Game, GameBus, GameScope, NPC, Rect } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import {
   copyBinding,
@@ -41,16 +41,21 @@ export function artStyle(pick: Pick<Costume, 'anchor' | 'fit'>, binding: Readonl
 
 function mapCostume(view: Extract<CostumeView, WorldView & { place: 'walker' | 'npc' }>): Costume {
   const { game, time } = view
-  const base = { time, ...costumeFrame(view.place) }
   if (view.place === 'walker') {
+    const base = { time, ...costumeFrame(view.place) }
     const { actor, index } = view
     const hero = game.party[index]
     const poses = walkingPoses(actor)
     if (!hero.hp) poses.unshift({ name: 'ko' })
     return { ...base, x: actor.x, y: actor.y, slots: ['walker/' + (hero.id ?? index)], poses }
   }
-  const { npc } = view,
-    w = game.world
+  return npcCostume(game, view.npc, time)
+}
+
+/** @brief 按地图演员当前朝向、行走状态和说话对象解析可调整的造型请求。不绘图，不派发标记。 */
+export function npcCostume(game: Game, npc: NPC, time = 0): Costume {
+  const base = { time, ...costumeFrame('npc') }
+  const w = game.world
   const actor = w.agent(npc.id)
   const speaking = npc.id === w.interlocutor
   const poses = actor
