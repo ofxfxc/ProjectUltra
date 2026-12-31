@@ -7,6 +7,7 @@ export {
   type MenuEntryState,
   type MenuEntryChange,
 } from './encounter/menu-change.ts'
+export { type VitalsChange, type VitalsReadout, vitalsReadout } from './encounter/vitals.ts'
 export { type BattleStatusDelta, statusReadout } from './encounter/status.ts'
 export {
   targetReadout,

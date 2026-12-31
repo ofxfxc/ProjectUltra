@@ -239,6 +239,12 @@
     "en": "A script requests a TP gain or drain. Edit amount or cancel it.",
     "ja": "スクリプトからの TP 増減要求。amount を変更するか中止できます。"
   },
+  "battle:vitals": {
+    "target": "current.unit",
+    "cancel": false,
+    "en": "A unit’s HP, shield, down, defense, mercy, fatigue, phase or presence changed after a committed step.",
+    "ja": "操作や更新の確定後、ユニットの HP、シールド、ダウン、防御、見逃し値、疲労、段階や出場状態の変化を通知します。"
+  },
   "bullet:before": {
     "target": "shot.source / arena.source",
     "cancel": true,

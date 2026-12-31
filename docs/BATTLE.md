@@ -372,6 +372,27 @@ export function dossier(b: Encounter, turn: (page: number, count: number) => voi
 - `layers.entry`、`layers.helper`、`layers.description` 分别控制条目、协作者和长说明。自定义画笔可调用 `paintEntry`、`paintHelper`、`paintDescription`。行动上可读 `option.owner` 区分两个名字一样的对手。
 - `menu:blocked` 解释光标选中的灰色指令。`option.obstacle` 可给出尚未满足的前置、缺席或忙碌的队友与 TP 缺口。计划提交后若条件已变化，再看 `plan:rejected`。
 
+### 低血量触发一次，回满再响应
+
+`vitalsReadout(battle, 'enemy', i)` 查询逻辑层。`battle:vitals` 按单位比较两次提交之间的差异，光标不必选中他。开场先记基准，增援第一次加入时没有 `previous`。队员和敌人都用 `unit` 作为事件目标，可能有同名 ID，因此也要判断 `side`。例子在队员第一次降至四分之一时发出求援，治疗到阈值以上再受伤可以再次触发。
+
+```ts
+import type { Encounter } from 'project-ultra'
+
+export function callForHelp(b: Encounter) {
+  b.scope.on('battle:vitals', ({ data: { battle, previous, current } }) => {
+    if (battle !== b || current.side !== 'party' || previous?.side !== 'party') return
+    if (!current.present || !previous.present) return
+    if (current.hp * 4 <= current.maxHp && previous.hp * 4 > previous.maxHp)
+      b.scope.emit('user:help', { from: current.unit, shield: current.shield }, current.unit)
+  })
+}
+```
+
+`reserve` 表示候补，`present` 表示上场、未倒下且未退场。`shield` 是剩余总盾量。回调中再次改变单位读数，下一次提交才通知。只改临时效果的剩余回合数时，用下面的 `battle:status`。需要与每一击的动画同步时用 `action:cue`。
+
+[读数、换阵和重入测试](../tests/vitals.test.mjs) · [逐击状态与复活测试](../tests/condition-playback.test.mjs)
+
 ### 追踪一个护盾
 
 ![三名敌人分别疲惫、可饶恕和同时处于两种状态](images/targets-dual.png)
