@@ -1,4 +1,7 @@
 /** @file 独立格式化，导出的记录仍保留跨语言一致的原始键。 */
+import { grantLabel } from '../supplies/options.ts'
+import { crewName } from '../../project/crew/model.ts'
+import type { Parcel } from '../../project/logic/cargo.ts'
 import { actorName } from '../actor-name.ts'
 import { eventTitle } from '../logic/topics.ts'
 import type { Builtin } from '../../project/logic/topics.ts'
@@ -12,6 +15,27 @@ import type { Session } from '../state.ts'
 function target(s: Session, a: Order) {
   const companion = 'ally' in a && a.ally ? actorName(s, '$ally' + a.ally) + ' · ' : ''
   switch (a.type) {
+    case 'exchange': {
+      const list = (rows: readonly Parcel[]) =>
+        rows.map((p) => grantLabel(s, p.product) + ' × ' + p.units).join(' + ') || '—'
+      return list(a.pay) + ' → ' + list(a.receive)
+    }
+    case 'transfer':
+      return (
+        s.tr(`cargo.${a.move}`) +
+        ' · ' +
+        grantLabel(s, a.product) +
+        (a.move === 'use' ? ' → ' + crewName(s.draft, a.member, s.draft.locale) : ' × ' + a.units)
+      )
+    case 'equip':
+    case 'unequip':
+      return [
+        crewName(s.draft, a.member, s.draft.locale),
+        a.type === 'equip' ? grantLabel(s, a.product) : '',
+        a.slot ? s.tr(a.slot === 'armor2' ? 'cargo.armor2' : `goods.${a.slot}`) : s.tr('cargo.auto'),
+      ]
+        .filter(Boolean)
+        .join(' · ')
     case 'gesture':
       return [
         actorName(s, a.actor),
@@ -116,7 +140,10 @@ export function labelRow(s: Session, r: RecordRow) {
           ' ' +
           target(s, r.action) +
           ' · ' +
-          tr(`log.${r.result}`)
+          tr(`log.${r.result}`) +
+          ((r.result === 'applied' ? r.action.onDone : r.action.onFail)
+            ? ' → ' + (r.result === 'applied' ? r.action.onDone : r.action.onFail)
+            : '')
         )
       case 'companion':
         return '#' + (r.index + 1) + ' · ' + tr(`logic.escort.${r.status}`)
