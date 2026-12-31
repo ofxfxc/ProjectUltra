@@ -40,6 +40,7 @@ export function transfer(
   const life = new AbortController()
   const { signal } = life
   let selected: ChartFile | undefined
+  let epoch = 0
   const close = () => {
     if (dialog.open) return
     life.abort()
@@ -94,14 +95,18 @@ export function transfer(
     'change',
     async () => {
       const file = fileInput.files?.[0]
-      if (!file || pick.disabled) return
+      if (!file) return
+      // 拖放和辅助技术也可以在上一次读取结束前更换文件。只让最后一次选择写回界面。
+      const ticket = ++epoch
+      const current = () => !signal.aborted && dialog.open && ticket === epoch
+      fileInput.value = ''
       panel.hidden = pick.disabled = true
       selected = undefined
       setText(notice, tr('fileReading'))
       try {
         if (file.size > 2 * 1024 * 1024) throw RangeError('size')
         const raw = await file.text()
-        if (signal.aborted || !dialog.open) return
+        if (!current()) return
         selected = readChartFile(JSON.parse(raw))
         const { chart, sources } = selected,
           channels = new Set<string>()
@@ -141,9 +146,9 @@ export function transfer(
         panel.hidden = false
         panel.scrollIntoView({ block: 'nearest' })
       } catch (e) {
-        if (!signal.aborted) setText(notice, message(e, tr))
+        if (current()) setText(notice, message(e, tr))
       } finally {
-        if (!signal.aborted) pick.disabled = false
+        if (current()) pick.disabled = false
       }
     },
     { signal },

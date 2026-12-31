@@ -175,10 +175,32 @@ export async function authorChart(p, photo = async () => {}) {
       buffer,
     })
   await upload(Buffer.from('{"format":"ultra.chart/1"}'))
-  await p.waitForSelector('#chart-file-state:not(:empty)')
+  // Checking… is also non-empty. Wait for a completed read and verify the actual diagnostic.
+  await p.waitForSelector('#chart-pick:enabled')
+  assert.match(await p.textContent('#chart-file-state'), /未能读取弹幕文件/)
   assert.ok(await p.isHidden('#chart-incoming'))
+  // Reverse completion order deterministically. The superseded failure must leave the latest import alone.
+  await p.evaluate(() => {
+    const original = File.prototype.text
+    File.prototype.text = async function () {
+      File.prototype.text = original
+      await new Promise((resolve) => {
+        window.releaseChartRead = resolve
+      })
+      return 'null'
+    }
+  })
+  await upload(Buffer.from('null'))
+  await p.waitForSelector('#chart-pick:disabled')
   await upload(bytes)
   await p.waitForSelector('#chart-incoming')
+  await p.evaluate(async () => {
+    window.releaseChartRead()
+    delete window.releaseChartRead
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+  })
+  assert.equal(await p.textContent('#chart-file-state'), '')
+  assert.ok(await p.isVisible('#chart-incoming'))
   assert.ok(await p.isHidden('#chart-file-whole'))
   assert.equal(await p.textContent('#chart-ports'), 'H')
   assert.ok(!(await p.isChecked('#chart-connect')))
