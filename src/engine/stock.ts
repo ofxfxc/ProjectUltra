@@ -163,6 +163,16 @@ export class StockLedger {
     this.reserve[item] += storage
     return true
   }
+  /** @internal 结算单件回售。仓库直接扣件，不需要先取出。 */
+  sell(item: number, place: 'pocket' | 'storage') {
+    const row = this.entry(item)
+    if (!row || row.kind === 'key') return false
+    const count = place === 'storage' ? this.reserve[item] : row.count
+    if (!valid(count) || !count) return false
+    if (place === 'storage') this.reserve[item]--
+    else row.count--
+    return true
+  }
   private give(item: number, n: number, transfer: Transfer) {
     const row = this.entry(item)
     if (!row || !valid(n) || !n || !valid(row.count) || row.count < n) return false

@@ -1,4 +1,5 @@
 {
+  "store.soldOut": "売り切れ",
   "point.choose": "セーブ先を選択",
   "point.confirm": "ファイル {slot} を上書き？  もう一度決定",
   "point.empty": "空きファイル",

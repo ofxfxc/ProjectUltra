@@ -1,4 +1,5 @@
 {
+  "store.soldOut": "Sold out",
   "point.choose": "Choose a file",
   "point.confirm": "Overwrite file {slot}?  Confirm again",
   "point.empty": "Empty file",

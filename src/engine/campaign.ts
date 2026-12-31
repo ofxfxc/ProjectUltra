@@ -1,4 +1,6 @@
 /** @file 跨房间的队伍、物品、装备与交易。所有公开索引从零开始。 */
+import { Allotments, sameProduct, type Quota, type Sold } from './allotment.ts'
+export type { Quota, Sold } from './allotment.ts'
 import type { GameScope } from './events/game-events.ts'
 import { Transactions } from './transactions.ts'
 import type { Hero, Item } from './combat.ts'
@@ -27,7 +29,7 @@ import {
 export { gearSlots, type Gear, type Slot, type Loadout } from './equipment.ts'
 
 /** @brief 商品引用道具表或装备表，价格单位为金币。 */
-export type Product = { item: number; price: number } | { gear: number; price: number }
+export type Product = ({ item: number } | { gear: number }) & { price: number; quota?: Quota }
 
 /** @brief 商品按 stock 的顺序展示。heal 是全队恢复的价格，省略则不提供服务。 */
 export interface Shop {
@@ -63,6 +65,8 @@ export interface CampaignOptions {
 
 /** @brief 装备快照只记目录索引。攻击与防御由原始配置重新计算。 */
 export interface CampaignSave {
+  /** @brief 按限额编号保存销量。降额时超出的销量仍然保留，余量最低为零。 */
+  sold?: Sold[]
   /** @brief 编号与存档物品下标逐一对应，规则见 Item.id。 */
   itemIds?: string[]
   /** @brief 对应装备库存与已穿戴槽位，规则见 Gear.id。 */
@@ -85,6 +89,7 @@ export abstract class Campaign {
   readonly party: Hero[]
   readonly bag: Item[]
   private readonly ledger: StockLedger
+  private readonly allotments: Allotments
   protected readonly order: CatalogOrder
   /** @brief 队伍物资，可预览领取、检查余量或手动存取。 */
   get stock(): ItemStock {
@@ -132,6 +137,7 @@ export abstract class Campaign {
         !this.locked &&
         this.transactions.apply(this, { kind, item, count }, () => !this.locked && commit()),
     )
+    this.allotments = new Allotments(options.shops ?? {})
     this.account = this.initialAccount()
     if (!this.validAccount(this.account)) throw new RangeError('初始金币、道具容量或装备数量无效')
     for (const g of this.catalog) checkGear(g, this.party)
@@ -186,6 +192,7 @@ export abstract class Campaign {
     return {
       ...this.order.snapshot(),
       ...this.ledger.snapshot(),
+      ...this.allotments.snapshot(),
       gold: this.gold,
       gear: [...this.gear],
       equipped: this.equipped.map((s) => ({ ...s })),
@@ -199,6 +206,7 @@ export abstract class Campaign {
     if (
       !account ||
       !valid(account.gold) ||
+      !this.allotments.accepts(account.sold) ||
       !this.ledger.accepts(pocket, account.storage, account.pending) ||
       !Array.isArray(account.gear) ||
       !Array.isArray(account.equipped) ||
@@ -228,6 +236,7 @@ export abstract class Campaign {
 
   protected loadAccount(account: CampaignSave, party: readonly Hero[]) {
     this.ledger.load(account.storage, account.pending)
+    this.allotments.load(account.sold)
     this.account = {
       gold: account.gold,
       gear: [...account.gear],
@@ -324,6 +333,29 @@ export abstract class Campaign {
     })
   }
 
+  /** @brief 当前柜台指定行的剩余可购数。未限购为 Infinity，行号无效为 undefined。 */
+  stockLeft(stock: number) {
+    const shop = this.shop
+    if (!shop || !index(stock, shop.stock)) return
+    return this.allotments.left(shop.stock[stock].quota)
+  }
+  /** @brief 为一个共享编号补货，默认恢复全部售出量。受 campaign:before 控制。 */
+  restock(id: string, count = this.allotments.used(id)) {
+    if (
+      this.locked ||
+      count === undefined ||
+      !valid(count) ||
+      !count ||
+      count > (this.allotments.used(id) ?? 0)
+    )
+      return false
+    return this.transactions.apply(
+      this,
+      { kind: 'restock', id, count },
+      () => !this.locked && this.allotments.restore(id, count),
+    )
+  }
+
   /** @brief 获取当前店铺的最终买价、回收价或恢复费用。无此商品或服务时返回 undefined。 */
   quote(kind: 'buy' | 'sell' | 'heal', stock?: number): number | undefined {
     const shop = this.shop
@@ -339,13 +371,25 @@ export abstract class Campaign {
     return this.prices.sample(original, { campaign: this, kind, shop, stock, original, product })
   }
 
-  private trade(stockIndex: number, change: 1 | -1) {
+  private trade(
+    stockIndex: number,
+    change: 1 | -1,
+    expected: number | undefined,
+    place: 'pocket' | 'storage' = 'pocket',
+  ) {
     const shop = this.shop
     if (this.locked || !shop || !index(stockIndex, shop.stock)) return false
     const p = shop.stock[stockIndex]
+    if (place !== 'pocket' && (place !== 'storage' || change > 0 || !('item' in p))) return false
+    const product = Object.freeze({ ...p, ...(p.quota ? { quota: Object.freeze({ ...p.quota }) } : {}) })
     const kind = change === 1 ? 'buy' : 'sell'
     const price = this.quote(kind, stockIndex)
-    if (price === undefined) return false
+    if (
+      price === undefined ||
+      (expected !== undefined && expected !== price) ||
+      (change === 1 && !this.stockLeft(stockIndex))
+    )
+      return false
     const placement = 'item' in p && change === 1 ? this.stock.plan(p.item) : undefined
     return this.transactions.apply(
       this,
@@ -353,25 +397,31 @@ export abstract class Campaign {
         kind,
         stock: stockIndex,
         price,
-        product: Object.freeze({ ...p }),
+        product,
+        ...(place === 'storage' ? { from: place } : {}),
         ...(placement ? { placement } : {}),
       },
       () => {
-        if (this.locked || this.shop !== shop || shop.stock[stockIndex] !== p) return false
+        if (
+          this.locked ||
+          this.shop !== shop ||
+          shop.stock[stockIndex] !== p ||
+          !sameProduct(p, product) ||
+          this.quote(kind, stockIndex) !== price ||
+          (change === 1 && !this.stockLeft(stockIndex))
+        )
+          return false
         const next = this.gold + (change === 1 ? -price : price)
         if (!valid(next)) return false
         if ('item' in p) {
-          const item = this.bag[p.item]
           if (change === 1) {
             if (!placement || !this.ledger.credit(placement)) return false
-          } else {
-            if (item.kind === 'key' || !valid(item.count - 1)) return false
-            item.count--
-          }
+          } else if (!this.ledger.sell(p.item, place)) return false
         } else {
           if (!valid(this.gear[p.gear] + change)) return false
           this.account.gear[p.gear] += change
         }
+        this.allotments.settle(product.quota, change)
         this.account.gold = next
         return true
       },
@@ -379,22 +429,23 @@ export abstract class Campaign {
   }
 
   /** @brief 按当前商店的商品序号购买一件物品。 */
-  buy(stockIndex: number) {
-    return this.trade(stockIndex, 1)
+  buy(stockIndex: number, expected?: number) {
+    return this.trade(stockIndex, 1, expected)
   }
 
-  /** @brief 出售一件未穿戴物品，回收价为当前标价的一半向下取整。 */
-  sell(stockIndex: number) {
-    return this.trade(stockIndex, -1)
+  /** @brief 出售一件物品或未穿戴装备。寄存物品可直接出售。expected 与当前报价不同时整单作废。 */
+  sell(stockIndex: number, place: 'pocket' | 'storage' = 'pocket', expected?: number) {
+    return this.trade(stockIndex, -1, expected, place)
   }
 
   /** @brief 使用当前商店的全队恢复服务。全员满血时不收费。 */
-  heal(): boolean {
+  heal(expected?: number): boolean {
     const shop = this.shop
     const price = this.quote('heal')
     if (
       this.locked ||
       price === undefined ||
+      (expected !== undefined && expected !== price) ||
       price > this.gold ||
       this.party.every((h) => h.hp === h.maxHp)
     )
@@ -403,6 +454,7 @@ export abstract class Campaign {
       if (
         this.locked ||
         this.shop !== shop ||
+        this.quote('heal') !== price ||
         this.gold < price ||
         this.party.every((h) => h.hp === h.maxHp)
       )

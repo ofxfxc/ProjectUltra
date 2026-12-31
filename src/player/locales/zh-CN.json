@@ -1,4 +1,5 @@
 {
+  "store.soldOut": "售罄",
   "point.choose": "选择记录位置",
   "point.confirm": "覆盖记录 {slot}？  再按一次确认",
   "point.empty": "空白记录",

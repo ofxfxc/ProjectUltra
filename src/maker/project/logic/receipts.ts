@@ -64,6 +64,8 @@ function sold(game: Game, action: Transaction, see: (kind: TradeKind, id: string
       const p = action.product
       return publish(action.kind, 'item' in p ? item(p.item) : gear(p.gear))
     }
+    case 'restock':
+      return
     case 'heal':
       return see('heal', 'gold')
     case 'reward': {

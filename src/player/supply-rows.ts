@@ -63,28 +63,36 @@ export function marketRows(g: Game, shop: Shop, buy: boolean, report: Action): P
     const count = 'item' in p ? g.bag[p.item].count : g.gear[p.gear]
     const buyingItem = buy && 'item' in p,
       delivery = buyingItem ? g.stock.plan(p.item) : undefined
+    const left = buy ? g.stockLeft(i) : undefined,
+      soldOut = left === 0
     const full = buyingItem && !delivery
     return {
       key: kind + '/' + i,
       label: tr.resolve(thing.name),
       quantity: count,
-      hint: full
-        ? '@storage.noSpace'
-        : delivery?.storage
-          ? '@storage.send'
-          : 'item' in p
-            ? fieldHint(tr, g.bag[p.item])
-            : thing.hint,
-      disabled: price === undefined,
-      muted: price === undefined || (buy ? full || g.gold < price : !count),
-      meta: price === undefined ? '@storage.noSale' : price + ' G',
+      hint: soldOut
+        ? '@store.soldOut'
+        : full
+          ? '@storage.noSpace'
+          : delivery?.storage
+            ? '@storage.send'
+            : 'item' in p
+              ? fieldHint(tr, g.bag[p.item])
+              : thing.hint,
+      disabled: soldOut || price === undefined,
+      muted: soldOut || price === undefined || (buy ? full || g.gold < price : !count),
+      meta: soldOut
+        ? '@store.soldOut'
+        : price === undefined
+          ? '@storage.noSale'
+          : price + ' G' + (Number.isFinite(left) ? ' ×' + left : ''),
       accept: (ui) => {
         if (full) {
           sfx('error')
           ui.notice('@storage.noSpace')
           return
         }
-        const ok = buy ? g.buy(i) : g.sell(i)
+        const ok = buy ? g.buy(i, price) : g.sell(i, 'pocket', price)
         report(
           ok,
           {

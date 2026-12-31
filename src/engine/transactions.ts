@@ -21,7 +21,9 @@ export type Transaction = Readonly<
       price: number
       product: Readonly<Product>
       placement?: ItemPlacement
+      from?: 'storage'
     }
+  | { kind: 'restock'; id: string; count: number }
   | { kind: 'exchange'; receipt: ExchangeReceipt }
   | { kind: 'heal'; price: number }
   | { kind: 'use'; item: number; hero: number }
