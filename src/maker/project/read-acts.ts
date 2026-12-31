@@ -28,18 +28,10 @@ function flag(n: unknown, key: string): true {
   return n
 }
 
-/** @brief 字段、范围与编辑器共用定义。草稿允许暂时空白的名称，发行时才检查各个语种。 */
-export function readActs(value: unknown, who: string): ActSet {
-  const label = who + '.actSet'
-  const set = object(value, label)
-  valid(Array.isArray(set.statuses) && set.statuses.length <= maxStatuses, label + '.statuses')
-  valid(
-    Array.isArray(set.actions) && set.actions.length > 0 && set.actions.length <= maxActions,
-    label + '.actions',
-  )
-  const states = new Set<number>(),
-    ids = new Set<number>()
-  const statuses = set.statuses.map((raw, i): StatusSpec => {
+/** @brief 战斗行动、角色法术共用相同的状态语义。各自的词典和编号互不干扰。 */
+export function readStatuses(raw: unknown, label: string, states: Set<number>) {
+  valid(Array.isArray(raw) && raw.length <= maxStatuses, label + '.statuses')
+  return raw.map((raw, i): StatusSpec => {
     const k = label + '.statuses.' + i + '.'
     const src = object(raw, k)
     const item: StatusSpec = {
@@ -58,6 +50,19 @@ export function readActs(value: unknown, who: string): ActSet {
       }
     return item
   })
+}
+
+/** @brief 字段、范围与编辑器共用定义。草稿允许暂时空白的名称，发行时才检查各个语种。 */
+export function readActs(value: unknown, who: string): ActSet {
+  const label = who + '.actSet'
+  const set = object(value, label)
+  valid(
+    Array.isArray(set.actions) && set.actions.length > 0 && set.actions.length <= maxActions,
+    label + '.actions',
+  )
+  const states = new Set<number>(),
+    ids = new Set<number>()
+  const statuses = readStatuses(set.statuses, label, states)
   function reference(value: unknown, path: string) {
     const id = integer(value, integerId, path)
     valid(states.has(id), path)

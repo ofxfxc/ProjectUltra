@@ -16,7 +16,8 @@ import { weatherPlan } from './weather.ts'
 import { groundStory } from './ground-story.ts'
 import { geography } from './geography.ts'
 import { districts, nameOfRoom, scenery } from './atlas.ts'
-import { battleSettings, skills, spellName } from './tuning.ts'
+import { compileCrew, crewLines } from './crew/cast.ts'
+import { battleSettings, spellName } from './tuning.ts'
 import { lineups } from './lineups.ts'
 import { settleBattles } from './settlement.ts'
 import { ensemble } from './ensemble.ts'
@@ -47,6 +48,7 @@ export function makeGame(
           pierSoothe: spellName(tag),
           ...lines,
           ...remarks(draft, tag),
+          ...crewLines(draft, tag),
           ...Object.fromEntries(
             (draft.lineups ?? [])
               .filter((g) => g.flavor)
@@ -95,16 +97,7 @@ export function makeGame(
     locales,
     ...(plugins.length ? { plugins } : {}),
     ...(pieces.length ? { prefabs: { [prizePrefab]: packageDrop } } : {}),
-    heroes: [
-      { id: 'lan', name: '@hero', hp: 82, attack: 23, skills: [] },
-      {
-        id: 'ember',
-        name: '@friend',
-        hp: 70,
-        attack: 21,
-        skills: skills(draft.tuning),
-      },
-    ],
+    heroes: compileCrew(draft),
     items: [{ name: '@tea', count: 2, heal: 30, tp: 8 }],
     battleRules: battleSettings(draft.tuning),
     encounters: Object.fromEntries(lineups(draft).map(({ id }) => [id, ensemble(draft, id)])),

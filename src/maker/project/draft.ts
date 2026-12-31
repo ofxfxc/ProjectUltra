@@ -1,4 +1,6 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
+import { readCrew } from './crew/read.ts'
+import type { Crew } from './crew/model.ts'
 import { readArtBook, type ArtBook } from '../../author/index.ts'
 import { readNames, type ChannelNames } from './channel-names.ts'
 import type { Lineup } from './lineups.ts'
@@ -49,8 +51,10 @@ export interface Draft extends Role, Roster, Atlas {
   rate: number
   effect: (typeof delivery)[number]
   menu: (typeof menus)[number]
-  /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
+  /** @brief 固定席位、属性与共享法术表。省略时使用兼容的双人阵容。 */
+  crew?: Crew
   tuning?: Tuning
+  /** @brief 只携带作者改动过的外观。旧稿没有这个字段。 */
   look?: BattleLook
   /** @brief 可选的离线原画与分配表。没有绑定的角色使用默认美术。 */
   art?: ArtBook
@@ -115,6 +119,7 @@ export function readDraft(value: unknown): Draft {
     hp: number(src, 'hp'),
     mercy: number(src, 'mercy'),
     menu: pick(menus, src.menu, 'menu'),
+    ...(src.crew === undefined ? {} : { crew: readCrew(src.crew) }),
     ...(src.tuning === undefined ? {} : { tuning: readTuning(src.tuning) }),
     ...(src.art === undefined ? {} : { art: readArtBook(src.art) }),
     ...(look && Object.keys(look).length ? { look } : {}),
