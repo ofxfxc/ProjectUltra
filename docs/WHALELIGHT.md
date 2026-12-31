@@ -1,6 +1,6 @@
 # 第九课 · 鲸灯夜市
 
-[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight.zip) · [夜市原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-NightMarket.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Whalelight-Tiled.zip)
+[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Whalelight.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Whalelight.zip) · [夜市原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-NightMarket.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Whalelight-Tiled.zip)
 
 芦和栗领到了三张票。多出来的那张上写着「想从下面看一次烟花。」回声桥那头，一盏鲸形的灯已经在戏台等了一年。
 
@@ -66,7 +66,7 @@
 
 ## 取出一波来改
 
-[下载夜市拆件包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-NightMarket.zip)，先解压。只需下面两份文件就能在空白剧本里练习。拆件包的 `Patterns/` 里共有 11 组。
+[下载夜市拆件包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-NightMarket.zip)，先解压。只需下面两份文件就能在空白剧本里练习。拆件包的 `Patterns/` 里共有 11 组。
 
 1. 打开波次的时间轴，点「弹幕文件」，选 `07-estuary.chart.json`。用「整波替换」，再应用到波次。跨作品导入默认断开写入开关的连线。先保持断开。
 2. 回试跑区，点「读取录像」，打开 `07-estuary.route.json`。回放这条无伤路线，找一次擦弹，回到半秒前接手。改贴图后可以继续看，改轨迹就需要重录。

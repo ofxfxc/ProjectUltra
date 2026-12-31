@@ -1,6 +1,6 @@
 # 角色、关键帧与事件
 
-[打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-maker.html) · [下载原画](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Iris.zip) · [跟做一次](RETURN_POST.md) · [直接编写画笔](SPRITES.md) · [运行时扩展](PLUGINS.md)
+[打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-maker.html) · [下载原画](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Iris.zip) · [跟做一次](RETURN_POST.md) · [直接编写画笔](SPRITES.md) · [运行时扩展](PLUGINS.md)
 
 地图上的信使会走路，台词旁的信使会说话。战斗时她收起翅膀保护信封。三处使用同一张图，每一处的动作、大小和反应都可以分开改。
 
@@ -55,7 +55,7 @@
 | `face.smile` | 微笑停顿 |
 | `face.smile.talk` | 微笑时说话 |
 
-`Speech.face` 可写 `self` 或绑定路径，如 `portrait/0`、`portrait/1`、`portrait/prop-operator`。`expression` 填表情名，省去前缀和后缀。没有专用口型时仍能保持表情。去掉整张头像后，文字会用回原先留给脸的宽度。[影院原画包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Cinema.zip)里的五张近景都有可拆看的表情。[用同一套人物剪一场戏](FILM.md)
+`Speech.face` 可写 `self` 或绑定路径，如 `portrait/0`、`portrait/1`、`portrait/prop-operator`。`expression` 填表情名，省去前缀和后缀。没有专用口型时仍能保持表情。去掉整张头像后，文字会用回原先留给脸的宽度。[影院原画包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Cinema.zip)里的五张近景都有可拆看的表情。[用同一套人物剪一场戏](FILM.md)
 
 ## 哪一帧发生了什么
 
@@ -167,9 +167,9 @@ export function knock(room: GameScope, sheet: SpriteAsset) {
 
 ### 从惊讶转到独舞
 
-[气象台图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Weather.zip)有 4 幅有动画的背景、值班蟹、纸雨燕、小红伞和 6 件道具。`Weather.art.json` 保留 20 个角色和物件的绑定。只想改一件时选对应目录中的 `Sprite.sprite.json`。试着把画好的伞[挂到另一个角色身上](WEATHER.md#把雨伞交给另一个人)，转身和过门时不需要重画队员。
+[气象台图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Weather.zip)有 4 幅有动画的背景、值班蟹、纸雨燕、小红伞和 6 件道具。`Weather.art.json` 保留 20 个角色和物件的绑定。只想改一件时选对应目录中的 `Sprite.sprite.json`。试着把画好的伞[挂到另一个角色身上](WEATHER.md#把雨伞交给另一个人)，转身和过门时不需要重画队员。
 
-[剧场图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.15.0/ProjectUltra-v0.15.0-Theatre.zip)中每个人偶可以单独导入。想复原整场的绑定，请先打开[双人剧场范例](APPLAUSE.md)，再导入 `Theatre.art.json`。这会替换画册。只需要一张画时，先选角色再导入 `day/Sprite.sprite.json` 或 `night/Sprite.sprite.json`。
+[剧场图集](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Theatre.zip)中每个人偶可以单独导入。想复原整场的绑定，请先打开[双人剧场范例](APPLAUSE.md)，再导入 `Theatre.art.json`。这会替换画册。只需要一张画时，先选角色再导入 `day/Sprite.sprite.json` 或 `night/Sprite.sprite.json`。
 
 在「事件反应」里给搭档战败的输入选 `startle`，把「之后的常态」设为 `alone`。短促的受惊动作结束后，人物继续按独舞姿态等待。下一次攻击仍能打断等待，攻击结束又回到独舞。把输入换成搭档被饶恕，播放 `smile` 再回到 `wait`，效果就不同了。
 

@@ -28,7 +28,7 @@ npm run dev
 
 ## 在已有网站里嵌入
 
-把发布包 `project-ultra-0.15.0.tgz` 放在自己项目里，运行 `npm install ./project-ultra-0.15.0.tgz`。需要支持 ESM 与 JSON 模块的构建工具。页面放一个 `<canvas>`，构建入口调用下列 `mount`。返回的清理函数用于路由切换或页面组件卸载。
+把发布包 `project-ultra-0.16.0.tgz` 放在自己项目里，运行 `npm install ./project-ultra-0.16.0.tgz`。需要支持 ESM 与 JSON 模块的构建工具。页面放一个 `<canvas>`，构建入口调用下列 `mount`。返回的清理函数用于路由切换或页面组件卸载。
 
 ```ts
 import { type Project } from 'project-ultra'
