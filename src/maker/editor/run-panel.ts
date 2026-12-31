@@ -142,27 +142,28 @@ export class RunPanel {
     button('run-open').hidden = live
     button('run-route').hidden = button('run-save').hidden = !take
     const before = take?.original
-    setText(
-      el('run-help'),
-      before
-        ? [
-            t('record.adjusted'),
-            t('record.hits') + ' ' + before.hits,
-            t('record.grazes') + ' ' + before.grazes,
-          ].join(' · ')
-        : t(take ? 'record.private' : 'record.empty'),
-    )
+    setText(el('run-help'), t(before ? 'record.adjusted' : take ? 'record.private' : 'record.empty'))
+    el('run-comparison').hidden = !before
     if (take) {
       const { frames, result } = take.tape
-      setText(
-        status,
-        [
-          t(`record.${take.status}`),
-          frames + ' ' + t('frame'),
-          t('record.hits') + ' ' + result.hits,
-          t('record.grazes') + ' ' + result.grazes,
-        ].join(' · '),
-      )
+      if (before) {
+        const metrics = (row: string, n: number, out: { hits: number; grazes: number; tp: number }) => {
+          const cells = el(row).querySelectorAll('td')
+          for (const [i, k] of [n, out.hits, out.grazes, out.tp].entries()) setText(cells[i], String(k))
+        }
+        metrics('run-previous', before.frames, before)
+        metrics('run-local', frames, result)
+        setText(status, t(`record.${take.status}`))
+      } else
+        setText(
+          status,
+          [
+            t(`record.${take.status}`),
+            frames + ' ' + t('frame'),
+            t('record.hits') + ' ' + result.hits,
+            t('record.grazes') + ' ' + result.grazes,
+          ].join(' · '),
+        )
     } else setText(status, '')
     const cues = take?.cues ?? []
     el('run-events').hidden = !cues.length

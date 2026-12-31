@@ -246,6 +246,33 @@
             <strong id="run-name" data-t="record.title"></strong>
             <span id="run-result" role="status"></span>
           </div>
+          <table id="run-comparison" hidden aria-describedby="run-help">
+            <thead>
+              <tr>
+                <th scope="col" data-t="record.party"></th>
+                <th scope="col" data-t="record.frames"></th>
+                <th scope="col" data-t="record.hits"></th>
+                <th scope="col" data-t="record.grazes"></th>
+                <th scope="col">TP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="run-previous">
+                <th scope="row" data-t="record.original"></th>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr id="run-local">
+                <th scope="row" data-t="record.local"></th>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
           <div id="run-events" class="run-row" hidden>
             <select id="run-cue" data-hint="record.cue"></select>
             <button id="run-cell" hidden></button>

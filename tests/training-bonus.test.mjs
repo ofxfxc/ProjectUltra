@@ -34,7 +34,7 @@ test('五次擦弹的车站路线重算为四次，成绩和逐帧接触来自�
   assert.equal(store.get(d, 0), undefined)
   const copy = inspectTake(d, 0, share)
   assert.equal(copy.status, 'clear')
-  assert.deepEqual(copy.original, { grazes: 5, hits: 0 })
+  assert.deepEqual(copy.original, { grazes: 5, hits: 0, tp: 13, frames: take.tape.frames })
   assert.equal(copy.tape.result.grazes, 4)
   assert.equal(copy.cues.filter((c) => c.kind === 'graze').length, 4)
   assert.ok(copy.tape.frames > share.frames)

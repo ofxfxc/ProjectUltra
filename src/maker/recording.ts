@@ -42,7 +42,7 @@ export interface Take {
   readonly tape: WaveTape
   readonly bonus: TrainingBonus
   /** @brief 本地加成不同时保留来源的已核实计数，供试跑页对照。 */
-  readonly original?: { hits: number; grazes: number }
+  readonly original?: { hits: number; grazes: number; frames: number; tp: number }
   readonly score: string
   readonly cues: readonly Cue[]
   readonly status: 'clip' | 'clear' | 'hit'
@@ -99,8 +99,8 @@ export function inspectTake(draft: Draft, index: number, input: unknown) {
         })
         if (!retake.tape) return 'record.drift' as const
         input = retake.tape
-        const { hits, grazes } = retake.source.actual
-        original = { hits, grazes }
+        const { hits, grazes, tp } = retake.source.actual
+        original = { hits, grazes, tp, frames: retake.source.tape.frames }
       }
     }
     const review = reviewWave(project, input, {

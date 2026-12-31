@@ -99,3 +99,47 @@
     grid-column: 1 / -1;
   }
 }
+
+/* 换队后的第一次回放保留前后计数。列宽随翻译调整，数值按个位对齐。 */
+#run-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+#run-comparison th,
+#run-comparison td {
+  font-weight: normal;
+  text-align: right;
+  padding: 4px clamp(3px, 1vw, 12px);
+}
+#run-comparison th:first-child {
+  text-align: left;
+}
+#run-comparison thead {
+  color: var(--dim);
+  background: #141422;
+}
+#run-previous {
+  color: #c2c0d4;
+}
+#run-local {
+  color: var(--a);
+  background: #10232d;
+}
+#rehearsal[data-status='hit'] #run-local {
+  color: #ffabca;
+}
+#rehearsal[data-status='clip'] #run-local {
+  color: var(--b);
+}
+@media (max-width: 500px) {
+  #run-comparison {
+    font-size: 13px;
+  }
+  #run-comparison td,
+  #run-comparison th {
+    padding-inline: 2px;
+  }
+}
