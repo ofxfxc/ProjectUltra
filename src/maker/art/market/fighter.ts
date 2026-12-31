@@ -19,6 +19,7 @@ import {
 } from './ink.ts'
 import { type Face, reedHead, kitHead } from './heads.ts'
 import { type Joint, boot, sleeve, coat, kitTail, trail, reaching } from './tailor.ts'
+import { performanceClips } from '../performance.ts'
 import { brush, delivery, splash } from './weapons.ts'
 
 type Key = [lean: number, drop: number, fist: Joint, tip: Joint, off: Joint]
@@ -145,7 +146,6 @@ function fighter(p: Pixel, kit: boolean, n: number) {
 }
 
 function combatant(kit: boolean) {
-  const from = (start: number, n: number) => Array.from({ length: n }, (_, i) => start + i)
   return sheet(
     {
       w: 84,
@@ -156,20 +156,7 @@ function combatant(kit: boolean) {
         at(p, 38, 36, () => fighter(p, kit, n))
       },
     },
-    {
-      idle: [[0, 1, 2, 1, 0, 1, 2, 1, 0, 3, 0, 1], 6],
-      walk: [[0, 1, 2, 1], 10],
-      attack: [from(4, 15), 18, false, { 9: 'swing' }],
-      'attack.prepare': [from(4, 8), 16, false],
-      'attack.recover': [from(12, 7), 19, false, { 1: 'swing' }],
-      guard: [[19], 1],
-      hit: [[20, 21, 20, 21, 1], 14, false],
-      ko: [[22], 1],
-      cast: [from(23, 8), 12, true, { 3: 'shine' }],
-      act: [from(31, 8), 12],
-      item: [from(39, 4), 8],
-      victory: [from(43, 6), 9],
-    },
+    performanceClips(),
   )
 }
 export const painter = () => combatant(false)
