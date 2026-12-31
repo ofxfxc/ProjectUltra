@@ -17,11 +17,11 @@ function windows(art: ArtBook): BattleScene {
     const source = art.sources.find((s) => s.id === name)!
     layers.push({ ...nextLayer(layers, source), id: name, y, scale: 200, opacity, ...extra })
   }
-  add('skies', 216, 69)
-  add('cirrus', 80, 81, { vx: -37, repeat: 'x' })
-  add('ironworks', 124, 80, { vx: -144, repeat: 'x' })
-  add('lounge', 120, 80)
-  add('lounge', 120, 96, {
+  add('skies', 216, 36)
+  add('cirrus', 80, 53, { vx: -37, repeat: 'x' })
+  add('ironworks', 124, 58, { vx: -144, repeat: 'x' })
+  add('lounge', 120, 44)
+  add('lounge', 120, 71, {
     id: 'glass',
     clip: 'night',
     tests: [{ fact: 'present', op: 'eq', value: 1 }],
@@ -97,7 +97,13 @@ export function inspection(tag: Locale, art: ArtBook) {
       ranks: { spare: 1, pacify: 1 },
     },
     look: {
-      gauge: { skills: 'actor', fill: '#ff961f', full: '#ffdf4c' },
+      gauge: {
+        labelBack: '#070513',
+        labelOpacity: 95,
+        skills: 'actor',
+        fill: '#ff961f',
+        full: '#ffdf4c',
+      },
       card: { shield: '#92fbff', lowAt: 25, nameSize: 22, background: '#080511' },
       target: {
         forecast: 'focused',

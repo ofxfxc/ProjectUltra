@@ -208,6 +208,8 @@ export function guardMeter(b: Encounter, id: string) {
 
 ### 调整侧边 TP 条
 
+明亮的战斗背景容易遮住数字。将 `Skin.gauge.labelBack` 设为 `'#080611'`，`labelOpacity` 设为 `90`，读数区域就有一层深色底。强度范围为 0 至 100，默认 0。横置后自动改用横排读数的占位，隐藏侧标时不绘制。创作页的「外观 → TP」和逐招外观也能修改这两项。
+
 可在 `Skin.gauge` 放一个 `TensionStyle`。`x` 和 `y` 定位槽，`flow` 选择填充方向，默认 `up`，也可以设为 `down`、`right` 或 `left`。`width` 是厚度，`height` 是长度。把竖条改成横条时，数值和标题仍然正立。竖条的侧标预留 36 像素，横条的侧标至少留 88 像素。靠近画面边缘时，读数会自动移到有空位的一侧。`enter: 0` 立即出现。`dark`、`fill`、`full`、`cost`、`shortfall` 和 `reserved` 分别设置暗战、正常、满值、消耗预览、不足与预留的颜色。`meterOnly` 可隐藏数字。也可以在对局中替换。
 
 ```ts
@@ -542,6 +544,8 @@ export function changeWatch(b: Encounter) {
 [查看完整演练与失败用例](../tests/lineup.test.mjs)
 
 ### 自动排列与自定义队友站位
+
+`partyAnchor` 给出基础队形。装载队员图集后，`partyPlacement` 按当前阵容每列最多三人读取画幅和偏移。顶部先给胜利跳跃留出 12 个逻辑像素，再按需要下移首行或缩小整列。计算采用整段动作共用的画幅，换动作不会导致站位忽大忽小。`styles.party` 接在自动布局后面，可以直接改写坐标与缩放。自绘图层和脚本临时换图可在这里指定自己的边界。[队员画幅测试](../tests/party-fit.test.mjs)
 
 `enemySlots(b)` 会保留本段演出里的离场者。`enemyPlacement` 和 `partyPlacement` 都接收稳定下标，样式回调额外取得可见站位 `slot` 和阵型人数 `count`。首次登场或重新登场只重播本人的入场。默认队员分列，第四人起使用紧凑状态栏。指令页会给当前队员预留 256 像素，七人以上状态栏跟随选令者或我方目标翻页。要接管一块卡片，用 `layers.card` 给出的 `index`、`x`、`w` 和页首位置 `first`。`partyCards(b)` 也可独立查询。`Skin.colors` 给每名成员固定颜色，超出列表的队员可按 `extraColors` 循环取色。卡片、背包、攻击条和受击特效使用同一规则。换装时别忘了检查卡片内的头像裁切。
 
