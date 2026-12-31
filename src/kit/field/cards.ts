@@ -1,5 +1,6 @@
 /** @file 出场对象的投影、深度和临时裁片。布局为纯函数，便于离线检查遮挡。 */
 import type { Projection, Rect, Point3, Projected } from '../../engine/index.ts'
+import { actorBounds } from '../../player/effects/local-pose.ts'
 import { foldPanel, type FieldPanel, type PanelPose } from './panels.ts'
 import type { Parallax, ParallaxItem } from './parallax.ts'
 import type { CastItem } from '../cast.ts'
@@ -62,7 +63,8 @@ export function fieldCards(
     const { x, y, foot, who } = item
     const point = { x, y: foot, z: look.lift ?? 0 }
     const order = { x, y, z: 0 }
-    const area = look.bounds ?? standard
+    const source = look.bounds ?? standard
+    const area = item.effects && !look.panel ? actorBounds(source, item.effects) : source
     const bounds = { x: Math.floor(x + area.x), y: Math.floor(foot + area.y), w: area.w, h: area.h }
     const id =
       look.id ??

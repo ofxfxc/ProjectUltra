@@ -700,6 +700,15 @@ export class Player {
     music('off')
   }
 }
+export {
+  actorMarkBox,
+  paintActorMark,
+  actorIcons,
+  type ActorMark,
+  type ActorIcon,
+  type ActorMarkView,
+} from './effects/marks.ts'
+export { localMatrix, actorBounds, type LocalPose, type FieldEffects } from './effects/local-pose.ts'
 export { styles, StyleLayer, type DepthStyle, type DepthContext, type WalkerContext } from './styles.ts'
 export { drawFieldGeometry, drawMenuGeometry } from './geometry.ts'
 export { PixelFrames } from './space/frames.ts'

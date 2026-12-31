@@ -31,6 +31,7 @@ import { isScore } from './sound/program.ts'
 import { validateTrack, type Score } from './sound/recordings.ts'
 import { tempo, type MusicScene } from './sound/music.ts'
 import type { DialogueStyle } from './dialogue-layout.ts'
+import { validateFieldEffects, type FieldEffects } from './effects/local-pose.ts'
 import type { BubbleStyle } from './bubbles.ts'
 
 /** @brief 以游戏实例隔离的排版规则。高优先级后执行，失败时保留前一层结果。 */
@@ -166,7 +167,7 @@ function validateTarget(style: TargetStyle) {
 }
 
 /** @brief 大层越大越靠前。同层按 y 升序排列，透明度不改变碰撞与可交互性。 */
-export interface DepthStyle {
+export interface DepthStyle extends FieldEffects {
   plane: number
   y: number
   alpha: number
@@ -203,6 +204,7 @@ export const styles = {
   depth: new StyleLayer<DepthStyle, DepthContext>('depth', (s) => {
     if (![s.plane, s.y, s.alpha].every(Number.isFinite) || s.alpha < 0 || s.alpha > 1)
       throw RangeError('地图图层或透明度无效')
+    if (s.pose !== undefined || s.marks !== undefined) validateFieldEffects(s)
   }),
   /** @brief 在播放前按场景编号解析过场。每次进入都应返回一个独立时钟。 */
   scene: new StyleLayer<

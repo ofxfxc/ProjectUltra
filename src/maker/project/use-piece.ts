@@ -155,6 +155,7 @@ export function scenePieces(d: Atlas): Plugin {
             const plane = planes.indexOf(p.plane ?? 'feet') - 1
             const dim = p.dim ?? (plane === 0 && !(p.scroll && freeLayer(p)))
             return {
+              ...base,
               plane,
               y: base.y + (p.offset ?? 0),
               alpha: ((p.opacity ?? 100) / 100) * (dim ? base.alpha : 1),

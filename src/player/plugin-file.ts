@@ -25,6 +25,8 @@ import { savePoint } from './save/point.ts'
 import { saveLayout, saveHit } from './save/layout.ts'
 import { paintSavePoint } from './save/view.ts'
 import { present } from './activity.ts'
+import { actorMarkBox, paintActorMark, actorIcons } from './effects/marks.ts'
+import { localMatrix, actorBounds } from './effects/local-pose.ts'
 import { PaintLayer, layers } from './layers.ts'
 import { drawParticles } from './effects/particles.ts'
 import { actionPose } from './effects/windup.ts'
@@ -88,6 +90,11 @@ export function pluginKit() {
     targetLayout,
     paintTargetBadge,
     PaintLayer,
+    actorMarkBox,
+    paintActorMark,
+    actorIcons,
+    localMatrix,
+    actorBounds,
     present,
     savePoint,
     saveLayout,

@@ -21,6 +21,7 @@ import type { PixelStage } from './space/stage.ts'
 import type { PixelTexture } from './space/billboard.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import type { InventoryCardView } from './inventory-cards.ts'
+import type { ActorMarkView } from './effects/marks.ts'
 import type { ActionPose } from './effects/windup.ts'
 import type { PartyPose } from './battle.ts'
 import type { SceneTrackView } from './storyboard.ts'
@@ -153,6 +154,7 @@ export type SpriteView = Point &
 
 /** @brief 默认渲染器的可替换组件。world 和 battle 包住完整画面，npc、walker 位于地图相机内，enemy 位于局部原点。 */
 export const layers = {
+  actorMark: new PaintLayer<ActorMarkView>('actorMark'),
   sceneTrack: new PaintLayer<SceneTrackView>('sceneTrack'),
   world: new PaintLayer<WorldView>('world'),
   map: new PaintLayer<WorldView>('map'),

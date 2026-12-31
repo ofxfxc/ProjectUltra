@@ -57,7 +57,13 @@ export class ProjectedField {
     const batch = (this.batch ??= new InkSheet(Math.max(w, 768), Math.max(h, 432)))
     const cast = collectCast(base, game, time, paint.cast, camera)
     const { terrain, cards, panels, layers } = fieldCards(camera, cast, paint.appearance)
-    const floor = this.scenery.sample(floorVersion(paint.terrainKey, terrain, paint.stampKey), () => {
+    // 作者提供的静态缓存键不含临时姿态。只跳过本帧带有姿态或表情的物体。
+    const key = paint.stampKey
+    const stamp =
+      key && cast.some((row) => row.effects)
+        ? (row: CastItem) => (row.effects ? undefined : key(row))
+        : key
+    const floor = this.scenery.sample(floorVersion(paint.terrainKey, terrain, stamp), () => {
       base.clearRect(0, 0, w, h)
       base.save()
       try {
@@ -69,7 +75,7 @@ export class ProjectedField {
       }
       return image(base)
     })
-    const scene = backdrop(paint.buildKey, panels, paint.stampKey)
+    const scene = backdrop(paint.buildKey, panels, stamp)
     const walls = () => {
       for (const [i, { item, bounds, id, face }] of panels.entries()) {
         batch.add(
@@ -115,7 +121,7 @@ export class ProjectedField {
               through: 'field/floor',
               overlay: front,
             }),
-          paint.stampKey?.(item),
+          stamp?.(item),
         )
       }
       batch.flush()
@@ -123,10 +129,10 @@ export class ProjectedField {
       batch.clear()
     }
     for (const layer of layers)
-      if (!layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer, paint.stampKey)
+      if (!layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer, stamp)
     stage.present(c)
     for (const layer of layers)
-      if (layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer, paint.stampKey)
+      if (layer.layer.front) this.curtains.draw(c, camera.pose, time, w, h, layer, stamp)
     this.ready = true
   }
 }

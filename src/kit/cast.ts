@@ -4,6 +4,8 @@ import { styles, type DepthContext } from '../player/styles.ts'
 import { layers } from '../player/layers.ts'
 import type { Ink } from '../player/paint.ts'
 import { drawWalker } from './walkers.ts'
+import type { FieldEffects } from '../player/effects/local-pose.ts'
+import { decorate } from './field/effects.ts'
 import { inFront } from './field/facing.ts'
 import { keeper } from './sprites.ts'
 
@@ -20,6 +22,7 @@ export type Prop = {
 /** @brief 一次场景采样得到的可重绘对象。x 和 foot 是原锚点，y 是经过深度规则修正后的排序位置。 */
 export interface CastItem {
   who: DepthContext
+  effects?: FieldEffects
   x: number
   foot: number
   y: number
@@ -52,12 +55,24 @@ export function collectCast(
   const world = game.world
   const cast: CastItem[] = []
   const add = (prop: Prop, who: DepthContext) => {
-    const { plane, y, alpha } = styles.depth.resolve(
+    const { plane, y, alpha, pose, marks } = styles.depth.resolve(
       game.events,
       { plane: prop.plane ?? 0, y: prop.y, alpha: prop.alpha ?? 1 },
       who,
     )
-    cast.push({ who, x: prop.x ?? 0, foot: prop.y, plane, y, alpha, draw: prop.draw })
+    const x = prop.x ?? 0,
+      foot = prop.y
+    const effects = pose || marks?.length ? { pose, marks } : undefined
+    cast.push({
+      who,
+      x,
+      foot,
+      plane,
+      y,
+      alpha,
+      ...(effects && { effects }),
+      draw: effects ? decorate(who, x, foot, prop.draw, effects) : prop.draw,
+    })
   }
   if (props) {
     const extra: Prop[] = []
