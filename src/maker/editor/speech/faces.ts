@@ -1,4 +1,6 @@
 /** @file 头像列表直接读取当前画册。缺少绑定时保留引用，作者重绑即可恢复。 */
+import { actorIndex, extraActors, seatCount } from '../../project/crew/model.ts'
+import { actorName } from '../actor-name.ts'
 import { speakers, type Speech } from '../../project/speech.ts'
 import type { Session } from '../state.ts'
 import { el, select, options } from '../dom.ts'
@@ -10,6 +12,7 @@ function key(face: Speech['face'], piece: string) {
   if (face === 'hero') return 'portrait/0'
   if (face === 'ally') return 'portrait/1'
   if (face === 'guide') return 'portrait/guide'
+  if (face.startsWith('$ally')) return 'portrait/' + actorIndex(face)
   return face
 }
 
@@ -23,15 +26,21 @@ export function drawFaces(s: Session, row: Speech) {
   const slot = key(badge, s.board.id ?? '')
   const binding = art?.bindings[slot]
   const source = art?.sources.find((q) => q.id === binding?.source)
+  const cast = extraActors.filter((v) => actorIndex(v) < seatCount(s.draft) || v === badge)
+  const skip = new Set([
+    'portrait/0',
+    'portrait/1',
+    'portrait/guide',
+    'portrait/' + s.board.id,
+    ...cast.map((v) => key(v, '')),
+  ])
   const slots = Object.keys(art?.bindings ?? {}).filter(
-    (q) =>
-      q.startsWith('portrait/') &&
-      q.length > 9 &&
-      !['portrait/0', 'portrait/1', 'portrait/guide', 'portrait/' + s.board.id].includes(q),
+    (q) => q.startsWith('portrait/') && q.length > 9 && !skip.has(q),
   )
   if (badge.startsWith('portrait/') && !slots.includes(badge)) slots.push(badge)
-  options(place, [...speakers, ...slots], (v, i) => {
+  options(place, [...speakers, ...cast, ...slots], (v, i) => {
     if (i < speakers.length) return t(`talk.${speakers[i]}`)
+    if (v.startsWith('$ally')) return actorName(s, v)
     const artId = art?.bindings[v]?.source
     const name = art?.sources.find((q) => q.id === artId)?.name
     return (name ?? '⚠') + ' · ' + v.slice(9)

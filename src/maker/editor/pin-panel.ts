@@ -1,6 +1,8 @@
 /** @file 锚点由稳定编号选择，移动和打字使用同一条历史。 */
 import { scenery } from '../project/atlas.ts'
 import type { Session } from './state.ts'
+import { actorName } from './actor-name.ts'
+import { extraActors, seatCount } from '../project/crew/model.ts'
 import { anchors, defaultPin, pinLimits, type Pin } from '../project/pin.ts'
 import type { Piece } from '../project/pieces.ts'
 import type { ChangePiece } from './piece-fields.ts'
@@ -49,12 +51,18 @@ export function pinPanel(s: Session, edit: ChangePiece) {
     const lang = s.draft.locale
     const entries: [string, string][] = [
       ['', s.tr('pin.fixed')],
-      ...anchors.map((a): [string, string] => [a, s.tr(`pin.${a}`)]),
+      ...anchors
+        .filter((a) => a !== 'ally' || seatCount(s.draft) > 1)
+        .map((a): [string, string] => [a, a === 'ally' ? actorName(s, '$ally1') : s.tr(`pin.${a}`)]),
+      ...extraActors
+        .slice(0, Math.max(0, seatCount(s.draft) - 2))
+        .map((v): [string, string] => [v, actorName(s, v)]),
     ]
     for (const [i, q] of others.entries()) {
       if (q === p || q.pin) continue
       entries.push([q.id, i + 1 + ' · ' + (q.label?.[lang] || s.tr(`act.${q.act}`))])
     }
+    if (p.pin && !entries.some(([to]) => p.pin?.to === to)) entries.push([p.pin.to, '× ' + p.pin.to])
     roomOptions(host, entries, p.pin?.to ?? '')
     host.disabled = scenery(s.draft).some((q) => q.pin?.to === p.id || q.route?.anchor === p.id)
     el('pin-used').hidden = !host.disabled

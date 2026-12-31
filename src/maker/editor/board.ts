@@ -1,5 +1,6 @@
 /** @file 地图编辑选区与试灯状态属于作者视图，不写入剧本或游戏存档。 */
 import type { Point, Game } from '../../engine/index.ts'
+import { anchorForSeat } from '../project/pin.ts'
 import { scenery, type Atlas, type District } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
 import { wire } from '../project/fixtures.ts'
@@ -201,7 +202,7 @@ export class Board {
     const record = (key: string, p: Point, dir?: string) =>
       this.roots.set(key, { x: Math.round(p.x), y: Math.round(p.y), left: dir === 'left' })
     record('leader', world.hero, world.hero.dir)
-    if (world.followers[0]) record('ally', world.followers[0], world.followers[0].dir)
+    for (const [i, actor] of world.followers.entries()) record(anchorForSeat(i + 1), actor, actor.dir)
     for (const n of world.npcs) record(n.id, n, world.agent(n.id)?.dir ?? n.patrol?.facing)
     this.followers = game.world.followers.map(({ x, y }) => ({ x, y }))
   }

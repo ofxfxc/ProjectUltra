@@ -1,5 +1,6 @@
 /** @file 将物件对白编译为标准 Line 和 Choice。所有分支都经过对话拦截器和剧情提交流程。 */
 import type { Event, Gate, Line, Choice } from '../../engine/index.ts'
+import { actorIndex } from './crew/model.ts'
 import { challenge } from './lineups.ts'
 import { send } from './signals.ts'
 import { flagsFor } from './flags.ts'
@@ -51,6 +52,7 @@ type Portraits = boolean | Readonly<Record<string, unknown>>
 function picture(p: Piece, face: Speech['face'], custom: Portraits) {
   if (face === 'hero') return '0'
   if (face === 'ally') return '1'
+  if (face?.startsWith('$ally')) return String(actorIndex(face))
   if (face === 'guide') return 'guide'
   const slot = face === 'self' ? 'portrait/' + p.id : face
   if (!slot || slot === 'none') return

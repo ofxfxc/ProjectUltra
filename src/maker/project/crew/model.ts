@@ -81,5 +81,7 @@ export function crewName(d: Pick<Draft, 'lines' | 'crew'>, index: number, tag: L
 export function actorForSeat(i: number) {
   return i === 0 ? '$hero' : '$ally' + i
 }
-export const actorIndex = (id: string) =>
-  id === '$hero' ? 0 : /^\$ally[1-5]$/.test(id) ? Number(id.slice(5)) : -1
+const positions = seats.map((_, i) => actorForSeat(i))
+export const actorIndex = (id: string) => positions.indexOf(id)
+/** @brief 首两位保留旧稿中的别名，后续席位共用房间事件的标识。 */
+export const extraActors = positions.slice(2) as readonly `$ally${number}`[]

@@ -5,7 +5,7 @@ import { drawFixture } from '../../kit/index.ts'
 import { districts, type Atlas } from './atlas.ts'
 import { fixture } from './fixtures.ts'
 import { fixturePose } from './receipt.ts'
-import { pinned, type Pin } from './pin.ts'
+import { anchorIndex, pinned, type Pin } from './pin.ts'
 import type { Piece } from './pieces.ts'
 
 /** @brief 用表现时钟计算轻晃。重绘没有游戏逻辑和随机数副作用。 */
@@ -22,8 +22,9 @@ export function pinPose(pin: Pin, time: number, dir?: Direction) {
   }
 }
 export function pinOwner(world: World, key: string) {
-  if (key === 'leader') return world.hero
-  if (key === 'ally') return world.followers[0]
+  const i = anchorIndex(key)
+  if (i === 0) return world.hero
+  if (i > 0) return world.followers[i - 1]
   return world.npcs.find((n) => n.id === key)
 }
 
@@ -54,8 +55,8 @@ export function attachments(d: Atlas): Plugin {
         for (const { pin, p, room: from } of list) {
           if (!pin.across && from !== room.id) continue
           const prop = adornment(p, world)
-          if (pin.to === 'leader' || pin.to === 'ally') {
-            const who = pin.to === 'leader' ? 0 : 1
+          const who = anchorIndex(pin.to)
+          if (who >= 0) {
             bindAttachment(scope, 'walker', {
               locate: (v) =>
                 v.index === who && prop.active() ? pinPose(pin, v.time, v.actor.dir) : undefined,

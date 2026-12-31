@@ -1,7 +1,12 @@
 /** @file 物件挂接的纯数据。位移相对于拥有者的脚底，换房间时不复用旧实例。 */
+import { actorForSeat, actorIndex, extraActors } from './crew/model.ts'
 import { object, valid, integer } from './schema.ts'
 import type { Piece } from './pieces.ts'
 export const anchors = ['leader', 'ally', 'guide', 'stray'] as const
+/** @brief 首两位以 leader 和 ally 发布，其他成员共用稳定的队伍位置引用。 */
+export const anchorForSeat = (index: number) =>
+  index === 0 ? 'leader' : index === 1 ? 'ally' : actorForSeat(index)
+export const anchorIndex = (key: string) => (key === 'leader' ? 0 : key === 'ally' ? 1 : actorIndex(key))
 export const pinLimits = {
   dx: [-768, 768],
   dy: [-432, 432],
@@ -30,7 +35,8 @@ export function readPin(value: unknown, path: string): Pin {
   const b = object(value, path)
   const { to } = b
   valid(
-    typeof to === 'string' && (anchors.some((a) => a === to) || /^prop-[a-z0-9]{1,24}$/.test(to)),
+    typeof to === 'string' &&
+      ([...anchors, ...extraActors].some((a) => a === to) || /^prop-[a-z0-9]{1,24}$/.test(to)),
     path + '.to',
   )
   const number = (key: keyof typeof pinLimits) => integer(b[key], pinLimits[key], path + '.' + key)

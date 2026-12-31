@@ -5,7 +5,7 @@ import type { ArtBook } from '../../../author/index.ts'
 import type { CastItem, FieldAppearance } from '../../../kit/index.ts'
 import type { Piece } from '../pieces.ts'
 import { scrolling } from './panorama.ts'
-import { pinned } from '../pin.ts'
+import { anchorForSeat, pinned } from '../pin.ts'
 
 /** @brief 留出随角色转向的挂件、脚底阴影和警觉标志。较大背景应使用地表层。 */
 export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[]) {
@@ -41,7 +41,7 @@ export function wardrobeBounds(art: ArtBook | undefined, pieces: readonly Piece[
   const layers = new Map(pieces.filter((p) => p.scroll).map((p) => [p.id, scrolling(p)]))
   return ({ who }: CastItem, camera: Projection): FieldAppearance | undefined => {
     if (who.kind === 'prop') return
-    const owner = who.kind === 'npc' ? who.npc.id : who.index ? 'ally' : 'leader'
+    const owner = who.kind === 'npc' ? who.npc.id : anchorForSeat(who.index)
     const slot =
       who.kind === 'npc' ? 'npc/' + owner : 'walker/' + (who.game.party[who.index].id ?? who.index)
     let area = sizes.get(slot)

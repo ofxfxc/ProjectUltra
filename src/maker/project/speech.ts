@@ -1,4 +1,5 @@
 /** @file 可编排的地图对白。条件和动作同样适用于整行、某个选项或无声事件。 */
+import { extraActors } from './crew/model.ts'
 import { readSpeechStyle, type SpeechStyle } from './speech-style.ts'
 import { readReel, type Reel } from './reel.ts'
 import { marked, readFilter, type FlagFilter } from './flags.ts'
@@ -31,7 +32,7 @@ export interface Speech extends Decision {
   speed?: number
   manner?: (typeof manners)[number]
   /** @brief 借用其他人物已绑定的头像时填写完整槽位名。去掉绑定后仍能读到整行文字。 */
-  face?: (typeof speakers)[number] | `portrait/${string}`
+  face?: (typeof speakers)[number] | (typeof extraActors)[number] | `portrait/${string}`
   /** @brief 表情由头像的 face.<名称> 和 face.<名称>.talk 动作决定。 */
   expression?: string
   /** @brief 同一行台词和回答附言复用这份样式。 */
@@ -127,7 +128,7 @@ export function readSpeech(value: unknown, at: string): Speech[] {
           label + '.face',
         )
         line.face = row.face as Speech['face']
-      } else line.face = pick(speakers, row.face, label + '.face')
+      } else line.face = pick([...speakers, ...extraActors], row.face, label + '.face')
     }
     if (row.expression !== undefined) {
       valid(
