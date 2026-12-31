@@ -245,3 +245,40 @@ test('同伴离场和实际发射分别交给幸存者，同拍多发只有一�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('同一记真实伤害分成本人、同伴与对手的不同动作，队员头像和立绘可以分别响应', () => {
+  const p = project({
+    'party/lan': bind(route('self/wound', 'wince'), route('ally/wound', 'look')),
+    'card/lan': bind(route('self/wound', 'pain')),
+    'party/ember': bind(route('self/wound', 'wince'), route('ally/wound', 'look')),
+    [foe]: bind(route('opponent/wound', 'laugh')),
+  })
+  const g = new Game(p)
+  const b = g.encounter('dusk')
+  const observed = []
+  g.events.on('user:pier.output', ({ target, data }) => observed.push([target, data.signal]))
+  assert.equal(b.combat.pressure(0, 4), 4)
+  tick(b, 4)
+  assert.deepEqual(
+    observed.sort(),
+    [
+      ['party/lan', 'wince'],
+      ['card/lan', 'pain'],
+      ['party/ember', 'look'],
+      [foe, 'laugh'],
+    ].sort(),
+  )
+  observed.length = 0
+  assert.equal(b.combat.pressure(1, 4), 4)
+  tick(b, 4)
+  assert.deepEqual(
+    observed.sort(),
+    [
+      ['party/ember', 'wince'],
+      ['party/lan', 'look'],
+      [foe, 'laugh'],
+    ].sort(),
+  )
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+})

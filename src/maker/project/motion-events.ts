@@ -1,5 +1,5 @@
 /** @file 一幕剧场与图集间的事件名称。新项目可以完全替换这些映射。 */
-import type { Cue } from '../../player/index.ts'
+import type { Cue, UnitAction } from '../../player/index.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
 
 export const mapTriggers = ['arrive', 'interact', 'talkStart', 'talkEnd', 'pickup', 'win'] as const
@@ -28,6 +28,23 @@ export const battleTriggers = [
   'matePacified',
   'mateFrozen',
 ] as const
+/** @brief 筛选触发源，只有该阵营可能执行的动作才列入创作页。扩展名仍可直接从图集导入。 */
+export const commonActions = [
+  'wound',
+  'heal',
+  'ward',
+  'break',
+  'fall',
+] as const satisfies readonly UnitAction[]
+export const partyActions = [
+  'perform',
+  'assist',
+  'guard',
+  'marked',
+  'rise',
+] as const satisfies readonly UnitAction[]
+export const enemyActions = ['cast', 'tired', 'wake', 'dodge'] as const satisfies readonly UnitAction[]
+
 export const motionSounds = [
   'bellLow',
   'bellHigh',

@@ -177,6 +177,35 @@ export function knock(room: GameScope, sheet: SpriteAsset) {
 
 写 TypeScript 时，在 `ArtRoute` 上省略 `stance` 会保留原来的常态，写标签名能换姿态，`null` 恢复默认。每个绑定独立保留自己的状态，允许两个角色共用一张图。[原始绑定](../src/maker/examples/duet-art.ts) · [事件到动作](../src/maker/project/performances.ts)
 
+### 一个人挨打，其他人怎么反应
+
+打开「角色与图集」，选战斗角色或队员头像，在「事件」里选输入。给主角的头像选「本人 · 受伤」，给搭档的立绘选「同伴 · 受伤」，给敌人选「对方 · 受伤」。一次伤害就可以播放三种不同的动作。原来的「队伍受伤」仍可让全队同步震动。
+
+| 触发时刻 | 可选输入 |
+| --- | --- |
+| 任意阵营的生命和防护变化 | `wound`、`heal`、`ward`、`break`、`fall` |
+| 队员发起、协作、防御、被瞄准或复起 | `perform`、`assist`、`guard`、`marked`、`rise` |
+| 敌人准备弹幕、疲惫、清醒或闪开 | `cast`、`tired`、`wake`、`dodge` |
+
+`self/` 接到动作的参与者，`ally/` 接到同阵营其他还在场的角色，`opponent/` 接到另一阵营。群攻同时命中两个敌人时，两人会一起收到 `self/wound`，不会互相播放一次 `ally/wound`。一人倒下时另一个可以用 `ally/fall` 改常态。用 `ally/rise` 结束这段动作或恢复常态。候补不接收，退出战斗也会自动解除连接。
+
+自行写项目时可以用任意输入名。下面给受到治疗的角色发 `self/bloom`，给其余人分别发 `ally/bloom`、`opponent/bloom`。`watchUnitCues` 区分行动命中时标和即时状态变化，实际试算和跳过的命中不会播放。完成前要取消可调用返回的函数。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { fireBattleArt, watchUnitCues, type SpriteDirector } from 'project-ultra/player'
+
+export function blooms(b: Encounter, d: SpriteDirector) {
+  return watchUnitCues(b, ({ side, indices, kind }) => {
+    if (kind === 'heal' || kind === 'rise') fireBattleArt(d, b, side, indices, 'bloom')
+  }, d.scope)
+}
+```
+
+只给头像时可以用 `battleSlots(b, 'party', 0, 'ally').filter(slot => slot.startsWith('card/'))` 再交给 `d.fire`。需要在跳过演出时仍改变结局的操作，接到 [逻辑事件](BATTLE.md#低血量触发一次回满再响应)。不要把通关所需的唯一开关放在可跳过的动画帧里。
+
+[阵营与换位测试](../tests/battle-relations.test.mjs) · [动作时标测试](../tests/unit-cues.test.mjs) · [动画连接测试](../tests/performances.test.mjs)
+
 ### 自己定义事件词表
 
 `applyArt` 负责日常姿势，`SpriteDirector` 消费画册里各位置的 `routes`。同一套画册可以交给完全不同的故事使用。例子中的房间在 NPC 接受交互时发送 `knock`，门锁只认可 `unlock` 输出。

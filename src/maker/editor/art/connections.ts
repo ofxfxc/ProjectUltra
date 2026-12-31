@@ -5,6 +5,9 @@ import { channels, writes } from '../../project/signals.ts'
 import {
   mapTriggers,
   battleTriggers,
+  commonActions,
+  enemyActions,
+  partyActions,
   motionSounds,
   switchSignal,
   soundSignal,
@@ -24,6 +27,15 @@ function inputs(w: Workspace, tr: Translate) {
   for (const name of list) {
     if (name === 'interact' && kind !== 'npc' && kind !== 'portrait') continue
     labels.set(name, tr(`fire.${name}`))
+  }
+  if (!map) {
+    for (const relation of ['self', 'ally', 'opponent'] as const) {
+      const same = relation !== 'opponent'
+      const actions = (kind === 'enemy') === same ? enemyActions : partyActions
+      for (const name of [...commonActions, ...actions]) {
+        labels.set(relation + '/' + name, tr(`subject.${relation}`) + ' · ' + tr(`action.${name}`))
+      }
+    }
   }
   if (map)
     for (const c of channels) {

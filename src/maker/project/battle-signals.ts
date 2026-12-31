@@ -1,7 +1,7 @@
 /** @file 把真实的战斗事件投给有关的美术位置。两个同名敌人有各自的输入、时间与待发标记。 */
 import type { GameScope, Encounter } from '../../engine/index.ts'
 import type { ArtBook } from '../../author/index.ts'
-import type { SpriteDirector } from '../../player/index.ts'
+import { fireBattleArt, watchUnitCues, type SpriteDirector } from '../../player/index.ts'
 
 const leaving = {
   spared: 'mateSpared',
@@ -87,5 +87,19 @@ export function battleSignals(scope: GameScope, b: Encounter, d: SpriteDirector,
   scope.on('battle:round', ({ data }) => {
     if (data.battle === b) emit('round', all())
   })
+  if (
+    Object.values(book.bindings).some((binding) =>
+      binding.routes?.some((route) =>
+        [route.input, route.until].some((key) => key && /^(self|ally|opponent)\//.test(key)),
+      ),
+    )
+  )
+    watchUnitCues(
+      b,
+      ({ side, indices, kind }) => {
+        fireBattleArt(d, b, side, indices, kind)
+      },
+      scope,
+    )
   emit('start', all())
 }
