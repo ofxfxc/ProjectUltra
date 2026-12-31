@@ -113,15 +113,16 @@ const icons = {
   ],
   idea: [
     '#ffe78b',
+    '#...#...#',
+    '.........',
     '...###...',
     '..#####..',
-    '.#######.',
-    '.#######.',
-    '.#######.',
+    '#.##.##.#',
     '..#####..',
     '...###...',
     '.........',
     '...###...',
+    '....#....',
   ],
   rest: [
     '#c7b5ff',
@@ -202,7 +203,7 @@ export function paintActorMark({ c, mark, box }: Readonly<ActorMarkView>) {
   const t = mark.progress
   const size = Math.min(box.w / (w + 2), box.h / (h + 2), Math.min(box.w, box.h) / 12)
   const pop = t === undefined ? 1 : Math.min(1, t * 8, (1 - t) * 8)
-  const px = Math.min(size, Math.round(size * pop))
+  const px = Math.min(Math.floor(size), Math.round(size * pop))
   if (!(px > 0)) return
   const gap = (box.h - (h + 2) * px) / 2
   const hop =
