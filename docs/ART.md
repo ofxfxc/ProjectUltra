@@ -258,6 +258,8 @@ export function doors(book: ArtBook): Plugin {
 
 一幕剧场已在 [performances.ts](../src/maker/project/performances.ts) 接好了这层。给已经配置事件的画册发送 `api.emit('user:pier.input', { input: 'knock' }, 'npc/guide')` 可以定向触发一路。战斗输入要在数据里传当前 `battle`。监听 `user:pier.output` 可以在默认音效或开关执行之前改写或取消，`target` 是对应位置。参见[可卸载的问候插件](../addons/salute.mjs)和[动作时机测试](../tests/performances.test.mjs)。
 
+[战斗布景](BACKDROP.md)会直接引用图集和动作。相同图集可以在多个位置和场次使用。
+
 ## 文件规格与排错
 
 - 使用自制或获准使用的图像，在「图集与署名」记录作者、出处和许可。PNG 导入支持调色板、透明色、灰度、真彩、8 位通道及 Adam7 交错。16 位 PNG 和 APNG 请先导出静态 8 位精灵表。保留原工程以便调整图层、色彩配置和动画。运行时压缩的是解码后的 RGBA 像素。

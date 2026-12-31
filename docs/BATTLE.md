@@ -85,6 +85,8 @@ export const beacon: EncounterSpec = {
 }
 ```
 
+[战斗布景](BACKDROP.md)演示怎样让背景跟随选敌、离场和剧情开关切换。
+
 ## 分清三层时钟
 
 | 层       | 所有者                                  | 扩展点                                                                                                   |
