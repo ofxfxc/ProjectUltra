@@ -1,3 +1,4 @@
+import { supplyRows, marketRows } from './supply-rows.ts'
 import { gearRows, slotRows, type Entry } from './loadout.ts'
 import type {
   Game,
@@ -58,8 +59,12 @@ export class Inventory {
         : page.startsWith('user:')
           ? ''
           : game.i18n.t('bag.' + page, { hero: game.party[this.hero].name })
+    const { used, capacity: cap } = game.stock.pocket
     const panel: Panel = Object.freeze({
-      title,
+      title:
+        page === 'bag' && cap !== undefined
+          ? game.i18n.resolve(title) + '  ·  ' + game.i18n.t('storage.full', { used, cap })
+          : title,
       items: Object.freeze(this.entries(game).map((e) => Object.freeze(e))),
     })
     return game.panels.sample(panel, context)
@@ -198,27 +203,8 @@ export class Inventory {
       rows.push({ key: 'exit', label: tr.t('bag.exit'), meta: '', accept: () => this.back(g) })
       return rows
     }
-    if ((this.page === 'buy' || this.page === 'sell') && shop) {
-      const buy = this.page === 'buy'
-      return shop.stock.map((p, i) => {
-        const price = g.quote(buy ? 'buy' : 'sell', i)!
-        const thing = 'item' in p ? g.bag[p.item] : gear[p.gear]
-        const count = 'item' in p ? g.bag[p.item].count : g.gear[p.gear]
-        return {
-          key: this.page + '/' + i,
-          label: tr.resolve(thing.name) + ' ×' + count,
-          hint: 'gear' in p ? gear[p.gear].hint : undefined,
-          muted: buy ? g.gold < price : !count,
-          meta: price + ' G',
-          accept: () =>
-            this.result(
-              buy ? g.buy(i) : g.sell(i),
-              { key: buy ? 'bag.bought' : 'bag.sold', values: { item: thing.name } },
-              'buy',
-            ),
-        }
-      })
-    }
+    if ((this.page === 'buy' || this.page === 'sell') && shop)
+      return marketRows(g, shop, this.page === 'buy', (ok, msg, cue) => this.result(ok, msg, cue))
     if (this.page === 'recruits')
       return g.recruits.map((r) => ({
         key: 'recruit/' + r.id,
@@ -279,19 +265,14 @@ export class Inventory {
           this.enter(g, 'slot', second ? 1 : 0)
         } else this.wear(g, id, slot)
       })
-    return g.bag.map((p, i) => ({
-      key: 'item/' + i,
-      label: tr.resolve(p.name) + ' ×' + p.count,
-      meta: p.heal ? 'HP +' + p.heal : tr.t('bag.combat'),
-      accept: () => {
-        if (!p.count || !p.heal) {
-          this.result(false, '', 'error')
-          return
-        }
+    return supplyRows(
+      g,
+      (i) => {
         this.item = i
         this.enter(g, 'target')
       },
-    }))
+      (ok, msg, cue) => this.result(ok, msg, cue),
+    )
   }
 
   private wear(g: Game, id: number, slot: Slot) {

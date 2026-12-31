@@ -25,6 +25,7 @@ function box(c: Ink, x: number, y: number) {
 export function paintStorage(c: Ink, v: StoragePage, layout: StorageLayout) {
   const { x, y, w, h } = layout.box
   const tr = v.game.i18n
+  let full = ''
   c.fillStyle = '#020011cc'
   c.fillRect(0, 0, 768, 432)
   frame(c, x, y, w, h, paper, '#060510', 4)
@@ -71,7 +72,8 @@ export function paintStorage(c: Ink, v: StoragePage, layout: StorageLayout) {
       }
       const color = on ? gold : entry.blocked ? shadow : owed ? teal : paper
       const reserve = owed ? 126 : 74
-      label(c, entry.label, r.x + 37, cy, r.w - 37 - reserve, 20, color)
+      const fit = label(c, entry.label, r.x + 37, cy, r.w - 37 - reserve, 20, color)
+      if (on && fit.value !== entry.label) full = entry.label
       const meta = (owed ? tr.t('storage.due') + '  ' : '') + '×' + entry.count
       label(c, meta, r.x + r.w - 10, cy, reserve - 15, 17, owed ? teal : color, undefined, 'right')
     }
@@ -102,11 +104,14 @@ export function paintStorage(c: Ink, v: StoragePage, layout: StorageLayout) {
             : 'storage.take',
       ) + (row.description ? '    ' + row.description : '')
     : tr.t('storage.switch')
+  const hbox = layout.hint
+  const split = full && hbox.h >= 34
+  if (split) center(c, { ...hbox, h: hbox.h / 2 }, full, 16, gold)
   center(
     c,
-    layout.hint,
+    split ? { ...hbox, y: hbox.y + hbox.h / 2, h: hbox.h / 2 } : hbox,
     v.notice ? tr.resolve(v.notice) : row?.blocked ? tr.resolve(row.blocked) : help,
-    18,
+    split ? 16 : 18,
     v.notice ? gold : row?.blocked ? '#ffac9e' : '#d7d1ee',
   )
 }
