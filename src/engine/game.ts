@@ -415,6 +415,8 @@ export class Game extends Campaign {
     try {
       const save = upgrade(data, this.project.id, this.initialAccount(), this.project.migrations)
       if (!save) return this.invalid('header', '存档的项目、版本或修订号不兼容')
+      site = 'catalog'
+      this.order.apply(save)
       site = 'rebuild'
       return this.commit(save)
     } catch (error) {

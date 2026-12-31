@@ -7,6 +7,8 @@ export type Slot = 'weapon' | 'armor' | 'armor2'
 
 /** @brief 装备目录条目。count 为初始库存，wearers 可限定能穿戴的角色。 */
 export interface Gear {
+  /** @brief 跨版本稳定编号。启用后所有装备均须提供，不能重复。 */
+  id?: string
   name: string
   hint?: string
   slot: 'weapon' | 'armor'

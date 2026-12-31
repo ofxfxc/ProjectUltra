@@ -2,6 +2,7 @@
 import type { GameScope } from './events/game-events.ts'
 import { Transactions } from './transactions.ts'
 import type { Hero, Item } from './combat.ts'
+import { CatalogOrder } from './catalog.ts'
 import { copyItem } from './combat/rules.ts'
 import { StockLedger, type InventoryOptions, type ItemStock } from './stock.ts'
 export type { InventoryOptions, ItemStock, ItemPlacement, Space } from './stock.ts'
@@ -49,6 +50,10 @@ export interface CampaignOptions {
 
 /** @brief 装备快照只记目录索引。攻击与防御由原始配置重新计算。 */
 export interface CampaignSave {
+  /** @brief 编号与存档物品下标逐一对应，规则见 Item.id。 */
+  itemIds?: string[]
+  /** @brief 对应装备库存与已穿戴槽位，规则见 Gear.id。 */
+  gearIds?: string[]
   /** @brief 和物品目录逐项对齐。旧版存档缺省时寄存栏为空。 */
   storage?: number[]
   /** @brief 无法一次装下的剧情奖励。待领数量不参与使用、出售与穿戴。 */
@@ -67,6 +72,7 @@ export abstract class Campaign {
   readonly party: Hero[]
   readonly bag: Item[]
   private readonly ledger: StockLedger
+  protected readonly order: CatalogOrder
   /** @brief 队伍物资，可预览领取、检查余量或手动存取。 */
   get stock(): ItemStock {
     return this.ledger.access
@@ -105,6 +111,7 @@ export abstract class Campaign {
       }),
     }))
     this.bag = options.items.map(copyItem)
+    this.order = new CatalogOrder(this.bag, this.catalog)
     this.ledger = new StockLedger(
       this.bag,
       options.inventory,
@@ -128,6 +135,15 @@ export abstract class Campaign {
           throw new RangeError('商品无效 ' + shop.name)
       }
     }
+  }
+
+  /** @brief 按稳定编号定位物品。未找到或目录未启用编号时返回 -1。 */
+  itemIndex(id: string) {
+    return this.order.itemIndex(id)
+  }
+  /** @brief 按稳定编号定位装备。未找到或目录未启用编号时返回 -1。 */
+  gearIndex(id: string) {
+    return this.order.gearIndex(id)
   }
 
   /** @brief 钱包余额。 */
@@ -155,6 +171,7 @@ export abstract class Campaign {
 
   protected saveAccount(): CampaignSave {
     return {
+      ...this.order.snapshot(),
       ...this.ledger.snapshot(),
       gold: this.gold,
       gear: [...this.gear],

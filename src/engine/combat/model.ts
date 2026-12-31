@@ -247,6 +247,8 @@ export type Resolution = 'spared' | 'pacified' | 'frozen' | 'defeated'
 
 /** @brief 消耗品。战斗时支持群体治疗、复活限制、净化及 TP 回复。 */
 export interface Item {
+  /** @brief 跨版本稳定编号。同一目录全有或全无，启用时存档可跟随重排。 */
+  id?: string
   name: string
   /** @brief 重要物品不占消耗品容量，不能从战斗菜单中消耗。 */
   kind?: 'supply' | 'key'
