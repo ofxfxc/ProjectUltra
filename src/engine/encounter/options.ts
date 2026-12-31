@@ -1,3 +1,4 @@
+import { describeEffect, describeItem } from '../combat/description.ts'
 import { type ActObstacle, type Combat, allyEffect, departureSeal } from '../combat.ts'
 import type { Text } from '../i18n.ts'
 import type { Option } from './model.ts'
@@ -128,23 +129,7 @@ export function options(
         ...(canSoothe(b, id) ? { highlight: true } : {}),
         text: tr.resolve(s.name),
         hint:
-          s.cost +
-          ' TP · ' +
-          ((s.hint && tr.resolve(s.hint).trim()) ||
-            [
-              s.effect.all ? tr.t('hint.all') : '',
-              s.effect.heal ? tr.t('hint.heal', { amount: s.effect.heal }) : '',
-              s.effect.damage ? tr.t('hint.damage', { amount: s.effect.damage }) : '',
-              s.effect.mercy ? tr.t('hint.mercy', { amount: s.effect.mercy }) : '',
-              s.effect.fatigue ? tr.t('hint.fatigue', { amount: s.effect.fatigue }) : '',
-              s.effect.freeze ? tr.t('hint.freeze') : '',
-              s.effect.pacify ? tr.t('hint.pacify') : '',
-              s.effect.cleanse ? tr.t('hint.cleanse') : '',
-              s.effect.dispel ? tr.t('hint.dispel', { name: { key: s.effect.dispel } }) : '',
-              s.effect.status ? tr.resolve(s.effect.status.name) : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')),
+          s.cost + ' TP · ' + ((s.hint && tr.resolve(s.hint).trim()) || describeEffect(tr, s.effect)),
       }))
     return b.items.flatMap((s, id) =>
       s.kind === 'key'
@@ -158,11 +143,8 @@ export function options(
                   count: b.availableItem(id),
                   heal: s.heal,
                 }),
-                s.tp ? 'TP +' + s.tp : '',
-                s.all ? tr.t('hint.all') : '',
-                s.cleanse ? tr.t('hint.cleanse') : '',
-                s.reviveOnly ? tr.t('hint.revive') : '',
-                s.hint ? tr.resolve(s.hint) : '',
+                describeItem(tr, s, false),
+                s.hint && tr.resolve(s.hint) !== describeItem(tr, s) ? tr.resolve(s.hint) : '',
               ]
                 .filter(Boolean)
                 .join(' · '),

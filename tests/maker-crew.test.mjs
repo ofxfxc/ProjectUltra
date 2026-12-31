@@ -180,3 +180,12 @@ test('单人到六人试镜沿用实际人数，按施法者换魔法页。头�
     assert.deepEqual(snapshot, d)
   }
 })
+
+test('只有一种自写法术说明时，其他语言使用实际效果和本地状态名', () => {
+  const d = crew()
+  d.crew.spells[0].hint = say('挡雨', '', ' ')
+  const m = makeGame(d).locales
+  assert.match(m.en['crew.spell.11.hint'], /Cardboard/)
+  assert.match(m.ja['crew.spell.11.hint'], /厚紙/)
+  assert.equal(m['zh-CN']['crew.spell.11.hint'], '挡雨')
+})

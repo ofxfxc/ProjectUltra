@@ -1,4 +1,5 @@
 /** @file 同一份角色表编译为地图队列、战斗阵容、背包对象和切换语言用的词条。 */
+import { I18n, describeEffect } from '../../../engine/index.ts'
 import type { Hero, Skill, Effect } from '../../../engine/index.ts'
 import type { Draft } from '../draft.ts'
 import type { Locale } from '../schema.ts'
@@ -22,9 +23,15 @@ export function crewLines(d: Draft, locale: Locale) {
   for (const spell of crew.spells) {
     const id = word(spell.id)
     out[id] = spell.name[locale].trim() || '#' + spell.id
-    if (spell.hint) out[id + '.hint'] = spell.hint[locale]
   }
   for (const s of crew.statuses) out[state(s.id)] = s.name[locale].trim() || '#' + s.id
+  const tr = new I18n(locale, { [locale]: out })
+  for (const spell of crew.spells)
+    if (spell.hint) {
+      const id = word(spell.id)
+      out[id + '.hint'] =
+        spell.hint[locale].trim() || describeEffect(tr, magic(crew, spell).effect) || out[id]
+    }
   return out
 }
 

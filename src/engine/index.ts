@@ -43,6 +43,7 @@ export type {
 } from './logic/model.ts'
 export * from './choreography.ts'
 export * from './combat.ts'
+export { describeEffect, describeItem } from './combat/description.ts'
 export * from './campaign.ts'
 export { Navigation } from './world/navigation.ts'
 export { objectBody, npcContactRadius } from './world/body.ts'
