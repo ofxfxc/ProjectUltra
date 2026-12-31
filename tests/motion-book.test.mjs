@@ -174,3 +174,22 @@ test('路线越过码头边界阻止缩图。长度含起程，回环独立查�
   assert.equal(nearestStop([at, at], 0, { x: 120, y: 110 }, 15), -1)
   g.dispose()
 })
+
+test('新路线避开主角和队友，沿原方向续写，手动放点仍可穿越人群', () => {
+  const d = blank()
+  const p = newPiece('prop-visitor', { x: 200, y: 334 }, 'talk')
+  d.pieces = [p]
+  d.map.spawn = { x: 288, y: 334 }
+  const b = new RouteBook(d, 'pier', p.id, [{ x: 250, y: 334 }])
+  b.add()
+  assert.equal(b.point.x, 104)
+  assert.equal(b.point.y, 334)
+  b.insert(d.map.spawn)
+  assert.equal(b.point.x, 288)
+  const v = new RouteBook(d, 'pier', p.id, [
+    { x: 130, y: 334 },
+    { x: 250, y: 334 },
+  ])
+  v.add()
+  assert.notEqual(v.point.y, 334)
+})

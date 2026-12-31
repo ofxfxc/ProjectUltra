@@ -10,7 +10,11 @@ import type { RuleBook } from './book.ts'
 /** @brief 给物件预演坐标和当前模拟开关求路线。路径拐点与正式游戏共用。 */
 function dotted(c: Ink, frame: ObservationFrame, to: Point, id: string) {
   const actor = frame.actors.get(id)
-  const steps = actor ? frame.world.followerPath(actor, to) : []
+  const steps = !actor
+    ? []
+    : id === '$ally1'
+      ? frame.world.followerPath(actor, to)
+      : frame.world.navigation.route(actor, to)
   c.save()
   if (actor && steps.length) {
     c.beginPath()

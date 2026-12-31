@@ -14,7 +14,7 @@ import {
   type Course,
   type Movement,
 } from '../../project/movement.ts'
-import { travelLimits } from '../../project/placement.ts'
+import { suggestStop } from './paths.ts'
 import { makePiece } from '../board.ts'
 import { Journal } from '../journal.ts'
 import { person, dress, type PlayerKey } from './players.ts'
@@ -53,12 +53,14 @@ function attached(p: Piece, id?: string) {
 export class RouteBook extends Journal<Frame> {
   readonly room: string
   readonly page: District
-  constructor(d: Draft, room: string, preferred?: string) {
+  private followers: readonly Point[]
+  constructor(d: Draft, room: string, preferred?: string, followers: readonly Point[] = []) {
     const page = district(d, room)!
     const pieces = page.pieces ?? [],
       paths = page.paths ?? []
     const actor = select(pieces, preferred)
     super({ pieces, paths, actor: actor?.id ?? '', index: aim(paths, actor), step: 0, added: [] })
+    this.followers = followers
     this.room = room
     this.page = page
   }
@@ -165,7 +167,7 @@ export class RouteBook extends Journal<Frame> {
       route.points = this.path.points.slice()
       route.finish = this.path.finish
     } else if (at) route.points = [newStop(at)]
-    else route.points.push(newStop(this.next(start)))
+    else route.points.push(newStop(this.next(start, [])))
     const pieces = copy
       ? this.pieces
       : this.pieces.map((p) => (p === this.actor && !p.motion?.path ? attached(p, route.id) : p))
@@ -216,9 +218,13 @@ export class RouteBook extends Journal<Frame> {
     points[this.step] = row
     return this.save({ ...path, points }, this.step, group)
   }
-  private next({ x, y }: Point) {
-    const [min, max] = travelLimits(this.page.map).x
-    return { x: x + 96 <= max ? x + 96 : Math.max(min, x - 96), y }
+  private next(at: Point, visited = this.path?.points ?? []) {
+    return suggestStop(
+      at,
+      this.page.map,
+      [...this.followers, ...this.mobile.filter((p) => p.id !== this.state.actor)],
+      visited,
+    )
   }
   insert(at?: Point, group?: string, copy = false) {
     const path = this.path,
