@@ -10,11 +10,13 @@ export interface InventoryOptions {
   /** @brief 满载时默认尝试把多出来的部分寄存。refuse 仍可手动存取。 */
   overflow?: 'store' | 'refuse'
 }
-/** @brief 一批物品的分配。两处的增量之和等于领取数量。 */
+/** @brief 物品入账去向。仅不可重试的剧情发放会把超出容量的部分记在待领栏。 */
 export interface ItemPlacement {
   readonly item: number
   readonly pocket: number
   readonly storage: number
+  /** @brief 待领件数。未溢出时省略。 */
+  readonly pending?: number
 }
 /** @brief 一处物品栏的实测占用，容量省略时没有全队上限。 */
 export interface Space {
@@ -28,7 +30,7 @@ export interface ItemStock {
   readonly storage: Space
   /** @brief 安全读取指定物品的寄存数量。 */
   stored(item: number): number
-  /** @brief 某物品的总数或随身、寄存数量。 */
+  /** @brief 仅计算已入账数量。total 为随身与寄存之和，不含待领。 */
   count(item: number, place?: 'pocket' | 'storage' | 'total'): number
   /** @brief 预览整批入账。数量无效或两边都放不下时返回 undefined。 */
   plan(item: number, amount?: number): ItemPlacement | undefined
@@ -36,8 +38,12 @@ export interface ItemStock {
   deposit(item: number, amount?: number): boolean
   /** @brief 从寄存栏取回物品。不够或放不下时保留原状。 */
   withdraw(item: number, amount?: number): boolean
+  /** @brief 剧情自动发放时因容量不足留下的件数。 */
+  pending(item: number): number
+  /** @brief 补领指定件数到随身栏。受交易拦截器控制，失败时保留全部待领数量。 */
+  collect(item: number, amount?: number): boolean
 }
-type Move = 'deposit' | 'withdraw'
+type Move = 'deposit' | 'withdraw' | 'collect'
 type Transfer = (kind: Move, item: number, count: number, commit: () => boolean) => boolean
 const valid = (v: number) => Number.isSafeInteger(v) && v >= 0
 const max = Number.MAX_SAFE_INTEGER
@@ -49,11 +55,13 @@ const storable = (item: Item) => item.kind !== 'key' && !item.pocketOnly
 export class StockLedger {
   private readonly bag: readonly Item[]
   private readonly reserve: number[]
+  private readonly due: number[]
   private readonly rules: Readonly<InventoryOptions>
   readonly access: ItemStock
   constructor(bag: readonly Item[], policy: InventoryOptions | undefined, transfer: Transfer) {
     this.bag = bag
     this.reserve = bag.map(() => 0)
+    this.due = bag.map(() => 0)
     if (policy !== undefined && (!policy || typeof policy !== 'object' || Array.isArray(policy)))
       throw new RangeError('背包规则须为对象')
     this.rules = Object.freeze({
@@ -76,6 +84,8 @@ export class StockLedger {
       get storage() {
         return book.usage('storage')
       },
+      pending: (item: number) => (book.entry(item) ? book.due[item] : 0),
+      collect: (item: number, amount = 1) => book.move('collect', item, amount, transfer),
       stored: (item: number) => book.count(item, 'storage'),
       count: (item: number, place: 'pocket' | 'storage' | 'total' = 'total') => book.count(item, place),
       plan: (item: number, amount = 1) => book.plan(item, amount),
@@ -103,47 +113,58 @@ export class StockLedger {
     }
     return view(n, place === 'storage' ? (this.rules.storage ?? 0) : this.rules.pocket)
   }
-  private plan(item: number, amount: number): ItemPlacement | undefined {
+  /** @internal 剧情已推进，允许留下待领数量。普通交易应通过 access.plan 计算。 */
+  plan(item: number, amount: number, defer = false): ItemPlacement | undefined {
     const row = this.entry(item)
     if (
       !row ||
       !valid(row.count) ||
       !valid(amount) ||
       !amount ||
-      row.count > max - amount - this.reserve[item]
+      row.count > max - amount - this.reserve[item] - this.due[item]
     )
       return
     const pocket =
       row.kind === 'key' || this.rules.pocket === undefined
         ? amount
         : Math.min(amount, this.usage('pocket').available)
-    const storage = amount - pocket
-    if (
-      storage &&
-      (!storable(row) || this.rules.overflow !== 'store' || storage > this.usage('storage').available)
-    )
-      return
-    return Object.freeze({ item, pocket, storage })
+    const overflow = amount - pocket
+    const storage =
+      overflow && storable(row) && this.rules.overflow === 'store'
+        ? Math.min(overflow, this.usage('storage').available)
+        : 0
+    const pending = overflow - storage
+    if (pending && !defer) return
+    return Object.freeze({ item, pocket, storage, ...(pending ? { pending } : {}) })
   }
   /** @brief 预览后脚本仍可能更改背包。提交前重新检查每个去向。 */
   credit(plan: ItemPlacement) {
-    const { item, pocket, storage } = plan
-    const current = this.plan(item, pocket + storage)
-    if (!current || current.pocket !== pocket || current.storage !== storage) return false
+    const { item, pocket, storage, pending } = plan
+    const current = this.plan(item, pocket + storage + (pending ?? 0), !!pending)
+    if (
+      !current ||
+      current.pocket !== pocket ||
+      current.storage !== storage ||
+      current.pending !== pending
+    )
+      return false
+    this.due[item] += pending ?? 0
     this.bag[item].count += pocket
     this.reserve[item] += storage
     return true
   }
   private move(kind: Move, item: number, n: number, transfer: Transfer) {
     const row = this.entry(item)
-    if (!row || !storable(row) || !valid(n) || !n) return false
+    const collection = kind === 'collect'
+    if (!row || !valid(n) || !n) return false
+    const from = collection ? this.due : this.reserve
     const add = kind === 'deposit' ? n : -n
     const fits = () =>
       row === this.entry(item) &&
-      storable(row) &&
+      (collection ? row.kind !== 'key' : storable(row)) &&
       valid(row.count) &&
       valid(row.count - add) &&
-      valid(this.reserve[item] + add) &&
+      valid(from[item] + add) &&
       (add > 0
         ? this.usage('storage').available >= n
         : this.rules.pocket === undefined || this.usage('pocket').available >= n)
@@ -151,16 +172,20 @@ export class StockLedger {
     return transfer(kind, item, n, () => {
       if (!fits()) return false
       row.count -= add
-      this.reserve[item] += add
+      from[item] += add
       return true
     })
   }
   snapshot() {
-    return this.rules.storage ? { storage: this.reserve.slice() } : {}
+    return {
+      ...(this.rules.storage ? { storage: this.reserve.slice() } : {}),
+      ...(this.due.some(Boolean) ? { pending: this.due.slice() } : {}),
+    }
   }
-  accepts(pocket: readonly number[], storage?: readonly number[]) {
+  accepts(pocket: readonly number[], storage?: readonly number[], pending?: readonly number[]) {
     if (
       pocket.length !== this.bag.length ||
+      (pending !== undefined && (!Array.isArray(pending) || pending.length !== this.bag.length)) ||
       (storage !== undefined && (!Array.isArray(storage) || storage.length !== this.bag.length))
     )
       return false
@@ -170,13 +195,25 @@ export class StockLedger {
       const item = this.bag[i],
         hand = pocket[i],
         left = storage === undefined ? 0 : storage[i]
-      if (!valid(hand) || !valid(left) || left > max - hand || (left && !storable(item))) return false
+      const due = pending === undefined ? 0 : pending[i]
+      if (
+        !valid(hand) ||
+        !valid(left) ||
+        !valid(due) ||
+        left > max - hand - due ||
+        (left && !storable(item)) ||
+        (due && item.kind === 'key')
+      )
+        return false
       if (item.kind !== 'key') p += hand
       s += left
     }
     return (this.rules.pocket === undefined || p <= this.rules.pocket) && s <= (this.rules.storage ?? 0)
   }
-  load(storage?: readonly number[]) {
-    for (let i = 0; i < this.reserve.length; i++) this.reserve[i] = storage?.[i] ?? 0
+  load(storage?: readonly number[], pending?: readonly number[]) {
+    for (let i = 0; i < this.reserve.length; i++) {
+      this.reserve[i] = storage?.[i] ?? 0
+      this.due[i] = pending?.[i] ?? 0
+    }
   }
 }

@@ -209,3 +209,78 @@ test('无容量规则的旧包兼容。危险边界、无效道具和初始超�
   assert.ok(g.award({ item: 1, count: Number.MAX_SAFE_INTEGER - 1 }))
   assert.ok(!g.award({ item: 1 }))
 })
+
+const story = (item = 1, n = 5, inventory = { pocket: 2, storage: 2 }) =>
+  port({ inventory }, [
+    { text: '贴一张行李签。', set: 'sent', reward: { item, count: n, gold: 8, gear: 0 } },
+  ])
+test('已经推进的对话保留超出容量的奖励。只补领欠下的物品，金币、装备和剧情不会重复结算', () => {
+  const g = new Game(story())
+  let placement
+  g.events.on(
+    'campaign:after',
+    (e) => {
+      placement = e.data.action.placement
+    },
+    { target: 'reward' },
+  )
+  press(g)
+  press(g)
+  assert.ok(g.world.has('sent'))
+  assert.deepEqual(placement, { item: 1, pocket: 1, storage: 2, pending: 2 })
+  assert.equal(g.stock.count(1), 4)
+  assert.equal(g.stock.pending(1), 2)
+  const other = new Game(story())
+  assert.ok(other.restore(save(g)))
+  assert.ok(!other.stock.collect(1))
+  assert.ok(other.use(1, 0))
+  assert.ok(!other.stock.collect(1, 2))
+  const block = other.scope.on('campaign:before', (e) => e.cancel(), { target: 'collect' })
+  assert.ok(!other.stock.collect(1))
+  block()
+  assert.ok(other.stock.collect(1))
+  assert.equal(other.stock.pending(1), 1)
+  assert.ok(other.use(1, 0) && other.stock.collect(1))
+  assert.equal(other.gold, 31)
+  assert.deepEqual(other.gear, [5])
+  assert.equal(other.stock.count(1), 4)
+  assert.equal(other.stock.pending(1), 0)
+  assert.ok(!other.stock.collect(1))
+  assert.equal(save(other).campaign.pending, undefined)
+  assert.equal(g.stock.pending(1), 2)
+})
+test('不能自动寄存的物品和手动寄存项目也能一次一件收取剧情奖励', () => {
+  for (const [id, storage] of [
+    [1, 0],
+    [2, 4],
+  ]) {
+    const g = new Game(story(id, 3, { pocket: 2, storage, overflow: id === 2 ? 'store' : 'refuse' }))
+    press(g)
+    press(g)
+    assert.equal(g.stock.pending(id), 2)
+    assert.equal(g.stock.stored(id), 0)
+    assert.ok(g.use(id, 0) && g.stock.collect(id))
+    assert.equal(g.stock.pending(id), 1)
+  }
+})
+test('插件明确取消剧情奖励时不会留下绕过拦截的待领记录', () => {
+  const g = new Game(story())
+  g.events.on('campaign:before', (e) => e.cancel(), { target: 'reward' })
+  press(g)
+  press(g)
+  assert.equal(g.stock.pending(1), 0)
+  assert.equal(g.stock.count(1), 1)
+  assert.equal(g.gold, 23)
+})
+test('拒绝伪造的待领数据，关键物品不进入待领清单，保留已有存档', () => {
+  const g = new Game(story())
+  press(g)
+  press(g)
+  const current = save(g)
+  for (const pending of [[1, 0, 0], [0, -1, 0], [], false, null, [0, Number.MAX_SAFE_INTEGER, 0]]) {
+    const old = structuredClone(current)
+    old.campaign.pending = pending
+    assert.equal(g.restore(old), false)
+    assert.deepEqual(save(g), current)
+  }
+})

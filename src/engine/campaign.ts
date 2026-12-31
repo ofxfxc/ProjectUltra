@@ -51,6 +51,8 @@ export interface CampaignOptions {
 export interface CampaignSave {
   /** @brief 和物品目录逐项对齐。旧版存档缺省时寄存栏为空。 */
   storage?: number[]
+  /** @brief 无法一次装下的剧情奖励。待领数量不参与使用、出售与穿戴。 */
+  pending?: number[]
   gold: number
   gear: number[]
   equipped: Loadout[]
@@ -167,7 +169,7 @@ export abstract class Campaign {
     if (
       !account ||
       !valid(account.gold) ||
-      !this.ledger.accepts(pocket, account.storage) ||
+      !this.ledger.accepts(pocket, account.storage, account.pending) ||
       !Array.isArray(account.gear) ||
       !Array.isArray(account.equipped) ||
       account.gear.length !== this.catalog.length ||
@@ -195,7 +197,7 @@ export abstract class Campaign {
   }
 
   protected loadAccount(account: CampaignSave, party: readonly Hero[]) {
-    this.ledger.load(account.storage)
+    this.ledger.load(account.storage, account.pending)
     this.account = {
       gold: account.gold,
       gear: [...account.gear],
@@ -401,11 +403,11 @@ export abstract class Campaign {
     return this.grant(reward)
   }
 
-  protected grant(value: Reward, together?: (credit: () => boolean) => boolean) {
+  protected grant(value: Reward, together?: (credit: () => boolean) => boolean, defer = false) {
     const r = Object.freeze({ ...value })
     this.validateReward(r)
     const count = r.count ?? 1
-    const placement = r.item === undefined ? undefined : this.stock.plan(r.item, count)
+    const placement = r.item === undefined ? undefined : this.ledger.plan(r.item, count, defer)
     return this.transactions.apply(
       this,
       { kind: 'reward', reward: r, ...(placement ? { placement } : {}) },

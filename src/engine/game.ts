@@ -133,7 +133,7 @@ export class Game extends Campaign {
     this.world = new World(
       project.rooms,
       project.heroes.length - 1,
-      (reward) => this.grant(reward),
+      (reward) => this.grant(reward, undefined, true),
       i18n,
       (cue) => {
         if (cue === 'notice') notify('notice')
