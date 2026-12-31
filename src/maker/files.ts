@@ -9,6 +9,7 @@ import { districts, maxRooms, scenery } from './project/atlas.ts'
 import { cuesLimit } from '../chart/model.ts'
 import { maxWaves } from './project/limits.ts'
 import { projectiles, hasPicture } from '../chart/image.ts'
+import { backdropRefs } from './project/backdrop.ts'
 import { reelSprites } from './project/reel.ts'
 import { phrases, maxSpeech, speechBytes } from './project/speech.ts'
 import { ruleLines } from './project/tactics.ts'
@@ -263,6 +264,7 @@ function publicDraft(d: Draft) {
     const used = new Set(Object.values(copy.art.bindings).map((row) => row.source))
     for (const { source } of reelSprites(scenery(copy), true)) used.add(source)
     for (const { source } of projectiles(copy.waves)) used.add(source)
+    for (const { source } of backdropRefs(copy)) used.add(source)
     copy.art.sources = copy.art.sources.filter((row) => used.has(row.id))
     if (!copy.art.sources.length) delete copy.art
   }

@@ -1,5 +1,6 @@
 /** @file 对手私有外观和全局外观在取读数前合并，避免先遮住数值又无法恢复。 */
 import type { Plugin } from '../../engine/index.ts'
+import { scenePainter } from './scene-painter.ts'
 import { arrangement } from './mix.ts'
 import { styles, BattleLookStack } from '../../player/index.ts'
 import { hasLineup } from './lineups.ts'
@@ -21,11 +22,13 @@ export function appearance(draft: Draft, preview?: LookPreview): Plugin | undefi
       g.song && g.song !== 'auto' ? [[g.id, arrangement(g.song, g.mix)] as const] : [],
     ),
   )
-  if (!look && !personal.length && !changes && !notices && !songs.size) return
+  const bindScenes = scenePainter(draft)
+  if (!look && !personal.length && !changes && !notices && !songs.size && !bindScenes) return
   return {
     id: 'pier/appearance',
     api: 1,
     setup(scope) {
+      bindScenes?.(scope)
       if (songs.size)
         styles.score.patch(
           scope,

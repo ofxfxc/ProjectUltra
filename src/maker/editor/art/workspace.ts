@@ -9,6 +9,7 @@ import {
 import type { Draft } from '../../project/draft.ts'
 import { scenery } from '../../project/atlas.ts'
 import { projectiles } from '../../../chart/image.ts'
+import { backdropRefs } from '../../project/backdrop.ts'
 import { reelSprites } from '../../project/reel.ts'
 import { assign, alias, register, resolveSource, removeSource } from '../../art/library.ts'
 import type { Imported } from '../../art/files.ts'
@@ -138,6 +139,8 @@ export class Workspace {
         if (ref.source === row.id && ref.clip === name) throw Error('art.shot')
       for (const ref of reelSprites(scenery(d)))
         if (ref.source === row.id && ref.clip === name) throw Error('art.reel')
+      for (const ref of backdropRefs(d))
+        if (ref.source === row.id && ref.clip === name) throw Error('art.backdrop')
       delete clips[name]
       if (Object.values(clips).some((clip) => clip.next === name)) throw Error('art.clip')
       row.asset = reviseSprite(row.asset, { clips })
@@ -154,6 +157,7 @@ export class Workspace {
     if (!id) return
     this.history.edit((d) => {
       for (const ref of reelSprites(scenery(d))) if (ref.source === id) throw Error('art.reel')
+      for (const ref of backdropRefs(d)) if (ref.source === id) throw Error('art.backdrop')
       for (const ref of projectiles(d.waves)) if (ref.source === id) throw Error('art.shot')
       removeSource(d, id)
     })

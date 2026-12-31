@@ -1,4 +1,5 @@
 /** @file 在地图、对话和角色分别校验后检查所有跨组件引用。 */
+import { readBackdrop } from './backdrop.ts'
 import { readMix } from './mix.ts'
 import { musicChoices } from './climate.ts'
 import { textLimits } from './limits.ts'
@@ -67,6 +68,8 @@ export function readLineups(value: unknown, draft: Draft): Lineup[] | undefined 
         group.flavor = translated(row.flavor, textLimits.flavor, at + '.flavor')
       if (row.song !== undefined) group.song = pick(musicChoices, row.song, at + '.song')
       if (row.mix !== undefined) group.mix = readMix(row.mix, at + '.mix', cast)
+      if (row.backdrop !== undefined)
+        group.backdrop = readBackdrop(row.backdrop, at + '.backdrop', draft, cast)
       if (row.darkness !== undefined) {
         valid(typeof row.darkness === 'boolean', at + '.darkness')
         group.darkness = row.darkness

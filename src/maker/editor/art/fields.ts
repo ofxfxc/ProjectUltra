@@ -1,4 +1,5 @@
 /** @file 维护面板选项与切片输入。选项只由已校验的工作副本生成。 */
+import { backdropRefs } from '../../project/backdrop.ts'
 import { projectiles } from '../../../chart/image.ts'
 import { artBytes, artLimits, reviseSprite, type ArtBinding } from '../../../author/index.ts'
 import { inspectGrid, sequence, type Slice } from '../../art/grid.ts'
@@ -273,7 +274,8 @@ export function fields(monitor: Monitor, change: Change) {
       text().value = row.asset.credit ?? ''
       const count =
         Object.values(book!.bindings).filter((b) => b.source === row.id).length +
-        Array.from(projectiles(w.history.draft.waves)).filter((c) => c.source === row.id).length
+        Array.from(projectiles(w.history.draft.waves)).filter((c) => c.source === row.id).length +
+        Array.from(backdropRefs(w.history.draft)).filter((c) => c.source === row.id).length
       setText(el('art-allocation'), tr('art.used') + ' × ' + count + '   ·   ' + row.id)
       if (!keep) {
         slices(w)

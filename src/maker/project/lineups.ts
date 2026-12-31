@@ -1,4 +1,5 @@
 /** @file 角色库与出场名单。角色资料共享，战斗中的 HP、招式记忆和冷却只属于一次遭遇。 */
+import type { BattleScene } from './backdrop.ts'
 import type { Mix } from './mix.ts'
 import type { musicChoices } from './climate.ts'
 import type { Event } from '../../engine/index.ts'
@@ -22,6 +23,7 @@ export interface Lineup {
   flavor?: Translation
   song?: (typeof musicChoices)[number]
   mix?: Mix
+  backdrop?: BattleScene
   darkness?: boolean
   conduct?: (typeof parts)[number]
   menu?: (typeof menus)[number]

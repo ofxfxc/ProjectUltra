@@ -72,10 +72,25 @@ export function scoreUse(d: Draft, id: string) {
   }
 }
 
+/** @brief 定位关心这个角色状态的战斗背景。 */
+export function backdropUse(d: Draft, id: string) {
+  for (const group of d.lineups ?? [])
+    for (const row of group.backdrop?.layers ?? [])
+      if (row.tests.some((t) => t.who === id)) return { battle: group.id, layer: row.id }
+}
+
 /** @brief 删除对手只撤下这个使用位置。图像仍留在画册供其他动作使用。 */
 export function releaseRole(d: Draft, id: string) {
   if (d.lineups?.some((a) => a.actors.includes(id))) return false
-  if (id === firstId || !d.foes || !findRole(d, id) || usedBy(d, id) || scoreUse(d, id)) return false
+  if (
+    id === firstId ||
+    !d.foes ||
+    !findRole(d, id) ||
+    usedBy(d, id) ||
+    scoreUse(d, id) ||
+    backdropUse(d, id)
+  )
+    return false
   for (const g of d.lineups ?? []) {
     if (!g.payouts) continue
     delete g.payouts[id]

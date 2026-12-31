@@ -14,6 +14,7 @@ export function report(e: unknown): Label {
     case 'art.routeLimit':
     case 'art.duration':
     case 'art.repeat':
+    case 'art.backdrop':
     case 'art.shot':
     case 'art.reel':
     case 'art.clip':
