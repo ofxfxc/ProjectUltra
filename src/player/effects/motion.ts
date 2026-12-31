@@ -11,6 +11,9 @@ export interface Meter {
   from: number
   value: number
   start: number
+  /** @brief 变更一刻的实际绘制位置。from 保持上一个真实读数，供浮动数字计算差额。 */
+  trailFrom?: number
+  frontFrom?: number
 }
 
 /** @brief 每场遭遇独立持有的表现层快照，不写入逻辑状态或存档。 */
@@ -34,6 +37,10 @@ const meter = (value: number): Meter => ({ from: value, value, start: -10 })
 
 function track(m: Meter, value: number, time: number) {
   if (m.value === value) return
+  const tail = shown(m, time)
+  const head = shown(m, time, 'front')
+  m.trailFrom = tail
+  m.frontFrom = head
   m.from = m.value
   m.value = value
   m.start = time
@@ -85,9 +92,11 @@ export function motion(b: Encounter, time: number) {
 }
 
 /** @brief 插值显示血量或能量条，结算后的真实数值始终取自模型。 */
-export function shown(m: Meter, time: number) {
-  const k = Math.max(0, 1 - (time - m.start) / 0.42)
-  return m.value + (m.from - m.value) * k * k
+export function shown(m: Meter, time: number, part: 'front' | 'trail' = 'trail') {
+  const quick = part === 'front'
+  const k = Math.max(0, 1 - Math.max(0, time - m.start) / (quick ? 0.13 : 0.42))
+  const from = (quick ? m.frontFrom : m.trailFrom) ?? m.from
+  return m.value + (from - m.value) * k * k
 }
 
 function strike(c: Ink, x: number, y: number, t: number, color: string, reverse: boolean) {

@@ -215,7 +215,7 @@ export function drawGauge(view: BattleView, motion: Motion, theme?: TensionStyle
   const opening = duration ? Math.max(0, Math.min(1, (time - motion.opening) / duration)) : 1
   const amount = motion.pose.tp
   const age = Math.max(0, time - motion.tp.start)
-  const front = amount + (motion.tp.from - amount) * Math.max(0, 1 - age / 0.13) ** 2
+  const front = shown(motion.tp, time, 'front')
   const trail = shown(motion.tp, time)
   const gauge = {
     ...view,
