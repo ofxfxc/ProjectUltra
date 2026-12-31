@@ -184,13 +184,34 @@ export function platform(p: Pixel, where: Zone) {
   flagstones(p, late)
   edge(p, late)
 }
+/** @brief 玻璃里的灯带沿砖的缝隙断开。重返房间时直接切换静态画格。 */
+export function shine(p: Pixel) {
+  const r = random(911)
+  for (const cx of [151, 177, 219, 261, 287]) {
+    const mid = cx === 219
+    for (let step = 0; step < (mid ? 57 : 27); step++) {
+      const y = 22 + Math.floor(r() * (mid ? 62 : 34))
+      if (y % 12 === 0) continue
+      const dx = Math.floor((r() - 0.5) * (28 - (y - 22) * 0.18))
+      const shade = y < 47 && Math.abs(dx) < 7
+      const x = cx + dx
+      const w = Math.floor(r() * 6 + 1)
+      p.rect(x, y, w, 1, shade ? brown : plum)
+      if (shade && step % 3 === 0) p.rect(x, y, Math.max(1, w - 2), 1, step % 2 ? amber : rust)
+    }
+  }
+  for (let x = 133; x < 307; x += 13) p.rect(x, 17, 9, 1, gold)
+}
 export const path = () =>
   sheet(
     {
       w: 384,
       h: 116,
-      count: 3,
-      paint: (p, n) => platform(p, n === 0 ? 'platform' : n === 1 ? 'cabin' : 'terminus'),
+      count: 4,
+      paint(p, n) {
+        platform(p, n === 0 ? 'platform' : n === 1 ? 'cabin' : 'terminus')
+        if (n === 3) shine(p)
+      },
     },
-    { idle: [[0], 1], cabin: [[1], 1], terminus: [[2], 1] },
+    { idle: [[0], 1], cabin: [[1], 1], terminus: [[2], 1], lit: [[3], 1] },
   )

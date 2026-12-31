@@ -53,10 +53,19 @@ export function scenery(zone: Zone, slots: Record<string, ArtBinding>) {
   backdrop('skies', 432, -1480, 0, 0)
   backdrop('cirrus', 160, -1170, riding ? -45 : -7, 5)
   backdrop('ironworks', 248, -936, riding ? -195 : 0, 16)
-  add('path' + i, 384, 392, 'idle', stock.path, actor('path', { dy: 40, ...pose(i ? zone : 'idle') }), {
-    ...low,
-    offset: -528,
-  })
+  add(
+    'path' + i,
+    384,
+    392,
+    'idle',
+    stock.path,
+    actor('path', { dy: 40, ...pose(i ? zone : 'idle', late ? 'lit' : undefined) }),
+    {
+      ...low,
+      offset: -528,
+      ...(late ? { pose: 'I' as const } : {}),
+    },
+  )
   const mount = (
     sheet: Sheet,
     x: number,

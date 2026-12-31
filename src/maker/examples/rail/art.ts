@@ -12,10 +12,17 @@ import { flagger, fitter, firefly } from '../../art/rail/riders.ts'
 import { clock } from '../../art/rail/clock.ts'
 import { punch } from '../../art/rail/swallow.ts'
 import { tickets } from '../../art/rail/fares.ts'
+import { halt } from '../../art/rail/halt.ts'
+import { roost, migrant } from '../../art/rail/nestling.ts'
+import { sidingKit } from '../../art/rail/siding.ts'
 import { fixtures } from '../../art/rail/fixtures.ts'
 import { t, names } from './language.ts'
 
 const sources = {
+  halt,
+  roost,
+  migrant,
+  sidingKit,
   skies,
   cirrus,
   ironworks,
@@ -42,6 +49,10 @@ const sources = {
 }
 export type Sheet = keyof typeof sources
 export const stock: Record<Sheet, Translation> = {
+  halt: t('旧站房', 'Old station', '旧駅舎'),
+  roost: t('窗台上的家', 'Window nests', '窓辺の巣'),
+  migrant: t('归燕', 'Swallows', '帰ってきたツバメ'),
+  sidingKit: t('候车与换灯', 'Waiting room gear', '待合所の道具'),
   skies: t('河湾日落', 'River sky', '入江の空'),
   cirrus: t('归燕与云', 'Sky trails', '雲とツバメ'),
   ironworks: t('工厂高架桥', 'Foundry viaduct', '工場の高架'),
