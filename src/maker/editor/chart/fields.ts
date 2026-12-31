@@ -75,7 +75,7 @@ export function fields<T extends object>(
       root,
       prefix + k,
       ui.tr(label),
-      String(row[k]),
+      String(row[k] ?? items[0]),
       items,
       name,
       (v) => ui.change(update(k, v), true),
