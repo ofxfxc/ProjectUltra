@@ -1,5 +1,6 @@
 /** @file 按剧本生成可编辑的目标。界面使用译名，存档中的键只依赖对象身份。 */
 import type { CostumeView } from '../../../player/index.ts'
+import { crewName, seats, seatCount } from '../../project/crew/model.ts'
 import { scenery } from '../../project/atlas.ts'
 import { members } from '../../project/members.ts'
 import type { Draft } from '../../project/draft.ts'
@@ -26,7 +27,8 @@ export function subjects(d: Draft) {
   const tag = d.locale,
     text = d.lines[tag],
     tr = translator(tag)
-  const heroNames = [text.hero, text.friend]
+  const heroes = seats.slice(0, seatCount(d))
+  const heroNames = heroes.map((_, i) => crewName(d, i, tag))
   const result: Subject[] = []
   const icon = (name: FixtureIcon) => fixtureNames[name][languages.indexOf(tag)]
   function add(
@@ -40,7 +42,6 @@ export function subjects(d: Draft) {
   ) {
     result.push({ place, name, keys, part, group, index, icon })
   }
-  const heroes = ['lan', 'ember']
   members(d).forEach(({ key, role }, i) => {
     const prefix = d.foes?.length ? i + 1 + ' · ' : ''
     add(

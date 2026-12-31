@@ -1,4 +1,5 @@
 /** @file 只为正在编辑的组件挂载字段。对照、示例数值和当前取景点不写入剧本。 */
+import { crewName, seatCount, seats } from '../project/crew/model.ts'
 import { isPersonalLook } from '../project/members.ts'
 import { lookFields, type LookPart } from '../../player/index.ts'
 import { button, el, input, options, select, setText } from './dom.ts'
@@ -93,6 +94,19 @@ export class LookEditor {
       s.sample.at[s.sample.part] = (e.target as HTMLInputElement).valueAsNumber
       s.refresh(false)
     }
+    select('card-seat').onchange = () => {
+      s.sample.cardIndex = Number(select('card-seat').value)
+      s.refresh(false)
+    }
+    input('card-ward').oninput = () => {
+      const value = input('card-ward').valueAsNumber
+      if (!Number.isInteger(value) || value < 0 || value > 999) return
+      s.sample.cardWard = value
+      s.refresh(false)
+    }
+    input('card-ward').onchange = () => {
+      input('card-ward').value = String(s.sample.cardWard)
+    }
     input('gauge-price').oninput = () => {
       s.sample.gauge.cost = input('gauge-price').valueAsNumber
       s.refresh(false)
@@ -148,12 +162,29 @@ export class LookEditor {
     const move = s.moveLook(),
       rules = role.tactics?.rules ?? []
     this.scopes()
+    const size = seatCount(draft)
+    el('card-preview').hidden = part !== 'card'
+    if (part === 'card') {
+      const seat = select('card-seat')
+      sample.cardIndex = Math.min(sample.cardIndex, size - 1)
+      options(
+        seat,
+        seats.slice(0, size).map((_, i) => String(i)),
+        (_, i) => i + 1 + ' · ' + (crewName(draft, i, draft.locale) || seats[i]),
+      )
+      seat.value = String(sample.cardIndex)
+      seat.disabled = size === 1
+      const inputWard = input('card-ward')
+      if (document.activeElement !== inputWard) inputWard.value = String(sample.cardWard)
+      setText(el('card-ward-caption'), tr(size === 1 ? 'preview.shieldSolo' : 'preview.shield'))
+    }
     el('gauge-preview').hidden = part !== 'gauge'
     if (part === 'gauge') {
       const { gauge } = sample
       input('gauge-price').value = String(gauge.cost)
       setText(el('gauge-price-text'), gauge.cost + ' TP')
-      select('gauge-plan').value = gauge.order
+      select('gauge-plan').disabled = size === 1
+      select('gauge-plan').value = size === 1 ? 'none' : gauge.order
       select('gauge-light').value = gauge.light
     }
     el('target-preview').hidden = part !== 'target'
@@ -263,11 +294,12 @@ export class LookEditor {
     const cap = part === 'target' ? phaseLimits(this.session.role(), sample.phase).cap : 100
     const reading = part === 'target' ? Math.min(cap, sample.at[part]) : sample.at[part]
     const speech = part === 'bubble'
-    range.min = speech ? '1' : '0'
+    const soloCard = part === 'card' && seatCount(this.session.draft) === 1
+    range.min = speech || soloCard ? '1' : '0'
     range.max = speech ? String(pages) : String(cap)
     range.value = String(reading)
     range.disabled = speech && pages === 1
-    const number = speech ? reading + ' / ' + pages : reading + '%'
+    const number = speech ? reading + ' / ' + pages : range.value + '%'
     range.setAttribute('aria-valuetext', number)
     setText(el('at-caption'), tr(`preview.${part}`))
     setText(el('at-result'), number)

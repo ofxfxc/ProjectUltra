@@ -137,3 +137,46 @@ test('导入拒绝孤立引用、失效目标与矛盾效果，检查暂离席�
     assert.throws(() => readDraft(d), /crew\./, String(change))
   }
 })
+
+test('单人到六人试镜沿用实际人数，按施法者换魔法页。头像、立绘、行走与背包图集有独立位置', async () => {
+  const { LookSample } = await import('../src/maker/editor/sample.ts')
+  const { subjects } = await import('../src/maker/editor/art/catalog.ts')
+  for (const count of [1, 2, 3, 6]) {
+    const d = crew(count)
+    const snapshot = structuredClone(d)
+    const view = new LookSample()
+    view.part = 'strike'
+    view.inspect(d, (b) => assert.equal(b.timing.lanes.length, count))
+    view.part = 'bubble'
+    view.inspect(d, (b) => assert.ok(b.speech))
+    view.part = 'gauge'
+    view.gauge.order = 'defend'
+    view.inspect(d, (b) => assert.equal(b.stage, 'detail'))
+    view.part = 'card'
+    view.cardIndex = count - 1
+    view.at.card = 0
+    view.cardWard = 18
+    view.inspect(d, (b) => {
+      assert.equal(b.combat.party[count - 1].hp, count === 1 ? 1 : 0)
+      assert.equal(b.combat.party[0].statuses[0]?.shield, 18)
+    })
+    view.part = 'list'
+    view.list.reset('magic')
+    for (const i of [0, 1, 2].filter((i) => i < count)) {
+      view.list.caster = i
+      view.inspect(d, (b) => {
+        assert.equal(b.combat.actor, i)
+        assert.equal(b.stage, 'detail')
+        assert.deepEqual(
+          view.list.names,
+          b.combat.party[i].skills.map((s) => b.i18n.resolve(s.name)),
+        )
+      })
+    }
+    const keys = subjects(d).map((x) => x.keys[0])
+    for (const slot of ['card', 'walker', 'party', 'trail', 'bag'])
+      for (let i = 0; i < seats.length; i++)
+        assert.equal(keys.includes(slot + '/' + seats[i]), i < count)
+    assert.deepEqual(snapshot, d)
+  }
+})

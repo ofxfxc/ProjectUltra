@@ -132,6 +132,16 @@
               </label>
             </div>
           </div>
+          <div id="card-preview" hidden>
+            <label>
+              <span data-t="preview.member"></span>
+              <select id="card-seat"></select>
+            </label>
+            <label>
+              <span id="card-ward-caption" data-t="preview.shield"></span>
+              <input id="card-ward" type="number" min="0" max="999" step="1" value="26" />
+            </label>
+          </div>
           <div id="list-preview" hidden>
             <div id="list-fields">
               <label>
@@ -141,6 +151,10 @@
                   <option value="magic" data-t="preview.magicKind"></option>
                   <option value="item" data-t="preview.itemKind"></option>
                 </select>
+              </label>
+              <label>
+                <span data-t="preview.caster"></span>
+                <select id="list-caster"></select>
               </label>
               <label>
                 <span data-t="preview.listAction"></span>

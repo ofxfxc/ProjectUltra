@@ -39,6 +39,9 @@ export class LookSample {
   phase = 0
   /** @brief 效果说明审阅页，从 1 开始，仅供静帧预览。 */
   captionPage = 1
+  /** @brief 面板试镜使用的队员下标，只影响这次模拟。 */
+  cardIndex = 0
+  cardWard = 26
   /** @brief 战斗页的临时取景，与外观页的数值和试战开局彼此隔离。 */
   transition?: { phase: number; hp: number; mercy: number; after: boolean }
   tired = false
@@ -92,12 +95,11 @@ export class LookSample {
       this.lookRule && !this.plain ? { lookPreview: { actor: key, rule: this.lookRule } } : undefined,
     )
     if (wave < 0 && this.part === 'card') {
-      const lead = project.heroes[0]
-      const maxHp = lead.maxHp ?? lead.hp
-      project.heroes = [
-        { ...lead, maxHp, hp: Math.round((maxHp * this.at.card) / 100) },
-        ...project.heroes.slice(1),
-      ]
+      const index = Math.min(this.cardIndex, project.heroes.length - 1)
+      const lead = project.heroes[index],
+        maxHp = lead.maxHp ?? lead.hp
+      const hp = Math.max(project.heroes.length === 1 ? 1 : 0, Math.round((maxHp * this.at.card) / 100))
+      project.heroes[index] = { ...lead, maxHp, hp }
     }
     const scene = project.encounters[id]
     scene.tp = this.part === 'list' ? this.at.list : this.at.gauge
@@ -144,7 +146,15 @@ export class LookSample {
       const battle = game.encounter(id)
       if (wave < 0 && this.part === 'card') {
         const name = translator(draft.locale)('actBook.shield')
-        battle.combat.affect('party', 1, { id: 'preview_ward', name, turns: 3, shield: 26 })
+        const size = battle.combat.party.length
+        const partner = (Math.min(this.cardIndex, size - 1) + 1) % size
+        if (this.cardWard)
+          battle.combat.affect('party', partner, {
+            id: 'preview_ward',
+            name,
+            turns: 3,
+            shield: this.cardWard,
+          })
       }
       if (this.part === 'target' && rule?.notice)
         showNotices(battle.scope, draft, { actor: key, rule: rule.id })
@@ -158,7 +168,6 @@ export class LookSample {
   }
 
   private arrange(b: Encounter, index: number) {
-    const def = { kind: 'defend', target: 0 } as const
     switch (this.part) {
       case 'gauge':
         this.gauge.open(b, index)
@@ -173,13 +182,11 @@ export class LookSample {
         break
       }
       case 'strike':
-        b.submit({ kind: 'attack', target: index })
-        b.submit({ kind: 'attack', target: index })
+        planTeam(b, 'attack', index)
         if (b.timing) b.step((b.timing.lead * this.at.strike) / 100, none, none)
         break
       case 'bubble':
-        b.submit(def)
-        b.submit(def)
+        planTeam(b, 'defend')
         b.step(1 / 60, none, ok)
         break
     }
@@ -239,10 +246,14 @@ export class LookSample {
 
 /** @brief 只走到真实的开框末帧。每次预览使用独立遭遇，拖动时不会改写地图、录像或战斗进度。 */
 function openBox(b: Encounter) {
-  const def = { kind: 'defend', target: 0 } as const
-  for (let i = 0; i < b.combat.party.length && b.stage === 'command'; i++) if (!b.submit(def)) break
+  planTeam(b, 'defend')
   for (let i = 0; i < 100 && b.stage !== 'command' && !b.finished; i++) {
     if (b.waveFrame?.phase === 'active') return
     b.step(1 / 60, none, b.stage === 'wave' ? none : ok)
   }
+}
+/** @internal 使用真实选令填满当前仍需行动的队员。后备、倒下和已经参与合击的成员自动跳过。 */
+function planTeam(b: Encounter, kind: 'attack' | 'defend', target = 0) {
+  for (let i = 0; i < b.combat.party.length && b.stage === 'command'; i++)
+    if (!b.submit({ kind, target })) break
 }

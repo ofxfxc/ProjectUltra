@@ -256,6 +256,7 @@
 #gauge-total.shortfall {
   color: var(--pink);
 }
+#card-preview,
 #list-fields,
 #gauge-options {
   grid-column: 1/-1;
@@ -263,6 +264,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 10px 20px;
 }
+#card-preview label,
 #list-fields label,
 #gauge-options label {
   display: grid;
@@ -270,12 +272,15 @@
   align-items: center;
   gap: 8px;
 }
+#card-preview select,
+#card-preview input,
 #list-fields select,
 #gauge-preview select {
   min-width: 0;
   width: 100%;
 }
 @media (max-width: 650px) {
+  #card-preview label,
   #list-fields label,
   #gauge-preview label:not([for]) {
     grid-column: 1/-1;

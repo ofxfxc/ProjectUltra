@@ -15,6 +15,7 @@ export class ListSample {
   page = 1
   pages = 1
   names: string[] = []
+  caster = -1
   reset(kind: ListKind = 'act') {
     this.kind = kind
     this.index = 0
@@ -22,15 +23,26 @@ export class ListSample {
   }
   open(b: Encounter, d: Draft, who: string, enemy: number) {
     const acts = b.combat.enemies[enemy].acts
+    const candidates = b.combat.living.filter((i) => b.combat.party[i].skills.length)
+    if (!candidates.includes(this.caster)) this.caster = candidates[0] ?? -1
     const collection =
-      this.kind === 'act' ? acts : this.kind === 'magic' ? b.combat.party[1].skills : b.combat.items
+      this.kind === 'act'
+        ? acts
+        : this.kind === 'magic'
+          ? (b.combat.party[this.caster]?.skills ?? [])
+          : b.combat.items
     this.names = collection.map((x) => b.i18n.resolve(x.name))
     this.index = Math.max(0, Math.min(this.index, this.names.length - 1))
     this.pages = 1
     const choice = findRole(d, who)?.actSet?.actions[this.index]
     if (this.kind === 'act' && choice) showAct(b, d, who, { list: 'actions', id: choice.id, meet: true })
     else {
-      if (this.kind === 'magic') b.submit({ kind: 'defend', target: 0 })
+      if (this.kind === 'magic') {
+        if (this.caster < 0) return
+        for (const i of b.combat.living) {
+          if (i === this.caster || !b.submit({ kind: 'defend', target: 0 })) break
+        }
+      }
       const id = 1 + listKinds.indexOf(this.kind)
       b.choose(b.options.findIndex((o) => o.id === id))
       if (this.kind === 'act') b.choose(b.options.findIndex((o) => o.side === 'enemy' && o.id === enemy))

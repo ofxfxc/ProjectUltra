@@ -34,7 +34,7 @@ export function showAct(b: Encounter, d: Draft, who: string, focus: ActFocus) {
   const index = set.actions.findIndex((a) => a.id === focus.id)
   const choice = set.actions[index]
   if (!choice) return
-  if (choice.actor === 'partner') b.submit({ kind: 'defend', target: 0 })
+  if (choice.actor === 'partner' && b.combat.living.length > 1) b.submit({ kind: 'defend', target: 0 })
   if (focus.meet && choice.requires) {
     const effect = status(choice.requires.status)
     if (effect) {

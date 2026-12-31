@@ -26,8 +26,9 @@ export class GaugeSample {
   }
   /** @brief 手动预留一项实际费用。若余额不足则不预扣，显示标准的缺口。 */
   open(b: Encounter, index: number) {
-    if (this.order === 'defend') b.submit({ kind: 'defend', target: 0 })
-    if (this.order === 'reserve' && this.cost > 0 && this.cost <= b.combat.availableTP)
+    const multiple = b.combat.living.length > 1
+    if (multiple && this.order === 'defend') b.submit({ kind: 'defend', target: 0 })
+    if (multiple && this.order === 'reserve' && this.cost > 0 && this.cost <= b.combat.availableTP)
       b.submit({ kind: 'act', index: 1, target: index })
     b.choose(b.options.findIndex((o) => o.id === 1))
     b.choose(b.options.findIndex((o) => o.side === 'enemy' && o.id === index))
