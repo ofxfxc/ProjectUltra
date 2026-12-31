@@ -1,5 +1,5 @@
 /** @file 按插件作用域安装角色原画。动作筛选与图集解码、物件逻辑和剧情脚本分离。 */
-import type { Actor, GameBus, GameScope, NPC } from '../engine/index.ts'
+import type { Actor, GameBus, GameScope, NPC, Rect } from '../engine/index.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import {
   copyBinding,
@@ -8,7 +8,7 @@ import {
   type ArtBinding,
   type ArtSource,
 } from '../author/cast.ts'
-import { drawAsset, prepareSprite } from './sprite-art.ts'
+import { drawAsset, prepareSprite, spriteBounds } from './sprite-art.ts'
 import { costumeFrame, spriteCostume, walkingPoses, type Costume } from './costume.ts'
 import { layers, type WorldView, type SpriteView } from './layers.ts'
 
@@ -100,6 +100,7 @@ export interface ArtMatch {
 interface Installation {
   priority: number
   book: ArtBook
+  bounds?: Map<string, Rect>
 }
 const catalog = new WeakMap<GameBus, Installation[]>()
 
@@ -116,6 +117,31 @@ export function lookupArt(events: GameBus, slots: string | readonly string[]): A
       const binding = copyBinding(hit)
       return { key, binding, source: { ...book.sources.find((s) => s.id === hit.source)! } }
     }
+  }
+}
+
+/**
+ * @brief 读取图册绑定在指定场合的占区，含图集偏移和镜像，坐标相对锚点。没有图册时返回空。
+ * @details 仅测量静态绑定，不调用 plan 或绘图回调。卸载时缓存随图册释放。
+ */
+export function costumeBounds(
+  events: GameBus,
+  slot: string,
+  place: Parameters<typeof costumeFrame>[0],
+): Rect | undefined {
+  for (const entry of catalog.get(events) ?? []) {
+    if (!Object.hasOwn(entry.book.bindings, slot)) continue
+    const binding = entry.book.bindings[slot],
+      key = place + '/' + slot
+    const cache = (entry.bounds ??= new Map<string, Rect>())
+    const previous = cache.get(key)
+    if (previous) return { ...previous }
+    const asset = entry.book.sources.find((s) => s.id === binding.source)!.asset
+    const rect = spriteBounds(asset, artStyle(costumeFrame(place), binding))
+    rect.x += binding.dx ?? 0
+    rect.y += binding.dy ?? 0
+    cache.set(key, rect)
+    return { ...rect }
   }
 }
 

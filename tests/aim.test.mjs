@@ -21,6 +21,12 @@ test('自动择边计算整段摆动。临边优先换侧，作者仍可指定�
   assert.deepEqual(at.marker, { x: 488, y: 56, w: 16, h: 16 })
   const outside = aimLayout({ ...box, x: -440, y: -110 })
   assert.ok(outside.bounds.x >= 0 && outside.bounds.y >= 0)
+  for (const shape of ['diamond', 'brackets']) {
+    const high = { ...box, y: 2 }
+    const fixed = { shape, side: 'top' }
+    assert.ok(aimLayout(high, fixed).bounds.y >= 2)
+    assert.ok(aimLayout(high, { ...fixed, contain: false }).bounds.y < 0)
+  }
   const frame = aimLayout(box, { shape: 'brackets', gap: 4, pulse: 0 })
   assert.deepEqual(frame.marker, { x: 436, y: 64, w: 124, h: 128 })
 })

@@ -18,6 +18,8 @@ export interface AimStyle {
   pulse?: number
   /** @brief 未选中敌人的不透明度百分数。设为 100 不压暗。 */
   others?: number
+  /** @brief 默认把标记限制在舞台内。需要从画面外飞入时可关掉。 */
+  contain?: boolean
 }
 
 /** @brief x、y 是立绘中心。body 是姿势和缩放后的实际标记参考框，target 与菜单读数同源。 */
@@ -48,6 +50,7 @@ export function validateAim(s: AimStyle) {
     [s.dx, s.dy].some((v) => v !== undefined && !Number.isFinite(v)) ||
     [s.gap, s.size, s.others, s.pulse].some((v) => v !== undefined && (!Number.isFinite(v) || v < 0)) ||
     (s.others ?? 66) > 100 ||
+    (s.contain !== undefined && typeof s.contain !== 'boolean') ||
     s.size === 0
   )
     throw new RangeError('选敌标记的形状、朝向、透明度或尺寸无效')
@@ -92,9 +95,22 @@ export function aimLayout(
   if (style.shape === 'brackets') {
     const r = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }
     const inner = Math.max(0, Math.min(pulse, gap))
+    const trim = (raw: Rect): Rect => {
+      if (style.contain === false) return raw
+      const right = stage.x + stage.w - 2,
+        bottom = stage.y + stage.h - 2
+      const x = clamp(raw.x, stage.x + 2, right - 8),
+        y = clamp(raw.y, stage.y + 2, bottom - 8)
+      return {
+        x,
+        y,
+        w: clamp(raw.x + raw.w, x + 8, right) - x,
+        h: clamp(raw.y + raw.h, y + 8, bottom) - y,
+      }
+    }
     return {
-      marker: expand(r, gap + Math.max(-inner, wave)),
-      bounds: expand(r, gap + pulse + 2),
+      marker: trim(expand(r, gap + Math.max(-inner, wave))),
+      bounds: expand(trim(expand(r, gap + pulse)), 2),
       side: 'left',
     }
   }
@@ -106,14 +122,14 @@ export function aimLayout(
     const bounds = expand(base, 2 + pulse * Math.abs(n.x), 2 + pulse * Math.abs(n.y))
     return { side, marker: shifted(base, -n.x * wave, -n.y * wave), bounds }
   }
-  if (style.side && style.side !== 'auto') return candidate(style.side)
+  const fixed = style.side && style.side !== 'auto' ? style.side : undefined
   const score = ({ bounds: r }: AimLayout) => {
     let value = (r.w * r.h - area(r, stage)) * 4
     for (const other of occupied) value += area(other, r)
     return value
   }
-  let pick = candidate('left'),
-    best = score(pick)
+  let pick = candidate(fixed ?? 'left'),
+    best = fixed ? 0 : score(pick)
   for (let i = 1; i < sides.length && best > 0; i++) {
     const next = candidate(sides[i]),
       penalty = score(next)
@@ -122,7 +138,8 @@ export function aimLayout(
       best = penalty
     }
   }
-  // 自定义阵型可能把所有候选挤到画面之外。默认标记仍要可见，指定边则尊重作者的出屏效果。
+  // 顶部和底部站位可能只留几像素。整体平移包围盒，不改变作者指定的朝向。
+  if (style.contain === false) return pick
   const r = pick.bounds
   const dx = clamp(r.x, stage.x, stage.x + stage.w - r.w) - r.x
   const dy = clamp(r.y, stage.y, stage.y + stage.h - r.h) - r.y

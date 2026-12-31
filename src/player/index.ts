@@ -788,6 +788,7 @@ export { costumeFrame, walkingPoses, enemyPoses, spriteCostume, type Costume } f
 export {
   artStyle,
   applyArt,
+  costumeBounds,
   lookupArt,
   type ArtMatch,
   type CostumeView,

@@ -21,6 +21,16 @@ test('插件可查询本局已安装的原画。按顺序回退且结果不泄�
   book.sources[0].name = '新名字'
   const key = 'enemy/0'
   assert.equal(lookupArt(new EventBus(), key), undefined)
+  assert.equal(kit.costumeBounds(bus, 'missing', 'enemy'), undefined)
+  assert.equal(kit.costumeBounds(bus, 'constructor', 'enemy'), undefined)
+  const outline = kit.costumeBounds(bus, key, 'enemy')
+  const prior = { ...outline }
+  outline.y = 999
+  assert.deepEqual(kit.costumeBounds(bus, key, 'enemy'), prior)
+  assert.equal(
+    kit.costumeBounds(bus, 'walker/lan', 'walker').y,
+    8 - kit.costumeBounds(bus, 'walker/lan', 'walker').h,
+  )
   const hit = kit.lookupArt(bus, ['missing', key, 'walker/lan'])
   assert.equal(hit.key, key)
   assert.equal(hit.source.name, '熊蜂')

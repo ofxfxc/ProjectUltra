@@ -9,6 +9,7 @@ import { balloon, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose, Rect } from '../engine/index.ts'
 import type { StrikeStyle } from './battle/timing.ts'
 import type { ListStyle } from './battle/entries.ts'
+import { costumeBounds } from './wardrobe.ts'
 import { enemyBody, focusEnemy } from './battle/focus.ts'
 import type { AimStyle } from './battle/aim.ts'
 import type { TargetStyle } from './battle/targets.ts'
@@ -255,7 +256,12 @@ function enemies(
   const positions = foes.map((_e, i) => {
     if (!slots.includes(i)) return { x: 1024, y: 0, scale: 0 }
     const entrance = Math.max(0, 1 - (time - (s.enemySince[i] ?? time)) * 4)
-    return follow(i, enemyPlacement(b, i, shift, entrance, slots))
+    const at = follow(i, enemyPlacement(b, i, shift, entrance, slots))
+    if (occupied && !at.extent) {
+      const extent = costumeBounds(b.events, 'enemy/' + b.combat.agents[i].id, 'enemy')
+      if (extent) return { ...at, extent }
+    }
+    return at
   })
   const focus = occupied && focusEnemy({ c, battle: b, time }, positions, s.pose.foes, skin.aim)
   for (const i of slots) {

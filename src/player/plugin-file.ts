@@ -39,7 +39,7 @@ import { readSpriteAsset, reviseSprite, createSpriteAsset, spritePixels } from '
 import { readArtBook } from '../author/cast.ts'
 import { drawAsset, prepareSprite, sampleSprite, spriteBounds } from './sprite-art.ts'
 import { costumeFrame } from './costume.ts'
-import { artStyle, applyArt, lookupArt } from './wardrobe.ts'
+import { artStyle, costumeBounds, applyArt, lookupArt } from './wardrobe.ts'
 import { SpriteDirector } from './director.ts'
 import { bindSpriteTrack } from './sprite-track.ts'
 import { drawSprite } from './sheet.ts'
@@ -127,6 +127,7 @@ export function pluginKit() {
     costumeFrame,
     artStyle,
     applyArt,
+    costumeBounds,
     lookupArt,
     bindSpriteTrack,
     SpriteDirector,
