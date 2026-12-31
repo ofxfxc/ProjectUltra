@@ -1,4 +1,5 @@
 /** @file 尾厢的检票战。地图与战斗共用同一段高架桥，分别取样速度和光线。 */
+import { inspectorMusic } from './climate.ts'
 import type { ArtBook } from '../../../author/index.ts'
 import type { Draft, Locale } from '../../project/draft.ts'
 import { nextLayer, type BattleScene, type SceneLayer } from '../../project/backdrop.ts'
@@ -127,6 +128,8 @@ export function inspection(tag: Locale, art: ArtBook) {
         actors: ['enemy-0', 'enemy-1'],
         tp: 24,
         conduct: 'together',
+        song: 'punchcard',
+        mix: inspectorMusic(),
         backdrop: windows(art),
         settlement: { won: { signal: { channel: 'H', write: 'on' } } },
         payouts: {

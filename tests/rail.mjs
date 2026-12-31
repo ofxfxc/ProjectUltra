@@ -1,4 +1,5 @@
 /** @file 共用的车站行走段。所有推进只使用真实按键、对象互动和存档恢复。 */
+import { styles } from '../src/player/index.ts'
 import assert from 'node:assert/strict'
 import { further } from '../src/maker/examples/rail/index.ts'
 import { tap, tick, move, use, say, loadDraft, has } from './walk.mjs'
@@ -28,4 +29,11 @@ export function ride(tag = 'zh-CN', wait = true) {
   tick(g, 462)
   board(g)
   return g
+}
+
+/** @brief 请求与演出页相同的运行时配乐。 */
+export function score(game) {
+  const battle = game.battle,
+    scene = battle ? 'battle' : 'world'
+  return styles.score.resolve(game.events, { track: scene }, { game, battle, scene }).track
 }

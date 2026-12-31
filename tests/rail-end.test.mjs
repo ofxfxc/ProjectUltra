@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { StoryUI } from '../src/player/story.ts'
 import { inspect, peace, round, at, magic, leave } from './rail-combat.mjs'
-import { visible } from './rail.mjs'
+import { visible, score } from './rail.mjs'
 import { tick, move, use, reload, tap, say, has, eye } from './walk.mjs'
 import { off, attack, defend } from './one-act.mjs'
 
@@ -76,7 +76,11 @@ for (const [locale, wait, pick] of routes)
       const g = inspect(locale, wait)
       peace(g)
       assert.ok(has(g, 'J'))
+      const song = score(g)
+      assert.equal(song.mix.answer, 0)
+      assert.equal(song.bpm, 82)
       arrive(g)
+      assert.equal(score(g).lines, song.lines)
       assert.ok(!visible(g, 'nest'))
       assert.equal(!!visible(g, 'oiler'), wait)
       assert.equal(use(g, 'bench').length, wait ? 5 : 3)
@@ -87,7 +91,9 @@ for (const [locale, wait, pick] of routes)
       assert.equal(notes.includes('echo'), !skip && pick === 1)
       assert.equal(has(g, 'O'), !wait && !pick)
       assert.equal(lit(g), pick === 0)
+      assert.equal(score(g), 'homebound')
       reload(g)
+      assert.equal(score(g), 'homebound')
       const after = use(g, 'lens')
       assert.equal(after.length, 1)
       move(g, 68)

@@ -5,6 +5,7 @@ import { inspection } from './battle.ts'
 import { readDraft, type Draft, type Locale } from '../../project/draft.ts'
 import { words, notes } from './language.ts'
 import { artwork } from './art.ts'
+import { platformMusic, carriageMusic, arrivalMusic } from './climate.ts'
 import { eight } from './eight.ts'
 import { cabin } from './cabin.ts'
 import { terminus } from './terminus.ts'
@@ -20,9 +21,10 @@ export function further(locale: Locale = 'zh-CN', id?: string): Draft {
   return readDraft({
     ...d,
     ...station,
+    climate: platformMusic(),
     rooms: [
-      { id: 'room-cabin', ...car },
-      { id: 'room-nine', ...deck },
+      { id: 'room-cabin', ...car, climate: carriageMusic() },
+      { id: 'room-nine', ...deck, climate: arrivalMusic() },
     ],
     ...inspection(locale, art),
     art,
