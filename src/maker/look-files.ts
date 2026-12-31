@@ -1,5 +1,6 @@
 /** @file 可直接读回的纯数据和供受信任的宿主安装的 ES 模块分开发行。 */
 import { readBattleLook, type BattleLook } from '../player/index.ts'
+import { isPersonalLook } from './project/members.ts'
 import type { Draft } from './project/draft.ts'
 
 const format = 'ultra.look/1'
@@ -29,7 +30,7 @@ export function lookModule({ id, look }: Pick<Draft, 'id' | 'look'>, subject?: s
   if (rule !== undefined && (!subject || !Number.isSafeInteger(rule) || rule < 1 || rule > 9999))
     throw Error('look.rule')
   const style = readBattleLook(look)
-  if (subject && !rule && (style.gauge || style.strike)) throw Error('look.subject')
+  if (subject && !rule && !Object.keys(style).every(isPersonalLook)) throw Error('look.subject')
   if (!Object.keys(style).length) throw Error('look.empty')
   return [
     '/** @file ProjectUltra · Battle appearance · ultra.look/1 */',

@@ -174,6 +174,34 @@ export const usher: Enemy = {
 
 没配置 `spareGain` 的老项目保持原来的失败结果。设了数值后，每次过早饶恕都会尝试增加相应的百分比，仍受阶段门槛限制。到达 100% 后等下一次饶恕。需要依据当事人或关系作答时，添加 `Enemy.onRefuse`，它使用行动回调的参数和返回值。[拒绝与反应测试](../tests/appeal.test.mjs)
 
+### 给一名队员换生命条
+
+![低血量只给当前值染色，双角色独立显示护盾与状态](images/party-card.png)
+
+`Skin.cards` 是底稿，`styles.card` 可按实例、状态和当前阶段修改。`layers.card` 可换整张，`layers.life` 只换数字和血条。`pose` 来自该帧的演出，`trail` 对应伤害拖尾，`shield` 是该帧所有护盾之和。用下面的代码让一名队员在防御时改变读数，并标出护盾刚好能吸收多少伤害。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { layers, styles } from 'project-ultra/player'
+
+export function guardMeter(b: Encounter, id: string) {
+  styles.card.patch(b.scope, (s, v) => {
+    if (v.battle !== b || v.unit !== id || !v.pose.defending) return s
+    return { ...s, numbers: 'percent', segments: 8, fill: '#56adaf' }
+  })
+  layers.life.wrap(b.scope, (v, paint) => {
+    paint()
+    if (v.battle !== b || v.unit !== id || !v.shield) return
+    const { c, bar, shield, maxHp } = v
+    const end = Math.min(bar.w - 2, Math.round(bar.w * shield / maxHp))
+    c.fillStyle = '#fffff2'
+    c.fillRect(bar.x + end, bar.y - 2, 2, bar.h + 2)
+  })
+}
+```
+
+`partyCards` 按上场顺序分页，`partyCardLayout` 计算头像、标题、数字与血条各自的占位。窄卡始终保留生命行。`lifeText` 对长数值先缩字号，再只显示当前值，最后用百分比表示。`paintPartyCard` 和 `paintPartyLife` 可以在自绘中复用。画笔只读事件结果，要改变规则请用逻辑事件。参见[面板布局测试](../tests/party-card.test.mjs)。
+
 ### 调整侧边 TP 条
 
 可在 `Skin.gauge` 放一个 `TensionStyle`。`x` 和 `y` 定位槽，`flow` 选择填充方向，默认 `up`，也可以设为 `down`、`right` 或 `left`。`width` 是厚度，`height` 是长度。把竖条改成横条时，数值和标题仍然正立。竖条的侧标预留 36 像素，横条的侧标至少留 88 像素。靠近画面边缘时，读数会自动移到有空位的一侧。`enter: 0` 立即出现。`dark`、`fill`、`full`、`cost`、`shortfall` 和 `reserved` 分别设置暗战、正常、满值、消耗预览、不足与预留的颜色。`meterOnly` 可隐藏数字。也可以在对局中替换。

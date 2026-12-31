@@ -143,7 +143,7 @@ test('六人窄卡交替显示长效果和姓名，数值一帧也不让位。�
   assert.ok(life() && !state())
   draw(2)
   assert.ok(life() && state())
-  draw(3.5)
+  draw(4.2)
   assert.ok(life() && !state())
   assert.equal(b.events.diagnostics.issues.length, 1)
 })

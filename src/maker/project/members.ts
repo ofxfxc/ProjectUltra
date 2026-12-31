@@ -33,7 +33,7 @@ export type Blocking = Partial<typeof defaultBlocking>
 /** @brief 角色私有的选敌行、瞄准标记、行动列表和对白样式。缺失字段从全局主题逐项继承。 */
 const privateParts = ['target', 'aim', 'bubble', 'list'] as const satisfies readonly LookPart[]
 export type PersonalLook = Pick<BattleLook, (typeof privateParts)[number]>
-export function isPersonalLook(part: LookPart): part is keyof PersonalLook {
+export function isPersonalLook(part: string): part is keyof PersonalLook {
   return privateParts.some((key) => key === part)
 }
 

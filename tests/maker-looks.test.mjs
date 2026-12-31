@@ -14,6 +14,7 @@ import { gameArchive, gamePage, importFile } from '../src/maker/files.ts'
 
 const look = {
   gauge: { width: 30 },
+  card: { segments: 7, lowAt: 32, numbers: 'percent' },
   strike: { direction: 'reverse' },
   target: { readout: 'hp' },
   bubble: { border: '#445566', size: 20 },
@@ -81,6 +82,8 @@ test('交换文件拒绝脚本、混入字段和畸形标识', () => {
     { bubble: { draw: 'fn' } },
     { strike: { perfect: '</script>' } },
     { gauge: { title: 'alert(1)' } },
+    { card: { segments: 0 } },
+    { card: { numbers: 'damage' } },
   ]) {
     assert.throws(() => lookModule({ id, look: invalid }))
     assert.throws(() => importLook(JSON.stringify({ format: 'ultra.look/1', look: invalid })))
@@ -92,6 +95,29 @@ test('交换文件拒绝脚本、混入字段和畸形标识', () => {
   assert.throws(() => lookModule({ id, look: {} }), /look.empty/)
 })
 
+test('队员卡试镜单独模拟受击和护盾，导出的阵容保持原有初始值', async () => {
+  const { LookSample } = await import('../src/maker/editor/sample.ts')
+  const d = fresh()
+  d.look = look
+  assert.throws(() => readDraft({ ...d, localLook: { card: look.card } }), /localLook/)
+  assert.throws(() => lookModule({ id: d.id, look: { card: look.card } }, 'enemy-0'), /subject/)
+  const shot = new LookSample()
+  shot.part = 'card'
+  for (const hp of [0, 32, 100]) {
+    shot.at.card = hp
+    shot.inspect(d, (b) => {
+      const [lead, friend] = b.combat.party
+      assert.equal(lead.hp, Math.round((hp * lead.maxHp) / 100))
+      assert.equal(b.combat.actor, hp ? 0 : 1)
+      assert.equal(friend.statuses[0].shield, 26)
+      assert.deepEqual(styles.card.resolve(b.events, {}, { battle: b }), look.card)
+    })
+  }
+  const game = new Game(makeGame(d))
+  const real = game.encounter(Object.keys(makeGame(d).encounters)[0])
+  assert.ok(real.combat.party.every((h) => h.hp === h.maxHp && !h.statuses.length))
+  game.dispose()
+})
 test('个人样式按稳定身份生效，私有 HP 可以覆盖全局问号。攻击和 TP 始终全场共享', async () => {
   const { enlist, moveRole } = await import('../src/maker/casting.ts')
   const { LookSample } = await import('../src/maker/editor/sample.ts')

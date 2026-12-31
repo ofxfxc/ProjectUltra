@@ -148,6 +148,16 @@ export async function editLook(page) {
   await select('target-readout', 'conceal')
   assert.equal(await ink('84f4cc'), 0)
   await select('target-readout', 'hp')
+  await part('card')
+  const untouched = await sample()
+  await fill('at', 0)
+  await readyLook(page, 'card')
+  assert.equal(await sample(), untouched)
+  await fill('card-segments', 8)
+  await fill('card-lowAt', 33)
+  await select('card-numbers', 'percent')
+  await swatch('card-shield', 'affbfd')
+  assert.ok((await ink('affbfd')) > 20)
   await part('strike')
   await select('strike-direction', 'odd')
   await fill('strike-goalPercent', 37)
@@ -187,6 +197,7 @@ export async function editLook(page) {
   const style = importLook(data)
   assert.deepEqual(style, {
     gauge: { fill: '#286fe3' },
+    card: { segments: 8, lowAt: 33, numbers: 'percent', shield: '#affbfd' },
     target: { readout: 'hp', hp: '#84f4cc' },
     strike: { direction: 'odd', goalPercent: 37 },
     bubble: { width: 136, rows: 2, background: '#ebf0fe' },

@@ -45,6 +45,10 @@
 | `Animeliqite/DELTARUNE-Battle-Engine` · `cd511b6` | `objects/ui/Step_0.gml`、`Draw_0.gml`、`objects/soul/Step_0.gml`                                                                                                                                                                                                                                                                                                           | 与上一项目有相似的绘制结构，不能当作两份独立的规则证据。帧步长和输入回调分开测试。                                           |
 | `KristalTeam/Kristal` · `1331666`                 | [战斗 UI](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/battleui.lua)、[TP](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/battle/ui/tensionbar.lua)、`battle/bullet.lua`、`battle/enemybattler.lua`、`world/follower.lua`、`world/chaserenemy.lua` | 参考按实例分工、标志同时显示、擦弹与命中分流、受击生命周期、跟随历史和巡逻切换。这里由插件作用域、组件画笔和独立时间轴组合。 |
 
+### 低血量要给哪些数字变色
+
+[队员读数](https://github.com/KristalTeam/Kristal/blob/1331666/src/engine/game/battle/ui/actionboxdisplay.lua)把当前生命、上限与槽长分别处理，[选择框](https://github.com/KristalTeam/Kristal/blob/1331666/src/engine/game/battle/ui/actionbox.lua)还会随选令状态移动。这样玩家可以同时看出队伍轮到谁、伤得有多重和大约还能挨几次攻击。这里把头像与生命文字排进互不重叠的区域。队员变多时留住每个当前值，护盾在条的上沿独立显示，数字读取正在播放的那一击。临时效果在回合结算完成后可能看起来相互抵消，因此逐击保留前后两份读数。见[实际布局与时序](BATTLE.md#给一名队员换生命条)。
+
 ### 一个标记为什么要量两次范围
 
 两份 GameMaker 战斗引擎的 `objects/ui/Draw_0.gml` 都把血条、斜线和数字分开画，一个按全局变量取值，另一个分别取各个角色的值。原始脚本的 TP 显示还区分了当前数值、追赶中的数值和待使用量。Kristal 的 `battleui.lua` 里，疲惫与饶恕可同时成立，图标位置跟着名字长度走。由此可以把**真实读数、状态、绘制和点击**拆开。战斗读数改变时通知一次，字形、指示器和色条则能重画多次。

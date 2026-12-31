@@ -9,7 +9,13 @@
   gap: 5px;
 }
 #look-parts {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+#look-parts button {
+  grid-column: span 3;
+}
+#look-parts button:nth-last-child(-n + 3) {
+  grid-column: span 4;
 }
 #look-parts button,
 .look-files button,

@@ -1,4 +1,4 @@
-/** @file 在独立试战里准备四个取景点。使用真实选单、结算、轨道、气泡分页和画笔。 */
+/** @file 在独立试战里按当前编辑内容取景。使用真实选单、结算、轨道、气泡分页和画笔。 */
 import { Game, I18n, type Encounter } from '../../engine/index.ts'
 import {
   drawBattle,
@@ -11,6 +11,7 @@ import {
   type LookPart,
   type Skin,
 } from '../../player/index.ts'
+import { translator } from './labels.ts'
 import { castSample, type ActFocus } from './act-sample.ts'
 import { phaseLimits, stageEffects } from './phase-sample.ts'
 import { ListSample } from './list-sample.ts'
@@ -55,7 +56,15 @@ export class LookSample {
   health(maximum: number) {
     return Math.max(1, Math.min(maximum, this.remaining ?? maximum))
   }
-  at: Record<LookPart, number> = { gauge: 62, target: 42, aim: 0, list: 24, strike: 70, bubble: 1 }
+  at: Record<LookPart, number> = {
+    gauge: 62,
+    card: 24,
+    target: 42,
+    aim: 0,
+    list: 24,
+    strike: 70,
+    bubble: 1,
+  }
 
   /** @brief 向前预演到指定动作，使用完立即回收临时游戏。 */
   inspect<T>(draft: Draft, render: (battle: Encounter) => T): T {
@@ -82,6 +91,14 @@ export class LookSample {
         : draft,
       this.lookRule && !this.plain ? { lookPreview: { actor: key, rule: this.lookRule } } : undefined,
     )
+    if (wave < 0 && this.part === 'card') {
+      const lead = project.heroes[0]
+      const maxHp = lead.maxHp ?? lead.hp
+      project.heroes = [
+        { ...lead, maxHp, hp: Math.round((maxHp * this.at.card) / 100) },
+        ...project.heroes.slice(1),
+      ]
+    }
     const scene = project.encounters[id]
     scene.tp = this.part === 'list' ? this.at.list : this.at.gauge
     // 防御只用于推进预演，不应把预览的 TP 人为增加 32。
@@ -125,6 +142,10 @@ export class LookSample {
     const game = new Game(project, undefined, tr, { role: 'trial' })
     try {
       const battle = game.encounter(id)
+      if (wave < 0 && this.part === 'card') {
+        const name = translator(draft.locale)('actBook.shield')
+        battle.combat.affect('party', 1, { id: 'preview_ward', name, turns: 3, shield: 26 })
+      }
       if (this.part === 'target' && rule?.notice)
         showNotices(battle.scope, draft, { actor: key, rule: rule.id })
       if (wave >= 0) openBox(battle)

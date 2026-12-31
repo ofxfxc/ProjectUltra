@@ -3,7 +3,7 @@ import { battleTitle } from '../project/lineups.ts'
 import { district, nameOfRoom } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
 import { openSpeech } from './speech/panel.ts'
-import { members } from '../project/members.ts'
+import { members, isPersonalLook } from '../project/members.ts'
 import { dropDraft } from './drop.ts'
 import { attachments } from './modules.ts'
 import { lookFile, lookModule, importLook } from '../look-files.ts'
@@ -119,9 +119,9 @@ export function files(s: Session, kit: Kit, settle: () => void) {
         return
       }
       if (owner && !rule) {
-        delete look.gauge
-        delete look.strike
-        if (!look.bubble && !look.target && !look.aim && !look.list) {
+        for (const part of Object.keys(look))
+          if (!isPersonalLook(part)) Reflect.deleteProperty(look, part)
+        if (!Object.keys(look).length) {
           setText(issueBox, s.tr('scope.empty'))
           issueBox.hidden = false
           return

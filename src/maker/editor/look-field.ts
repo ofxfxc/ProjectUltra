@@ -18,6 +18,7 @@ function resetIcon() {
 }
 
 function fieldName(part: LookPart, key: string) {
+  if (part === 'card') return ('card.' + key) as Label
   if (part === 'aim') return ('aim.' + key) as Label
   if (part === 'list' && key === 'muted') return 'look.disabled'
   if (part === 'gauge' && key === 'width') return 'look.thickness'
@@ -25,6 +26,8 @@ function fieldName(part: LookPart, key: string) {
   return ('look.' + key) as Label
 }
 function optionName(key: string, v: string) {
+  if (key === 'numbers' && v === 'fraction') return 'value.hp'
+  if (key === 'numbers' && v === 'hp') return 'value.current'
   if (key === 'side' && v === 'auto') return 'aim.auto'
   if (key === 'flow' && v === 'left') return 'value.west'
   if (key === 'flow' && v === 'right') return 'value.east'
@@ -124,11 +127,11 @@ export function lookField(book: Session, part: LookPart, key: string, field: Fie
       setText(
         output,
         raw +
-          (key === 'captionSeconds' || key === 'hintSeconds'
+          (key === 'seconds' || key === 'captionSeconds' || key === 'hintSeconds'
             ? ' s'
-            : key === 'goalPercent' || key === 'others'
+            : key === 'lowAt' || key === 'goalPercent' || key === 'others'
               ? '%'
-              : key === 'rows' || key === 'ticks'
+              : key === 'segments' || key === 'rows' || key === 'ticks'
                 ? ''
                 : ' px'),
       )

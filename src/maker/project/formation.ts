@@ -1,6 +1,7 @@
 /** @file 分两步读取编队。先验证所有身份，再解析可向前引用的同伴条件。 */
 import {
   firstId,
+  isPersonalLook,
   capacity,
   foeFields,
   entrances,
@@ -54,7 +55,7 @@ export function readRoster(src: Record<string, unknown>, count: number) {
   function options(raw: Record<string, unknown>, id = firstId) {
     const local = raw.localLook === undefined ? undefined : readBattleLook(raw.localLook)
     const actSet = raw.actSet === undefined ? undefined : readActs(raw.actSet, id)
-    valid(!local?.gauge && !local?.strike, 'localLook')
+    valid(!local || Object.keys(local).every(isPersonalLook), 'localLook')
     return {
       ...(raw.spareGain === undefined
         ? {}

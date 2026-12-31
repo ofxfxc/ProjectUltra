@@ -32,7 +32,7 @@ export function partyCards(b: Encounter, actor = b.combat.actor) {
 function title(v: PartyCardView) {
   const { c, battle: b, time, style: s, pose, plan, title: r, compact, color } = v
   const { statuses, hp, down } = pose
-  const tick = Math.floor(Math.max(0, time) / Math.max(0.1, s.seconds ?? 1.5))
+  const tick = Math.floor(Math.max(0, time) / Math.max(0.1, s.seconds ?? 2))
   // 窄面板两行固定分配给姓名和生命。效果与姓名轮换，生命行绝不消失。
   const show = !compact || tick % 2 === 1
   const i = s.status === 'first' ? 0 : Math.floor(tick / (compact ? 2 : 1))
