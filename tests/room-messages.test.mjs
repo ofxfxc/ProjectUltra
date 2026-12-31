@@ -395,3 +395,52 @@ test('事件反应的帧标记即使没有预设输出也能组合条件。相�
   assert.deepEqual(g.diagnostics.issues, [])
   g.dispose()
 })
+
+test('动作可按成功、受阻、拦截或改写失败发出不同消息，只在源房间的下一次采样处理', () => {
+  for (const result of ['applied', 'blocked', 'cancelled', 'fault']) {
+    const d = script()
+    d.logic = [
+      event('source', [{ type: 'always' }], [{ ...turn('A'), onDone: '收到', onFail: '拒绝' }]),
+      event('yes', [heard('msg.收到', '$hero')], [turn('B')]),
+      event('no', [heard('msg.拒绝')], [turn('C')]),
+    ]
+    const g = load(d)
+    const received = []
+    g.scope.on('user:pier.ordered', (e) => {
+      if (e.data.rule === 'source') received.push(e.data.result)
+    })
+    g.scope.on('user:pier.order', (e) => {
+      if (e.data.rule !== 'source') return
+      if (result === 'blocked') e.data.action = { ...e.data.action, type: 'call', actor: 'guide' }
+      if (result === 'fault') e.data.action.type = 'unknown'
+      if (result === 'cancelled') e.cancel()
+    })
+    step(g)
+    assert.equal(on(g, 'B') || on(g, 'C'), false)
+    assert.deepEqual(received, [result])
+    step(g)
+    assert.equal(on(g, 'B'), result === 'applied')
+    assert.equal(on(g, 'C'), result !== 'applied')
+    g.dispose()
+  }
+})
+test('结果消息继承对象来源，可被单独改写且不改原动作。空名与脚本片段无法导入', () => {
+  const d = script()
+  d.logic = [event('first', [{ type: 'always' }], [{ ...send('go', '$ally1'), onDone: '好了' }])]
+  const g = load(d)
+  const seen = []
+  g.scope.on('user:pier.message', (e) => seen.push([e.target, e.data]))
+  g.scope.on('user:pier.order', (e) => {
+    e.data.action.onDone = '替代'
+  })
+  step(g)
+  assert.deepEqual(seen, [
+    ['$ally1', 'go'],
+    ['$ally1', '替代'],
+  ])
+  assert.equal(d.logic[0].actions[0].onDone, '好了')
+  for (const invalid of ['', 'go()', '<a>', 'a'.repeat(33), null, []]) {
+    d.logic[0].actions[0].onFail = invalid
+    assert.throws(() => readDraft(d), /onFail/)
+  }
+})

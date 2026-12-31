@@ -89,6 +89,9 @@ export function dispatch(
         { room, rule, index, action: { ...action }, result } satisfies ActionReport,
         rule,
       )
+    const name = result === 'applied' ? action.onDone : action.onFail
+    if (name && !scope.disposed && world.room.id === room)
+      scope.emit('user:pier.message', name, 'actor' in action ? action.actor : '$hero')
   }
   function run() {
     report(perform(action, world, paths) ? 'applied' : 'blocked')

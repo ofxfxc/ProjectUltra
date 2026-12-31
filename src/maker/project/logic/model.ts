@@ -113,7 +113,13 @@ export type Fact = { not?: boolean } & (
 )
 
 /** @brief 同一组可在进入、维持和解除时做不同的事。调用对象沿用其本身的交互、对话、掉落与存档逻辑。 */
-export type Order = { phase: TriggerEdge['phase'] } & (
+export type Order = {
+  phase: TriggerEdge['phase']
+  /** @brief 动作成功后发出的房间消息。异步移动成功仅指接单，终点由旅程状态或路标判定。 */
+  onDone?: string
+  /** @brief 被拒、被取消或抛出异常后的消息。离开房间时不穿透到下一张地图。 */
+  onFail?: string
+} & (
   | { type: 'wire'; channel: Channel; write: Write }
   | { type: 'call'; actor: string }
   | { type: 'broadcast'; actor: string; name: string }

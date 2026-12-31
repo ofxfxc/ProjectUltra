@@ -122,6 +122,16 @@ function fact(raw: unknown, path: string): Fact {
 /** @brief 从插件或剧本读入单次动作。只拾取支持的字段。 */
 export function readOrder(raw: unknown, path: string): Order {
   const r = object(raw, path)
+  const order = operation(r, path)
+  for (const key of ['onDone', 'onFail'] as const) {
+    if (r[key] === undefined) continue
+    const name = messageName(r[key])
+    valid(!!name, path + '.' + key)
+    order[key] = name
+  }
+  return order
+}
+function operation(r: ReturnType<typeof object>, path: string): Order {
   const phase = pick(phases, r.phase, path + '.phase')
   const type = pick(orders, r.type, path + '.type')
   switch (type) {
