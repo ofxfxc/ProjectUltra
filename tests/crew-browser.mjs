@@ -192,7 +192,7 @@ export async function playCrew(browser, html, shot = async () => {}) {
     const save = await p.evaluate(() =>
       Object.keys(localStorage)
         .map((k) => JSON.parse(localStorage.getItem(k)))
-        .find((v) => v?.world?.components),
+        .find((v) => v?.world && Array.isArray(v.hp)),
     )
     assert.deepEqual(save.hp, [82, 70, 76, 153])
     await p.selectOption('select', 'en')
