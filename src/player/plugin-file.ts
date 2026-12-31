@@ -42,6 +42,7 @@ import { readArtBook } from '../author/cast.ts'
 import { drawAsset, prepareSprite, sampleSprite, spriteBounds } from './sprite-art.ts'
 import { costumeFrame } from './costume.ts'
 import { artStyle, costumeBounds, applyArt, lookupArt } from './wardrobe.ts'
+import { battleSlots, fireBattleArt } from './battle/relations.ts'
 import { SpriteDirector } from './director.ts'
 import { bindSpriteTrack } from './sprite-track.ts'
 import { drawSprite } from './sheet.ts'
@@ -136,6 +137,8 @@ export function pluginKit() {
     costumeBounds,
     lookupArt,
     bindSpriteTrack,
+    battleSlots,
+    fireBattleArt,
     SpriteDirector,
     drawSprite,
     drawTiles,

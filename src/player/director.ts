@@ -36,6 +36,7 @@ export class SpriteDirector {
   private sheets = new Map<string, SpriteAsset>()
   private states = new Map<string, string>()
   private routes = new Map<string, Shot[]>()
+  private readonly stops = new Set<string>()
   private active = new Map<string, Active>()
   private starting = new Exclusive()
   private stepping = new Exclusive()
@@ -54,6 +55,7 @@ export class SpriteDirector {
     for (const [slot, binding] of Object.entries(bindings)) {
       this.sheets.set(slot, assets.get(binding.source)!)
       for (const route of binding.routes ?? []) {
+        if (route.until) this.stops.add(route.until)
         const list = this.routes.get(route.input) ?? []
         list.push({ slot, binding, route, asset: assets.get(binding.source)! })
         this.routes.set(route.input, list)
@@ -70,6 +72,7 @@ export class SpriteDirector {
       this.states.clear()
       this.sheets.clear()
       this.routes.clear()
+      this.stops.clear()
       this.active.clear()
     })
   }
@@ -113,6 +116,10 @@ export class SpriteDirector {
     else for (const { track } of this.active.values()) track.scope.dispose()
   }
 
+  /** @brief 是否有使用这个名字的动作或提前结束条件。适合在构造大量目标列表之前检查。 */
+  listens(input: string) {
+    return this.routes.has(input) || this.stops.has(input)
+  }
   /** @brief 把输入转发给指定目标或全组。返回实际启动的动作数。 */
   fire(input: string, targets?: readonly string[]) {
     const list = this.routes.get(input)
