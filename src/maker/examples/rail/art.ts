@@ -9,6 +9,9 @@ import { lounge } from '../../art/rail/saloon.ts'
 import { pip, awl, lumen, mole } from '../../art/rail/walk.ts'
 import { pipFace, awlFace, lumeFace, moleFace } from '../../art/rail/faces.ts'
 import { flagger, fitter, firefly } from '../../art/rail/riders.ts'
+import { clock } from '../../art/rail/clock.ts'
+import { punch } from '../../art/rail/swallow.ts'
+import { tickets } from '../../art/rail/fares.ts'
 import { fixtures } from '../../art/rail/fixtures.ts'
 import { t, names } from './language.ts'
 
@@ -30,6 +33,9 @@ const sources = {
   lumeFace,
   moleFace,
   fixtures,
+  clock,
+  punch,
+  tickets,
   flagger,
   fitter,
   firefly,
@@ -55,6 +61,9 @@ export const stock: Record<Sheet, Translation> = {
   flagger: t('铃羽 · 信号牌', 'Pip · Signal', 'リン・合図'),
   fitter: t('铆钉 · 扳手', 'Rivet · Wrench', 'リベット・レンチ'),
   firefly: t('微光 · 光棱', 'Lumen · Prism', 'ルメ・プリズム'),
+  clock: names.time,
+  punch: names.punch,
+  tickets: t('计时与票根', 'Hands and tickets', '針ときっぷ'),
   fixtures: t('站务用品', 'Station gear', '駅の備品'),
 }
 const cache: Partial<Record<Sheet, SpriteAsset>> = {}
@@ -65,6 +74,24 @@ export function actor(source: Sheet, detail: Partial<ArtBinding> = {}): ArtBindi
   return { scale: 2, source, ...detail }
 }
 export function artwork(tag: Locale, bindings: Record<string, ArtBinding>): ArtBook {
+  for (const [i, source] of (['clock', 'punch'] as const).entries()) {
+    bindings['enemy/enemy-' + i] = actor(source, {
+      routes: [
+        { input: 'targetAttack', clip: 'alert', until: 'targetExit' },
+        { input: 'targetAct', clip: 'talk', until: 'targetExit' },
+        {
+          input: 'act',
+          clip: 'bow',
+          outputs: [{ cue: 'nod', signal: i ? 'sound/shutter' : 'sound/bellLow' }],
+        },
+        { input: 'volley', clip: 'volley' },
+        { input: 'mateSpared', clip: 'bow', stance: 'ready' },
+        { input: 'matePacified', clip: 'bow', stance: 'ready' },
+        { input: 'mateDefeated', clip: 'hurt', stance: 'alone' },
+        { input: 'mateFrozen', clip: 'hurt', stance: 'alone' },
+      ],
+    })
+  }
   const cast = ['pip', 'awl', 'lumen'] as const
   const riders = ['flagger', 'fitter', 'firefly'] as const
   const faces = ['pipFace', 'awlFace', 'lumeFace'] as const
