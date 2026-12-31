@@ -1,4 +1,5 @@
 /** @file 不依赖界面的资源结算与可撤销报价。 */
+import type { ItemPlacement } from './stock.ts'
 import type { Campaign, Product, Reward, Shop, Slot } from './campaign.ts'
 import type { GameScope } from './events/game-events.ts'
 import { Lifetime } from './events/lifetime.ts'
@@ -13,11 +14,18 @@ export type Quote = {
 
 /** @brief 交易快照。装备与物品的编号相对于项目目录，商店行号相对于当前商店。 */
 export type Transaction = Readonly<
-  | { kind: 'buy' | 'sell'; stock: number; price: number; product: Readonly<Product> }
+  | {
+      kind: 'buy' | 'sell'
+      stock: number
+      price: number
+      product: Readonly<Product>
+      placement?: ItemPlacement
+    }
   | { kind: 'heal'; price: number }
   | { kind: 'use'; item: number; hero: number }
   | { kind: 'equip' | 'unequip'; hero: number; gear: number; slot: Slot; previous?: number }
-  | { kind: 'reward'; reward: Readonly<Reward> }
+  | { kind: 'reward'; reward: Readonly<Reward>; placement?: ItemPlacement }
+  | { kind: 'deposit' | 'withdraw'; item: number; count: number }
 >
 
 /** @brief before 可否决整个请求，after 只在真正扣款或修改资源后派发一次。target 为 kind。 */

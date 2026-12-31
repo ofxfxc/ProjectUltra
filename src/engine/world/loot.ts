@@ -25,12 +25,13 @@ export interface LootEvents extends DropEvents {
   'pickup:result': PickupRequest & { result: PickupResult }
 }
 
-type Grant = (value: Reward, together: (credit: () => void) => boolean) => boolean
+type Grant = (value: Reward, together: (credit: () => boolean) => boolean) => boolean
 
 function fits(game: Game, r: Reward, limit = Number.MAX_SAFE_INTEGER) {
   const count = r.count ?? 1
   return (
-    (r.item === undefined || game.bag[r.item].count <= limit - count) &&
+    (r.item === undefined ||
+      (game.stock.count(r.item) <= limit - count && !!game.stock.plan(r.item, count))) &&
     (r.gear === undefined || game.gear[r.gear] <= limit - count) &&
     game.gold <= Number.MAX_SAFE_INTEGER - (r.gold ?? 0)
   )
@@ -127,8 +128,7 @@ export class Loot {
         ready() &&
         this.game.world.claim(target.id, (before) => {
           if (before !== target || !ready()) return false
-          credit()
-          return true
+          return credit()
         }),
     )
     return done ? 'taken' : !current() ? 'changed' : rejected

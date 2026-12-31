@@ -2,7 +2,7 @@ import { combineGraze } from '../arena/bonuses.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
 import { canTire, refreshTired } from './status.ts'
 import { readSequence } from './sequence.ts'
-import { integer, requireStat, validateEffect, validateStatus } from './rules.ts'
+import { copyItem, integer, requireStat, validateEffect, validateStatus } from './rules.ts'
 
 export function createHero(hero: Hero): HeroState {
   requireStat(hero.reserve === undefined || typeof hero.reserve === 'boolean', hero.name)
@@ -175,17 +175,7 @@ export class Roster {
       this.heroes.some((h) => !h.reserve),
       '至少一名队员上场',
     )
-    this.bag = items.map((item) => {
-      requireStat(
-        integer(item.count) &&
-          integer(item.heal) &&
-          integer(item.tp ?? 0, 0, 100) &&
-          !!(item.heal || item.tp || item.cleanse) &&
-          (!item.reviveOnly || item.heal > 0),
-        item.name,
-      )
-      return { ...item }
-    })
+    this.bag = items.map(copyItem)
 
     const ids = this.heroes.flatMap((h) => (h.id === undefined ? [] : [h.id]))
     requireStat(

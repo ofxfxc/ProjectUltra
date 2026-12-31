@@ -26,7 +26,7 @@ export class Orders {
     return budget(this.roster, this.queue)
   }
   availableItem(index: number) {
-    if (!integer(index, 0, this.roster.bag.length - 1)) return 0
+    if (!integer(index, 0, this.roster.bag.length - 1) || this.roster.bag[index].kind === 'key') return 0
     const reserved = this.queue.filter(({ command: c }) => c.kind === 'item' && c.index === index).length
     return this.roster.bag[index].count - reserved
   }

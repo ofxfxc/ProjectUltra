@@ -7,6 +7,24 @@ export function requireStat(valid: boolean, field: string) {
   if (!valid) throw new RangeError('无效战斗配置：' + field)
 }
 
+/** @brief 探索与战斗使用同一套物品目录校验。 */
+export function copyItem(item: Item): Item {
+  requireStat(
+    integer(item.count) &&
+      (item.pocketOnly === undefined || typeof item.pocketOnly === 'boolean') &&
+      (item.hint === undefined || typeof item.hint === 'string') &&
+      integer(item.heal) &&
+      integer(item.tp ?? 0, 0, 100) &&
+      (item.kind === 'key'
+        ? !item.heal && !item.tp && !item.cleanse && !item.reviveOnly
+        : (item.kind === undefined || item.kind === 'supply') &&
+          !!(item.heal || item.tp || item.cleanse)) &&
+      (!item.reviveOnly || item.heal > 0),
+    item.name,
+  )
+  return { ...item }
+}
+
 export function present(enemy: Readonly<EnemyState>) {
   return !enemy.reserve && enemy.hp > 0 && !enemy.spared
 }

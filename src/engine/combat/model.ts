@@ -248,6 +248,12 @@ export type Resolution = 'spared' | 'pacified' | 'frozen' | 'defeated'
 /** @brief 消耗品。战斗时支持群体治疗、复活限制、净化及 TP 回复。 */
 export interface Item {
   name: string
+  /** @brief 重要物品不占消耗品容量，不能从战斗菜单中消耗。 */
+  kind?: 'supply' | 'key'
+  /** @brief 限定随身携带，不接受手动寄存或溢出转存。 */
+  pocketOnly?: boolean
+  /** @brief 道具说明，支持 @词条。 */
+  hint?: string
   count: number
   /** @brief 纯 TP 或净化道具设为 0。 */
   heal: number

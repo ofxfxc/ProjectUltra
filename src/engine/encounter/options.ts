@@ -146,19 +146,29 @@ export function options(
               .filter(Boolean)
               .join(' · ')),
       }))
-    return b.items.map((s, id) => ({
-      id,
-      text: tr.resolve(s.name),
-      hint: [
-        tr.t(s.heal ? 'hint.stock' : 'hint.stockCount', { count: b.availableItem(id), heal: s.heal }),
-        s.tp ? 'TP +' + s.tp : '',
-        s.all ? tr.t('hint.all') : '',
-        s.cleanse ? tr.t('hint.cleanse') : '',
-        s.reviveOnly ? tr.t('hint.revive') : '',
-      ]
-        .filter(Boolean)
-        .join(' · '),
-    }))
+    return b.items.flatMap((s, id) =>
+      s.kind === 'key'
+        ? []
+        : [
+            {
+              id,
+              text: tr.resolve(s.name),
+              hint: [
+                tr.t(s.heal ? 'hint.stock' : 'hint.stockCount', {
+                  count: b.availableItem(id),
+                  heal: s.heal,
+                }),
+                s.tp ? 'TP +' + s.tp : '',
+                s.all ? tr.t('hint.all') : '',
+                s.cleanse ? tr.t('hint.cleanse') : '',
+                s.reviveOnly ? tr.t('hint.revive') : '',
+                s.hint ? tr.resolve(s.hint) : '',
+              ]
+                .filter(Boolean)
+                .join(' · '),
+            },
+          ],
+    )
   }
   return []
 }

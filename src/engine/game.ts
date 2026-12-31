@@ -215,8 +215,7 @@ export class Game extends Campaign {
       if (this.locked || world !== this.world || world.has(flag)) return false
       return world.claimFlag(flag, () => {
         if (this.locked || this.world !== world) return false
-        credit()
-        return true
+        return credit()
       })
     })
   }
@@ -463,7 +462,8 @@ export class Game extends Campaign {
       return this.invalid('memory', error)
     }
     const account = s.campaign
-    if (!this.validAccount(account)) return this.invalid('campaign', '钱包、装备或商店状态无效')
+    if (!this.validAccount(account, s.items))
+      return this.invalid('campaign', '钱包、背包、寄存或装备状态无效')
     // 先验证存档指向的剧情仍有对应遭遇，避免覆盖原进度。
     let check: ReturnType<World['prepareRestore']>
     try {

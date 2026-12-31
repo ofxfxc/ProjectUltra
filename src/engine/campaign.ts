@@ -2,6 +2,9 @@
 import type { GameScope } from './events/game-events.ts'
 import { Transactions } from './transactions.ts'
 import type { Hero, Item } from './combat.ts'
+import { copyItem } from './combat/rules.ts'
+import { StockLedger, type InventoryOptions, type ItemStock } from './stock.ts'
+export type { InventoryOptions, ItemStock, ItemPlacement, Space } from './stock.ts'
 
 import {
   accepts,
@@ -35,6 +38,8 @@ export interface Reward {
 
 /** @brief 可选的经济系统配置。未配置时仍支持原有道具。 */
 export interface CampaignOptions {
+  /** @brief 随身物品容量、寄存栏和溢出处理。 */
+  inventory?: InventoryOptions
   /** @brief 同时可用的防具槽位数，默认 1。 */
   armorSlots?: 1 | 2
   gold?: number
@@ -44,6 +49,8 @@ export interface CampaignOptions {
 
 /** @brief 装备快照只记目录索引。攻击与防御由原始配置重新计算。 */
 export interface CampaignSave {
+  /** @brief 和物品目录逐项对齐。旧版存档缺省时寄存栏为空。 */
+  storage?: number[]
   gold: number
   gear: number[]
   equipped: Loadout[]
@@ -57,6 +64,11 @@ const credit = (a: number, b: number) => Math.min(Number.MAX_SAFE_INTEGER, a + b
 export abstract class Campaign {
   readonly party: Hero[]
   readonly bag: Item[]
+  private readonly ledger: StockLedger
+  /** @brief 队伍物资，可预览领取、检查余量或手动存取。 */
+  get stock(): ItemStock {
+    return this.ledger.access
+  }
   /** @brief 项目开启的装备槽位。 */
   readonly slots: readonly Slot[]
   private readonly options: CampaignOptions & { heroes: Hero[] }
@@ -90,9 +102,16 @@ export abstract class Campaign {
         return { ...skill, effect }
       }),
     }))
-    this.bag = options.items.map((i) => ({ ...i }))
+    this.bag = options.items.map(copyItem)
+    this.ledger = new StockLedger(
+      this.bag,
+      options.inventory,
+      (kind, item, count, commit) =>
+        !this.locked &&
+        this.transactions.apply(this, { kind, item, count }, () => !this.locked && commit()),
+    )
     this.account = this.initialAccount()
-    if (!this.validAccount(this.account)) throw new RangeError('初始金币或装备数量无效')
+    if (!this.validAccount(this.account)) throw new RangeError('初始金币、道具容量或装备数量无效')
     for (const g of this.catalog) checkGear(g, this.party)
     this.party.forEach((_, i) => this.refresh(i))
     for (const shop of Object.values(options.shops ?? {})) {
@@ -133,13 +152,22 @@ export abstract class Campaign {
   }
 
   protected saveAccount(): CampaignSave {
-    return { gold: this.gold, gear: [...this.gear], equipped: this.equipped.map((s) => ({ ...s })) }
+    return {
+      ...this.ledger.snapshot(),
+      gold: this.gold,
+      gear: [...this.gear],
+      equipped: this.equipped.map((s) => ({ ...s })),
+    }
   }
 
-  protected validAccount(account: CampaignSave) {
+  protected validAccount(
+    account: CampaignSave,
+    pocket: readonly number[] = this.bag.map((row) => row.count),
+  ) {
     if (
       !account ||
       !valid(account.gold) ||
+      !this.ledger.accepts(pocket, account.storage) ||
       !Array.isArray(account.gear) ||
       !Array.isArray(account.equipped) ||
       account.gear.length !== this.catalog.length ||
@@ -167,6 +195,7 @@ export abstract class Campaign {
   }
 
   protected loadAccount(account: CampaignSave, party: readonly Hero[]) {
+    this.ledger.load(account.storage)
     this.account = {
       gold: account.gold,
       gear: [...account.gear],
@@ -249,7 +278,7 @@ export abstract class Campaign {
     if (this.locked || !index(item, this.bag) || !index(hero, this.party)) return false
     const h = this.party[hero]
     const i = this.bag[item]
-    if (!i.count || !i.heal) return false
+    if (i.kind === 'key' || !i.count || !i.heal) return false
     return this.transactions.apply(this, { kind: 'use', item, hero }, () => {
       if (this.locked || !i.count || !i.heal) return false
       const targets = (i.all ? this.party : [h]).filter(
@@ -272,6 +301,7 @@ export abstract class Campaign {
         : this.prices.sample(shop.heal, { campaign: this, shop, kind, original: shop.heal })
     if ((kind !== 'buy' && kind !== 'sell') || stock === undefined || !index(stock, shop.stock)) return
     const product = shop.stock[stock]
+    if (kind === 'sell' && 'item' in product && this.bag[product.item].kind === 'key') return
     const original = kind === 'buy' ? product.price : Math.floor(product.price / 2)
     return this.prices.sample(original, { campaign: this, kind, shop, stock, original, product })
   }
@@ -283,17 +313,28 @@ export abstract class Campaign {
     const kind = change === 1 ? 'buy' : 'sell'
     const price = this.quote(kind, stockIndex)
     if (price === undefined) return false
+    const placement = 'item' in p && change === 1 ? this.stock.plan(p.item) : undefined
     return this.transactions.apply(
       this,
-      { kind, stock: stockIndex, price, product: Object.freeze({ ...p }) },
+      {
+        kind,
+        stock: stockIndex,
+        price,
+        product: Object.freeze({ ...p }),
+        ...(placement ? { placement } : {}),
+      },
       () => {
         if (this.locked || this.shop !== shop || shop.stock[stockIndex] !== p) return false
         const next = this.gold + (change === 1 ? -price : price)
         if (!valid(next)) return false
         if ('item' in p) {
           const item = this.bag[p.item]
-          if (!valid(item.count + change)) return false
-          item.count += change
+          if (change === 1) {
+            if (!placement || !this.ledger.credit(placement)) return false
+          } else {
+            if (item.kind === 'key' || !valid(item.count - 1)) return false
+            item.count--
+          }
         } else {
           if (!valid(this.gear[p.gear] + change)) return false
           this.account.gear[p.gear] += change
@@ -360,20 +401,24 @@ export abstract class Campaign {
     return this.grant(reward)
   }
 
-  protected grant(value: Reward, together?: (credit: () => void) => boolean) {
+  protected grant(value: Reward, together?: (credit: () => boolean) => boolean) {
     const r = Object.freeze({ ...value })
     this.validateReward(r)
-    return this.transactions.apply(this, { kind: 'reward', reward: r }, () => {
-      const creditReward = () => {
-        const count = r.count ?? 1
-        this.account.gold = credit(this.gold, r.gold ?? 0)
-        if (r.item !== undefined) this.bag[r.item].count = credit(this.bag[r.item].count, count)
-        if (r.gear !== undefined) this.account.gear[r.gear] = credit(this.gear[r.gear], count)
-        if (r.heal) this.recover()
-      }
-      if (together) return together(creditReward)
-      creditReward()
-      return true
-    })
+    const count = r.count ?? 1
+    const placement = r.item === undefined ? undefined : this.stock.plan(r.item, count)
+    return this.transactions.apply(
+      this,
+      { kind: 'reward', reward: r, ...(placement ? { placement } : {}) },
+      () => {
+        const creditReward = () => {
+          if (r.item !== undefined && (!placement || !this.ledger.credit(placement))) return false
+          this.account.gold = credit(this.gold, r.gold ?? 0)
+          if (r.gear !== undefined) this.account.gear[r.gear] = credit(this.gear[r.gear], count)
+          if (r.heal) this.recover()
+          return true
+        }
+        return together ? together(creditReward) : creditReward()
+      },
+    )
   }
 }
