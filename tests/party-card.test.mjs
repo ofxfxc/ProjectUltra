@@ -71,6 +71,7 @@ test('一至二十名队友在每一页上留出完整的姓名、数字、头�
           {},
           { barHeight: 120, barWidth: 700, nameSize: 300, hpSize: 255, statusSize: 250 },
           { barHeight: 2, barWidth: 8, portrait: 'hidden' },
+          { portrait: 'always' },
         ]) {
           const active = actor === i
           const { panel, title, bar, numbers, portrait, compact } = partyCardLayout(
@@ -146,4 +147,20 @@ test('六人窄卡交替显示长效果和姓名，数值一帧也不让位。�
   draw(4.2)
   assert.ok(life() && !state())
   assert.equal(b.events.diagnostics.issues.length, 1)
+})
+test('四人选敌和选令都保留头像。六人可强制显示，生命与姓名永远不覆盖头像', () => {
+  for (const count of [4, 5, 6]) {
+    for (const actor of [-1, 0, count - 1]) {
+      for (let i = 0; i < count; i++) {
+        const at = { ...partyBand(i, count, actor), active: i === actor, picking: i === actor }
+        const base = partyCardLayout(at)
+        assert.equal(Boolean(base.portrait), count === 4 || i === actor)
+        const all = partyCardLayout(at, { portrait: 'always' })
+        assert.ok(all.portrait)
+        assert.equal(partyCardLayout(at, { portrait: 'hidden' }).portrait, undefined)
+        for (const row of [all.title, all.numbers, all.bar])
+          assert.ok(row.x >= all.portrait.x + all.portrait.w)
+      }
+    }
+  }
 })

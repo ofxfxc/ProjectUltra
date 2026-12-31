@@ -39,7 +39,7 @@ export const lookFields = Object.freeze({
   }),
   card: Object.freeze({
     numbers: choice('fraction', 'hp', 'percent', 'hidden'),
-    portrait: choice('native', 'hidden'),
+    portrait: choice('native', 'hidden', 'always'),
     status: choice('cycle', 'first', 'hidden'),
     seconds: range(2, 1, 12),
     lowAt: range(25, 0, 100),

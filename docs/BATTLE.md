@@ -202,7 +202,7 @@ export function guardMeter(b: Encounter, id: string) {
 }
 ```
 
-`partyCards` 按上场顺序分页，`partyCardLayout` 计算头像、标题、数字与血条各自的占位。窄卡始终保留生命行。`lifeText` 对长数值先缩字号，再只显示当前值，最后用百分比表示。`paintPartyCard` 和 `paintPartyLife` 可以在自绘中复用。画笔只读事件结果，要改变规则请用逻辑事件。参见[面板布局测试](../tests/party-card.test.mjs)。
+`partyCards` 按上场顺序分页，`partyCardLayout` 计算头像、标题、数字与血条各自的占位。窄卡始终保留生命行。默认四人队仍显示各自头像。设 `portrait: 'always'` 会为五到六人队的窄卡保留头像，设 `'hidden'` 则把空间交给姓名与生命值。`lifeText` 对长数值先缩字号，再只显示当前值，最后用百分比表示。`paintPartyCard` 和 `paintPartyLife` 可以在自绘中复用。画笔只读事件结果，要改变规则请用逻辑事件。参见[面板布局测试](../tests/party-card.test.mjs)。
 
 ### 调整侧边 TP 条
 

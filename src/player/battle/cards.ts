@@ -5,7 +5,8 @@ import { limit } from '../typography.ts'
 
 /** @brief 每张队员卡可单独设定外观。字号和尺寸以逻辑像素计，低血量阈值为 0 至 100。 */
 export interface PartyCardStyle {
-  portrait?: 'native' | 'hidden'
+  /** @brief native 在至少 160 像素宽时显示，always 在最窄六人卡上也留出头像。 */
+  portrait?: 'native' | 'hidden' | 'always'
   numbers?: 'fraction' | 'hp' | 'percent' | 'hidden'
   status?: 'cycle' | 'first' | 'hidden'
   /** @brief 两个效果轮换显示之间的秒数。 */
@@ -75,7 +76,7 @@ export interface PartyCardView extends PartyCardContext, PartyCardLayout {
 /** @internal 拒绝无效插件补丁。落笔时还会按真实卡宽限制尺寸。 */
 export function validateCard(s: PartyCardStyle) {
   if (
-    (s.portrait !== undefined && !['native', 'hidden'].includes(s.portrait)) ||
+    (s.portrait !== undefined && !['native', 'hidden', 'always'].includes(s.portrait)) ||
     (s.numbers !== undefined && !['fraction', 'hp', 'percent', 'hidden'].includes(s.numbers)) ||
     (s.status !== undefined && !['cycle', 'first', 'hidden'].includes(s.status)) ||
     [s.seconds, s.segments, s.barHeight, s.barWidth, s.nameSize, s.statusSize, s.hpSize].some(
@@ -91,7 +92,7 @@ export function validateCard(s: PartyCardStyle) {
     throw new RangeError('队员卡的字号、血条、颜色或读数设置无效')
 }
 
-/** @brief 以当前页的真实卡宽计算排版。一行超过三人时窄卡不再分给头像空间，生命数字保留独立行。 */
+/** @brief 以当前页的真实卡宽计算排版。四人保留头像，窄卡生命数字独占一行。 */
 export function partyCardLayout(
   { x, w, picking, active }: Pick<PartyCardContext, 'x' | 'w' | 'picking' | 'active'>,
   s: PartyCardStyle = {},
@@ -102,12 +103,15 @@ export function partyCardLayout(
   const compact = w < 224
   const right = x + w - (compact ? 9 : 13)
   if (compact) {
-    const left = x + 9,
+    const face = s.portrait === 'always' || (w >= 160 && s.portrait !== 'hidden')
+    const portrait = face ? { x: x + 5, y: mid - 21, w: w < 140 ? 40 : 46, h: 42 } : undefined
+    const left = portrait ? portrait.x + portrait.w + 5 : x + 9,
       width = right - left
     const h = limit(s.barHeight, 6, 3, 7)
     return {
       compact,
       panel,
+      portrait,
       title: { x: left, y: mid - 24, w: width, h: 19 },
       numbers: { x: left, y: mid - 5, w: width, h: 18 },
       bar: { x: left, y: mid + 14, w: width, h },
