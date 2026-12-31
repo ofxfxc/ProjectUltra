@@ -5,7 +5,9 @@ import type { BattleView } from '../layers.ts'
 import type { Ink } from '../paint.ts'
 import { sampleSprite, spriteSurface } from '../sprite-art.ts'
 
+/** @brief 允许空白、水平重复、垂直重复或铺满整个裁剪区。 */
 export const repeats = ['none', 'x', 'y', 'both'] as const
+/** @brief 布景支持的画布合成模式。每层绘制后恢复上层设置。 */
 export const blends = ['source-over', 'lighter', 'screen', 'multiply'] as const
 /** @brief 中心点与速度使用逻辑像素和秒，角度和角速度使用度。透明度、播放速率与缩放均以 1 为原值。 */
 export interface BackdropStyle {
@@ -22,6 +24,7 @@ export interface BackdropStyle {
   repeat?: (typeof repeats)[number]
   blend?: (typeof blends)[number]
 }
+/** @brief 单层绘制钩子收到的战况、实例编号、图集引用及当前条件下的样式。 */
 export type BackdropView = BattleView & {
   id: string
   source: string
