@@ -803,6 +803,7 @@ export {
   spriteBounds,
   spriteCues,
   drawAsset,
+  drawAssetRegion,
   type AssetStyle,
   type SpriteRequest,
   type SpriteSample,

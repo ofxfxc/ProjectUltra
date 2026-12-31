@@ -1,6 +1,6 @@
 /** @file 已验证的离线角色图集。只按时间采样，暂停、回放和多次重绘都不会改变剧情游标。 */
 import { pixelKey, readSpriteAsset, spritePixels, type SpriteAsset } from '../author/art.ts'
-import { Animator, type SpriteFrame } from '../engine/index.ts'
+import { Animator, type Rect, type SpriteFrame } from '../engine/index.ts'
 import { drawSprite, type SpriteOptions } from './sheet.ts'
 import type { Ink } from './paint.ts'
 
@@ -186,6 +186,50 @@ export function sampleSprite(
     ...(turns === undefined ? {} : { turns }),
     frame: record.animator.sample(name, at),
     options: { anchor: style.anchor, flipX: mirror !== !!style.flipX, flipY: style.flipY, scale },
+  }
+}
+
+/**
+ * @brief 将图集内的源矩形按两轴独立缩放到目标矩形，保持像素采样和调用方的画布状态。
+ * @details 源区使用图集像素。目标区使用当前画布坐标，允许预先变换原点和角度。零面积不绘制。
+ */
+export function drawAssetRegion(
+  c: Ink,
+  asset: SpriteAsset,
+  source: Readonly<Rect>,
+  dest: Readonly<Rect>,
+) {
+  const sheet = readSpriteAsset(asset)
+  const { x, y, w, h } = source
+  if (
+    !Number.isInteger(x) ||
+    !Number.isInteger(y) ||
+    !Number.isInteger(w) ||
+    !Number.isInteger(h) ||
+    x < 0 ||
+    y < 0 ||
+    w < 0 ||
+    h < 0 ||
+    x + w > sheet.width ||
+    y + h > sheet.height
+  )
+    throw RangeError('sprite.source')
+  if (
+    !Number.isFinite(dest.x) ||
+    !Number.isFinite(dest.y) ||
+    !Number.isFinite(dest.w) ||
+    !Number.isFinite(dest.h) ||
+    dest.w < 0 ||
+    dest.h < 0
+  )
+    throw RangeError('sprite.destination')
+  if (!w || !h || !dest.w || !dest.h) return
+  const smooth = c.imageSmoothingEnabled
+  try {
+    c.imageSmoothingEnabled = false
+    c.drawImage(spriteSurface(sheet), x, y, w, h, dest.x, dest.y, dest.w, dest.h)
+  } finally {
+    c.imageSmoothingEnabled = smooth
   }
 }
 

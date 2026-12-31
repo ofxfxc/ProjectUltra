@@ -28,6 +28,7 @@ import { authorLens, playLens } from './lens-browser.mjs'
 import { draftRecovery } from './cache-browser.mjs'
 import { authorMessages } from './messages-browser.mjs'
 import { authorLogic, playLogic } from './logic-browser.mjs'
+import { checkShotFit } from './shot-fit-browser.mjs'
 import { checkBackdrop } from './backdrop-browser.mjs'
 import { authorCrew, playCrew } from './crew-browser.mjs'
 import { authorMotion, playMotion } from './motion-browser.mjs'
@@ -441,6 +442,7 @@ try {
     await studio(page, html, tmp)
     await draftRecovery(browser, html)
     await checkBackdrop(browser)
+    await checkShotFit(browser)
   } finally {
     await browser.close()
   }

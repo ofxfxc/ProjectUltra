@@ -10,6 +10,7 @@ import {
 import type { Chart } from './model.ts'
 
 export const orientations = ['upright', 'body', 'flight'] as const
+export const pictureFits = ['frame', 'contain', 'stretch'] as const
 export const blends = ['instead', 'over', 'beneath'] as const
 export const spriteBounds = { scale: [10, 500], rate: [5, 500] } as const
 
@@ -17,6 +18,8 @@ export const spriteBounds = { scale: [10, 500], rate: [5, 500] } as const
 export interface Picture {
   source: string
   clip: string
+  /** @brief frame 保留画格，contain 按整段可见并集等比缩放，stretch 分别对齐两轴。 */
+  fit?: (typeof pictureFits)[number]
   turn: (typeof orientations)[number]
   draw: (typeof blends)[number]
   scale: number
@@ -37,6 +40,7 @@ export function readPicture(raw: unknown, path: string): Picture {
   return {
     source,
     clip,
+    ...(v.fit === undefined ? {} : { fit: pick(pictureFits, v.fit, path + '.fit') }),
     turn: pick(orientations, v.turn, path + '.turn'),
     draw: pick(blends, v.draw, path + '.draw'),
     scale: integer(v.scale, spriteBounds.scale, path + '.scale'),
