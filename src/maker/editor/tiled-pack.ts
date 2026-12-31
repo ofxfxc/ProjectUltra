@@ -14,7 +14,13 @@ export function tiledArchive(project: Draft | Ground, png: Uint8Array) {
   const help = ['简体中文', 'English', '日本語'].map((lang, i) =>
     [
       lang,
-      ...(all ? [tiledLabels['tmj.worldTip'][i], tiledLabels['tmj.worldNote'][i]] : []),
+      ...(all
+        ? [
+            tiledLabels['tmj.worldTip'][i],
+            tiledLabels['tmj.worldNote'][i],
+            tiledLabels['tmj.pathNote'][i],
+          ]
+        : []),
       tiledLabels['tmj.howTiles'][i],
       tiledLabels['tmj.howLayers'][i],
       tiledLabels['tmj.howPlates'][i],

@@ -97,7 +97,8 @@ export function tiledPanel(s: Session) {
       const files = Array.from(picker.files ?? [])
       if (busy || !files.length) return
       if (files.length > (all ? maxRooms : 1)) return notice('tmj.batch', '', true)
-      if (files.some((f) => f.size >= 512 * 1024)) return notice('tmj.size', '', true)
+      if (files.some((f) => f.size >= (all ? 1024 : 512) * 1024))
+        return notice(all ? 'tmj.worldSize' : 'tmj.size', '', true)
       const draft = s.draft,
         selected = s.board.room
       busy = true

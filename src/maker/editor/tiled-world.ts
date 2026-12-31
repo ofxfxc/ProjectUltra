@@ -4,6 +4,7 @@ import { districts, nameOfRoom, type District, type Atlas } from '../project/atl
 import { cols, rows } from '../project/ground.ts'
 import { gardenSize } from '../../kit/index.ts'
 import type { Draft } from '../project/draft.ts'
+import { lineFormat, lineLayer } from './tiled-lines.ts'
 import { toTiled } from './tiled-floor.ts'
 
 const width = cols * gardenSize,
@@ -108,16 +109,19 @@ export function toWorldMap(d: Draft, id: string, page: District) {
     draworder: 'topdown',
     objects,
   }
+  const next = base.nextobjectid + objects.length
+  const lines = page.paths?.length ? [lineLayer(page.paths, pins.id + 1, next)] : []
   return {
     ...base,
-    nextlayerid: base.nextlayerid + 1,
-    nextobjectid: base.nextobjectid + objects.length,
+    nextlayerid: pins.id + 1 + lines.length,
+    nextobjectid: next + (page.paths?.length ?? 0),
     properties: [
       ...base.properties,
       text('world', worldFormat),
       text('room', id),
       text('title', nameOfRoom(d, id)),
+      ...(lines.length ? [text('paths', lineFormat)] : []),
     ],
-    layers: [...base.layers, pins],
+    layers: [...base.layers, pins, ...lines],
   }
 }

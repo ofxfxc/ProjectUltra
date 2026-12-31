@@ -82,3 +82,5 @@ ProjectUltra 把一次攻击的来源、接触、表现分成三件事。即使�
 Tiled 的[世界文件](https://doc.mapeditor.org/en/stable/manual/worlds/)保存多个独立地图的显示位置。[点对象](https://doc.mapeditor.org/en/stable/manual/objects/#insert-point)可以表示脚底或传送出口，[自定义属性](https://doc.mapeditor.org/en/stable/manual/custom-properties/)可以保存稳定的身份。ProjectUltra 在地图上写入房间编号，在 `anchors` 的每个点上写 `key`。重新编号或给点改名不会切断对白与门的引用。地形与点按房间一起校验，参见[交换说明](TILED.md#整本地图册)。
 
 用 Tiled 1.12.2 的 `tmxrasterizer` 核对《海底气象台》的世界排列，再用 Tiled 重新导出四张 TMJ。回读确认 27 个定位点、两块踏板、地面和条件图层保持一致。[自动测试](../tests/tiled-world.test.mjs)另查点顺序改变、重复身份、关卡碰撞、整批撤回与相连房间的排版。
+
+Tiled 的[折线顶点](https://doc.mapeditor.org/en/stable/reference/json-map-format/#point)使用相对物件原点的坐标。ProjectUltra 把路线编号与路点序号分开保存。平移或拖动折线能修改行走轨迹，转身、等待与发出信号的时机仍属于原来的站点。用 Tiled 1.12.2 分别直接重存和经 TMX 转回 TMJ，验证单点、负位移和到站标记可同时保留。[路线交换测试](../tests/tiled-lines.test.mjs)还覆盖重复路线、越界、旧图与满载地图。

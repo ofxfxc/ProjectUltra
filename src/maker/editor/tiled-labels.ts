@@ -13,6 +13,21 @@ export const tiledLabels = {
     'The room property identifies each room. Map arrangement only affects Tiled. Do not add or delete anchors. Edit interactions, links, attachments, dialogue and sprites in Pocket Stage.',
     'room で部屋を照合します。配置は Tiled 用。anchors の追加・削除は行わず、物の操作・移動先・飾り・セリフ・画像は創作ページで編集してください。',
   ],
+  'tmj.pathNote': [
+    'paths 层可平移整条路线，或用编辑多边形工具拖动顶点。保留 key、路点数量与顺序。到站动作和标记只在创作页编辑。',
+    'In paths, move a whole route or drag its vertices with Edit Polygons. Keep each key and the number and order of stops. Edit arrival actions and cues in Pocket Stage.',
+    'paths で経路を移動し、ポリゴン編集で頂点を動かせます。key と頂点の数や順序は変えないでください。到着時の動作や合図は創作ページで編集します。',
+  ],
+  'tmj.worldSize': [
+    '地图册中的每份 TMJ 须小于 1 MiB。',
+    'Each atlas TMJ must be under 1 MiB.',
+    'マップ集の各 TMJ は1 MiB 未満にしてください。',
+  ],
+  'tmj.paths': [
+    '检查 paths 的 key、顶点数和坐标。',
+    'Check the keys, stop counts and coordinates in paths.',
+    'paths の key、頂点数と座標を確認してください。',
+  ],
   'tmj.batch': [
     '请从地图册选择不同房间的 TMJ。',
     'Choose a different atlas TMJ per room.',

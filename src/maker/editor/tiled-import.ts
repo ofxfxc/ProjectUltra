@@ -1,7 +1,7 @@
 /** @file 一次读入多张 Tiled 地图。逐份核对房间、图层、物件身份和出生点，全部成功才进入历史。 */
 import type { Point } from '../../engine/index.ts'
 import { district, maxRooms, type Atlas, type District } from '../project/atlas.ts'
-import { openFoot } from '../project/ground.ts'
+import { openFoot, patchKeys } from '../project/ground.ts'
 import {
   targets,
   travelLimits,
@@ -13,33 +13,10 @@ import { readPieces } from '../project/pieces.ts'
 import { anchors, worldFormat } from './tiled-world.ts'
 import { FloorFormatError, fromTiled } from './tiled-floor.ts'
 
-type Row = Record<string, unknown>
-type Reason = 'anchors' | 'batch' | 'unknownMap' | 'conflict'
-type Focus = { id: string; object?: string; actor?: Target }
-export class WorldFormatError extends RangeError {
-  readonly key: Reason
-  readonly location: string
-  readonly focus?: Focus
-  constructor(key: Reason, location = '', focus?: Focus) {
-    super(key + ' ' + location)
-    this.key = key
-    this.location = location
-    this.focus = focus
-  }
-}
-function check(ok: unknown, key: Reason, at = ''): asserts ok {
-  if (!ok) throw new WorldFormatError(key, at)
-}
-function record(x: unknown): Row {
-  check(x && typeof x === 'object' && !Array.isArray(x), 'batch')
-  return x as Row
-}
-function field(o: Row, k: string) {
-  check(Array.isArray(o.properties), 'batch')
-  const matched = o.properties.filter((p) => p?.name === k)
-  check(matched.length === 1 && typeof matched[0].value === 'string', 'batch', k)
-  return matched[0].value as string
-}
+import { WorldFormatError, check, field, record, type Row, type Focus } from './tiled-format.ts'
+import { readLines } from './tiled-lines.ts'
+export { WorldFormatError } from './tiled-format.ts'
+
 function readMarkers(layer: Row, d: District, id: string) {
   const required = anchors(d)
   const found = new Map<string, Point>()
@@ -93,7 +70,7 @@ function conflict(id: string, page: District, map: Placement, reason: string): F
   }
   return object ? { id, object } : { id, actor }
 }
-type Change = { id: string; map: District['map']; points: Map<string, Point> }
+type Change = { id: string; map: District['map']; points: Map<string, Point>; paths?: District['paths'] }
 /** @brief 只读校验；不读取文件引用，不创建新房间，也不允许输入修改剧情内容。 */
 export async function checkMaps(d: Atlas, inputs: readonly unknown[]) {
   check(inputs.length > 0 && inputs.length <= maxRooms, 'batch')
@@ -107,18 +84,21 @@ export async function checkMaps(d: Atlas, inputs: readonly unknown[]) {
     roster.add(id)
     const page = district(d, id)
     check(page?.map.ground, 'unknownMap', id)
-    check(Array.isArray(source.layers) && source.layers.length < 24, 'batch', id)
+    // 每张条件图层加上基础地面、踏板、锚点和路线。多一层时仍能准确诊断重复的层名。
+    check(Array.isArray(source.layers) && source.layers.length <= patchKeys.length + 5, 'batch', id)
     const layers = source.layers.map(record)
     const markers = layers.filter((l) => l.name === 'anchors')
     check(markers.length === 1, 'anchors', id)
     const points = readMarkers(markers[0], page, id)
-    const ground = await fromTiled({ ...source, layers: layers.filter((l) => l !== markers[0]) }).catch(
-      (e) => {
-        if (e instanceof FloorFormatError)
-          throw new FloorFormatError(e.key, [id, e.location].filter(Boolean).join(' · '))
-        throw e
-      },
-    )
+    const paths = readLines(source, layers, page, id)
+    const ground = await fromTiled({
+      ...source,
+      layers: layers.filter((l) => l !== markers[0] && l.name !== 'paths'),
+    }).catch((e) => {
+      if (e instanceof FloorFormatError)
+        throw new FloorFormatError(e.key, [id, e.location].filter(Boolean).join(' · '))
+      throw e
+    })
     const next = { ...page.map, ground }
     for (const key of targets) if (points.has(key)) next[key] = points.get(key)!
     try {
@@ -127,7 +107,7 @@ export async function checkMaps(d: Atlas, inputs: readonly unknown[]) {
         (page.pieces ?? []).map((p) => ({ ...p, ...points.get(p.id) })),
         map,
       )
-      edits.push({ id, map, points })
+      edits.push({ id, map, points, ...(paths && { paths }) })
     } catch (e) {
       const reason = e instanceof Error ? e.message : ''
       const at = conflict(id, page, next, reason)
@@ -142,9 +122,10 @@ export async function checkMaps(d: Atlas, inputs: readonly unknown[]) {
 
 /** @brief 只写地面与绝对坐标。即使 Tiled 改了对象名，原作对白、连线、天气与画稿也完整保留。 */
 export function applyMaps(d: Atlas, edits: readonly Change[]) {
-  for (const { id, map, points } of edits) {
+  for (const { id, map, points, paths } of edits) {
     const page = district(d, id)!
     page.map = map
+    if (paths) page.paths = paths
     for (const p of page.pieces ?? []) {
       const at = points.get(p.id)
       if (at) Object.assign(p, at)
