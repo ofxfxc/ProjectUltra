@@ -9,6 +9,8 @@ export interface InventoryOptions {
   storage?: number
   /** @brief 满载时默认尝试把多出来的部分寄存。refuse 仍可手动存取。 */
   overflow?: 'store' | 'refuse'
+  /** @brief 内置寄存入口，默认背包。point 在存档点开放，custom 由剧情主动打开。 */
+  access?: 'menu' | 'point' | 'custom'
 }
 /** @brief 物品入账去向。仅不可重试的剧情发放会把超出容量的部分记在待领栏。 */
 export interface ItemPlacement {
@@ -26,6 +28,8 @@ export interface Space {
 }
 /** @brief 查看与操作队伍库存。查询无副作用，寄存和取出受 campaign:before 控制。 */
 export interface ItemStock {
+  /** @brief 内置界面的寄存入口。脚本仍可另行开放。 */
+  readonly access: 'menu' | 'point' | 'custom'
   readonly pocket: Space
   readonly storage: Space
   /** @brief 安全读取指定物品的寄存数量。 */
@@ -42,9 +46,11 @@ export interface ItemStock {
   pending(item: number): number
   /** @brief 补领指定件数到随身栏。受交易拦截器控制，失败时保留全部待领数量。 */
   collect(item: number, amount?: number): boolean
+  /** @brief 在剧情中交出指定件数，不触发治疗。允许重要物品，不能直接从寄存或待领扣除。 */
+  give(item: number, amount?: number): boolean
 }
 type Move = 'deposit' | 'withdraw' | 'collect'
-type Transfer = (kind: Move, item: number, count: number, commit: () => boolean) => boolean
+type Transfer = (kind: Move | 'give', item: number, count: number, commit: () => boolean) => boolean
 const valid = (v: number) => Number.isSafeInteger(v) && v >= 0
 const max = Number.MAX_SAFE_INTEGER
 const view = (used: number, capacity?: number): Space =>
@@ -67,17 +73,21 @@ export class StockLedger {
     this.rules = Object.freeze({
       pocket: policy?.pocket,
       storage: policy?.storage === undefined ? 0 : policy.storage,
+      access: policy?.access === undefined ? 'menu' : policy.access,
       overflow: policy?.overflow === undefined ? 'store' : policy.overflow,
     })
     const { pocket, storage, overflow } = this.rules
     if (
       (pocket !== undefined && !valid(pocket)) ||
+      !['menu', 'point', 'custom'].includes(this.rules.access ?? '') ||
       (storage !== undefined && !valid(storage)) ||
       (overflow !== 'store' && overflow !== 'refuse')
     )
       throw new RangeError('背包容量或溢出规则无效')
     const book = this
     this.access = Object.freeze({
+      access: this.rules.access ?? 'menu',
+      give: (item: number, amount = 1) => book.give(item, amount, transfer),
       get pocket() {
         return book.usage('pocket')
       },
@@ -152,6 +162,15 @@ export class StockLedger {
     this.bag[item].count += pocket
     this.reserve[item] += storage
     return true
+  }
+  private give(item: number, n: number, transfer: Transfer) {
+    const row = this.entry(item)
+    if (!row || !valid(n) || !n || !valid(row.count) || row.count < n) return false
+    return transfer('give', item, n, () => {
+      if (row !== this.entry(item) || !valid(row.count) || row.count < n) return false
+      row.count -= n
+      return true
+    })
   }
   private move(kind: Move, item: number, n: number, transfer: Transfer) {
     const row = this.entry(item)

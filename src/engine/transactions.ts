@@ -25,7 +25,7 @@ export type Transaction = Readonly<
   | { kind: 'use'; item: number; hero: number }
   | { kind: 'equip' | 'unequip'; hero: number; gear: number; slot: Slot; previous?: number }
   | { kind: 'reward'; reward: Readonly<Reward>; placement?: ItemPlacement }
-  | { kind: 'deposit' | 'withdraw' | 'collect'; item: number; count: number }
+  | { kind: 'deposit' | 'withdraw' | 'collect' | 'give'; item: number; count: number }
 >
 
 /** @brief before 可否决整个请求，after 只在真正扣款或修改资源后派发一次。target 为 kind。 */

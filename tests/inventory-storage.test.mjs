@@ -284,3 +284,20 @@ test('拒绝伪造的待领数据，关键物品不进入待领清单，保留�
     assert.deepEqual(save(g), current)
   }
 })
+
+test('交付从随身栏按件扣除。可交重要物品，可被剧情否决，不会动用寄存，不触发治疗', () => {
+  const g = new Game(port())
+  assert.equal(g.stock.access, 'menu')
+  assert.ok(g.stock.deposit(1))
+  assert.ok(!g.stock.give(1))
+  const stop = g.scope.on('campaign:before', (e) => e.cancel(), { target: 'give' })
+  assert.ok(!g.stock.give(0))
+  stop()
+  assert.ok(g.stock.give(0))
+  assert.ok(!g.stock.give(0))
+  assert.ok(!g.stock.give(1, 0))
+  assert.equal(g.stock.count(0), 0)
+  assert.equal(g.stock.stored(1), 1)
+  assert.equal(g.party[0].hp, 2)
+  assert.throws(() => new Game(port({ inventory: { access: 'all' } })), RangeError)
+})
