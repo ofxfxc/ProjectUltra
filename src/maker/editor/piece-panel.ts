@@ -204,6 +204,12 @@ export class PiecePanel {
     el('piece-preview').hidden = !chosen && !s.page.map.ground
     this.state()
     if (!chosen) return
+    button('piece-move').hidden = !!chosen.pin
+    const path = s.page.paths?.find((p) => p.id === chosen.motion?.path)
+    setText(
+      el('piece-mobile'),
+      path ? path.title.trim() || path.id : tr(chosen.motion ? 'move.mobile' : 'move.static'),
+    )
     const names = pieces.map(
       (p, i) =>
         i +

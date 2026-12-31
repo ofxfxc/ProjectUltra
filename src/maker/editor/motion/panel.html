@@ -1,0 +1,108 @@
+<dialog id="move-dialog" aria-labelledby="move-title">
+  <header class="move-head">
+    <div>
+      <small id="move-room"></small>
+      <h2 id="move-title" data-t="move.title"></h2>
+    </div>
+    <div class="move-row">
+      <button id="move-undo" data-hint="undo">
+        <svg viewBox="0 0 20 20"><path d="M7 4 2 9l5 5M2 9h10q5 0 5 6" /></svg>
+      </button>
+      <button id="move-redo" data-hint="redo">
+        <svg viewBox="0 0 20 20"><path d="m13 4 5 5-5 5m5-5H8q-5 0-5 6" /></svg>
+      </button>
+    </div>
+    <button id="move-cancel" data-t="talk.cancel"></button>
+    <button id="move-apply" class="primary" data-t="lens.apply"></button>
+  </header>
+  <div id="move-error" hidden role="alert"></div>
+  <div class="move-work">
+    <div class="move-space">
+      <div class="move-row move-top">
+        <select id="move-path" data-hint="move.path"></select>
+        <button id="move-add" data-t="move.add"></button>
+        <button id="move-copy" data-t="copy"></button>
+        <button id="move-delete" data-t="remove"></button>
+        <small id="move-total"></small>
+      </div>
+      <div class="move-map">
+        <canvas id="move-stage" width="768" height="432" data-hint="move.canvas" tabindex="0"></canvas>
+        <div id="move-trace" hidden></div>
+      </div>
+      <div class="move-row move-controls">
+        <select id="move-mode" data-hint="chart.play">
+          <option value="solo" data-t="move.solo"></option>
+          <option value="all" data-t="move.all"></option>
+        </select>
+        <button id="move-play" data-t="chart.play"></button>
+        <button id="move-step" data-hint="chart.forward">
+          <svg viewBox="0 0 20 20"><path d="m4 4 8 6-8 6zM16 4v12" /></svg>
+        </button>
+        <button id="move-reset" data-hint="move.restart">
+          <svg viewBox="0 0 20 20"><path d="M2 3v6h6M3 8a7 7 0 1 1 .6 6" /></svg>
+        </button>
+        <output id="move-distance" data-hint="move.summary"></output>
+      </div>
+      <div class="move-row move-checks">
+        <label>
+          <input type="checkbox" id="move-snap" />
+          <span data-t="move.guides"></span>
+        </label>
+        <label>
+          <input type="checkbox" checked id="move-ink" />
+          <span data-t="move.ink"></span>
+        </label>
+        <label>
+          <input type="checkbox" id="move-lens" />
+          <span data-t="move.lens"></span>
+        </label>
+      </div>
+      <small id="move-note"></small>
+      <div class="move-row move-strip">
+        <h3 data-t="move.point"></h3>
+        <small id="move-stops"></small>
+        <button id="move-append" data-t="move.append"></button>
+        <button id="move-clone" data-t="copy"></button>
+        <button id="move-left" data-hint="lens.left">←</button>
+        <button id="move-right" data-hint="lens.right">→</button>
+        <button id="move-cut" data-t="remove"></button>
+      </div>
+      <div id="move-order" role="group" data-hint="move.point"></div>
+    </div>
+    <div class="move-settings">
+      <section>
+        <div class="move-row">
+          <h3 data-t="move.actor"></h3>
+          <select id="move-person" data-hint="move.costume"></select>
+          <button id="move-cast" data-t="move.new"></button>
+        </div>
+        <small id="move-empty" data-t="move.none"></small>
+        <select id="move-actor" data-hint="move.actor"></select>
+        <div id="move-mobile" class="move-form"></div>
+        <div id="move-first" class="move-form"></div>
+        <details id="move-watch">
+          <summary data-t="move.vision"></summary>
+          <div class="move-form" id="move-alarm"></div>
+          <small data-t="move.tip"></small>
+        </details>
+      </section>
+      <section id="move-plan">
+        <div class="move-row">
+          <h3 data-t="move.path"></h3>
+          <button id="move-bind" data-t="move.bind"></button>
+        </div>
+        <div class="move-form" id="move-fields"></div>
+        <small id="move-users"></small>
+        <small id="move-references"></small>
+      </section>
+      <section id="move-stop">
+        <div class="move-row">
+          <h3 data-t="move.point"></h3>
+          <b id="move-index"></b>
+        </div>
+        <div id="move-point" class="move-form"></div>
+        <small data-t="move.cueHelp"></small>
+      </section>
+    </div>
+  </div>
+</dialog>

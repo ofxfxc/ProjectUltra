@@ -6,6 +6,7 @@ import { facings, homeId } from '../project/route.ts'
 import { maxPieces } from '../project/pieces.ts'
 import { addRoom, eraseRoom, network, setGuide, type BuildRoom } from './rooms.ts'
 import { roomOptions } from './room-options.ts'
+import { motionPanel } from './motion/panel.ts'
 import { logicPanel } from './logic/panel.ts'
 import { lensPanel } from './lens/panel.ts'
 import { climatePanel } from './climate-panel.ts'
@@ -110,6 +111,7 @@ export function roomPanel(s: Session) {
   const climate = climatePanel(s)
   const lens = lensPanel(s)
   const logic = logicPanel(s)
+  const motion = motionPanel(s)
   let last = s.draft,
     lastId = ''
   function message(key: 'room.noSpot' | 'room.failed' | 'room.full') {
@@ -131,6 +133,7 @@ export function roomPanel(s: Session) {
     climate()
     lens()
     logic()
+    motion()
     wireCount(s)
     setText(el('room-title'), s.tr('room.place') + ' · ' + tag)
     setText(el('room-hint'), count + ' / ' + maxRooms + ' · ' + s.tr(full ? 'room.full' : 'room.hint'))

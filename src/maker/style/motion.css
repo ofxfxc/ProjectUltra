@@ -1,0 +1,346 @@
+/* 路线窗口。宽屏同时展示地图与路点。窄屏优先保留地图输入和单列滚动。 */
+#move-open,
+#piece-move {
+  justify-content: space-between;
+}
+#piece-mobile {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+#piece-move svg,
+#move-dialog svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#move-dialog {
+  width: min(1220px, 97vw);
+  height: min(890px, 96dvh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  color: var(--ink);
+  background: #10111e;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+#move-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.move-head,
+.move-row,
+.move-checks label,
+#move-dialog .logic-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.move-head,
+.move-row {
+  flex-wrap: wrap;
+}
+.move-head {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--edge);
+  background: #151725;
+}
+.move-head > div:first-child {
+  margin-right: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#move-dialog h2,
+#move-dialog h3 {
+  margin: 0;
+  line-height: 1.25;
+  font-size: 16px;
+  font-weight: 650;
+}
+#move-dialog h2 {
+  font-size: 20px;
+}
+#move-dialog small,
+#move-dialog label > span {
+  display: block;
+  color: #bebfd9;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+#move-room {
+  max-width: min(50vw, 480px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#move-dialog :is(button, input, select) {
+  min-height: 35px;
+  min-width: 0;
+  line-height: 1.32;
+  font-size: 14px;
+  padding: 6px 9px;
+}
+#move-dialog :is(select, input):not([type='checkbox']) {
+  width: 100%;
+}
+#move-dialog input[type='checkbox'] {
+  min-height: 0;
+  flex-shrink: 0;
+}
+#move-dialog button {
+  overflow-wrap: anywhere;
+}
+#move-dialog button:has(svg) {
+  padding-block: 4px;
+}
+#move-dialog :is(button[aria-pressed='true'], button[aria-current='true']) {
+  color: var(--a);
+  border-color: #4ddac7;
+  background: #103335;
+}
+#move-dialog input[aria-invalid='true'],
+#move-order button[data-blocked='true'] {
+  border-color: var(--pink);
+}
+#move-dialog .logic-check {
+  cursor: pointer;
+  align-self: center;
+  min-height: 32px;
+}
+#move-dialog .logic-check > span {
+  color: var(--ink);
+}
+.move-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 31%);
+  min-height: 0;
+  flex: 1;
+}
+.move-space,
+.move-settings {
+  overflow: auto;
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+.move-space {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 20px;
+}
+.move-space > * {
+  flex-shrink: 0;
+}
+.move-top select,
+#move-dialog #move-person {
+  flex: 1 1 105px;
+}
+.move-map {
+  background: #080912;
+  box-shadow: 0 0 0 1px var(--edge);
+  position: relative;
+}
+#move-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  touch-action: none;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+#move-stage:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+#move-stage[data-play='true'] {
+  cursor: default;
+}
+#move-trace {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 5px 9px;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  color: #ffe7a3;
+  background: #0c091ee3;
+  font-size: 13px;
+  pointer-events: none;
+}
+#move-dialog #move-mode {
+  width: auto;
+  max-width: 50%;
+}
+#move-distance {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--a);
+  overflow-wrap: anywhere;
+}
+#move-distance[data-blocked='true'],
+#move-dialog #move-references,
+#move-error {
+  color: var(--pink);
+}
+#move-error {
+  padding: 6px 18px;
+  overflow-wrap: anywhere;
+}
+.move-checks {
+  gap: 5px 18px;
+}
+.move-checks label {
+  cursor: pointer;
+}
+.move-strip {
+  border-top: 1px solid var(--edge);
+  padding-top: 11px;
+}
+#move-stops {
+  margin-right: auto;
+}
+#move-order {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#move-order button {
+  display: grid;
+  text-align: left;
+  gap: 3px;
+  min-width: 130px;
+  max-width: 162px;
+  white-space: nowrap;
+  justify-content: start;
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+#move-order small {
+  font-size: 12px;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.move-settings {
+  border-left: 1px solid var(--edge);
+  background: #141525;
+}
+.move-settings section {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.move-settings summary {
+  color: var(--a);
+  padding-block: 5px;
+  cursor: pointer;
+}
+.move-settings .move-row > h3 {
+  margin-right: auto !important;
+}
+.move-form {
+  display: grid;
+  align-items: end;
+  gap: 9px 11px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.move-form label {
+  min-width: 0;
+}
+.move-form .wide {
+  grid-column: 1/-1;
+}
+.move-form label:not(.logic-check) > span {
+  margin-bottom: 4px;
+}
+#move-index {
+  color: var(--b);
+}
+#move-alarm {
+  margin-block: 6px;
+}
+#move-alarm .logic-check {
+  grid-column: 1/-1;
+}
+.move-form:empty {
+  display: none;
+}
+@media (max-width: 865px) {
+  .move-work {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .move-space,
+  .move-settings {
+    overflow: visible;
+    padding: 12px;
+    gap: 9px;
+  }
+  .move-settings {
+    padding: 0;
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+  .move-settings section {
+    padding: 12px;
+  }
+  .move-head {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 560px) {
+  .move-head > div:first-child {
+    width: 100%;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #move-dialog h2 {
+    font-size: 16px;
+  }
+  #move-dialog :is(select, input) {
+    font-size: 16px;
+  }
+  .move-row,
+  .move-head {
+    gap: 6px;
+  }
+  .move-top select {
+    flex-basis: 100%;
+  }
+  .move-head .move-row {
+    margin-right: auto;
+  }
+  #move-room {
+    max-width: 42%;
+  }
+  #move-dialog .move-head button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .move-strip h3 {
+    flex: 1 0 70%;
+  }
+  #move-stops {
+    margin-right: 0;
+  }
+  #move-distance {
+    font-size: 12px;
+  }
+}
