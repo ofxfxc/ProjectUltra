@@ -35,7 +35,7 @@ export function costumeFrame(place: SpriteView['place'] | 'npc' | 'walker') {
 }
 
 /** @brief 带朝向的动作优先。缺少横向单侧动作时尝试镜像另一侧。每个跟随者都用自己的步行时钟。 */
-export function walkingPoses(actor: Readonly<Actor>): SpriteRequest[] {
+export function walkingPoses(actor: Readonly<Actor>, speaking = false): SpriteRequest[] {
   const poses: SpriteRequest[] = []
   const dir = actor.dir
   const other = dir === 'left' ? 'right' : dir === 'right' ? 'left' : undefined
@@ -48,7 +48,8 @@ export function walkingPoses(actor: Readonly<Actor>): SpriteRequest[] {
     if (other) poses.push({ name: action + '.' + other, ...clock, mirror: true })
     poses.push({ name: action, ...clock })
   }
-  if (actor.walk >= 0) {
+  if (speaking) add('speak')
+  else if (actor.walk >= 0) {
     if (actor.running) add('run', actor.walk)
     add('walk', actor.walk * (actor.running ? 1.55 : 1))
   }

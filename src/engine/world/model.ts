@@ -138,6 +138,8 @@ export interface Pursuit {
 /** @brief NPC 移动路线。首尾自动连接到出生点。仅配置 chase 时原地守望。 */
 export interface Patrol {
   facing?: Direction
+  /** @brief 交谈时角色的外观朝向。默认保持当前方向，不改变警戒视野和行程。 */
+  talk?: 'hero' | 'keep' | Direction
   waypoints?: readonly Point[]
   speed?: number
   pause?: number

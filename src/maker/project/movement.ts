@@ -9,6 +9,7 @@ import { integer, object, pick, valid } from './schema.ts'
 export const courseLimit = 32
 export const stopLimit = 64
 export const courseEnds = ['stay', 'bounce', 'loop', 'patrol'] as const satisfies readonly NpcFinish[]
+export const talkFacings = ['hero', 'keep', ...facings] as const
 export const stopFacings = ['keep', ...facings] as const
 export const motionRange = {
   speed: [1, 960],
@@ -42,6 +43,7 @@ export type Watch = Record<
 /** @brief 朝向、常速、进场路线与主动警戒分别配置。追上后是否互动沿用物件的按键或接触方式。 */
 export interface Movement {
   dir: Direction
+  talk?: (typeof talkFacings)[number]
   speed: number
   path?: string
   chase?: Watch
@@ -101,6 +103,7 @@ export function readMotion(raw: unknown, key: string): Movement {
   const m = object(raw, key)
   return {
     dir: pick(facings, m.dir, key + '.dir'),
+    ...(m.talk !== undefined ? { talk: pick(talkFacings, m.talk, key + '.talk') } : {}),
     speed: integer(m.speed, motionRange.speed, key + '.speed'),
     ...(m.path !== undefined ? { path: pathName(m.path, key + '.path') } : {}),
     ...(m.chase !== undefined ? { chase: alarm(m.chase, key + '.chase') } : {}),
@@ -150,8 +153,8 @@ export function readPaths(raw: unknown, map: Placement): Course[] {
 }
 
 /** @brief 移动不隐式增加接触。只有物件明确设为接触时才有触发半径。 */
-export function patrol({ dir, speed, chase }: Movement): Patrol {
-  const base = { facing: dir, speed }
+export function patrol({ dir, speed, chase, talk = 'hero' }: Movement): Patrol {
+  const base = { facing: dir, speed, talk }
   if (!chase) return base
   const { alert, memory, grace, acceleration, fov, radius } = chase
   return {

@@ -49,7 +49,11 @@ function validate(n: NPC, room: Room, s: Patrol) {
   if (
     !valid(room, n) ||
     (c?.contact !== undefined && typeof c.contact !== 'boolean') ||
-    (s.facing !== undefined && !Object.hasOwn(sight, s.facing)) ||
+    (s.facing !== undefined && (typeof s.facing !== 'string' || !Object.hasOwn(sight, s.facing))) ||
+    (s.talk !== undefined &&
+      s.talk !== 'hero' &&
+      s.talk !== 'keep' &&
+      (typeof s.talk !== 'string' || !Object.hasOwn(sight, s.talk))) ||
     s.waypoints?.some((p) => !valid(room, p)) ||
     positive.some((x) => x !== undefined && (!Number.isFinite(x) || x <= 0)) ||
     nonnegative.some((x) => x !== undefined && (!Number.isFinite(x) || x < 0)) ||

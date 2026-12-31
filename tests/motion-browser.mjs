@@ -45,6 +45,8 @@ export async function authorMotion(p, shot = async () => {}) {
   await hit('move-cast')
   await hit('move-add')
   const first = await val('move-actor')
+  assert.equal(await val('move-actor-talk'), 'hero')
+  await set('move-actor-talk', 'up')
   assert.equal(await val('move-entry-path'), 'path-1')
   const at = [+(await val('move-stop-x')), +(await val('move-stop-y'))]
   await hit('move-snap')
@@ -113,6 +115,7 @@ export async function authorMotion(p, shot = async () => {}) {
   const d = await data()
   assert.equal(d.paths.length, 2)
   assert.equal(d.pieces[0].motion.path, 'path-1')
+  assert.equal(d.pieces[0].motion.talk, 'up')
   assert.equal(d.pieces[1].motion.path, undefined)
   assert.ok(d.art.bindings['portrait/' + second])
   await set('piece-list', second)

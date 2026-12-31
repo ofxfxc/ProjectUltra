@@ -22,7 +22,7 @@ import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
 import { base as defaultBody, checkBody } from './world/body.ts'
-import { checkInteraction } from './world/terrain.ts'
+import { checkInteraction, facing } from './world/terrain.ts'
 import type { NpcCommand } from './world/itinerary.ts'
 import { npcStatus } from './world/journey.ts'
 import type { AgentSave, SignalSink } from './world/pursuit.ts'
@@ -365,6 +365,17 @@ export class World {
   /** @brief 按 NPC 的 ID 读取实时位置、朝向、路径索引和警觉状态。 */
   agent(id: string) {
     return this.patrols.read(id)
+  }
+  /** @brief 给立绘、挂件和自绘图层使用的朝向。交谈结束后恢复原姿势，警戒仍按真实朝向判断。 */
+  npcFacing(npc: NPC): Direction | undefined {
+    const a = this.agent(npc.id)
+    const dir = a?.dir ?? npc.patrol?.facing
+    const talk = npc.patrol?.talk
+    if (npc.id !== this.interlocutor || !talk || talk === 'keep') return dir
+    if (talk !== 'hero') return talk
+    const dx = this.hero.x - (a ?? npc).x,
+      dy = this.hero.y - (a ?? npc).y
+    return dx || dy ? facing(dx, dy) : dir
   }
 
   /** @brief 给有 patrol 的角色安排一段路线、持续跟随、停步或恢复巡逻。npc:drive 仍可单步接管。 */

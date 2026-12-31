@@ -11,6 +11,8 @@ export const motionWords = {
   ],
   'move.mobile': ['允许移动', 'Enable movement', '移動可'],
   'move.static': ['静止', 'Fixed', '固定'],
+  'move.talk': ['交谈朝向', 'During dialogue', '会話中の向き'],
+  'move.turn': ['看向玩家', 'Face player', '主人公を見る'],
   'move.face': ['起始朝向', 'Facing', '初期の向き'],
   'move.first': ['进场路线', 'Entry route', '入場時の経路'],
   'move.notset': ['等事件指令', 'Await orders', '指示を待つ'],

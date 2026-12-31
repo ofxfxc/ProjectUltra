@@ -52,12 +52,17 @@ function mapCostume(view: Extract<CostumeView, WorldView & { place: 'walker' | '
   const { npc } = view,
     w = game.world
   const actor = w.agent(npc.id)
-  const poses = actor ? walkingPoses(actor) : [{ name: 'idle' }]
-  if (actor) {
+  const speaking = npc.id === w.interlocutor
+  const poses = actor
+    ? speaking
+      ? walkingPoses({ ...actor, dir: w.npcFacing(npc) ?? actor.dir }, true)
+      : walkingPoses(actor)
+    : [{ name: 'idle' }]
+  if (actor && !speaking) {
     const { walkPixels, runPixels } = actor
     poses.unshift(actor.walk >= 0 ? { name: actor.state, walkPixels, runPixels } : { name: actor.state })
   }
-  if (npc.id === w.interlocutor) poses.unshift({ name: 'speak' })
+  if (speaking && !actor) poses.unshift({ name: 'speak' })
   const slots = ['npc/' + npc.id]
   if (npc.prefab) slots.push('prefab/' + npc.prefab)
   for (const tag of npc.tags ?? []) slots.push('tag/' + tag)

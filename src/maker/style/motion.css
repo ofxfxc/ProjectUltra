@@ -272,6 +272,7 @@
 #move-alarm {
   margin-block: 6px;
 }
+#move-mobile .logic-check,
 #move-alarm .logic-check {
   grid-column: 1/-1;
 }

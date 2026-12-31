@@ -65,7 +65,7 @@ export function attachments(d: Atlas): Plugin {
             bindAttachment(scope, 'npc', {
               locate: ({ npc, time }) => {
                 if (npc.id !== pin.to || !prop.active()) return
-                return pinPose(pin, time, world.agent(npc.id)?.dir ?? npc.patrol?.facing)
+                return pinPose(pin, time, world.npcFacing(npc))
               },
               draw: prop.draw,
             })

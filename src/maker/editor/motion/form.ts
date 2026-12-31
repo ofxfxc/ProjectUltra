@@ -5,7 +5,14 @@ import { Controls } from '../logic/controls.ts'
 import { messageName, nameLimit } from '../../project/logic/topics.ts'
 import { facings } from '../../project/route.ts'
 import { travelLimits } from '../../project/placement.ts'
-import { newWatch, courseEnds, stopFacings, motionRange, type Watch } from '../../project/movement.ts'
+import {
+  newWatch,
+  courseEnds,
+  stopFacings,
+  talkFacings,
+  motionRange,
+  type Watch,
+} from '../../project/movement.ts'
 import { actorName } from '../actor-name.ts'
 import { roomOptions } from '../room-options.ts'
 import type { RouteBook } from './book.ts'
@@ -113,6 +120,17 @@ export function settings(s: Session, b: RouteBook, refresh: Repaint) {
       (v) => tr(`door.${v}`),
       (dir) => {
         b.changeMotion((next) => (next.dir = dir))
+        refresh()
+      },
+    )
+    head.select(
+      'talk',
+      tr('move.talk'),
+      talkFacings,
+      m.talk ?? 'hero',
+      (v) => (v === 'hero' ? tr('move.turn') : v === 'keep' ? tr('logic.keep') : tr(`door.${v}`)),
+      (talk) => {
+        b.changeMotion((next) => (next.talk = talk))
         refresh()
       },
     )
