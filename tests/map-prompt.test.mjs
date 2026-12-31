@@ -123,3 +123,31 @@ test('宽幅图集和斜面投影都能排除提示区域，手动坐标仍然�
   })
   g.dispose()
 })
+
+test('提示可对齐当前动作或实际投影，不受同图集其他长条物件的空白影响', async () => {
+  const { sidingKit } = await import('../src/maker/art/rail/siding.ts')
+  const { focusArt } = await import('../src/kit/focus-art.ts')
+  const { npcCostume } = await import('../src/player/index.ts')
+  const d = bowlOfMoonlight()
+  d.art = {
+    format: 'ultra.art/1',
+    sources: [{ id: 'kit', name: 'Gear', asset: sidingKit() }],
+    bindings: { 'npc/prop-market': { source: 'kit', scale: 2 } },
+  }
+  const g = new Game(makeGame(d))
+  const npc = g.world.nearby,
+    foot = { x: 128, y: 260 }
+  assert.equal(npc.id, 'prop-market')
+  const full = focusArt(g, npc, foot)
+  const bench = focusArt(g, npc, foot, undefined, 'clip')
+  assert.ok(bench.y > full.y + 76)
+  const lamp = focusArt(g, npc, foot, undefined, 'clip', (n) => ({
+    ...npcCostume(g, n),
+    poses: [{ name: 'train' }],
+  }))
+  assert.ok(lamp.y < bench.y - 72)
+  const shown = { x: 83, y: 211, w: 91, h: 49 }
+  assert.deepEqual(focusArt(g, npc, foot, shown, 'visible'), shown)
+  assert.deepEqual(focusArt(g, npc, foot, undefined, 'visible'), bench)
+  g.dispose()
+})

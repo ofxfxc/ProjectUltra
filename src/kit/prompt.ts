@@ -1,5 +1,6 @@
 /** @file 地图交互提示。按显示字形测量，避开队伍和邻近 NPC，可独立替换排版或绘制。 */
 import type { Game, Interaction, NPC, Point, Rect } from '../engine/index.ts'
+import type { Costume } from '../player/costume.ts'
 import { focusArt } from './focus-art.ts'
 import { castBody } from './areas.ts'
 import { frame, type Ink } from '../player/paint.ts'
@@ -22,6 +23,10 @@ export interface PromptOptions {
   project?: (at: Point) => (Point & { scale?: number }) | undefined
   /** @brief 目标在屏幕上实际露出的区域。默认与图集包围盒合并，手写形状或投影物件也能留出空间。 */
   visible?: (npc: NPC) => Rect | undefined
+  /** @brief frame 预留整个图集画格，clip 按动作的可见范围，visible 优先采用屏幕实际所见，缺失时回退到 clip。 */
+  fit?: 'frame' | 'clip' | 'visible'
+  /** @brief 提供当前造型请求。可用 npcCostume 追加开关、姿势与动作别名。 */
+  costume?: (npc: NPC) => Costume
   key?: string
   name?: string
   size?: number
@@ -158,7 +163,7 @@ export function layoutPrompt(c: Ink, g: Game, options: PromptOptions = {}): Prom
   })
   const area =
     rules.promptX === undefined && rules.promptY === undefined
-      ? focusArt(g, npc, foot, options.visible?.(npc))
+      ? focusArt(g, npc, foot, options.visible?.(npc), options.fit, options.costume)
       : undefined
   const box = placePrompt(foot, rules, w, h, group, nearby, area)
   return {

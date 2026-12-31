@@ -239,6 +239,10 @@ export function mapHint(c: Ink, game: Game) {
 
 使用 `applyArt` 安装的目标会自动预留图集范围，包括位置偏移、缩放和镜像。斜视、透视场景还可以传 `visible: (npc) => field.visibleBounds(npc.id)`。`ProjectedField` 与 `PixelStage` 的 `visibleBounds(id)` 在当前帧的拾取缓冲上求出可见范围，完全被遮挡时返回 `undefined`。建议只在需要时查询选中对象。隐藏提示仍可用返回空值的 `project`。
 
+使用同一个大画格绘制大小不同的物件时，在 `drawPrompt` 或 `layoutPrompt` 中选择 `fit: 'clip'`。提示会避开当前动作的非透明并集。`fit: 'visible'` 优先采用 `visible` 返回的实际投影，投影不可用时回到动作范围。默认值 `frame` 会把整张画格和投影一起预留。手动设置的 `interaction.promptX` 或 `promptY` 优先于自动测量。
+
+制作页的地图已使用这两种适配。自定义地图可在 `costume` 回调中用 `npcCostume(game, npc, time)` 生成请求，追加物件开关对应的动作。第一个匹配的标签决定提示区域。需要自绘标记时，用 `spriteInkBounds(asset, sample.name, sample.options)` 取相对绘图锚点的矩形。
+
 无按键的界面可传 `key: ''`。自绘时传 `draw(ctx, layout, game)`，其中 `layout` 带有已排好的文字、字体、框和 NPC。只需位置数据可用 `layoutPrompt`，或在其他 768 × 432 场景用 `placePrompt` 并自行提供脚底坐标与避让区。自定义画面应与实际绑定的交互按键一致。
 
 用 `Project.prefabs` 声明模板，再以 `world.place` 创建实例。模板可以生成对白、标签、巡逻行为和接触规则。ID 在房间内唯一，允许替换原对象。`world.remove` 写入离场标记，`world.resetObject` 恢复原配置。自定义地图要为新物件提供绘图逻辑。

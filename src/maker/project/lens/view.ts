@@ -2,7 +2,7 @@
 import type { Game, Projection } from '../../../engine/index.ts'
 import { drawViewSwitch, layers, viewSwitch } from '../../../player/index.ts'
 import { drawPrompt, ProjectedField, type Cast, type Ink } from '../../../kit/index.ts'
-import { mapStamp } from '../costumes.ts'
+import { mapStamp, focusCostume } from '../costumes.ts'
 import { drawReceipts } from '../receipt.ts'
 import type { RoomLens } from './binding.ts'
 import { buildRelief, groundStamp, cutFloor } from './relief.ts'
@@ -76,6 +76,8 @@ export function paintField(
     ? undefined
     : drawPrompt(c, game, {
         project,
+        fit: 'visible',
+        costume: (npc) => focusCostume(game, npc, time),
         visible: (npc) => field.visibleBounds(npc.id),
         avoid: state.button ? [state.button.style] : [],
       })

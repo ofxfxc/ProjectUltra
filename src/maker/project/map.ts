@@ -1,4 +1,5 @@
 /** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
+import { focusCostume } from './costumes.ts'
 import { gestureAt } from './logic/acting.ts'
 import { lensIn } from './lens/binding.ts'
 import { paintField } from './lens/view.ts'
@@ -40,7 +41,7 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false, flat = f
     drawTerrain(c, g, t)
     drawPeople(c, g, t)
     weatherIn(g.world)?.draw(c)
-    if (!hidePrompt) drawPrompt(c, g)
+    if (!hidePrompt) drawPrompt(c, g, { fit: 'clip', costume: (npc) => focusCostume(g, npc, t) })
   }
   drawReveal(c, g)
 }

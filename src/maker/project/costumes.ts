@@ -1,8 +1,9 @@
 /** @file 把物件的信号与美术请求对接。只改变绘制，不更改碰撞、状态或掉落。 */
 import type { ArtBook } from '../../author/index.ts'
 import { walkerFrame, type CastItem, type LocalStamp } from '../../kit/index.ts'
-import type { Encounter, World, Plugin, GameBus, GameScope, NPC } from '../../engine/index.ts'
+import type { Game, Encounter, World, Plugin, GameBus, GameScope, NPC } from '../../engine/index.ts'
 import {
+  npcCostume,
   applyArt,
   layers,
   sampleSprite,
@@ -38,6 +39,14 @@ function fixturePoses(poses: Costume['poses'], world: World, npc: NPC) {
   poses.unshift({ name: active ? 'on' : 'off' })
   if (changed !== undefined)
     poses.unshift({ name: active ? 'turnOn' : 'turnOff', progress: changed / 0.4 })
+}
+
+/** @brief 纯排版查询，与绘制使用同一批开关、方向和动作选择。 */
+export function focusCostume(game: Game, npc: NPC, time: number) {
+  const pick = npcCostume(game, npc, time)
+  fixturePoses(pick.poses, game.world, npc)
+  directions.get(game.world)?.adapt(pick)
+  return pick
 }
 
 const painters = new WeakMap<GameBus, GameScope>()
