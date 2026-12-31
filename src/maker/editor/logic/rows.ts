@@ -116,8 +116,9 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     fields,
     s,
     item,
-    (data, group) => {
+    (data, group, focus) => {
       b.edit((r) => Object.assign(r[section][i], data), group)
+      if (focus) return ui.form(focus)
       if ('stock' in data) return ui.form()
       if (!action && 'actor' in data) ui.inspect(i, false)
       ui.preview()
@@ -142,6 +143,22 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
     percent.id = prefix + '-percent'
     group.append(play, slider, percent)
     box.append(group)
+  }
+  if (item.type === 'quantity') {
+    const assumptions = part('div', 'logic-assume')
+    const controls = fields.child(assumptions)
+    controls.tick('mock', tr('cargo.sim'), false, (on) => {
+      node.disabled = !on
+      if (on) node.dispatchEvent(new Event('input'))
+      else ui.assumed.delete(i)
+      ui.preview()
+    })
+    const node = controls.number('count', tr('goods.count'), 0, [0, Number.MAX_SAFE_INTEGER], (v) => {
+      if (!node.disabled) ui.assumed.set(i, v)
+      ui.preview()
+    })
+    node.disabled = true
+    box.append(assumptions)
   }
   if (item.type === 'heard') {
     const assumptions = part('div', 'logic-assume')

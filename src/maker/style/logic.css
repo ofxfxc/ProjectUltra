@@ -513,6 +513,9 @@
   #logic-room {
     flex-shrink: 1;
   }
+  .logic-row-head .logic-ref {
+    flex: 1 0 100%;
+  }
   .logic-box {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -587,4 +590,58 @@
   line-height: 1.5;
   margin-top: 6px;
   overflow-wrap: anywhere;
+}
+
+.cargo-recipe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 278px), 1fr));
+  gap: 8px;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.cargo-side {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 10px;
+  min-width: 0;
+}
+.cargo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--b);
+  flex-wrap: wrap;
+}
+.cargo-side:last-child .cargo-head {
+  color: var(--a);
+}
+.cargo-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 0.53fr) 34px;
+  align-items: end;
+  gap: 6px;
+}
+.cargo-line > *,
+.cargo-line input,
+.cargo-line select {
+  width: 100%;
+  min-width: 0;
+}
+#logic-dialog .cargo-line button {
+  min-width: 30px;
+  padding: 5px;
+  color: var(--pink);
+}
+@media (max-width: 410px) {
+  .cargo-line {
+    grid-template-columns: minmax(0, 1fr) 34px;
+  }
+  .cargo-line > label:first-child {
+    grid-column: 1/-1;
+  }
 }

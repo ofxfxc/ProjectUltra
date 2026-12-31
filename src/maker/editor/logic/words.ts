@@ -1,7 +1,9 @@
 /** @file 房间事件编辑器的本地化用语。 */
+import { cargoWords } from './cargo-words.ts'
 import { gestureWords } from './gesture-words.ts'
 export const logicWords = {
   ...gestureWords,
+  ...cargoWords,
   'logic.quantity': ['持有数量', 'Item or gear count', '所持数'],
   'logic.transfer': ['存取或使用物品', 'Move or use an item', 'アイテムの移動・使用'],
   'logic.exchange': ['交换物资', 'Exchange goods', '物資の交換'],
@@ -161,7 +163,7 @@ export const logicWords = {
   'logic.key.next': ['下一项', 'Next', '次へ'],
   'logic.minimum': ['至少', 'Minimum', '以上'],
   'logic.money': ['金币', 'Gold', 'ゴールド'],
-  'logic.bag': ['背包首格', 'First item', '所持品の先頭'],
+  'logic.bag': ['随身热茶（旧版）', 'Tea on hand (legacy)', '手持ちのお茶（旧版）'],
   'logic.leader': ['领队 HP', 'Leader HP', '先頭の HP'],
   'logic.ally': ['同伴 HP', 'Partner HP', '仲間の HP'],
   'logic.state.patrol': ['巡逻', 'Patrolling', '巡回中'],

@@ -110,6 +110,11 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     setText(result, tr(!r.enabled || lost.length ? 'logic.off' : pass ? 'logic.true' : 'logic.false'))
     for (const [n, row] of r.tests.entries()) {
       const status = el(`logic-test-${n}-result`)
+      if (row.type === 'quantity') {
+        // 重新排序和换类型会先切换地图选区，再挂载新表单。
+        const count = document.querySelector<HTMLInputElement>(`#logic-test-${n}-count`)
+        if (count?.disabled) count.value = String(frame.quantity(row))
+      }
       const on = condition(row, frame)
       status.dataset.pass = String(on)
       setText(status, (on ? '✓ ' : '· ') + tr(on ? 'logic.true' : 'logic.false'))

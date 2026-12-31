@@ -73,6 +73,12 @@ export class Sample {
       shot: this.shot,
       moving: this.moving,
       stock: this.stock,
+      quantity: (q) => {
+        const simulated = assumed?.get(tests.indexOf(q))
+        if (simulated !== undefined && Number.isSafeInteger(simulated) && simulated >= 0)
+          return simulated
+        return q.product === 'tea' && q.place === 'pocket' ? this.stock.bag : frame.quantity(q)
+      },
       patrol: (id) => (state && id === 'stray' ? state : this.stances.get(id) || patrol(id)),
       journey: (id) => this.journeys.get(id) ?? frame.journey(id),
     }

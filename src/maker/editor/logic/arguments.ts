@@ -24,11 +24,12 @@ import { travelLimits } from '../../project/placement.ts'
 import { zoneLimits } from '../lens/geometry.ts'
 import type { Session } from '../state.ts'
 import { actorName } from '../actor-name.ts'
+import { cargoFields } from './cargo.ts'
 import { eventField, messageField } from './topics.ts'
 import { Controls, part } from './controls.ts'
 
 type Key = (typeof keys)[number]
-type Change = (data: Partial<Fact> | Partial<Order>, group?: string) => void
+type Change = (data: Partial<Fact> | Partial<Order>, group?: string, focus?: string) => void
 
 export const keyName = (s: Session, k: Key) =>
   k === 'up' || k === 'left' || k === 'right' || k === 'down'
@@ -131,6 +132,12 @@ export function parameters(
       (v) => write(v === 'yes'),
     )
   switch (item.type) {
+    case 'quantity':
+    case 'equip':
+    case 'unequip':
+    case 'exchange':
+    case 'transfer':
+      return cargoFields(c, s, item, change)
     case 'gesture': {
       c.select(
         'move',

@@ -70,3 +70,16 @@ test('在场、巡逻、面向、墙体遮挡、通道改格与库存模拟使�
   assert.deepEqual(game.save(), before)
   game.dispose()
 })
+
+test('编辑器的物资模拟逐行覆盖且不写入库存或伪造消息', () => {
+  const g = new Game(makeGame(fresh()))
+  const sample = new Sample(g)
+  const q = { type: 'quantity', product: 'tea', place: 'pocket', min: 3 }
+  const b = [q, { ...q, place: 'storage' }]
+  const frame = sample.read(b, new Map([[0, 3]]))
+  assert.ok(condition(q, frame))
+  assert.equal(frame.quantity(b[1]), 0)
+  assert.equal(frame.recent.size, 0)
+  assert.equal(sample.read().quantity(q), 2)
+  assert.equal(g.stock.count(0), 2)
+})
