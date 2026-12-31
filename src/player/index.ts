@@ -165,6 +165,13 @@ export {
   type TensionView,
   type TensionStyle,
 } from './battle/gauge.ts'
+export {
+  drawBackdrop,
+  repeats as backdropRepeats,
+  blends as backdropBlends,
+  type BackdropStyle,
+  type BackdropView,
+} from './battle/backdrop.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { wrapProjectile, type ProjectileView } from './arena/brushes.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'

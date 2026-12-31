@@ -27,6 +27,7 @@ import { authorLens, playLens } from './lens-browser.mjs'
 import { draftRecovery } from './cache-browser.mjs'
 import { authorMessages } from './messages-browser.mjs'
 import { authorLogic, playLogic } from './logic-browser.mjs'
+import { checkBackdrop } from './backdrop-browser.mjs'
 import { authorCrew, playCrew } from './crew-browser.mjs'
 import { authorMotion, playMotion } from './motion-browser.mjs'
 import { authorReel } from './reel-browser.mjs'
@@ -437,6 +438,7 @@ try {
     const page = await browser.newPage({ hasTouch: true, viewport: { width: 1340, height: 920 } })
     await studio(page, html, tmp)
     await draftRecovery(browser, html)
+    await checkBackdrop(browser)
   } finally {
     await browser.close()
   }

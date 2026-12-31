@@ -17,6 +17,7 @@ import type {
   Point,
   Cancel,
 } from '../engine/index.ts'
+import type { BackdropView } from './battle/backdrop.ts'
 import type { PixelStage } from './space/stage.ts'
 import type { PixelTexture } from './space/billboard.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
@@ -174,6 +175,7 @@ export const layers = {
   bagCard: new PaintLayer<InventoryCardView>('bagCard'),
   battle: new PaintLayer<BattleView>('battle'),
   background: new PaintLayer<BattleView>('background'),
+  backdrop: new PaintLayer<BackdropView>('backdrop'),
   strike: new PaintLayer<StrikeView>('strike'),
   target: new PaintLayer<TargetView>('target'),
   targetCaption: new PaintLayer<TargetCaptionView>('targetCaption'),
