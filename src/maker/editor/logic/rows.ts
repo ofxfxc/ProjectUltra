@@ -26,7 +26,8 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
   const action = 'phase' in item
   const section: Section = action ? 'actions' : 'tests'
   const index = (i + 1).toString().padStart(2, '0')
-  const { tr, page } = s
+  const { tr } = s
+  const page = { ...s.page, supplies: s.draft.supplies }
   const prefix = 'logic-' + (action ? 'action-' : 'test-') + i
   const host = part('div', 'logic-row')
   host.id = prefix

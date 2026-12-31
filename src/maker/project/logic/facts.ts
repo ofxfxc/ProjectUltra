@@ -8,6 +8,8 @@ import {
   type Game,
 } from '../../../engine/index.ts'
 import { gardenKind } from '../../../kit/index.ts'
+import { available, findItem } from './stock.ts'
+import type { Quantity } from './cargo.ts'
 import { watchId } from './topics.ts'
 import { groundLayer } from '../ground.ts'
 import { gateName } from '../ground-story.ts'
@@ -37,9 +39,10 @@ export function observation(
     moving: !!d?.rig.moving,
     held: keys?.held ?? new Set<string>(),
     pressed: keys?.pressed ?? new Set<string>(),
+    quantity: (q: Quantity) => available(game, q),
     stock: {
       money: game.gold,
-      bag: game.bag[0]?.count ?? 0,
+      bag: game.bag[findItem(game, 'tea')]?.count ?? 0,
       leader: game.party[0]?.hp ?? 0,
     },
   }
@@ -49,6 +52,8 @@ export type ObservationFrame = ReturnType<typeof observation>
 function check(row: Fact, frame: ObservationFrame) {
   const { world, actors } = frame
   switch (row.type) {
+    case 'quantity':
+      return frame.quantity(row) >= row.min
     case 'heard':
       return frame.recent?.has(watchId(row)) ?? false
     case 'escort':

@@ -41,6 +41,8 @@ export function missing(page: District, rule: RoomRule, count = 2) {
       !(needsMotion(part.type) ? mobile : part.type === 'call' ? canCall : all).includes(part.actor)
     )
       absent.add(part.actor)
+    if ('member' in part && part.member !== undefined && part.member >= count)
+      absent.add(actorForSeat(part.member))
     if (forCompanion(part)) {
       const index = part.ally ?? 1
       if (index >= count) absent.add(actorForSeat(index))

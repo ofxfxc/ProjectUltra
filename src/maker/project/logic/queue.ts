@@ -40,7 +40,7 @@ export class Orders {
     while (this.offset < this.rows.length) {
       if (scope.disposed || !idle(w) || game.battle) return false
       const { id, index } = this.rows[this.offset++]
-      dispatch(scope, w, id, index, this.byId.get(id)!.actions[index], this.paths)
+      dispatch(scope, game, id, index, this.byId.get(id)!.actions[index], this.paths)
     }
     this.offset = 0
     this.rows.length = 0

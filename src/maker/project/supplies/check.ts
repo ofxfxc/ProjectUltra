@@ -1,6 +1,7 @@
 /** @file 跨模块验证物品编号，保证编辑器、导入和导出共用同一套约束。 */
 import type { Draft } from '../draft.ts'
-import { scenery } from '../atlas.ts'
+import { products } from '../logic/stock.ts'
+import { districts, scenery } from '../atlas.ts'
 import { valid } from '../schema.ts'
 import { seats } from '../crew/model.ts'
 import type { Settlement } from '../settlement.ts'
@@ -13,6 +14,11 @@ export function checkSupplies(d: Draft) {
         seats.indexOf(wearer) < (d.crew?.count ?? 2),
         'supplies.' + garment.id + '.wearers → ' + wearer,
       )
+  for (const [room, page] of districts(d))
+    for (const rule of page.logic ?? []) {
+      for (const row of [...rule.tests, ...rule.actions])
+        for (const product of products(row)) requireGift(book, product, room + '.' + rule.id)
+    }
   for (const p of scenery(d)) {
     requireGift(book, p.gift, p.id + '.gift')
     if (p.shop)

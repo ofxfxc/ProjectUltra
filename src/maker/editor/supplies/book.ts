@@ -13,7 +13,8 @@ import {
 } from '../../project/supplies/model.ts'
 import { readSupplies } from '../../project/supplies/read.ts'
 import { checkSupplies } from '../../project/supplies/check.ts'
-import { scenery } from '../../project/atlas.ts'
+import { products } from '../../project/logic/stock.ts'
+import { districts, scenery } from '../../project/atlas.ts'
 
 export const sheets = ['settings', 'items', 'gear', 'shops'] as const
 export type Sheet = (typeof sheets)[number]
@@ -60,6 +61,11 @@ function draftEntry(section: Section, n: number): Entry {
 /** @brief 枚举引用者，避免移除仍被柜台、物件或战斗使用的条目。 */
 export function users(d: Draft, book: Supplies, id: string) {
   const refs = new Set<string>()
+  for (const [room, page] of districts(d))
+    for (const rule of page.logic ?? []) {
+      for (const row of [...rule.tests, ...rule.actions])
+        for (const product of products(row)) if (product === id) refs.add(room + '/' + rule.id)
+    }
   for (const p of scenery(d)) if (p.shop === id || p.gift === id) refs.add(p.id)
   for (const s of book.shops) if (s.stock.some((p) => p.product === id)) refs.add(s.id)
   const points = (r?: { gift: Gift }) => r?.gift === id

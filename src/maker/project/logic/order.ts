@@ -1,8 +1,9 @@
-/** @file 房间动作有自己的可拦截阶段。插件拿到的只是本次动作的浅拷贝，改写不污染后续存档。 */
-import { worldCamera, type GameScope, type World, type TriggerEdge } from '../../../engine/index.ts'
+/** @file 房间动作有自己的可拦截阶段。插件拿到的只是本次动作的独立副本，改写不污染后续存档。 */
+import { worldCamera, type GameScope, type Game, type TriggerEdge } from '../../../engine/index.ts'
 import { sfx } from '../../../player/index.ts'
 import { send, wire } from '../signals.ts'
 import { react } from './acting.ts'
+import { supplyAction } from './stock.ts'
 import { moveActor } from './motion.ts'
 import type { Course } from '../movement.ts'
 import { readOrder } from './read.ts'
@@ -31,8 +32,14 @@ export function activated(scope: GameScope, room: string, edge: TriggerEdge, res
     scope.emit('user:pier.rule', { room, rule: edge.id, edge, result } satisfies FiredRule, edge.id)
 }
 
-function perform(a: Order, w: World, paths: readonly Course[]): boolean {
+function perform(a: Order, game: Game, paths: readonly Course[]): boolean {
+  const w = game.world
   switch (a.type) {
+    case 'exchange':
+    case 'transfer':
+    case 'equip':
+    case 'unequip':
+      return supplyAction(game, a)
     case 'gesture':
       return react(w, a)
     case 'course':
@@ -74,19 +81,20 @@ function perform(a: Order, w: World, paths: readonly Course[]): boolean {
 /** @brief 队列已取走该项，取消只消耗这一项。相位决定何时入队，拦截器只能改变这次的内容。 */
 export function dispatch(
   scope: GameScope,
-  world: World,
+  game: Game,
   rule: string,
   index: number,
   source: Order,
   paths: readonly Course[] = [],
 ) {
+  const world = game.world
   const room = world.room.id
   let action = source
   const report = (result: OrderResult) => {
     if (!scope.disposed && scope.events.wants('user:pier.ordered'))
       scope.emit(
         'user:pier.ordered',
-        { room, rule, index, action: { ...action }, result } satisfies ActionReport,
+        { room, rule, index, action: structuredClone(action), result } satisfies ActionReport,
         rule,
       )
     const name = result === 'applied' ? action.onDone : action.onFail
@@ -94,7 +102,8 @@ export function dispatch(
       scope.emit('user:pier.message', name, 'actor' in action ? action.actor : '$hero')
   }
   function run() {
-    report(perform(action, world, paths) ? 'applied' : 'blocked')
+    if (scope.disposed || game.world !== world || world.room.id !== room) return false
+    report(perform(action, game, paths) ? 'applied' : 'blocked')
     return true
   }
   try {
@@ -102,7 +111,7 @@ export function dispatch(
       run()
       return
     }
-    const request: RoomAction = { room, rule, index, action: { ...source } }
+    const request: RoomAction = { room, rule, index, action: structuredClone(source) }
     const ran = scope.request(
       'user:pier.order',
       request,

@@ -82,6 +82,8 @@ test('切换条件类型保留观察者、目标、否定和阶段，周期会�
   }
   b.edit((r) => (r.actions[0].phase = 'pulse'))
   assert.equal(b.rule.period, 1000)
+  assert.equal(canMake(d, 'equip'), false)
+  d.supplies = { items: [{ id: 'tea' }], gear: [{ id: 'gear-3', slot: 'armor' }] }
   for (const kind of orders) {
     assert.ok(canMake(d, kind))
     b.edit((r) => (r.actions[0] = makeOrder(d, kind, r.actions[0])))

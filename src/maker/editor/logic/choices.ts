@@ -1,12 +1,20 @@
 /** @file 事件类型之间切换时保留仍有意义的引用。没有目标的类型不可新建。 */
 import { newGesture } from '../../project/logic/gesture.ts'
 import { defaultName } from '../../project/logic/topics.ts'
+import type { Supplies } from '../../project/supplies/model.ts'
 import type { District } from '../../project/atlas.ts'
 import type { Channel } from '../../project/signals.ts'
 import { actors, movers, needsMotion } from '../../project/logic/references.ts'
 import type { Fact, FactKind, Order, OrderKind } from '../../project/logic/model.ts'
 
-export function canMake(page: District, type: FactKind | OrderKind, count = 2) {
+type Page = District & { supplies?: Supplies }
+function item(p: Page) {
+  return p.supplies ? p.supplies.items[0]?.id : ('tea' as const)
+}
+export function canMake(page: Page, type: FactKind | OrderKind, count = 2) {
+  if (type === 'transfer') return !!item(page)
+  if (type === 'quantity') return !!item(page) || !!page.supplies?.gear.length
+  if (type === 'equip' || type === 'unequip') return !!page.supplies?.gear.length
   if (type === 'depart' || type === 'recall' || type === 'hold' || type === 'escort') return count > 1
   if (type === 'shot' || type === 'focus') return !!page.lens?.shots.length
   if (type === 'call') return actors(page, true).length > 0
@@ -16,7 +24,7 @@ export function canMake(page: District, type: FactKind | OrderKind, count = 2) {
 }
 
 /** @brief 保留否定、观察者、视距和目标。新建后仍可独立选择观察者和被观察者。 */
-export function makeTest(page: District, type: FactKind, old?: Fact, count = 2): Fact {
+export function makeTest(page: Page, type: FactKind, old?: Fact, count = 2): Fact {
   const inv = old?.not ? { not: true } : {}
   const actor = old && 'actor' in old && old.actor !== '*' ? old.actor : '$hero'
   const other =
@@ -49,6 +57,11 @@ export function makeTest(page: District, type: FactKind, old?: Fact, count = 2):
       return { type, ...inv, key: 'ok', held: false }
     case 'gate':
       return { type, ...inv, key: 'A' }
+    case 'quantity': {
+      const entry = item(page)
+      const product = entry ?? page.supplies!.gear[0].id
+      return { type, ...inv, product, place: entry ? 'pocket' : 'spare', min: 1 }
+    }
     case 'stock':
       return { type, ...inv, stock: 'money', min: 1 }
     case 'escort':
@@ -68,21 +81,29 @@ export function makeTest(page: District, type: FactKind, old?: Fact, count = 2):
   }
 }
 
-function mobile(page: District, actor?: string) {
+function mobile(page: Page, actor?: string) {
   const rows = movers(page)
   return actor && rows.includes(actor) ? actor : rows[0]
 }
-export function makeOrder(page: District, type: OrderKind, old?: Order, channel: Channel = 'A'): Order {
+export function makeOrder(page: Page, type: OrderKind, old?: Order, channel: Channel = 'A'): Order {
   const next = nextOrder(page, type, old, channel)
   if (old?.onDone) next.onDone = old.onDone
   if (old?.onFail) next.onFail = old.onFail
   return next
 }
-function nextOrder(page: District, type: OrderKind, old: Order | undefined, channel: Channel): Order {
+function nextOrder(page: Page, type: OrderKind, old: Order | undefined, channel: Channel): Order {
   const target = old && 'ally' in old && old.ally ? { ally: old.ally } : {}
   const phase = old?.phase ?? 'enter'
   const actor = mobile(page, old && 'actor' in old ? old.actor : undefined)
   switch (type) {
+    case 'exchange':
+      return { type, phase, pay: [], receive: [{ product: 'gold', units: 1 }], defer: false }
+    case 'transfer':
+      return { type, phase, product: item(page)!, move: 'give', units: 1 }
+    case 'equip':
+      return { type, phase, product: page.supplies!.gear[0].id, member: 0 }
+    case 'unequip':
+      return { type, phase, member: 0, slot: page.supplies!.gear[0].slot }
     case 'gesture':
       return { phase, ...newGesture(old && 'actor' in old ? old.actor : '$hero') }
     case 'course':

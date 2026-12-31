@@ -1,4 +1,5 @@
 /** @file 房间规则的可保存描述。代码扩展可直接将任意谓词和动作交给 TriggerSet。 */
+import { cargoOrders, type Quantity, type CargoOrder } from './cargo.ts'
 import type { GestureOrder } from './gesture.ts'
 import { mobileActions, type MotionAction } from './motion.ts'
 import type { NpcStatus, Direction, Rect, TriggerEdge, FollowerStatus } from '../../../engine/index.ts'
@@ -20,6 +21,7 @@ export const checks = [
   'journey',
   'escort',
   'stock',
+  'quantity',
   'key',
   'heard',
   'always',
@@ -35,6 +37,7 @@ export const orders = [
   'broadcast',
   'gesture',
   ...mobileActions,
+  ...cargoOrders,
 ] as const
 export const comparisons = ['all', 'any', 'one'] as const
 export const phases = ['enter', 'pulse', 'leave'] as const
@@ -106,6 +109,7 @@ export type Fact = { not?: boolean } & (
   | { type: 'patrol'; actor: string; state: (typeof states)[number] }
   | { type: 'journey'; actor: string; state: NpcStatus }
   | { type: 'escort'; ally?: number; state: FollowerStatus }
+  | Quantity
   | { type: 'stock'; ally?: number; stock: (typeof stocks)[number]; min: number }
   | { type: 'key'; key: (typeof keys)[number]; held: boolean }
   | { type: 'heard'; actor: string; topic: Topic; within: number }
@@ -123,6 +127,7 @@ export type Order = {
   | { type: 'wire'; channel: Channel; write: Write }
   | { type: 'call'; actor: string }
   | { type: 'broadcast'; actor: string; name: string }
+  | CargoOrder
   | MotionAction
   | GestureOrder
   | { type: 'depart'; ally?: number; x: number; y: number; speed: number; dir: Direction | 'keep' }

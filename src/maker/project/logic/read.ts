@@ -1,5 +1,6 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
 import { seats } from '../crew/model.ts'
+import { readQuantity, readCargo } from './cargo.ts'
 import { readGesture } from './gesture.ts'
 import { readMotionAction } from './motion.ts'
 import { journeyStates } from '../movement.ts'
@@ -49,6 +50,8 @@ function fact(raw: unknown, path: string): Fact {
   const type = pick(checks, r.type, path + '.type')
   const inverse = r.not === undefined ? {} : { not: bool(r.not, path + '.not') }
   switch (type) {
+    case 'quantity':
+      return { ...readQuantity(r, path), ...inverse }
     case 'heard': {
       const topic =
         typeof r.topic === 'string' && r.topic.length <= 132 ? r.topic.normalize('NFC') : r.topic
@@ -135,6 +138,11 @@ function operation(r: ReturnType<typeof object>, path: string): Order {
   const phase = pick(phases, r.phase, path + '.phase')
   const type = pick(orders, r.type, path + '.type')
   switch (type) {
+    case 'equip':
+    case 'unequip':
+    case 'transfer':
+    case 'exchange':
+      return { phase, ...readCargo(type, r, path) }
     case 'gesture':
       return { phase, ...readGesture(r, path) }
     case 'course':

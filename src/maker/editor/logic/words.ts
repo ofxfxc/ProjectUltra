@@ -2,6 +2,11 @@
 import { gestureWords } from './gesture-words.ts'
 export const logicWords = {
   ...gestureWords,
+  'logic.quantity': ['持有数量', 'Item or gear count', '所持数'],
+  'logic.transfer': ['存取或使用物品', 'Move or use an item', 'アイテムの移動・使用'],
+  'logic.exchange': ['交换物资', 'Exchange goods', '物資の交換'],
+  'logic.equip': ['穿戴装备', 'Equip gear', '装備する'],
+  'logic.unequip': ['卸下装备', 'Remove gear', '装備を外す'],
   'logic.outcome': ['根据结果发送消息', 'Send a message on result', '結果でメッセージを送る'],
   'logic.onDone': ['成功时', 'On success', '成功した時'],
   'logic.onFail': ['失败或取消时', 'If blocked or cancelled', '失敗・中止した時'],
