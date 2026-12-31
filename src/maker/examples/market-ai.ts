@@ -1,29 +1,6 @@
 /** @file 摊主分别认自己的拍点与同伴的离场方式。鲸灯读票根，临时改变招式、提示和刻度方向。 */
-import { nextRule, type Check, type Rule, type Tactics } from '../project/tactics.ts'
+import { is, act, book, missing, safe } from './plans.ts'
 import { t } from './market-lines.ts'
-
-const is = (fact: Check['fact'], value = 1, who?: string, ref?: number): Check => ({
-  fact,
-  op: 'eq',
-  value,
-  who,
-  ref,
-})
-const act = (id: number): Check => ({ fact: 'performed', op: 'gte', value: 1, ref: id })
-function book(steps: number[]) {
-  const page: Tactics = { rules: [], fallback: { order: 'loop', steps } }
-  function play(wave: Rule['wave'], tests: Check[], say: Rule['say'], extra: Partial<Rule> = {}) {
-    const rule = nextRule(page.rules, 0)
-    page.rules.push({ ...rule, priority: 9 - page.rules.length, wave, tests, say, ...extra })
-  }
-  return { page, play }
-}
-function missing(who: string) {
-  return [is('defeated', 1, who), is('frozen', 1, who)]
-}
-function safe(who: string) {
-  return [is('spared', 1, who), is('pacified', 1, who)]
-}
 
 export function cookPlan() {
   const { page, play } = book([0, 2])
