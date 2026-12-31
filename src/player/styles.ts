@@ -23,6 +23,7 @@ import type {
 import type { ViewSwitchStyle, ViewSwitchContext } from './space/switch.ts'
 import type { StrikeStyle, StrikeContext } from './battle/timing.ts'
 import type { ListStyle, ListRow } from './battle/entries.ts'
+import { validateAim, type AimContext, type AimStyle } from './battle/aim.ts'
 import type { TargetStyle, TargetRow } from './battle/targets.ts'
 import type { TensionStyle, TensionView } from './battle/gauge.ts'
 import type { Ink } from './paint.ts'
@@ -241,7 +242,12 @@ export const styles = {
       ![p.x, p.y, p.scale, p.clearance ?? 0, p.reflow ?? 0].every(Number.isFinite) ||
       p.scale <= 0 ||
       (p.clearance ?? 0) < 0 ||
-      (p.reflow ?? 0) < 0
+      (p.reflow ?? 0) < 0 ||
+      (p.extent !== undefined &&
+        (!p.extent ||
+          ![p.extent.x, p.extent.y, p.extent.w, p.extent.h].every(Number.isFinite) ||
+          p.extent.w <= 0 ||
+          p.extent.h <= 0))
     )
       throw new RangeError('敌方站位或缩放无效')
   }),
@@ -280,6 +286,7 @@ export const styles = {
     )
       throw new RangeError('无效的子菜单样式')
   }),
+  aim: new StyleLayer<AimStyle, AimContext>('aim', validateAim),
   target: new StyleLayer<TargetStyle, TargetRow>('target', validateTarget),
   gauge: new StyleLayer<TensionStyle, Pick<TensionView, 'battle' | 'time' | 'readout'>>(
     'gauge',

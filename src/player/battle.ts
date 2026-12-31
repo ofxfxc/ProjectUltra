@@ -9,6 +9,8 @@ import { balloon, type BubbleTheme } from './bubbles.ts'
 import type { Encounter, Game, Point, EnemyPose, Rect } from '../engine/index.ts'
 import type { StrikeStyle } from './battle/timing.ts'
 import type { ListStyle } from './battle/entries.ts'
+import { enemyBody, focusEnemy } from './battle/focus.ts'
+import type { AimStyle } from './battle/aim.ts'
 import type { TargetStyle } from './battle/targets.ts'
 import { drawGauge, type TensionStyle } from './battle/gauge.ts'
 import { partyCard, partyCards } from './battle/hud.ts'
@@ -41,6 +43,7 @@ export interface Skin {
   bubbles?: BubbleTheme
   gauge?: TensionStyle
   targets?: TargetStyle
+  aim?: AimStyle
   list?: ListStyle
   strike?: StrikeStyle
   /** @brief 敌人头顶或旁边的额外状态条。默认只在行动结算的数值变化后短暂出现。 */
@@ -249,18 +252,20 @@ function enemies(
   const follow = advanceStage(b, slots, time)
   const single = slots.length === 1
   const shift = ease(b.waveFrame?.open ?? 0)
-  const option = b.stage === 'target' ? b.options[b.cursor] : undefined
-  const selecting = option?.side === 'enemy'
-  return foes.map((_e, i) => {
-    if (!slots.includes(i)) return { x: 1024, y: 0 }
+  const positions = foes.map((_e, i) => {
+    if (!slots.includes(i)) return { x: 1024, y: 0, scale: 0 }
     const entrance = Math.max(0, 1 - (time - (s.enemySince[i] ?? time)) * 4)
-    const at = follow(i, enemyPlacement(b, i, shift, entrance, slots))
+    return follow(i, enemyPlacement(b, i, shift, entrance, slots))
+  })
+  const focus = occupied && focusEnemy({ c, battle: b, time }, positions, s.pose.foes, skin.aim)
+  for (const i of slots) {
+    const at = positions[i]
     const { x, y, scale } = at
     const pose = s.pose.foes[i]
     const { x: dx, y: dy, opacity } = reaction(pose)
-    if (!opacity) return at
+    if (!opacity) continue
     c.save()
-    c.globalAlpha = opacity * (selecting && option.id !== i ? 0.66 : 1)
+    c.globalAlpha = opacity * (focus && focus.index !== i ? focus.others : 1)
     c.translate(x + dx, y + dy)
     c.scale(scale, scale)
     layers.enemy.draw(b.events, { c, battle: b, time, index: i, x, y, pose, scale }, () => {
@@ -273,23 +278,8 @@ function enemies(
     })
     c.restore()
     if (occupied) {
-      const w = Math.max(Math.ceil(108 * scale), Math.ceil(at.clearance ?? 0))
-      const h = Math.ceil(92 * scale)
-      const aim = selecting && option.id === i ? 42 : 0
-      occupied.push({
-        x: x + Math.floor(dx) - w - 6 - aim,
-        y: y + Math.floor(dy) - h - 6,
-        w: 2 * w + 12 + aim,
-        h: 2 * h + 12,
-      })
-    }
-    if (selecting && option.id === i) {
-      layers.aim.draw(b.events, { c, battle: b, time, index: i, pose, x, y, scale }, () => {
-        const left =
-          x - (at.clearance ?? Math.round(116 * scale)) - 31 + Math.round(3 * Math.sin(time * 7))
-        stamp(c, arrow, left, y - 7, 3, '#160813')
-        stamp(c, arrow, left, y - 9, 3, '#ffdf29')
-      })
+      const r = enemyBody(at, { x: dx, y: dy })
+      occupied.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 })
     }
     if (!['defeated', 'spared', 'pacified', 'frozen'].includes(pose.state)) {
       const age = time - Math.max(s.foes[i].start, s.mercy[i].start)
@@ -307,8 +297,9 @@ function enemies(
         c.restore()
       })
     }
-    return at
-  })
+  }
+  if (occupied) focus?.paint(occupied, labels)
+  return positions
 }
 
 /** @brief 渲染完整战斗帧，保持战斗模型不变。 */

@@ -31,6 +31,7 @@ import type { ListView, HelperView } from './battle/entries.ts'
 import type { ViewSwitchPanel } from './space/switch.ts'
 import type { TargetCaptionView } from './battle/target-caption.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
+import type { AimView } from './battle/aim.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
 import type { HealthNumberView } from './battle/numbers.ts'
 import type { TensionView, TensionPart } from './battle/gauge.ts'
@@ -183,7 +184,7 @@ export const layers = {
     BattleView & Point & { index: number; scale: number; pose: PartyPose; action?: ActionPose }
   >('party'),
   enemy: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('enemy'),
-  aim: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; scale: number }>('aim'),
+  aim: new PaintLayer<AimView>('aim'),
   label: new PaintLayer<BattleView & Point & { index: number; pose: EnemyPose; visible: boolean }>(
     'label',
   ),

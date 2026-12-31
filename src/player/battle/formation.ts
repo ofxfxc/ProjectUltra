@@ -1,11 +1,13 @@
 /** @file 双方阵型。立绘、光标、伤害、攻击轨迹和气泡共用同一个采样结果。 */
-import type { Encounter, Point } from '../../engine/index.ts'
+import type { Encounter, Point, Rect } from '../../engine/index.ts'
 import { styles } from '../styles.ts'
 
 /** @brief 立绘中心与缩放。clearance 可指定左侧给身体让出的距离。 */
 export interface EnemyPlacement extends Point {
   scale: number
   clearance?: number
+  /** @brief 相对中心且尚未缩放的立绘占区。选敌标记和说明会随姿势移动并给画面让位。 */
+  extent?: Rect
   /** @brief 在场人数或排位改变时的过渡秒数，默认 0.24。设为 0 可立即定位。 */
   reflow?: number
 }
