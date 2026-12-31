@@ -1,7 +1,7 @@
 /** @file 从空白作品编写、预演并导出一份带碰撞因果的谱面，使用实测录像反查来源。 */
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { encodePng } from '../src/author/index.ts'
+import { encodePng, spritePixels } from '../src/author/index.ts'
 import { WaveRun } from '../src/engine/index.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { inspectTake, recordingFile } from '../src/maker/recording.ts'
@@ -394,8 +394,27 @@ export async function playChart(browser, html) {
       return r.abort()
     })
     // 记录游戏实际提交给画布的铜钱帧，避免仅验证了数据、未挂载实战画笔。
-    const { width, height, clips } = importFile(html).art.sources[0].asset
-    const rects = clips.token.frames.map(({ value: { x, y, w, h } }) => [x, y, w, h])
+    const item = importFile(html)
+    const asset = item.art.sources[0].asset
+    const { width, height, data } = spritePixels(asset)
+    assert.equal(item.waves[0].chart.cues[1].image.fit, 'contain')
+    // 独立逐像素取边界，检测实战是否画出了正确的裁片。不能用运行时自己的测量结果当预期。
+    const rects = asset.clips.token.frames.map(({ value: { x, y, w, h } }) => {
+      let left = x + w,
+        right = x - 1,
+        top = y + h,
+        bottom = y - 1
+      for (let row = y; row < y + h; row++)
+        for (let col = x; col < x + w; col++) {
+          if (!data[(row * width + col) * 4 + 3]) continue
+          left = Math.min(left, col)
+          right = Math.max(right, col)
+          top = Math.min(top, row)
+          bottom = Math.max(bottom, row)
+        }
+      assert.ok(right >= left && bottom >= top, 'each token frame has visible art')
+      return [left, top, right - left + 1, bottom - top + 1]
+    })
     await p.addInitScript(
       ({ width, height, rects }) => {
         const orig = CanvasRenderingContext2D.prototype.drawImage
