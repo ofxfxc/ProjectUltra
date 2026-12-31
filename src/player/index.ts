@@ -150,6 +150,13 @@ export {
   type TensionLayout,
   type TensionFlow,
 } from './battle/gauge-geometry.ts'
+export {
+  tensionMarks,
+  tensionMarkLayout,
+  paintTensionMark,
+  type TensionMark,
+  type TensionMarkView,
+} from './battle/gauge-marks.ts'
 export { paintTensionLabel } from './battle/gauge-label.ts'
 export {
   paintTension,

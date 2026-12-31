@@ -83,6 +83,18 @@ function validateTension(style: TensionStyle) {
     if (value !== undefined && !Number.isFinite(value)) throw new TypeError('TP 布局必须使用有限数')
   if (
     (style.flow !== undefined && !['up', 'down', 'left', 'right'].includes(style.flow)) ||
+    (style.skills !== undefined && !['hidden', 'team', 'actor'].includes(style.skills)) ||
+    (style.marks !== undefined &&
+      (!Array.isArray(style.marks) ||
+        style.marks.some(
+          (m) =>
+            !m ||
+            !Number.isFinite(m.at) ||
+            m.at < 0 ||
+            m.at > 100 ||
+            typeof m.id !== 'string' ||
+            !m.id.trim(),
+        ))) ||
     (style.ticks !== undefined &&
       (!Number.isInteger(style.ticks) || style.ticks < 0 || style.ticks > 10)) ||
     (style.meterOnly !== undefined && typeof style.meterOnly !== 'boolean') ||
@@ -105,6 +117,8 @@ function validateTension(style: TensionStyle) {
       style.income,
       style.reserved,
       style.shortfall,
+      style.reached,
+      style.unreached,
     ].some((value) => value !== undefined && typeof value !== 'string')
   )
     throw new TypeError('TP 文字或颜色无效')

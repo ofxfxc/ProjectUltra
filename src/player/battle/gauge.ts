@@ -11,6 +11,7 @@ import {
   type TensionFlow,
   type TensionLayout,
 } from './gauge-geometry.ts'
+import { tensionMarkLayout, paintTensionMark, type TensionMark } from './gauge-marks.ts'
 import { paintTensionLabel } from './gauge-label.ts'
 import { glint, type Ink } from '../paint.ts'
 
@@ -43,6 +44,11 @@ export interface TensionStyle extends Typeface {
   digits?: 'native' | 'printed' | 'numeric'
   /** @brief 均分轨道的内部刻度数量，0 至 10。 */
   ticks?: number
+  /** @brief 可选的技能费用刻度。actor 只标当前选令者，team 标所有可行动成员。 */
+  skills?: 'hidden' | 'actor' | 'team'
+  marks?: readonly TensionMark[]
+  reached?: string
+  unreached?: string
   /** @brief 不显示标题和数字，便于另一个组件单独接管读数。 */
   meterOnly?: boolean
 }
@@ -203,6 +209,8 @@ function paintGauge(view: Readonly<TensionView>, layout: TensionLayout) {
       : (style.fill ?? '#ff8b18')
   const part = { ...view, layout, color }
   layers.gaugeFill.draw(battle.events, part, () => paintTensionFill(part))
+  for (const mark of tensionMarkLayout(part))
+    layers.gaugeMark.draw(battle.events, mark, () => paintTensionMark(mark))
   if (layout.label) layers.gaugeLabel.draw(battle.events, part, () => paintTensionLabel(part))
 }
 

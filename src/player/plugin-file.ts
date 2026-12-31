@@ -18,6 +18,7 @@ import { inventoryCards, paintInventoryCard } from './inventory-cards.ts'
 import { enemyPlacement, enemySlots, partyAnchor, partyPlacement } from './battle/formation.ts'
 import { paintHealthNumber } from './battle/numbers.ts'
 import { tensionLevel, tensionLayout, tensionPoint, tensionRange } from './battle/gauge-geometry.ts'
+import { tensionMarks, tensionMarkLayout, paintTensionMark } from './battle/gauge-marks.ts'
 import { paintTensionLabel } from './battle/gauge-label.ts'
 import { paintTension, paintTensionFill } from './battle/gauge.ts'
 import { BattleLookStack } from './looks/stack.ts'
@@ -77,6 +78,9 @@ export function pluginKit() {
     paintTension,
     paintTensionFill,
     paintTensionLabel,
+    tensionMarks,
+    tensionMarkLayout,
+    paintTensionMark,
     tensionLayout,
     tensionLevel,
     tensionPoint,

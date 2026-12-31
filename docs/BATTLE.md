@@ -252,6 +252,33 @@ export function ticketGauge(b: Encounter) {
 }
 ```
 
+### 看出下一项魔法差多少 TP
+
+![初始 25 点，第一位队员预留 16 点，第二位只剩 9 点](images/tp-reserve.png)
+
+`Skin.gauge.skills` 选 `team` 标出在场、有行动能力的队员全部魔法费用，`actor` 只跟随当前选令者，默认 `hidden`。亮色代表余额足够，灰色代表不足，紫色代表已预留，青色代表先前指令将提供的收入。费用满足时，目标、前置条件和顺序仍按实际行动判断。`marks` 还可加与魔法无关的自定义读数。
+
+下面在 40 和 80 点各放一个刻度，并在越过时发消息。一次从 20 变到 95 会按 40、80 的顺序收到两次通知，降到 40 时只撤销 80 的状态。`crossedLevels` 对 HP、时间、进度都适用。
+
+```ts
+import { crossedLevels, type Encounter } from 'project-ultra'
+import { styles } from 'project-ultra/player'
+
+export function thresholds(b: Encounter) {
+  const marks = [{ id: 'flicker', at: 40 }, { id: 'flare', at: 80 }]
+  styles.gauge.patch(b.scope, (s, v) =>
+    v.battle === b ? { ...s, skills: 'team', marks } : s,
+  )
+  b.scope.on('battle:tp', ({ data: { battle, previous, current } }) => {
+    if (battle !== b || !previous) return
+    for (const mark of crossedLevels(previous.available, current.available, marks))
+      b.scope.emit('user:light', { on: current.available >= mark.at }, mark.id)
+  })
+}
+```
+
+`tensionMarks` 保留同价的所有技能，`tensionMarkLayout` 合并同价的刻度。要改变刻度形状请用 `layers.gaugeMark`，它也收到组内每项技能的原下标。要只响应消费结算，比较 `total` 而非 `available`。见[四向布局与边界检查](../tests/tension-marks.test.mjs)和[快速涨落测试](../tests/retarget.test.mjs)。
+
 ### 改变 TP 又能让玩家反悔
 
 假设一位收票员每次换阶段都要拿走 16 TP，但同伴在场时只收一半。把减免条件放在请求上。UI 动画读取 `battle:tpAdjusted.applied`，不必猜实际付了多少。

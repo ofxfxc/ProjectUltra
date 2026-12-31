@@ -61,6 +61,9 @@ export async function editLook(page) {
   await page.selectOption('#gauge-plan', 'none')
   await page.selectOption('#gauge-light', 'scene')
   assert.equal(await sample(), snapshot)
+  await select('gauge-skills', 'team')
+  await swatch('gauge-reached', 'a9ffd3')
+  assert.ok((await ink('a9ffd3')) >= 10)
   await swatch('gauge-fill', '286fe3')
   assert.equal(await value('gauge-fill'), '#286fe3')
   assert.ok((await ink('286fe3')) > 900)
@@ -196,7 +199,7 @@ export async function editLook(page) {
   const data = await save('export', '-look.json')
   const style = importLook(data)
   assert.deepEqual(style, {
-    gauge: { fill: '#286fe3' },
+    gauge: { fill: '#286fe3', skills: 'team', reached: '#a9ffd3' },
     card: { segments: 8, lowAt: 33, numbers: 'percent', shield: '#affbfd' },
     target: { readout: 'hp', hp: '#84f4cc' },
     strike: { direction: 'odd', goalPercent: 37 },

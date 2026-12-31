@@ -35,6 +35,7 @@ import type { PartyCardView } from './battle/cards.ts'
 import type { AimView } from './battle/aim.ts'
 import type { TargetView, TargetStatView } from './battle/targets.ts'
 import type { HealthNumberView } from './battle/numbers.ts'
+import type { TensionMarkView } from './battle/gauge-marks.ts'
 import type { TensionView, TensionPart } from './battle/gauge.ts'
 import type { BubbleView } from './bubbles.ts'
 import type { Ink } from './paint.ts'
@@ -180,6 +181,7 @@ export const layers = {
   stat: new PaintLayer<TargetStatView>('stat'),
   gauge: new PaintLayer<TensionView>('gauge'),
   gaugeFill: new PaintLayer<TensionPart>('gaugeFill'),
+  gaugeMark: new PaintLayer<TensionMarkView>('gaugeMark'),
   gaugeLabel: new PaintLayer<TensionPart>('gaugeLabel'),
   party: new PaintLayer<
     BattleView & Point & { index: number; scale: number; pose: PartyPose; action?: ActionPose }
