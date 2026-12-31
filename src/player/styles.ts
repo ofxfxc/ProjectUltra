@@ -82,6 +82,8 @@ function validateTension(style: TensionStyle) {
   ])
     if (value !== undefined && !Number.isFinite(value)) throw new TypeError('TP 布局必须使用有限数')
   if (
+    (style.labelOpacity !== undefined &&
+      (!Number.isFinite(style.labelOpacity) || style.labelOpacity < 0 || style.labelOpacity > 100)) ||
     (style.flow !== undefined && !['up', 'down', 'left', 'right'].includes(style.flow)) ||
     (style.skills !== undefined && !['hidden', 'team', 'actor'].includes(style.skills)) ||
     (style.marks !== undefined &&
@@ -105,6 +107,7 @@ function validateTension(style: TensionStyle) {
   if (
     [
       style.title,
+      style.labelBack,
       style.font,
       style.fill,
       style.empty,

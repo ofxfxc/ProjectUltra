@@ -42,6 +42,8 @@ export const lookLabels = {
   'value.first': ['只显示首项', 'First only', '先頭のみ'],
   'look.skills': ['魔法费用刻度', 'Spell costs', '魔法の消費目盛り'],
   'look.reached': ['TP 足够', 'Enough TP', 'TP が足りる'],
+  'look.labelBack': ['读数底色', 'Readout backing', '表示の背景色'],
+  'look.labelOpacity': ['底色强度 %', 'Backing opacity %', '背景の濃さ %'],
   'look.unreached': ['TP 不足', 'Not enough TP', 'TP 不足'],
   'value.actor': ['当前选令队员', 'Acting member', '選択中の仲間'],
   'value.team': ['全队', 'Active party', '出場メンバー全員'],

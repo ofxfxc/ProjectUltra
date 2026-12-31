@@ -27,6 +27,10 @@ export interface TensionStyle extends Typeface {
   height?: number
   enter?: number
   title?: string
+  /** @brief 读数背板颜色。labelOpacity 为 0 时沿用透明底。 */
+  labelBack?: string
+  /** @brief 读数背板强度 0 至 100，默认 0。与槽体、数值、入场动画分别合成。 */
+  labelOpacity?: number
   fill?: string
   dark?: string
   full?: string

@@ -19,6 +19,8 @@ export const lookFields = Object.freeze({
     ticks: range(0, 0, 10),
     skills: choice('hidden', 'team', 'actor'),
     reached: color('#fff8ba'),
+    labelBack: color('#080611'),
+    labelOpacity: range(0, 0, 100),
     unreached: color('#95859b'),
     x: range(38, 0, 754),
     y: range(30, 0, 143),

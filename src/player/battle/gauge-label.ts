@@ -94,6 +94,14 @@ export function paintTensionLabel(view: Readonly<TensionPart>) {
     color,
   } = view
   if (!box) return
+  const shade = style.labelOpacity ?? 0
+  if (shade > 0) {
+    c.save()
+    c.globalAlpha *= Math.min(100, shade) / 100
+    c.fillStyle = style.labelBack ?? '#080611'
+    c.fillRect(box.x, box.y, box.w, box.h)
+    c.restore()
+  }
   if (horizontal(view.layout.flow)) return singleLine(view)
   const cx = box.x + 16
   const print = (s: string, y: number, ink: string, dx = 0) => {

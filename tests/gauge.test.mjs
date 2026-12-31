@@ -260,3 +260,24 @@ test('横槽在任意入场侧读数不挤占战斗区外的空间，读数和�
             assert.equal(tensionPoint(part, 60).x - tensionPoint(l, 60).x, distance)
           }
 })
+
+test('TP 读数底色只覆盖标签预留区，隐藏、横置和翻转均保持透明度栈', () => {
+  for (const flow of ['up', 'down', 'left', 'right']) {
+    for (const labelSide of ['left', 'right', 'hidden']) {
+      const style = { flow, labelSide, labelBack: '#134567', labelOpacity: 81, x: 210 }
+      const { b, draw, fills } = trial({ style })
+      draw()
+      const box = tensionLayout(style).label
+      const panel = fills.filter((f) => f.color === style.labelBack)
+      assert.deepEqual(panel, box ? [{ ...box, color: style.labelBack, alpha: 0.81 }] : [])
+      b.dispose()
+    }
+  }
+  const { b, draw, fills } = trial({ style: { labelBack: '#134567' } })
+  draw()
+  assert.equal(
+    fills.some((r) => r.color === '#134567'),
+    false,
+  )
+  b.dispose()
+})
