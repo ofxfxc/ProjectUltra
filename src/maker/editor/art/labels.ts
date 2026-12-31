@@ -1,5 +1,7 @@
 /** @file 原画工作台。专业用语与动作标签分离，日语和英语与中文共享快捷键。 */
 export const artLabels = {
+  'art.sheetCount': ['图集', 'Sheets', '画像'],
+  'art.slotCount': ['绑定', 'Bindings', '割当'],
   'art.timing': ['逐帧时长与事件', 'Timing & cues', 'コマの時間と合図'],
   'art.here': ['定位到当前帧', 'Use current frame', '今のコマに移動'],
   'art.keyIndex': ['原始帧', 'Source frame', '元のコマ'],

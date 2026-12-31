@@ -34,8 +34,8 @@ export interface ArtBook {
 
 /** @brief 适用于一次单页导入。容量为转义后的 UTF-8 字节数，上限不含其他剧情数据。 */
 export const artLimits = Object.freeze({
-  sources: 24,
-  bindings: 96,
+  sources: 96,
+  bindings: 384,
   pixels: 4 * 1024 * 1024,
   bytes: 1536 * 1024,
   scale: [0, 16],

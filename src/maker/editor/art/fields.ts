@@ -256,17 +256,14 @@ export function fields(monitor: Monitor, change: Change) {
     button('art-undo').disabled = !w.history.canUndo
     button('art-redo').disabled = !w.history.canRedo
     const usage = book ? Math.ceil(artBytes(book) / 1024) : 0
-    setText(
-      el('art-bytes'),
-      (book?.sources.length ?? 0) +
-        ' / ' +
-        artLimits.sources +
-        '   ·   ' +
-        usage +
-        ' / ' +
-        artLimits.bytes / 1024 +
-        ' KiB',
-    )
+    const pixels = book?.sources.reduce((n, { asset }) => n + asset.width * asset.height, 0) ?? 0
+    const counts = [
+      tr('art.sheetCount') + ' ' + (book?.sources.length ?? 0) + '/' + artLimits.sources,
+      tr('art.slotCount') + ' ' + Object.keys(book?.bindings ?? {}).length + '/' + artLimits.bindings,
+      Math.ceil(pixels / 1024) + '/' + artLimits.pixels / 1024 + ' KiPx',
+      usage + '/' + artLimits.bytes / 1024 + ' KiB',
+    ]
+    setText(el('art-bytes'), counts.join(' · '))
     if (match && !match.inherited) {
       const { row, binding } = match
       bindingForm(binding)

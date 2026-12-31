@@ -44,3 +44,18 @@ test('拒绝缺失图集、非法映射与危险尺寸，不对外部输入执�
   assert.ok(!JSON.stringify(read).includes('alert(1)'))
   assert.equal(Object.getPrototypeOf(read.bindings), null)
 })
+
+test('小图可分别命名、单独换装，多处重复引用同一张图无需额外像素预算', () => {
+  const sample = library().sources[0]
+  const sources = Array.from({ length: artLimits.sources }, (_, i) => ({ ...sample, id: 'stamp-' + i }))
+  const bindings = Object.fromEntries(
+    Array.from({ length: artLimits.bindings }, (_, i) => [
+      'npc/' + i,
+      { source: sources[i % sources.length].id },
+    ]),
+  )
+  const a = readArtBook({ format: 'ultra.art/1', sources, bindings })
+  assert.equal(a.sources.length, 96)
+  assert.equal(a.bindings['npc/383'].source, 'stamp-95')
+  assert.deepEqual(a, readArtBook(JSON.parse(JSON.stringify(a))))
+})
