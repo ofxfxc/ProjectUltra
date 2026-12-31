@@ -1,4 +1,6 @@
 /** @file 仅供作者使用的弹幕试跑记录。可独立导出给 project-ultra/author 或 WaveRun 校验。 */
+import { transferWave } from '../author/transfer.ts'
+import { readTrainingBonus, trainingSource, trainingBonus, type TrainingBonus } from './practice-team.ts'
 import { reviewWave } from '../author/review.ts'
 import type { Contact, WaveTape } from '../engine/index.ts'
 import { readChart } from '../chart/read.ts'
@@ -38,6 +40,9 @@ function locate(trace: string | undefined) {
 /** @brief 校验过的真实试跑。短片段和受击片段可用来分段练习，不得标为无伤。 */
 export interface Take {
   readonly tape: WaveTape
+  readonly bonus: TrainingBonus
+  /** @brief 本地加成不同时保留来源的已核实计数，供试跑页对照。 */
+  readonly original?: { hits: number; grazes: number }
   readonly score: string
   readonly cues: readonly Cue[]
   readonly status: 'clip' | 'clear' | 'hit'
@@ -53,6 +58,7 @@ export function inspectTake(draft: Draft, index: number, input: unknown) {
     frames?: unknown
     runs?: unknown
     result?: unknown
+    bonus?: unknown
   } | null
   const portable = shared?.format === 'ultra.route/1'
   if (portable) {
@@ -82,7 +88,22 @@ export function inspectTake(draft: Draft, index: number, input: unknown) {
   if (src.notation !== undefined && src.notation !== score) return 'record.changed' as const
   const cues: Cue[] = []
   try {
-    const review = reviewWave(makeGame(draft), input, {
+    const project = makeGame(draft)
+    const bonus = trainingBonus(draft)
+    let original: Take['original']
+    if (portable) {
+      const origin = readTrainingBonus(shared.bonus)
+      if (origin.some((v, i) => v !== bonus[i])) {
+        const retake = transferWave(trainingSource(project, origin), input, project, {
+          idleFrames: Math.max(0, cap - src.frames!),
+        })
+        if (!retake.tape) return 'record.drift' as const
+        input = retake.tape
+        const { hits, grazes } = retake.source.actual
+        original = { hits, grazes }
+      }
+    }
+    const review = reviewWave(project, input, {
       onContact(frame, { id, kind, trace }) {
         const cue = trace?.startsWith('chart/') ? trace.slice(6) : undefined
         cues.push({
@@ -97,6 +118,8 @@ export function inspectTake(draft: Draft, index: number, input: unknown) {
     if (!review.verified) return 'record.drift' as const
     const take: Take = {
       tape: review.tape,
+      bonus,
+      ...(original ? { original } : {}),
       score,
       cues,
       status: !review.complete ? 'clip' : review.actual.hits ? 'hit' : 'clear',
@@ -117,27 +140,34 @@ export function routeFile(wave: Score, take: Take) {
   if (notation(wave) !== take.score) throw new RangeError('record.changed')
   const { frames, runs, result } = take.tape
   return (
-    JSON.stringify({ format: 'ultra.route/1', notation: signature(wave, true), frames, runs, result }) +
-    '\n'
+    JSON.stringify({
+      format: 'ultra.route/1',
+      notation: signature(wave, true),
+      bonus: take.bonus,
+      frames,
+      runs,
+      result,
+    }) + '\n'
   )
 }
 
-const address = (id: string, index: number, key: string) => JSON.stringify([id, index, key])
+const address = (id: string, index: number, key: string, bonus: TrainingBonus) =>
+  JSON.stringify([id, index, key, bonus])
 
-/** @brief 只在当前窗口中保留最近 24 份。图样、项目和波次编号都相同才提供回放。 */
+/** @brief 只在当前窗口中保留最近 24 份。练习加成、图样、项目和波次编号都相同才提供回放。 */
 export class Takes {
   private readonly entries = new Map<string, Take>()
   get(d: Draft, index: number) {
-    return this.entries.get(address(d.id, index, notation(d.waves[index])))
+    return this.entries.get(address(d.id, index, notation(d.waves[index]), trainingBonus(d)))
   }
   keep(take: Take) {
     const { tape, score } = take
-    const key = address(tape.project, tape.wave, score)
+    const key = address(tape.project, tape.wave, score, take.bonus)
     this.entries.delete(key)
     this.entries.set(key, take)
     if (this.entries.size > 24) this.entries.delete(this.entries.keys().next().value!)
   }
   remove(d: Draft, index: number) {
-    this.entries.delete(address(d.id, index, notation(d.waves[index])))
+    this.entries.delete(address(d.id, index, notation(d.waves[index]), trainingBonus(d)))
   }
 }

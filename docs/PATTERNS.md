@@ -66,6 +66,36 @@
 
 路线用 `ultra.route/1`，和「下载录像」的 `ultra.wave/1` 一样限制在 384 KiB 内。只有后者绑定原工程和波次，可直接交给 `reviewWave`。两种都只记录操作和验证所需的数据，不包含录屏或音频。
 
+### 两支队伍用同一条路线
+
+同样的按键可能得到不同的成绩。《多出来的一站》里，铃羽让擦弹判定范围增大 10%，微光让擦弹所得 TP 提高 15%。把第一张弹谱和配套路线导入空白工程，原队伍擦过五次，当前队伍只擦过四次。打开对应帧，光标落在本队实际擦过的位置。
+
+跨作品路线带有 `bonus` 三元组，依次是擦弹范围、所得 TP 和缩短回合时间的增量。0.1 代表增加 10%。文件不带姓名和装备。旧版路线省略这个字段，按零加成校验。导入时先用原来的合计增量重放，核对帧数、接触和结果摘要。复核通过才在当前队伍重录。当前波次更短时提前截断，原录像是完整一波时可以松开按键等待新的尾声。若发生受击，导入结果也会标上受击。未跑完的片段保留原长度。
+
+改队伍后找不到旧录像时，先检查擦弹加成。改回原来的合计值，同一窗口最近保留的录像就能再用。想把新结果发给别的作者，可以再次导出路线。
+
+在 TypeScript 里可以直接使用 `transferWave`。以下示例把旧关卡第一波的操作用于新关卡第二波。源记录校验失败时不会加载接收场。
+
+```ts
+import type { Project } from 'project-ultra'
+import { reviewWave, transferWave } from 'project-ultra/author'
+
+export function testChanges(before: Project, after: Project, data: unknown) {
+  const trial = transferWave(before, data, after, {
+    encounter: 'dusk',
+    wave: 1,
+    idleFrames: 180,
+  })
+  if (!trial.tape) return
+  const result = reviewWave(after, trial.tape)
+  return {
+    before: trial.source.actual.hits,
+    after: result.actual.hits,
+    cleared: result.complete && result.verified && result.actual.hits === 0,
+  }
+}
+```
+
 ## 从 TypeScript 生成同一份文件
 
 [独立工程](AUTHORING.md)安装了 `project-ultra`。下面生成一段会分裂的攻击。保存 `JSON.stringify(file)` 的内容为 `burst.chart.json`，就能在时间轴中继续改。所有例子都接受编译检查。

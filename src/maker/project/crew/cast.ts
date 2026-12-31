@@ -5,7 +5,7 @@ import type { Locale } from '../schema.ts'
 import { phraseKey } from '../members.ts'
 import { makeStatus, statusKey } from '../acts.ts'
 import { skills } from '../tuning.ts'
-import { newCrew, seats, type Crew, type Spell } from './model.ts'
+import { newCrew, seats, type Crew, type CrewMember, type Spell } from './model.ts'
 
 const memberWord = (i: number) => (i < 2 ? (i ? 'friend' : 'hero') : 'crew.' + i)
 const word = (id: number) => 'crew.spell.' + id
@@ -46,11 +46,17 @@ function magic(crew: Crew, s: Spell): Skill {
   return { name, cost: s.cost, effect, ...(s.hint && { hint: name + '.hint' }) }
 }
 
+/** @brief 角色页面用百分数，游戏与练习场使用同一组小数增量。 */
+export function memberBonus({ reach = 0, tp = 0, time = 0 }: CrewMember) {
+  return reach || tp || time ? { reach: reach / 100, tp: tp / 100, time: time / 100 } : undefined
+}
+
 /** @brief 只编译上场区。每人有自己的学习顺序、魔法和临时效果对象。 */
 export function compileCrew(d: Draft): Hero[] {
   const crew = d.crew ?? newCrew()
   return crew.members.slice(0, crew.count).map((member, i) => {
-    const { hp, attack, defense, reach = 0, tp = 0, time = 0 } = member
+    const { hp, attack, defense } = member
+    const grazeBonus = memberBonus(member)
     const list = member.support ? skills(d.tuning) : []
     for (const id of member.spells) {
       const spell = crew.spells.find((spell) => spell.id === id)
@@ -64,9 +70,7 @@ export function compileCrew(d: Draft): Hero[] {
       attack,
       ...(defense ? { defense } : {}),
       skills: list,
-      ...(reach || tp || time
-        ? { grazeBonus: { reach: reach / 100, tp: tp / 100, time: time / 100 } }
-        : {}),
+      ...(grazeBonus ? { grazeBonus } : {}),
     }
   })
 }

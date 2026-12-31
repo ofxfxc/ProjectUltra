@@ -141,7 +141,17 @@ export class RunPanel {
     button('run-replay').hidden = button('run-remove').hidden = live || !take
     button('run-open').hidden = live
     button('run-route').hidden = button('run-save').hidden = !take
-    setText(el('run-help'), t(take ? 'record.private' : 'record.empty'))
+    const before = take?.original
+    setText(
+      el('run-help'),
+      before
+        ? [
+            t('record.adjusted'),
+            t('record.hits') + ' ' + before.hits,
+            t('record.grazes') + ' ' + before.grazes,
+          ].join(' · ')
+        : t(take ? 'record.private' : 'record.empty'),
+    )
     if (take) {
       const { frames, result } = take.tape
       setText(

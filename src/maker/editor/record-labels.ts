@@ -6,6 +6,11 @@ export const recordLabels = {
     'Pause or finish a run to keep its inputs.',
     '一時停止か終了後に操作を記録できます。',
   ],
+  'record.adjusted': [
+    '已按本队擦弹加成重算。原队伍成绩',
+    'Replayed with local graze bonuses. Original team',
+    '現在のかすり補正で再計算しました。元の記録',
+  ],
   'record.private': [
     '下载录像用于当前作品和波次。导出路线可在其他作品的同一张弹谱中读取。',
     'Download for this game and wave. Export a route to play the same pattern in another game.',
