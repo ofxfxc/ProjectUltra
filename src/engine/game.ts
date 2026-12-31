@@ -17,7 +17,7 @@ import { upgrade, type GameSave, type Migration } from './checkpoint.ts'
 export type { GameSave, Migration } from './checkpoint.ts'
 import { recruits, validateRecruits, victory, type Recruits } from './recruits.ts'
 import { I18n, type Catalog } from './i18n.ts'
-import { Campaign, type CampaignOptions, type Reward } from './campaign.ts'
+import { Campaign, type AwardOptions, type CampaignOptions, type Reward } from './campaign.ts'
 import { World } from './world.ts'
 import type { Prefabs } from './world/objects.ts'
 import type { Room, Point, Event, Line } from './world.ts'
@@ -208,16 +208,20 @@ export class Game extends Campaign {
    * @details 先通过背包交易的校验，再提交标记。任一步被拦截或标记被改写，都不会发放奖励。
    * @return 仅当本次成功领取时为 true。
    */
-  awardOnce(flag: string, reward: Reward) {
+  awardOnce(flag: string, reward: Reward, options: AwardOptions = {}) {
     const world = this.world
     if (!flag || this.locked || world.has(flag)) return false
-    return this.grant(reward, (credit) => {
-      if (this.locked || world !== this.world || world.has(flag)) return false
-      return world.claimFlag(flag, () => {
-        if (this.locked || this.world !== world) return false
-        return credit()
-      })
-    })
+    return this.grant(
+      reward,
+      (credit) => {
+        if (this.locked || world !== this.world || world.has(flag)) return false
+        return world.claimFlag(flag, () => {
+          if (this.locked || this.world !== world) return false
+          return credit()
+        })
+      },
+      options.defer === true,
+    )
   }
 
   /** @brief 所有物种的累计招募进度。 */

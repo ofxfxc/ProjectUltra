@@ -37,6 +37,11 @@ export interface Reward {
   heal?: boolean
 }
 
+/** @brief 主动发奖的溢出策略。默认要求整批入账，无法重复的演出可选择把超额部分记为待领。 */
+export interface AwardOptions {
+  defer?: boolean
+}
+
 /** @brief 可选的经济系统配置。未配置时仍支持原有道具。 */
 export interface CampaignOptions {
   /** @brief 随身物品容量、寄存栏和溢出处理。 */
@@ -415,9 +420,9 @@ export abstract class Campaign {
   }
 
   /** @brief 向当前队伍发放一份奖励。战斗中应在获胜剧本或返回世界后结算。 */
-  award(reward: Reward) {
+  award(reward: Reward, options: AwardOptions = {}) {
     if (this.locked) return false
-    return this.grant(reward)
+    return this.grant(reward, undefined, options.defer === true)
   }
 
   protected grant(value: Reward, together?: (credit: () => boolean) => boolean, defer = false) {

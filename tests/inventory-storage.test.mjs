@@ -301,3 +301,18 @@ test('交付从随身栏按件扣除。可交重要物品，可被剧情否决�
   assert.equal(g.party[0].hp, 2)
   assert.throws(() => new Game(port({ inventory: { access: 'all' } })), RangeError)
 })
+
+test('脚本可为一次性结算显式开启待领。只有同一交易成功才写入标记', () => {
+  const g = new Game(port()),
+    r = { item: 1, count: 6 }
+  assert.ok(!g.awardOnce('event', r))
+  const block = g.scope.on('script:before', (e) => e.cancel())
+  assert.ok(!g.awardOnce('event', r, { defer: true }))
+  assert.equal(g.stock.pending(1), 0)
+  block()
+  assert.ok(g.awardOnce('event', r, { defer: true }))
+  assert.ok(!g.awardOnce('event', r, { defer: true }))
+  assert.equal(g.stock.pending(1), 2)
+  assert.ok(g.award({ item: 1 }, { defer: true }))
+  assert.equal(g.stock.pending(1), 3)
+})
