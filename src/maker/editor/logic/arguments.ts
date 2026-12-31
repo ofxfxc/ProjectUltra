@@ -1,4 +1,5 @@
 /** @file 条件与动作使用共享的对象、机位和进度选择器。切换参数不重建整张表单。 */
+import { seatCount } from '../../project/crew/model.ts'
 import { gardenTiles } from '../../../kit/index.ts'
 import { patchKeys, type PatchKey } from '../../project/ground.ts'
 import { facings } from '../../project/route.ts'
@@ -7,6 +8,7 @@ import {
   keys,
   stocks,
   states,
+  forCompanion,
   escortStates,
   escortSpeed,
   sounds,
@@ -71,15 +73,25 @@ function area(c: Controls, s: Session, row: Extract<Fact, { type: 'area' }>, cha
 /** @brief 列表中的引用使用稳定标识，翻译与标题变化不影响保存值。 */
 export function parameters(c: Controls, s: Session, item: Fact | Order, change: Change) {
   const { tr, page } = s
+  if (forCompanion(item) && (seatCount(s.draft) !== 2 || (item.ally ?? 1) !== 1))
+    c.select(
+      'ally',
+      tr('logic.actor'),
+      Array.from({ length: seatCount(s.draft) - 1 }, (_, i) => String(i + 1)),
+      String(item.ally ?? 1),
+      (v) => actorName(s, '$ally' + v),
+      (v) => change({ ally: Number(v) }),
+      'logic-ref',
+    )
   if ('actor' in item)
     c.select(
       'actor',
       tr('logic.actor'),
       item.type === 'heard'
-        ? ['*', ...actors(page)]
+        ? ['*', ...actors(page, false, seatCount(s.draft))]
         : needsMotion(item.type)
           ? movers(page)
-          : actors(page, item.type === 'call'),
+          : actors(page, item.type === 'call', seatCount(s.draft)),
       item.actor,
       (v) => (v === '*' ? tr('logic.allActors') : actorName(s, v)),
       (actor) => change({ actor }),
@@ -200,7 +212,7 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
         c.select(
           'other',
           tr('logic.other'),
-          actors(page),
+          actors(page, false, seatCount(s.draft)),
           item.other,
           (v) => actorName(s, v),
           (other) => change({ other }),
@@ -289,7 +301,7 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
       c.select(
         'other',
         tr('logic.other'),
-        actors(page),
+        actors(page, false, seatCount(s.draft)),
         item.other,
         (v) => actorName(s, v),
         (other) => change({ other }),
@@ -352,6 +364,8 @@ export function parameters(c: Controls, s: Session, item: Fact | Order, change: 
         item.stock,
         (v) => tr(`logic.${v}`),
         (stock) => change({ stock }),
+        '',
+        (v) => v !== 'ally' || seatCount(s.draft) > 1,
       )
       c.number('min', tr('logic.minimum'), item.min, [0, limits.count], (min, g) => change({ min }, g))
       return

@@ -1,4 +1,5 @@
 /** @file 剧本里各个可选模块共用的导入校验。逐项读取并复制，不持有外部数据的引用。 */
+import { actorIndex } from './crew/model.ts'
 import { assertInput as valid, inputObject as object } from '../../author/index.ts'
 export { valid, object }
 export { inputChoice as pick, inputInteger as integer } from '../../author/index.ts'
@@ -25,9 +26,6 @@ export function translated(value: unknown, length: number, key: string): Transla
 /** @brief 房间里可由规则、镜头和物件引用的角色标识。发起交互时排除队伍本身。 */
 export function readActor(value: unknown, path: string, target = false) {
   const call = typeof value === 'string' && /^(guide|stray|prop-[a-z0-9]{1,24}(-prize)?)$/.test(value)
-  valid(
-    typeof value === 'string' && (call || (!target && (value === '$hero' || value === '$ally1'))),
-    path,
-  )
+  valid(typeof value === 'string' && (call || (!target && actorIndex(value) >= 0)), path)
   return value
 }

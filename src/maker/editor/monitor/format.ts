@@ -10,6 +10,7 @@ import type { RecordRow } from './notes.ts'
 import type { Session } from '../state.ts'
 
 function target(s: Session, a: Order) {
+  const companion = 'ally' in a && a.ally ? actorName(s, '$ally' + a.ally) + ' · ' : ''
   switch (a.type) {
     case 'gesture':
       return [
@@ -37,13 +38,13 @@ function target(s: Session, a: Order) {
     case 'focus':
       return a.shot
     case 'depart':
-      return '(' + a.x + ', ' + a.y + ')'
+      return companion + '(' + a.x + ', ' + a.y + ')'
     case 'sound':
       return a.sound
     case 'recall':
-      return a.speed + ' px/s'
+      return companion + a.speed + ' px/s'
     case 'hold':
-      return a.dir
+      return companion + a.dir
   }
 }
 export function labelRow(s: Session, r: RecordRow) {

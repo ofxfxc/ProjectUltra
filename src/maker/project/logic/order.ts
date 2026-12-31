@@ -41,16 +41,19 @@ function perform(a: Order, w: World, paths: readonly Course[]): boolean {
     case 'steer':
       return moveActor(w, a, paths)
     case 'hold':
-      return w.orderFollower(0, { mode: 'stay', facing: a.dir === 'keep' ? undefined : a.dir })
+      return w.orderFollower((a.ally ?? 1) - 1, {
+        mode: 'stay',
+        facing: a.dir === 'keep' ? undefined : a.dir,
+      })
     case 'depart':
-      return w.orderFollower(0, {
+      return w.orderFollower((a.ally ?? 1) - 1, {
         mode: 'go',
         target: { x: a.x, y: a.y },
         speed: a.speed,
         facing: a.dir === 'keep' ? undefined : a.dir,
       })
     case 'recall':
-      return w.orderFollower(0, { mode: 'return', speed: a.speed })
+      return w.orderFollower((a.ally ?? 1) - 1, { mode: 'return', speed: a.speed })
     case 'wire': {
       const expected = a.write === 'toggle' ? !w.has(wire(a.channel)) : a.write === 'on'
       return send(w, a.channel, a.write) === expected

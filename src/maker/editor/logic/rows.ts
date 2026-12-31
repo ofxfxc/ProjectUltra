@@ -1,4 +1,5 @@
 /** @file 每个条件、动作单独编辑。改类型才重建字段，常规参数修改仅刷新预演。 */
+import { seatCount } from '../../project/crew/model.ts'
 import { checks, orders, phases, limits, type Order, type Fact } from '../../project/logic/model.ts'
 import type { Session } from '../state.ts'
 import { el } from '../dom.ts'
@@ -71,7 +72,7 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
         ui.form()
       },
       'logic-ref',
-      (v) => canMake(page, v),
+      (v) => canMake(page, v, seatCount(s.draft)),
     )
   } else {
     const inspect = keycap(index, tr('logic.preview') + ' ' + index, () =>
@@ -87,12 +88,12 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
       item.type,
       (v) => tr(`logic.${v}`),
       (type) => {
-        b.edit((r) => (r.tests[i] = makeTest(page, type, r.tests[i])))
+        b.edit((r) => (r.tests[i] = makeTest(page, type, r.tests[i], seatCount(s.draft))))
         ui.inspect(i, type === 'area')
         ui.form()
       },
       'logic-ref',
-      (v) => canMake(page, v),
+      (v) => canMake(page, v, seatCount(s.draft)),
     )
     title.tick('not', tr('logic.not'), !!item.not, (v) => {
       b.edit((r) => {
@@ -111,6 +112,7 @@ function row(s: Session, b: RuleBook, ui: Refresh, item: Order | Fact, i: number
   top.append(group)
   parameters(fields, s, item, (data, group) => {
     b.edit((r) => Object.assign(r[section][i], data), group)
+    if ('stock' in data) return ui.form()
     if (!action && 'actor' in data) ui.inspect(i, false)
     ui.preview()
   })

@@ -12,7 +12,7 @@ function dotted(c: Ink, frame: ObservationFrame, to: Point, id: string) {
   const actor = frame.actors.get(id)
   const steps = !actor
     ? []
-    : id === '$ally1'
+    : id.startsWith('$ally')
       ? frame.world.followerPath(actor, to)
       : frame.world.navigation.route(actor, to)
   c.save()
@@ -81,7 +81,7 @@ export function destination(s: Session, b: RuleBook) {
     draw(c: Ink, frame: ObservationFrame) {
       const target = point()
       if (!target) return
-      return dotted(c, frame, target, target.type === 'go' ? target.actor : '$ally1')
+      return dotted(c, frame, target, target.type === 'go' ? target.actor : '$ally' + (target.ally ?? 1))
     },
     pressed(i: number) {
       return i === index

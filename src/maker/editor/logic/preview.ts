@@ -1,4 +1,5 @@
 /** @file 房间事件预演，条件列表与俯视图共享同一次采样。 */
+import { seatCount } from '../../project/crew/model.ts'
 import type { Point } from '../../../engine/index.ts'
 import { condition, matches } from '../../project/logic/facts.ts'
 import { actors, missing } from '../../project/logic/references.ts'
@@ -37,7 +38,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   let i = 0,
     drawing = true
   const test = () => b.rule?.tests[i]
-  options(target, actors(page), (id) => actorName(s, id))
+  options(target, actors(page, false, seatCount(s.draft)), (id) => actorName(s, id))
   options(face, facings, (_, n) => tr(`door.${facings[n]}`))
   function refresh(scene = false) {
     reaction.clear()
@@ -91,7 +92,7 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     const r = b.rule
     result.hidden = !r
     if (!r) return
-    const lost = missing(page, r)
+    const lost = missing(page, r, seatCount(s.draft))
     const notice = el('logic-lost')
     notice.hidden = !lost.length
     setText(
@@ -121,7 +122,12 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
     const changed = i !== n
     i = n
     const row = test()
-    if (row && 'actor' in row && actors(page).includes(row.actor) && (changed || box !== undefined))
+    if (
+      row &&
+      'actor' in row &&
+      actors(page, false, seatCount(s.draft)).includes(row.actor) &&
+      (changed || box !== undefined)
+    )
       target.value = row.actor
     drawing = box ?? (changed ? row?.type === 'area' : drawing)
   }
@@ -214,8 +220,9 @@ export function preview(s: Session, b: RuleBook, ui: Refresh, signal: AbortSigna
   simulate(s, probe, refresh)
   function mark(n: number) {
     drawing = false
-    target.value = '$ally1'
     dest.select(n)
+    const a = dest.point()
+    if (a) target.value = a.type === 'go' ? a.actor : '$ally' + (a.ally ?? 1)
     b.split()
     refresh()
     canvas.focus()

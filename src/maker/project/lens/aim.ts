@@ -9,8 +9,6 @@ export function subject(w: World, id: string) {
   switch (id) {
     case '$hero':
       return p
-    case '$ally1':
-      return w.followers[0]
     case '$party': {
       const allies = w.followers
       let x = p.x,

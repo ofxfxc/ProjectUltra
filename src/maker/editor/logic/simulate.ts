@@ -96,25 +96,36 @@ export function simulate(s: Session, probe: Sample, redraw: (scene?: boolean) =>
       'logic-ref',
     )
   }
-  controls.select(
-    'escort',
-    tr('logic.escort'),
-    escortStates,
-    probe.escort ?? 'trail',
-    (v) => tr(`logic.escort.${v}`),
-    (v) => {
-      probe.escort = v
-      redraw()
-    },
-    'logic-ref',
-  )
+
   const counts = part('div', 'logic-box')
   const fields = controls.child(counts)
-  for (const k of stocks)
+  for (const k of stocks) {
+    if (k === 'ally') continue
     fields.number(k, tr(`logic.${k}`), probe.stock[k], [0, limits.count], (v) => {
       probe.stock[k] = v
       redraw()
     })
+  }
+  for (const [i, a] of probe.companions.entries()) {
+    const suffix = i === 0 ? '' : String(i + 1)
+    const name = probe.companions.length === 1 ? '' : actorName(s, '$ally' + (i + 1)) + ' · '
+    controls.select(
+      'escort' + suffix,
+      name + tr('logic.escort'),
+      escortStates,
+      a.escort ?? 'trail',
+      (v) => tr(`logic.escort.${v}`),
+      (v) => {
+        a.escort = v
+        redraw()
+      },
+      'logic-ref',
+    )
+    fields.number('ally' + suffix, name + tr('logic.ally'), a.hp, [0, limits.count], (v) => {
+      a.hp = v
+      redraw()
+    })
+  }
   node.append(counts)
   const group = part('div', 'logic-flags')
   const flags = controls.child(group)

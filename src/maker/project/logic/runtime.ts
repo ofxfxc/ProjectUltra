@@ -26,13 +26,13 @@ function attach(game: Game, w: World, scope: GameScope, page: District) {
   const room = w.room.id
   const rules = (page.logic ?? []).filter((r) => {
     if (!r.enabled) return false
-    const lost = missing(page, r)
+    const lost = missing(page, r, game.party.length)
     if (!lost.length) return true
     scope.diagnostics.fault('room-reference', room + '/' + r.id, lost.join(', '), scope.owner)
     return false
   })
   if (!rules.length) return
-  acting(w, scope, actors(page))
+  acting(w, scope, actors(page, false, game.party.length))
   const recent = messages(w, scope, rules)
   const queue = new Orders(rules, page.paths)
   let accepted = new Set<string>()

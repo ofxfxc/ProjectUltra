@@ -1,4 +1,5 @@
 /** @file 每人一条临时反应轨。作用域负责交接和卸载，关键帧事件在逻辑时钟中发出。 */
+import { actorForSeat, actorIndex } from '../crew/model.ts'
 import { PoseTrack, type World, type GameScope } from '../../../engine/index.ts'
 import { styles, type DepthContext } from '../../../player/index.ts'
 import { object, valid } from '../schema.ts'
@@ -16,7 +17,7 @@ const live = new WeakMap<World, Stage>()
 /** @brief 预览和运行时按画笔来源对齐角色，避免使用当前列表下标认领物件。 */
 export function actorKey(view: DepthContext) {
   if (view.kind === 'npc') return view.npc.id
-  if (view.kind === 'walker') return view.index === 0 ? '$hero' : view.index === 1 ? '$ally1' : ''
+  if (view.kind === 'walker') return actorForSeat(view.index)
   return ''
 }
 export function gestureAt(w: World, actor: string) {
@@ -76,8 +77,9 @@ export function acting(w: World, scope: GameScope, actors: readonly string[]) {
   function play(input: GestureOrder) {
     const id = input.actor
     if (scope.disposed || starting.has(id) || !actors.includes(id)) return false
-    if (id !== '$hero' && id !== '$ally1' && !w.npcs.some((n) => n.id === id && !n.zone)) return false
-    if (id === '$ally1' && !w.followers[0]) return false
+    const member = actorIndex(id)
+    if (member < 0 && !w.npcs.some((n) => n.id === id && !n.zone)) return false
+    if (member > 0 && !w.followers[member - 1]) return false
     starting.add(id)
     try {
       const row = build(readGesture(input, 'gesture'))

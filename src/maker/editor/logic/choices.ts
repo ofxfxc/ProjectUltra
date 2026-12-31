@@ -6,7 +6,8 @@ import type { Channel } from '../../project/signals.ts'
 import { actors, movers, needsMotion } from '../../project/logic/references.ts'
 import type { Fact, FactKind, Order, OrderKind } from '../../project/logic/model.ts'
 
-export function canMake(page: District, type: FactKind | OrderKind) {
+export function canMake(page: District, type: FactKind | OrderKind, count = 2) {
+  if (type === 'depart' || type === 'recall' || type === 'hold' || type === 'escort') return count > 1
   if (type === 'shot' || type === 'focus') return !!page.lens?.shots.length
   if (type === 'call') return actors(page, true).length > 0
   if (needsMotion(type)) return movers(page).length > 0 && (type !== 'course' || !!page.paths?.length)
@@ -15,7 +16,7 @@ export function canMake(page: District, type: FactKind | OrderKind) {
 }
 
 /** @brief 保留否定、观察者、视距和目标。新建后仍可独立选择观察者和被观察者。 */
-export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
+export function makeTest(page: District, type: FactKind, old?: Fact, count = 2): Fact {
   const inv = old?.not ? { not: true } : {}
   const actor = old && 'actor' in old && old.actor !== '*' ? old.actor : '$hero'
   const other =
@@ -23,7 +24,9 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
       ? old.other
       : actor !== '$hero'
         ? '$hero'
-        : (actors(page).find((a) => a === 'stray' || a === 'guide') ?? '$ally1')
+        : (actors(page, false, count).find((a) => a === 'stray' || a === 'guide') ??
+          actors(page, false, count)[1] ??
+          '$hero')
   const radius = old && 'radius' in old ? old.radius : 144
   switch (type) {
     case 'area':
@@ -54,7 +57,7 @@ export function makeTest(page: District, type: FactKind, old?: Fact): Fact {
       return {
         type,
         ...inv,
-        actor: actor === '$hero' || actor === '$ally1' ? '*' : actor,
+        actor: actor.startsWith('$') ? '*' : actor,
         topic: 'use.key',
         within: 0,
       }
@@ -70,6 +73,7 @@ function mobile(page: District, actor?: string) {
   return actor && rows.includes(actor) ? actor : rows[0]
 }
 export function makeOrder(page: District, type: OrderKind, old?: Order, channel: Channel = 'A'): Order {
+  const target = old && 'ally' in old && old.ally ? { ally: old.ally } : {}
   const phase = old?.phase ?? 'enter'
   const actor = mobile(page, old && 'actor' in old ? old.actor : undefined)
   switch (type) {
@@ -95,11 +99,19 @@ export function makeOrder(page: District, type: OrderKind, old?: Order, channel:
     case 'steer':
       return { type, phase, actor, mode: 'pause', dir: 'keep' }
     case 'depart':
-      return { type, phase, x: page.map.spawn.x, y: page.map.spawn.y, speed: 128, dir: 'keep' }
+      return {
+        type,
+        phase,
+        ...target,
+        x: page.map.spawn.x,
+        y: page.map.spawn.y,
+        speed: 128,
+        dir: 'keep',
+      }
     case 'hold':
-      return { type, phase, dir: 'keep' }
+      return { type, phase, ...target, dir: 'keep' }
     case 'recall':
-      return { type, phase, speed: 248 }
+      return { type, phase, ...target, speed: 248 }
     case 'wire':
       return { type, phase, channel, write: 'on' }
     case 'broadcast':

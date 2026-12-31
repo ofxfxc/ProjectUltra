@@ -1,4 +1,5 @@
 /** @file 跟拍选项引用场景对象的稳定编号。改名和排序都不改变镜头目标。 */
+import { seatCount } from '../../project/crew/model.ts'
 import { lensLimits } from '../../project/lens/model.ts'
 import { freshTrack, losses, trackingRanges, type TrackSettings } from '../../project/lens/track.ts'
 import { actors } from '../../project/logic/references.ts'
@@ -15,7 +16,10 @@ export function tracking(s: Session, b: LensBook, refresh: () => void) {
     lost = select('shot-lost')
   const reset = button('shot-recenter'),
     notice = el('shot-missing')
-  const labels = actors(s.page).map((id): [string, string] => [id, actorName(s, id)])
+  const labels = actors(s.page, false, seatCount(s.draft)).map((id): [string, string] => [
+    id,
+    actorName(s, id),
+  ])
   labels.splice(1, 0, ['$party', s.tr('lens.party')])
   const config = () => b.shot.track ?? freshTrack()
   const change = (v: Partial<TrackSettings>, group?: string) => {

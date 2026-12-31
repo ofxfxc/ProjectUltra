@@ -26,7 +26,11 @@ export function observation(
     actors,
     recent,
     world: w,
-    escort: w.followerStatus(0),
+
+    companions: w.followers.map((_, i) => ({
+      hp: game.party[i + 1]?.hp ?? 0,
+      escort: w.followerStatus(i),
+    })),
     journey: (id: string) => w.npcStatus(id),
     patrol: (id: string) => w.agent(id)?.state,
     shot: d?.current,
@@ -37,7 +41,6 @@ export function observation(
       money: game.gold,
       bag: game.bag[0]?.count ?? 0,
       leader: game.party[0]?.hp ?? 0,
-      ally: game.party[1]?.hp ?? 0,
     },
   }
 }
@@ -49,7 +52,7 @@ function check(row: Fact, frame: ObservationFrame) {
     case 'heard':
       return frame.recent?.has(watchId(row)) ?? false
     case 'escort':
-      return row.state === frame.escort
+      return row.state === frame.companions[(row.ally ?? 1) - 1]?.escort
     case 'always':
       return true
     case 'gate':
@@ -57,6 +60,7 @@ function check(row: Fact, frame: ObservationFrame) {
     case 'key':
       return (row.held ? frame.held : frame.pressed).has(row.key)
     case 'stock':
+      if (row.stock === 'ally') return (frame.companions[(row.ally ?? 1) - 1]?.hp ?? -1) >= row.min
       return frame.stock[row.stock] >= row.min
     case 'shot':
       return frame.shot === row.shot && (!row.settled || !frame.moving)

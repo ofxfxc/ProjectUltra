@@ -1,4 +1,5 @@
 /** @file 独立校验房间事件。只解码数据，不执行导入剧本中的脚本。 */
+import { seats } from '../crew/model.ts'
 import { readGesture } from './gesture.ts'
 import { readMotionAction } from './motion.ts'
 import { journeyStates } from '../movement.ts'
@@ -61,7 +62,12 @@ function fact(raw: unknown, path: string): Fact {
       }
     }
     case 'escort':
-      return { type, ...inverse, state: pick(escortStates, r.state, path + '.state') }
+      return {
+        type,
+        ...inverse,
+        ...companion(r, path),
+        state: pick(escortStates, r.state, path + '.state'),
+      }
     case 'always':
       return { type, ...inverse }
     case 'shot':
@@ -85,6 +91,7 @@ function fact(raw: unknown, path: string): Fact {
         type,
         ...inverse,
         stock: pick(stocks, r.stock, path + '.stock'),
+        ...(r.stock === 'ally' ? companion(r, path) : {}),
         min: integer(r.min, [0, limits.count], path + '.min'),
       }
   }
@@ -133,18 +140,24 @@ export function readOrder(raw: unknown, path: string): Order {
     case 'hold':
     case 'depart': {
       const dir = r.dir === 'keep' ? 'keep' : pick(facings, r.dir, path + '.dir')
-      if (type === 'hold') return { type, phase, dir }
+      if (type === 'hold') return { type, phase, dir, ...companion(r, path) }
       return {
         type,
         phase,
         dir,
+        ...companion(r, path),
         speed: integer(r.speed, escortSpeed, path + '.speed'),
         x: integer(r.x, [0, 768], path + '.x'),
         y: integer(r.y, [0, 432], path + '.y'),
       }
     }
     case 'recall':
-      return { type, phase, speed: integer(r.speed, escortSpeed, path + '.speed') }
+      return {
+        type,
+        phase,
+        ...companion(r, path),
+        speed: integer(r.speed, escortSpeed, path + '.speed'),
+      }
     case 'wire':
       return {
         type,
@@ -198,4 +211,11 @@ export function readRules(value: unknown): RoomRule[] {
       actions,
     }
   })
+}
+
+/** @brief 跟随者从第一位开始编号。旧剧本没有这一项，默认为第一位。 */
+function companion(r: Record<string, unknown>, path: string) {
+  if (r.ally === undefined) return {}
+  const ally = integer(r.ally, [1, seats.length - 1], path + '.ally')
+  return ally === 1 ? {} : { ally }
 }

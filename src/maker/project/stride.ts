@@ -1,4 +1,5 @@
 /** @file 只在逻辑步跨过脚步标记时通知。绘制、暂停、缓存命中和编辑器预览都不修改剧情。 */
+import { actorForSeat, seats } from './crew/model.ts'
 import type { ArtBinding, ArtBook, SpriteAsset } from '../../author/index.ts'
 import type { Actor, Game, GameScope, World, WorldInput } from '../../engine/index.ts'
 import { walkingPoses, sampleSprite, spriteCues } from '../../player/index.ts'
@@ -19,12 +20,12 @@ export function markerOwner(track: string) {
   if (slot.startsWith('npc/')) return slot.slice(4)
   if (slot.startsWith('portrait/')) {
     const face = slot.slice(9)
-    return face === '0' ? '$hero' : face === '1' ? '$ally1' : face
+    return /^[0-5]$/.test(face) ? actorForSeat(Number(face)) : face
   }
   const id = slot.replace(/^(walker|party|card|trail|bag)\//, '')
   if (id !== slot) {
-    if (id === 'lan') return '$hero'
-    if (id === 'ember') return '$ally1'
+    const i = seats.findIndex((seat) => seat === id)
+    if (i >= 0) return actorForSeat(i)
   }
   return slot
 }

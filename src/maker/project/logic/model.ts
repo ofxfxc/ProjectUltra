@@ -105,8 +105,8 @@ export type Fact = { not?: boolean } & (
   | { type: 'facing'; actor: string; dir: Direction }
   | { type: 'patrol'; actor: string; state: (typeof states)[number] }
   | { type: 'journey'; actor: string; state: NpcStatus }
-  | { type: 'escort'; state: FollowerStatus }
-  | { type: 'stock'; stock: (typeof stocks)[number]; min: number }
+  | { type: 'escort'; ally?: number; state: FollowerStatus }
+  | { type: 'stock'; ally?: number; stock: (typeof stocks)[number]; min: number }
   | { type: 'key'; key: (typeof keys)[number]; held: boolean }
   | { type: 'heard'; actor: string; topic: Topic; within: number }
   | { type: 'always' }
@@ -119,9 +119,9 @@ export type Order = { phase: TriggerEdge['phase'] } & (
   | { type: 'broadcast'; actor: string; name: string }
   | MotionAction
   | GestureOrder
-  | { type: 'depart'; x: number; y: number; speed: number; dir: Direction | 'keep' }
-  | { type: 'hold'; dir: Direction | 'keep' }
-  | { type: 'recall'; speed: number }
+  | { type: 'depart'; ally?: number; x: number; y: number; speed: number; dir: Direction | 'keep' }
+  | { type: 'hold'; ally?: number; dir: Direction | 'keep' }
+  | { type: 'recall'; ally?: number; speed: number }
   | { type: 'focus'; shot: string; snap: boolean }
   | { type: 'sound'; sound: (typeof sounds)[number] }
 )
@@ -158,4 +158,18 @@ export function newRule(list: readonly RoomRule[], channel: Channel = 'A'): Room
     tests: [{ type: 'area', actor: '$hero', box: { x: 312, y: 168, w: 144, h: 96 } }],
     actions: [{ type: 'wire', phase: 'enter', channel, write: 'on' }],
   }
+}
+
+/** @brief 需要一名跟随者的操作或判断，省略 ally 时仍指向首位同伴。 */
+export function forCompanion(
+  row: Fact | Order,
+): row is Extract<Fact | Order, { type: 'depart' | 'hold' | 'recall' | 'escort' | 'stock' }> &
+  ({ type: 'depart' | 'hold' | 'recall' | 'escort' } | { stock: 'ally' }) {
+  return (
+    row.type === 'depart' ||
+    row.type === 'hold' ||
+    row.type === 'recall' ||
+    row.type === 'escort' ||
+    (row.type === 'stock' && row.stock === 'ally')
+  )
 }

@@ -1,4 +1,5 @@
 /** @file 反查全集信号。不模拟剧情，只枚举编辑器能确认的读写位置。 */
+import { seatCount } from '../../project/crew/model.ts'
 import { sections, type Section } from '../../project/mix.ts'
 import type { Draft } from '../../project/draft.ts'
 import { districts } from '../../project/atlas.ts'
@@ -75,7 +76,7 @@ function rooms(d: Draft, add: Emit) {
       add(s.when, { kind: 'lens', room, id: s.id }, { match: !s.unless })
     for (const r of page.logic ?? []) {
       const at: Address = { kind: 'logic', room, id: r.id }
-      const inactive = !r.enabled || missing(page, r).length > 0
+      const inactive = !r.enabled || missing(page, r, seatCount(d)).length > 0
       for (const t of r.tests) if (t.type === 'gate') add(t.key, at, { inactive, match: !t.not })
       for (const t of r.actions)
         if (t.type === 'wire') add(t.channel, at, { write: t.write, inactive, phase: t.phase })

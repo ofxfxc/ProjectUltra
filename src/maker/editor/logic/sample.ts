@@ -20,7 +20,7 @@ export class Sample {
   moving = false
   key: Press = ''
   held = false
-  escort: ObservationFrame['escort']
+  companions: ObservationFrame['companions']
   state: Step = ''
   readonly stances = new Map<string, Step>()
   readonly journeys = new Map<string, NpcStatus>()
@@ -29,6 +29,7 @@ export class Sample {
     this.game = game
     const frame = observation(game)
     this.stock = frame.stock
+    this.companions = frame.companions
     this.shot = frame.shot
     for (const k of patchKeys) if (this.on(k)) this.original.add(k)
   }
@@ -45,11 +46,12 @@ export class Sample {
     this.stances.clear()
     this.journeys.clear()
     this.key = this.state = ''
-    this.escort = undefined
+
     this.moving = this.held = false
     for (const k of patchKeys) this.flag(k, this.original.has(k))
     const frame = observation(this.game)
     this.stock = frame.stock
+    this.companions = frame.companions
     this.shot = frame.shot
   }
   read(tests: readonly Fact[] = [], assumed?: ReadonlyMap<number, number>): ObservationFrame {
@@ -67,7 +69,7 @@ export class Sample {
     const state = this.state
     return {
       ...frame,
-      escort: this.escort ?? frame.escort,
+      companions: this.companions,
       shot: this.shot,
       moving: this.moving,
       stock: this.stock,

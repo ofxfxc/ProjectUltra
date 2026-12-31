@@ -1,12 +1,13 @@
 /** @file 物件按标识连线。所引用的镜头或布景暂时拆掉时保留原始定义，便于撤销和修复。 */
+import { actorForSeat } from '../crew/model.ts'
 import type { District } from '../atlas.ts'
 import { travelLimits } from '../placement.ts'
 import { pinned } from '../pin.ts'
-import type { RoomRule } from './model.ts'
+import { forCompanion, type RoomRule } from './model.ts'
 
 /** @brief 隐藏的物件仍可成为条件。随身挂件只有画面，不是可交互对象。 */
-export function actors(page: District, interactive = false) {
-  const ids: string[] = interactive ? [] : ['$hero', '$ally1']
+export function actors(page: District, interactive = false, count = 2) {
+  const ids: string[] = interactive ? [] : Array.from({ length: count }, (_, i) => actorForSeat(i))
   if (page.map.guide !== false) ids.push('guide')
   if (page.map.behavior !== 'absent') ids.push('stray')
   for (const p of page.pieces ?? []) {
@@ -28,8 +29,8 @@ export function needsMotion(type: string) {
 }
 
 /** @brief 找出缺失的连接。整条停用，防止对象删除后反向条件误触发。 */
-export function missing(page: District, rule: RoomRule) {
-  const all = actors(page)
+export function missing(page: District, rule: RoomRule, count = 2) {
+  const all = actors(page, false, count)
   const canCall = actors(page, true)
   const mobile = movers(page)
   const absent = new Set<string>()
@@ -40,6 +41,10 @@ export function missing(page: District, rule: RoomRule) {
       !(needsMotion(part.type) ? mobile : part.type === 'call' ? canCall : all).includes(part.actor)
     )
       absent.add(part.actor)
+    if (forCompanion(part)) {
+      const index = part.ally ?? 1
+      if (index >= count) absent.add(actorForSeat(index))
+    }
     if ('other' in part && !all.includes(part.other)) absent.add(part.other)
     if ('shot' in part && !page.lens?.shots.some((s) => s.id === part.shot)) absent.add(part.shot)
     if (part.type === 'follow' && part.actor === part.other) absent.add(part.actor + ' → ' + part.other)

@@ -1,4 +1,5 @@
 /** @file 房间事件台。与取景器一样，只在应用时触碰草稿和全局历史。 */
+import { seatCount } from '../../project/crew/model.ts'
 import { nameOfRoom } from '../../project/atlas.ts'
 import { limits } from '../../project/logic/model.ts'
 import { readRules } from '../../project/logic/read.ts'
@@ -56,7 +57,7 @@ export function openLogic(s: Session, id?: string) {
     button('logic-redo').disabled = !b.canRedo
     const names = b.rows.map((r, i): [string, string] => [
       r.id,
-      (missing(page, r).length ? '! ' : !r.enabled ? '– ' : '') +
+      (missing(page, r, seatCount(s.draft)).length ? '! ' : !r.enabled ? '– ' : '') +
         (i + 1) +
         ' · ' +
         (r.title.trim() || tr('logic.untitled')),
@@ -163,7 +164,7 @@ export function logicPanel(s: Session) {
   button('logic-open').onclick = () => openLogic(s)
   return () => {
     const count = s.page.logic?.length ?? 0
-    const lost = s.page.logic?.filter((r) => missing(s.page, r).length).length ?? 0
+    const lost = s.page.logic?.filter((r) => missing(s.page, r, seatCount(s.draft)).length).length ?? 0
     setText(
       el('logic-count'),
       count ? count + ' / ' + limits.rules + (lost ? ' · ! ' + lost : '') : s.tr('logic.none'),
