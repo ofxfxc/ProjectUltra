@@ -1,0 +1,344 @@
+/* 与队伍编辑相同的独立试用窗口。只在两列都能放下时拆分滚动区。 */
+#goods-open {
+  width: 100%;
+}
+#goods-open svg,
+.goods-head h2 svg {
+  color: var(--b);
+}
+#goods-dialog {
+  max-width: none;
+  max-height: none;
+  width: min(1240px, 97vw);
+  height: min(838px, 95dvh);
+  padding: 0;
+  overflow: hidden;
+  background: #11111e;
+  font-variant-numeric: tabular-nums;
+}
+#goods-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#goods-dialog svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#goods-redo svg {
+  transform: scaleX(-1);
+}
+.goods-head,
+.goods-head h2,
+.goods-actions,
+.goods-selector,
+.goods-picker,
+.goods-sale,
+.goods-flags,
+.goods-flag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.goods-head,
+.goods-actions,
+.goods-flags,
+.goods-selector {
+  flex-wrap: wrap;
+}
+.goods-head {
+  padding: 13px 18px;
+  background: #1a1a2d;
+  border-bottom: 1px solid var(--edge);
+}
+.goods-head h2 {
+  margin-right: auto;
+}
+.goods-head svg {
+  flex-shrink: 0;
+}
+.goods-head button,
+.goods-actions button {
+  min-width: 37px;
+  padding-inline: 10px;
+}
+.goods-work {
+  display: grid;
+  grid-template-columns: minmax(390px, 0.86fr) minmax(0, 1.14fr);
+  min-height: 0;
+  flex: 1;
+}
+.goods-desk,
+.goods-test {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.goods-desk > *,
+.goods-test > * {
+  flex: none;
+}
+.goods-desk {
+  background: #171725;
+  border-right: 1px solid var(--edge);
+}
+.goods-sheets {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.goods-sheets button {
+  padding: 9px 5px;
+}
+.goods-sheets button[aria-pressed='true'] {
+  background: #40342a;
+  color: var(--b);
+  border-color: var(--b);
+}
+#goods-manage,
+#goods-form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+#goods-manage {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 14px;
+}
+#goods-id {
+  color: var(--b);
+  margin-right: auto;
+}
+#goods-refs,
+#goods-error,
+.goods-good {
+  overflow-wrap: anywhere;
+}
+#goods-error {
+  padding: 10px 12px;
+  background: #32172a;
+  border-left: 3px solid var(--pink);
+  color: #ffbad0;
+}
+.goods-picker select,
+.goods-selector select {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.goods-picker button,
+.goods-selector button {
+  flex-shrink: 0;
+}
+#goods-dialog h3 {
+  font-size: 16px;
+  font-weight: 580;
+  color: var(--ink);
+  margin: 0;
+}
+.goods-selector h3 {
+  margin-right: 4px;
+}
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  align-items: end;
+  gap: 11px;
+}
+.goods-flag {
+  min-height: 38px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.goods-flag input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  cursor: pointer;
+}
+label.goods-flag > span {
+  display: block;
+  color: var(--ink);
+  margin: 0;
+}
+.goods-flags {
+  gap: 2px 19px;
+}
+.goods-load {
+  padding: 12px 14px;
+  color: var(--a);
+  border-left: 3px solid var(--a);
+  background: #14292f;
+}
+.goods-note {
+  line-height: 1.65;
+}
+.goods-sale {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edge);
+  align-items: end;
+}
+.goods-good {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+.goods-good code {
+  color: var(--dim);
+  display: block;
+  font-size: 13px;
+}
+.goods-good strong {
+  font-weight: 520;
+}
+.goods-sale label {
+  width: min(124px, 40%);
+}
+#goods-test {
+  color: var(--ink);
+}
+#goods-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  display: block;
+  background: #18162a;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#goods-controls {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+#goods-controls button {
+  padding: 5px;
+  font-size: 18px;
+  min-width: 0;
+}
+#goods-controls [data-go='ok'] {
+  color: var(--a);
+}
+#goods-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 6px;
+}
+#goods-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-left: 2px solid var(--edge);
+  padding-left: 11px;
+}
+#goods-stats small,
+#goods-stats b {
+  overflow-wrap: anywhere;
+}
+#goods-stats b {
+  font:
+    600 17px/1.25 ui-monospace,
+    monospace;
+  color: var(--a);
+}
+#goods-stats div:nth-child(3) b {
+  color: var(--b);
+}
+#goods-units {
+  width: 69px;
+}
+#goods-parcel {
+  border-top: 1px solid var(--edge);
+  padding-top: 15px;
+}
+@media (max-width: 1000px) {
+  .goods-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .goods-desk,
+  .goods-test {
+    padding: 13px;
+  }
+  .goods-sheets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goods-selector h3 {
+    width: 100%;
+  }
+  #goods-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 806px) {
+  #goods-dialog {
+    height: 97dvh;
+  }
+  .goods-head {
+    padding: 10px;
+    gap: 6px;
+  }
+  .goods-work {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .goods-desk,
+  .goods-test {
+    overflow: visible;
+  }
+  .goods-desk {
+    border-right: 0;
+    border-bottom: 1px solid var(--edge);
+  }
+}
+@media (max-width: 550px) {
+  .goods-head h2 {
+    font-size: 16px;
+    flex: 1 1 calc(100% - 134px);
+  }
+  .goods-head button {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  #goods-locale {
+    max-width: 125px;
+  }
+  .goods-head .goods-actions {
+    margin-right: auto;
+    gap: 5px;
+  }
+  #goods-id {
+    width: 100%;
+    font-size: 13px;
+  }
+  .goods-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  }
+  .goods-desk,
+  .goods-test {
+    padding: 11px;
+    gap: 12px;
+  }
+  .goods-head .goods-actions button {
+    padding: 5px;
+    min-width: 32px;
+  }
+  #goods-stats {
+    gap: 9px;
+  }
+  #goods-manage .goods-actions button {
+    padding-inline: 8px;
+  }
+}

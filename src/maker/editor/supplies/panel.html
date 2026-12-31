@@ -1,0 +1,79 @@
+<dialog id="goods-dialog" aria-labelledby="goods-title">
+  <header class="goods-head">
+    <h2 id="goods-title">
+      <svg aria-hidden="true"><use href="#i-goods" /></svg>
+      <span data-t="goods.title"></span>
+    </h2>
+    <select id="goods-locale" data-hint="crew.locale">
+      <option value="zh-CN">简体中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+    <div class="goods-actions">
+      <button id="goods-undo" data-hint="undo">
+        <svg><use href="#i-undo" /></svg>
+      </button>
+      <button id="goods-redo" data-hint="redo">
+        <svg><use href="#i-undo" /></svg>
+      </button>
+    </div>
+    <button id="goods-cancel" data-t="talk.cancel"></button>
+    <button id="goods-apply" class="primary" data-t="goods.apply"></button>
+  </header>
+  <div class="goods-work">
+    <section class="goods-desk">
+      <nav class="goods-sheets">
+        <button id="goods-settings" data-t="goods.settings"></button>
+        <button id="goods-items" data-t="goods.items"></button>
+        <button id="goods-gear" data-t="goods.gear"></button>
+        <button id="goods-shops" data-t="goods.shops"></button>
+      </nav>
+      <div id="goods-manage">
+        <div class="goods-picker">
+          <select id="goods-pick" data-hint="goods.select"></select>
+          <button id="goods-add" data-t="goods.add"></button>
+        </div>
+        <div class="goods-actions">
+          <code id="goods-id"></code>
+          <button id="goods-up" data-hint="goods.earlier">↑</button>
+          <button id="goods-down" data-hint="goods.later">↓</button>
+          <button id="goods-copy" data-t="goods.copy"></button>
+          <button id="goods-remove" data-t="goods.remove"></button>
+        </div>
+        <small id="goods-refs"></small>
+      </div>
+      <div id="goods-form"></div>
+      <p role="alert" id="goods-error" hidden></p>
+    </section>
+    <section class="goods-test">
+      <div class="goods-selector">
+        <h3 data-t="goods.play"></h3>
+        <select id="goods-view" data-hint="goods.play"></select>
+        <button id="goods-reset" data-t="goods.reset"></button>
+      </div>
+      <canvas
+        width="768"
+        height="432"
+        id="goods-canvas"
+        tabindex="0"
+        data-hint="goods.direction"
+      ></canvas>
+      <div id="goods-controls" class="goods-actions">
+        <button data-go="left">←</button>
+        <button data-go="up">↑</button>
+        <button data-go="down">↓</button>
+        <button data-go="right">→</button>
+        <button data-go="back">X</button>
+        <button data-go="ok">Z</button>
+      </div>
+      <div id="goods-stats" aria-live="polite"></div>
+      <div class="goods-selector" id="goods-parcel">
+        <h3 data-t="goods.claim"></h3>
+        <select id="goods-grant" data-hint="goods.product"></select>
+        <input id="goods-units" type="number" min="1" max="99" value="1" data-hint="goods.count" />
+        <button id="goods-give" data-t="goods.run"></button>
+      </div>
+      <small data-t="goods.tipPlay"></small>
+    </section>
+  </div>
+</dialog>

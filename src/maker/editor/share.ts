@@ -1,4 +1,5 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { openSupplies } from './supplies/panel.ts'
 import { battleTitle } from '../project/lineups.ts'
 import { district, nameOfRoom } from '../project/atlas.ts'
 import { homeId } from '../project/route.ts'
@@ -53,6 +54,14 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     if (why) {
       const cue = why.cue
       setText(repair, t(cue ? 'chart.fix' : 'talk.fix'))
+      if (why.supply) {
+        repair.hidden = false
+        setText(repair, t('goods.title'))
+        repair.onclick = () => {
+          dialog.close()
+          openSupplies(s, why.supply, why.locale)
+        }
+      }
       if (cue) {
         repair.hidden = false
         repair.onclick = () => {

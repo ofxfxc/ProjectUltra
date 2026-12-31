@@ -10,6 +10,7 @@ import { cacheActions } from './editor/cache-panel.ts'
 import { monitor } from './editor/monitor/panel.ts'
 import { wirePanel } from './editor/wiring/panel.ts'
 import { wireNavigator } from './editor/wiring/visit.ts'
+import { supplyPanel } from './editor/supplies/panel.ts'
 import { crewPanel } from './editor/crew/panel.ts'
 import { artPanel } from './editor/art/panel.ts'
 import { audition } from './editor/audition.ts'
@@ -194,6 +195,7 @@ function settle() {
 }
 files(book, kit, settle)
 crewPanel(book, settle)
+supplyPanel(book, settle)
 const openArt = artPanel(book, settle)
 const signals = wirePanel(book, wireNavigator(book, panel.rules, openArt), settle)
 const trace = monitor(book, panel.rules, signals)

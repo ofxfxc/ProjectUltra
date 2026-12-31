@@ -55,6 +55,7 @@ export async function makerPage(kit) {
   const acts = await readFile('src/maker/editor/act-set.html', 'utf8')
   const lineups = await readFile('src/maker/editor/lineup.html', 'utf8')
   const storyboard = await readFile('src/maker/editor/reel/panel.html', 'utf8')
+  const goods = await readFile('src/maker/editor/supplies/panel.html', 'utf8')
   const crew = await readFile('src/maker/editor/crew/panel.html', 'utf8')
   const motion = await readFile('src/maker/editor/motion/panel.html', 'utf8')
   const logic = await readFile('src/maker/editor/logic/panel.html', 'utf8')
@@ -70,7 +71,7 @@ export async function makerPage(kit) {
     .replace('<!-- ART -->', () => art)
     .replace(
       '<!-- SPEECH -->',
-      () => speech + storyboard + camera + logic + motion + crew + chart + music + backdrop,
+      () => speech + storyboard + camera + logic + motion + crew + goods + chart + music + backdrop,
     )
   const page = markup
     .replace(
