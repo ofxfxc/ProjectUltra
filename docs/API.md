@@ -17625,7 +17625,7 @@ export function paintTargetBadge({ c, badge, rect, scale, style }: Readonly<Targ
 
 ```ts
 export interface PartyCardStyle {
-  portrait?: 'native' | 'hidden';
+  portrait?: 'native' | 'hidden' | 'always';
   numbers?: 'fraction' | 'hp' | 'percent' | 'hidden';
   status?: 'cycle' | 'first' | 'hidden';
   seconds?: number;
@@ -17648,6 +17648,10 @@ export interface PartyCardStyle {
   hpLabel?: string;
 }
 ```
+
+#### `portrait`
+
+native 在至少 160 像素宽时显示，always 在最窄六人卡上也留出头像。
 
 #### `seconds`
 
@@ -17744,7 +17748,7 @@ export interface PartyCardView extends PartyCardContext, PartyCardLayout {
 
 来自 `project-ultra/player`
 
-以当前页的真实卡宽计算排版。一行超过三人时窄卡不再分给头像空间，生命数字保留独立行。
+以当前页的真实卡宽计算排版。四人保留头像，窄卡生命数字独占一行。
 
 ```ts
 export function partyCardLayout({ x, w, picking, active }: Pick<PartyCardContext, 'x' | 'w' | 'picking' | 'active'>, s?: PartyCardStyle): PartyCardLayout;
@@ -21061,7 +21065,8 @@ export const lookFields: Readonly<{
             readonly initial: string;
             readonly values: readonly [
                 "native",
-                "hidden"
+                "hidden",
+                "always"
             ];
         }>;
         status: Readonly<{
@@ -22027,7 +22032,8 @@ export function pluginKit(): Readonly<{
                 readonly initial: string;
                 readonly values: readonly [
                     "native",
-                    "hidden"
+                    "hidden",
+                    "always"
                 ];
             }>;
             status: Readonly<{
