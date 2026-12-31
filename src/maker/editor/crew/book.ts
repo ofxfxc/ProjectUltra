@@ -99,6 +99,13 @@ export class CrewBook extends Journal<Frame> {
     return label(this.state, i)[tag]
   }
   /** @brief 仅更改光标。回到此快照时，仍能找到正在编写的那一项。 */
+  focus(seat: number) {
+    if (!Number.isInteger(seat) || seat < 0 || seat >= this.crew.count) return false
+    this.split()
+    this.state.seat = seat
+    if (this.tab === 'member') this.state.spell = this.member.spells[0] ?? this.state.spell
+    return true
+  }
   pick(tab: Tab, id?: number) {
     this.split()
     const f = this.state
@@ -226,7 +233,7 @@ export class CrewBook extends Journal<Frame> {
   get issue() {
     for (const s of this.crew.spells) {
       const reason = spellIssue(s)
-      if (reason) return { id: s.id, reason }
+      if (reason) return { id: s.id, reason } as const
     }
   }
   /** @brief 临时版本只替换队伍和姓名，复用其他只读资源。 */

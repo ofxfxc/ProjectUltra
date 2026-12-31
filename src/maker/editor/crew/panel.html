@@ -1,0 +1,89 @@
+<dialog id="crew-dialog" aria-labelledby="crew-title">
+  <header class="crew-head">
+    <h2 id="crew-title">
+      <svg aria-hidden="true"><use href="#i-heart" /></svg>
+      <span data-t="crew.title"></span>
+    </h2>
+    <select id="crew-locale" data-hint="crew.locale">
+      <option value="zh-CN">简体中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+    <div class="crew-row">
+      <button id="crew-undo" data-hint="undo">
+        <svg><use href="#i-undo" /></svg>
+      </button>
+      <button id="crew-redo" data-hint="redo">
+        <svg><use href="#i-undo" /></svg>
+      </button>
+    </div>
+    <button id="crew-cancel" data-t="talk.cancel"></button>
+    <button id="crew-apply" class="primary" data-t="crew.save"></button>
+  </header>
+  <button id="crew-error" role="alert" hidden></button>
+  <div class="crew-work">
+    <section class="crew-studio">
+      <div class="crew-roster">
+        <label>
+          <span data-t="crew.count"></span>
+          <select id="crew-count"></select>
+        </label>
+        <div id="crew-seats"></div>
+      </div>
+      <div class="crew-screen">
+        <canvas id="crew-stage" width="768" height="432" data-hint="crew.trial" tabindex="0"></canvas>
+      </div>
+      <div class="crew-trial">
+        <div class="crew-row">
+          <strong data-t="crew.trial"></strong>
+          <select id="crew-battle" data-hint="crew.battle"></select>
+          <label>
+            <span>TP</span>
+            <select id="crew-test-tp"></select>
+          </label>
+          <label>
+            <span>HP</span>
+            <select id="crew-test-hp"></select>
+          </label>
+        </div>
+        <div id="crew-direct" class="crew-row">
+          <select id="crew-target" data-hint="crew.target"></select>
+          <label id="crew-enemy-label">
+            <input id="crew-test-enemy" type="checkbox" />
+            <span data-t="crew.enemy"></span>
+          </label>
+          <label id="crew-tired-label">
+            <input id="crew-test-tired" type="checkbox" />
+            <span data-t="crew.tired"></span>
+          </label>
+          <label id="crew-aim-label">
+            <input id="crew-test-aim" type="checkbox" />
+            <span data-t="crew.aim"></span>
+          </label>
+          <button id="crew-play">
+            <svg><use href="#i-play" /></svg>
+            <span data-t="crew.play"></span>
+          </button>
+        </div>
+        <output id="crew-report" aria-live="polite"></output>
+        <small data-t="crew.trialTip"></small>
+      </div>
+    </section>
+    <section class="crew-right">
+      <div class="crew-tabs">
+        <button id="crew-member" data-t="crew.member"></button>
+        <button id="crew-spell" data-t="crew.spell"></button>
+        <button id="crew-status" data-t="crew.status"></button>
+      </div>
+      <div id="crew-scroll">
+        <div class="crew-row" id="crew-manage">
+          <select id="crew-pick"></select>
+          <button id="crew-add"></button>
+          <button id="crew-copy" data-t="copy"></button>
+          <button id="crew-remove" data-t="remove"></button>
+        </div>
+        <div id="crew-form"></div>
+      </div>
+    </section>
+  </div>
+</dialog>

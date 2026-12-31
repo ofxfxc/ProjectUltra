@@ -424,6 +424,11 @@
             <label data-field="hero"></label>
             <label data-field="friend"></label>
           </div>
+          <button class="art-entry" id="crew-open" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#i-heart" /></svg>
+            <span data-t="crew.title"></span>
+            <small data-t="crew.brief"></small>
+          </button>
           <button class="art-entry" id="art-open" data-art-open="enemy">
             <svg><use href="#i-look" /></svg>
             <span data-t="art.title"></span>
@@ -1011,6 +1016,11 @@
         </div>
         <div class="pane" id="battle" hidden>
           <div class="cast">
+            <button class="art-entry" id="crew-combat" aria-haspopup="dialog">
+              <svg aria-hidden="true"><use href="#i-heart" /></svg>
+              <span data-t="crew.title"></span>
+              <small data-t="crew.brief"></small>
+            </button>
             <!-- LINEUPS -->
             <div class="rule-line">
               <select id="foe" data-hint="cast.who"></select>

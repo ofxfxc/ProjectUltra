@@ -27,6 +27,7 @@ import { authorLens, playLens } from './lens-browser.mjs'
 import { draftRecovery } from './cache-browser.mjs'
 import { authorMessages } from './messages-browser.mjs'
 import { authorLogic, playLogic } from './logic-browser.mjs'
+import { authorCrew, playCrew } from './crew-browser.mjs'
 import { authorMotion, playMotion } from './motion-browser.mjs'
 import { authorReel } from './reel-browser.mjs'
 import { authorSpeech } from './speech-browser.mjs'
@@ -418,6 +419,8 @@ async function studio(page, html, root) {
   await playLogic(page.context().browser(), circuit)
   const relay = await authorMotion(page)
   await playMotion(page.context().browser(), relay)
+  const crewPage = await authorCrew(page)
+  await playCrew(page.context().browser(), crewPage.html)
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
   console.log('PASS 三语创作、保存恢复、连续笔画、逐帧接手、七种预设、草稿与发行导入')

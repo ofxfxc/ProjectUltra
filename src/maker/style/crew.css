@@ -1,0 +1,437 @@
+/* 队伍试镜和法术面板。属性区与镜头独立滚动，手机上合成一列。 */
+#crew-open,
+#crew-combat {
+  width: 100%;
+}
+#crew-open svg,
+#crew-combat svg,
+.crew-head svg {
+  color: var(--pink);
+}
+#crew-dialog {
+  width: min(1290px, 97vw);
+  height: min(848px, 96dvh);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  color: var(--ink);
+  background: #10111d;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+#crew-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.crew-head,
+.crew-head h2,
+.crew-row,
+.crew-flags,
+.crew-roster,
+.crew-check,
+.crew-trial label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crew-head,
+.crew-row,
+.crew-flags {
+  flex-wrap: wrap;
+}
+.crew-head {
+  padding: 13px 18px;
+  background: #1b1a2d;
+  border-bottom: 1px solid var(--edge);
+}
+.crew-head h2 {
+  margin: 0 auto 0 0;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+}
+#crew-dialog svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#crew-dialog h2 svg {
+  width: 21px;
+  height: 21px;
+}
+#crew-undo,
+#crew-redo {
+  padding: 7px 10px;
+}
+#crew-redo svg {
+  transform: scaleX(-1);
+}
+#crew-error {
+  padding: 8px;
+  color: #ffd4da;
+  border-color: #74334d;
+  background: #451c31;
+  border-radius: 0;
+}
+.crew-work {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(404px, 1fr);
+}
+.crew-studio,
+.crew-right {
+  min-width: 0;
+  min-height: 0;
+}
+.crew-studio {
+  overflow: auto;
+  padding: 17px 18px;
+  align-content: start;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.crew-roster {
+  align-items: stretch;
+}
+.crew-roster > label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: none;
+}
+.crew-roster > label span {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+#crew-seats {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--crew-count), minmax(0, 1fr));
+  gap: 6px;
+}
+#crew-seats button {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 10px;
+  text-align: left;
+  border-top: 3px solid var(--seat);
+  --seat: #66dfff;
+}
+#crew-seats button:nth-child(3n + 2) {
+  --seat: #ff80ae;
+}
+#crew-seats button:nth-child(3n) {
+  --seat: #6ceab5;
+}
+#crew-seats [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--seat) 16%, #11121d);
+  color: var(--seat);
+  border-color: var(--seat);
+}
+#crew-seats small,
+#crew-seats strong,
+.crew-known button:first-child,
+#crew-dialog select {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#crew-seats small {
+  font:
+    13px/1.25 ui-monospace,
+    monospace;
+}
+#crew-seats [aria-pressed='true'] small {
+  color: var(--ink);
+}
+.crew-screen {
+  background: #000;
+  outline: 1px solid #343347;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#crew-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  aspect-ratio: 16/9;
+}
+.crew-trial {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.crew-trial .crew-row {
+  min-width: 0;
+}
+.crew-trial .crew-row > select {
+  flex: 1 1 96px;
+  width: 0;
+}
+.crew-trial strong {
+  font-size: 14px;
+  color: var(--a);
+}
+.crew-trial label {
+  gap: 5px;
+}
+.crew-trial label span,
+.crew-check span {
+  margin: 0;
+}
+.crew-trial label select {
+  width: auto;
+  padding-inline: 6px;
+}
+#crew-report {
+  color: #ffe083;
+  line-height: 1.55;
+  padding: 7px 10px;
+  background: #292339;
+  border-left: 3px solid var(--b);
+  overflow-wrap: anywhere;
+}
+#crew-dialog small {
+  font-size: 13px;
+}
+#crew-play {
+  color: var(--a);
+  border-color: #447b77;
+  background: #163034;
+}
+.crew-right {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--edge);
+  background: #171728;
+}
+.crew-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background: #11101c;
+}
+.crew-tabs button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dim);
+  font-weight: 600;
+  min-height: 52px;
+  border-bottom: 2px solid var(--edge);
+}
+.crew-tabs button[aria-pressed='true'] {
+  color: var(--a);
+  border-color: var(--a);
+  background: #1b2835;
+}
+#crew-scroll {
+  overflow: auto;
+  padding: 18px;
+}
+#crew-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+#crew-form h3 {
+  margin: 3px 0 0;
+  font-size: 15px;
+  color: var(--b);
+  font-weight: 600;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+#crew-form h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+}
+#crew-manage {
+  margin-bottom: 16px;
+}
+#crew-manage button {
+  padding: 7px 10px;
+}
+#crew-manage select,
+#crew-learn {
+  flex: 1 1 110px;
+  width: 0;
+}
+#crew-manage button:last-child:not(:disabled) {
+  color: var(--pink);
+}
+#crew-form input[aria-invalid='true'] {
+  border-color: var(--pink);
+}
+#crew-dialog .crew-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(93px, 1fr));
+  gap: 10px;
+}
+#crew-dialog .crew-grid:has(#crew-name) {
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 0.5fr);
+}
+#crew-dialog .crew-grid label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+#crew-dialog input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+}
+.crew-flags {
+  gap: 8px;
+}
+.crew-check {
+  cursor: pointer;
+  max-width: 100%;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+.crew-flags .crew-check {
+  padding: 6px 10px;
+  background: var(--paper);
+  border-radius: 4px;
+  border: 1px solid var(--edge);
+}
+.crew-check:has(input:checked) span {
+  color: var(--ink);
+}
+#crew-make-status {
+  justify-self: start;
+}
+.crew-learned {
+  display: grid;
+  gap: 6px;
+}
+.crew-learned:empty {
+  display: none;
+}
+.crew-known {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto repeat(3, 34px);
+  align-items: center;
+  gap: 6px;
+}
+.crew-known button {
+  padding: 4px 6px;
+  min-height: 34px;
+}
+.crew-known small {
+  padding: 0 5px;
+  color: var(--b);
+}
+.crew-known button:first-child {
+  text-align: left;
+  display: block;
+}
+.crew-empty {
+  color: var(--dim);
+  margin: 12px 0;
+}
+@media (max-width: 930px) {
+  .crew-work {
+    display: block;
+    overflow: auto;
+  }
+  .crew-right {
+    border: 0;
+  }
+  .crew-studio,
+  .crew-right,
+  #crew-scroll {
+    overflow: visible;
+  }
+  .crew-head {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 620px) {
+  #crew-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .crew-head {
+    gap: 6px;
+  }
+  .crew-head h2 {
+    font-size: 16px;
+  }
+  .crew-head .crew-row {
+    margin-left: auto;
+    gap: 6px;
+  }
+  .crew-head button,
+  .crew-head select {
+    min-height: 36px;
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .crew-studio,
+  #crew-scroll {
+    padding: 12px;
+  }
+  .crew-studio {
+    gap: 11px;
+  }
+  #crew-seats:has(button:nth-child(4)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #crew-seats button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  #crew-seats small {
+    font-size: 12px;
+  }
+  .crew-trial .crew-row:first-child > select {
+    flex-basis: 72%;
+  }
+  .crew-trial label select {
+    min-width: 74px;
+  }
+  #crew-direct select {
+    flex-basis: 40%;
+  }
+  #crew-manage select {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .crew-grid input {
+    padding-inline: 7px;
+  }
+  .crew-tabs button {
+    font-size: 14px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 465px) {
+  .crew-head h2 {
+    flex: 1 1 40%;
+  }
+  .crew-head .crew-row {
+    width: 30%;
+    margin-left: 0;
+    margin-right: auto;
+  }
+  #crew-dialog .crew-grid {
+    grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+    gap: 7px;
+  }
+}
