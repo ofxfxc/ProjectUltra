@@ -120,6 +120,10 @@ export async function authorScene(p, photo = async () => {}, locale = 'zh-CN') {
   assert.deepEqual(pub.lineups[0].backdrop, d.lineups[0].backdrop)
   assert.ok(pub.art.sources.some((s) => s.id === 'garlands'))
   if (await p.isVisible('#close')) await hit('close')
+  await p.click('[data-tab=story]')
+  await hit('sample-back')
+  assert.equal(await p.isVisible('#film-open'), true)
+  assert.deepEqual(await cache(), original)
   console.log('PASS 战斗布景换层、动画、条件、拖动撤销、小屏和离线回读')
   return html
 }
