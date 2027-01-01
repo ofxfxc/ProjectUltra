@@ -6,7 +6,7 @@ import { scenery, wall, low } from './scenery.ts'
 import { actor, pose, stock } from './art.ts'
 import { names, t } from './language.ts'
 import { is, say } from './speech.ts'
-import { book, gate, near, heard, focus, react, play } from './cues.ts'
+import { book, gate, near, heard, focus, react, play } from '../rules.ts'
 import { agreement } from './agreement.ts'
 import { train, umbrella } from './relics.ts'
 

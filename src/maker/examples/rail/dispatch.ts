@@ -1,7 +1,7 @@
 /** @file 举旗、点灯、扶人上车。两个同伴可以同时行动，按两边实际到达和表演进度接续。 */
 import type { Locale } from '../../project/schema.ts'
 import type { Fact, Order } from '../../project/logic/model.ts'
-import { book, gate, heard, near, set, play, call, focus, react, recall } from './cues.ts'
+import { book, gate, heard, near, set, play, call, focus, react, recall } from '../rules.ts'
 import { t } from './language.ts'
 export function dispatch(locale: Locale) {
   const { add, rules } = book(locale)

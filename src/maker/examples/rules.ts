@@ -1,10 +1,10 @@
-/** @file 站务剧本的常用短句。所有函数返回可编辑的数据，没有内置回调和隐藏的计时器。 */
-import type { Locale, Translation } from '../../project/schema.ts'
-import type { Fact, Order, RoomRule } from '../../project/logic/model.ts'
-import type { Topic } from '../../project/logic/topics.ts'
-import type { Channel } from '../../project/signals.ts'
-import type { PatchKey } from '../../project/ground.ts'
-import { newGesture, type GestureOrder } from '../../project/logic/gesture.ts'
+/** @file 地图剧本的常用短句。所有函数返回可编辑的数据，没有内置回调和隐藏的计时器。 */
+import type { Locale, Translation } from '../project/schema.ts'
+import type { Fact, Order, RoomRule } from '../project/logic/model.ts'
+import type { Topic } from '../project/logic/topics.ts'
+import type { Channel } from '../project/signals.ts'
+import type { PatchKey } from '../project/ground.ts'
+import { newGesture, type GestureOrder } from '../project/logic/gesture.ts'
 
 export function book(locale: Locale) {
   const rules: RoomRule[] = []
