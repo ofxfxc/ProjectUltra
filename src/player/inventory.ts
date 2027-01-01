@@ -8,7 +8,6 @@ import type {
   Panel,
   PanelContext,
   PanelPage as Page,
-  PanelControls,
   PanelSelection,
   PanelTab,
 } from '../engine/index.ts'
@@ -17,7 +16,7 @@ import { sfx, type Cue } from './audio.ts'
 import type { Ink } from './paint.ts'
 import { inventoryCards } from './inventory-cards.ts'
 import { drawInventory } from './inventory-view.ts'
-import { synchronous } from '../engine/events/diagnostics.ts'
+import { invokeEntry } from '../engine/panels.ts'
 
 /** @brief 用一个控制器处理选择、滚动、购买、出售、治疗和换装。 */
 export class Inventory {
@@ -131,41 +130,22 @@ export class Inventory {
       this.parent = this.selected
       this.parentKey = entry.key
     }
-    let active = true
-    const check = () => {
-      if (!active || this.page !== selected.page) throw new Error('页面导航只在本次确认回调内有效')
-    }
-    const controls: PanelControls = {
-      ...this.context(game),
-      open: (page) => {
-        check()
-        if (!/^user:.+/.test(page)) throw new TypeError('自定义页面须以 user: 开头')
-        this.stack.push({ page: selected.page, index: this.selected, key: this.key })
-        this.enter(game, page)
+    const accepted = invokeEntry(
+      { ...selected, index, entry: current },
+      () => this.page === selected.page,
+      {
+        open: (page) => {
+          this.stack.push({ page: selected.page, index: this.selected, key: this.key })
+          this.enter(game, page)
+        },
+        back: () => this.back(game),
+        close: () => this.close(game),
+        notice: (text) => {
+          this.notice = text
+        },
       },
-      back: () => {
-        check()
-        this.back(game)
-      },
-      close: () => {
-        check()
-        this.close(game)
-      },
-      notice: (text) => {
-        check()
-        this.notice = text
-      },
-    }
-    try {
-      synchronous(current.accept(controls))
-      active = false
-      game.events.emit('panel:after', { ...selected, index, entry: current }, current.key)
-    } catch (error) {
-      game.diagnostics.fault('panel', 'accept', error, entry.key, game.events.current)
-      this.result(false, '', 'error')
-    } finally {
-      active = false
-    }
+    )
+    if (!accepted) this.result(false, '', 'error')
   }
 
   private result(ok: boolean, msg: Text, cue: Cue) {

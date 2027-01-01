@@ -1,3 +1,4 @@
+import { synchronous } from './events/diagnostics.ts'
 /** @file 与 Canvas 和键位无关的列表菜单契约。 */
 import type { Game } from './game.ts'
 import type { GameScope } from './events/game-events.ts'
@@ -125,26 +126,75 @@ function validText(t: Text) {
 
 /** @internal 拒绝无键、撞键或不可执行的变换结果。失败时保留上一层。 */
 export function panelPipeline(owner: GameScope) {
-  return new Pipeline<Panel, PanelContext>(owner, 'panel', (panel) => {
-    if (!panel || !validText(panel.title) || !Array.isArray(panel.items))
-      throw new TypeError('无效的页面')
-    const seen = new Set<string>()
-    for (const entry of panel.items) {
-      if (
-        !entry ||
-        typeof entry.key !== 'string' ||
-        !entry.key ||
-        seen.has(entry.key) ||
-        !validText(entry.label) ||
-        (entry.quantity !== undefined &&
-          (!Number.isSafeInteger(entry.quantity) || entry.quantity < 0)) ||
-        (entry.member !== undefined && (!Number.isSafeInteger(entry.member) || entry.member < 0)) ||
-        (entry.meta !== undefined && !validText(entry.meta)) ||
-        (entry.hint !== undefined && !validText(entry.hint)) ||
-        typeof entry.accept !== 'function'
-      )
-        throw new TypeError('无效或重复的菜单项 ' + (entry?.key ?? '?'))
-      seen.add(entry.key)
-    }
-  })
+  return new Pipeline<Panel, PanelContext>(owner, 'panel', validatePanel)
+}
+
+/** @internal 每层共用相同的验证，避免插件产生重复键或无效的导航。 */
+export function validatePanel(panel: Panel) {
+  if (!panel || !validText(panel.title) || !Array.isArray(panel.items)) throw new TypeError('无效的页面')
+  const seen = new Set<string>()
+  for (const entry of panel.items) {
+    if (
+      !entry ||
+      typeof entry.key !== 'string' ||
+      !entry.key ||
+      seen.has(entry.key) ||
+      !validText(entry.label) ||
+      (entry.quantity !== undefined && (!Number.isSafeInteger(entry.quantity) || entry.quantity < 0)) ||
+      (entry.member !== undefined && (!Number.isSafeInteger(entry.member) || entry.member < 0)) ||
+      (entry.meta !== undefined && !validText(entry.meta)) ||
+      (entry.hint !== undefined && !validText(entry.hint)) ||
+      typeof entry.accept !== 'function'
+    )
+      throw new TypeError('无效或重复的菜单项 ' + (entry?.key ?? '?'))
+    seen.add(entry.key)
+  }
+}
+
+/** @internal 面板选择只在当前同步回调内持有导航权。异常和异步返回进入所属实例的诊断表。 */
+export function invokeEntry(
+  selected: PanelSelection,
+  active: () => boolean,
+  navigation: Pick<PanelControls, 'open' | 'back' | 'close' | 'notice'>,
+) {
+  const { game, page, hero, item, entry } = selected
+  let accepting = true
+  const check = () => {
+    if (!accepting || !active()) throw new Error('页面导航只在本次确认回调内有效')
+  }
+  const controls: PanelControls = {
+    game,
+    page,
+    hero,
+    item,
+    open(to) {
+      check()
+      if (typeof to !== 'string' || !/^user:.+/.test(to))
+        throw new TypeError('自定义页面须以 user: 开头')
+      navigation.open(to)
+    },
+    close() {
+      check()
+      navigation.close()
+    },
+    back() {
+      check()
+      navigation.back()
+    },
+    notice(text) {
+      check()
+      navigation.notice(text)
+    },
+  }
+  try {
+    synchronous(entry.accept(controls))
+    accepting = false
+    game.events.emit('panel:after', selected, entry.key)
+    return true
+  } catch (error) {
+    game.diagnostics.fault('panel', 'accept', error, entry.key, game.events.current)
+    return false
+  } finally {
+    accepting = false
+  }
 }
