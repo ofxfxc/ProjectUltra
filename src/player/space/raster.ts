@@ -15,6 +15,8 @@ export interface Buffers {
   pixels: Uint32Array
   depths: Float64Array
   tags: Uint32Array
+  /** @internal 同一目标的正向纹理采样暂存空间。每次只覆盖和读取当前投影范围。 */
+  columns?: Int32Array
 }
 
 export function area(width: number, height: number) {

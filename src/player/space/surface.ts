@@ -159,6 +159,41 @@ export function surface(
     sw = source.w,
     sh = source.h,
     stride = texture.width
+  // 两条扫描路径保持相同的 alpha 门限、深度和拾取写入规则。
+  const paint = (j: number, index: number, depth: number) => {
+    const alpha = bytes[index * 4 + 3]
+    if (alpha < cutoff) return
+    if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {
+      if (!cover(destination, j * 4, bytes, index * 4, opacity)) return
+    } else pixels[j] = texture.pixels[index]
+    depths[j] = depth
+    tags[j] = id
+  }
+  // 正对镜头的裁片，每一列命中同一纹理横坐标。共用计算结果，保留像素中心的半开区间。
+  if (end - start > 1 && u.y === 0 && v.x === 0 && w.x === 0 && w.y === 0 && z.x === 0 && z.y === 0) {
+    const d = w.z,
+      depth = z.z
+    if (d <= 0 || d > projectionLimit + 1e-9) return
+    const columns = (target.columns ??= new Int32Array(width))
+    let a = sample(u, sx, 0)
+    for (let x = left; x < rightEdge; x++, a += du) {
+      const i = (a / d + edge) * repeatX
+      columns[x] = a < -edge * d || a >= (1 - edge) * d ? -1 : x0 + Math.floor((i - Math.floor(i)) * sw)
+    }
+    for (let row = start; row < end; row++) {
+      const b = sample(v, 0, (row + 0.5) * pixel - cy)
+      if (b < -edge * d || b >= (1 - edge) * d) continue
+      const k = (b / d + edge) * repeatY
+      const base = (y0 + Math.floor((k - Math.floor(k)) * sh)) * stride
+      for (let x = left, j = row * width + left; x < rightEdge; x++, j++) {
+        const column = columns[x]
+        if (column < 0 || depth < depths[j]) continue
+        const index = base + column
+        paint(j, index, depth)
+      }
+    }
+    return
+  }
   for (let row = start; row < end; row++) {
     const sy = (row + 0.5) * pixel - cy
     let a = sample(u, sx, sy),
@@ -185,13 +220,7 @@ export function surface(
       const tx = Math.floor((i - Math.floor(i)) * sw),
         ty = Math.floor((k - Math.floor(k)) * sh)
       const index = (y0 + ty) * stride + x0 + tx
-      const alpha = bytes[index * 4 + 3]
-      if (alpha < cutoff) continue
-      if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {
-        if (!cover(destination, j * 4, bytes, index * 4, opacity)) continue
-      } else pixels[j] = texture.pixels[index]
-      depths[j] = depth
-      tags[j] = id
+      paint(j, index, depth)
     }
   }
 }

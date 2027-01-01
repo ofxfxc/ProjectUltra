@@ -204,3 +204,53 @@ test('透视布景与直立人物共用透明混合。完全透明像素不改�
   for (const opacity of [NaN, -0.1, 1.1, Infinity])
     assert.throws(() => s.surface(board, pane, 'invalid', { opacity }), RangeError)
 })
+
+test('正面裁片按列复用与单行扫描逐像素一致，镜像和局部更新不串列', () => {
+  const W = 96,
+    H = 36
+  const colors = new Uint8ClampedArray(20 + 7 * 5 * 4)
+  for (let i = 0; i < 35; i++) {
+    colors.set([255 - i * 4, i, 3 * i, [0, 1, 24, 97, 128, 254, 255][i % 7]], 20 + i * 4)
+  }
+  const atlas = { width: 7, height: 5, pixels: new Uint32Array(colors.buffer, 20) }
+  const cases = [
+    { x: 95.3, y: 32, w: -97.7, h: -27, z: 1, opacity: 0.65, repeatX: 1.75, repeatY: 3 },
+    { x: 0.5, y: 1.5, w: 27, h: 21, z: 4, opacity: 1, repeatX: 3, repeatY: 1 },
+    { x: -4, y: 12, w: 123, h: 29, z: -1, repeatX: 4, repeatY: 65536 },
+    { x: 53, y: 44, w: 11, h: -50, z: 2, repeatX: 1, repeatY: 0.25 },
+  ]
+  for (const px of [1, 2, 3]) {
+    const field = new PixelStage(W, H, px)
+    const stripe = new PixelStage(W, px, px)
+    for (const perspective of [0, 0.019]) {
+      const pose = { x: 48, y: 18, cx: 48, cy: 18, z: 0, zoom: 1, perspective }
+      const paint = (s, offset) => {
+        s.begin(new Projection({ ...pose, cy: pose.cy - offset }), 0x1c3050)
+        for (const [i, { x, y, w, h, z, ...opts }] of cases.entries())
+          s.surface({ at: pt(x, y, z), across: pt(w, 0), down: pt(0, h) }, atlas, 'cloth' + i, {
+            source: { x: 1, y: 1, w: 6, h: 4 },
+            cutoff: i === 2 ? 25 : 1,
+            ...opts,
+          })
+      }
+      paint(field, 0)
+      const hits = new Set()
+      for (let y = 0; y < H; y += px) {
+        paint(stripe, y)
+        const start = (y / px) * (W / px)
+        assert.deepEqual(field.pixels.subarray(start, start + W / px), stripe.pixels)
+        for (let x = px / 2; x < W; x += px) {
+          const full = field.pick(x, y + px / 2)
+          const single = stripe.pick(x, px / 2)
+          assert.equal(full?.id, single?.id)
+          if (full) {
+            hits.add(full.id)
+            near(full.depth, single.depth)
+            for (const k of ['x', 'y', 'z']) near(full.world[k], single.world[k])
+          }
+        }
+      }
+      assert.equal(hits.size, 4)
+    }
+  }
+})
