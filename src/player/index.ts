@@ -894,6 +894,6 @@ export {
   type TitleRow,
   type TitleRowView,
 } from './title/layout.ts'
-export { titleScreen, titlePanel, type TitleOptions } from './title/screen.ts'
+export { titleScreen, titlePanel, titlePreview, type TitleOptions } from './title/screen.ts'
 export { paintTitle } from './title/view.ts'
 export { titleSky } from './title/sky.ts'

@@ -140,3 +140,19 @@ test('只有最上层声明整屏遮盖时才跳过底层绘制，透明子层�
   active.cancel()
   assert.equal(coversScene(game.events), false)
 })
+import { titlePreview, layers } from '../src/player/index.ts'
+test('标题预览不安装输入或替换活动。可任意采样时间，关闭后不再执行图层', (t) => {
+  const { game, active } = setup(t)
+  let draws = []
+  layers.title.wrap(game.scope, ({ time }) => {
+    draws.push(time)
+  })
+  const preview = titlePreview(game)
+  const c = { save() {}, restore() {} }
+  preview.draw(c, 2)
+  preview.draw(c, 0.5)
+  preview.dispose()
+  preview.draw(c, 3)
+  assert.equal(topActivity(game.events), active)
+  assert.deepEqual(draws, [2, 0.5])
+})

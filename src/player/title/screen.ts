@@ -1,5 +1,6 @@
 /** @file 在剧情实例中打开标题页。暂停底层输入和时钟，只在事件派发结束后读档或重开。 */
-import type { Activity, ActivityEnd, ActivityInput, Text } from '../../engine/index.ts'
+import type { Activity, ActivityEnd, ActivityInput, Text, Game } from '../../engine/index.ts'
+import type { Ink } from '../paint.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
 import type { Player } from '../index.ts'
 import { present } from '../activity.ts'
@@ -37,7 +38,7 @@ export function titlePanel(activity?: Activity) {
   return activity ? sessions.get(activity)?.stack.view() : undefined
 }
 
-function context(m: TitleMenu, o: TitleOptions, a: Activity): TitleContext | undefined {
+function context(m: TitleMenu, o: TitleOptions, elapsed: number): TitleContext | undefined {
   const panel = m.stack.view()
   if (!panel) return
   const { game } = m
@@ -46,7 +47,7 @@ function context(m: TitleMenu, o: TitleOptions, a: Activity): TitleContext | und
     game,
     panel,
     mode: m.host.mode,
-    time: o.still ? 0 : a.elapsed,
+    time: o.still ? 0 : elapsed,
     depth: m.stack.depth,
     page: files ? Math.floor(m.offset / fileRows) : Math.floor(Math.max(0, panel.index) / titleRows),
     pages: files ? m.pages : Math.max(1, Math.ceil(panel.items.length / titleRows)),
@@ -57,6 +58,37 @@ function context(m: TitleMenu, o: TitleOptions, a: Activity): TitleContext | und
 }
 function layout(v: TitleContext, o: TitleOptions) {
   return styles.title.resolve(v.game.events, titleLayout(v, o.style), v)
+}
+
+/**
+ * @brief 在独立的预览实例上排版开场，不创建播放器、监听键盘或启动游戏循环。
+ * @details 仍会派发该实例的 panel 事件。关闭预览时调用 dispose，宿主拥有 game。
+ */
+export function titlePreview(game: Game, options: TitleOptions = {}) {
+  const scope = game.scope.fork()
+  try {
+    const menu = new TitleMenu(
+      game,
+      { ...options, mode: 'start', load: () => {}, restart: () => {} },
+      scope,
+    )
+    return {
+      draw(c: Ink, time = 0) {
+        if (scope.disposed) return
+        const v = context(menu, options, time)
+        const art = options.art
+        if (v)
+          paintTitle(
+            { ...v, c, layout: layout(v, options) },
+            art ? (x) => synchronous(art(x)) : undefined,
+          )
+      },
+      dispose: () => scope.dispose(),
+    }
+  } catch (error) {
+    scope.dispose()
+    throw error
+  }
 }
 
 /**
@@ -106,7 +138,7 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
   function input({ activity: a, pressed, pointer }: ActivityInput) {
     if (waiting) return
     const s = menu.stack
-    const v = context(menu, options, a)
+    const v = context(menu, options, a.elapsed)
     if (!v) {
       a.finish()
       return
@@ -175,7 +207,7 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
     },
     step: input,
     draw(c, a) {
-      const v = context(menu, options, a)
+      const v = context(menu, options, a.elapsed)
       if (!v) return
       const boxes = layout(v, options)
       shown = { page: v.panel.page, layout: boxes }
