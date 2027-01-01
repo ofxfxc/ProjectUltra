@@ -115,10 +115,16 @@ h1 {
   line-height: 1.32;
 }
 #select {
-  max-width: min(445px, 100%);
+  width: min(445px, 100%);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   min-width: 0;
+}
+#routes {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 #select span,
 #provenance,
