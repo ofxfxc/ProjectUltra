@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      reference_web:
+        description: Test the fixed v0.19.0 web release (Windows exercise only)
+        required: false
+        type: boolean
+        default: false
       keep_unsigned:
         description: Retain the tested unsigned demo for one day (Windows exercise only)
         required: false
@@ -39,6 +44,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm ci --prefix desktop --ignore-scripts
       - run: npm run desktop:check
+      - name: Get the optional reference player from this repository
+        if: inputs.reference_web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $web = Join-Path $env:RUNNER_TEMP 'reference.zip'
+          gh release download v0.19.0 --repo "$env:GITHUB_REPOSITORY" --pattern 'ProjectUltra-v0.19.0-AStitchShort-Web.zip' --output "$web"
+          if ($LASTEXITCODE -ne 0) { throw 'Reference download failed' }
+          "ULTRA_REFERENCE_WEB=$web" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Launch the packaged demo and exercise the same host code
         run: npm run desktop:smoke
         env:

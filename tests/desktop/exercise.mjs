@@ -29,13 +29,22 @@ if (!windows) {
 }
 const appId = runner ? 'io.github.ofxfxc.stitch' : 'org.example.check-' + randomUUID().slice(0, 16)
 
+/** @brief 可固定使用同一份公开网页包，单独比较不同宿主。仅接纳已核对的示例摘要。 */
 async function demo() {
+  const pinned = process.env.ULTRA_REFERENCE_WEB
+  if (pinned) {
+    const web = join(testRoot, 'reference.zip')
+    await copyFile(resolve(pinned), web)
+    const digest = '3a6afbb965fb4fc02525acf232e17a4e7c78f78480ff27002bc87af5610f966d'
+    assert.equal(await fingerprint(web), digest, '需要 v0.19.0 的原始 AStitchShort-Web.zip')
+    return { input: 'v0.19.0', web, digest, version: '1.1.0' }
+  }
   const sel = await choose(options(['--example=AStitchShort']))
   const pack = await edition(sel, await createKit())
   const dir = await saveEdition(testRoot, pack)
   const web = join(dir, 'Upload', pack.receipt.web.path)
   assert.equal(await fingerprint(web), pack.receipt.web.sha256)
-  return { web, receipt: pack.receipt, version: sel.story.imprint.version }
+  return { input: 'source', web, digest: pack.receipt.web.sha256, version: sel.story.imprint.version }
 }
 
 /** @brief 只在独立测试目录中加入驱动。交付给用户的包既不读测试变量，也不包含测试代码。 */
@@ -101,7 +110,9 @@ async function main() {
     runtime,
   })
   const verified = await verifyFolder(folder)
-  assert.equal(info.source, game.receipt.web.sha256)
+  assert.equal(info.source, game.digest)
+  if (game.input === 'v0.19.0')
+    assert.equal(info.player, 'fa44da91a6b1c3f62e3c9ecf32211e9d13a52cec3c337e28f39bb8b5c89d6390')
   const archive = join(folder, 'Game/resources/app.asar')
   assert.equal(info.archive, await fingerprint(archive))
   console.log('desktop', JSON.stringify(info), 'files', verified.count, 'manifest', verified.sha256)
@@ -122,6 +133,7 @@ async function main() {
   await writeFile(
     join(saved, 'test.json'),
     line({
+      input: game.input,
       info,
       verified,
       hidden,
