@@ -116,7 +116,9 @@ async function main() {
     }
     if (run.error) throw new Error(run.error)
     if (words)
-      console.log(dir + '/words.csv · ' + words.calls + ' 次文字绘制 · ' + words.records + ' 条核对记录')
+      console.log(
+        dir + '/words.html · ' + words.calls + ' 次文字绘制 · ' + words.records + ' 条核对记录',
+      )
     if (trailer) console.log(dir + '/trailer.mp4 · ' + trailer.frames + ' 帧')
     if (trailer?.poster) console.log(dir + '/poster.png · 短片第 ' + trailer.poster.frame + ' 帧')
     if (shotScale) console.log(dir + '/stills-' + shotScale + 'x/ · ' + run.shots.length + ' 张')

@@ -209,7 +209,9 @@ export function album(
     '</div></header>' +
     '<main>' +
     (words
-      ? '<p class="links"><a href="words.csv">' + t.words + ' · CSV</a><a href="words.json">JSON</a></p>'
+      ? '<p class="links"><a href="words.html">' +
+        t.words +
+        ' →</a><a href="words.csv">CSV</a><a href="words.json">JSON</a></p>'
       : '') +
     (profile ? '<p class="links"><a href="timings.html">' + t.timings + ' →</a></p>' : '') +
     (trailer

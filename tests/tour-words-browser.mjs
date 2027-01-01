@@ -14,7 +14,7 @@ export async function wordsBrowser(browser, packed, plan, baseline) {
     const read = (file) => readFile(join(dir, file), 'utf8')
     const manifest = await read('SHA256SUMS')
     const index = await read('index.html')
-    for (const file of ['words.json', 'words.csv']) {
+    for (const file of ['words.json', 'words.csv', 'words.html']) {
       assert.ok(manifest.includes(digest(await read(file)) + '  ' + file + '\n'))
       assert.ok(index.includes('href="' + file + '"'))
     }
@@ -26,6 +26,7 @@ export async function wordsBrowser(browser, packed, plan, baseline) {
     assert.ok(data.calls > run.frame)
     assert.ok(data.records.every((r) => r.language === 'ja' && r.first >= 1 && r.last <= run.frame))
     assert.ok(data.records.some((r) => r.first === 1 && r.size > 0 && /[ぁ-んァ-ン一-龯]/u.test(r.text)))
+    await checkPage(browser, dir, data)
     const failed = await record(
       browser,
       packed,
@@ -44,4 +45,59 @@ export async function wordsBrowser(browser, packed, plan, baseline) {
     await rm(root, { recursive: true, force: true })
   }
   console.log('PASS 画布文字与原始输入及画面一致，失败时不发布文字表')
+}
+
+/** @brief 词典的输入、正文和键只当数据。核对截图锚点和错误后清空词典。 */
+async function checkPage(browser, dir, data) {
+  const p = await browser.newPage({ viewport: { width: 320, height: 800 } })
+  const errors = []
+  try {
+    const url = 'https://words.invalid/'
+    p.on('pageerror', (e) => errors.push(e.message))
+    await p.context().setOffline(true)
+    await p.route('**/*', (r) => {
+      const file = r.request().url().slice(url.length)
+      if (r.request().url().startsWith(url) && /^(?:words[.]html|screens\/[0-9]{3}[.]png)$/.test(file))
+        return r.fulfill({ path: join(dir, file) })
+      errors.push(file)
+      return r.abort()
+    })
+    await p.goto(url + 'words.html')
+    await p.waitForSelector('#list button')
+    const row = data.records.find((r) => r.example && r.text.trim().length > 1)
+    assert.ok(row)
+    for (const lang of ['zh-CN', 'en', 'ja']) {
+      await p.selectOption('#lang', lang)
+      assert.equal(await p.getAttribute('html', 'lang'), lang)
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320)
+    }
+    const supply = (body) =>
+      p.setInputFiles('#script', {
+        name: 'script.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(body)),
+      })
+    const key = 'test.key</code><img src=x>'
+    await supply({
+      format: 'ultra.script/1',
+      project: 'words',
+      text: [{ key, locale: row.language, plain: row.text }],
+    })
+    await p.waitForSelector('#same')
+    await p.click('#clear')
+    await p.selectOption('#same', 'exact')
+    await p.fill('#find', 'test.key')
+    await p.waitForSelector('#matches code')
+    assert.equal(await p.textContent('#matches code'), key)
+    assert.equal(await p.getAttribute('#image', 'href'), 'index.html#s' + row.example)
+    await p.waitForFunction(() => document.getElementById('still').naturalWidth === 768)
+    await supply({ format: 'unknown' })
+    await p.waitForSelector('#file.error')
+    assert.equal(await p.isVisible('#same'), false)
+    await p.click('#clear')
+    assert.ok((await p.textContent('#count')).startsWith(data.records.length + ' / '))
+    assert.deepEqual(errors, [])
+  } finally {
+    await p.close()
+  }
 }

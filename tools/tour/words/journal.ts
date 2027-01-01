@@ -17,6 +17,7 @@ interface Hit {
   x: number
   y: number
   size: number
+  example?: number
 }
 
 /** @brief 逐字气泡会拆开句子。只连接相邻、同字号、近似同基线、从左至右的单字符绘制。 */
@@ -115,6 +116,11 @@ export class WordJournal {
       for (const row of combine(ink)) this.note(state, 'joined', row)
     }
   }
+  /** @brief 只在同一帧确实有文字指令和截图时建立关联。首末帧之间的空档不能推算。 */
+  mark(frame: number, n: number) {
+    if (frame !== this.frame || !Number.isInteger(n) || n < 1) throw Error('文字截图位置异常')
+    for (const row of this.rows.values()) if (row.last === frame) row.example ??= n
+  }
   report(run: Walk) {
     if (run.error || this.frame !== run.frame) throw Error('路线未完成，无法导出文字核对表')
     const rows = Array.from(this.rows.values())
@@ -152,6 +158,7 @@ export function wordSheet(data: ReturnType<WordJournal['report']>) {
       'local_x',
       'local_y',
       'font_px',
+      'first_shot',
     ],
     ...data.records.map((r) =>
       [
@@ -168,6 +175,7 @@ export function wordSheet(data: ReturnType<WordJournal['report']>) {
         r.x,
         r.y,
         r.size,
+        r.example ?? '',
       ].map(String),
     ),
   ])

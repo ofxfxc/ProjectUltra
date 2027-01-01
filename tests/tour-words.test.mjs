@@ -130,3 +130,23 @@ test('文字采集独立运行，避免改变性能数据或音画录制', async
   for (const opt of [{ capture: {} }, { movie: {} }, { timings: [] }])
     await assert.rejects(walk(null, null, null, { ...opt, words: new WordJournal() }), /文字核对/)
 })
+
+test('优先保留实际同帧的首张截图，不能用首末帧猜测消失时刻', () => {
+  const j = new WordJournal()
+  j.batch(1, 1, state, [], [[s, t]])
+  j.batch(2, 1, state, [], [[t]])
+  assert.throws(() => j.mark(1, 1), /截图/)
+  j.mark(2, 1)
+  j.batch(3, 1, state, [], [[s, t]])
+  j.mark(3, 2)
+  const data = j.report({ ...run, frame: 3 })
+  assert.deepEqual(
+    data.records.map((x) => [x.text, x.example]),
+    [
+      ['伞', 2],
+      ['下', 1],
+      ['伞下', 2],
+    ],
+  )
+  assert.match(wordSheet(data), /first_shot/)
+})

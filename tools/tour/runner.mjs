@@ -220,6 +220,7 @@ export async function walk(
           ...(step.note ? { note: step.note } : {}),
         }
         result.shots.push(shot)
+        if (!result.error) words?.mark(shot.frame, result.shots.length)
         await onImage(shot, raw, large === undefined ? undefined : screenshot(large, shotScale))
       }
       await progress(entry, result)

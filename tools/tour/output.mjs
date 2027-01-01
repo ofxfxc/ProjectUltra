@@ -73,6 +73,8 @@ export async function record(
     }
     const transcript = run.error ? undefined : words?.report(run)
     if (transcript) {
+      const { wordsPage } = await import('./words/build.mjs')
+      await add('words.html', await wordsPage(transcript, run))
       await add('words.json', json(transcript))
       await add('words.csv', wordSheet(transcript))
     }
