@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 161 个具名事件，其中 55 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 170 个具名事件，其中 58 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -23,7 +23,7 @@ export const inspect: Plugin = {
 }
 ```
 
-[`action`](#signal-action) · [`activity`](#signal-activity) · [`ai`](#signal-ai) · [`animation`](#signal-animation) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`checkpoint`](#signal-checkpoint) · [`dialogue`](#signal-dialogue) · [`drop`](#signal-drop) · [`enemy`](#signal-enemy) · [`follower`](#signal-follower) · [`game`](#signal-game) · [`lineup`](#signal-lineup) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`pickup`](#signal-pickup) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`state`](#signal-state) · [`team`](#signal-team) · [`tile`](#signal-tile) · [`timing`](#signal-timing) · [`trigger`](#signal-trigger) · [`wave`](#signal-wave) · [`world`](#signal-world)
+[`action`](#signal-action) · [`activity`](#signal-activity) · [`ai`](#signal-ai) · [`animation`](#signal-animation) · [`arena`](#signal-arena) · [`battle`](#signal-battle) · [`bullet`](#signal-bullet) · [`camera`](#signal-camera) · [`campaign`](#signal-campaign) · [`checkpoint`](#signal-checkpoint) · [`dialogue`](#signal-dialogue) · [`drop`](#signal-drop) · [`enemy`](#signal-enemy) · [`follower`](#signal-follower) · [`game`](#signal-game) · [`lineup`](#signal-lineup) · [`locale`](#signal-locale) · [`memory`](#signal-memory) · [`menu`](#signal-menu) · [`npc`](#signal-npc) · [`object`](#signal-object) · [`panel`](#signal-panel) · [`particle`](#signal-particle) · [`pickup`](#signal-pickup) · [`plan`](#signal-plan) · [`platform`](#signal-platform) · [`plugin`](#signal-plugin) · [`room`](#signal-room) · [`scene`](#signal-scene) · [`script`](#signal-script) · [`sense`](#signal-sense) · [`shop`](#signal-shop) · [`simulation`](#signal-simulation) · [`state`](#signal-state) · [`storage`](#signal-storage) · [`store`](#signal-store) · [`team`](#signal-team) · [`tile`](#signal-tile) · [`timing`](#signal-timing) · [`trigger`](#signal-trigger) · [`wave`](#signal-wave) · [`world`](#signal-world)
 
 <a id="signal-action"></a>
 
@@ -141,8 +141,8 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-campaign-after"></a>[`campaign:after`](../src/engine/transactions.ts#L28) | 交易已提交并解锁。此时可以安全发起下一笔。 | — | `action.kind` | `{ campaign: Campaign; action: Transaction }` |
-| <a id="signal-campaign-before"></a>[`campaign:before`](../src/engine/transactions.ts#L26) | 准备结算交易、奖励、道具或装备。可拒绝整笔操作。 | 是 | `action.kind` | `{ campaign: Campaign; action: Transaction }` |
+| <a id="signal-campaign-after"></a>[`campaign:after`](../src/engine/transactions.ts#L40) | 交易已提交并解锁。此时可以安全发起下一笔。 | — | `action.kind` | `{ campaign: Campaign; action: Transaction }` |
+| <a id="signal-campaign-before"></a>[`campaign:before`](../src/engine/transactions.ts#L38) | 准备结算交易、奖励、道具或装备。可拒绝整笔操作。 | 是 | `action.kind` | `{ campaign: Campaign; action: Transaction }` |
 
 <a id="signal-checkpoint"></a>
 
@@ -241,13 +241,14 @@ export const inspect: Plugin = {
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
 | <a id="signal-menu-after"></a>[`menu:after`](../src/engine/encounter/events.ts#L191) | 按钮逻辑已处理。行动是否提交请看 plan:after。 | — | `key` | `MenuSelection` |
-| <a id="signal-menu-back"></a>[`menu:back`](../src/engine/encounter/events.ts#L199) | 返回上级或撤销上一名队员的行动之前。 | 是 | `path[-1] / stage` | `CommandContext & { stage: Stage }` |
+| <a id="signal-menu-back"></a>[`menu:back`](../src/engine/encounter/events.ts#L201) | 返回上级或撤销上一名队员的行动之前。 | 是 | `path[-1] / stage` | `CommandContext & { stage: Stage }` |
 | <a id="signal-menu-before"></a>[`menu:before`](../src/engine/encounter/events.ts#L182) | 尝试确认战斗选项，锁定状态尚未检查。 | 是 | `key` | `MenuSelection` |
 | <a id="signal-menu-blocked"></a>[`menu:blocked`](../src/engine/encounter/events.ts#L184) | 前置拦截后仍不可用的选项。option.obstacle 可进一步定位队员或所缺 TP，不会发送 menu:after。 | — | `key` | `MenuSelection & { reason: NonNullable<Option['obstacle']>['reason'] \| 'locked' message: string }` |
 | <a id="signal-menu-change"></a>[`menu:change`](../src/engine/encounter/events.ts#L193) 直订 | 指令树或明细的增删、换序、锁定与恢复。按稳定键比较，重绘不派发。 | — | `battle.id` | `MenuChange` |
 | <a id="signal-menu-contact"></a>[`menu:contact`](../src/engine/encounter/events.ts#L178) | 菜单危险物碰到光标。可以调整伤害和保护时间。 | 是 | `hazard.id` | `MenuContact` |
 | <a id="signal-menu-focus"></a>[`menu:focus`](../src/engine/encounter/events.ts#L197) | 战斗光标移动到了另一个选项。 | — | `key` | `MenuSelection` |
 | <a id="signal-menu-hurt"></a>[`menu:hurt`](../src/engine/encounter/events.ts#L180) | 菜单接触已结算。damage 为实际数值。 | — | `hazard.id` | `MenuContact` |
+| <a id="signal-menu-inspect"></a>[`menu:inspect`](../src/engine/encounter/events.ts#L199) | 按下菜单键查看光标当前选项。不会预留资源或提交指令。 | 是 | `key` | `MenuSelection` |
 | <a id="signal-menu-open"></a>[`menu:open`](../src/engine/encounter/events.ts#L189) | 即将从父命令打开下级列表。可拦截、换页或改写子项。 | 是 | `key` | `MenuSelection` |
 | <a id="signal-menu-page"></a>[`menu:page`](../src/engine/encounter/events.ts#L195) 直订 | 菜单可见页、容量或页内入口切换。仅移动同页光标不触发，离开或暂停时 current 为空。 | — | `battle.id` | `{ battle: Encounter; previous?: MenuPage; current?: MenuPage }` |
 | <a id="signal-menu-target"></a>[`menu:target`](../src/engine/encounter/events.ts#L123) | 打开目标页、移动至另一目标、目标读数变化或退出选取。离开时 current 为空。 | — | `actor / agent.id` | `{ battle: Encounter; previous?: TargetReadout; current?: TargetReadout }` |
@@ -281,12 +282,12 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L79) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L77) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L73) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
-| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L75) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L71) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
-| <a id="signal-panel-tab"></a>[`panel:tab`](../src/engine/panels.ts#L69) | 装备、背包和招募页签切换前。可取消或重定向到另一队员。 | 是 | `to` | `PanelTab` |
+| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L119) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L117) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L113) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L115) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L111) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-tab"></a>[`panel:tab`](../src/engine/panels.ts#L109) | 装备、背包和招募页签切换前。可取消或重定向到另一队员。 | 是 | `to` | `PanelTab` |
 
 <a id="signal-particle"></a>
 
@@ -314,9 +315,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-plan-after"></a>[`plan:after`](../src/engine/encounter/events.ts#L205) | 队员行动已成功预留资源并排入队列。 | — | `command.kind` | `PlanRequest` |
-| <a id="signal-plan-before"></a>[`plan:before`](../src/engine/encounter/events.ts#L201) | 行动排入队列前。改写 command 后仍需通过目标和资源检查。 | 是 | `command.kind` | `PlanRequest` |
-| <a id="signal-plan-rejected"></a>[`plan:rejected`](../src/engine/encounter/events.ts#L203) | 修改后的计划仍未通过预留检查。主动取消的请求不属于拒绝。 | — | `request.command.kind` | `PlanRequest` |
+| <a id="signal-plan-after"></a>[`plan:after`](../src/engine/encounter/events.ts#L207) | 队员行动已成功预留资源并排入队列。 | — | `command.kind` | `PlanRequest` |
+| <a id="signal-plan-before"></a>[`plan:before`](../src/engine/encounter/events.ts#L203) | 行动排入队列前。改写 command 后仍需通过目标和资源检查。 | 是 | `command.kind` | `PlanRequest` |
+| <a id="signal-plan-rejected"></a>[`plan:rejected`](../src/engine/encounter/events.ts#L205) | 修改后的计划仍未通过预留检查。主动取消的请求不属于拒绝。 | — | `request.command.kind` | `PlanRequest` |
 
 <a id="signal-platform"></a>
 
@@ -400,6 +401,28 @@ export const inspect: Plugin = {
 | --- | --- | --- | --- | --- |
 | <a id="signal-state-before"></a>[`state:before`](../src/engine/logic/model.ts#L67) | 退出旧状态前。可修改目标或取消，原计时与监听保持不变。 | 是 | `machine.id` | `StateChange` |
 | <a id="signal-state-change"></a>[`state:change`](../src/engine/logic/model.ts#L69) | 新状态路径和行为已经生效。 | — | `machine.id` | `Readonly<StateChange>` |
+
+<a id="signal-storage"></a>
+
+## storage
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-storage-before"></a>[`storage:before`](../src/engine/panels.ts#L104) | 玩家要求存取或补领，允许取消或更改件数。最终交易仍经 campaign:before。 | 是 | `item` | `StorageSelection & { amount: number }` |
+| <a id="signal-storage-focus"></a>[`storage:focus`](../src/engine/panels.ts#L102) | 光标换到新的物品或来源栏。target 为物品下标的十进制文本。 | — | `item` | `StorageSelection` |
+| <a id="signal-storage-result"></a>[`storage:result`](../src/engine/panels.ts#L106) | 一次界面操作已结束，success 表示交易已入账。 | — | `item` | `StorageSelection & { amount: number; success: boolean }` |
+
+<a id="signal-store"></a>
+
+## store
+
+| 事件 | 触发时机和可改参数 | 可取消 | target | data |
+| --- | --- | --- | --- | --- |
+| <a id="signal-store-before"></a>[`store:before`](../src/engine/panels.ts#L91) | 点选、打开确认框或正式执行之前。可取消，执行时复查行键与成交条件。 | 是 | `key` | `StoreSelection & { readonly stage: 'choose' \| 'ask' \| 'commit' }` |
+| <a id="signal-store-focus"></a>[`store:focus`](../src/engine/panels.ts#L89) | 店主选单的焦点变化。target 为行键。 | — | `key` | `StoreSelection` |
+| <a id="signal-store-heard"></a>[`store:heard`](../src/engine/panels.ts#L100) | 最后一句话读完。中途退出不触发。 | — | `key` | `StoreSelection` |
+| <a id="signal-store-line"></a>[`store:line`](../src/engine/panels.ts#L98) | 显示店主的下一句台词前，允许改写文本、速度和声线。 | — | `key` | `StoreSelection & { readonly index: number; text: Text; voice: number; speed: number }` |
+| <a id="signal-store-result"></a>[`store:result`](../src/engine/panels.ts#L93) | 菜单动作完成或被拒绝。stage 为 ask 时只代表确认框是否打开。 | — | `key` | `StoreSelection & { readonly stage: 'choose' \| 'ask' \| 'commit' readonly success: boolean }` |
 
 <a id="signal-team"></a>
 
