@@ -25,9 +25,9 @@ export function winding() {
       target: 'strongest',
       notice: t('失去剪刀', 'Uncut', '切れない糸'),
       menuLine: t(
-        '卷先生缠住了菜单。按 Z 冲过红扣。',
-        'Spool tangles the menu. Dash through buttons with Z.',
-        'メニューに糸が絡んだ。Ｚでボタンをすり抜けよう。',
+        '卷先生缠住了菜单。按 {bind:key.ok=Z} 冲过红扣。',
+        'Spool tangles the menu. Dash through buttons with {bind:key.ok=Z}.',
+        'メニューに糸が絡んだ。{bind:key.ok=Ｚ}でボタンをすり抜けよう。',
       ),
       look: {
         aim: { shape: 'brackets', color: '#ff9281' },
@@ -96,9 +96,9 @@ export function cutting() {
     target: 'rotate',
     notice: t('断线', 'Severed', '糸切れ'),
     menuLine: t(
-      '纸卷会裂开。移到左上，点按 Z 向右射击。',
-      'Move up and left. Tap Z to fire right before the rolls split.',
-      '左上へ移動。Ｚを押して右に撃ち、巻物がほどける前に落とそう。',
+      '纸卷会裂开。移到左上，点按 {bind:key.ok=Z} 向右射击。',
+      'Move up and left. Tap {bind:key.ok=Z} to fire right before the rolls split.',
+      '左上へ移動。{bind:key.ok=Ｚ}を押して右に撃ち、巻物がほどける前に落とそう。',
     ),
     menu: 'drift',
     look: {

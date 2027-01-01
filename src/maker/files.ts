@@ -5,6 +5,7 @@ import { sourceFiles } from './publish/source.ts'
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
+import { invalidLiteral, blankLiteral } from './variables.ts'
 import { validSpeechMarkup } from '../engine/index.ts'
 import { supplyPhrases } from './project/supplies/cast.ts'
 import { crewPhrases, playingCrew } from './project/crew/publish.ts'
@@ -147,7 +148,7 @@ export function importFile(source: string) {
   return copy
 }
 
-/** @brief 空白词条可暂存但不发布，花括号留给 TypeScript 版的文字特效。 */
+/** @brief 空白词条可暂存但不发布，普通字段仅允许有缺省文字的变量。 */
 export function issue(d: Draft):
   | {
       locale: Locale
@@ -196,24 +197,25 @@ export function issue(d: Draft):
     if (d.supplies)
       for (const { id, words, required, field } of supplyPhrases(d.supplies)) {
         const v = words[locale]
-        const bad = field === 'greeting' || field === 'line' ? !validSpeechMarkup(v) : /[{}]/.test(v)
-        const reason = required && !v.trim() ? 'empty' : bad ? 'braces' : undefined
+        const bad = field === 'greeting' || field === 'line' ? !validSpeechMarkup(v) : invalidLiteral(v)
+        const reason = required && blankLiteral(v) ? 'empty' : bad ? 'braces' : undefined
         if (reason) return { locale, key: `goods.${field}`, supply: id, reason }
       }
     if (d.crew)
       for (const { key, id, words, needed } of crewPhrases(playingCrew(d.crew))) {
         const value = words[locale]
-        const reason = needed && !value.trim() ? 'empty' : /[{}]/.test(value) ? 'braces' : undefined
+        const reason =
+          needed && blankLiteral(value) ? 'empty' : invalidLiteral(value) ? 'braces' : undefined
         if (reason) return { locale, key, actIndex: id - 1, reason }
       }
     for (const group of d.lineups ?? [])
-      if (/[{}]/.test(group.flavor?.[locale] ?? ''))
+      if (invalidLiteral(group.flavor?.[locale] ?? ''))
         return { locale, battle: group.id, key: 'flavor', reason: 'braces' }
     for (const { role, key: foe } of members(d)) {
       if (!role.actSet) continue
       for (const { words, needed, key, index } of actPhrases(role.actSet)) {
         const v = words[locale]
-        const reason = needed && !v.trim() ? 'empty' : /[{}]/.test(v) ? 'braces' : undefined
+        const reason = needed && blankLiteral(v) ? 'empty' : invalidLiteral(v) ? 'braces' : undefined
         if (reason) return { locale, foe, key, actIndex: index, reason }
       }
     }
@@ -221,16 +223,16 @@ export function issue(d: Draft):
       if (key === 'friend' && d.crew?.count === 1) continue
       if (d.actSet && (key === 'dance' || key === 'sing')) continue
       const value = d.lines[locale][key]
-      if (!value.trim()) return { locale, key, reason: 'empty' }
-      if (/[{}]/.test(value)) return { locale, key, reason: 'braces' }
+      if (blankLiteral(value)) return { locale, key, reason: 'empty' }
+      if (invalidLiteral(value)) return { locale, key, reason: 'braces' }
     }
     for (const [room, page] of districts(d)) {
       const info = page === d ? {} : { room }
-      if (/[{}]/.test(page.place?.[locale] ?? ''))
+      if (invalidLiteral(page.place?.[locale] ?? ''))
         return { locale, key: 'room.place', reason: 'braces', ...info }
-      if (page.pieces?.some((p) => /[{}]/.test(p.text[locale])))
+      if (page.pieces?.some((p) => invalidLiteral(p.text[locale])))
         return { locale, key: 'piece.text', reason: 'braces', ...info }
-      if (page.pieces?.some((p) => /[{}]/.test(p.label?.[locale] ?? '')))
+      if (page.pieces?.some((p) => invalidLiteral(p.label?.[locale] ?? '')))
         return { locale, key: 'piece.label', reason: 'braces', ...info }
       for (const { piece, line, track, source, clip } of reelSprites(page.pieces ?? [], true)) {
         const asset = d.art?.sources.find((s) => s.id === source)?.asset
@@ -242,7 +244,7 @@ export function issue(d: Draft):
         for (const part of phrases(p.speech)) {
           const value = part.phrase[locale]
           const reason =
-            part.needed && !value.trim() ? 'empty' : /[{}]/.test(value) ? 'braces' : undefined
+            part.needed && blankLiteral(value) ? 'empty' : invalidLiteral(value) ? 'braces' : undefined
           if (reason)
             return {
               locale,
@@ -261,13 +263,15 @@ export function issue(d: Draft):
       for (const key of foeFields) {
         if (foe.actSet && (key === 'dance' || key === 'sing')) continue
         const value = foe.lines[locale][key]
-        if (!value.trim()) return { locale, key, foe: foe.id, reason: 'empty' }
-        if (/[{}]/.test(value)) return { locale, key, foe: foe.id, reason: 'braces' }
+        if (blankLiteral(value)) return { locale, key, foe: foe.id, reason: 'empty' }
+        if (invalidLiteral(value)) return { locale, key, foe: foe.id, reason: 'braces' }
       }
-      if (foe.tactics?.rules.some((r) => ruleLines.some((key) => /[{}]/.test(r[key]?.[locale] ?? ''))))
+      if (
+        foe.tactics?.rules.some((r) => ruleLines.some((key) => invalidLiteral(r[key]?.[locale] ?? '')))
+      )
         return { locale, key: 'taunt', foe: foe.id, reason: 'braces' }
     }
-    if (d.tactics?.rules.some((r) => ruleLines.some((key) => /[{}]/.test(r[key]?.[locale] ?? ''))))
+    if (d.tactics?.rules.some((r) => ruleLines.some((key) => invalidLiteral(r[key]?.[locale] ?? ''))))
       return { locale, key: 'taunt', reason: 'braces' }
   }
 }

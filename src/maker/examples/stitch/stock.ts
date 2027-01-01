@@ -29,9 +29,9 @@ function tailor(): Shopfront {
         name: t('活扣怎么用', 'Using the clasp', '留め具の使い方'),
         after: 'inch',
         text: t(
-          '按 C 打开装备栏，给栎别上活扣。要解开的时候，两边都能拉。',
-          'Press C and equip Roan with the clasp. Either end can pull it loose.',
-          'C で装備を開き、ロアンに付けて。両側から外せるんだよ。',
+          '按 {bind:key.menu=C} 打开装备栏，给栎别上活扣。要解开的时候，两边都能拉。',
+          'Press {bind:key.menu=C} and equip Roan with the clasp. Either end can pull it loose.',
+          '{bind:key.menu=C} で装備を開き、ロアンに付けて。両側から外せるんだよ。',
         ),
       },
       {

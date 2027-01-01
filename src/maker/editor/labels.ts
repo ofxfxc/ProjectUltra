@@ -293,9 +293,9 @@ export const labels = {
   ],
   'reel.track': ['轨道', 'Track', 'トラック'],
   braces: [
-    '请去掉花括号，使用文字效果选项。',
-    'Remove braces and use the text effect control.',
-    '波括弧を消して、文字演出を選択してください。',
+    '请检查变量的名称和缺省文字，其他花括号需移除。',
+    'Check variable names and defaults. Remove stray braces.',
+    '変数名と初期値を確認し、不要な波括弧を消してください。',
   ],
   error: [
     '下载失败，草稿仍在。',

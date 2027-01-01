@@ -81,9 +81,9 @@ export function manual(): Speech[] {
     {
       tests: [is('E', true)],
       text: t(
-        '桥昨天送去熨了。\n请按 V 或碰右上角的箭头，把屋顶摆平。',
-        'The bridge is out for ironing.\nPress V or tap the arrows at the top right until the roof lies flat.',
-        '橋はアイロンがけの最中です。\nV または右上の矢印で、屋上を平らにしてください。',
+        '桥昨天送去熨了。\n请按 {bind:key.next=V} 或碰右上角的箭头，把屋顶摆平。',
+        'The bridge is out for ironing.\nPress {bind:key.next=V} or tap the arrows at the top right until the roof lies flat.',
+        '橋はアイロンがけの最中です。\n{bind:key.next=V} または右上の矢印で、屋上を平らにしてください。',
       ),
     },
     {

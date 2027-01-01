@@ -11,9 +11,9 @@ export function sharp() {
     menu: 'reverse',
     notice: t('逆转', 'Rewind', '逆回転'),
     menuLine: t(
-      '表针反着走。用 Z 冲过齿轮。',
-      'The hands turn back. Dash through gears with Z.',
-      '針が逆に進む。Ｚで歯車をすり抜けよう。',
+      '表针反着走。用 {bind:key.ok=Z} 冲过齿轮。',
+      'The hands turn back. Dash through gears with {bind:key.ok=Z}.',
+      '針が逆に進む。{bind:key.ok=Ｚ}で歯車をすり抜けよう。',
     ),
     look: {
       gauge: { flow: 'down', fill: '#87dafa', ticks: 6 },
@@ -78,9 +78,9 @@ export function snips() {
       target: 'rotate',
       notice: t('撕票', 'Tearing', '破る'),
       menuLine: t(
-        '按住 Z 击碎废票。别让它裂开。',
-        'Hold Z to shoot the tickets before they split.',
-        'Ｚ長押し。散らばる前にきっぷを撃とう。',
+        '按住 {bind:key.ok=Z} 击碎废票。别让它裂开。',
+        'Hold {bind:key.ok=Z} to shoot the tickets before they split.',
+        '{bind:key.ok=Ｚ}長押し。散らばる前にきっぷを撃とう。',
       ),
       look: {
         gauge: { fill: '#fd7168', ticks: 4 },

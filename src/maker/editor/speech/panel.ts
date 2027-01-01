@@ -1,4 +1,5 @@
 /** @file 为任意可对话物件编排文本、条件与动作。只有“应用”会改变整部作品。 */
+import { invalidLiteral, blankLiteral } from '../../variables.ts'
 import { scenery, nameOfRoom } from '../../project/atlas.ts'
 import { maxSpeech, speechBytes } from '../../project/speech.ts'
 import type { Locale } from '../../project/draft.ts'
@@ -200,10 +201,10 @@ export function openSpeech(s: Session, focus?: Focus) {
   if (focus) {
     const label = book.answer?.text[book.locale]?.trim() ?? ''
     const node = book.answer
-      ? !label || /[{}]/.test(label)
+      ? blankLiteral(label) || invalidLiteral(label)
         ? 'talk-choice'
         : 'talk-reply'
-      : /[{}]/.test(book.row.name?.[book.locale] ?? '')
+      : invalidLiteral(book.row.name?.[book.locale] ?? '')
         ? 'talk-name'
         : book.row.auto
           ? 'talk-auto'

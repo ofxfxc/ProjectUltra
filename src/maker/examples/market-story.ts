@@ -226,9 +226,9 @@ export function echo(): Speech[] {
       tests: [is('E', true)],
       expression: 'smile',
       text: t(
-        '你跑过右边的鞋印。我来踩爪印！\n看不清的话，按 V 或点视角箭头。',
-        'Run over the clogs on the right. I’ll take the paws!\nPress V or tap the view arrows for a better look.',
-        '右の下駄の上を歩いて。肉球はぼく！\n見えにくいときは V か視点ボタンだよ。',
+        '你跑过右边的鞋印。我来踩爪印！\n看不清的话，按 {bind:key.next=V} 或点视角箭头。',
+        'Run over the clogs on the right. I’ll take the paws!\nPress {bind:key.next=V} or tap the view arrows for a better look.',
+        '右の下駄の上を歩いて。肉球はぼく！\n見えにくいときは {bind:key.next=V} か視点ボタンだよ。',
       ),
     },
     {

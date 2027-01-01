@@ -36,12 +36,25 @@ const words = {
   changed: ['回放结果与原记录不同', 'Replay differs', '記録と結果が異なります'],
   limit: ['已到录制上限', 'Recording limit', '記録の上限です'],
 }
-const catalog = Object.fromEntries(
-  ['zh-CN', 'en', 'ja'].map((tag, i) => [
-    tag,
-    Object.fromEntries(Object.entries(words).map(([name, row]) => ['rehearsal.' + name, row[i]])),
-  ]),
-)
+// 保留上一版运行器的静态提示，支持变量的版本自动匹配当前设备。
+function prompts(value) {
+  return value.replace(
+    /\b[ZXC]\b/g,
+    (k) => '{bind:key.' + { Z: 'ok', X: 'back', C: 'menu' }[k] + '=' + k + '}',
+  )
+}
+const catalog = (dynamic) =>
+  Object.fromEntries(
+    ['zh-CN', 'en', 'ja'].map((tag, i) => [
+      tag,
+      Object.fromEntries(
+        Object.entries(words).map(([name, row]) => [
+          'rehearsal.' + name,
+          dynamic ? prompts(row[i]) : row[i],
+        ]),
+      ),
+    ]),
+  )
 
 /** @brief 不私自运行未选中的波次。仅在按下“开始”之后建新的演练实例。 */
 function exercises(kit, game) {
@@ -70,13 +83,13 @@ export default function rehearsal(kit) {
   return {
     id: 'ultra/rehearsal',
     api: 1,
-    version: '1.0.0',
+    version: '1.1.0',
     setup(api) {
       const { game } = api
       if (game.role !== 'story' && game.role !== 'playtest') return
       const list = exercises(kit, game)
       if (!list.length) return
-      api.translations(catalog)
+      api.translations(catalog(typeof game.i18n.bindFields === 'function'))
       const tr = game.i18n
       const takes = new Map()
       const keep = (row, tape) => {

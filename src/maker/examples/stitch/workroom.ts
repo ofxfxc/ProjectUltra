@@ -88,9 +88,9 @@ function ask() {
     say(
       'tin',
       t(
-        '按 C，给栎装备活扣。\n这回别把两只袖子扣在一起了。',
-        'Press C to equip Roan with the clasp.\nOne sleeve at a time, please.',
-        'C でロアンに留め具を装備。\n両袖をくっつけないでよ。',
+        '按 {bind:key.menu=C}，给栎装备活扣。\n这回别把两只袖子扣在一起了。',
+        'Press {bind:key.menu=C} to equip Roan with the clasp.\nOne sleeve at a time, please.',
+        '{bind:key.menu=C} でロアンに留め具を装備。\n両袖をくっつけないでよ。',
       ),
       { tests: [is('E'), is('F', true)] },
     ),

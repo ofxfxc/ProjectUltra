@@ -42,7 +42,7 @@ export function stitch(locale: Locale = 'zh-CN', id?: string): Draft {
       ),
       art: { source: 'cover', clip: 'idle', fit: 'cover' },
     },
-    imprint: { slug: 'a-stitch-short', version: '1.1.0', byline: 'ProjectUltra contributors' },
+    imprint: { slug: 'a-stitch-short', version: '1.2.0', byline: 'ProjectUltra contributors' },
     multilingual: true,
   })
 }
