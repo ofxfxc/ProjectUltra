@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       reference_web:
-        description: Test the fixed v0.19.0 web release (Windows exercise only)
+        description: Test v0.20.1 and upgrade an actual v0.19.0 save (Windows only)
         required: false
         type: boolean
         default: false
@@ -44,15 +44,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm ci --prefix desktop --ignore-scripts
       - run: npm run desktop:check
-      - name: Get the optional reference player from this repository
+      - name: Get both reference games for the save upgrade test
         if: inputs.reference_web
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $web = Join-Path $env:RUNNER_TEMP 'reference.zip'
-          gh release download v0.19.0 --repo "$env:GITHUB_REPOSITORY" --pattern 'ProjectUltra-v0.19.0-AStitchShort-Web.zip' --output "$web"
-          if ($LASTEXITCODE -ne 0) { throw 'Reference download failed' }
-          "ULTRA_REFERENCE_WEB=$web" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          foreach ($v in 'v0.19.0','v0.20.1') {
+            $file = "ProjectUltra-$v-AStitchShort-Web.zip"
+            $web = Join-Path $env:RUNNER_TEMP $file
+            gh release download $v --repo "$env:GITHUB_REPOSITORY" --pattern $file --output "$web"
+            if ($LASTEXITCODE -ne 0) { throw "Reference download failed $v" }
+            $key = if ($v -eq 'v0.19.0') { 'ULTRA_UPGRADE_FROM' } else { 'ULTRA_REFERENCE_WEB' }
+            "$key=$web" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          }
       - name: Launch the packaged demo and exercise the same host code
         run: npm run desktop:smoke
         env:

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const { setTimeout: tick } = require('node:timers/promises')
 const mode = process.env.ULTRA_TEST_CASE
 const out = process.env.ULTRA_TEST_RESULT
-assert.ok(out && ['hidden', 'early', 'first', 'resume'].includes(mode))
+assert.ok(out && ['hidden', 'early', 'first', 'resume', 'upgrade', 'reopen'].includes(mode))
 app.setPath('appData', out)
 function fail(e) {
   console.error(e.stack || e)
@@ -18,6 +18,8 @@ setTimeout(() => fail(Error('No result before timeout')), 65_000).unref()
 app.on('browser-window-created', (_, window) => {
   const c = window.webContents,
     ses = c.session
+  assert.equal(ses.isSpellCheckerEnabled(), false)
+  assert.deepEqual(ses.getSpellCheckerLanguages(), [])
   if (mode === 'hidden') {
     const order = []
     c.once('did-start-navigation', () => {
@@ -79,12 +81,19 @@ app.on('browser-window-created', (_, window) => {
       await run('document.querySelector(' + JSON.stringify(sel) + ').click()')
       await tick(210)
     }
+    // 低帧率下仅等固定毫秒可能在一次绘制之间发完一串按键。
+    const { nextInputStep } = await import('./input-step.mjs')
+    const draw = () => run('(' + nextInputStep.toString() + ')().then(()=>true)')
     const keys = async (...seq) => {
       for (const keyCode of seq) {
+        window.focus()
+        c.focus()
+        await draw()
+        assert.equal(await run('document.hasFocus()'), true, '窗口未获得焦点 ' + keyCode)
         c.sendInputEvent({ type: 'keyDown', keyCode })
-        await tick(74)
+        await draw()
         c.sendInputEvent({ type: 'keyUp', keyCode })
-        await tick(152)
+        await draw()
       }
     }
     const shot = async (name) => {
@@ -190,16 +199,50 @@ app.on('browser-window-created', (_, window) => {
       assert.equal(readFileSync(file, 'utf8'), text)
       console.log('BACKUP', text.length)
     } else {
-      assert.equal(window.getTitle(), 'Paper trail')
+      if (mode === 'resume') assert.equal(window.getTitle(), 'Paper trail')
       await focus('continue')
       const old = readFileSync(join(out, 'progress.json'), 'utf8')
       assert.equal(await save(), old)
+      const menuKey = () =>
+        run(
+          'JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("project-ultra:preferences:"))))?.controls?.keys?.menu',
+        )
+      if (mode === 'upgrade') {
+        // 在读旧档前改键。偏好从设备读取，不能被旧剧情覆盖。
+        await keys('Down')
+        await focus('options')
+        await keys('Z', 'Up')
+        await focus('controls')
+        await keys('Z', 'Z', 'Down', 'Down')
+        await focus('keyboard/menu')
+        await keys('Z', 'L')
+        assert.equal(await menuKey(), 'KeyL')
+        await shot('remapped')
+        await keys('X', 'X', 'X')
+        await focus('options')
+        await keys('Up')
+        await focus('continue')
+      }
+      if (mode === 'reopen') assert.equal(await menuKey(), 'KeyL')
       await keys('Z')
       await focus('file/2')
-      await shot('resume')
+      if (mode === 'resume') await shot('resume')
       await keys('Z')
       await wait(map)
       assert.equal((await read()).room, JSON.parse(old).world.room)
+      if (mode !== 'resume') {
+        assert.equal(await menuKey(), 'KeyL')
+        assert.equal(await save(), old)
+        if (mode === 'upgrade') await shot('continued')
+        await keys('C')
+        await wait(map)
+        await keys('L')
+        await wait('canvas[data-state=bag]')
+        if (mode === 'reopen') await shot('inventory')
+        await keys('X')
+        await wait(map)
+        assert.equal(await save(), old)
+      }
       console.log('RESUMED')
     }
     console.log('after', await read(), messages)

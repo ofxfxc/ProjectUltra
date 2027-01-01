@@ -138,7 +138,14 @@ git diff --check
 
 测试只使用仓库里的《少了一寸的影子》。从当前主分支的 GitHub Actions 选择 **Engine CI → Run workflow**，勾选 **Run the Windows desktop exercise only**。该次手动运行使用 Windows x64，其余推送、拉取请求和版本发布仍执行原有的验证。运行时不接触发行凭据。默认只上传这次测试的七张画面和测试报告。
 
-若只想核查宿主变化，同时勾选 **Test the fixed v0.19.0 web release**。测试从本仓库取得 [v0.19.0 的公开网页包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort-Web.zip)，在打包前核对 ZIP，在启动前核对内嵌玩家页。也可在本机将环境变量 `ULTRA_REFERENCE_WEB` 设为下载好的原始 ZIP 路径。只接受这份示例。报告的 `input` 会记录 `v0.19.0`，取消选项或移除该变量后恢复从当前源码导出，记为 `source`。
+勾选 **Test v0.20.1 and upgrade an actual v0.19.0 save** 会额外验证存档升级。它从本仓库的 [v0.19.0 发行页](https://github.com/ofxfxc/ProjectUltra/releases/tag/v0.19.0) 和 [v0.20.1 发行页](https://github.com/ofxfxc/ProjectUltra/releases/tag/v0.20.1) 取得两份 `AStitchShort-Web.zip`。启动前核对压缩包和游戏页的内容摘要。正常测试和升级测试各有独立的临时存储。
+
+在本机可设置两个指向文件的环境变量。路径支持空格。只接受[测试清单](../tests/desktop/reference.mjs)中的原始 ZIP。
+
+- `ULTRA_REFERENCE_WEB` 选择主要测试和留存的版本。可以固定在上述任一版，便于单独检查宿主变化。留空时直接从当前源码导出。报告的 `input` 分别记录对应标签或 `source`。
+- `ULTRA_UPGRADE_FROM` 只接受 v0.19.0。用这个游戏写第三档，再由 v0.20.1 或当前源码读回。单独用同一版做两端会报错。移除这个变量后跳过升级测试。
+
+升级检查保持应用 ID 和当前桌面宿主不变，在独立测试副本中替换内嵌网页、署名、许可和相应的脚本清单。先让游戏 1.1.0 走完开场并备份，再进入新版把菜单从 C 换成 L，读取旧档，确认 L 能打开背包。再重启一次，复核按键和第三档，确认读档没有改写原始记录。升级测试仅覆盖这条路线。发布自己的游戏前，还要用不同进度和插件组合做兼容性检查。
 
 在本机测试需要 Node.js 22.18 或更新版本、桌面环境和专门的测试会话。Windows 需要 PowerShell 7。Linux 需要 X11、`xwininfo`、`xprop` 和 Electron 的系统依赖，可以使用独立的 Xvfb 会话。不要在同一用户会话中同时手动操作测试窗口。运行时首次下载后按固定版本核验。
 
@@ -152,7 +159,7 @@ npm run desktop:smoke
 1. [测试入口](../tests/desktop/exercise.mjs)默认通过正式导出器生成网页 ZIP，调用[桌面打包工具](../desktop/README.md)生成带示例图标的原始包，核对清单、源页面和应用归档的摘要。
 2. 启动刚生成的程序，读系统窗口标题，并检查第二次启动能否交还第一份实例。Linux 同时核对窗口是否可见和进程 ID，再次启动后要求原窗口仍可见。Windows 还要求主窗口能正常退出。
 3. 单独取出同一份宿主、图标、内嵌玩家页和声明，在临时目录用开发运行时驱动按键。先分别在首个页面开始载入和窗口刚显示时关闭，确认两次都能正常退出。再核对标题、显示模式、三句开场、第三档存档与导出、同一 ID 更换标题和版本后的读档，以及页面权限边界。测试驱动和测试记录不会写入玩家包。结束后复核原包目录没有改变。
-4. 查看 `dist/desktop-proof/check-…` 下的七张实机画面及 `test.json`。GitHub 的手动运行保留这些结果 14 天。本地测试用独立 ID，可能在系统应用数据目录留下该 ID 对应的测试目录。测试流程只删除自行创建的临时工作目录。
+4. 查看 `dist/desktop-proof/check-…` 下的七张实机画面及 `test.json`。额外测试会保留五张 `upgrade-` 开头的画面及报告的 `migration` 栏。GitHub 的手动运行保留这些结果 14 天。本地测试用独立 ID，可能在系统应用数据目录留下该 ID 对应的测试目录。测试流程只删除自行创建的临时工作目录。
 
 如需在自己的 Windows 设备上复核同一份构建，手动运行时同时勾选 **Retain the tested unsigned demo for one day**。测试通过后会把启动过的原始目录复制到独立位置，再按初次清单摘要复核。以 `unsigned-demo-win32-x64-` 开头的临时附件仅保留一天。解压后找到含 `SHA256SUMS` 的目录，在仓库根目录运行 `node desktop/verify.ts 路径 清单摘要`。第二个参数取自同次报告 `test.json` 的 `verified.sha256`。请先确认来源。复制模式仅用于内置样作测试，不会建立公开发行版本。
 

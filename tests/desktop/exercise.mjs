@@ -11,6 +11,7 @@ import { assemble } from '../../desktop/src/assemble.ts'
 import { verifyFolder, fingerprint } from '../../desktop/src/files.ts'
 import { createKit } from '../../tools/maker/kit.mjs'
 import { choose, edition, options, saveEdition } from '../../tools/maker/edition.mjs'
+import { reference, installPrevious } from './reference.mjs'
 import { launch } from './launch.mjs'
 const require = createRequire(new URL('../../desktop/package.json', import.meta.url))
 const { extractFile, uncache } = require('@electron/asar')
@@ -32,13 +33,7 @@ const appId = runner ? 'io.github.ofxfxc.stitch' : 'org.example.check-' + random
 /** @brief 可固定使用同一份公开网页包，单独比较不同宿主。仅接纳已核对的示例摘要。 */
 async function demo() {
   const pinned = process.env.ULTRA_REFERENCE_WEB
-  if (pinned) {
-    const web = join(testRoot, 'reference.zip')
-    await copyFile(resolve(pinned), web)
-    const digest = '3a6afbb965fb4fc02525acf232e17a4e7c78f78480ff27002bc87af5610f966d'
-    assert.equal(await fingerprint(web), digest, '需要 v0.19.0 的原始 AStitchShort-Web.zip')
-    return { input: 'v0.19.0', web, digest, version: '1.1.0' }
-  }
+  if (pinned) return reference(pinned, testRoot, 'reference.zip')
   const sel = await choose(options(['--example=AStitchShort']))
   const pack = await edition(sel, await createKit())
   const dir = await saveEdition(testRoot, pack)
@@ -48,8 +43,8 @@ async function demo() {
 }
 
 /** @brief 只在独立测试目录中加入驱动。交付给用户的包既不读测试变量，也不包含测试代码。 */
-async function rehearse(archive, mode) {
-  const dir = join(testRoot, mode)
+async function rehearse(archive, mode, profile = testRoot, previous) {
+  const dir = join(profile, mode)
   await mkdir(dir)
   try {
     for (const name of [
@@ -66,31 +61,72 @@ async function rehearse(archive, mode) {
     uncache(archive)
   }
   const pkg = await read(join(dir, 'package.json'))
+  if (previous) {
+    assert.equal(mode, 'first')
+    pkg.version = previous.version
+  }
   await writeFile(join(dir, 'package.json'), line({ ...pkg, main: 'observe.cjs' }))
   const identity = await read(join(dir, 'game.json'))
   assert.equal(identity.id, appId)
+  if (previous) {
+    const legacy = await installPrevious(dir, identity, previous)
+    await writeFile(join(dir, 'game.json'), line(legacy))
+  }
   // 测试进度放在临时目录，第二次改变目录、版本与作品名，保留应用 ID。
   if (mode === 'resume') {
     await writeFile(join(dir, 'game.json'), line({ ...identity, version: '2.0.0', name: 'Paper trail' }))
   }
   await copyFile(join(import.meta.dirname, 'observe.cjs'), join(dir, 'observe.cjs'))
+  await copyFile(join(import.meta.dirname, '../input-step.mjs'), join(dir, 'input-step.mjs'))
   const exe = require('electron')
   const app = spawn(exe, [dir], {
-    env: { ...env, ULTRA_TEST_CASE: mode },
+    env: { ...env, ULTRA_TEST_RESULT: profile, ULTRA_TEST_CASE: mode },
     stdio: 'inherit',
     timeout: 85_000,
     killSignal: 'SIGKILL',
   })
   const [code, signal] = await once(app, 'exit')
   assert.equal(code, 0, '试运行失败 ' + mode + ' ' + (signal ?? code))
-  const result = await read(join(testRoot, mode + '.json'))
+  const result = await read(join(profile, mode + '.json'))
   assert.equal(result.mode, mode)
   assert.equal(result.completed, true)
   return result
 }
 
+/** @brief 读档时游戏版本真正变更，并再重启一次核实新偏好与旧档互不覆盖。 */
+async function upgrade(archive, previous, saved) {
+  const profile = await mkdtemp(join(testRoot, 'upgrade-'))
+  const first = await rehearse(archive, 'first', profile, previous)
+  assert.deepEqual(
+    await readFile(join(profile, 'backup.json')),
+    await readFile(join(profile, 'progress.json')),
+  )
+  const updated = await rehearse(archive, 'upgrade', profile)
+  const reopened = await rehearse(archive, 'reopen', profile)
+  for (const page of ['title', 'backup', 'remapped', 'continued', 'inventory']) {
+    await copyFile(join(profile, page + '.png'), join(saved, 'upgrade-' + page + '.png'))
+  }
+  return {
+    from: previous.input,
+    version: previous.version,
+    source: previous.digest,
+    player: previous.player,
+    save: await fingerprint(join(profile, 'progress.json')),
+    first,
+    updated,
+    reopened,
+  }
+}
+
 async function main() {
   const game = await demo()
+  const previous = process.env.ULTRA_UPGRADE_FROM
+    ? await reference(process.env.ULTRA_UPGRADE_FROM, testRoot, 'previous.zip')
+    : undefined
+  if (previous) {
+    assert.equal(previous.input, 'v0.19.0', '升级测试需从 v0.19.0 开始')
+    assert.notEqual(previous.digest, game.digest, '请选择较新的目标网页包')
+  }
   const runtime = process.env.ULTRA_TEST_RUNTIME ? resolve(process.env.ULTRA_TEST_RUNTIME) : undefined
   const icon = join(import.meta.dirname, 'icon.png')
   if (windows && runner) {
@@ -111,8 +147,7 @@ async function main() {
   })
   const verified = await verifyFolder(folder)
   assert.equal(info.source, game.digest)
-  if (game.input === 'v0.19.0')
-    assert.equal(info.player, 'fa44da91a6b1c3f62e3c9ecf32211e9d13a52cec3c337e28f39bb8b5c89d6390')
+  if (game.player) assert.equal(info.player, game.player)
   const archive = join(folder, 'Game/resources/app.asar')
   assert.equal(info.archive, await fingerprint(archive))
   console.log('desktop', JSON.stringify(info), 'files', verified.count, 'manifest', verified.sha256)
@@ -125,11 +160,12 @@ async function main() {
     await readFile(join(testRoot, 'backup.json')),
     await readFile(join(testRoot, 'progress.json')),
   )
-  assert.deepEqual(verified, await verifyFolder(folder, verified.sha256))
   await mkdir(output, { recursive: true })
   const saved = await mkdtemp(join(output, 'check-'))
   for (const page of ['title', 'pixel', 'fit', 'dialogue', 'map', 'backup', 'resume'])
     await copyFile(join(testRoot, page + '.png'), join(saved, page + '.png'))
+  const migration = previous ? await upgrade(archive, previous, saved) : undefined
+  assert.deepEqual(verified, await verifyFolder(folder, verified.sha256))
   await writeFile(
     join(saved, 'test.json'),
     line({
@@ -140,6 +176,7 @@ async function main() {
       early,
       first,
       resume,
+      migration,
       save: await fingerprint(join(testRoot, 'progress.json')),
     }),
   )
