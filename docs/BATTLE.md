@@ -132,6 +132,55 @@ export function react(b: Encounter) {
 
 在 `battle:start` 或更早安装监听就能收到初始读数。晚安装可直接读取快照。逻辑读数跟随操作与模拟步提交。绘制和查询没有事件副作用。逐条演出中，画面可滞后于实际结算。[选敌与预算测试](../tests/readout.test.mjs)
 
+### 选中目标后再看一页
+
+在一幕剧场中打开「结算、TP 与分页」，启用「选目标时按 C 查看详情」。[裁缝战](STITCH.md)和[列车检票战](ONE_STOP.md)已启用。目标页按 C，或点「查看」。多页时用方向键或 Z 翻页。C、X 或点返回退出。查看不会提交选择、消耗 TP 或把帮手占住。
+
+![详情页同时展示行动影响、总 TP 与封住饶恕的状态](images/stitch-detail.png)
+
+`Encounter.inspect()` 发出 `menu:inspect`。在目标阶段，`targetGuide` 的监听器以 -100 优先级打开临时活动，普通监听器有机会先取消请求或接管显示。返回的函数能撤销该安装。若已有自己的输入界面，调用 `openTargetGuide` 只开启一次。手动画布要先画 `drawBattle` 再画 `drawActivity`。
+
+```ts
+import type { Encounter } from 'project-ultra'
+import { targetGuide } from 'project-ultra/player'
+
+export function nightGuide(battle: Encounter) {
+  return targetGuide(battle, {
+    size: 19,
+    lineHeight: 38,
+    describe(_view, card) {
+      if (!card.rows.some(r => r.id.startsWith('lock/'))) return card
+      return {
+        ...card,
+        rows: [...card.rows, {
+          id: 'advice', label: '提示', value: '先设法解开封锁。', color: '#ffe27a',
+        }],
+      }
+    },
+  })
+}
+```
+
+- **按最终画面给数据。** 详情从已完成排版和主题处理的目标行取得可见仪表、状态与预测。换过标签或隐藏读数后，默认详情沿用公开结果。`describe` 可以增删条目。需要保留谜题时，避免从底层属性重新读出隐藏数值。
+- **试算有前提。** 斜线和「行动后」是预估。目标反应、打击时机和执行时的条件可能改变结果。`tpEstimate` 可缺省。不要为了绘制调用实际行动。
+- **按组件替换。** `button: false` 只留按键。`plan` 接管按字形排版、页数和按钮命中区。`layers.guide` 可以包装或替换绘制。换语言会重新排版，目标变化或战斗结束时释放活动。见[实现](../src/player/guide/inspect.ts)和[回归测试](../tests/inspect.test.mjs)。
+
+### 让地图条件改变行动，行动再影响敌人
+
+行动的 `when` 与 `perform` 可以从上下文读取敌人的记忆。`ctx.readMemory?.('heard')` 默认读本次目标。第二个参数指定敌人的实例下标。条件判定和执行拿到的都是副本。下例里由安装在该场战斗的规则负责向目标的记忆写入 `heard`，不必改变行动本身。
+
+```ts
+import type { Act } from 'project-ultra'
+
+const whisper: Act = {
+  id: 'answer', name: '接下半句', mercy: 48,
+  when: (_actor, _enemy, ctx) => ctx.readMemory?.('heard') === true,
+  lockedHint: '还没有听过开头。',
+}
+```
+
+一幕剧场用行动的条件读取剧情开关。人物状态、队友、可用 TP 和开关各自检查。选择后如果条件已变化，结算重新判定。只靠移动光标、撤销或跳过失效行动都不会发送成功消息。将「拉住线头」连到 H 的例子里，敌人能用同一轮刚执行的结果选择弹幕。胜利后再把变化送回剧情。见[行动解析](../src/maker/project/acts.ts)、[条件测试](../tests/act-flag.test.mjs)和[裁缝战的来回传递](../tests/stitch.test.mjs)。
+
 ### 避免伤害数字盖住敌人名字
 
 ![伤害数字落到左侧，右侧保留名字、生命和饶恕读数](images/duet-hit.png)
