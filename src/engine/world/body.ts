@@ -3,6 +3,19 @@ import type { NPC, Rect, Point } from './model.ts'
 
 export const base = { x: -9, y: -6, w: 18, h: 12 }
 
+/** @brief 将交互点从物件局部坐标换算到当前房间。返回独立坐标，移动代理使用实时脚底。 */
+export function interactionPoint(npc: Pick<NPC, 'x' | 'y' | 'useOffset'>): Point {
+  const d = npc.useOffset
+  return { x: npc.x + (d?.x ?? 0), y: npc.y + (d?.y ?? 0) }
+}
+
+/** @internal 限制交互中心，避免无效值污染距离和可视性检测。 */
+export function checkOffset(npc: Pick<NPC, 'x' | 'y' | 'useOffset'>) {
+  const d = npc.useOffset
+  if (d !== undefined && (!d || ![d.x, d.y, npc.x + d.x, npc.y + d.y].every(Number.isFinite)))
+    throw new RangeError('交互点偏移无效')
+}
+
 /** @brief 物件的接触范围。显式半径优先，关闭计划接触时为零，和能否手动交谈无关。 */
 export function npcContactRadius(npc: Pick<NPC, 'touch' | 'patrol'>, contact = true): number {
   const chase = npc.patrol?.chase

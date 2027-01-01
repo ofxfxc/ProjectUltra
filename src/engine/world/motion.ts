@@ -1,7 +1,7 @@
 import { advanceGait, restGait } from './gait.ts'
 import type { Progress } from './progress.ts'
 import type { Actor, Direction, Exit, NPC, Point, Room, Footprint } from './model.ts'
-import { occupied } from './body.ts'
+import { occupied, interactionPoint } from './body.ts'
 import { inside, facing, distance, screen, touchesAlong, walkable } from './terrain.ts'
 import type { Velocity } from './drive.ts'
 import { Escorts } from './escorts.ts'
@@ -113,14 +113,12 @@ export class Party {
         touched = exit
         break
       }
-      touched = npcs.find((n) =>
-        n.zone
-          ? inside(hero, n.zone) && !inside({ x, y }, n.zone)
-          : !n.patrol &&
-            n.touch !== undefined &&
-            distance({ x, y }, n) > n.touch &&
-            touchesAlong(x, y, hero, n, n.touch, room),
-      )
+      touched = npcs.find((n) => {
+        if (n.zone) return inside(hero, n.zone) && !inside({ x, y }, n.zone)
+        if (n.patrol || n.touch === undefined) return false
+        const point = n.useOffset ? interactionPoint(n) : n
+        return distance({ x, y }, point) > n.touch && touchesAlong(x, y, hero, point, n.touch, room)
+      })
       if (touched) break
     }
     advanceGait(hero, dt, travel, hero.running)

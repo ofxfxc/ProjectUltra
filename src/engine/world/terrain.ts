@@ -1,3 +1,4 @@
+import { interactionPoint } from './body.ts'
 import type { Direction, Interaction, NPC, Point, Rect, Room } from './model.ts'
 
 export const screen: Rect = { x: 0, y: 0, w: 768, h: 432 }
@@ -97,7 +98,8 @@ export function nearest(
   let target: { npc: NPC; rules: Interaction; distance: number } | undefined
   for (const npc of npcs) {
     if (npc.zone) continue
-    const d = distance(hero, npc)
+    const point = npc.useOffset ? interactionPoint(npc) : npc
+    const d = distance(hero, point)
     const rules = resolve?.(npc, d) ?? npc.interaction ?? {}
     if (
       ((!npc.lines.length || npc.patrol?.chase) && rules.enabled !== true) ||
@@ -109,7 +111,7 @@ export function nearest(
       const rank = (rules.priority ?? 0) - (target.rules.priority ?? 0)
       if (rank < 0 || (rank === 0 && d >= target.distance)) continue
     }
-    if (room.solids?.some((r) => blocked(hero, npc, r))) continue
+    if (room.solids?.some((r) => blocked(hero, point, r))) continue
     target = { npc, rules, distance: d }
   }
   return target

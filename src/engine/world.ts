@@ -21,7 +21,7 @@ import type { ObjectRequest } from './world/events.ts'
 import { Narration } from './world/narration.ts'
 import type { Reward } from './campaign.ts'
 import { Field, permanent } from './world/field.ts'
-import { base as defaultBody, checkBody } from './world/body.ts'
+import { base as defaultBody, checkBody, checkOffset } from './world/body.ts'
 import { checkInteraction, facing } from './world/terrain.ts'
 import type { NpcCommand } from './world/itinerary.ts'
 import { npcStatus } from './world/journey.ts'
@@ -217,6 +217,7 @@ export class World {
       if (this.rooms.has(room.id)) throw Error('重复的房间 ID ' + room.id)
       for (const n of room.npcs ?? []) {
         if (n.interaction !== undefined) checkInteraction(n.interaction)
+        checkOffset(n)
         if (n.body !== undefined) checkBody(n.body)
       }
       const ids = room.npcs?.map((n) => n.id) ?? []

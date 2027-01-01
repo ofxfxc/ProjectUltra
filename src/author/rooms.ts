@@ -1,6 +1,7 @@
 /** @file 脚本及地图引用检查。遍历所有分支，不依赖当前存档的可见性。 */
 import type { Project, Choice, Gate, Rect, Condition, Line } from '../engine/index.ts'
 
+import { checkOffset } from '../engine/world/body.ts'
 import { checkInteraction } from '../engine/world/terrain.ts'
 
 function rectangle(r: Rect) {
@@ -99,6 +100,13 @@ export function inspectRooms(
       const ref = path + '.npcs.' + npc.id
       if (!npc.id || ![npc.x, npc.y].every(Number.isFinite)) issues.push(ref + ' NPC ID 或位置无效')
       if (npc.zone && !rectangle(npc.zone)) issues.push(ref + '.zone 触发区无效')
+      if (npc.useOffset !== undefined) {
+        try {
+          checkOffset(npc)
+        } catch {
+          issues.push(ref + '.useOffset 交互中心无效')
+        }
+      }
       if (npc.interaction !== undefined) {
         try {
           checkInteraction(npc.interaction)

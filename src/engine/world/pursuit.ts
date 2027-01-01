@@ -292,7 +292,10 @@ class Agent {
     this.sample =
       radius > 0
         ? (x, y, p) => {
-            touch ||= touchesAlong(x, y, p, hero, radius, room)
+            const d = npc.useOffset
+            touch ||= d
+              ? touchesAlong(x + d.x, y + d.y, { x: p.x + d.x, y: p.y + d.y }, hero, radius, room)
+              : touchesAlong(x, y, p, hero, radius, room)
           }
         : undefined
     if (order) {

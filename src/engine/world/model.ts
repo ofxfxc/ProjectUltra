@@ -171,6 +171,8 @@ export interface NPC extends Point, Gate {
   zone?: Rect
   patrol?: Patrol
   interaction?: Interaction
+  /** @brief 相对脚底的交互中心。按键、接触和视线检测共享，不移动图像和实体占地。 */
+  useOffset?: Point
   touch?: number
   passable?: boolean
   /** @brief 相对脚底原点的实体占地。默认左上角 (-9,-6)，宽 18 高 12。触发区和可穿过物件不挡路。 */

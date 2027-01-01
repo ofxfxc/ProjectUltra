@@ -2,7 +2,7 @@
 import { copyValue, type SaveValue } from '../events/memory.ts'
 import type { NPC, Point, Room } from './model.ts'
 import { permanent } from './field.ts'
-import { checkBody } from './body.ts'
+import { checkBody, checkOffset } from './body.ts'
 import { checkInteraction, walkable } from './terrain.ts'
 
 /** @brief 世界中一个可持久化的实例。房间内 id 唯一，可覆盖作者放置的同名对象。 */
@@ -82,6 +82,7 @@ export class Objects {
       y: raw.y,
       ...(entry.data === undefined ? {} : { data: structuredClone(entry.data) }),
     }
+    checkOffset(actor)
     return { entry, actor }
   }
   /** @brief 按房间写时复制，使无效更改能完整回滚。 */

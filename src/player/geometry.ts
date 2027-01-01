@@ -2,6 +2,7 @@
 import {
   canSee,
   npcContactRadius,
+  interactionPoint,
   objectBody,
   cursorPoint,
   sightArea,
@@ -82,7 +83,12 @@ export function drawFieldGeometry(c: Ink, w: World, camera: Point = { x: 0, y: 0
         path(c, [home, ...route, home], '#fffb80')
         c.setLineDash([])
       }
-      if (r) ring(c, n, r, '#fdec46')
+      const center = interactionPoint(n)
+      if (n.useOffset) {
+        path(c, [n, center], '#4dffbe')
+        ring(c, center, 3, '#4dffbe')
+      }
+      if (r) ring(c, center, r, '#fdec46')
       if (!n.passable) {
         const b = objectBody(n)
         rect(c, { x: b.x - 7, y: b.y - 3, w: b.w + 14, h: b.h + 6 }, '#fb8f7a')

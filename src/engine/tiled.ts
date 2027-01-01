@@ -226,6 +226,9 @@ function parseTiled(data: unknown, options: TiledOptions, read: TileReader): Til
         passable: p.passable === undefined ? !!patrol?.chase : p.passable === true,
         patrol,
         touch: key('touch'),
+        ...(p.interactX !== undefined || p.interactY !== undefined
+          ? { useOffset: { x: key('interactX') ?? 0, y: key('interactY') ?? 0 } }
+          : {}),
         ...(body ? { body } : {}),
         ...(['interactRange', 'interactPriority', 'promptX', 'promptY'].some((k) => p[k] !== undefined)
           ? {
