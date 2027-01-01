@@ -133,3 +133,23 @@ git diff --check
 6. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业。从[发行页](https://github.com/ofxfxc/ProjectUltra/releases)下载该版本的全部附件。附件集合应与本地 `SHA256SUMS` 列出的文件名加上清单本身一致。对下载的附件执行 `sha256sum --check --strict SHA256SUMS`，逐一核对 GitHub 记录的摘要。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)
+
+## 桌面实机测试
+
+测试只使用仓库里的《少了一寸的影子》。从当前主分支的 GitHub Actions 选择 **Engine CI → Run workflow**，勾选 **Run the Windows desktop exercise only**。该次手动运行使用 Windows x64，其余推送、拉取请求和版本发布仍执行原有的验证。运行时不接触发行凭据，也不上传可执行文件。
+
+在本机测试需要 Node.js 22.18 或更新版本、桌面环境和专门的测试会话。Windows 需要 PowerShell 7。Linux 需要 X11、`xwininfo` 和 Electron 的系统依赖，可以使用独立的 Xvfb 会话。不要在同一用户会话中同时手动操作测试窗口。运行时首次下载后按固定版本核验。
+
+```sh
+npm ci
+npm ci --prefix desktop --ignore-scripts
+npm run desktop:check
+npm run desktop:smoke
+```
+
+1. [测试入口](../tests/desktop/exercise.mjs)通过正式导出器生成网页 ZIP，调用[桌面打包工具](../desktop/README.md)生成带示例图标的原始包，核对清单、源页面和应用归档的摘要。
+2. 启动刚生成的程序，读系统窗口标题，并检查第二次启动能否交还第一份实例。Windows 还要求主窗口能正常退出。
+3. 单独取出同一份宿主、图标、内嵌玩家页和声明，在临时目录用开发运行时驱动按键。核对标题、显示模式、三句开场、第三档存档与导出、同一 ID 更换标题和版本后的读档，以及页面权限边界。测试驱动和测试记录不会写入玩家包。结束后复核原包目录没有改变。
+4. 查看 `dist/desktop-proof/check-…` 下的七张实机画面及 `test.json`。GitHub 的手动运行只保留这些结果 14 天。本地测试用独立 ID，可能在系统应用数据目录留下该 ID 对应的测试目录。测试流程只删除自行创建的临时工作目录。
+
+这项测试不涵盖发行签名、商店服务、ARM 设备、游戏手柄、音频设备或安全软件的实际提示。正式版本按目标系统另行验收。

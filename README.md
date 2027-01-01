@@ -199,6 +199,7 @@ npm run dev
 | `npm run validate` | 检查 7 张地图、9 组遭遇、38 个独立波次和 7 个实战情境，重演全部 45 份无伤示范 |
 | `npm run demo -- wave.json` | 在本地重新播放导出的输入，核验通过后[登记无伤示范](docs/DEVELOPMENT.md) |
 | `npm run locale -- export en fr.json` | 导出完整的 943 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
+| `npm run desktop:smoke` | [桌面验收](docs/DEVELOPMENT.md#桌面实机测试)。在独立会话中启动无改动的可执行目录，再测试同一宿主与玩家页的存档和恢复 |
 | `npm run desktop -- --help` | 查看独立桌面工具的参数。构建前在根目录运行 `npm ci --prefix desktop --ignore-scripts`。见[打包、存档迁移与签名](desktop/README.md) |
 | `npm run records` | 离线准备源文件清单、摘要和前后各 30 页的程序核对稿，见[登记与发行](docs/PUBLISHING.md) |
 | `npm run records -- --scope=editor` | 单独核对创作工具源码和内置样例目录。美国稿使用 `npm run records:us -- --scope=editor` |

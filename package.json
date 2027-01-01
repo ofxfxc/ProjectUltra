@@ -36,6 +36,7 @@
     "desktop": "node desktop/build.ts",
     "desktop:check": "npm --prefix desktop run check && npm --prefix desktop test",
     "desktop:verify": "node desktop/verify.ts",
+    "desktop:smoke": "npm run lib && node tests/desktop/exercise.mjs",
     "records": "node tools/records.mjs",
     "records:review": "node tools/records/review.mjs",
     "records:us": "node tools/records/us.mjs",
