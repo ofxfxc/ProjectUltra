@@ -1,6 +1,6 @@
 # 第六课 · 海底气象台
 
-[接电话](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-WeatherBelow.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-WeatherBelow.zip) · [原画与动作](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Weather.zip) · [四张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-WeatherBelow-Tiled.zip)
+[接电话](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-WeatherBelow.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-WeatherBelow.zip) · [原画与动作](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Weather.zip) · [四张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-WeatherBelow-Tiled.zip)
 
 一把晾在屋顶的小红伞打了电话。她想请气象台明早下五分钟的雨。
 

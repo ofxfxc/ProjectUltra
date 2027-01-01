@@ -1,8 +1,10 @@
 # 一幕剧场 · 做出第一场能玩的战斗
 
-[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
+[下载创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-maker.html) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md) · [TypeScript 手册](AUTHORING.md)
 
 下载后在浏览器中打开。先点「从头试玩」，靠近向导，按 Z 对话，选左边应战。用方向键移动或选择，Z 确认，X 快进或返回，C 打开背包，P 暂停。手机可以用画面下方的按钮。「返回编辑」会结束这次试玩，保留你的改动。
+
+导出前可以[设置标题、封面、存档和可选练习室](OPENING.md)。在「弹幕」给每张谱填「本波名称」，切换语言可分别修改。留空沿用弹幕组名。下载[内部核对包](PUBLISHING.md)给制作组核对发行版本、署名和剧本，玩家只需要单页或网页包。
 
 [80 秒视频、三波练习稿与三语短篇](lesson/README.md)可以下载后跟做。想先看完成的故事，选 `NightShift.json`。想从视频最后一幕接着改，选 `Lesson.json`。打开新文件前先下载自己的草稿。
 
@@ -20,7 +22,7 @@
 
 **想做一段有来有回的旅程**　在「剧本」页拆开[《海底气象台》](WEATHER.md)。找到值班蟹，改掉一句承诺。去晒衣场把小红伞挂到另一个人身上。用「按条件试玩」检查回程，再用「从头试玩」检查接电话、升桥和开门。
 
-**想先拆一部成品**　「剧本」页里点[《寄给长大的我》](RETURN_POST.md)旁的「拆开范例」，可以给举起信封的动作加上铃声。点[《借一碗月亮》](MOON_BOWL.md)旁的「拆开范例」，就能画一条真正可以走的桥。还可以拆开[《等到第八声》](EIGHTH_BELL.md)。试着改动一根拉杆，让敌人的发言、下一回合的指令和结局后的场景一起改变。也可以直接[下载游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-EighthBell.html)，拖进浏览器里的创作页。
+**想先拆一部成品**　「剧本」页里点[《寄给长大的我》](RETURN_POST.md)旁的「拆开范例」，可以给举起信封的动作加上铃声。点[《借一碗月亮》](MOON_BOWL.md)旁的「拆开范例」，就能画一条真正可以走的桥。还可以拆开[《等到第八声》](EIGHTH_BELL.md)。试着改动一根拉杆，让敌人的发言、下一回合的指令和结局后的场景一起改变。也可以直接[下载游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-EighthBell.html)，拖进浏览器里的创作页。
 
 ![剧本编辑页与游戏内的第一句话](images/maker-preview.png)
 

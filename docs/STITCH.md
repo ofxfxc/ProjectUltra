@@ -1,12 +1,18 @@
 # 第十一课 · 少了一寸的影子
 
-[单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort.zip) · [原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Needlework.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort-Tiled.zip) · [网页发行包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort-Web.zip)
+[单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.zip) · [原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Needlework.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort-Tiled.zip) · [网页发行包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort-Web.zip)
 
 影子来裁缝店做了一把伞。茸师傅量了两次。她要的尺寸刚好只够一个人。
 
 ![裁缝铺里的栎与铃。柜台右边的一寸独自撑着一把伞](images/stitch-home.png)
 
-方向键移动，Z 交谈，X 返回或加速文字，C 打开菜单，V 切换镜头。先和右边撑伞的一寸说话。捡起左下角那卷红线，再去柜台找茸师傅。急着上楼，也可以直接从右上角的门走。
+在标题页选「新的旅程」，按 Z。方向键移动，Z 交谈，X 返回或加速文字，C 打开菜单，V 切换镜头。先和右边撑伞的一寸说话。捡起左下角那卷红线，再去柜台找茸师傅。急着上楼，也可以直接从右上角的门走。
+
+### 在片头就试一场战斗
+
+游戏 1.1.0 沿用 1.0.0 的作品编号。普通版如果检测到原来的第一格存档，可以从标题选择「继续旅程」。也能从存档文件载入。三组音量分别控制音乐、音效和说话声。想直接改动封面，选「导出 → 标题画面和存档」。
+
+要在片头练习，把[练习室插件](../addons/rehearsal.mjs)附在自己的导出版本里。先选「扣子排成行」，打完按 X 回放。下次在红扣贴近心形时按 Z 接手。按 C 退出。[完整步骤与存档区别](OPENING.md)
 
 ## 第一次改剧本，从店里的一句话开始
 
@@ -88,5 +94,5 @@
 
 - **接着用创作器。** 另存草稿 JSON 和用到的插件。将分支条件、商店话题、气泡和演出改成自己的内容。地图、战斗和商店都可以单独换掉。
 - **接着用 TypeScript。** 独立工程解压后可先打开 `index.html`。运行 `npm ci` 和 `npm run build` 重新构建。故事在 `src/draft.json`，商店定义经 `src/supplies/cast.ts` 和 `src/supplies/front.ts` 接入，行动判定在 `src/acts.ts`，开关在 `src/flags.ts`。手写修改要另存源码。仓库中的[草稿组装函数](../src/maker/examples/stitch/index.ts)只用于生成示例。
-- **借用原画和弹谱。** `Needlework.zip` 里有 26 份图集和 10 组弹谱与无伤路线。先备份草稿。导入单个 `Sprite.sprite.json` 可以只借用一个对象。整本画册会替换原有分配，见[美术](ART.md)和[弹谱](PATTERNS.md)。
+- **借用原画和弹谱。** `Needlework.zip` 里有 27 份图集和 10 组弹谱与无伤路线。先备份草稿。导入单个 `Sprite.sprite.json` 可以只借用一个对象。整本画册会替换原有分配，见[美术](ART.md)和[弹谱](PATTERNS.md)。
 - **给发行同事。** `AStitchShort-Web.zip` 的根目录有入口、署名和许可。制作自己的版本时另设名称、版本、作者和署名，核清第三方许可。内部表格单独保管。详见[准备发行](PUBLISHING.md)和[按市场核对](MARKETS.md)。
