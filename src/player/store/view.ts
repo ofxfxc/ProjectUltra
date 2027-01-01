@@ -156,6 +156,11 @@ export function paintStore(c: Ink, v: StoreView, o: StorefrontOptions = {}) {
   else if (!more) print(tr.t('ui.ok'), b.x + 22, b.y + b.h - 34, 154, 18, soft)
   if (more) {
     const menu = v.mode === 'list'
-    center(l.more, menu ? 'C   ' + tr.t('store.more') : tr.t('ui.next'), yellow, 18)
+    center(
+      l.more,
+      menu ? tr.resolve('{bind:key.menu=C}   ') + tr.t('store.more') : tr.t('ui.next'),
+      yellow,
+      18,
+    )
   }
 }

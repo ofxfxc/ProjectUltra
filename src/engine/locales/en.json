@@ -5,7 +5,7 @@
   "cmd.item": "ITEM",
   "cmd.spare": "SPARE",
   "cmd.defend": "DEFEND",
-  "hint.attack": "Press Z when the lines meet.",
+  "hint.attack": "Press {bind:key.ok=Z} when the lines meet.",
   "hint.act": "Interact to build MERCY.",
   "hint.magic": "Spend TP to cast a spell.",
   "hint.item": "Use a consumable.",

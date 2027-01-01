@@ -5,7 +5,7 @@
   "cmd.item": "アイテム",
   "cmd.spare": "にがす",
   "cmd.defend": "ぼうぎょ",
-  "hint.attack": "バーが重なるときに Z で攻撃。",
+  "hint.attack": "バーが重なるときに {bind:key.ok=Z} で攻撃。",
   "hint.act": "相手に働きかけて にがすゲージを上げる。",
   "hint.magic": "TP を使って まほうをとなえる。",
   "hint.item": "バッグのアイテムを使う。",

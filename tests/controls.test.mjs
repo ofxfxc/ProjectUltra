@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { I18n, defaultButtons, defaultKeys } from '../src/engine/index.ts'
 import {
   PlayerControls,
+  playerMessages,
   keyLabel,
   buttonLabel,
   assignKey,
@@ -139,4 +140,40 @@ test('短标签不把作者标识解释成演出标记', () => {
   assert.equal(buttonLabel(3, 'symbols'), '△')
   assert.equal(buttonLabel(20), '#20')
   assert.equal(buttonLabel(64), '—')
+})
+
+test('三语提示响应按键，触控按钮的可访问名称始终与其字面一致', (t) => {
+  const { input, poll } = host(t)
+  const tr = new I18n('zh-CN', playerMessages)
+  const controls = new PlayerControls(input, tr)
+  t.after(() => controls.dispose())
+  controls.configure(
+    assignKey(assignKey(assignKey(controlScheme(), 'ok', 'KeyJ'), 'back', 'KeyK'), 'menu', 'KeyL'),
+  )
+  const hints = () =>
+    [
+      'hint.attack',
+      'ui.ok',
+      'ui.back',
+      'bag.tabs',
+      'ui.timing',
+      'soul.dash',
+      'retry.menu',
+      'pad.ok',
+      'pad.back',
+      'pad.menu',
+    ].map((key) => tr.t(key, { hero: 'Reed' }))
+  for (const tag of Object.keys(playerMessages)) {
+    tr.use(tag)
+    const actual = hints()
+    assert.ok(actual.every((t) => !t.includes('{')))
+    ;['J', 'J', 'K', 'J', 'J', 'J', 'L', 'Z', 'X', 'C'].forEach((k, i) =>
+      assert.ok(actual[i].includes(k), actual[i]),
+    )
+    assert.ok(actual[3].includes('K'))
+  }
+  poll(pad([0]))
+  controls.refresh()
+  tr.use('en')
+  assert.deepEqual(hints().slice(-4), ['X Retry with aid', 'Z OK', 'X Back', 'C Menu'])
 })

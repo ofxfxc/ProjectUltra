@@ -255,7 +255,8 @@ function footer(c: Ink, b: Encounter, time: number) {
       totalPages > 1 ? 312 : 410,
     )
     if (totalPages > 1) text(c, '◀ ' + (b.page + 1) + '/' + totalPages + ' ▶', 536, 398, 16, orange)
-    if (!opt?.disabled) text(c, b.i18n.t('ui.ok'), back ? 657 : 737, 398, 16, white, 'right')
+    if (!opt?.disabled)
+      text(c, b.i18n.t('ui.ok'), back ? 653 : 737, 398, 16, white, 'right', back ? 72 : 148)
   }
   if (back)
     text(c, b.i18n.t('ui.back'), 737, b.stage === 'command' ? 398 : 409, 16, '#ddd3f1', 'right', 84)

@@ -7,8 +7,8 @@ const caps = [
   ['down', '↓', 606, 43],
   ['right', '→', 639, 43],
   ['up', '↑', 606, 13],
-  ['ok', 'Z', 688, 28],
-  ['back', 'X', 723, 28],
+  ['ok', '{bind:key.ok=Z}', 688, 28],
+  ['back', '{bind:key.back=X}', 723, 28],
 ] as const
 
 /** @brief 当前控制方、已执行帧数、六个按键及可选的指针坐标。留出中间的波次标题。 */
@@ -26,7 +26,7 @@ export function drawInputs(c: Ink, run: WaveRun, tr: I18n) {
   for (const [key, label, x, y] of caps) {
     const active = input?.held.has(key)
     frame(c, x, y, 29, 26, active ? '#fff' : '#706781', active ? color : '#0a0612')
-    text(c, label, x + 14, y + 13, 17, active ? '#05020a' : '#d3c8e3')
+    text(c, tr.resolve(label), x + 14, y + 13, 17, active ? '#05020a' : '#d3c8e3', 'center', 23)
   }
   if (input?.pointer) {
     const { x, y } = input.pointer
