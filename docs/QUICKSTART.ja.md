@@ -4,15 +4,27 @@
 
 ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作るための非公式エンジンです。フィールドの探索、仲間との会話、ターン制のコマンド選択、リアルタイムの弾幕を一つの作品にまとめられます。サンプル『借りものの明日』は全二章のオリジナル作品です。
 
-[オフライン制作キット](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-CreatorKit.zip)をすべて展開し、`index.html` を開いて右上で日本語を選びます。短編、マップ・キャラ・バトルの制作ツール、素材の一覧、編集できる短編9本の TypeScript プロジェクトが入っています。マニュアルでは `/` キーでイベント、API、ファイルを検索できます。目次で表示言語を選べます。`/` キーを押して「カメラ ３Ｄ」や「効用 AI」で検索してみてください。リンク先でも目次や検索欄は日本語で表示されます。技術資料の本文は主に中国語です。
+[オフライン制作キット](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-CreatorKit.zip)をすべて展開し、`index.html` を開いて右上で日本語を選びます。短編、マップ・キャラ・バトルの制作ツール、素材の一覧、編集できる短編10本の TypeScript プロジェクトが入っています。マニュアルでは `/` キーでイベント、API、ファイルを検索できます。目次で表示言語を選べます。`/` キーを押して「カメラ ３Ｄ」や「効用 AI」で検索してみてください。リンク先でも目次や検索欄は日本語で表示されます。技術資料の本文は主に中国語です。
 
-ワークショップで F3 を押して「イベント索引」を開き、`menu:open` を選びます。「このイベントを記録」を押して戦闘中に攻撃を選ぶと、相手を選ぶ画面が開くまでの経緯を確認できます。「カウンターを書き出す」で作ったファイルはローカルプラグインから読み込めます。[TypeScript 拡張のサンプル](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-plugin-starter.zip)も利用できます。
+ワークショップで F3 を押して「イベント索引」を開き、`menu:open` を選びます。「このイベントを記録」を押して戦闘中に攻撃を選ぶと、相手を選ぶ画面が開くまでの経緯を確認できます。「カウンターを書き出す」で作ったファイルはローカルプラグインから読み込めます。[TypeScript 拡張のサンプル](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-plugin-starter.zip)も利用できます。
 
 ![パッチン２体との戦闘。敵のセリフと攻撃対象が表示される](images/double.png)
 
+## 『影をひと縫い』で仕立屋を訪ねる
+
+[遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort.html) · [ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort.zip) · [原画と弾幕譜](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Needlework.zip) · [Tiled マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort-Tiled.zip)
+
+影のイッスンが、自分ひとりで差す傘を注文しました。上の階に行く前に、右にいる彼女に話しかけましょう。左下の赤い糸を拾い、モコさんの「足りない一寸」を最後まで聞きます。「加工」で「留め具を作る」を選び、C でロアンに「ほどき留め」を装備してから橋へ。何も作らずに渡る方法もあります。
+
+![回転する枠の中で針とボタンをかすめる](images/stitch-graze.png)
+
+戦闘で相手を選ぶときに **C** を押すと、状態を詳しく調べられます。ロアンはマキさんの「糸を持つ」、リンはチョキに「チョキを出す」を選びます。ボタンをよけ、次のターンに「ほどける結び」と「糸を切る」を選ぶと、二人とも逃がせます。夜が明ける前に屋上へ行ってみましょう。
+
+「持ち物と店」で話題を編集し、話を最後まで聞くと使えるレシピを作ってみましょう。途中で会話をやめたらどうなるでしょうか。[第11課](STITCH.md)で三つの結末を紹介しています。[配布用のウェブ版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-AStitchShort-Web.zip)と権利確認用の資料は別々に書き出せます。下書きと確認資料は手元に保管してください。[公開の準備](PUBLISHING.md) · [地域別の手続き](MARKETS.md)
+
 ## 『もうひと駅』で臨時停車する
 
-[遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-OneStopFurther.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-OneStopFurther.zip) · [原画と弾幕](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Duskwing.zip) · [Tiled マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-OneStopFurther-Tiled.zip)
+[遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-OneStopFurther.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-OneStopFurther.zip) · [原画と弾幕](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Duskwing.zip) · [Tiled マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-OneStopFurther-Tiled.zip)
 
 ![夕暮れの八番ホーム。灯のおじさんはまだ右の端にいます。](images/rail-start.png)
 
@@ -24,7 +36,7 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 ## 紙の魚を連れて帰る
 
-[『鯨灯夜市』を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Whalelight.html) · [ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-maker.html) · [制作データ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Whalelight.zip) · [原画と弾幕譜とノーダメージルート](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-NightMarket.zip) · [第9課・画面つき](WHALELIGHT.md)
+[『鯨灯夜市』を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Whalelight.html) · [ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html) · [制作データ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Whalelight.zip) · [原画と弾幕譜とノーダメージルート](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-NightMarket.zip) · [第9課・画面つき](WHALELIGHT.md)
 
 右の青い発券所で Z。まず「席を取っておく」を選び、左のだんご屋へ。アシはモチの「三つ受ける」、クリはカン吉の「一つ返す」を選びます。次は「分ける」と「合わせる」。二人とも見逃します。片方だけ先に帰すと曲はどう変わるでしょうか。
 
@@ -34,7 +46,7 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 ## 影に一日だけ休みをあげる
 
-[『影の休日』を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-DayOff.html) · [ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-maker.html) · [制作データ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-DayOff.zip) · [第8課・画面つき](DAY_OFF.md)
+[『影の休日』を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-DayOff.html) · [ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html) · [制作データ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-DayOff.zip) · [第8課・画面つき](DAY_OFF.md)
 
 左のエレベーターの前で Z。トウは太陽の上で、スミが月に着くまで待ちます。次の屋上で V を一度押すと、カメラが真上に移り、橋が架かります。
 
@@ -47,7 +59,7 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 ## 短編『潮折り岬』を遊ぶ
 
-[単体版をダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-tidefold.html)し、日本語を選びます。桟橋の上に浮かぶのは、明日の消印がある手紙です。ひし形の鈴を踏むと、桟橋が横向きになります。↑ と → を長押しして跳び、足場の真上で → を離します。あと２回跳んで手紙を取りましょう。↓ で足場をすり抜けられます。V キーか画面上の３つの札で、同じ部屋を斜め上、真横、奥行きのある視点に切り替えられます。
+[単体版をダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-tidefold.html)し、日本語を選びます。桟橋の上に浮かぶのは、明日の消印がある手紙です。ひし形の鈴を踏むと、桟橋が横向きになります。↑ と → を長押しして跳び、足場の真上で → を離します。あと２回跳んで手紙を取りましょう。↓ で足場をすり抜けられます。V キーか画面上の３つの札で、同じ部屋を斜め上、真横、奥行きのある視点に切り替えられます。
 
 灯台の下のレイに話しかけて「明日へ出す」を選びます。返送スタンプが現れると、攻撃ゲージの１段目と３段目が逆向きに動きます。目印が白い線に重なったら Z を押します。スタンプをみのがせるようになると向きが戻ります。戦闘が終わったら、桟橋に何が残ったか見てみましょう。左側の星あかりでセーブできます。
 
@@ -57,17 +69,17 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 ## 短編『夜間回線』を遊ぶ
 
-[短編の HTML をダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-nightline.html)して開き、設定で日本語を選びます。当直日誌を読んでから交換台へ進み、最初に「みのがす」を開いてみてください。「にげる」を取り戻すには、行動の「つなぐ」を選び、ベルに合わせて Z を押すか画面をタップします。２回成功するとターンの終了後に再び選べます。戦闘後は郵便配達員の動きにも注目してください。
+[短編の HTML をダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-nightline.html)して開き、設定で日本語を選びます。当直日誌を読んでから交換台へ進み、最初に「みのがす」を開いてみてください。「にげる」を取り戻すには、行動の「つなぐ」を選び、ベルに合わせて Z を押すか画面をタップします。２回成功するとターンの終了後に再び選べます。戦闘後は郵便配達員の動きにも注目してください。
 
 ![味方の立ち位置を避けて表示される吹き出し](images/ja-speech3.png)
 
-[ワークショップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-workshop.html)で F3 を押すと、吹き出しの書体や大きさ、余白を調整してプラグインに書き出せます。プラグインはページと同じ権限で動く JavaScript です。信頼できるファイルだけを読み込んでください。[サンプル](../addons) · [イベント](EVENTS.md) · [戦闘の実装](../src/example/relay/encounter.ts) · [ビルド設定](BUILD.md)
+[ワークショップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-workshop.html)で F3 を押すと、吹き出しの書体や大きさ、余白を調整してプラグインに書き出せます。プラグインはページと同じ権限で動く JavaScript です。信頼できるファイルだけを読み込んでください。[サンプル](../addons) · [イベント](EVENTS.md) · [戦闘の実装](../src/example/relay/encounter.ts) · [ビルド設定](BUILD.md)
 
 ## ブラウザーで短い物語を作る
 
-[ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-maker.html)をダウンロードし、ブラウザーで開いて右上で「日本語」を選びます。書き出しまでオフラインで使えます。舞台は桟橋ひとつ。主人公と仲間が、案内人と敵一体に出会います。部屋や敵を増やすときは、ソースを書き出して TypeScript で続きを作れます。
+[ひと幕シアター](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-maker.html)をダウンロードし、ブラウザーで開いて右上で「日本語」を選びます。書き出しまでオフラインで使えます。舞台は桟橋ひとつ。主人公と仲間が、案内人と敵一体に出会います。部屋や敵を増やすときは、ソースを書き出して TypeScript で続きを作れます。
 
-0.16版では「仲間と魔法」で人数を3人にし、3人目に消費16 TPの回復魔法を覚えさせてみましょう。HPを50%にして再生すると、最初の2人が防御した後で回復します。[編成と状態の手引き](CREW.md)も参照してください。
+0.17版では「仲間と魔法」で人数を3人にし、3人目に消費16 TPの回復魔法を覚えさせてみましょう。HPを50%にして再生すると、最初の2人が防御した後で回復します。[編成と状態の手引き](CREW.md)も参照してください。
 
 [80 秒の動画と下書き 2 本](lesson/README.md)をダウンロードできます。3 言語の短編『灯り番の休暇届』は `NightShift.json`、動画の続きを作るなら `Lesson.json` を開き、右上で「日本語」に切り替えてください。短編の第 1 波で 232 コマ目から操作し、弾を 2 マスだけ塗り替えて避け方の違いを試せます。
 
@@ -81,45 +93,45 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 ### 最後の上映を編集する
 
-[映画館で遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-OneMoreFrame.html)。切符は2枚。家族を映したフィルムはたった7秒。明日には映画館が取り壊される。窓口で Z を押して、まずは二人分の席を探そう。
+[映画館で遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-OneMoreFrame.html)。切符は2枚。家族を映したフィルムはたった7秒。明日には映画館が取り壊される。窓口で Z を押して、まずは二人分の席を探そう。
 
-エディターで同じ物語を開き、最初のバトルで相手を一人だけ選んで、別れた後の出来事を変えてみよう。[第7課](FILM.md) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-OneMoreFrame.zip) · [背景・立ち絵・アニメーション](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Cinema.zip)
+エディターで同じ物語を開き、最初のバトルで相手を一人だけ選んで、別れた後の出来事を変えてみよう。[第7課](FILM.md) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-OneMoreFrame.zip) · [背景・立ち絵・アニメーション](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Cinema.zip)
 
 ### 4つの部屋を通って傘を届ける
 
-[『海底気象台』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-WeatherBelow.html)に「五分だけ雨を降らせてほしい」と電話がかかってきます。電話に出て、右の観測回廊へ。赤い床スイッチで橋をかけ、東の扉から放球台に進みます。最初のターンは一つ目の行動と防御、次は二つ目の行動と見逃すコマンドです。その先の物干し場で電話の相手が待っています。
+[『海底気象台』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-WeatherBelow.html)に「五分だけ雨を降らせてほしい」と電話がかかってきます。電話に出て、右の観測回廊へ。赤い床スイッチで橋をかけ、東の扉から放球台に進みます。最初のターンは一つ目の行動と防御、次は二つ目の行動と見逃すコマンドです。その先の物干し場で電話の相手が待っています。
 
 ひと幕シアターで作例を開き、古い物干し場の三番目の小道具を選びます。D と E をオンにして、傘を仲間に持たせたら、扉を通ってみましょう。「セリフと選択肢」で電話の返事を変えたり、E で切り替わる天気を変えたりできます。
 
-[第6課](WEATHER.md) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-WeatherBelow.zip) · [Tiled ワールド](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-WeatherBelow-Tiled.zip) · [原画とアニメーション](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Weather.zip)
+[第6課](WEATHER.md) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-WeatherBelow.zip) · [Tiled ワールド](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-WeatherBelow-Tiled.zip) · [原画とアニメーション](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Weather.zip)
 
 ### 二人でおじぎをする人形劇
 
-[『ふたりぶんの拍手』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-ApplauseForTwo.html)では、上のもぎり機に話しかけて開演します。一人目の人形に一つ目の行動を選び、仲間は防御します。次のターンは同じ人形に二つ目の行動と見逃しを選んでください。残った人形の立ち姿と攻撃が変わります。もう一人にも同じ手順を繰り返します。開演前に左のベルを鳴らすと、最初の弾幕が変わります。
+[『ふたりぶんの拍手』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-ApplauseForTwo.html)では、上のもぎり機に話しかけて開演します。一人目の人形に一つ目の行動を選び、仲間は防御します。次のターンは同じ人形に二つ目の行動と見逃しを選んでください。残った人形の立ち姿と攻撃が変わります。もう一人にも同じ手順を繰り返します。開演前に左のベルを鳴らすと、最初の弾幕が変わります。
 
 ![敵ごとに異なる体力、見逃しと疲労の表示](images/duet-tired.png)
 
 作例のコピーで夜の人形を選び、「編成と発射位置」で発射の遅れを 0 にします。「行動順と TP」では見逃しを行動の後に移せます。外観の画面では人形をドラッグして、二人の時と一人の時の位置を比べてみましょう。
 
-[第5課](APPLAUSE.md) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-ApplauseForTwo.zip) · [原画と合図](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Theatre.zip) · [Tiled 用マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-ApplauseForTwo-Tiled.zip)
+[第5課](APPLAUSE.md) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-ApplauseForTwo.zip) · [原画と合図](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Theatre.zip) · [Tiled 用マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-ApplauseForTwo-Tiled.zip)
 
 ### メニューで待つと手紙が届く
 
-[『おとなのぼくへ』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-ReturnPost.html)でアイリスに話しかけ、攻撃を選びます。相手を選ぶ画面でベルが鳴ったら X で戻ってください。「魚をかく」を選び、エンは防御。光の弾幕では Z を押し続けます。次のターンは「名前を書く」を選び、エンは相手を逃がします。右の赤いポストを調べてみましょう。
+[『おとなのぼくへ』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-ReturnPost.html)でアイリスに話しかけ、攻撃を選びます。相手を選ぶ画面でベルが鳴ったら X で戻ってください。「魚をかく」を選び、エンは防御。光の弾幕では Z を押し続けます。次のターンは「名前を書く」を選び、エンは相手を逃がします。右の赤いポストを調べてみましょう。
 
-ひと幕シアターでこの作品のコピーを開き、「キャラと画像 → イベント → 攻撃対象を選ぶ」へ。動作 `guard` の 3 コマ目でベルが鳴り、信号 F がオンになります。2 コマ目を 750 ミリ秒に変えて、ベルが鳴る前と後で X を押してみてください。[第4課](RETURN_POST.md) · [キャラと画像](ART.md) · [画像 ZIP](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-Iris.zip) · [プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-ReturnPost.zip)
+ひと幕シアターでこの作品のコピーを開き、「キャラと画像 → イベント → 攻撃対象を選ぶ」へ。動作 `guard` の 3 コマ目でベルが鳴り、信号 F がオンになります。2 コマ目を 750 ミリ秒に変えて、ベルが鳴る前と後で X を押してみてください。[第4課](RETURN_POST.md) · [キャラと画像](ART.md) · [画像 ZIP](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-Iris.zip) · [プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-ReturnPost.zip)
 
 ### 最初のターンで帰り道を変える
 
-[『お月さまをひと椀』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-MoonBowl.html)では、小さなガが井戸の底の友だちに月を届けようとしています。橋を渡る前に、南岸の左右の床スイッチを踏んでください。ばあばに話しかけて「一緒に運ぶ」を選びます。最初のターンはランが「底を支える」、エンは防御。次のターンで「月を指さす」を選び、オワンガを逃がしましょう。帰りは川の真ん中を通って、お椀の底を調べてみてください。
+[『お月さまをひと椀』](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-MoonBowl.html)では、小さなガが井戸の底の友だちに月を届けようとしています。橋を渡る前に、南岸の左右の床スイッチを踏んでください。ばあばに話しかけて「一緒に運ぶ」を選びます。最初のターンはランが「底を支える」、エンは防御。次のターンで「月を指さす」を選び、オワンガを逃がしましょう。帰りは川の真ん中を通って、お椀の底を調べてみてください。
 
 「台本」で『お月さまをひと椀』の「作例を開く」を選びます。「マップ → 地形」で「逃がした時」に切り替え、「下の信号を重ねる」で A、B、C をオンにします。「経路確認」を有効にして C だけを切ると、木の橋を残して近道が消えます。次はバトルのルールの 2 番目から B の条件だけを外し、最初のターンと A の条件を残します。西の灯りだけをつけて、最初から遊んでみましょう。
 
-[TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-MoonBowl.zip) · [Tiled 用マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-MoonBowl-Tiled.zip)。地図のファイルを同じフォルダーに展開し、Tiled で `ground.tmj` を編集します。作例に読み戻すと、地形と床スイッチだけが入れ替わり、人物、配置物、バトルのルールはそのまま残ります。
+[TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-MoonBowl.zip) · [Tiled 用マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-MoonBowl-Tiled.zip)。地図のファイルを同じフォルダーに展開し、Tiled で `ground.tmj` を編集します。作例に読み戻すと、地形と床スイッチだけが入れ替わり、人物、配置物、バトルのルールはそのまま残ります。
 
 ### 桟橋の操作でバトルを変える
 
-[『八つ目の鐘を待って』を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-EighthBell.html) · [ソース一式](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.16.0/ProjectUltra-v0.16.0-EighthBell.zip)
+[『八つ目の鐘を待って』を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-EighthBell.html) · [ソース一式](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.17.0/ProjectUltra-v0.17.0-EighthBell.zip)
 
 左へ歩いてレバーを引き、花が光ったら鐘の番人に話しかけます。１ターン目にカネシガミを選び「七つたたく」。仲間は防御します。２ターン目は「八つ目をまかせる」と「みのがす」を選び、桟橋の右側で船の切符を探しましょう。今度はレバーを引かずに始めて、２ターン目のコマンドを見比べてみてください。
 
