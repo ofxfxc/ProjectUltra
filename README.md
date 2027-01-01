@@ -216,6 +216,10 @@ npm run dev
 
 浏览器测试需要 Chromium 或 Chrome，可用环境变量 `CHROME_PATH` 指定可执行文件。提交改动前请运行 `npm run format`、`npm run build` 和 `npm run docs`。请修改 `src/`、`starter/` 和 `tools/` 中的源文件，根目录纳入 Git 的两个 HTML 会自动重建。
 
+## 准备登记和上架
+
+用当前分支源码运行 `npm run launch:guide`，打开 `dist/launch-guide.html`。按产品、国家或地区、商店和实际功能生成[办理清单](docs/LAUNCH.md)，查看官方入口、试算官费，或下载中英文接洽提纲。工作记录只保存在本机。登记和平台要求另见[发行手册](docs/PUBLISHING.md)与[分地区核对](docs/MARKETS.md)。
+
 ## 许可
 
 计划登记或发行游戏时，先看[权属、登记和发行指南](docs/PUBLISHING.md)与[分地区发行手册](docs/MARKETS.md)。在一幕剧场里可以分别导出网页包与内部核对包。请把内部表格、草稿、合同和凭证留在自己的资料库中。

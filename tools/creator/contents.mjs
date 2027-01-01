@@ -106,6 +106,7 @@ const groups = [
       ['docs/PERFORMANCE', '性能与开销', 'Performance', '性能と負荷'],
       ['docs/TOUR', '录制、复验与分支接手', 'Record and replay a playtest', 'ルートの記録と再現'],
       ['docs/DEVELOPMENT', '调试与发布', 'Debug and release', 'デバッグと配布'],
+      ['docs/LAUNCH', '发行准备页', 'Launch planner in Chinese', '配信準備ツール（中国語）'],
       ['docs/PUBLISHING', '权属、登记和发行', 'Rights and publication', '権利と登録・配信'],
       ['docs/MARKETS', '分地区发行核对', 'Review by market', '地域別の配信確認'],
     ],
