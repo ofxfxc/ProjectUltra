@@ -494,6 +494,11 @@ export class World {
     return this.focus?.npc
   }
 
+  /** @brief 不读取台词或求值选项条件，判断是否在显示对白。进入遭遇或店铺时为 false。 */
+  get speaking() {
+    return this.script?.speaking ?? false
+  }
+
   /** @brief 正在显示的台词和选项，未显示时返回 undefined。 */
   get dialogue() {
     const line = this.script?.dialogue

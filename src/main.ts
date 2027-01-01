@@ -125,14 +125,7 @@ function mount(game: Player) {
     selectLanguage.sync()
     inspect?.()
     const activity = p.activity?.id ?? ''
-    const stage = activity
-      ? 'activity'
-      : (p.battle?.stage ??
-        (p.mode === 'practice'
-          ? 'practice'
-          : p.story.playing
-            ? 'scene'
-            : (p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map'))))
+    const stage = p.stage
     const id = [
       p.mode,
       stage,

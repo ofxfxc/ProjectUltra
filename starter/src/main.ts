@@ -59,12 +59,20 @@ function mount(player: Player) {
     }
   }
   player.start((p) => {
-    const state =
-      p.battle?.stage ?? p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map')
+    // 保留既有 data-state 读法。data-stage 单独区分叠加活动、分镜与普通对白。
+    const w = p.game.world
+    const state = p.battle?.stage ?? p.story.inventory.active ?? (w.speaking ? 'dialogue' : 'map')
+    const stage = p.stage
+    if (canvas.dataset.stage !== stage) canvas.dataset.stage = stage
+    const line = String(w.lineRevision)
+    if (canvas.dataset.line !== line) canvas.dataset.line = line
+    const shop = w.shop ?? ''
+    if (canvas.dataset.shop !== shop) canvas.dataset.shop = shop
+    const focus = stage === 'map' ? (w.nearby?.id ?? '') : ''
+    if (canvas.dataset.nearby !== focus) canvas.dataset.nearby = focus
     if (canvas.dataset.state !== state) canvas.dataset.state = state
     const activity = p.activity?.id ?? ''
     if (canvas.dataset.activity !== activity) canvas.dataset.activity = activity
-    const w = p.game.world
     if (canvas.dataset.room !== w.room.id) canvas.dataset.room = w.room.id
     const d = worldCamera(w)?.director
     if (canvas.dataset.camera !== d?.current) {

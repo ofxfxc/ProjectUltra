@@ -259,6 +259,18 @@ export class Player {
   get activity() {
     return topActivity(this.battle?.events ?? this.arena?.events ?? this.game.events)
   }
+  /** @brief 当前接收输入的界面。临时活动优先于战斗，分镜优先于对白。读取时不会生成选项。 */
+  get stage() {
+    if (this.activity) return 'activity'
+    return (
+      this.battle?.stage ??
+      (this.mode === 'practice'
+        ? 'practice'
+        : this.story.playing
+          ? 'scene'
+          : (this.story.inventory.active ?? (this.game.world.speaking ? 'dialogue' : 'map')))
+    )
+  }
   private get clock() {
     return this.clocks[this.mode]
   }

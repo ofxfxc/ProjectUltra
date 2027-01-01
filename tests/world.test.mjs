@@ -148,7 +148,9 @@ const story = [
 
 test('嵌套对话中可以存读档，遭遇阻塞移动，胜利后提交标记并返回主线', () => {
   const world = new World(story)
+  assert.equal(world.speaking, false)
   press(world)
+  assert.equal(world.speaking, true)
   assert.equal(world.dialogue.text, '接受挑战？')
   press(world, 'up')
   assert.equal(world.dialogue.selected, 1)
@@ -159,6 +161,7 @@ test('嵌套对话中可以存读档，遭遇阻塞移动，胜利后提交标�
   assert.deepEqual(loaded.dialogue, world.dialogue)
   press(loaded)
   assert.equal(loaded.encounter, 'trial')
+  assert.equal(loaded.speaking, false)
   assert.equal(loaded.dialogue, undefined)
   assert.ok(world.restore(snapshot(loaded)))
   move(world, 1, 'right')
@@ -168,6 +171,7 @@ test('嵌套对话中可以存读档，遭遇阻塞移动，胜利后提交标�
   assert.equal(world.has('won'), false)
   world.resume(true)
   assert.ok(world.has('won') && world.has('item'))
+  assert.equal(world.speaking, true)
   assert.equal(world.dialogue.speaker, '店主')
   press(world)
   assert.equal(world.dialogue.text, '再见。')

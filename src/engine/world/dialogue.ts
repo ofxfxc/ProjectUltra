@@ -71,9 +71,14 @@ export class Conversation {
     return this.waiting ? this.request.shop : undefined
   }
 
+  /** @brief 是否正在读一行对白。仅取游标状态，不计算选项条件。 */
+  get speaking() {
+    return !!this.frame && !this.waiting
+  }
+
   /** @brief 对话结束或等待遭遇结果时返回 undefined。 */
   get dialogue(): Dialogue | undefined {
-    if (!this.frame || this.waiting) return
+    if (!this.speaking) return
     const { speaker, text, voice, portrait, speed, scene, layout } = this.line
     const available = this.available
     return {
