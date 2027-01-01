@@ -299,7 +299,11 @@ export class RulePanel {
     options(node, keys, (v, i) =>
       v === 'rest' || v === 'cycle' || v === 'series'
         ? tr(`rule.${v}`)
-        : tr('pattern') + ' ' + (i + 1) + ' · ' + tr(draft.waves[i].mode),
+        : (draft.waves[i].names?.[draft.locale]?.trim() || tr('pattern')) +
+          ' ' +
+          (i + 1) +
+          ' · ' +
+          tr(draft.waves[i].mode),
     )
     node.value = typeof wave === 'object' ? 'series' : String(wave)
   }

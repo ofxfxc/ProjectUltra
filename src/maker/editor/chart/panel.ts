@@ -98,7 +98,7 @@ export function openChart(
     status(b, tr)
   }
   function refresh() {
-    ui.palette.preview.waves[index] = { ...s.score, ...b.backing, chart: b.chart }
+    ui.palette.preview.waves[index] = { ...(b.backing ?? s.score), chart: b.chart }
     setText(
       el('chart-wave'),
       tr('nameWave') +
@@ -163,7 +163,7 @@ export function openChart(
     s.edit((d) => {
       if (result) {
         ui.palette.commit(d, result)
-        d.waves[index] = { ...d.waves[index], ...(b.backing && readBacking(b.backing)), chart: result }
+        d.waves[index] = { ...(b.backing ? readBacking(b.backing) : d.waves[index]), chart: result }
       } else delete d.waves[index].chart
     })
   }

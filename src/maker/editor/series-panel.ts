@@ -75,7 +75,13 @@ function stepRow(s: Session, root: HTMLElement, id: string, i: number, change: E
     hint(remove, tr('remove') + no)
     hint(list, tr('series.step') + no)
     options(list, keys, (v, j) =>
-      v === 'rest' ? tr('rule.rest') : tr('pattern') + ' ' + (j + 1) + ' · ' + tr(s.draft.waves[j].mode),
+      v === 'rest'
+        ? tr('rule.rest')
+        : (s.draft.waves[j].names?.[s.draft.locale]?.trim() || tr('pattern')) +
+          ' ' +
+          (j + 1) +
+          ' · ' +
+          tr(s.draft.waves[j].mode),
     )
     list.value = String(value)
     index.disabled = value === 'rest'

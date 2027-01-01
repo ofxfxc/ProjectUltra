@@ -518,6 +518,7 @@ body[data-map]:not([data-live]) #game {
   font-size: 13px;
 }
 #wave-tabs select {
+  min-width: 0;
   flex: 1;
   height: 34px;
   padding: 5px;

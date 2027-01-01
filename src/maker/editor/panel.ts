@@ -1,5 +1,6 @@
 /** @file 每个输入只绑定一次。打字或拖动期间保留浏览器焦点、光标和输入法。 */
 import { foeFields, type FoeField } from '../project/members.ts'
+import { nameField, waveOption } from './wave-names.ts'
 import { cacheStatus } from './cache-panel.ts'
 import { phasePanel } from './phase-panel.ts'
 import { actPanel } from './act-panel.ts'
@@ -161,6 +162,7 @@ export class Panel {
     const phases = phasePanel(s)
     this.phases = phases.draw
     this.acts = actPanel(s, this.rules, phases.focus)
+    this.sync.push(nameField(s))
     this.matrix = new Matrix(s)
     this.placement = new PlacementUI(s)
     for (const label of document.querySelectorAll<HTMLElement>('[data-field]'))
@@ -260,7 +262,7 @@ export class Panel {
       options(
         wave,
         d.waves.map((_, i) => String(i)),
-        (_, i) => t('pattern') + ' ' + (i + 1) + ' / ' + n,
+        (_, i) => waveOption(s, i),
       )
       wave.value = String(s.index)
       button('add').disabled = button('copy').disabled = n >= maxWaves

@@ -178,6 +178,12 @@ export const labels = {
   ],
   rain: ['弹幕组名称', 'Attack name', '弾幕名'],
   pattern: ['波次', 'Wave', 'ウェーブ'],
+  waveName: ['本波名称', 'Wave title', 'この弾幕の名前'],
+  waveInvalid: [
+    '名称过长或含有隐藏控制符。',
+    'Title too long or contains hidden controls.',
+    '長すぎるか、制御文字が含まれています。',
+  ],
   add: ['加一波', 'Add wave', '追加'],
   copy: ['复制', 'Duplicate', '複製'],
   remove: ['删除', 'Delete', '削除'],
