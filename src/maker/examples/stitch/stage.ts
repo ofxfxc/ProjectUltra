@@ -54,7 +54,8 @@ export function stage(scene: Scene, slots: Slots) {
   } else if (scene === 'mill') {
     prop('table', 384, 432, 'cuttingMat', -712)
     prop('machine', 384, 204, 'workshop', -381, true)
-    prop('wheel', 384, 168, 'millwheel', -324, true)
+    // 裁剪机和背景共用门槛转轴，前移两像素，斜视时叶片始终位于墙前。
+    prop('wheel', 384, 168, 'millwheel', -324, true, { fold: { ...frontWall(), y: 38 } })
     prop('bridge', crossing.x, crossing.y, 'stitches', -479, false, { show: 'on', watch: 'D' })
   } else {
     prop('city', 384, 432, 'port', -1420, false, { pose: 'P', scroll: { ...freshScroll(), x: 0, y: 0 } })
