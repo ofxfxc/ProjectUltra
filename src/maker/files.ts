@@ -327,7 +327,7 @@ export function publicDraft(d: Draft) {
 }
 
 /** @brief 剧本和作者明确选择的模块分别序列化，数据不会成为脚本源码。 */
-export function gamePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
+export function preparePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
   const data = publicDraft(d)
   if (issue(data)) throw Error('text')
   castSpace(data)
@@ -337,7 +337,7 @@ export function gamePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = 
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-  return kit.files['src/page.html']
+  const html = kit.files['src/page.html']
     .replace('<html lang="zh-CN">', () => '<html lang="' + d.locale + '">')
     .replace('ULTRA_FONT', () => kit.font)
     .replace('<!-- NOTICES -->', () => '<!--\n' + kit.files['vendor/NOTICES.txt'] + '\n-->')
@@ -346,6 +346,12 @@ export function gamePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = 
       () => prefix + raw + suffix + pluginTag(plugins) + '<script>' + kit.script + suffix,
     )
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>')
+  return { data, html }
+}
+
+/** @brief 独立网页与发行 ZIP 使用同一套内容筛选和脚本处理。 */
+export function gamePage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
+  return preparePage(d, kit, plugins).html
 }
 
 function bytes(encoded: string) {
@@ -364,8 +370,9 @@ export function gameArchive(d: Draft, kit: Kit, plugins: readonly PluginSource[]
   for (const [name, source] of Object.entries(kit.files)) files[name] = strToU8(source)
   files['vendor/' + kit.library] = bytes(kit.tgz)
   files['vendor/pixel.woff2'] = bytes(kit.font)
-  files['src/draft.json'] = strToU8(draftText(publicDraft(d)))
-  files['index.html'] = strToU8(gamePage(d, kit, plugins))
+  const { data, html } = preparePage(d, kit, plugins)
+  files['src/draft.json'] = strToU8(draftText(data))
+  files['index.html'] = strToU8(html)
   if (plugins.length) {
     // 用户文件名只能出现在来源清单中。分发路径由构建器生成，不受平台保留字、重名或路径分隔符影响。
     const names = plugins.map(({ code }, n) => {
