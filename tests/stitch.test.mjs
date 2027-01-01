@@ -100,7 +100,6 @@ test('实机路线从裁缝铺走到桥边。按波次时钟移动，九次擦�
     [63, 110, 'up', 'left'],
     [168, 175, 'up', 'right'],
     [218, 277, 'down', 'right'],
-    [333, 360, 'left'],
   ]
   for (const resume of [false, true]) {
     if (resume) assert.ok(g.restore(save))
@@ -110,12 +109,24 @@ test('实机路线从裁缝铺走到桥边。按波次时钟移动，九次擦�
     const before = hp()
     assert.ok(b.submit(act(0)))
     assert.ok(b.submit(at(act(0))))
+    let enter = 0
+    const movements = new Set()
     for (let i = 0; i < 840 && b.stage !== 'command'; i++) {
       const tick = Math.round((b.arena?.time ?? 0) * 60)
-      const step = b.stage === 'wave' && keys.find(([start, end]) => start <= tick && tick < end)
+      const phase = b.waveFrame?.phase
+      if (phase === 'enter') enter++
+      const step = phase === 'active' && keys.find(([start, end]) => start <= tick && tick < end)
+      if (step) movements.add(step[0])
       g.step(1 / 60, step ? new Set(step.slice(2)) : off, ['log', 'speech'].includes(b.stage) ? ok : off)
     }
     assert.equal(b.stage, 'command')
+    assert.equal(enter, 30)
+    assert.equal(b.combat.tp, 47)
+    assert.deepEqual(before, [88, 78])
+    assert.deepEqual(
+      [...movements],
+      keys.map(([start]) => start),
+    )
     assert.equal(b.lastWave.counts.graze, 9)
     assert.equal(b.lastWave.counts.hit, 0)
     assert.deepEqual(hp(), before)
