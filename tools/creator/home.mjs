@@ -230,9 +230,9 @@ ${col(
     [
       'Tools/Recorder-Stitch.html',
       '4',
-      '接手四条试玩路线',
-      'Play from four recordings',
-      '4つのルートを体験',
+      '接手五条试玩路线',
+      'Play from five recordings',
+      '5つのルートを体験',
     ],
     ['Tools/Recorder.html', 'F7', '试玩录制与接手', 'Record and replay', 'プレイの記録と再現'],
     ['Tools/Planner.html', '中文', '发行准备清单', 'Release checklist (ZH)', '公開準備リスト（中国語）'],

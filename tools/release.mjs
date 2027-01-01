@@ -97,7 +97,7 @@ try {
     '--output=' + join(stage, name + '-source.zip'),
     commit,
   )
-  // 空白工具包不含示例。独立的教学版只读取已核对的发行样作与仓库内四份路线。
+  // 空白工具包不含示例。独立的教学版只读取已核对的发行样作与仓库内的五份路线。
   const tools = await companions(version)
   await writeFile(join(stage, name + '-Tools.zip'), tools.bytes)
   for (const page of ['Recorder.html', 'Planner.html'])

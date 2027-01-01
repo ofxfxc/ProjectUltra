@@ -2,9 +2,9 @@
   "format": "ultra.tour/1",
   "locale": "zh-CN",
   "title": "少了一寸的影子 · 伞下的约定",
-  "sha256": "fa44da91a6b1c3f62e3c9ecf32211e9d13a52cec3c337e28f39bb8b5c89d6390",
+  "sha256": "d81882866e45b7115705cd20cd015852f8a04b7d1ee4b4a2c5b63d7afacbd11f",
   "steps": [
-    {"frames":183,"expect":{"focus":"new","activity":"title"},"chapter":"那一把伞","shot":"少了一寸的影子","note":"作品 1.1.0。游戏从无本地进度的标题画面开始。"},
+    {"frames":183,"expect":{"focus":"new","activity":"title"},"chapter":"那一把伞","shot":"少了一寸的影子","note":"作品 1.2.0。游戏从无本地进度的标题画面开始。"},
     {"keys":["Z"]},
     {"frames":70,"chapter":"她替谁点了茶"},
     {"frames":105,"expect":{"room":"pier","stage":"dialogue","line":"1"},"shot":"旧伞"},

@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { readTour } from './plan.ts'
 
-const sample = ['01-canopy', '02-frost', '03-scissors', '04-vow']
+const sample = ['01-canopy', '02-frost', '03-scissors', '04-vow', '05-nightshift']
 export const attachmentOptions = {
   html: { type: 'string' },
   route: { type: 'string', multiple: true, default: [] },
@@ -20,7 +20,7 @@ async function load(path, max) {
 
 /** @brief 校验路线与网页原始字节的对应关系。没有外部摘要的自制路线会绑定到本次指定的网页。 */
 export function lockRoutes(game, routes) {
-  if (routes.length > 24) throw Error('每份录制器最多内置 24 条路线')
+  if (routes.length > 24) throw Error('一组最多选择 24 条路线')
   if (!game) {
     if (routes.length) throw Error('含路线的录制页需要同一份玩家 HTML')
     return []
@@ -34,13 +34,13 @@ export function lockRoutes(game, routes) {
   })
 }
 
-/** @brief --stitch 仅取仓库内四份示范输入，实际玩家 HTML 仍需明确选择。 */
+/** @brief --stitch 仅取仓库内五份示范输入，实际玩家 HTML 仍需明确选择。 */
 export async function attachments({ html, route = [], stitch = false }) {
   if (stitch && route.length) throw Error('请选择 --stitch 或逐条使用 --route')
   const paths = stitch
     ? sample.map((id) => new URL('../../docs/tours/' + id + '.json', import.meta.url))
     : route
-  if (paths.length > 24) throw Error('每份录制器最多内置 24 条路线')
+  if (paths.length > 24) throw Error('一组最多选择 24 条路线')
   if (paths.length && !html) throw Error('请指定对应的玩家 HTML')
   const game = html === undefined ? undefined : await load(html, 64 * 1024 ** 2)
   const routes = []

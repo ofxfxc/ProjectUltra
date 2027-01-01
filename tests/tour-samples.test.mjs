@@ -1,28 +1,44 @@
-/** @file 四份公开路线都绑定在本次发行的同一网页版本。 */
+/** @file 五份公开路线都绑定在本次发行的同一网页版本。 */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { readTour } from '../tools/tour/plan.ts'
+import { duration, readTour } from '../tools/tour/plan.ts'
 import { attachments, lockRoutes } from '../tools/tour/attachments.mjs'
 
 test('随附示例保留每一帧和截图标记，阻止错用其他网页的输入', async () => {
-  const files = ['01-canopy', '02-frost', '03-scissors', '04-vow']
+  const files = ['01-canopy', '02-frost', '03-scissors', '04-vow', '05-nightshift']
   const plans = []
   for (const name of files) {
     const raw = JSON.parse(await readFile('docs/tours/' + name + '.json', 'utf8'))
     const route = readTour(raw)
     assert.deepEqual(route, raw)
     assert.equal(route.locale, 'zh-CN')
-    assert.equal(route.sha256, 'fa44da91a6b1c3f62e3c9ecf32211e9d13a52cec3c337e28f39bb8b5c89d6390')
-    assert.equal(route.steps.at(-1).expect.room, 'room-roof')
+    assert.equal(route.sha256, 'd81882866e45b7115705cd20cd015852f8a04b7d1ee4b4a2c5b63d7afacbd11f')
+    const last = route.steps.at(-1).expect
+    if (name === '05-nightshift') assert.deepEqual(last, { stage: 'won', room: 'room-mill' })
+    else {
+      const nearby =
+        name === '01-canopy' ? undefined : name === '03-scissors' ? 'prop-leader' : 'prop-post'
+      assert.deepEqual(last, { room: 'room-roof', stage: 'map', ...(nearby && { nearby }) })
+    }
     plans.push(route)
   }
   const steps = plans.flatMap((r) => r.steps)
-  assert.equal(steps.length, 1016)
-  assert.equal(steps.filter((s) => s.shot).length, 126)
-  assert.equal(steps.filter((s) => s.chapter).length, 34)
+  assert.equal(steps.length, 1961)
+  assert.equal(steps.filter((s) => s.shot).length, 184)
+  assert.equal(steps.filter((s) => s.chapter).length, 60)
+  assert.equal(steps.filter((s) => s.expect || s.until).length, 346)
+  assert.equal(steps.filter((s) => s.until).length, 44)
+  // 最后一条根据画面条件推进。此处只能算最坏等待上限，实跑时另核计帧数。
   assert.equal(
-    steps.reduce((n, s) => n + (s.frames ?? 1), 0),
+    steps.reduce((n, s) => n + duration(s), 0),
+    71221,
+  )
+  assert.equal(
+    plans
+      .slice(0, 4)
+      .flatMap((r) => r.steps)
+      .reduce((n, s) => n + duration(s), 0),
     42718,
   )
   await assert.rejects(() => attachments({ stitch: true }), /HTML/)
