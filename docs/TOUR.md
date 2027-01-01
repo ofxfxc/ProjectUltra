@@ -2,9 +2,9 @@
 
 先在创作器导出玩家网页。打开录制器，选这份 HTML。照常玩，在交出重要道具、打败对手或给出回答**之前**按 F8。给画面起个名字，留一句说明，继续玩到结局。你只需要把玩家网页和路线一起交给测试者，就能让对方回到同一个选择。
 
-**[下载四路线试玩包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools-Demo.zip) · [下载空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools.zip) · [浏览发布说明及校验表](https://github.com/ofxfxc/ProjectUltra/releases/tag/v0.19.0)**
+**[下载五路线试玩包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Tools-Demo.zip) · [下载空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Tools.zip) · [浏览发布说明及校验表](https://github.com/ofxfxc/ProjectUltra/releases/tag/v0.20.0)**
 
-[下载已装入四条路线的单页录制器](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Recorder-Stitch.html)，就能直接从「体验随附短篇」开始。命令行示例使用 v0.19.0 的[《少了一寸的影子》玩家网页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort.html)。命令行工具请使用同一版本的源码。保留 v0.18.0 录制的作者，可以从[当时的工具包](https://github.com/ofxfxc/ProjectUltra/releases/tag/tools-0.18.0)取历史版本和匹配路线。
+[下载已装入五条路线的单页录制器](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Recorder-Stitch.html)，就能直接从「体验随附短篇」开始。命令行示例使用 v0.20.0 的[《少了一寸的影子》玩家网页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-AStitchShort.html)。命令行工具请使用同一版本的源码。旧记录请从对应的 [v0.19.0](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools-Demo.zip) 或 [v0.18.0 工具包](https://github.com/ofxfxc/ProjectUltra/releases/tag/tools-0.18.0)中取玩家页和匹配的路线。
 
 ![在心形擦弹提示处暂停。画面时间码与右侧第 23 张图一致](images/tour-stitch.png)
 
@@ -12,7 +12,7 @@
 
 解压后在浏览器打开 `index.html`。空白套件有 `Recorder.html` 和简体中文的 `Planner.html`。带样作的套件另有原始玩家页 `Game.html` 和含同一份游戏的录制页 `Demo.html`。界面语言跟随浏览器，右上角可以手动更换。重演时使用原录制的游戏语言。游戏、脚本及记录要在有权分享的范围内使用。
 
-从源码构建时，先运行 `npm ci`。需要演示《少了一寸的影子》时，把上文的 v0.19.0 玩家 HTML 原样下载到仓库外，例如 `../game.html`。第一条命令只打包空白工具，第二条命令制作带四条输入的示范套件。成品都在 `dist/`，示范套件以 `-Demo.zip` 结尾。
+从源码构建时，先运行 `npm ci`。需要演示《少了一寸的影子》时，把上文的 v0.20.0 玩家 HTML 原样下载到仓库外，例如 `../game.html`。第一条命令只打包空白工具，第二条命令制作带五条输入的示范套件。成品都在 `dist/`，示范套件以 `-Demo.zip` 结尾。
 
 ```sh
 npm run tools:pack
@@ -27,8 +27,9 @@ npm run tools:pack -- --html=../game.html --stitch
 | [木轴上的霜花](tours/02-frost.json) | 一名敌人离场后，观察留在战场上的对手独自出招 |
 | [跟着你的脚步](tours/03-scissors.json) | 记录其他战斗结果，检查战后场景中的变化 |
 | [伞下的约定](tours/04-vow.json) | 在天亮前的交谈中改变回答，看谁留在屋顶 |
+| [纸样间的夜班](tours/05-nightshift.json) | 从第 23 回合前的任意一段接手。观察一人离场后弹幕、动作和攻击时机的变化。本路线到战斗胜利为止 |
 
-四条路线都是简体中文，便于让相同按键和同一画面逐帧对照。改写对白或重编游戏后应重新录制，保留旧路线及对应的 HTML。只想要一个随附游戏的录制页时，也可以运行 `npm run recorder -- --html=../game.html --stitch`。
+五条路线都是简体中文，便于让相同按键和同一画面逐帧对照。改写对白或重编游戏后应重新录制，保留旧路线及对应的 HTML。只想要一个随附游戏的录制页时，也可以运行 `npm run recorder -- --html=../game.html --stitch`。
 
 ## 不写代码就能录两条路线
 
@@ -91,6 +92,8 @@ npm run tour -- --html=game.html --route=route.json --out=dist/inspection --movi
 每次生成新的 `tour-…` 目录，终端会打印相册入口。只需要图册时用第一条命令。生成 `play.mp4` 时，另需本机的 `ffmpeg` 可执行文件，支持 libx264 和 AAC。画面按最近邻放大到 1536 × 864，以每秒 60 帧编码。内置 Web Audio 音频图在离线时钟上另行渲染，无需录音权限。外部媒体、硬件输入、依赖实时网络或自定义音频工作线程的插件可能无法复现。先检查短片的音量和同步。
 
 ### 批量核对一份玩家网页
+
+![五条路线的核对结果。点击任意一条即可进入对应相册、重看画面和查阅画布文字](images/tour-verify.png)
 
 假设你改了一个选项，想看它有没有影响开店、战斗和返回地图这三段剧情。先在录制器各存一条经过相关剧情的路线。把它们和玩家网页放在一起。
 

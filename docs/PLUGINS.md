@@ -24,7 +24,7 @@
 
 ## 复用作者已经画好的角色
 
-[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-salute.mjs)适用于画册里有 `greet` 标签或同名别名的 NPC。[《寄给长大的我》](RETURN_POST.md)的地图信使已设置好。点一幕剧场的「导出」，从插件区加入文件。真正打开导出的 HTML 时才会执行这份代码。带插件的游戏用项目 ID 和排序后的插件 ID 清单确定存档地址。
+[问候插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-salute.mjs)适用于画册里有 `greet` 标签或同名别名的 NPC。[《寄给长大的我》](RETURN_POST.md)的地图信使已设置好。点一幕剧场的「导出」，从插件区加入文件。真正打开导出的 HTML 时才会执行这份代码。带插件的游戏用项目 ID 和排序后的插件 ID 清单确定存档地址。
 
 [读源码](../addons/salute.mjs)可以看到，`engine.watch` 负责感知和视线，`lookupArt` 复用已安装的图集，`bindSpriteTrack` 临时接管这一位 NPC 的动作。作用域跟随本次相遇，离开或被同名新对象替换时结束。下面的脚本可作为另一个插件，控制这条新规则。每次相遇都重新判断当前进度。
 
@@ -69,7 +69,7 @@ export const quietHours: Plugin = {
 
 ## 从 TypeScript 项目开始
 
-下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
+下载[可直接加载的回潮插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-recall.mjs)和[完整的独立工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-plugin-starter.zip)。使用离线创作套件时，分别位于 `Plugins/recall.mjs` 和 `MyPlugin/`。
 
 也可以在仓库运行 `npm ci` 和 `npm run plugin`。打开 `dist/plugins`，先把 `-recall.mjs` 载入工作台，再将 `-plugin-starter.zip` 解压到仓库外。切到第一波普通练习，擦弹后走远一点，三秒内按 Z。青色菱形表示回去的位置，返程仍会受伤。
 

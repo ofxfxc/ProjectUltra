@@ -111,7 +111,7 @@ git diff --check
 
 独立工具预览只打包公开的空白工具和指定的原版示例。先在通过测试的提交上创建 `tools-版本` 标签。取原版 `AStitchShort.html`，按[录制器说明](TOUR.md)构建两种 ZIP。逐项核对内容与再分发范围。从包中原样提取录制页、示范页和空白准备页，按文件名排序，在 `.github/tools-files.sha256` 登记两个包及三个网页的摘要。同次提交更新 `.github/tools-notes.md` 和 `.github/tool-release.json` 的版本、完整提交与原始玩家 SHA-256。只读作业会重建附件。发布作业再次核对清单摘要和五个文件的摘要，随后创建独立预览。重新运行不会覆盖已有发行版。
 
-空白工具包 `-Tools.zip` 与单独下载的 `-Recorder.html`、`-Planner.html` 保持一致。教学包 `-Tools-Demo.zip` 另附本次发行的《少了一寸的影子》、四条固定输入和 `-Recorder-Stitch.html` 的内容。两种包都不读取用户目录。独立录制器支持自带作品，构建前先核实网页、脚本、输入与备注的分发范围。
+空白工具包 `-Tools.zip` 与单独下载的 `-Recorder.html`、`-Planner.html` 保持一致。教学包 `-Tools-Demo.zip` 另附本次发行的《少了一寸的影子》、五条固定输入和 `-Recorder-Stitch.html` 的内容。两种包都不读取用户目录。独立录制器支持自带作品，构建前先核实网页、脚本、输入与备注的分发范围。
 
 完整创作套件保留两个 ZIP 和三个页面。断网浏览器会确认空白版没有游戏或预填记录，并从教学版打开随附游戏，核对它与套件中独立玩家页的 SHA-256，重演第一条路线至第一个标记。
 
@@ -125,11 +125,11 @@ git diff --check
 
 ## 发版清单
 
-1. 在干净的 Git 分支上运行 `npm version 0.19.0 --no-git-tag-version`。这里用 0.19.0 举例。准备 `docs/releases/0.19.0.md`，更新 README 的示例文件名与迁移说明。
-2. 用 `npm run example` 导出本次短篇候选页。在替换旧路线前，用 `npm run tour:compare -- --before=../previous.html --after=../candidate.html --stitch` [检查四条回放](TOUR.md)。保留历史网页和路线。确认剧情、时序和截图后，才将通过检查的候选输入更新到 `docs/tours/`，同步对应测试。写入的摘要必须是本次玩家页实际的 SHA-256。打包会拒绝错误绑定。
+1. 在干净的 Git 分支上运行 `npm version 0.20.0 --no-git-tag-version`。这里用 0.20.0 举例。准备 `docs/releases/0.20.0.md`，更新 README 的示例文件名与迁移说明。
+2. 用 `npm run example` 导出本次短篇候选页。在替换旧路线前，用 `npm run tour:compare -- --before=../previous.html --after=../candidate.html --stitch` [检查上一版的全部回放](TOUR.md)。保留历史网页和路线。确认剧情、时序和截图后，才将通过检查的候选输入更新到 `docs/tours/`，同步对应测试。写入的摘要必须是本次玩家页实际的 SHA-256。打包会拒绝错误绑定。更新后再用 `npm run tour:verify -- --html=../candidate.html --stitch --words` 核对整组新记录，检查断言、未执行项和画面。
 3. 运行 `npm run verify`，确认新生成的 `index.html`、`adventure.html`、`docs/API.md` 和 `docs/SIGNALS.md` 已提交。工作区应当干净，包括未跟踪文件。
-4. 在具有 Git 的开发环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.19.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
-5. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.19.0 -m "ProjectUltra v0.19.0"` 标记已验证的提交，再运行 `git push origin v0.19.0`。标签和包版本不一致时打包会停止。
+4. 在具有 Git 的开发环境执行 `npm run release:pack`。它会重跑核心验证，并测试准备发布的同一份 tar 包。产物写到 `artifacts/v0.20.0/`。在其中执行 `sha256sum --check --strict SHA256SUMS`。源码压缩包来自当前 Git 提交。
+5. 合并到 `main` 后确认该提交的 CI 成功。用 `git tag -a v0.20.0 -m "ProjectUltra v0.20.0"` 标记已验证的提交，再运行 `git push origin v0.20.0`。标签和包版本不一致时打包会停止。
 6. 打开 [Actions](https://github.com/ofxfxc/ProjectUltra/actions) 检查发布作业。从[发行页](https://github.com/ofxfxc/ProjectUltra/releases)下载该版本的全部附件。附件集合应与本地 `SHA256SUMS` 列出的文件名加上清单本身一致。对下载的附件执行 `sha256sum --check --strict SHA256SUMS`，逐一核对 GitHub 记录的摘要。已发布版本若需修复，递增补丁号并保留旧版本。
 
 [创作手册](AUTHORING.md) · [操作指南](PLAY.md) · [返回首页](../README.md)

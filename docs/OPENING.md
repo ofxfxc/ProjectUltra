@@ -2,7 +2,7 @@
 
 ![一寸站在雨伞下，左边的红心指向新的旅程](images/stitch-title.png)
 
-[下载《少了一寸的影子》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-maker.html) · [练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-rehearsal.mjs)
+[下载《少了一寸的影子》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-AStitchShort.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-maker.html) · [练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-rehearsal.mjs)
 
 ## 做一张能动的封面
 
@@ -33,7 +33,7 @@
 
 ### 网页试玩时下载受限
 
-当前源码导出的页面增加了「文本」。v0.19.0 正式版仍使用文件。如果游戏嵌进其他网站，第三方存储可能被浏览器隔离，下载也可能被宿主禁用。即使玩家页已请求下载，也要看到设备上的文件才算完成备份。
+从 v0.20.0 起可选择「文本」。v0.19.0 可用文件。如果游戏嵌进其他网站，第三方存储可能被浏览器隔离，下载也可能被宿主禁用。即使玩家页已请求下载，也要看到设备上的文件才算完成备份。
 
 1. 在游戏中点「读取进度」，选「存档文件 → 文本」。没有标题页的模板可直接点页眉的存档文件按钮。
 2. 点「生成存档文本」下面的「当前进度」或已有档位。将选中的全部文字手动复制到自己的私人文本文件中，确认粘贴完整再离开。切换模式、清空或关闭窗口时页面会清除文字。
@@ -51,6 +51,8 @@
 要改布局，编辑工程里的 `src/page.html`。要把横排四格改成自己定义的动作，在 `src/touch.ts` 里调整 [bindPad 取样函数](PLAY.md#为一个场景临时换触控区)。改动键名时同步检查 `data-key` 和给读屏器使用的 `data-label`。切换语言会再次读取对应词条。发布前再检查真机、浏览器安全区和平台自己的全屏按钮。[浏览器测试](../tests/embedded-controls.mjs)检查键盘激活、触控取消、失焦、转屏、窄屏按钮遮挡和中英日切换。
 
 ## 更换操作键
+
+![设置里的手柄方位图。这里选择了下方 B、右方 A、左方 Y、上方 X](images/controls-pad.png)
 
 用当前源码导出带标题的版本。进入「设置」，向上走一行就能到最后的「操作设置」。也可以在地图上从页眉菜单进入同一处。
 
@@ -158,7 +160,7 @@ export const torch: Plugin = {
 
 ## 把自己的弹幕做成练习室
 
-[下载独立脚本](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-rehearsal.mjs)或在创作套件里打开 `Plugins/rehearsal.mjs`。读过代码并确认可分发后，在创作页「导出」里选中该文件，下载单页并打开。普通版《少了一寸的影子》没有启用此脚本。
+[下载独立脚本](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-rehearsal.mjs)或在创作套件里打开 `Plugins/rehearsal.mjs`。读过代码并确认可分发后，在创作页「导出」里选中该文件，下载单页并打开。普通版《少了一寸的影子》没有启用此脚本。
 
 ![第一组四张弹谱在同一页，当前正在选扣子排成行](images/stitch-practice.png)
 

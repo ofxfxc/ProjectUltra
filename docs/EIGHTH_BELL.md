@@ -1,6 +1,6 @@
 # 等到第八声 · 让一场战斗记住你来时的路
 
-[直接玩短篇](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-EighthBell.html) · [拆开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-maker.html) · [下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-EighthBell.zip) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md)
+[直接玩短篇](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-EighthBell.html) · [拆开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-maker.html) · [下载 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-EighthBell.zip) · [English](QUICKSTART.en.md) · [日本語](QUICKSTART.ja.md)
 
 末班船听见八声钟才靠岸。守钟人连梯子都搬来了，灯蛾还是抱着钟舌不肯松爪。先走到最左边读牌子。写着「人」的地方，有人添了两只触角。
 
