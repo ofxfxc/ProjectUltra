@@ -16,6 +16,7 @@ declare global {
       start(): Promise<Visible>
       step(n: number, until?: Expect): Promise<Batch>
       snapshot(): string
+      available(key: Button): boolean
       button(key: Button): void
     }
     tourMixer?: TourMixer
@@ -72,7 +73,19 @@ export function installClock({ movie }: { movie: boolean }) {
     if (!data.startsWith('data:image/png;base64,')) throw new Error('画布不可读取')
     return data.slice(22)
   }
+  const control = (key: Button) => {
+    const b = main.querySelector(key === 'menu' ? '#home' : '[data-store="' + key + '"]')
+    if (
+      !(b instanceof HTMLButtonElement) ||
+      b.disabled ||
+      !b.getClientRects().length ||
+      getComputedStyle(b).visibility !== 'visible'
+    )
+      return
+    return b
+  }
   window.ultraTour = {
+    available: (key) => !!control(key),
     pending: () => queue.size > 0,
     async start() {
       await document.fonts.ready
@@ -88,14 +101,8 @@ export function installClock({ movie }: { movie: boolean }) {
       return last
     },
     button(key) {
-      const b = main.querySelector(key === 'menu' ? '#home' : '[data-store="' + key + '"]')
-      if (
-        !(b instanceof HTMLButtonElement) ||
-        b.disabled ||
-        !b.getClientRects().length ||
-        getComputedStyle(b).visibility !== 'visible'
-      )
-        throw new Error('当前不能操作 ' + key)
+      const b = control(key)
+      if (!b) throw new Error('当前不能操作 ' + key)
       b.click()
       b.blur()
     },

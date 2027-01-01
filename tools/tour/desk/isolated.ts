@@ -46,6 +46,10 @@ export function speakers() {
       constructor(options?: AudioContextOptions) {
         super(options)
         devices.add(this)
+        if (stopped) void this.suspend().catch(() => {})
+      }
+      override resume() {
+        return stopped ? Promise.resolve() : super.resume()
       }
     }
   }

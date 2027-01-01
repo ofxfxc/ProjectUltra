@@ -1,7 +1,7 @@
 /** @file 在玩家脚本执行前安装。只通过一次性交付的 MessagePort 收发命令。 */
 import { installClock } from '../clock.ts'
 import { physicalCode } from '../controls.ts'
-import { type Key } from '../plan.ts'
+import { buttons, type Key } from '../plan.ts'
 import { connect, type Request, type Reply } from './protocol.ts'
 import { isolate, speakers } from './isolated.ts'
 
@@ -40,7 +40,12 @@ async function start(locale: string): Promise<Reply> {
   }
   const state = await api.start()
   if (locale && state.language !== locale) throw Error('locale')
-  return { op: 'start', title: document.title, result: { frame: 0, state } }
+  return {
+    op: 'start',
+    allowed: buttons.filter(api.available),
+    title: document.title,
+    result: { frame: 0, state },
+  }
 }
 
 async function act(msg: Request): Promise<Reply> {
@@ -64,7 +69,7 @@ async function act(msg: Request): Promise<Reply> {
   keys = next
   const { state, frame, matched, changes } = await api.step(frames, until)
   if (document.querySelector('dialog[open]')) throw Error('dialog')
-  return { op, result: { state, frame }, matched, changes }
+  return { op, allowed: buttons.filter(api.available), result: { state, frame }, matched, changes }
 }
 
 function accept(event: MessageEvent) {
