@@ -1,6 +1,6 @@
 /** @file 画面按脚底 y 排序，追击中的浮动高度与阴影相互独立。 */
 import { focusCostume } from './costumes.ts'
-import { gestureAt } from './logic/acting.ts'
+import { agentMarker } from './logic/acting.ts'
 import { lensIn } from './lens/binding.ts'
 import { paintField } from './lens/view.ts'
 import { weatherIn } from './weather.ts'
@@ -91,13 +91,11 @@ const people: Cast = {
     ctx.restore()
   },
   mark(ctx, npc, world) {
-    const actor = world.agent(npc.id)
-    if (!actor) return
-    const reaction = gestureAt(world, npc.id)
-    if (reaction && reaction.sign !== 'none') return
+    const marker = agentMarker(world, npc.id)
+    if (!marker) return
     const x = Math.round(npc.x),
       y = Math.round(npc.y)
-    if (actor.state === 'alert') outlined(ctx, '!', x, y - 72, 30, '#ff496a')
-    if (actor.state === 'search') outlined(ctx, '?', x, y - 70, 23, '#ffe67a')
+    if (marker === 'alert') outlined(ctx, '!', x, y - 72, 30, '#ff496a')
+    if (marker === 'search') outlined(ctx, '?', x, y - 70, 23, '#ffe67a')
   },
 }

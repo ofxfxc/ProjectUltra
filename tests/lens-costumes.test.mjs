@@ -96,3 +96,58 @@ test('绑定开关的美术按真实图集帧复用，过渡、持续和熄灭�
   assert.equal(key(), off)
   game.dispose()
 })
+
+test('巡逻员按实际里程和锚点复用帧，警觉、交谈和额外画笔不会留下旧画面', async () => {
+  const { library } = await import('./art-helper.mjs')
+  const { fresh } = await import('../src/maker/defaults.ts')
+  const { newPiece } = await import('../src/maker/project/pieces.ts')
+  const { newMotion, newWatch } = await import('../src/maker/project/movement.ts')
+  const { agentMarker } = await import('../src/maker/project/logic/acting.ts')
+  const d = fresh(),
+    p = newPiece('prop-watch', { x: 420, y: 330 }, 'talk')
+  p.solid = false
+  p.motion = { ...newMotion(), chase: { ...newWatch(), radius: 296, fov: 360 } }
+  d.pieces = [p]
+  const art = library()
+  art.bindings = {
+    'npc/prop-watch': {
+      source: 'art-1',
+      dx: -6,
+      dy: 3,
+      aliases: { chase: '高兴', 'idle.left': '挨打' },
+    },
+  }
+  const game = new Game(makeGame({ ...d, art })),
+    w = game.world
+  const npc = () => w.npcs.find((n) => n.id === p.id)
+  const key = (at = npc()) => artStamp({ who: { kind: 'npc', game, npc: at, time: 0 } })
+  const before = key()
+  assert.equal(before.x, 414)
+  assert.equal(before.y, 333)
+  assert.deepEqual(key({ ...npc(), x: 430.6 }), { ...before, x: 425 })
+  const states = new Set()
+  for (let t = 0; t < 135; t++) {
+    game.step(1 / 60, new Set(), new Set())
+    const a = w.agent(p.id)
+    if (states.has(a.state)) continue
+    states.add(a.state)
+    if (a.state === 'alert') {
+      assert.equal(agentMarker(w, p.id), 'alert')
+      assert.equal(key(), undefined)
+    }
+    if (a.state === 'chase') {
+      assert.equal(agentMarker(w, p.id), undefined)
+      assert.notEqual(key().local, before.local)
+    }
+  }
+  assert.ok(states.has('alert') && states.has('chase'))
+  const layer = game.scope.fork()
+  layers.npc.wrap(layer, () => {})
+  assert.equal(key(), undefined)
+  layer.dispose()
+  assert.ok(key())
+  assert.ok(w.interact(p.id))
+  assert.equal(w.interlocutor, p.id)
+  assert.equal(key(), undefined)
+  game.dispose()
+})

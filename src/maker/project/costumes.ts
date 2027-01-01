@@ -14,7 +14,10 @@ import {
   type SpriteDirector,
   type Costume,
   type CostumeView,
+  type ArtMatch,
+  type SpriteSample,
 } from '../../player/index.ts'
+import { agentMarker } from './logic/acting.ts'
 import { strideSignals } from './stride.ts'
 import { fixturePose } from './receipt.ts'
 
@@ -57,9 +60,24 @@ function identity(obj: object) {
   return frames.get(obj)!
 }
 
+// 和 drawSprite 共用整数落脚点。移动只改变取样框内的偏移，方向、镜像、动作由实际采到的帧决定。
+function localFrame(
+  painter: GameScope,
+  slot: string,
+  art: ArtMatch,
+  at: { x: number; y: number },
+  sample: SpriteSample,
+): LocalStamp {
+  return {
+    local: JSON.stringify([identity(painter), slot, identity(sample.frame), sample.options.flipX]),
+    x: Math.round(at.x + (art.binding.dx ?? 0)),
+    y: Math.round(at.y + (art.binding.dy ?? 0)),
+  }
+}
+
 /**
  * @brief 只缓存当前房间可确定像素完全相同的独立物件。
- * @details 必须是剧本唯一的地图造型层。动画轨、挂件、插件、追击、交谈接管后逐帧绘制。开关使用与画笔一致的过渡帧。
+ * @details 必须是剧本唯一的地图造型层。动画轨、挂件、插件、警觉标记或交谈接管后逐帧绘制。开关使用与画笔一致的过渡帧。
  */
 export function artStamp({ who }: CastItem) {
   if (who.kind !== 'npc') return
@@ -67,16 +85,18 @@ export function artStamp({ who }: CastItem) {
   const painter = painters.get(game.events)
   if (!painter || !layers.npc.sole(painter) || !npc.tags?.includes('pier-piece')) return
   const world = game.world
-  if (world.agent(npc.id) || world.interlocutor === npc.id) return
+  if (world.interlocutor === npc.id || agentMarker(world, npc.id)) return
   const slot = 'npc/' + npc.id
   if (directions.get(world)?.stance(slot)) return
   const art = lookupArt(game.events, slot)
   if (!art || art.binding.routes?.length) return
   const style = artStyle(costumeFrame('npc'), art.binding)
-  const poses: Costume['poses'] = [{ name: 'idle' }]
+  const actor = world.agent(npc.id)
+  const poses: Costume['poses'] = actor ? npcCostume(game, npc, time).poses : [{ name: 'idle' }]
   fixturePoses(poses, world, npc)
-  const { frame } = sampleSprite(art.source.asset, poses, time, style)
-  return JSON.stringify([identity(painter), slot, identity(frame), npc.x, npc.y])
+  const sample = sampleSprite(art.source.asset, poses, time, style)
+  if (actor) return localFrame(painter, slot, art, npc, sample)
+  return JSON.stringify([identity(painter), slot, identity(sample.frame), npc.x, npc.y])
 }
 
 /**
@@ -96,17 +116,13 @@ export function mapStamp(item: CastItem): LocalStamp | string | undefined {
     if (art.binding.routes?.length || directions.get(game.world)?.stance(slot)) return
     const poses = walkingPoses(actor)
     if (!member.hp) poses.unshift({ name: 'ko' })
-    const { frame, options } = sampleSprite(
+    const sample = sampleSprite(
       art.source.asset,
       poses,
       time,
       artStyle(costumeFrame('walker'), art.binding),
     )
-    return {
-      local: JSON.stringify([identity(painter), slot, identity(frame), options.flipX]),
-      x: Math.round(actor.x + (art.binding.dx ?? 0)),
-      y: Math.round(actor.y + (art.binding.dy ?? 0)),
-    }
+    return localFrame(painter, slot, art, actor, sample)
   }
   const frame = walkerFrame(index, actor, time, !member.hp)
   return {

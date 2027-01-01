@@ -23,6 +23,15 @@ export function actorKey(view: DepthContext) {
 export function gestureAt(w: World, actor: string) {
   return live.get(w)?.running.get(actor)?.action
 }
+
+/** @brief 绘制和缓存共同使用同一个警觉标志判断。临时表情优先于巡逻状态。 */
+export function agentMarker(world: World, id: string) {
+  const state = world.agent(id)?.state
+  if (state !== 'alert' && state !== 'search') return
+  const reaction = gestureAt(world, id)
+  return reaction && reaction.sign !== 'none' ? undefined : state
+}
+
 export function react(w: World, a: GestureOrder) {
   return live.get(w)?.play(a) ?? false
 }

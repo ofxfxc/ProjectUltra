@@ -170,6 +170,8 @@ export function drawDoor(stage: PixelStage, angle: number, lit: boolean) {
 
 投影地图按画幅版本复用物件。缓存只保存包住非零像素的最小矩形，预算按实际保留的面积计算，最多 192 项、4 MiB 像素。空帧留一个透明像素。原来的脚底点、镜像轴和墙面平铺间距都保持不变。未给出稳定版本的画笔仍会每帧执行。
 
+创作器里沿路线行走的 NPC 也能复用实际采样的图集帧，移动和镜像不会改变脚底点。警觉符号、对话、演出轨、临时表情或额外画笔参与时回到逐帧绘制。给 NPC 新增头顶标志时，同时更新 `agentMarker` 的判定，让缓存知道何时必须重新合成。[巡逻与对话用例](../tests/lens-costumes.test.mjs)覆盖了活动范围和恢复条件。
+
 ### 让地板上的动画循环
 
 桥面的齿轮每隔几帧换一次图案，地板和静物保持不动。使用 `ProjectedField.draw` 时，可以在 `FieldPaint` 上设 `cacheGroundFrames: true`。把地面本身的版本填入 `terrainKey`，给每个贴地物件的 `stampKey` 返回能区分实际画面的版本。光照、配色、装备或图案发生变化时更新相应的键。`build` 要保持传入的像素只读。
