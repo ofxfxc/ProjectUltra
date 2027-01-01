@@ -42,8 +42,14 @@ export function localPage(
       '<!-- SCRIPT -->': '<script>' + code + '</script>',
     }
     const [head, tail] = parts.map((p) =>
-      p.replace(/SCRIPT_HASH|\/\* STYLE \*\/|<!-- (?:LICENSE|SCRIPT) -->/g, (key) => value[key]),
+      p.replace(/SCRIPT_HASH|\/\* STYLE \*\/|<!-- (?:LICENSE|SCRIPT) -->/g, (key) => {
+        if (!Object.hasOwn(value, key)) throw Error('页面模板有重复位置 ' + key)
+        const text = value[key]
+        delete value[key]
+        return text
+      }),
     )
+    if (Object.keys(value).length) throw Error('页面模板缺少位置 ' + Object.keys(value).join(', '))
     return (json) =>
       head +
       '<script id="' +

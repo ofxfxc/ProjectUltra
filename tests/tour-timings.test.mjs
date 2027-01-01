@@ -170,7 +170,7 @@ test('报告不执行用户文本，补拍失败与原报告分开；混用采�
   )
   const page = files['timings.html']
   assert.ok(!page.includes(title) && page.includes('sha256-') && !page.includes('SCRIPT_HASH'))
-  const raw = JSON.parse(page.match(/id="trace">([^<]+)<\/script>/)[1])
+  const raw = JSON.parse(page.match(/id="trace" type="application\/json">([^<]+)<\/script>/)[1])
   assert.equal(raw.title, title)
   assert.deepEqual(raw, JSON.parse(files['timings.json']))
   assert.equal(raw.diverged, true)

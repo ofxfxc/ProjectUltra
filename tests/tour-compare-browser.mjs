@@ -109,6 +109,8 @@ export async function compareBrowser(browser) {
     await p.check('#filter')
     assert.equal(await p.locator('#shots button').count(), 1)
     await p.click('#summary')
+    await p.click('.license summary')
+    assert.match(await p.textContent('.license pre'), /Permission is hereby granted/)
     for (const [w, lang] of [
       [320, 'en'],
       [345, 'ja'],

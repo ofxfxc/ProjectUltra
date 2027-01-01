@@ -1,51 +1,15 @@
 /** @file 只对由作者明确提供的网页运行回归测试。旧版先按原有摘要核实，候选路线与原录制分开保存。 */
-import { build } from 'esbuild'
-import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { localPage } from '../local-page.mjs'
 import { join } from 'node:path'
 import { digest } from '../runner.mjs'
 import { lockRoutes } from '../attachments.mjs'
 import { record } from '../output.mjs'
 import { compareWalks, sheet } from './report.ts'
 import { paintChanges } from './pixels.mjs'
-let compiled
 
-async function compile() {
-  const source = (name) => new URL('./' + name, import.meta.url)
-  const [html, style, bundle] = await Promise.all([
-    readFile(source('index.html'), 'utf8'),
-    readFile(source('page.css'), 'utf8'),
-    build({
-      entryPoints: [fileURLToPath(source('view.ts'))],
-      bundle: true,
-      format: 'iife',
-      charset: 'utf8',
-      target: 'es2020',
-      minify: true,
-      write: false,
-    }),
-  ])
-  const code = bundle.outputFiles[0].text
-  if (/<\/script/i.test(code)) throw Error('对照页脚本包含结束标签')
-  const hash = createHash('sha256').update(code).digest('base64')
-  return html
-    .replace('SCRIPT_HASH', () => hash)
-    .replace('/* STYLE */', () => style)
-    .replace('<!-- SCRIPT -->', () => '<script>' + code + '</script>')
-}
-
-/** @brief 不拼接标题到路径。独立的脚本只读数据，Markdown 和 HTML 片段均按文本显示。 */
-export async function page(report) {
-  const markup = await (compiled ??= compile())
-  return markup.replace(
-    '<!-- INPUT -->',
-    () =>
-      '<script type="application/json" id="data">' +
-      JSON.stringify(report).replaceAll('<', '\\u003c') +
-      '</script>',
-  )
-}
+/** @brief 记录中的标题和文字只作数据使用。 */
+export const page = localPage(import.meta.url, { html: 'index.html', css: 'page.css', target: 'es2020' })
 
 /** @brief 执行两份网页，逐步比较。即使断言失败也保存诊断，永不覆写作者的旧路线。 */
 export async function compare(browser, old, next, raw, root, notify = () => {}) {

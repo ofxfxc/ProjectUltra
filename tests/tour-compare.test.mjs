@@ -93,7 +93,7 @@ test('标题、说明和公式前缀只以文本出现。无截图记录也保�
   const html = await page(report)
   assert.ok(!html.includes('<img id="bad">'))
   assert.ok(!html.includes('SCRIPT_HASH'))
-  const data = JSON.parse(html.match(/id="data">(.+?)<\/script>/s)[1])
+  const data = JSON.parse(html.match(/id="data" type="application\/json">(.+?)<\/script>/s)[1])
   assert.equal(data.comparisons[0].title, a.title)
   assert.ok(!sheet(report).includes('\u202e'))
   assert.match(sheet(report), /"'=1/)

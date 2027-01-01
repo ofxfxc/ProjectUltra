@@ -490,3 +490,15 @@ footer h2 {
     padding: 4px;
   }
 }
+
+.license {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+.license summary {
+  cursor: pointer;
+}
+.license pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

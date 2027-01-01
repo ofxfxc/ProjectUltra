@@ -70,6 +70,8 @@ export async function profileBrowser(browser, packed, locked, reference) {
     await page.selectOption('#sort', 'count')
     await page.locator('#rows tr:first-child button').click()
     assert.ok(await page.locator('#slider').evaluate((e) => e === document.activeElement))
+    await page.click('.license summary')
+    assert.match(await page.textContent('.license pre'), /Permission is hereby granted/)
     for (const [lang, width] of [
       ['en', 1120],
       ['ja', 390],

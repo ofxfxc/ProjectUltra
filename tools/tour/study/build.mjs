@@ -2,12 +2,10 @@
 import { createHash } from 'node:crypto'
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { build } from 'esbuild'
+import { localPage } from '../local-page.mjs'
 import { study } from './analyze.ts'
 import { results } from './outputs.ts'
 
-const text = (p) => readFile(new URL(p, import.meta.url), 'utf8')
 const maxFile = 16 * 1024 * 1024
 
 /** @brief 只扫描显式文件、相册本身或一级子目录。每一轮须有自己完整的 timings.json。 */
@@ -80,34 +78,7 @@ export async function collect(before, after) {
 }
 
 /** @brief 脚本只来自工具源码。测量文件中的文字通过 JSON 和 textContent 进入页面。 */
-export async function report(input) {
-  const [markup, style, license, bundle] = await Promise.all([
-    text('page.html'),
-    text('style.css'),
-    text('../../../LICENSE'),
-    build({
-      entryPoints: [fileURLToPath(new URL('view.ts', import.meta.url))],
-      bundle: true,
-      minify: true,
-      write: false,
-      platform: 'browser',
-      format: 'iife',
-      target: 'es2022',
-      charset: 'utf8',
-      supported: { 'inline-script': true },
-    }),
-  ])
-  const code = bundle.outputFiles[0].text.replaceAll('\r\n', '\n')
-  if (/<\/script/i.test(code) || /<\/style/i.test(style)) throw Error('无效的页面模板')
-  const digest = createHash('sha256').update(code).digest('base64')
-  const content = JSON.stringify(input).replaceAll('<', '\\u003c')
-  return markup
-    .replace('SCRIPT_HASH', () => digest)
-    .replace('/* STYLE */', () => style)
-    .replace('<!-- LICENSE -->', () => license.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
-    .replace('<!-- SCRIPT -->', () => '<script>' + code + '</script>')
-    .replace('<!-- DATA -->', () => '<script id="data" type="application/json">' + content + '</script>')
-}
+export const report = localPage(import.meta.url)
 
 export async function writeStudy(out, input) {
   if (!out) throw Error('无效的输出目录')
