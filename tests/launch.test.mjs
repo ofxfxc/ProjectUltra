@@ -121,3 +121,26 @@ test('估算按每件每类计数，超项、币种和非法输入分开处理',
     assert.throws(() => totals([{ ...cn, ...b }]))
   assert.throws(() => totals(Array(25).fill(cn)))
 })
+
+test('打包后能读回，工作索引不会泄漏到中英文接洽提纲，金额与脚本输入均不执行', async () => {
+  const { pack } = await import('../tools/launch/archive.ts')
+  const { unzipSync, strFromU8 } = await import('fflate')
+  const p = load({
+    ...example,
+    profile: game,
+    name: '=1+1',
+    entries: { 'cn-file': { state: 'ask', note: '=DRAFT-INDEX' } },
+    budget: [{ ...emptyQuote('cn'), items: 11 }],
+  })
+  const files = unzipSync(pack(p))
+  assert.equal(Object.keys(files).length, 6)
+  const text = (n) => strFromU8(files[n])
+  assert.deepEqual(load(JSON.parse(text('plan.json'))), p)
+  assert.match(text('01-办理清单.csv'), /'=DRAFT-INDEX/)
+  assert.match(text('00-说明.txt'), /297/)
+  assert.match(text('04-联系提纲.txt'), /实名防沉迷/)
+  assert.doesNotMatch(text('04-联系提纲.txt'), /DRAFT-INDEX/)
+  assert.match(text('04-联系提纲.txt'), /Distribution requirements/)
+  assert.match(text('03-参考入口.csv'), /nppa.gov.cn/)
+  assert.throws(() => pack({ ...p, entries: { ...p.entries, unsure: { state: 'ready', note: '' } } }))
+})
