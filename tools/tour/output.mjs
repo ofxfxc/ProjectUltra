@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { walk, digest } from './runner.mjs'
 import { encode } from './movie.mjs'
-import { album, tables } from './report.mjs'
+import { album, tables } from './report.ts'
 const json = (data) => JSON.stringify(data, null, 2) + '\n'
 
 /** @brief 接收已校验的路线，生成可复查的输入、结果、原图、变更表与相册。 */

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { timecode, album, tables } from '../tools/tour/report.mjs'
+import { timecode, album, tables } from '../tools/tour/report.ts'
 import { fields } from '../tools/tour/plan.ts'
 
 test('时间码从第一帧的开始算起，跨秒和跨分钟无跳帧', () => {
@@ -74,4 +74,24 @@ test('章节取实际步数，标题中的元数据分隔符保持原样', () =>
       'title=收工',
     ],
   )
+})
+test('相册随初始语言排版，切换说明文字不会改写原始游戏语言或脚本标题', () => {
+  const log = {
+    locale: 'ja',
+    frame: 32,
+    html: 'ab',
+    title: '渡船',
+    steps: [],
+    shots: [],
+    changes: [],
+    movie: { file: 'play.mp4' },
+  }
+  const page = album(log, '')
+  assert.match(page, /<html lang="ja">/)
+  assert.match(page, /確認用データ/)
+  const en = album(log, '', 'en')
+  assert.match(en, /PLAYTEST　\/　ja/)
+  assert.match(en, /Play the whole run/)
+  assert.ok(!en.includes('Chromium undefined'))
+  assert.match(album(log, '', 'zh-Hans'), /播放完整录像/)
 })
