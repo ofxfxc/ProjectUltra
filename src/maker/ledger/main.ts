@@ -24,6 +24,7 @@ const desk: Desk = {
   t: language(raw.locale),
   book: readLedger(raw.manifest),
   compared() {
+    filtersForBook()
     index()
     headline()
   },
@@ -53,13 +54,17 @@ const grade = (r: Material) => status(desk.book, r)
 function options(node: HTMLSelectElement, values: readonly Key[]) {
   const before = node.value
   node.replaceChildren(...values.map((v) => new Option(t(v), v)))
-  if (before) node.value = before
+  if (values.some((k) => k === before)) node.value = before
+}
+function filtersForBook() {
+  options(filter, files.comparing() ? [...filters, 'differences'] : filters)
 }
 function flag(node: HTMLElement, row: Material) {
   const key = grade(row)
   node.dataset.state = key
   node.textContent = t(key)
 }
+const visible = new Set<Material>()
 /** @brief 聚焦行、筛选结果和统计均根据同一份工作表计算。 */
 function index() {
   const term = find.value.trim().toLowerCase()
@@ -67,10 +72,13 @@ function index() {
   const wanted = filter.value
   let completed = 0
   const buttons = []
+  visible.clear()
   for (const row of desk.book.entries) {
     const state = grade(row)
     if (state === 'recorded') completed++
-    if (wanted === 'todo' ? state === 'recorded' : wanted !== 'all' && wanted !== state) continue
+    if (wanted === 'differences') {
+      if (!files.different(row)) continue
+    } else if (wanted === 'todo' ? state === 'recorded' : wanted !== 'all' && wanted !== state) continue
     if (
       term &&
       ![row.label, row.credit, keyOf(row), kind(row), ...Object.values(row.note.details)].some((s) =>
@@ -94,6 +102,7 @@ function index() {
       el('asset').focus({ preventScroll: true })
       el('form').scrollIntoView({ block: 'nearest' })
     }
+    visible.add(row)
     buttons.push(b)
   }
   list.replaceChildren(...buttons)
@@ -103,14 +112,14 @@ function index() {
   bar.max = total
   bar.value = completed
   el('progress').textContent = completed + ' / ' + total
-  el<HTMLButtonElement>('next').disabled = total === completed
+  el<HTMLButtonElement>('next').disabled = !Array.from(visible).some((row) => grade(row) !== 'recorded')
 }
 function headline() {
   el('material').textContent = kind(current) + ' · ' + display(current.id)
   el('asset').textContent = label(current)
   el('credit').textContent = t('release.credit') + ' · ' + (display(current.credit) || t('empty'))
   el('fingerprint').textContent = current.sha256 ?? t('unknown')
-  el('change').textContent = files.change(current)
+  files.describe(current)
   flag(el('state'), current)
 }
 function changed(reconsider = true) {
@@ -170,7 +179,7 @@ el('next').onclick = () => {
   const from = entries.indexOf(current)
   for (let j = 1; j <= entries.length; j++) {
     const row = entries[(j + from) % entries.length]
-    if (grade(row) !== 'recorded') {
+    if (visible.has(row) && grade(row) !== 'recorded') {
       current = row
       fill()
       el('form').scrollIntoView({ block: 'start' })
@@ -198,7 +207,7 @@ function translate() {
   find.setAttribute('aria-label', t('search'))
   filter.setAttribute('aria-label', t('effective'))
   document.querySelector('progress')!.setAttribute('aria-label', t('progress'))
-  options(filter, filters)
+  filtersForBook()
   options(decision, decisions)
   files.refresh()
   fill()

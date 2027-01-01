@@ -2,17 +2,23 @@
 import { display } from '../publish/credits.ts'
 import { csv } from '../publish/csv.ts'
 import { fields, status, type Ledger, type Material } from './model.ts'
-import { compare } from './compare.ts'
+import { compare, differences } from './compare.ts'
 import type { Translate } from './language.ts'
 
-const description = (m: Material | undefined) => [m?.label ?? '', m?.credit ?? '', m?.sha256 ?? '']
+const description = (m: Material | undefined) => [
+  m?.label ?? '',
+  m?.credit ?? '',
+  m ? String(m.bytes) : '',
+  m?.sha256 ?? '',
+]
 
 /** @brief 旧文件移除也保留一行，便于核对哪些合同和署名需要重新处理。 */
 export function changesCsv(t: Translate, book: Ledger, prior: Ledger) {
-  const fields = ['release.name', 'release.credit', 'SHA-256'] as const
+  const fields = ['release.name', 'release.credit', 'byteCount', 'SHA-256'] as const
   return csv([
     [
       t('change'),
+      t('reasons'),
       t('release.kind'),
       t('release.id'),
       ...(['before', 'after'] as const).flatMap((h) =>
@@ -21,7 +27,14 @@ export function changesCsv(t: Translate, book: Ledger, prior: Ledger) {
     ],
     ...compare(book, prior).items.map(({ kind, then, now }) => {
       const m = now ?? then!
-      return [t(kind), t(`release.${m.kind}`), m.id, ...description(then), ...description(now)]
+      return [
+        t(kind),
+        differences({ then, now }).map(t).join(' · '),
+        t(`release.${m.kind}`),
+        m.id,
+        ...description(then),
+        ...description(now),
+      ]
     }),
   ])
 }

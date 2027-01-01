@@ -2,7 +2,8 @@
 import { send } from '../editor/download.ts'
 import { csv } from '../publish/csv.ts'
 import { display } from '../publish/credits.ts'
-import { compare, changes, matches, resume } from './compare.ts'
+import { changeLabel, removed, versions } from './contrast.ts'
+import { compare, changes, matches, resume, type ItemChange } from './compare.ts'
 import { ledgerFile, keyOf, type Ledger, type Material } from './model.ts'
 import { changesCsv, recordRows, paper } from './report.ts'
 import type { Translate, Key } from './language.ts'
@@ -54,6 +55,7 @@ export function localFiles(desk: Desk) {
         return size ? [t(k) + ' ' + size] : []
       })
       .join(' · ')
+    removed(el('retired'), el('gone'), items, t)
     el('restore').textContent = t(same ? 'resume' : 'carry')
     el('restore').hidden = !isSheet
   }
@@ -99,7 +101,7 @@ export function localFiles(desk: Desk) {
     refresh()
   }
   el('prior').onclick = () => prior.click()
-  let delta = new Map<string, Key>()
+  let delta = new Map<string, ItemChange>()
   prior.onchange = async () => {
     const f = prior.files?.[0]
     prior.value = ''
@@ -107,6 +109,7 @@ export function localFiles(desk: Desk) {
     const n = ++attempt
     old = undefined
     delta.clear()
+    desk.compared()
     message = 'checking'
     refresh()
     try {
@@ -115,7 +118,7 @@ export function localFiles(desk: Desk) {
       const diff = compare(desk.book, r.book)
       old = r.book
       isSheet = r.sheet
-      delta = new Map(diff.items.map((v) => [keyOf((v.now ?? v.then)!), v.kind]))
+      delta = new Map(diff.items.map((v) => [keyOf((v.now ?? v.then)!), v]))
     } catch {
       if (n === attempt) message = 'wrong'
     }
@@ -134,8 +137,16 @@ export function localFiles(desk: Desk) {
     refresh()
   }
   function change(row: Material) {
-    const key = delta.get(keyOf(row))
-    return key ? desk.t(key) : ''
+    return changeLabel(delta.get(keyOf(row)), desk.t)
   }
-  return { refresh, dirty, change }
+  function describe(row: Material) {
+    const entry = delta.get(keyOf(row))
+    versions(el('contrast'), el('editions'), entry, desk.t)
+    el('change').textContent = changeLabel(entry, desk.t, true)
+  }
+  function different(row: Material) {
+    const item = delta.get(keyOf(row))
+    return !!item && item.kind !== 'same'
+  }
+  return { refresh, dirty, change, describe, different, comparing: () => !!old }
 }

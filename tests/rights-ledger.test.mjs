@@ -109,3 +109,28 @@ test('用上传包而非其文件名校验。摘要缺失和摘要不匹配分�
   await assert.rejects(ledgerFile({ size: 13 * 1024 * 1024 }), /size/)
   await assert.rejects(ledgerFile(new File([new Uint8Array([0xc0, 0x80])], 'bad.json')))
 })
+
+import { differences } from '../src/maker/ledger/compare.ts'
+import { changesCsv } from '../src/maker/ledger/report.ts'
+import { language } from '../src/maker/ledger/language.ts'
+
+test('仅改名称、同时改署名与内容、摘要不足分开提示。变动表保留两版字节数和旧版独有行', () => {
+  const before = record(),
+    after = record()
+  after.entries[0].label = '=Buttons'
+  after.entries[1].credit = 'Another author'
+  Object.assign(after.entries[1], stamp('Replacement'))
+  after.entries[2].sha256 = null
+  const diff = compare(after, before)
+  assert.deepEqual(diff.items.map(differences), [
+    ['nameDiff'],
+    ['creditDiff', 'contentDiff'],
+    ['noDigest'],
+  ])
+  after.entries.pop()
+  const csv = changesCsv(language('zh-CN'), after, before)
+  assert.match(csv, /旧版 · 字节数/)
+  assert.match(csv, /署名 · 文件内容/)
+  assert.match(csv, /"'=Buttons"/)
+  assert.match(csv, /移除/)
+})

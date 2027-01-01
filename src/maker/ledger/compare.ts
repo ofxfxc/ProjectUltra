@@ -11,10 +11,21 @@ export interface ItemChange {
 export function sameStamp(a: Stamp, b: Stamp) {
   return !!a.sha256 && a.bytes === b.bytes && a.sha256 === b.sha256
 }
-function change(a: Material, b: Material): Change {
-  if (a.label !== b.label || a.credit !== b.credit || a.bytes !== b.bytes) return 'changed'
-  if (!a.sha256 || !b.sha256) return 'unknown'
-  return sameStamp(a, b) ? 'same' : 'changed'
+/** @brief 名称和署名独立比较。缺摘要且字节数一致时只标记未知，不猜测内容。 */
+export function differences({ now: a, then: b }: Pick<ItemChange, 'now' | 'then'>) {
+  const parts: ('nameDiff' | 'creditDiff' | 'contentDiff' | 'noDigest')[] = []
+  if (a && b) {
+    if (a.label !== b.label) parts.push('nameDiff')
+    if (a.credit !== b.credit) parts.push('creditDiff')
+    if (a.bytes !== b.bytes || (a.sha256 && b.sha256 && a.sha256 !== b.sha256)) parts.push('contentDiff')
+    else if (!a.sha256 || !b.sha256) parts.push('noDigest')
+  }
+  return parts
+}
+function change(now: Material, then: Material): Change {
+  const why = differences({ now, then })
+  if (why.some((k) => k !== 'noDigest')) return 'changed'
+  return why.length ? 'unknown' : 'same'
 }
 
 /** @brief 缺少摘要时单独列出。序号一样的两份插件即使字节数相同也不能假定是相同的许可。 */

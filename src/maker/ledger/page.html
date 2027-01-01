@@ -66,6 +66,10 @@
             <span id="counts"></span>
             <button id="changes" data-t="changes"></button>
             <button id="restore" hidden></button>
+            <details id="retired" hidden>
+              <summary data-t="retired"></summary>
+              <ul id="gone"></ul>
+            </details>
           </div>
         </section>
         <section>
@@ -102,6 +106,10 @@
           <details>
             <summary>SHA-256</summary>
             <code id="fingerprint"></code>
+          </details>
+          <details id="contrast" hidden>
+            <summary data-t="sideBySide"></summary>
+            <div id="editions"></div>
           </details>
           <p data-t="explain" class="guide"></p>
           <div id="answers"></div>
