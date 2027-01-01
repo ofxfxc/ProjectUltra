@@ -4,6 +4,7 @@ import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { identity, type Identity } from '../src/settings.ts'
+import { present } from './present.ts'
 import { display } from './display.ts'
 import { allowed, entry, scheme, policy, backup } from './policy.ts'
 
@@ -128,15 +129,14 @@ async function run() {
   stage.on('closed', () => {
     window = undefined
   })
-  stage.once('ready-to-show', () => stage.show())
-  await stage.loadURL(entry)
+  await present(stage, entry)
 }
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', () => {
     if (window?.isMinimized()) window.restore()
-    window?.focus()
+    if (window?.isVisible()) window.focus()
   })
   app.on('before-quit', () => {
     closing = true

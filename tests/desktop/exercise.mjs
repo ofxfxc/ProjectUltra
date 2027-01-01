@@ -105,6 +105,7 @@ async function main() {
   assert.equal(info.archive, await fingerprint(archive))
   console.log('desktop', JSON.stringify(info), 'files', verified.count, 'manifest', verified.sha256)
   await launch(join(folder, info.entry), info.name, env)
+  const early = await rehearse(archive, 'early')
   const first = await rehearse(archive, 'first')
   const resume = await rehearse(archive, 'resume')
   assert.deepEqual(
@@ -118,7 +119,14 @@ async function main() {
     await copyFile(join(testRoot, page + '.png'), join(saved, page + '.png'))
   await writeFile(
     join(saved, 'test.json'),
-    line({ info, verified, first, resume, save: await fingerprint(join(testRoot, 'progress.json')) }),
+    line({
+      info,
+      verified,
+      early,
+      first,
+      resume,
+      save: await fingerprint(join(testRoot, 'progress.json')),
+    }),
   )
   // 仅在明确要求时留存启动过的目录。禁止在打包后混入测试存档或调试脚本。
   if (process.env.ULTRA_KEEP_TEST_BUILD === 'true') {

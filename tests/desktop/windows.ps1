@@ -28,7 +28,11 @@ try {
     if ($game.MainWindowTitle -cne $GameTitle -or -not $game.CloseMainWindow()) {
         throw 'The main game window did not stay open'
     }
-    if (-not $game.WaitForExit(20000) -or $game.ExitCode -ne 0) { throw 'The main game did not close normally' }
+    if (-not $game.WaitForExit(20000)) {
+        $game.Refresh()
+        throw "Shutdown timed out. Responding=$($game.Responding) Title=$($game.MainWindowTitle) Handle=$($game.MainWindowHandle)"
+    }
+    if ($game.ExitCode -ne 0) { throw "Game exit code was $($game.ExitCode)" }
     Write-Output 'PASS single instance and clean shutdown'
 } finally {
     if (-not $game.HasExited) { Stop-Process -InputObject $game -Force }

@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events'
 import { setImmediate as turn } from 'node:timers/promises'
 import { identity, label, target, targets } from '../src/settings.ts'
 import { allowed, backup, entry, origin, policy } from '../host/policy.ts'
+import { present } from '../host/present.ts'
 import { display, styles } from '../host/display.ts'
 import { instructions } from '../src/help.ts'
 import { assemble } from '../src/assemble.ts'
@@ -153,4 +154,46 @@ test('layout respects display density, concurrent key changes and window close',
   assert.equal(id, 4)
   window.emit('closed')
   assert.equal(screen.listenerCount('display-metrics-changed'), 0)
+})
+
+test('the native window stays hidden until document load and first paint in either order', async () => {
+  for (const earlyPaint of [false, true]) {
+    const stage = new EventEmitter()
+    const calls = []
+    stage.isDestroyed = () => false
+    stage.show = () => calls.push('show')
+    stage.loadURL = async (url) => {
+      calls.push(url)
+      if (earlyPaint) stage.emit('ready-to-show')
+      assert.deepEqual(calls, [entry])
+      await turn()
+      calls.push('loaded')
+    }
+    await present(stage, entry)
+    if (!earlyPaint) assert.deepEqual(calls, [entry, 'loaded'])
+    stage.emit('ready-to-show')
+    stage.emit('ready-to-show')
+    assert.deepEqual(calls, [entry, 'loaded', 'show'])
+    assert.equal(stage.listenerCount('ready-to-show'), 0)
+  }
+})
+
+test('a canceled load only suppresses errors after destruction and never presents a failed page', async () => {
+  const stage = new EventEmitter()
+  let gone = false
+  stage.isDestroyed = () => gone
+  stage.show = () => assert.fail('Unexpected reveal')
+  stage.loadURL = async () => {
+    throw Error('did-fail-load')
+  }
+  await assert.rejects(present(stage, entry), /did-fail-load/)
+  assert.equal(stage.listenerCount('ready-to-show'), 0)
+  gone = true
+  await present(stage, entry)
+  gone = false
+  stage.loadURL = async () => {}
+  await present(stage, entry)
+  gone = true
+  stage.emit('ready-to-show')
+  assert.equal(stage.listenerCount('ready-to-show'), 0)
 })

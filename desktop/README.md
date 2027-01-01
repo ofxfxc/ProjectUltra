@@ -45,6 +45,8 @@ node build.ts --web=game.zip --id=org.example.harbor --version=1.0.0 --target=li
 
 ## 测试与交付
 
+桌面程序会在文档加载完成并绘制首帧后显示。验收时也要试一次刚出现窗口就关闭，然后再次启动。检查进程确实结束，第二次启动可以打开窗口。
+
 每次打包的 `package` 里有 `Play.txt`、`Game`、`build.json` 和 `SHA256SUMS`。`Game` 是完整的运行目录。`build.json` 标出源文件、玩家 HTML、运行时、图标和归档的摘要。编译器只打包明确列出的文件，构建后重新打开 ASAR，核对文件和运行时开关。对 Windows 再读回 EXE 的架构、版本、公司名、版权文字、图标与归档校验记录。Linux 核对 ELF 架构。
 
 ```sh

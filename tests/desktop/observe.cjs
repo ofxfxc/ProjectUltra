@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const { setTimeout: tick } = require('node:timers/promises')
 const mode = process.env.ULTRA_TEST_CASE
 const out = process.env.ULTRA_TEST_RESULT
-assert.ok(out && ['first', 'resume'].includes(mode))
+assert.ok(out && ['early', 'first', 'resume'].includes(mode))
 app.setPath('appData', out)
 function fail(e) {
   console.error(e.stack || e)
@@ -18,6 +18,24 @@ setTimeout(() => fail(Error('No result before timeout')), 65_000).unref()
 app.on('browser-window-created', (_, window) => {
   const c = window.webContents,
     ses = c.session
+  if (mode === 'early') {
+    const order = []
+    c.once('did-finish-load', () => order.push('load'))
+    window.once('ready-to-show', () => order.push('paint'))
+    window.once('show', () => {
+      order.push('show')
+      assert.equal(order.length, 3)
+      assert.ok(order.includes('paint') && order.includes('load'))
+      setImmediate(() => window.close())
+    })
+    window.once('closed', () => {
+      order.push('closed')
+      assert.deepEqual(order.slice(-2), ['show', 'closed'])
+      writeFileSync(join(out, mode + '.json'), JSON.stringify({ mode, completed: true, order }))
+      console.log('PASS', mode, order)
+    })
+    return
+  }
   const messages = []
   c.on('console-message', (msg) => {
     if (msg.level === 'error' || msg.level === 'warning') messages.push(msg.message?.slice(0, 180))
