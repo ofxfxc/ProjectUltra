@@ -5,6 +5,7 @@ import type { Player } from 'project-ultra/player'
 export function mountCredits(p: Player) {
   const open = document.querySelector<HTMLButtonElement>('#about')!
   const page = document.querySelector<HTMLDialogElement>('#credits')!
+  const versions = Array.from(page.querySelectorAll<HTMLElement>('#bylines pre'))
   let resume = false
   open.onclick = () => {
     if (page.open) return
@@ -28,6 +29,8 @@ export function mountCredits(p: Player) {
   )
   return () => {
     const title = p.i18n.t('aboutTitle')
+    const active = versions.find((box) => box.lang === p.i18n.locale) ?? versions[0]
+    for (const box of versions) box.hidden = box !== active
     open.title = title
     open.setAttribute('aria-label', title)
   }

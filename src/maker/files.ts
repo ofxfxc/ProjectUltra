@@ -338,6 +338,11 @@ export function preparePage(d: Draft, kit: Kit, plugins: readonly PluginSource[]
   const raw = JSON.stringify(data).replaceAll('<', '\\u003c')
   const rows = inventory(data, kit, plugins)
   const acknowledgements = credits(data, rows)
+  const alternatives = data.multilingual
+    ? languages
+        .filter((tag) => tag !== data.locale)
+        .map((tag) => [tag, credits(data, rows, tag)] as const)
+    : []
   const escaped = (text: string) =>
     text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const title = escaped(data.lines[data.locale].title)
@@ -351,7 +356,12 @@ export function preparePage(d: Draft, kit: Kit, plugins: readonly PluginSource[]
     )
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>')
     .replace('<!-- CREDITS -->', () => escaped(acknowledgements))
-  return { data, html, rows, acknowledgements }
+    .replace('<!-- TRANSLATED -->', () =>
+      alternatives
+        .map(([tag, text]) => '<pre lang="' + tag + '" hidden>' + escaped(text) + '</pre>')
+        .join(''),
+    )
+  return { data, html, rows, acknowledgements, alternatives }
 }
 
 /** @brief 独立网页与发行 ZIP 使用同一套内容筛选和脚本处理。 */
@@ -371,8 +381,9 @@ export function draftText(d: Draft): string {
 
 /** @brief 独立工程包含所选语言的剧本、实际引擎、离线字库、预制 HTML 和构建脚本。 */
 export function gameArchive(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
-  const { data, html, acknowledgements } = preparePage(d, kit, plugins)
+  const { data, html, acknowledgements, alternatives } = preparePage(d, kit, plugins)
   const files = sourceFiles(data, kit, acknowledgements)
+  for (const [tag, text] of alternatives) files['CREDITS.' + tag + '.txt'] = strToU8(text)
   files['vendor/' + kit.library] = bytes(kit.tgz)
   files['vendor/pixel.woff2'] = bytes(kit.font)
   files['src/draft.json'] = strToU8(draftText(data))

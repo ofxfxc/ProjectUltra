@@ -7,9 +7,9 @@ export const display = (raw: string) =>
   raw.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').trim()
 
 /** @brief 只打印作品明确选择的公开信息。署名、权利归属和第三方许可分别处理。 */
-export function credits(d: Draft, rows: Entry[]) {
-  const t = publishing(d.locale)
-  const lines = [display(d.lines[d.locale].title)]
+export function credits(d: Draft, rows: Entry[], locale = d.locale) {
+  const t = publishing(locale)
+  const lines = [display(d.lines[locale].title)]
   const info = d.imprint
   if (info?.version) lines.push(t('release.version') + ' ' + info.version)
   if (info?.byline) lines.push(info.byline)

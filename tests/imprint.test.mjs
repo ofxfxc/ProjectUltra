@@ -17,7 +17,8 @@ const kit = {
   tgz: btoa('test'),
   font: btoa('abc'),
   files: {
-    'src/page.html': '<title>Demo</title><!-- NOTICES --><!-- SCRIPT -->',
+    'src/page.html':
+      '<title>Demo</title><!-- NOTICES --><pre><!-- CREDITS --></pre><!-- TRANSLATED --><!-- SCRIPT -->',
     'vendor/NOTICES.txt': 'OFL, MIT',
     LICENSE: 'MIT License',
     'package.json': JSON.stringify({ ...root, private: true, scripts: { build: 'build' } }),
@@ -88,4 +89,22 @@ test('拒绝路径、显示控制符、异常长度及 npm 不接受的版本', 
   }))
     for (const value of v)
       assert.throws(() => readDraft({ ...d, imprint: { [k]: value } }), new RegExp('imprint.' + k))
+})
+
+test('只有被选择的语言进入游戏署名和工程。切换栏目不改写作者的原文或生成 HTML 节点', () => {
+  const d = {
+    ...fresh('zh-CN'),
+    imprint: { ...imprint, notice: 'A & B </pre><img>\n鸣谢' },
+    multilingual: true,
+  }
+  d.lines.en.title = 'Extra game name'
+  const source = unzipSync(gameArchive(d, kit))
+  const text = (key) => strFromU8(source[key])
+  assert.ok(text('CREDITS.en.txt').includes('Engine and player'))
+  assert.ok(text('CREDITS.ja.txt').includes('エンジンとプレイヤー'))
+  assert.ok(text('index.html').includes('A &amp; B &lt;/pre&gt;&lt;img&gt;'))
+  assert.ok(!text('index.html').includes('<img>'))
+  const single = unzipSync(gameArchive({ ...d, multilingual: false }, kit))
+  assert.ok(!single['CREDITS.en.txt'] && !single['CREDITS.ja.txt'])
+  assert.ok(!strFromU8(single['index.html']).includes('Extra game name'))
 })

@@ -26,6 +26,7 @@ function mount(player: Player) {
   const credits = mountCredits(player)
   function localize() {
     tr.use(language.value)
+    notice.textContent = ''
     document.documentElement.lang = tr.locale
     document.title = tr.t('title')
     document

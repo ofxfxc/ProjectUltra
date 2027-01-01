@@ -58,15 +58,23 @@ async function bundle(modules) {
   const template = await readFile('src/page.html', 'utf8')
   const font = await readFile('vendor/pixel.woff2', 'base64')
   const notices = await readFile('vendor/NOTICES.txt', 'utf8')
-  const credits = await readFile('CREDITS.txt', 'utf8').catch((error) => {
-    if (error.code === 'ENOENT') return ''
-    throw error
-  })
+  const optional = (name) =>
+    readFile(name, 'utf8').catch((error) => {
+      if (error.code === 'ENOENT') return ''
+      throw error
+    })
   const escaped = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const credits = await optional('CREDITS.txt')
+  const languages = []
+  for (const lang of ['zh-CN', 'en', 'ja']) {
+    const notes = await optional('CREDITS.' + lang + '.txt')
+    if (notes) languages.push('<pre lang="' + lang + '" hidden>' + escaped(notes) + '</pre>')
+  }
   const html = template
     .replace('ULTRA_FONT', () => font)
     .replace('<!-- NOTICES -->', () => escaped(notices))
     .replace('<!-- CREDITS -->', () => escaped(credits))
+    .replace('<!-- TRANSLATED -->', () => languages.join(''))
     .replace('<!-- SCRIPT -->', () => tag + script)
   return { html, metafile: source.metafile }
 }
