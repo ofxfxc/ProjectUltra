@@ -4,8 +4,44 @@ import { nextInputStep } from './input-step.mjs'
 import { downloadSave, portable } from './transfer-browser.mjs'
 import { importFile } from '../src/maker/files.ts'
 
+/** @brief 用同一份三语范例核对中文合成输入、撤销与相邻波次。 */
+async function waveTitles(p) {
+  await p.click('[data-tab=waves]')
+  await p.selectOption('#wave', '0')
+  const label = () => p.textContent('#wave option:checked')
+  const name = () => p.inputValue('#wave-name')
+  assert.equal(await name(), '扣子排成行')
+  await p.focus('#wave-name')
+  await p.locator('#wave-name').evaluate((field) => {
+    field.dispatchEvent(new CompositionEvent('compositionstart'))
+    field.value = 'kou'
+    field.dispatchEvent(new InputEvent('input', { isComposing: true }))
+  })
+  assert.equal(await label(), '1 · 扣子排成行')
+  await p.locator('#wave-name').evaluate((field) => {
+    field.value = '扣眼'
+    field.dispatchEvent(new CompositionEvent('compositionend', { data: field.value }))
+  })
+  assert.equal(await label(), '1 · 扣眼')
+  await p.click('#undo')
+  assert.equal(await name(), '扣子排成行')
+  await p.fill('#wave-name', '胜\u202e利')
+  assert.ok(await p.locator('#wave-name').evaluate((f) => !f.validity.valid))
+  await p.locator('#wave-name').blur()
+  assert.equal(await name(), '扣子排成行')
+  await p.selectOption('#wave', '1')
+  assert.equal(await name(), '绕指线')
+  await p.selectOption('#lang', 'en')
+  assert.equal(await name(), 'Round My Finger')
+  await p.selectOption('#wave', '0')
+  assert.equal(await name(), 'Buttons in a Row')
+  await p.selectOption('#lang', 'zh-CN')
+  await p.click('[data-tab=story]')
+}
+
 /** @brief 通过发布窗口修改三语副标题与动画，不修改剧本原语言，也不使用编辑器的游戏存档。 */
 export async function authorOpening(p) {
+  await waveTitles(p)
   await p.click('#export')
   await p.click('#opening-panel summary')
   const check = async (v) => p.setChecked('#opening-enable', v)
