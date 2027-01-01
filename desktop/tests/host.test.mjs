@@ -178,7 +178,7 @@ test('the native window stays hidden until document load and first paint in eith
   }
 })
 
-test('a canceled load only suppresses errors after destruction and never presents a failed page', async () => {
+test('a failed load on an open window reports errors and never presents a failed page', async () => {
   const stage = new EventEmitter()
   let gone = false
   stage.isDestroyed = () => gone
@@ -196,4 +196,25 @@ test('a canceled load only suppresses errors after destruction and never present
   gone = true
   stage.emit('ready-to-show')
   assert.equal(stage.listenerCount('ready-to-show'), 0)
+})
+
+test('closing a hidden window can cancel navigation before Electron destroys the window', async () => {
+  for (const place of ['before paint', 'after paint', 'after load', 'prevented']) {
+    const stage = new EventEmitter()
+    const close = () => stage.emit('close', { defaultPrevented: place === 'prevented' })
+    stage.isDestroyed = () => false
+    stage.show = () => assert.fail('unexpected reveal')
+    stage.loadURL = async () => {
+      if (place === 'after load') return
+      if (place === 'after paint') stage.emit('ready-to-show')
+      close()
+      throw Error('ERR_ABORTED')
+    }
+    if (place === 'prevented') await assert.rejects(present(stage, entry), /ERR_ABORTED/)
+    else await present(stage, entry)
+    if (place === 'after load') close()
+    assert.equal(stage.listenerCount('ready-to-show'), 0)
+    assert.equal(stage.listenerCount('close'), 0)
+    stage.emit('ready-to-show')
+  }
 })

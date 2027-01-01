@@ -1,22 +1,38 @@
-/** @file 窗口可能在文档完成加载之前已经有首帧。用户一看到窗口就应该能安全关闭。 */
-import type { BrowserWindow } from 'electron'
+/** @file 窗口可能在文档加载前就有首帧。启动中收到系统关闭时，取消导航可能先于窗口销毁。 */
+import type { BrowserWindow, Event } from 'electron'
 
-/** @brief 等待首帧和文档两者就绪再展示。窗口销毁后不再继续，仍然打开的页面加载错误向上抛出。 */
+/** @brief 只有首帧和文档都就绪才展示。主动关闭时不报告启动失败，仍打开的窗口继续报告加载错误。 */
 export async function present(stage: BrowserWindow, url: string) {
   let loaded = false
   let painted = false
+  let closing = false
+  function detach() {
+    stage.off('close', cancel)
+    stage.off('ready-to-show', ready)
+  }
+  function cancel(event: Event) {
+    if (event.defaultPrevented) return
+    closing = true
+    detach()
+  }
+  function reveal() {
+    if (!loaded || !painted || closing) return
+    detach()
+    if (!stage.isDestroyed()) stage.show()
+  }
   function ready() {
     painted = true
-    if (loaded && !stage.isDestroyed()) stage.show()
+    reveal()
   }
+  stage.on('close', cancel)
   stage.once('ready-to-show', ready)
   try {
     await stage.loadURL(url)
   } catch (error) {
-    stage.off('ready-to-show', ready)
-    if (!stage.isDestroyed()) throw error
+    detach()
+    if (!closing && !stage.isDestroyed()) throw error
     return
   }
   loaded = true
-  if (painted && !stage.isDestroyed()) stage.show()
+  reveal()
 }
