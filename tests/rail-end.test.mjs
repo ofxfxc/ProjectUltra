@@ -1,11 +1,11 @@
 /** @file 从等车、检票一路到片尾。播放和跳过都由正式剧情时钟执行，进度只写入一次。 */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { StoryUI } from '../src/player/story.ts'
+import { watchScene } from './watch-scene.mjs'
 import { inspect, peace, round, at, magic, leave } from './rail-combat.mjs'
 import { visible, score } from './rail.mjs'
 import { tick, move, use, reload, tap, say, has, eye } from './walk.mjs'
-import { off, attack, defend } from './one-act.mjs'
+import { attack, defend } from './one-act.mjs'
 
 function arrive(g) {
   assert.equal(g.world.nearby?.id, 'prop-nine')
@@ -29,25 +29,7 @@ function signal(g, pick) {
 }
 const lit = (g) => has(g, 'I')
 function movie(g, skip) {
-  const notes = []
-  const ui = new StoryUI(
-    {
-      save() {},
-      restore() {},
-      measureText(value) {
-        return { width: value.length * 9 }
-      },
-    },
-    {},
-  )
-  const next = (key) => ui.step(g, 1 / 60, off, key ? new Set([key]) : off)
-  g.scope.on('scene:cue', ({ data }) => notes.push(data.cue))
-  next()
-  assert.ok(ui.playing)
-  if (skip) next('back')
-  for (let i = 0; i < 660 && ui.playing; i++) next()
-  assert.equal(ui.playing, false)
-  assert.ok(g.world.dialogue)
+  const { notes, next } = watchScene(g, skip)
   assert.equal(has(g, 'P'), false)
   assert.equal(lit(g), false)
   next('ok')

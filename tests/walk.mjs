@@ -1,4 +1,5 @@
 /** @file 多房间剧本试玩。保存时通过真实存档编解码，交互时只向当前焦点发出一次确定。 */
+import { styles } from '../src/player/index.ts'
 import assert from 'node:assert/strict'
 import { Game, worldCamera } from '../src/engine/index.ts'
 import { makeGame } from '../src/maker/project/game.ts'
@@ -52,3 +53,11 @@ function loadDraft(d) {
 }
 
 export { tap, has, reload, eye, tick, move, say, use, loadDraft }
+
+export const visible = (g, id) => g.world.npcs.find((n) => n.id === 'prop-' + id)
+/** @brief 请求与演出页相同的运行时配乐。 */
+export function score(game) {
+  const battle = game.battle,
+    scene = battle ? 'battle' : 'world'
+  return styles.score.resolve(game.events, { track: scene }, { game, battle, scene }).track
+}

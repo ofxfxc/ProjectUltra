@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict'
 import { ride } from './rail.mjs'
 import { move, use, tick, tap, has } from './walk.mjs'
-import { act, spare, defend, ok, off } from './one-act.mjs'
+import { act, spare, defend } from './one-act.mjs'
+
+import { round, at } from './crew-turn.mjs'
+export { round, at, magic } from './crew-turn.mjs'
 
 export function inspect(tag = 'zh-CN', wait = true) {
   const g = ride(tag, wait)
@@ -11,22 +14,6 @@ export function inspect(tag = 'zh-CN', wait = true) {
   assert.equal(use(g, 'brake').length, 6)
   assert.equal(g.battle.stage, 'command')
   return g
-}
-export const at = (cmd, target = 1) => ({ ...cmd, target })
-export const magic = (index, target = 0) => ({ kind: 'magic', index, target })
-
-export function round(g, ...actions) {
-  const b = g.battle
-  for (const a of actions) assert.ok(b.submit(a), JSON.stringify(a))
-  const modes = new Set()
-  for (let j = 0; j < 1500 && !b.finished && b.stage !== 'command'; j++) {
-    if (b.stage === 'wave') modes.add(b.arena.mode)
-    if (b.stage === 'timing') g.step(b.timing.next.at - b.timing.time, off, ok)
-    else
-      g.step(1 / 60, b.arena?.mode === 'shot' ? ok : off, ['log', 'speech'].includes(b.stage) ? ok : off)
-  }
-  assert.ok(b.finished || b.stage === 'command', b.stage)
-  return [...modes]
 }
 export function leave(g) {
   for (let i = 0; i < 240 && g.battle; i++) tap(g)
