@@ -1,6 +1,20 @@
 # ProjectUltra · 一幕剧场
 
-解压后打开 `index.html`。方向键移动，Z 交谈和确认，X 快进和返回，C 看背包。先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。两次请选同一个目标。多人编队可以对剩余演员重复这两轮。自编剧本的条件和消耗可能不同。也可以选择攻击，观察不同结局。
+本目录是游戏的可编辑工程。双击 `index.html` 就能玩。方向键移动，按 Z 交谈和确认，X 快进和返回，C 打开背包。标题左侧的「i」在游戏内显示署名、引擎和字体许可。
+
+### 先认清要发的文件
+
+只玩游戏就发单页。工程里还有可读的剧本、素材和源文件。平台若要求 ZIP，用创作页的「网页上传包」，让 `index.html` 位于根目录。单页也能被重新读取，请把合同、证件和未发表材料留在私有档案。
+
+- `CREDITS.txt` 是主语言公开署名。其他发布语言使用 `CREDITS.en.txt` 等同名译本。手动修改工程后也要更新相应文本并重建。直接改游戏里的署名，建议在创作页「导出 → 作品信息与署名」完成。
+- `LICENSE-ProjectUltra.txt` 是引擎与模板许可。`vendor/NOTICES.txt` 包含引擎与字体声明。请保留适用的声明。你新增的剧情、素材、插件和翻译由各自权利人决定许可，改工程名不会改变权利归属。发行前参看[权属与登记](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/PUBLISHING.md)。
+- 改作品版本时同步更新 `package.json` 和 `package-lock.json` 的根工程版本。不要为此修改存档编号。换一款独立游戏时再分配新编号。
+
+### 范例路线
+
+《少了一寸的影子》从灯芯裁缝铺出发。先和伞下的一寸说话。在左下拿红线，向店主打听一寸，再选加工，做一枚活扣给栎装备。也可以直接去右上的纸样间，调查断桥前的踏板。战斗中先拉住卷先生的线头、与小裁比剪刀，然后打活结、剪线尾，最后分别饶恕。上天台后试试把伞交给一寸。详见[短篇创作课](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/STITCH.md)。
+
+在初始的两人剧本中，先跟向导说话，选左边的选项。第一轮由主角用第一项行动，队友防御。第二轮由主角用第二项行动，队友饶恕。两次请选同一个目标。自编剧本的条件和消耗可能不同。
 
 《多出来的一站》里，到左侧车门按 Z。选择等人，看两名队友分头行动，再上车调查尾厢中央的拉闸。第一轮铃羽对整点先生「对表」，铆钉对剪票燕「修票钳」，微光防御。第二轮两人继续各自的行动，第三轮分别饶恕。再按 Z 下车，调查时钟下方的信号杆。人物路线见 `src/movement.ts`，条件布景见 `src/backdrop.ts`，战后事件见 `src/battle-signals.ts`。
 
@@ -47,6 +61,12 @@ npm run dev
 
 ## English
 
+Open `index.html` to play. Click the “i” next to the title to see credits and license notices. Share the page or the web upload ZIP with players. The editable project includes source and assets. Keep private records elsewhere.
+
+`CREDITS.txt` is the primary public credit list. Update translations such as `CREDITS.en.txt` and rebuild when editing by hand. Keep the engine and template license in `LICENSE-ProjectUltra.txt` and the notices in `vendor/NOTICES.txt`. The authors of your additional work decide its licensing. Check each component and region separately. A new version can keep the same save ID.
+
+In A Stitch Short, speak to the shadow under the umbrella. Take the red thread, ask Tuft about Inch and craft the clasp for Roan. Or use the plate by the gap upstairs. Hold the thread and play scissors, then tie a slipknot and snip the tail. Spare each tailor. At dawn, see who wants the umbrella.
+
 In One Stop Further, go left to the train door, press Z and wait for Wick. Board when he arrives. Pull the brake in the middle of the rear car. Have Pip act on Mr. Sharp and Rivet on Snips for two turns, then spare both. Press Z at the door and check the signal under the clock. Edit routes in `src/movement.ts`, layers in `src/backdrop.ts` and battle events in `src/battle-signals.ts`.
 
 In Whalelight Fair, walk right and press Z at the ticket booth. Visit the stall next. See `src/mix.ts` for conditional music, `src/blocking.ts` for positions during a wave and `src/circuit.ts` for links to the map.
@@ -72,6 +92,12 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+`index.html` を開くと遊べます。題名の左にある「i」でクレジットと利用条件を確認できます。プレイヤーには HTML または Web 公開用 ZIP を渡します。編集用プロジェクトにはコードと素材も含まれます。契約書などは別に保管してください。
+
+手作業で変更した場合は `CREDITS.txt` と `CREDITS.ja.txt` などの翻訳を更新し、ビルドし直してください。`LICENSE-ProjectUltra.txt` はエンジンと雛形に適用されます。`vendor/NOTICES.txt` の表示を残し、追加した物語・素材・プラグインの権利は個別に確認しましょう。更新時にはセーブ ID を維持できます。
+
+『影をひと縫い』では、まず傘の下のイッスンに話しかけます。左下で赤い糸を拾い、モコさんにイッスンの話を聞いて留め具を加工し、ロアンに装備します。上の階で足場の手前の踏み板を使っても渡れます。まず糸を持ち、チョキを出します。次にほどける結びと糸切りを選び、二人とも逃がしたら屋上へ。
 
 『もうひと駅』では左の扉で Z を押し、灯のおじさんを待ちます。乗車後は車両中央のブレーキを調べましょう。リンは時報さんに、リベットは切符ツバメに二回ずつ行動してから、二人を逃がします。降りたら時計の下の信号機へ。移動経路は `src/movement.ts`、背景は `src/backdrop.ts`、戦闘イベントは `src/battle-signals.ts` にあります。
 
