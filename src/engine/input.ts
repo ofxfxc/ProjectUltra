@@ -213,8 +213,27 @@ export class Input {
       },
       { signal },
     )
+    // 部分浏览器的兼容鼠标、键盘和辅助技术会直接激活按钮，没有前置 pointerdown。
+    // 按下已提交一次的指针操作，其后合成的 click 不再提交。
+    let paired = false
     const release = (event: PointerEvent) => this.release(`pointer:${event.pointerId}`)
-    button.addEventListener('pointerup', release, { signal })
+    button.addEventListener(
+      'pointerup',
+      (event) => {
+        paired = event.button === 0
+        release(event)
+      },
+      { signal },
+    )
+    button.addEventListener(
+      'click',
+      (event) => {
+        const skip = paired && event.detail !== 0
+        paired = false
+        if (!skip) this.tap(action)
+      },
+      { signal },
+    )
     button.addEventListener('pointercancel', release, { signal })
     button.addEventListener('lostpointercapture', release, { signal })
   }

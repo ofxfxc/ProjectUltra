@@ -83,7 +83,7 @@ test('连续重开联合练习时从新战斗准备，不把上一轮选令、�
   assert.equal(practice.index, 0)
 })
 
-test('房间、插件可乱序解绑键位，切换时不会卡键或影响同时按下的其他来源', (t) => {
+function inputHost(t) {
   const view = new EventTarget()
   for (const [key, value] of Object.entries({
     window: view,
@@ -96,6 +96,46 @@ test('房间、插件可乱序解绑键位，切换时不会卡键或影响同�
     )
     Object.defineProperty(globalThis, key, { value, configurable: true })
   }
+  return view
+}
+
+test('按钮同时支持持续按住、浏览器单独点击和键盘激活，兼容点击不重复发射', (t) => {
+  inputHost(t)
+  let taps = 0
+  const input = new Input(() => taps++)
+  const node = new EventTarget()
+  node.setPointerCapture = () => {}
+  input.bindButton(node, 'ok')
+  const fire = (name, detail = 1) =>
+    node.dispatchEvent(
+      Object.assign(new Event(name, { cancelable: true }), { button: 0, pointerId: 2, detail }),
+    )
+  fire('pointerdown')
+  assert.deepEqual(input.held, keys('ok'))
+  input.endStep()
+  fire('pointerup')
+  fire('lostpointercapture')
+  fire('click')
+  assert.deepEqual(input.held, none)
+  assert.deepEqual(input.pressed, none)
+  assert.equal(taps, 1)
+  fire('click')
+  assert.deepEqual(input.pressed, keys('ok'))
+  input.endStep()
+  fire('click', 0)
+  assert.deepEqual(input.pressed, keys('ok'))
+  assert.equal(taps, 3)
+  input.suspend(true)
+  fire('click')
+  assert.deepEqual(input.pressed, none)
+  input.suspend(false)
+  input.dispose()
+  fire('click')
+  assert.equal(taps, 3)
+})
+
+test('房间、插件可乱序解绑键位，切换时不会卡键或影响同时按下的其他来源', (t) => {
+  const view = inputHost(t)
   const input = new Input(() => {})
   const down = (code, props = {}) =>
     view.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { code, ...props }))
