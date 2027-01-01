@@ -94,39 +94,42 @@
   border-top: 1px solid var(--edge);
   padding-top: 12px;
 }
-#piece-gates,
-#piece-tests {
+:is(#piece-gates, #act-flags),
+:is(#piece-tests, #act-tests) {
   min-width: 0;
   display: grid;
   gap: 6px;
 }
-#piece-tests:empty {
+:is(#piece-tests, #act-tests):empty {
   display: none;
 }
-#piece-gates > div:first-child {
+:is(#piece-gates, #act-flags) > div:first-child {
   display: flex;
   min-width: 0;
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
 }
-#piece-gates > div:first-child span {
+:is(#piece-gates, #act-flags) > div:first-child span {
   color: var(--dim);
   margin-right: auto;
 }
-#piece-mode {
+:is(#piece-mode, #act-mode) {
   max-width: 50%;
   width: auto;
 }
-#piece-tests > div {
+:is(#piece-tests, #act-tests) > div {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(70px, 1fr) 34px;
   gap: 5px;
 }
-#piece-tests select,
-#piece-tests button {
+:is(#piece-tests, #act-tests) select,
+:is(#piece-tests, #act-tests) button {
   min-width: 0;
   padding-inline: 5px;
+}
+#act-tests:empty + small {
+  display: none;
 }
 #piece-fields .pair {
   gap: 10px;

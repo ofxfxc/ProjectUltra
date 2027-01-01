@@ -44,6 +44,18 @@
         <span data-t="actBook.requires"></span>
         <select id="act-requires"></select>
       </label>
+      <div id="act-flags">
+        <div>
+          <span data-t="actBook.story"></span>
+          <select id="act-mode" data-hint="actBook.story">
+            <option value="all" data-t="talk.all"></option>
+            <option value="any" data-t="talk.any"></option>
+          </select>
+          <button type="button" id="act-condition" data-t="talk.plus"></button>
+        </div>
+        <div id="act-tests"></div>
+        <small data-t="actBook.storyRule"></small>
+      </div>
       <div id="act-gate" class="sheet" hidden>
         <label class="line-check">
           <input id="act-grey" type="checkbox" />

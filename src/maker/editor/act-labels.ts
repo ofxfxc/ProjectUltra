@@ -1,5 +1,11 @@
 /** @file 行动与效果编辑里的文字也用于发布检查。 */
 export const actLabels = {
+  'actBook.story': ['剧情标记', 'Story flags', '物語のフラグ'],
+  'actBook.storyRule': [
+    '如果还选了状态，状态和标记都必须满足。',
+    'A required status must also match.',
+    '状態条件を指定した場合は、両方が必要です。',
+  ],
   'actBook.statusShort': ['状态', 'Status', '状態'],
   'actBook.title': ['行动与状态', 'ACTs and statuses', 'こうどうと状態'],
   'actBook.meet': [
@@ -51,7 +57,7 @@ export const actLabels = {
   'actBook.fatigue': ['疲劳 +%', 'Fatigue +%', '疲労 +%'],
   'actBook.damage': ['对手受伤', 'Enemy damage', '相手にダメージ'],
   'actBook.heal': ['全队恢复', 'Heal party', '味方全員を回復'],
-  'actBook.requires': ['使用条件', 'Available when', '使用条件'],
+  'actBook.requires': ['对手状态', 'Enemy status', '相手の状態'],
   'actBook.has': ['拥有', 'Has', 'あり'],
   'actBook.absent': ['没有', 'Missing', 'なし'],
   'actBook.grey': ['保留灰色选项并说明原因', 'Keep a disabled option with a hint', '選べない理由を表示'],

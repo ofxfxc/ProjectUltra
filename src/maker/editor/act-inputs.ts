@@ -1,6 +1,7 @@
 /** @file 行动与状态的输入控件。稳定 DOM 节点保留焦点，数值只在合法时进入撤销记录。 */
 import {
   actText,
+  maxActFlags,
   actRanges,
   statusRanges,
   participants,
@@ -10,6 +11,7 @@ import {
   type ActSpec,
   type StatusSpec,
 } from '../project/act-set.ts'
+import { flagFields } from './flag-fields.ts'
 import { performers } from './performers.ts'
 import { emptyWords } from '../project/speech.ts'
 import type { Translation } from '../project/schema.ts'
@@ -142,7 +144,7 @@ export function actInputs(s: Session, edit: Modify<ActSpec>) {
       if (n) row.requires = { status: Math.abs(n), ...(n < 0 && { absent: true as const }) }
       else {
         delete row.requires
-        delete row.lockedHint
+        if (!row.tests?.length) delete row.lockedHint
       }
     })
   grey.onchange = () =>
@@ -182,7 +184,13 @@ export function actInputs(s: Session, edit: Modify<ActSpec>) {
     needs.value = item.requires ? String(item.requires.status * (item.requires.absent ? -1 : 1)) : ''
     needs.parentElement!.hidden = el('act-effects').hidden = !states.length
     el('act-create-state').hidden = !!states.length
-    el('act-gate').hidden = !item.requires
+    flagFields(s, 'act', item, maxActFlags, (op) =>
+      edit((row) => {
+        op(row)
+        if (!row.requires && !row.tests?.length) delete row.lockedHint
+      }),
+    )
+    el('act-gate').hidden = !item.requires && !item.tests?.length
     grey.checked = !!item.lockedHint
     el('act-locked').hidden = !grey.checked
     for (const draw of changes) draw(item, states, caption)

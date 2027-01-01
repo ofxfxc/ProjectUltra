@@ -1,4 +1,4 @@
-/** @file 物件、对白、选项共用的标记编辑器。写入和撤销归各自的编辑会话管理。 */
+/** @file 物件、对白、选项和战斗行动共用的标记编辑器。写入和撤销归各自的编辑会话管理。 */
 import { patchKeys, type PatchKey } from '../project/ground.ts'
 import type { FlagFilter } from '../project/flags.ts'
 import { channels } from '../project/signals.ts'
@@ -12,7 +12,7 @@ function flagName(s: Session, key: PatchKey) {
 /** @brief 不同的条件可以读取相同标记，便于临时比较两条路径。不自动替作者合并或取反。 */
 export function flagFields(
   s: Session,
-  prefix: 'talk' | 'piece',
+  prefix: 'talk' | 'piece' | 'act',
   entry: FlagFilter,
   limit: number,
   act: (change: (d: FlagFilter) => void) => void,
