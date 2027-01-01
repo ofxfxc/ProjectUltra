@@ -24,6 +24,8 @@ export interface TitleContext {
   time: number
   page: number
   pages: number
+  /** @brief 一组存档含多屏扩展命令时，另列该组在所有存档中的位置。 */
+  group?: { page: number; pages: number }
   file?: CheckpointInfo
   subtitle?: string
   version?: string
@@ -68,7 +70,6 @@ export function titleLayout(ctx: TitleContext, style: TitleStyle = {}): TitleLay
   const center = !root || style.side === 'center'
   const width = center ? 490 : 354
   const x = center ? (768 - width) / 2 : style.side === 'right' ? 768 - 44 - width : 44
-  const adjust = panel.page === titlePages.options
   const first = Math.floor(Math.max(0, panel.index) / titleRows) * titleRows
   const count = Math.min(titleRows, panel.items.length - first)
   const top = 156 + (count < 4 && !root ? (titleRows - count) * 14 : 0)
@@ -77,7 +78,7 @@ export function titleLayout(ctx: TitleContext, style: TitleStyle = {}): TitleLay
     const index = first + i
     const key = panel.items[index].key
     const box = { x, y: top + i * 48, w: width, h: 46 }
-    const buttons = adjust && ['language', 'music', 'effects', 'voice'].includes(key)
+    const buttons = panel.items[index].adjustable
     rows.push({
       key,
       index,

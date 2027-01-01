@@ -156,3 +156,71 @@ test('标题预览不安装输入或替换活动。可任意采样时间，关�
   assert.equal(topActivity(game.events), active)
   assert.deepEqual(draws, [2, 0.5])
 })
+
+test('扩展文件页的第二屏可用指针翻到。反向跨组只触发目标行，调节不会意外翻页', (t) => {
+  const { game, active, input } = setup(t, 'load')
+  const focus = [],
+    acts = []
+  game.scope.on('panel:focus', (e) => focus.push(e.target))
+  game.panels.patch((base, { page }) =>
+    page !== 'user:title/files'
+      ? base
+      : {
+          ...base,
+          items: [
+            ...base.items,
+            { key: 'share', label: '投递', accept: () => acts.push('plain') },
+            {
+              key: 'speed',
+              label: '速度',
+              meta: '1×',
+              adjustable: true,
+              accept: ({ step }) => acts.push(step),
+            },
+          ],
+        },
+  )
+  const key = () => {
+    const v = titlePanel(active)
+    return v.items[v.index].key
+  }
+  assert.equal(key(), 'file/0')
+  input('ok', { x: 700, y: 391 })
+  assert.equal(key(), 'speed')
+  input('left')
+  input('ok', { x: 606, y: 216 })
+  assert.deepEqual(acts, [-1, 1])
+  input('ok', { x: 700, y: 391 })
+  assert.equal(key(), 'file/3')
+  input('left')
+  assert.equal(key(), 'speed')
+  input('ok', { x: 580, y: 391 })
+  assert.equal(key(), 'file/0')
+  assert.deepEqual(focus, ['speed', 'file/3', 'speed', 'file/0'])
+})
+test('设置插件可增设普通按钮。箭头用于翻页，只有确认才能执行普通按钮', (t) => {
+  const { game, active, input } = setup(t)
+  const acts = []
+  game.panels.patch((base, { page }) =>
+    page !== 'user:title/options'
+      ? base
+      : {
+          ...base,
+          items: [
+            ...base.items,
+            ...['a', 'b', 'c'].map((key) => ({ key, label: key, accept: () => acts.push(key) })),
+          ],
+        },
+  )
+  input('down')
+  input('down')
+  input('ok')
+  input('ok', { x: 700, y: 388 })
+  assert.equal(titlePanel(active).index, 4)
+  input('right')
+  assert.deepEqual(acts, [])
+  assert.equal(titlePanel(active).index, 0)
+  input('up')
+  input('ok')
+  assert.deepEqual(acts, ['c'])
+})

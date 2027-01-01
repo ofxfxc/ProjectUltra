@@ -52,7 +52,6 @@ export class TitleMenu {
   private slot = 0
   private cache = new Map<number, CheckpointInfo>()
   private target?: number
-  private direction = 0
   constructor(g: Game, host: TitleActions, owner: GameScope) {
     this.game = g
     this.host = host
@@ -146,8 +145,9 @@ export class TitleMenu {
         key: 'language',
         label: '@title.language',
         meta: literal(languages[at].label),
-        accept: () =>
-          language(languages[(at + (this.direction || 1) + languages.length) % languages.length].id),
+        adjustable: true,
+        accept: ({ step = 1 }) =>
+          language(languages[(at + step + languages.length) % languages.length].id),
       })
     }
     if (profile) for (const b of channels) items.push(this.bus(profile, b))
@@ -159,9 +159,9 @@ export class TitleMenu {
       key: b,
       label: '@title.' + b,
       meta: level + '%',
-      accept: () => {
-        const delta = this.direction || 1
-        const next = level === 100 && !this.direction ? 0 : level + 10 * delta
+      adjustable: true,
+      accept: ({ step }) => {
+        const next = level === 100 && !step ? 0 : level + 10 * (step ?? 1)
         profile.volume(b, next / 100)
       },
     }
@@ -222,19 +222,19 @@ export class TitleMenu {
   }
   /** @brief 左右键和触摸按钮也通过 panel:before，不直接绕过插件修改音量或选择语言。 */
   choose(key?: string, direction = 0) {
-    this.direction = direction
-    try {
-      return this.stack.choose(key)
-    } finally {
-      this.direction = 0
-    }
+    return this.stack.choose(key, direction ? (direction < 0 ? -1 : 1) : undefined)
   }
-  turn(step: number) {
+  turn(step: number, landing: number | { lastPage: number } = 0) {
     if (this.pages <= 1) return
     const page = (Math.floor(this.slot / fileRows) + step + this.pages) % this.pages
     this.cache.clear()
     this.slot = page * fileRows
-    this.stack.move(-(this.stack.view()?.index ?? 0))
+    // 首次聚焦就落在真正可见的目标上，避免跨组时路过的命令也触发事件。
+    if (typeof landing === 'number') this.stack.seek(landing)
+    else {
+      const last = Math.max(0, (this.stack.view()?.items.length ?? 0) - 1)
+      this.stack.seek(last - (last % landing.lastPage))
+    }
   }
   back() {
     if (this.stack.depth === 1 && this.host.mode === 'start') return

@@ -52,7 +52,7 @@ function heading(v: TitleView) {
   const line = intro
     ? v.subtitle?.trim()
     : panel.page === titlePages.load
-      ? game.i18n.t('title.choose')
+      ? game.i18n.t('title.choose') + (v.group ? '   ' + (v.group.page + 1) + '/' + v.group.pages : '')
       : ''
   if (line)
     label(
@@ -91,6 +91,7 @@ function line(v: TitleRowView) {
   const show = entry.meta !== undefined
   const adjust = !!row.minus && !!row.plus
   const split = adjust ? 178 : show ? Math.min(w * 0.56, 264) : 0
+  const meta = show ? tr.resolve(entry.meta!) : ''
   const size = limit(s.size, 23, 12, 31)
   if (active) {
     c.fillStyle = '#67539136'
@@ -105,7 +106,7 @@ function line(v: TitleRowView) {
     )
   }
   label(c, tr.resolve(entry.label), x + 46, ty, w - split - 56, size, color, s.font)
-  if (show) {
+  if (show || adjust) {
     if (adjust) {
       for (const [rect, char] of [
         [row.minus!, '‹'],
@@ -122,8 +123,8 @@ function line(v: TitleRowView) {
           s.font,
           'center',
         )
-      label(c, tr.resolve(entry.meta!), x + w - 87, ty, 84, 19, color, s.font, 'center')
-    } else label(c, tr.resolve(entry.meta!), x + w - 12, ty, split - 12, 19, color, s.font, 'right')
+      label(c, meta, x + w - 87, ty, 84, 19, color, s.font, 'center')
+    } else label(c, meta, x + w - 12, ty, split - 12, 19, color, s.font, 'right')
   }
 }
 

@@ -44,15 +44,19 @@ function context(m: TitleMenu, o: TitleOptions, elapsed: number): TitleContext |
   const panel = m.stack.view()
   if (!panel) return
   const { game } = m
-  const files = panel.page === titlePages.load && m.pages > 1
+  const groups = panel.page === titlePages.load && m.pages > 1
+  const group = Math.floor(m.offset / fileRows)
+  const sections = Math.max(1, Math.ceil(panel.items.length / titleRows))
+  const files = groups && sections === 1
   return {
     game,
     panel,
     mode: m.host.mode,
     time: o.still ? 0 : elapsed,
     depth: m.stack.depth,
-    page: files ? Math.floor(m.offset / fileRows) : Math.floor(Math.max(0, panel.index) / titleRows),
-    pages: files ? m.pages : Math.max(1, Math.ceil(panel.items.length / titleRows)),
+    page: files ? group : Math.floor(Math.max(0, panel.index) / titleRows),
+    pages: files ? m.pages : sections,
+    ...(groups && !files && { group: { page: group, pages: m.pages } }),
     file: m.preview(panel.items[panel.index]?.key),
     subtitle: o.subtitle ? game.i18n.resolve(o.subtitle) : undefined,
     version: o.version,
@@ -140,6 +144,10 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
   function input({ activity: a, pressed, pointer }: ActivityInput) {
     if (waiting) return
     const s = menu.stack
+    if (!pressed.size && s.page) {
+      s.move(0)
+      return
+    }
     const v = context(menu, options, a.elapsed)
     if (!v) {
       a.finish()
@@ -163,22 +171,25 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
     if (dy) {
       if (
         panel.page === titlePages.load &&
-        v.pages > 1 &&
+        menu.pages > 1 &&
         ((dy === 1 && panel.index === panel.items.length - 1) || (dy === -1 && panel.index === 0))
       ) {
-        menu.turn(dy)
-        if (dy === -1) s.move(-1)
+        menu.turn(dy, dy === -1 ? -1 : 0)
       } else s.move(dy)
       play('move')
       return
     }
-    if (dx && panel.page !== titlePages.options) {
-      if (panel.page === titlePages.load && menu.pages > 1) menu.turn(dx)
-      else if (v.pages > 1) {
-        const next = (v.page + dx + v.pages) % v.pages
-        const to = Math.min(next * titleRows + (panel.index % titleRows), panel.items.length - 1)
-        s.move(to - panel.index)
-      } else return
+    const paging = tap === 'next' || tap === 'previous'
+    if (dx && (paging || !panel.items[panel.index]?.adjustable)) {
+      if (v.pages <= 1) return
+      const files = panel.page === titlePages.load && menu.pages > 1
+      const index = v.page + dx
+      if (files && (!v.group || index < 0 || index >= v.pages)) {
+        menu.turn(dx, dx < 0 ? { lastPage: titleRows } : 0)
+      } else {
+        const next = (index + v.pages) % v.pages
+        s.seek(next * titleRows + (panel.index % titleRows))
+      }
       play('move')
       return
     }
