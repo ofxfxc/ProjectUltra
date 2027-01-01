@@ -52,6 +52,11 @@ export function makeGame(
             : {}),
           pierSoothe: spellName(tag),
           ...lines,
+          ...Object.fromEntries(
+            draft.waves.flatMap((w, i) =>
+              w.names ? [['pattern.' + (i + 1), w.names[tag]?.trim() || lines.rain]] : [],
+            ),
+          ),
           ...remarks(draft, tag),
           ...crewLines(draft, tag),
           ...supplyLines(draft.supplies, tag),

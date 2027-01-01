@@ -63,12 +63,12 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
         return decode(asset.pixels)
       },
     })
-  d.waves.forEach(({ chart, mode }, i) => {
+  d.waves.forEach(({ chart, mode, names }, i) => {
     if (chart)
       rows.push({
         kind: 'chart',
         id: String(i + 1),
-        label: mode,
+        label: [names?.[d.locale]?.trim(), mode].filter(Boolean).join(' · '),
         credit: chart.credit,
         get data() {
           return JSON.stringify(chart)

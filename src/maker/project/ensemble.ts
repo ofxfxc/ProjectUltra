@@ -46,7 +46,7 @@ export function ensemble(draft: Draft, id = firstBattle): EncounterSpec {
     ...(row?.darkness !== undefined && { rules: { darkness: row.darkness } }),
     ...(tp === undefined ? {} : { tp }),
     menu: menuFor(d),
-    waveNames: d.waves.map(() => '@rain'),
+    waveNames: d.waves.map((w, i) => (w.names ? '@pattern.' + (i + 1) : '@rain')),
     waves: d.waves.map((w, i) => scoreWave(w, undefined, true, i)),
     enemies: cast.map(({ key, role }) => ({
       id: key,

@@ -276,6 +276,12 @@ export function issue(d: Draft):
 export function publicDraft(d: Draft) {
   const copy = readDraft(d)
   if (copy.opening?.paused) delete copy.opening
+  const released = new Set<string>(copy.multilingual ? languages : [copy.locale])
+  for (const wave of copy.waves)
+    if (wave.names) {
+      for (const tag of Object.keys(wave.names)) if (!released.has(tag)) delete wave.names[tag]
+      if (!Object.keys(wave.names).length) delete wave.names
+    }
   // 暂停中的柜台可能含尚未发表的对白和店景。先移除，再统计实际引用的图集。
   for (const shop of copy.supplies?.shops ?? []) if (shop.front?.paused) delete shop.front
   if (copy.crew) {

@@ -114,3 +114,18 @@ test('审读表同样保护公式、控制符和多行文本。原文和词条�
   }
   assert.match(strFromU8(files['README.txt']), /script.json/)
 })
+
+test('波名随公开稿选择语言。全谱分享可保留其他语言，玩家页和内部审读不泄露未发译文', async () => {
+  const d = draft()
+  d.waves[0].names = { 'zh-CN': '渡船', en: 'Secret title', ja: '隠し題', 'pt-BR': 'Oculto' }
+  const files = unzipSync(await reviewPackage(d, kit))
+  const manifest = JSON.parse(strFromU8(files['manifest.json']))
+  assert.equal(manifest.entries.find((x) => x.kind === 'chart').label, '渡船 · ' + d.waves[0].mode)
+  const html = gamePage(d, kit)
+  assert.deepEqual(importFile(html).waves[0].names, { 'zh-CN': '渡船' })
+  assert.doesNotMatch(html + strFromU8(files['script.json']), /Secret title|隠し題|Oculto/)
+  assert.equal(d.waves[0].names.ja, '隠し題')
+  d.multilingual = true
+  const published = importFile(gamePage(d, kit))
+  assert.deepEqual(published.waves[0].names, { 'zh-CN': '渡船', en: 'Secret title', ja: '隠し題' })
+})
