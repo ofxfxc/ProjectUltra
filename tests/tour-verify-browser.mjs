@@ -47,6 +47,7 @@ export async function verifyBrowser(browser) {
     }
     const { dir, failed, data } = await verify(browser, html, [other, blank, route, many], root, {
       words: true,
+      timeline: true,
     })
     assert.equal(data.html, digest(html))
     assert.equal(failed, true)
@@ -131,6 +132,39 @@ export async function verifyBrowser(browser) {
       assert.equal(await page.getAttribute('#photo', 'src'), '04/screens/001.png')
       await page.click('#close')
     }
+    assert.ok(data.timeline)
+    assert.ok(files.has('timeline.csv'))
+    await page.click('#timeline')
+    await page.waitForSelector('.entry')
+    const tally = () => page.textContent('#stats dd')
+    assert.equal(await tally(), '33')
+    assert.equal(await page.locator('#list article').count(), 4)
+    await page.selectOption('#route', '01')
+    assert.equal(await tally(), '5')
+    assert.equal(await page.getAttribute('.still', 'href'), '01/screens/001.png')
+    await page.locator('#values input').first().check()
+    await page.selectOption('#field', 'room')
+    await page.locator('#values input').first().check()
+    assert.equal(await page.locator('#active button').count(), 2)
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save')])
+    assert.equal(download.suggestedFilename(), 'timeline-room.csv')
+    const exported = await readFile(await download.path(), 'utf8')
+    assert.ok(exported.includes(data.html))
+    assert.ok(exported.includes('"01","failed"'))
+    assert.ok(!exported.includes('"02","observed"'))
+    for (const [lang, width] of [
+      ['zh-CN', 320],
+      ['en', 780],
+      ['ja', 1320],
+    ]) {
+      await page.selectOption('#lang', lang)
+      await page.setViewportSize({ width, height: 800 })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+      assert.equal(await tally(), '5')
+    }
+    await page.click('#reset')
+    assert.equal(await tally(), '33')
+    assert.equal(await page.locator('#bad').count(), 0)
     assert.deepEqual(errors, [])
     console.log('PASS 多条路线独立运行、中途停止、可见证据、浏览器离线核对、原图与三语窄屏')
   } finally {

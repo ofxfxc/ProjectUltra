@@ -43,6 +43,7 @@ export interface Results {
   html: string
   browser: string
   routes: Review[]
+  timeline?: true
 }
 
 const checked = (s: Step) => !!(s.expect || s.until)

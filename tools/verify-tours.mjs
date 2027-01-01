@@ -4,7 +4,7 @@ import { openChrome } from './chrome.mjs'
 import { attachments, attachmentOptions } from './tour/attachments.mjs'
 import { verify } from './tour/verify/build.mjs'
 const help =
-  'npm run tour:verify -- --html=game.html (--route=input.json ... | --stitch) [--words | --movie] [--out=dist]\n请只运行自己制作或完全信任的本地玩家网页。退出码 0 全部运行完毕，2 有路线中止，1 未能完成整组核对。'
+  'npm run tour:verify -- --html=game.html (--route=input.json ... | --stitch) [--words | --movie] [--timeline] [--out=dist]\n请只运行自己制作或完全信任的本地玩家网页。退出码 0 全部运行完毕，2 有路线中止，1 未能完成整组核对。'
 
 async function main() {
   const { values: v } = parseArgs({
@@ -12,6 +12,7 @@ async function main() {
       ...attachmentOptions,
       words: { type: 'boolean' },
       movie: { type: 'boolean' },
+      timeline: { type: 'boolean' },
       out: { type: 'string', default: 'dist' },
       help: { type: 'boolean', short: 'h' },
     },
@@ -23,6 +24,7 @@ async function main() {
   try {
     const { dir, failed } = await verify(browser, game, routes, v.out, {
       movie: v.movie,
+      timeline: v.timeline,
       words: v.words,
       notify({ id, index, frame, route: r }) {
         if (r)

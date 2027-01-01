@@ -12,6 +12,11 @@ const node = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => {
   return e
 }
 const data: Results = JSON.parse(byId('data').textContent!)
+if (data.timeline) {
+  const jump = byId<HTMLAnchorElement>('timeline')
+  jump.href = 'timeline.html'
+  jump.hidden = false
+}
 const routes = data.routes
 const lang = byId<HTMLSelectElement>('lang')
 const search = byId<HTMLInputElement>('search')

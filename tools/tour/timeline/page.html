@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ProjectUltra · Timeline</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <b>ProjectUltra</b>
+        <nav>
+          <a href="index.html" data-t="back"></a>
+          <a href="timeline.csv" download data-t="download"></a>
+          <select id="lang">
+            <option value="zh-CN">简体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="mast">
+        <h1 data-t="title"></h1>
+        <dl id="stats" aria-live="polite"></dl>
+      </div>
+      <div id="fields">
+        <label>
+          <span data-t="routes"></span>
+          <select id="route"></select>
+        </label>
+        <label>
+          <span data-t="group"></span>
+          <select id="field"></select>
+        </label>
+        <button id="reset" data-t="reset"></button>
+      </div>
+      <div class="stack">
+        <aside>
+          <div class="bar">
+            <h2 data-t="values"></h2>
+            <button id="clear" data-t="clear"></button>
+          </div>
+          <input id="find" type="search" maxlength="200" />
+          <div id="values"></div>
+          <p data-t="help"></p>
+        </aside>
+        <section>
+          <div id="active"></div>
+          <div class="bar">
+            <output id="page" aria-live="polite"></output>
+            <nav>
+              <button id="save" data-t="save"></button>
+              <button id="prev" data-t="prev"></button>
+              <button id="next" data-t="next"></button>
+            </nav>
+          </div>
+          <div id="list"></div>
+        </section>
+      </div>
+      <footer>
+        <p data-t="cut"></p>
+        <p data-t="limits"></p>
+        <code id="hash"></code>
+        <details>
+          <summary>MIT License</summary>
+          <pre><!-- LICENSE --></pre>
+        </details>
+      </footer>
+    </main>
+    <!-- DATA -->
+    <!-- SCRIPT -->
+  </body>
+</html>

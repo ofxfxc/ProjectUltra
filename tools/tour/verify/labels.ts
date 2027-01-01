@@ -8,6 +8,7 @@ const entries = {
   ],
   language: ['界面语言', 'Language', '表示言語'],
   list: ['路线一览', 'Routes', 'ルート一覧'],
+  timeline: ['画面时间轴', 'Recorded markers', '画面の時系列'],
   showAll: ['全部路线', 'All routes', '全ルート'],
   open: ['打开相册', 'Open album', 'アルバムを開く'],
   inputs: ['输入记录', 'Inputs', '入力記録'],
