@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [调用与因果](EVENTS.md) · [插件](PLUGINS.md) · [类型手册](API.md)
 
-当前有 170 个具名事件，其中 58 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
+当前有 171 个具名事件，其中 59 个可以通过 `event.cancel()` 拦截。只想停止后续普通监听器时用 `event.stop()`。取消只能影响尚未发生的默认动作，无法撤回已经执行的脚本。
 
 点击事件名查看声明。`target` 用于精确过滤，可能是字符串、编号或对象本身。`data` 是监听器读写的参数。部分目标依赖上下文，可能为空。标有「直订」的事件只有在显式注册该事件时才会采样，打开全局跟踪不能替代订阅。
 
@@ -151,7 +151,8 @@ export const inspect: Plugin = {
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
 | <a id="signal-checkpoint-before"></a>[`checkpoint:before`](../src/engine/archive.ts#L42) | 建立快照之前可修改槽位或取消。 | 是 | `point` | `CheckpointRequest` |
-| <a id="signal-checkpoint-result"></a>[`checkpoint:result`](../src/engine/archive.ts#L44) | 一次写入的结果。记录结果时不附带整份玩家进度。 | — | `point` | `{ game: Game; point: string; slot: number; result: CheckpointResult }` |
+| <a id="signal-checkpoint-result"></a>[`checkpoint:result`](../src/engine/archive.ts#L50) | 一次写入的结果。记录结果时不附带整份玩家进度。 | — | `point` | `{ game: Game; point: string; slot: number; result: CheckpointResult }` |
+| <a id="signal-checkpoint-transfer"></a>[`checkpoint:transfer`](../src/engine/archive.ts#L44) | 按 export 或 import 取消存档文件操作。导入在确认后派发，事件不携带文件内容。 | 是 | `action` | `{ readonly game: Game readonly action: 'export' \| 'import' readonly slot?: number }` |
 
 <a id="signal-dialogue"></a>
 
@@ -282,12 +283,12 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L119) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L117) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L113) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
-| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L115) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
-| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L111) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
-| <a id="signal-panel-tab"></a>[`panel:tab`](../src/engine/panels.ts#L109) | 装备、背包和招募页签切换前。可取消或重定向到另一队员。 | 是 | `to` | `PanelTab` |
+| <a id="signal-panel-after"></a>[`panel:after`](../src/engine/panels.ts#L127) | 所选面板动作已经执行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-before"></a>[`panel:before`](../src/engine/panels.ts#L125) | 选项执行前。可拦截本次按键，修改列表后按键名复查。 | 是 | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-close"></a>[`panel:close`](../src/engine/panels.ts#L121) | 离开当前面板，可能即将进入其他页面。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-focus"></a>[`panel:focus`](../src/engine/panels.ts#L123) | 探索菜单光标选中一行。 | — | `entry.key` | `PanelSelection` |
+| <a id="signal-panel-open"></a>[`panel:open`](../src/engine/panels.ts#L119) | 探索面板或子页已打开。 | — | `page` | `PanelContext` |
+| <a id="signal-panel-tab"></a>[`panel:tab`](../src/engine/panels.ts#L117) | 装备、背包和招募页签切换前。可取消或重定向到另一队员。 | 是 | `to` | `PanelTab` |
 
 <a id="signal-particle"></a>
 
@@ -408,9 +409,9 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-storage-before"></a>[`storage:before`](../src/engine/panels.ts#L104) | 玩家要求存取或补领，允许取消或更改件数。最终交易仍经 campaign:before。 | 是 | `item` | `StorageSelection & { amount: number }` |
-| <a id="signal-storage-focus"></a>[`storage:focus`](../src/engine/panels.ts#L102) | 光标换到新的物品或来源栏。target 为物品下标的十进制文本。 | — | `item` | `StorageSelection` |
-| <a id="signal-storage-result"></a>[`storage:result`](../src/engine/panels.ts#L106) | 一次界面操作已结束，success 表示交易已入账。 | — | `item` | `StorageSelection & { amount: number; success: boolean }` |
+| <a id="signal-storage-before"></a>[`storage:before`](../src/engine/panels.ts#L112) | 玩家要求存取或补领，允许取消或更改件数。最终交易仍经 campaign:before。 | 是 | `item` | `StorageSelection & { amount: number }` |
+| <a id="signal-storage-focus"></a>[`storage:focus`](../src/engine/panels.ts#L110) | 光标换到新的物品或来源栏。target 为物品下标的十进制文本。 | — | `item` | `StorageSelection` |
+| <a id="signal-storage-result"></a>[`storage:result`](../src/engine/panels.ts#L114) | 一次界面操作已结束，success 表示交易已入账。 | — | `item` | `StorageSelection & { amount: number; success: boolean }` |
 
 <a id="signal-store"></a>
 
@@ -418,11 +419,11 @@ export const inspect: Plugin = {
 
 | 事件 | 触发时机和可改参数 | 可取消 | target | data |
 | --- | --- | --- | --- | --- |
-| <a id="signal-store-before"></a>[`store:before`](../src/engine/panels.ts#L91) | 点选、打开确认框或正式执行之前。可取消，执行时复查行键与成交条件。 | 是 | `key` | `StoreSelection & { readonly stage: 'choose' \| 'ask' \| 'commit' }` |
-| <a id="signal-store-focus"></a>[`store:focus`](../src/engine/panels.ts#L89) | 店主选单的焦点变化。target 为行键。 | — | `key` | `StoreSelection` |
-| <a id="signal-store-heard"></a>[`store:heard`](../src/engine/panels.ts#L100) | 最后一句话读完。中途退出不触发。 | — | `key` | `StoreSelection` |
-| <a id="signal-store-line"></a>[`store:line`](../src/engine/panels.ts#L98) | 显示店主的下一句台词前，允许改写文本、速度和声线。 | — | `key` | `StoreSelection & { readonly index: number; text: Text; voice: number; speed: number }` |
-| <a id="signal-store-result"></a>[`store:result`](../src/engine/panels.ts#L93) | 菜单动作完成或被拒绝。stage 为 ask 时只代表确认框是否打开。 | — | `key` | `StoreSelection & { readonly stage: 'choose' \| 'ask' \| 'commit' readonly success: boolean }` |
+| <a id="signal-store-before"></a>[`store:before`](../src/engine/panels.ts#L99) | 点选、打开确认框或正式执行之前。可取消，执行时复查行键与成交条件。 | 是 | `key` | `StoreSelection & { readonly stage: 'choose' \| 'ask' \| 'commit' }` |
+| <a id="signal-store-focus"></a>[`store:focus`](../src/engine/panels.ts#L97) | 店主选单的焦点变化。target 为行键。 | — | `key` | `StoreSelection` |
+| <a id="signal-store-heard"></a>[`store:heard`](../src/engine/panels.ts#L108) | 最后一句话读完。中途退出不触发。 | — | `key` | `StoreSelection` |
+| <a id="signal-store-line"></a>[`store:line`](../src/engine/panels.ts#L106) | 显示店主的下一句台词前，允许改写文本、速度和声线。 | — | `key` | `StoreSelection & { readonly index: number; text: Text; voice: number; speed: number }` |
+| <a id="signal-store-result"></a>[`store:result`](../src/engine/panels.ts#L101) | 菜单动作完成或被拒绝。stage 为 ask 时只代表确认框是否打开。 | — | `key` | `StoreSelection & { readonly stage: 'choose' \| 'ask' \| 'commit' readonly success: boolean }` |
 
 <a id="signal-team"></a>
 
