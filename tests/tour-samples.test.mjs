@@ -13,7 +13,7 @@ test('随附示例保留每一帧和截图标记，阻止错用其他网页的�
     const route = readTour(raw)
     assert.deepEqual(route, raw)
     assert.equal(route.locale, 'zh-CN')
-    assert.equal(route.sha256, '42c71ef865a3846ee7dae4d6385731cf3e6500da88168e33d8ba15c078173369')
+    assert.equal(route.sha256, 'dc567425c6954b1d94a6117fe5658d54b3cd9cd14a994b1a6edfde67f2f678bf')
     const last = route.steps.at(-1).expect
     if (name === '05-nightshift') assert.deepEqual(last, { stage: 'won', room: 'room-mill' })
     else {

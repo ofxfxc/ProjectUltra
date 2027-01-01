@@ -2,7 +2,7 @@
   "format": "ultra.tour/1",
   "locale": "zh-CN",
   "title": "少了一寸的影子 · 伞下的约定",
-  "sha256": "42c71ef865a3846ee7dae4d6385731cf3e6500da88168e33d8ba15c078173369",
+  "sha256": "dc567425c6954b1d94a6117fe5658d54b3cd9cd14a994b1a6edfde67f2f678bf",
   "steps": [
     {"frames":183,"expect":{"focus":"new","activity":"title"},"chapter":"那一把伞","shot":"少了一寸的影子","note":"作品 1.2.0。游戏从无本地进度的标题画面开始。"},
     {"keys":["Z"]},

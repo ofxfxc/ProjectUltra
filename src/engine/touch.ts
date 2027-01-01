@@ -14,6 +14,39 @@ export type PadMapping = (
   event: PointerEvent,
 ) => { x?: string; y?: string }
 
+/**
+ * @internal 接收没有指针序列的独立点击。方向区捕获指针时，松开和点击的目标可能分别是
+ * 面板和内部按钮。WebKit 也可能将同一次触摸的 click 报为另一个鼠标指针。
+ * 因此在共同的捕获面上消费一次配对点击，始终放行键盘和读屏激活。
+ */
+export function bindClickFallback(
+  surface: HTMLElement,
+  signal: AbortSignal,
+  activate: (event: MouseEvent) => void,
+) {
+  let releasedAt = -Infinity
+  surface.addEventListener(
+    'pointerup',
+    (event) => {
+      if (event.button === 0) releasedAt = event.timeStamp
+    },
+    { signal },
+  )
+  surface.addEventListener(
+    'click',
+    (event) => {
+      // 部分触摸设备延迟约 300 ms 合成鼠标点击。拖出面板而未生成点击时，旧配对自动失效。
+      if (event.detail !== 0) {
+        const paired = Math.abs(event.timeStamp - releasedAt) <= 500
+        releasedAt = -Infinity
+        if (paired) return
+      }
+      activate(event)
+    },
+    { signal },
+  )
+}
+
 /** @internal 将界面的指针捕获与输入实例的动作表隔离。 */
 export function touchPad(
   pad: HTMLElement,

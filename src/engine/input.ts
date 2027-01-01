@@ -1,6 +1,6 @@
 /** @file 以操作为单位汇总设备输入。切换映射、焦点或接管者时保留其他来源。 */
 import { MenuRepeat, padDirection } from './controls.ts'
-import { touchPad, type PadMapping } from './touch.ts'
+import { bindClickFallback, touchPad, type PadMapping } from './touch.ts'
 import { StandardPads, type PadPosition } from './pads.ts'
 import { BindingLayers, type InputDevice, type InputBindings, type InputStroke } from './bindings.ts'
 import { StrokeGates } from './strokes.ts'
@@ -276,30 +276,9 @@ export class Input {
       },
       { signal },
     )
-    // 部分浏览器的兼容鼠标、键盘和辅助技术会直接激活按钮，没有前置 pointerdown。
-    // 按下已提交一次的指针操作，其后合成的 click 不再提交。
-    let paired = false
     const release = (event: PointerEvent) => this.release(`pointer:${event.pointerId}`)
-    button.addEventListener(
-      'pointerup',
-      (event) => {
-        paired = event.button === 0
-        release(event)
-      },
-      { signal },
-    )
-    button.addEventListener(
-      'click',
-      (event) => {
-        const skip = paired && event.detail !== 0
-        paired = false
-        if (!skip && !this.blocked) {
-          this.mark('touch')
-          this.tap(action)
-        }
-      },
-      { signal },
-    )
+    bindClickFallback(button, signal, () => this.tap(action, 'touch'))
+    button.addEventListener('pointerup', release, { signal })
     button.addEventListener('pointercancel', release, { signal })
     button.addEventListener('lostpointercapture', release, { signal })
   }
@@ -307,9 +286,11 @@ export class Input {
   /**
    * @brief 触发一次即时动作，不改变长按状态。
    * @param action 要发送的游戏动作。
+   * @param device 实际输入来源。脚本触发时省略，保留当前设备的键位提示。
    */
-  tap(action: string): void {
+  tap(action: string, device?: InputDevice): void {
     if (this.blocked) return
+    if (device) this.mark(device)
     this.pressed.add(action)
     this.onGesture()
   }

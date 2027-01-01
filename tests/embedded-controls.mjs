@@ -32,7 +32,7 @@ function controlsInView() {
 /** @brief 一个手指走斜线，另一个操作按钮。所有尺寸保留十字布局。 */
 export async function touchControls(browser, html) {
   await exercise(browser, html, true)
-  // Firefox 的触屏模拟环境会忽略 Playwright 的鼠标事件。另开非触屏上下文检查鼠标捕获。
+  // Firefox 的触屏模拟只为鼠标生成兼容点击。另开非触屏上下文检查按住、拖动和捕获。
   if (browser.browserType().name() === 'firefox') await exercise(browser, html, false)
   console.log('PASS 十字键布局、摇杆回中、多指换向、失焦、转屏、记忆偏好与三语窄屏布局')
 }
@@ -84,6 +84,24 @@ async function exercise(browser, html, hasTouch) {
       await p.evaluate(nextInputStep)
     }
     const tap = (action) => (hasTouch ? p.locator(key(action)).tap() : p.locator(key(action)).click())
+    const mixedClicks = async () => {
+      const focus = async (id) => {
+        await p.evaluate(nextInputStep)
+        assert.equal(await p.getAttribute('main', 'data-focus'), id)
+        await held()
+      }
+      // 触屏与鼠标交替。Firefox 的触屏上下文只为模拟鼠标发出兼容点击。
+      await p.click(key('down'))
+      await focus('continue')
+      await tap('up')
+      await focus('new')
+      // 单独的点击要生效，指针松开后附带的点击则不能让选项多走一格。
+      await p.locator(key('down')).dispatchEvent('click', { detail: 1 })
+      await focus('continue')
+      await p.locator(key('up')).evaluate((el) => el.click())
+      await focus('new')
+    }
+    await mixedClicks()
     const options = async () => {
       for (const action of ['down', 'down', 'ok']) {
         await tap(action)
@@ -98,6 +116,7 @@ async function exercise(browser, html, hasTouch) {
     await p.reload()
     await p.waitForSelector('main[data-focus=new]')
     await checkPad(p, 'joystick')
+    await mixedClicks()
     if (browser.browserType().name() === 'chromium') {
       const port = await c.newCDPSession(p)
       const send = (type, ...touchPoints) => port.send('Input.dispatchTouchEvent', { type, touchPoints })

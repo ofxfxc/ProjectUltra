@@ -135,6 +135,55 @@ test('按钮同时支持持续按住、浏览器单独点击和键盘激活，�
   assert.equal(taps, 3)
 })
 
+test('触屏兼容点击只消耗一次，拖出后未到的点击不会长期吞掉后续操作', (t) => {
+  inputHost(t)
+  const input = new Input(() => {})
+  const button = new EventTarget()
+  button.setPointerCapture = () => {}
+  input.bindButton(button, 'back')
+  const send = (type, timeStamp, pointerId, detail = 1) => {
+    const event = Object.assign(new Event(type), { button: 0, pointerId, detail })
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp })
+    button.dispatchEvent(event)
+  }
+  send('pointerdown', 10, 2)
+  input.endStep()
+  send('pointerup', 30, 2)
+  // WebKit 可把触摸后的点击报为另一个鼠标指针。
+  send('click', 335, 1)
+  assert.deepEqual(input.pressed, none)
+  send('click', 336, 1)
+  assert.deepEqual(input.pressed, keys('back'))
+  send('pointerdown', 410, 3)
+  send('pointerup', 450, 3)
+  input.endStep()
+  send('click', 455, -1, 0)
+  assert.deepEqual(input.pressed, keys('back'))
+  input.endStep()
+  send('click', 1200, 1)
+  assert.deepEqual(input.pressed, keys('back'))
+  assert.deepEqual(input.held, none)
+  input.dispose()
+})
+
+test('脚本动作保留设备提示，指定来源的无指针点击会更新提示，但不越过输入锁', (t) => {
+  inputHost(t)
+  const input = new Input(() => {})
+  input.tap('menu', 'gamepad')
+  input.tap('up')
+  assert.equal(input.device, 'gamepad')
+  const unlock = input.lock()
+  input.tap('left', 'touch')
+  assert.equal(input.device, 'gamepad')
+  assert.deepEqual(input.pressed, none)
+  unlock()
+  input.tap('left', 'touch')
+  assert.equal(input.device, 'touch')
+  assert.deepEqual(input.pressed, keys('left'))
+  assert.deepEqual(input.held, none)
+  input.dispose()
+})
+
 test('房间、插件可乱序解绑键位，切换时不会卡键或影响同时按下的其他来源', (t) => {
   const view = inputHost(t)
   const input = new Input(() => {})

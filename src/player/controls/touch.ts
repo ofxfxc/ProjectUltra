@@ -1,6 +1,6 @@
 /** @file 各种浏览器外壳共用一块触控区。尺寸和主题交给宿主，游戏仅读取动作。 */
 import { padDirection } from '../../engine/controls.ts'
-import type { PadMapping } from '../../engine/touch.ts'
+import { bindClickFallback, type PadMapping } from '../../engine/touch.ts'
 import type { Player } from '../index.ts'
 import { touchLayout, type TouchLayout } from './settings.ts'
 
@@ -67,17 +67,14 @@ export function bindTouchControls(player: Host, pad: HTMLElement, buttons: Itera
   const stick = joystick(pad)
   const keys = Array.from(buttons, (node) => {
     const action = node.dataset.key!
-    if (pad.contains(node)) {
-      // 键盘与辅助技术能直接激活按钮。普通触摸已由方向区接收。
-      node.addEventListener(
-        'click',
-        (event) => {
-          if (event.detail === 0) input.tap(action)
-        },
-        { signal },
-      )
-    } else input.bindButton(node, action)
+    if (!pad.contains(node)) input.bindButton(node, action)
     return { node, action }
+  })
+  bindClickFallback(pad, signal, (event) => {
+    const target = event.target
+    if (!(target instanceof Node) || target === pad) return
+    const key = keys.find(({ node }) => node.contains(target))
+    if (key) input.tap(key.action, 'touch')
   })
   let layout: TouchLayout | undefined
   let detach: (() => void) | undefined

@@ -9601,7 +9601,7 @@ export class Input {
   poll(dt: number, menu?: boolean): void;
   bindPad(pad: HTMLElement, read?: PadMapping, end?: (pointerId: number) => void): () => void;
   bindButton(button: HTMLElement, action: string): void;
-  tap(action: string): void;
+  tap(action: string, device?: InputDevice): void;
   endStep(): void;
   clear(): void;
   dispose(): void;
@@ -9695,6 +9695,7 @@ export class Input {
 触发一次即时动作，不改变长按状态。
 
 - 参数 `action`　要发送的游戏动作。
+- 参数 `device`　实际输入来源。脚本触发时省略，保留当前设备的键位提示。
 
 #### `endStep`
 
