@@ -7,6 +7,7 @@ import { mill } from './mill.ts'
 import { roof } from './roof.ts'
 import { words, legend } from './words.ts'
 import { notions } from './stock.ts'
+import { atWork, upstairs, skyline } from './music.ts'
 import { fittingRoom } from './battle.ts'
 
 /** @brief 生成独立的三语草稿。只在发行示例时传固定的存档编号。 */
@@ -20,9 +21,10 @@ export function stitch(locale: Locale = 'zh-CN', id?: string): Draft {
     ...fresh(locale),
     ...(id && { id }),
     ...first,
+    climate: atWork(),
     rooms: [
-      { id: 'room-mill', ...second },
-      { id: 'room-roof', ...last },
+      { id: 'room-mill', ...second, climate: upstairs() },
+      { id: 'room-roof', ...last, climate: skyline() },
     ],
     ...fittingRoom(locale, book),
     art: book,

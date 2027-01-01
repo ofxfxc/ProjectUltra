@@ -10,6 +10,7 @@ import { measure, trim } from './stitches.ts'
 import { winding, cutting } from './tailors.ts'
 import { yarn } from './yarn.ts'
 import { cuts } from './cuts.ts'
+import { tailoring } from './music.ts'
 import { send } from './speech.ts'
 
 function table(art: ArtBook): BattleScene {
@@ -135,6 +136,8 @@ export function fittingRoom(locale: Locale, art: ArtBook) {
         id: 'dusk',
         name: t('一寸不让', 'Not an Inch', '一寸も譲らず'),
         actors: ['enemy-0', 'enemy-1'],
+        song: 'selvage',
+        mix: tailoring(),
         tp: 24,
         conduct: 'together',
         backdrop: table(art),
