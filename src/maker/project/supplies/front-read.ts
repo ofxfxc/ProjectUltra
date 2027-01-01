@@ -36,6 +36,7 @@ export function readFront(raw: unknown, p: string): Shopfront {
   valid(Array.isArray(v.tales) && v.tales.length <= limits.tales, p + '.tales')
   valid(Array.isArray(v.formulas) && v.formulas.length <= limits.formulas, p + '.formulas')
   const front: Shopfront = {
+    ...(v.paused !== undefined ? { paused: flag(v.paused, p + '.paused') } : {}),
     hello: translated(v.hello, limits.hello, p + '.hello'),
     voice: integer(v.voice, ranges.voice, p + '.voice'),
     rate: integer(v.rate, ranges.rate, p + '.rate'),

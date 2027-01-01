@@ -151,7 +151,7 @@ export function supplyPanel(s: Session, settle: () => void) {
     life.signal.addEventListener(
       'abort',
       () => {
-        for (const node of dialog.querySelectorAll<HTMLElement>('button,select,input'))
+        for (const node of dialog.querySelectorAll<HTMLElement>('button,select,input,textarea'))
           node.onclick = node.oninput = node.onblur = node.onchange = null
         dialog.onkeydown = dialog.onclose = null
         form.replaceChildren()

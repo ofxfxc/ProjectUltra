@@ -8,9 +8,11 @@ import {
 import { keycap, part } from '../inputs.ts'
 import { options } from '../dom.ts'
 import { grid, controls, type Form } from './fields.ts'
+import { shopFrontForm } from './front.ts'
 export function shopForm(ui: Form, shop: Counter, host: HTMLElement) {
   const { tr, book: b, locale, draw } = ui
   const { numeric, toggle, note } = controls(ui)
+  if (shopFrontForm(ui, shop, host)) return
   const heal = toggle('rest', tr('goods.rest'), shop.heal !== undefined, (s, i, on) => {
     if (on) s.shops[i].heal = 10
     else delete s.shops[i].heal

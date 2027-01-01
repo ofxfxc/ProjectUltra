@@ -222,7 +222,7 @@ label.goods-flag > span {
 }
 #goods-controls {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
 #goods-controls button {
@@ -343,5 +343,67 @@ label.goods-flag > span {
   }
   #goods-manage .goods-actions button {
     padding-inline: 8px;
+  }
+}
+
+.goods-tabs {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 12px;
+}
+.goods-tabs button {
+  min-width: 0;
+  padding-inline: 4px;
+  overflow-wrap: anywhere;
+}
+.goods-line-actions {
+  flex-wrap: wrap;
+}
+.goods-line-actions code {
+  margin-right: auto;
+  color: var(--a);
+  overflow-wrap: anywhere;
+}
+.goods-material {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, 25%) auto;
+  align-items: end;
+}
+.goods-material button {
+  padding: 7px;
+  font-size: 18px;
+}
+.goods-field,
+.goods-material select {
+  min-width: 0;
+}
+.goods-field textarea {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.6;
+}
+#goods-form .goods-note {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .goods-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goods-line-actions {
+    display: grid;
+    grid-template-columns: auto auto 1fr 1fr;
+    gap: 5px;
+  }
+  .goods-line-actions code {
+    grid-column: 1/-1;
+  }
+  .goods-line-actions button {
+    padding-inline: 5px;
+  }
+  #goods-controls {
+    gap: 3px;
+  }
+  #goods-controls button {
+    padding-inline: 1px;
   }
 }

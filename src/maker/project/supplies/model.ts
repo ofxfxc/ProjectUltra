@@ -73,6 +73,8 @@ export interface Formula extends OfferText {
   defer: boolean
 }
 export interface Shopfront {
+  /** @brief 暂用普通菜单时保留店主、配方和解锁进度。 */
+  paused?: boolean
   hello: Translation
   voice: number
   rate: number

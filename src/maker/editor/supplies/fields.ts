@@ -40,6 +40,19 @@ export function controls({ book: b, tr, locale, update, draw }: Form) {
     box.onblur = () => b.split()
     return field(id, key, box)
   }
+  function passage(id: string, key: Label, value: string, max: number, edit: Edit<string>) {
+    const box = part('textarea')
+    box.maxLength = max
+    box.rows = max > 500 ? 5 : 2
+    box.lang = locale
+    box.value = value
+    box.oninput = () => {
+      b.edit((s, i) => edit(s, i, box.value), id + locale)
+      update()
+    }
+    box.onblur = () => b.split()
+    return field(id, key, box)
+  }
   function numeric(id: string, key: Label, value: number, range: Bounds, edit: Edit<number>) {
     const node = part('input')
     numberControl(
@@ -86,5 +99,5 @@ export function controls({ book: b, tr, locale, update, draw }: Form) {
     return line
   }
   const note = (key: Label) => part('small', 'goods-note', tr(key))
-  return { field, word, numeric, choice, toggle, note }
+  return { field, word, passage, numeric, choice, toggle, note }
 }

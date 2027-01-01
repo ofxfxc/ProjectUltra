@@ -84,6 +84,7 @@ function desk(id: string, f: Shopfront, book?: ArtBook): StorefrontOptions {
 /** @brief 未启用的商店继续使用原有紧凑选单。 */
 export function counterPlugin(s: Supplies | undefined, art?: ArtBook): Plugin | undefined {
   const fronts: Record<string, StorefrontOptions> = {}
-  for (const shop of s?.shops ?? []) if (shop.front) fronts[shop.id] = desk(shop.id, shop.front, art)
+  for (const shop of s?.shops ?? [])
+    if (shop.front && !shop.front.paused) fronts[shop.id] = desk(shop.id, shop.front, art)
   if (Object.keys(fronts).length) return shopkeepers(fronts, 'pier.shopkeepers')
 }
