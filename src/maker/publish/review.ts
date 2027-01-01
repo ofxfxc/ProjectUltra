@@ -1,4 +1,5 @@
 /** @file 本地权属核对材料。按发布时文件计算摘要，不把合同、证件、插件源码写入核对表。 */
+import { reviewPage } from './review-page.ts'
 import { strToU8 } from 'fflate'
 import type { Draft } from '../project/draft.ts'
 import type { Kit } from '../files.ts'
@@ -88,6 +89,7 @@ export async function reviewPackage(
     t('release.guide') + ' · ' + display(manifest.title),
     t('release.private'),
     t('release.missing') + '  ' + missing.length,
+    ...(kit.reviewer ? [t('release.offline')] : []),
     t('release.ledger'),
     t('release.textGuide'),
     t('release.routeGuide'),
@@ -107,6 +109,10 @@ export async function reviewPackage(
     'CREDITS.txt': files['CREDITS.txt'],
     'NOTICES.txt': files['NOTICES.txt'],
   }
+  if (kit.reviewer)
+    out['Review.html'] = strToU8(
+      reviewPage(kit.reviewer, manifest, data.locale, kit.font, kit.files['vendor/NOTICES.txt']),
+    )
   if (digest) {
     out['SHA256SUMS'] = strToU8(upload.sha256 + '  ' + upload.path + '\n')
     out['web/SHA256SUMS'] = strToU8(web.map((row) => row.sha256 + '  ' + row.path + '\n').join(''))

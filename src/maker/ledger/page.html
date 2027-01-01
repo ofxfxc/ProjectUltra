@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; font-src data:; form-action 'none'; connect-src 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <title>ProjectUltra</title>
+    <style>
+      /* CSS */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path fill="#f3aa77" d="M1 2H23L31 10V29H1Z" />
+          <path fill="#ffe2a1" d="M23 2V10H31Z" />
+          <path stroke="#15263a" stroke-width="4" d="M7 16L13 22L23 12" />
+        </svg>
+        <strong>ProjectUltra</strong>
+        <span data-t="local"></span>
+        <select id="locale" aria-label="Language">
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+    </header>
+    <main>
+      <section class="head">
+        <div>
+          <span class="eyebrow" data-t="app"></span>
+          <h1 id="work"></h1>
+          <small id="build"></small>
+        </div>
+        <div class="actions">
+          <button id="print-file" data-t="print"></button>
+          <button id="save-csv" data-t="send"></button>
+          <button id="save-work" data-t="save" class="primary"></button>
+        </div>
+      </section>
+      <p class="help">
+        <span data-t="safety"></span>
+        <strong id="saved" role="status"></strong>
+      </p>
+      <section class="tasks">
+        <section>
+          <h2 data-t="verify"></h2>
+          <button id="verify" data-t="choose"></button>
+          <input type="file" id="web" accept=".zip" hidden />
+          <p id="checked" role="status"></p>
+          <details>
+            <summary>SHA-256</summary>
+            <code id="digest"></code>
+          </details>
+        </section>
+        <section>
+          <h2 data-t="prior"></h2>
+          <button id="prior" data-t="use"></button>
+          <input type="file" id="archive" accept="application/json,.json" hidden />
+          <p id="compared" role="status"></p>
+          <div id="delta" hidden>
+            <span id="counts"></span>
+            <button id="changes" data-t="changes"></button>
+            <button id="restore" hidden></button>
+          </div>
+        </section>
+        <section>
+          <label for="scope" data-t="scope"></label>
+          <input id="scope" autocomplete="off" aria-describedby="scope-help" />
+          <p id="scope-help" data-t="scopeHint"></p>
+        </section>
+      </section>
+      <section class="summary">
+        <div>
+          <strong data-t="progress"></strong>
+          <b id="progress"></b>
+          <progress></progress>
+        </div>
+        <p data-t="limit"></p>
+      </section>
+      <div class="desk">
+        <section class="left">
+          <div class="filters">
+            <input type="search" id="find" autocomplete="off" />
+            <select id="filters"></select>
+          </div>
+          <div id="records"></div>
+          <p data-t="none" hidden id="empty"></p>
+        </section>
+        <article id="form">
+          <div class="line">
+            <span id="material" class="eyebrow"></span>
+            <span id="change"></span>
+            <b id="state"></b>
+          </div>
+          <h2 id="asset" tabindex="-1"></h2>
+          <p id="credit"></p>
+          <details>
+            <summary>SHA-256</summary>
+            <code id="fingerprint"></code>
+          </details>
+          <p data-t="explain" class="guide"></p>
+          <div id="answers"></div>
+          <div class="line bottom">
+            <label for="decision" data-t="mark"></label>
+            <select id="decision"></select>
+            <button id="next" data-t="next"></button>
+          </div>
+        </article>
+      </div>
+      <details id="licenses">
+        <summary>ProjectUltra · MIT / Fusion Pixel · OFL</summary>
+        <pre id="notices"></pre>
+      </details>
+    </main>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h2 id="confirm-title" data-t="prior"></h2>
+      <p data-t="rule"></p>
+      <div class="actions">
+        <button id="cancel" data-t="cancel" autofocus></button>
+        <button class="primary" id="replace" data-t="accept"></button>
+      </div>
+    </dialog>
+    <script type="application/json" id="record">
+      <!-- RECORD -->
+    </script>
+    <script>
+      /* JS */
+    </script>
+  </body>
+</html>

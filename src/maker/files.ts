@@ -23,6 +23,8 @@ import { readDraft, languages, type Draft, fields, type Field, type Locale } fro
 
 /** @brief 在构建时固定的模板和库包，路径与作者输入无关。 */
 export interface Kit {
+  /** @brief 只供内部包使用，旧版不提供模板时照常生成 CSV 和 JSON。 */
+  reviewer?: string
   files: Record<string, string>
   script: string
   library: string

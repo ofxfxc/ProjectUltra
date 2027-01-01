@@ -1,4 +1,5 @@
 /** @file 复用独立模板的浏览器入口和构建脚本，在创作页打包时提供固定版本的引擎。 */
+import { ledgerTemplate } from './ledger.mjs'
 import { aliases } from '../modules.mjs'
 import { projectSources } from './sources.mjs'
 import { build } from 'esbuild'
@@ -78,7 +79,15 @@ export async function createKit(tarball) {
     const { version } = JSON.parse(await readFile('package.json', 'utf8'))
     const font = await readFile(join(folder, 'vendor/pixel.woff2'), 'base64')
     const tgz = await readFile(archive, 'base64')
-    return { files, library: basename(archive), font, tgz, script: await gameScript(), version }
+    return {
+      files,
+      library: basename(archive),
+      font,
+      tgz,
+      script: await gameScript(),
+      version,
+      reviewer: await ledgerTemplate(),
+    }
   } finally {
     await rm(temp, { recursive: true, force: true })
   }
