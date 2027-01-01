@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;form-action 'none';base-uri 'none';connect-src 'none'"
+    />
+    <title>发行准备 · ProjectUltra</title>
+    <style>
+      /* THEME */
+    </style>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="file" viewBox="0 0 24 24">
+        <path d="M4 3H15L20 8V21H4ZM14 3V9H20M8 13H16M8 17H13" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3V16M7 11L12 16L17 11M3 15V21H21V15" />
+      </symbol>
+      <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12H21L14 5M21 12L14 19" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19L19 5M7 5H19V17" /></symbol>
+      <symbol id="open" viewBox="0 0 24 24">
+        <path d="M3 19V5H10L13 8H21V12M3 19L5 11H22L20 19Z" />
+      </symbol>
+      <symbol id="box" viewBox="0 0 24 24">
+        <path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7 5L16 10" />
+      </symbol>
+      <symbol id="edit" viewBox="0 0 24 24">
+        <path d="M14 5L19 10M3 21L9 20L21 8L16 3L4 15ZM4 15L9 20M14 21H21" />
+      </symbol>
+      <symbol id="web" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M2 12H22M12 2C6 9 6 15 12 22C18 15 18 9 12 2" />
+      </symbol>
+      <symbol id="pc" viewBox="0 0 24 24">
+        <path d="M2 4H22V17H2ZM12 17V21M6 21H18M9 9L12 12L16 8" />
+      </symbol>
+      <symbol id="page" viewBox="0 0 24 24">
+        <path d="M9 6H21M9 12H21M9 18H21M2 6H4M2 12H4M2 18H4" />
+      </symbol>
+      <symbol id="price" viewBox="0 0 24 24">
+        <path d="M4 2H20V22H4ZM8 6H16M8 11H10M14 11H16M8 16H10M14 16H16" />
+      </symbol>
+      <symbol id="mail" viewBox="0 0 24 24"><path d="M2 5H22V19H2ZM2 5L12 13L22 5" /></symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="wordmark">
+          <svg width="36" height="36" aria-hidden="true" viewBox="0 0 36 36">
+            <rect width="36" height="36" rx="10" fill="#153649" />
+            <path fill="#a2e2dc" d="M7 8h8v3H10v13h5v3H7ZM21 8h8v19h-8v-3h5V11h-5Z" />
+            <path fill="#ffc878" d="M18 10l1.7 5.7L24 18l-4.3 1.8L18 25l-1.8-5.2L12 18l4.2-2.3Z" />
+          </svg>
+          <b>ProjectUltra</b>
+          <span>发行准备</span>
+        </div>
+        <div class="actions">
+          <input type="file" id="reader" accept=".json,application/json" hidden />
+          <button id="import" title="从这个工具导出的 plan.json 继续">
+            <svg><use href="#open" /></svg>
+            打开记录
+          </button>
+          <button id="save" hidden>
+            <svg><use href="#download" /></svg>
+            保存进度
+          </button>
+          <button id="help">帮助</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <output id="notice" role="status" hidden></output>
+      <section id="setup">
+        <div class="welcome">
+          <div>
+            <div class="kicker">发行计划　/　选择范围</div>
+            <h1 id="welcome-title" tabindex="-1">这次要发行什么？</h1>
+            <p>选择最接近的一版，再按实际情况调整。每个产品、版本和发行范围各留一份记录。</p>
+          </div>
+          <svg class="folder" viewBox="0 0 244 119" aria-hidden="true">
+            <path d="M35 32H85L110 47H218V112H35Z" fill="#34626d" />
+            <g transform="rotate(-9 115 68)">
+              <rect
+                x="64"
+                y="8"
+                width="117"
+                height="93"
+                rx="4"
+                fill="#f8cc81"
+                stroke="#143d49"
+                stroke-width="2"
+              />
+              <path d="M75 21H115M75 29H134" stroke="#995a38" stroke-width="3" />
+            </g>
+            <g transform="rotate(8 125 70)">
+              <rect
+                x="82"
+                y="9"
+                width="115"
+                height="99"
+                rx="4"
+                fill="#fff"
+                stroke="#143d49"
+                stroke-width="2"
+              />
+              <path d="M98 22H155M98 31H136" stroke="#a0b0b8" stroke-width="3" />
+              <path d="M99 47h7v7h-7ZM99 61h7v7h-7ZM99 75h7v7h-7Z" fill="#488b83" />
+              <circle cx="173" cy="37" r="12" fill="#d4ece7" />
+              <path d="M167 36l4 4 7-8" stroke="#23625b" stroke-width="2.5" fill="none" />
+            </g>
+            <path
+              d="M20 48H111L125 60H206L218 112H35Z"
+              fill="#92d1c3"
+              stroke="#153849"
+              stroke-linejoin="round"
+              stroke-width="2"
+            />
+            <rect x="50" y="72" width="59" height="19" rx="2" fill="#fdfcf6" />
+            <path d="M57 79H94M57 84H77" stroke="#2b605f" stroke-width="2" />
+          </svg>
+        </div>
+        <div class="presets">
+          <button data-preset="library">
+            <svg><use href="#box" /></svg>
+            <span>
+              开源引擎
+              <small>开发库与源码</small>
+            </span>
+          </button>
+          <button data-preset="editor">
+            <svg><use href="#edit" /></svg>
+            <span>
+              创作工具
+              <small>含试玩与插件</small>
+            </span>
+          </button>
+          <button data-preset="story">
+            <svg><use href="#web" /></svg>
+            <span>
+              网页游戏
+              <small>HTML5 与独立发行</small>
+            </span>
+          </button>
+          <button data-preset="steam">
+            <svg><use href="#pc" /></svg>
+            <span>
+              桌面游戏
+              <small>Steam 国际商店</small>
+            </span>
+          </button>
+        </div>
+        <form id="choices" class="sheet">
+          <div class="fields">
+            <label>
+              产品形态
+              <select id="product"></select>
+            </label>
+            <label>
+              内容来源
+              <select id="rights"></select>
+            </label>
+            <label>
+              拟用名称
+              <small>选填</small>
+              <input id="name" maxlength="80" autocomplete="off" placeholder="例如 ProjectUltra" />
+            </label>
+            <label>
+              版本
+              <small>选填</small>
+              <input id="version" maxlength="40" placeholder="例如 0.18.0" autocomplete="off" />
+            </label>
+          </div>
+          <fieldset>
+            <legend>
+              发行地区
+              <small>可多选</small>
+            </legend>
+            <div class="chips" id="regions"></div>
+          </fieldset>
+          <fieldset>
+            <legend>
+              发行渠道
+              <small>可多选</small>
+            </legend>
+            <div class="chips" id="stores"></div>
+          </fieldset>
+          <fieldset>
+            <legend>
+              实际涉及的功能
+              <small>选填</small>
+            </legend>
+            <div class="chips" id="features"></div>
+          </fieldset>
+          <div class="line submit">
+            <div>
+              <b id="next-caption"></b>
+              <p class="minor">只保存在当前页面。请自行下载记录，不填写证件、密钥或合同原文。</p>
+            </div>
+            <div class="actions">
+              <button type="button" id="cancel" hidden>取消</button>
+              <button type="submit" id="create" class="primary">
+                查看办理清单
+                <svg><use href="#forward" /></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+      <section id="workspace" hidden>
+        <div class="line masthead">
+          <div>
+            <div class="kicker" id="kind"></div>
+            <h1 id="project" tabindex="-1"></h1>
+            <p id="scope"></p>
+          </div>
+          <div class="actions">
+            <button id="change">
+              <svg><use href="#edit" /></svg>
+              调整范围
+            </button>
+            <button class="primary" id="pack">
+              <svg><use href="#download" /></svg>
+              下载工作包
+            </button>
+          </div>
+        </div>
+        <div class="tabs">
+          <button data-tab="todo">
+            <svg><use href="#page" /></svg>
+            办理清单
+          </button>
+          <button data-tab="costs">
+            <svg><use href="#price" /></svg>
+            费用试算
+          </button>
+          <button data-tab="letters">
+            <svg><use href="#mail" /></svg>
+            联系提纲
+          </button>
+          <button id="print">打印清单</button>
+        </div>
+        <p id="warning" hidden></p>
+        <section id="todo">
+          <div class="columns">
+            <aside class="sheet">
+              <div class="meter">
+                <div class="line">
+                  <strong>材料已备</strong>
+                  <span id="counter"></span>
+                </div>
+                <progress id="progress" max="1" value="0" aria-label="已整理"></progress>
+                <div class="line filter">
+                  <input id="search" type="search" aria-label="查找事项" placeholder="查找事项或机构" />
+                  <select id="filter" aria-label="按进度筛选">
+                    <option value="">全部</option>
+                  </select>
+                </div>
+              </div>
+              <nav id="tasks" aria-label="办理事项"></nav>
+            </aside>
+            <article id="card" class="sheet">
+              <div class="line">
+                <span class="kicker" id="where"></span>
+                <span id="badge"></span>
+              </div>
+              <h2 id="task" tabindex="-1"></h2>
+              <p id="details"></p>
+              <div class="materials">
+                <div class="kicker">建议留存</div>
+                <p id="record"></p>
+              </div>
+              <div class="references">
+                <h3>办理入口和依据</h3>
+                <div id="links"></div>
+              </div>
+              <div class="mark">
+                <div class="line">
+                  <h3>材料进度</h3>
+                  <small>自填状态仅供内部核对</small>
+                </div>
+                <div class="states" id="states"></div>
+                <label>
+                  材料编号或待问事项
+                  <small>选填</small>
+                  <input
+                    id="note"
+                    maxlength="100"
+                    autocomplete="off"
+                    placeholder="例如 A-03，确认是否允许分发源文件"
+                  />
+                </label>
+              </div>
+              <div class="line move">
+                <button id="previous">上一项</button>
+                <button id="next" class="primary">
+                  下一项
+                  <svg><use href="#forward" /></svg>
+                </button>
+              </div>
+            </article>
+            <div id="nothing" class="sheet" hidden>
+              <h2>没有匹配的事项</h2>
+              <p>清空筛选条件可查看全部记录。</p>
+              <button id="all">清空筛选</button>
+            </div>
+          </div>
+        </section>
+        <section class="sheet" id="costs" hidden>
+          <h2 tabindex="-1">按实际申请项目试算</h2>
+          <p>
+            以下都由你按需添加。未计代理、律师、税费、额外程序、出版合作、运营接入和平台分成。以各机构当期通知为准。
+          </p>
+          <div id="add" class="actions"></div>
+          <div id="estimate"></div>
+          <div class="sum">
+            <span>所选项目小计</span>
+            <strong id="cny"></strong>
+            <strong id="usd"></strong>
+          </div>
+          <p class="minor">
+            每行中国商标按一个类别计。不同类别请分别添加。件数相同但申报项目数不同时也应分行。
+          </p>
+        </section>
+        <section class="sheet" id="letters" hidden>
+          <div class="line">
+            <h2 tabindex="-1">联系提纲</h2>
+            <button id="draft">
+              <svg><use href="#download" /></svg>
+              下载中英文草稿
+            </button>
+          </div>
+          <p>不会发送。导出后请编辑，更换方括号，删除内部提示和不相关的部分，再决定是否提供给对方。</p>
+          <pre id="text"></pre>
+        </section>
+      </section>
+      <section id="paper"></section>
+      <footer>
+        资料核对于
+        <span id="data-date"></span>
+        。本页按所选条件提供准备建议，不产生批准或许可。办理时以主管部门、平台和有资质的顾问意见为准。
+      </footer>
+    </main>
+    <dialog id="guide">
+      <div class="line">
+        <h2>使用这份清单</h2>
+        <button id="close">关闭</button>
+      </div>
+      <ol>
+        <li>先确定此次提交的产品和版本。不同主体、产品或市场建议分开保存。</li>
+        <li>按清单打开官方入口，查资格、材料和当期版本。外部网站需要联网，记录留在本机。</li>
+        <li>选择「需咨询」或「材料已备」，只填内部编号。换产品或范围会新建记录，改动前请先保存。</li>
+        <li>「保存进度」下载 plan.json。下次打开本页，选「打开记录」读回。</li>
+        <li>工作包附记录、清单、费用、官网入口及联系提纲。含内部材料索引，请勿整包上传。</li>
+      </ol>
+      <details>
+        <summary>开源许可</summary>
+        <pre><!-- NOTICE --></pre>
+      </details>
+    </dialog>
+    <noscript>请使用启用 JavaScript 的本地浏览器打开此页。</noscript>
+    <!-- CLIENT -->
+  </body>
+</html>
