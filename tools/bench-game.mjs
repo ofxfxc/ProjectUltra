@@ -1,11 +1,12 @@
 /** @file 直接测量打包单页。包含队伍、敌人、触控、HUD、文本与用户手势后的音频调度。 */
 import { launch } from './bench-frame.mjs'
+import { args } from './bench-output.mjs'
 import assert from 'node:assert/strict'
 import { openChrome } from './chrome.mjs'
 
 const browser = await openChrome()
 try {
-  const { page, press, sample, report } = await launch(browser, process.argv[2] ?? 'index.html')
+  const { page, press, sample, report } = await launch(browser, args[0] ?? 'index.html')
   await page.waitForSelector('[data-state^="battle/command"]')
   await page.click('[data-mode=battle]')
   await sample('warden')

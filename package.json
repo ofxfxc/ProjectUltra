@@ -13,6 +13,7 @@
     "plugin": "npm run lib && node tools/pack-plugin.mjs",
     "check": "tsc --noEmit",
     "bench": "node tools/bench.mjs",
+    "bench:suite": "node tools/bench-suite.mjs",
     "bench:events": "node tools/bench-events.mjs",
     "bench:game": "node tools/bench-game.mjs",
     "bench:navigation": "node tools/bench-navigation.mjs",

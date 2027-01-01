@@ -40,10 +40,11 @@ export function simulate(a, frame) {
 export function summarize(values) {
   const samples = values.toSorted((a, b) => a - b)
   const ms = (n) => +n.toFixed(3)
+  const percentile = (p) => ms(samples[Math.ceil((samples.length * p) / 100) - 1])
   return {
     meanMs: ms(samples.reduce((a, b) => a + b, 0) / samples.length),
-    p50Ms: ms(samples[Math.floor(samples.length * 0.5)]),
-    p95Ms: ms(samples[Math.floor(samples.length * 0.95)]),
-    p99Ms: ms(samples[Math.floor(samples.length * 0.99)]),
+    p50Ms: percentile(50),
+    p95Ms: percentile(95),
+    p99Ms: percentile(99),
   }
 }

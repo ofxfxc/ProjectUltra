@@ -1,12 +1,11 @@
 /** @file Chromium 真实 Canvas 场景。以 requestAnimationFrame 采样主线程和帧间隔。 */
+import { args, counts as sizes, log } from './bench-output.mjs'
 import { build } from 'esbuild'
 import { openChrome } from './chrome.mjs'
 import assert from 'node:assert/strict'
 
-const args = process.argv.slice(2)
 const batch = !args.includes('--plain')
-const requested = args.filter((p) => p !== '--plain').map(Number)
-const counts = requested.length ? requested : [512, 2048, 4096]
+const counts = sizes(true)
 const frames = 180
 const warmup = 60
 const { outputFiles } = await build({
@@ -54,16 +53,15 @@ try {
   const page = await browser.newPage({ viewport: { width: 768, height: 432 } })
   await page.setContent('<body style="margin:0"><canvas width="768" height="432"></canvas>')
   await page.addScriptTag({ content: outputFiles[0].text })
-  console.log(
+  const title =
     'Chromium ' +
-      browser.version() +
-      ' · 768×432 · ' +
-      frames +
-      ' frames after ' +
-      warmup +
-      ' warmup · physics + canvas · batch=' +
-      batch,
-  )
+    browser.version() +
+    ' · 768×432 · ' +
+    frames +
+    ' frames after ' +
+    warmup +
+    ' warmup · physics + canvas · batch=' +
+    batch
   const results = []
   for (const count of counts) {
     const result = await page.evaluate((params) => window.measure(params), {
@@ -76,7 +74,14 @@ try {
     assert.ok(Math.abs(result.time - (frames + warmup) / 60) < 1e-6)
     results.push(result)
   }
-  console.table(results)
+  log(title, results, {
+    runtime: 'chromium',
+    version: browser.version(),
+    viewport: '768x432',
+    warmup,
+    frames,
+    batch,
+  })
 } finally {
   await browser.close()
 }

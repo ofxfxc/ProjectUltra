@@ -1,4 +1,5 @@
 /** @file 密集石柱地图里的追击路线。分别记录新建寻路数据与目标逐帧移动后的查询。 */
+import { log } from './bench-output.mjs'
 import assert from 'node:assert/strict'
 import { performance } from 'node:perf_hooks'
 import { Navigation } from '../src/engine/index.ts'
@@ -72,6 +73,5 @@ if (process.argv.includes('--csv')) {
   console.log(Object.keys(rows[0]).join(','))
   for (const row of rows) console.log(Object.values(row).join(','))
 } else {
-  console.log(process.version, process.platform, process.arch)
-  console.table(rows)
+  log([process.version, process.platform, process.arch].join(' '), rows, { warmup: 5 })
 }

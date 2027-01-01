@@ -1,11 +1,12 @@
 /** @file 从《折潮岬》标题页进入同一张地图，依次切换三个视角。从每次实际存档核对视角和操作模式。 */
+import { args } from './bench-output.mjs'
 import assert from 'node:assert/strict'
 import { openChrome } from './chrome.mjs'
 import { launch } from './bench-frame.mjs'
 
 const browser = await openChrome()
 try {
-  const { page, sample, press, report } = await launch(browser, process.argv[2] ?? 'tidefold.html')
+  const { page, sample, press, report } = await launch(browser, args[0] ?? 'tidefold.html')
   await page.waitForSelector('#title:not([hidden])')
   await press('z')
   await page.waitForSelector('[data-state$="/tidefold"][data-stage="map"]')

@@ -2,7 +2,7 @@
 import { performance } from 'node:perf_hooks'
 import { strict as assert } from 'node:assert'
 import { scenario, simulate, summarize } from './stress.mjs'
-const counts = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [512, 2048, 4096]
+import { counts, log } from './bench-output.mjs'
 const frames = 300
 function measure(bullets, mode) {
   const a = scenario(bullets)
@@ -27,12 +27,13 @@ function measure(bullets, mode) {
   return { bullets, mode, ...summarize(samples) }
 }
 const rows = []
-for (const n of counts) for (const mode of ['idle', 'batch', 'each']) rows.push(measure(n, mode))
-console.log(
-  'Node',
-  process.version,
-  '· CPU physics only · 120 Hz · two steps per frame ·',
-  frames,
-  'frames',
+for (const n of counts()) for (const mode of ['idle', 'batch', 'each']) rows.push(measure(n, mode))
+log(
+  'Node ' +
+    process.version +
+    ' · CPU physics only · 120 Hz · two steps per frame · ' +
+    frames +
+    ' frames',
+  rows,
+  { warmup: 60, frames },
 )
-console.table(rows)

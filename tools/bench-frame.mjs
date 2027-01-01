@@ -1,4 +1,5 @@
 /** @file 离线测量真实单页。保留浏览器时钟、画面提交、声音与存储，采样区间内不轮询 DOM。 */
+import { log } from './bench-output.mjs'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { summarize } from './stress.mjs'
@@ -84,8 +85,11 @@ export async function launch(browser, path) {
   }
   function report() {
     assert.deepEqual(errors, [])
-    console.log('Chromium ' + browser.version() + ' · 1200×780 · ms')
-    console.table(rows)
+    log('Chromium ' + browser.version() + ' · 1200×780 · ms', rows, {
+      runtime: 'chromium',
+      version: browser.version(),
+      viewport: '1200x780',
+    })
   }
   return { page, press, sample, report }
 }
