@@ -4,7 +4,7 @@ import { openChrome } from './chrome.mjs'
 import { attachments, attachmentOptions } from './tour/attachments.mjs'
 import { compare } from './tour/compare/build.mjs'
 const help =
-  'npm run tour:compare -- --before=old.html --after=new.html (--route=old.json ... | --stitch) [--out=dist]\n请只运行自己制作或完全信任的本地玩家网页。退出码 0 全部相同，2 有差异，1 未能完成。'
+  'npm run tour:compare -- --before=old.html --after=new.html (--route=old.json ... | --stitch) [--translation=table.json] [--out=dist]\n请只运行自己制作或完全信任的本地玩家网页。退出码 0 全部相同，2 有差异，1 未能完成。'
 async function main() {
   const { values: v } = parseArgs({
     options: {
@@ -12,6 +12,7 @@ async function main() {
       after: attachmentOptions.html,
       route: attachmentOptions.route,
       stitch: attachmentOptions.stitch,
+      translation: attachmentOptions.translation,
       out: { type: 'string', default: 'dist' },
       help: { type: 'boolean', short: 'h' },
     },

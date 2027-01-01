@@ -13,7 +13,7 @@ const { values: v } = parseArgs({
 })
 if (v.help)
   console.log(
-    'npm run tools:pack -- [--out=dist] [--html=game.html [--stitch | --route=route.json ...]]',
+    'npm run tools:pack -- [--out=dist] [--html=game.html [--stitch | --route=route.json ...] [--translation=table.json]]',
   )
 else {
   if (!v.out) throw Error('请指定输出目录')

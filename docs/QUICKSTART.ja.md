@@ -227,6 +227,17 @@ Chromium があれば `npm run tour -- --html=game.html --route=route.json` で�
 
 複数のルートをまとめて確認するには、`npm run tour:verify -- --html=game.html --route=one.json --route=two.json` を実行します。新しい `verify-…` フォルダーの `index.html` を開き、部屋やチャプター名で画像を探せます。条件のないルートは `observed` と表示されます。途中で中断した場合はその時点の画像を残し、次のルートを初期状態から開始します。
 
+### 同じ選択を別の言語で確かめる
+
+`tour:translate` が入っているソースを使い、対応する『影をひと縫い』のプレイヤーを `shadow.html` として保存します。[日本語の対訳表](tours/translations/ja.json)を使うと、5 本のルートをまとめて試せます。出力先のレポートを開き、タイムラインから最初の弾幕を探してみてください。2 行目は同じルートを収録した録画ツールを作ります。
+
+```sh
+npm run tour:verify -- --html=shadow.html --stitch --translation=docs/tours/translations/ja.json --timeline --words
+npm run recorder -- --html=shadow.html --stitch --translation=docs/tours/translations/ja.json
+```
+
+自作ルートなら `npm run tour:translate -- --route=one.json --route=two.json` を実行します。テンプレートのコピーに `captions` と `languages` の訳を記入してください。元のキーは残し、開始時の言語と設定で切り替えた先の言語をそれぞれ指定します。先ほどのコマンドに `--translation=japanese.json` を付けると、操作や判定を保ったままルートを別のファイルに書き出せます。ゲーム内の文章は作品側で翻訳します。せりふの長さが違う場合は、移動前に `{"until":{"stage":"wave"},"limit":520}` で弾幕の開始を待ちます。
+
 ## サンプルの仕組みを調べる
 
 リポジトリのルートで `npm ci`、`npm run dev` を実行します。[ひと幕シアター](http://127.0.0.1:5173/maker.html?lang=ja)・[テスト画面](http://127.0.0.1:5173/?lang=ja)・[物語](http://127.0.0.1:5173/adventure.html?lang=ja)・[デバッグ版](http://127.0.0.1:5173/debug.html?lang=ja)を開けます。エディターや同梱のエンジンを変更した後は `npm run maker` を実行し、ひと幕シアターを再読み込みしてください。

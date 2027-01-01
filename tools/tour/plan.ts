@@ -192,12 +192,17 @@ function step(raw: unknown, i: number): Step {
   return out
 }
 
+/** @brief 脚本与语言表沿用同一种语言标签格式。 */
+export function validLocale(locale: string) {
+  return locale.length <= 48 && /^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/.test(locale)
+}
+
 /** @brief 完成字节读取后，在启动浏览器前校验整条路线及最坏时长。诊断从第 1 步编号。 */
 export function readTour(raw: unknown): Tour {
   const r = table(raw, 'tour', ['format', 'title', 'locale', 'steps', 'sha256'])
   if (r.format !== tourVersion) fail('format', tourVersion)
   const locale = text(r.locale, 'locale', 48)
-  if (!/^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/.test(locale)) fail('locale', '请填写语言标签')
+  if (!validLocale(locale)) fail('locale', '请填写语言标签')
   if (!Array.isArray(r.steps) || !r.steps.length || r.steps.length > maxSteps)
     fail('steps', '需要 1 至 5000 步')
   const result: Tour = {

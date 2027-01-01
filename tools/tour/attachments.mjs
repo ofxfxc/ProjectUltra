@@ -2,12 +2,14 @@
 import { readFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { readTour } from './plan.ts'
+import { translate } from './translation.ts'
 
 const sample = ['01-canopy', '02-frost', '03-scissors', '04-vow', '05-nightshift']
 export const attachmentOptions = {
   html: { type: 'string' },
   route: { type: 'string', multiple: true, default: [] },
   stitch: { type: 'boolean' },
+  translation: { type: 'string' },
 }
 
 async function load(path, max) {
@@ -48,12 +50,29 @@ export function sampleRoutes() {
   return readRoutes(sample.map((id) => new URL('../../docs/tours/' + id + '.json', import.meta.url)))
 }
 
+function checkSelection(paths, stitch, translation) {
+  if (stitch && paths.length) throw Error('请选择 --stitch 或逐条使用 --route')
+  if (paths.length > 24) throw Error('一组最多选择 24 条路线')
+  if (translation !== undefined && !stitch && !paths.length) throw Error('请给语言表指定路线')
+}
+
 /** @brief --stitch 仅取指定的示范输入，实际玩家 HTML 仍需明确选择。 */
-export async function attachments({ html, route = [], stitch = false }) {
-  if (stitch && route.length) throw Error('请选择 --stitch 或逐条使用 --route')
-  if (route.length > 24) throw Error('一组最多选择 24 条路线')
+export async function attachments({ html, route = [], stitch = false, translation }) {
+  checkSelection(route, stitch, translation)
   if ((stitch || route.length) && !html) throw Error('请指定对应的玩家 HTML')
   const game = html === undefined ? undefined : await load(html, 64 * 1024 ** 2)
-  const routes = await (stitch ? sampleRoutes() : readRoutes(route))
-  return { game, routes: lockRoutes(game, routes) }
+  return { game, routes: lockRoutes(game, await readSelection(route, stitch, translation)) }
+}
+
+/** @brief 读入路线后只按明示文件翻译。模板工具可以在没有游戏网页时使用。 */
+export async function routesFor(paths, stitch = false, translation) {
+  checkSelection(paths, stitch, translation)
+  return readSelection(paths, stitch, translation)
+}
+
+async function readSelection(paths, stitch, translation) {
+  const routes = await (stitch ? sampleRoutes() : readRoutes(paths))
+  if (translation === undefined) return routes
+  const bytes = await load(translation, 8 * 1024 ** 2)
+  return translate(routes, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
 }

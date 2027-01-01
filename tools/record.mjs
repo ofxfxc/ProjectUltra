@@ -4,7 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { recorder } from './tour/desk.mjs'
 import { attachments, attachmentOptions } from './tour/attachments.mjs'
-const help = 'npm run recorder -- [--out=dist] [--html=game.html [--stitch | --route=route.json ...]]'
+const help =
+  'npm run recorder -- [--out=dist] [--html=game.html [--stitch | --route=route.json ...] [--translation=table.json]]'
 async function main() {
   const { values: v } = parseArgs({
     options: {

@@ -228,6 +228,17 @@ For offline checks, use `npm run tour -- --html=game.html --route=route.json` wi
 
 Run `npm run tour:verify -- --html=game.html --route=one.json --route=two.json` to check several paths in fresh browser contexts. Open `index.html` in the new `verify-…` folder. Search for a room and open the matching captures. A path with no conditions is marked `observed`. An interrupted run retains its last frame and the next route starts independently.
 
+### Replay the same choices in another language
+
+With a checkout that includes `tour:translate`, save the matching **A Stitch Short** player as `shadow.html`. Use the [English table](tours/translations/en.json) to replay all five paths. Open the printed report, then follow the timeline to the first enemy wave. Use the second command for a portable recorder with the same routes.
+
+```sh
+npm run tour:verify -- --html=shadow.html --stitch --translation=docs/tours/translations/en.json --timeline --words
+npm run recorder -- --html=shadow.html --stitch --translation=docs/tours/translations/en.json
+```
+
+For a new story, run `npm run tour:translate -- --route=one.json --route=two.json`. Save a copy of the template and fill in `captions` and `languages`. Map the initial language and each language reached through the settings menu. Keep the original keys. Pass the completed file with `--translation=english.json` to the same command to generate portable routes. This keeps your inputs and checks intact. Localize the game itself in your project. When speech lengths differ, wait for `{"until":{"stage":"wave"},"limit":520}` before moving.
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.

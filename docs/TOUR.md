@@ -189,6 +189,35 @@ npm run tour -- --html=game.html --route=route.json --out=dist/inspection --shot
 
 [Steam 截图规范](https://partner.steamgames.com/doc/store/assets/standard?l=schinese)要求至少五张实机画面、最低 1920 × 1080。用 3 或 4 倍，筛掉标题、普通菜单、未打完的台词和剧透。逐张检查物料授权和年龄适宜性。按实际语言分别重演，按需给选中的副本命名为 `pier_english.png`、`pier_schinese.png`、`pier_japanese.png`。提交前再看平台最新规定。截图、宣传图和[预告片](https://partner.steamgames.com/doc/store/trailer?l=schinese)的尺寸要求不同。
 
+### 为同一批路线准备多种语言
+
+在含 `tour:translate` 的源码中，将匹配当前版本的《少了一寸的影子》玩家网页命名为 `shadow.html`。下面的两条命令分别生成英文操作示范和日文检查记录。
+
+```sh
+npm run recorder -- --html=shadow.html --stitch --translation=docs/tours/translations/en.json
+npm run tour:verify -- --html=shadow.html --stitch --translation=docs/tours/translations/ja.json --timeline --words
+```
+
+打开 `dist/recorder-game.html`，选择随附游戏和路线。批量核对的结果见终端打印的 `index.html`。同一套操作在不同语言中等候的时长可能不同，按各自的时间轴查画面。报告内的操作说明、游戏文本和路线标注是三套独立的文字。游戏本身需要已经支持目标语言。
+
+为自己的路线准备翻译时，先生成空白表。可重复指定 `--route`。要看成品示范，用 `--stitch` 代替所有 `--route`，参考[英文表](tours/translations/en.json)和[日文表](tours/translations/ja.json)。
+
+```sh
+npm run tour:translate -- --route=one.json --route=two.json
+```
+
+1. 另存打印路径中的 `template.json` 为 `english.json`。用纯文本编辑器填写，保留原键名和 `format`。
+2. `captions` 收集路线标题、章节、截图名和注释。同一句话共用一条翻译。需要不同语境时，先区分源文再生成。翻译之后仍检查标题长度和注释格式。
+3. `languages` 指定起始语言和 `expect`、`until` 里每次明确核对的语言。例如中文版从简中依次切到英文、日文、简中。要让同一串按键从英文开始，就把 `zh-CN` 映射到 `en`，`en` 映射到 `ja`，`ja` 映射到 `zh-CN`。空值条件继续匹配未设置的语言。
+4. 生成可单独传给录制器的 JSON，或在批量核对时直接加 `--translation=english.json`。每次输出到新目录。原按键、游戏摘要、等待上限和其他状态条件保持不变。
+
+```sh
+npm run tour:translate -- --route=one.json --route=two.json --translation=english.json
+npm run tour:verify -- --html=game.html --route=one.json --route=two.json --translation=english.json
+```
+
+也可给 `tools:pack` 和 `tour:compare` 传同一份表。缺少译文时命令会指出对应条目。新增一个场景或修改一句说明后，先更新语言表再跑全程。要改玩家见到的文字，见[游戏本地化](I18N.md)。
+
 ### 留出不同语言的阅读时间
 
 有些对白按字数显示。英文和日文的敌人说完话时，同一条输入可能已经在中文里躲完第一颗子弹。把固定的等待改为 `{"until":{"stage":"wave"},"limit":360}`，下一步再移动。这样会在首次观测到弹幕时结束等待，六秒后仍未出现就报告差异。换语言后要再次核对每张画面和后续分支。
