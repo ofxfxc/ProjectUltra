@@ -73,6 +73,7 @@ export type {
   StoreSelection,
   PanelEvents,
 } from './panels.ts'
+export { PanelStack, type PanelView, type PanelResult, type CustomPage } from './panel-stack.ts'
 export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'
 export * from './input.ts'
 export * from './controls.ts'
