@@ -10,6 +10,7 @@ import { spriteArchive } from '../src/maker/art/package.ts'
 import { iris } from '../src/maker/art/iris/index.ts'
 import { makerPage } from './maker.mjs'
 import { createKit } from './maker/kit.mjs'
+import { sewingArchive } from './maker/sewing.mjs'
 import { stationArchive } from './maker/station.mjs'
 import { marketArchive } from './maker/market.mjs'
 import { theatreArchive, weatherArchive, cinemaArchive, rooftopArchive } from './maker/theatre.mjs'
@@ -61,6 +62,7 @@ try {
   await writeFile(join(stage, name + '-Theatre.zip'), await theatreArchive())
   await writeFile(join(stage, name + '-Weather.zip'), await weatherArchive())
   await writeFile(join(stage, name + '-Duskwing.zip'), await stationArchive())
+  await writeFile(join(stage, name + '-Needlework.zip'), await sewingArchive())
   await writeFile(join(stage, name + '-NightMarket.zip'), await marketArchive())
   await writeFile(join(stage, name + '-Rooftop.zip'), await rooftopArchive())
   await writeFile(join(stage, name + '-Cinema.zip'), await cinemaArchive())

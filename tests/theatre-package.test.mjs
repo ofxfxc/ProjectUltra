@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { theatreArchive, weatherArchive, rooftopArchive } from '../tools/maker/theatre.mjs'
+import { sewingArchive } from '../tools/maker/sewing.mjs'
+import { stitch } from '../src/maker/examples/stitch/index.ts'
 import { stationArchive } from '../tools/maker/station.mjs'
 import { further } from '../src/maker/examples/rail/index.ts'
 import { marketArchive } from '../tools/maker/market.mjs'
@@ -18,6 +20,7 @@ import { readArtBook } from '../src/author/index.ts'
 import { readArtwork } from '../src/maker/art/files.ts'
 
 for (const [name, archive, create, count, extra = 0] of [
+  ['Needlework', sewingArchive, (tag) => stitch(tag).art, 26, 20],
   ['Duskwing', stationArchive, (tag) => further(tag).art, 27, 16],
   ['NightMarket', marketArchive, marketArt, 23, 22],
   ['Theatre', theatreArchive, theatreArt, 5],

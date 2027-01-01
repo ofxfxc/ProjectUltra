@@ -72,7 +72,16 @@ export async function assemble(stage, version, commit) {
       unpack(files, await read(file), 'Maps/' + title + '/')
     }
   }
-  for (const base of ['Iris', 'Theatre', 'Weather', 'Cinema', 'Rooftop', 'NightMarket', 'Duskwing']) {
+  for (const base of [
+    'Iris',
+    'Theatre',
+    'Weather',
+    'Cinema',
+    'Rooftop',
+    'NightMarket',
+    'Duskwing',
+    'Needlework',
+  ]) {
     await include('-' + base + '.zip', 'Sprites/' + base + '.zip')
     unpack(files, await read('-' + base + '.zip'), 'Sprites/' + base + '/')
   }
