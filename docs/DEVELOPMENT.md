@@ -105,6 +105,9 @@ git diff --check
 | --- | --- | --- |
 | 推送到 `main`、发起 PR、手动运行 | `.github/workflows/ci.yml` | Ubuntu 与 Node.js 24 上运行验收，比较 Git 中的成品和文档，生成保留 14 天的调试附件 |
 | 推送 `v主版本.次版本.修订号` 标签 | `.github/workflows/release.yml` | 调用同一套校验，打包对应提交，再由独立发布作业检查 SHA-256 并创建 GitHub Release |
+| 在 `main` 更新 `.github/tool-release.json` 或手动运行 | `.github/workflows/tools.yml` | 从已验证的工具标签和原始短篇生成单独预览，不替换稳定版 |
+
+独立工具预览只打包公开的空白工具和指定的原版示例。先在通过测试的提交上创建 `tools-版本` 标签。取原版 `AStitchShort.html`，按[录制器说明](TOUR.md)构建两种 ZIP。逐项核对内容与再分发范围。从包中原样提取录制页、示范页和空白准备页，按文件名排序，在 `.github/tools-files.sha256` 登记两个包及三个网页的摘要。同次提交更新 `.github/tools-notes.md` 和 `.github/tool-release.json` 的版本、完整提交与原始玩家 SHA-256。只读作业会重建附件。发布作业再次核对清单摘要和五个文件的摘要，随后创建独立预览。重新运行不会覆盖已有发行版。
 
 当前打包器从本次构建的空白工具包中提取 `-Recorder.html` 与 `-Planner.html`，同时提供 `-Tools.zip`。完整创作套件也收录这两个页面。入口的浏览器检查会打开它们，确认录制器没有随附游戏、准备页没有预填记录。需要包含样作的教学包时，另用 `npm run tools:pack -- --html=路径 --route=路径`，并核实游戏、脚本、操作路线和注释的再分发范围。
 

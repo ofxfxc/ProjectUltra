@@ -1,0 +1,114 @@
+name: Companion preview
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/tool-release.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: companion-release
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      checksum: ${{ steps.plan.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: manifest
+      - id: plan
+        working-directory: manifest/.github
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version tool-release.json)
+          source=$(jq -er .source tool-release.json)
+          player=$(jq -er .player tool-release.json)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $source =~ ^[a-f0-9]{40}$ && $player =~ ^[a-f0-9]{64}$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "player=$player" >> "$GITHUB_OUTPUT"
+          echo "checksum=$(sha256sum tools-files.sha256 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/tools-${{ steps.plan.outputs.version }}
+          path: source
+      - name: Match the tool tag and the original game before starting the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          SOURCE: ${{ steps.plan.outputs.source }}
+          PLAYER: ${{ steps.plan.outputs.player }}
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE"
+          test "$(jq -er .version source/package.json)" = "$VERSION"
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" \
+            --pattern "ProjectUltra-v$VERSION-AStitchShort.html" -O game.html
+          echo "$PLAYER  game.html" | sha256sum --strict --check
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build both archives from the tagged project
+        working-directory: source
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          npm ci
+          node --test tests/tour*.test.mjs
+          npm run tools:pack -- --out=../bundle
+          npm run tools:pack -- --out=../bundle --html=../game.html --stitch
+          cd ../bundle
+          base="ProjectUltra-Tools-$VERSION"
+          unzip -p "$base.zip" "$base/Planner.html" > ProjectUltra-First-Steps.html
+          unzip -p "$base.zip" "$base/Recorder.html" > ProjectUltra-Recorder.html
+          unzip -p "$base-Demo.zip" "$base/Demo.html" > ProjectUltra-Recorder-Stitch.html
+          cp ../manifest/.github/tools-files.sha256 SHA256SUMS
+          cp ../manifest/.github/tools-notes.md notes.md
+          sha256sum --check --strict SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-companions
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 5
+  publish:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-companions
+          path: bundle
+      - name: Verify and publish a separate tools preview
+        working-directory: bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.assemble.outputs.version }}
+          CHECKSUM: ${{ needs.assemble.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          echo "$CHECKSUM  SHA256SUMS" | sha256sum --check --strict
+          sha256sum --check --strict SHA256SUMS
+          base="ProjectUltra-Tools-$VERSION"
+          files=("$base.zip" "$base-Demo.zip" ProjectUltra-First-Steps.html ProjectUltra-Recorder.html ProjectUltra-Recorder-Stitch.html)
+          sha256sum "${files[@]}" | LC_ALL=C sort -k2 | cmp - SHA256SUMS
+          gh release create "tools-$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --latest=false --title "ProjectUltra · 试玩与发行工具 $VERSION 预览" \
+            --notes-file notes.md SHA256SUMS "${files[@]}"
