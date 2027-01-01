@@ -38,7 +38,7 @@ export async function compareBrowser(browser) {
   }
   const other = {
     ...route,
-    title: '临时事件',
+    title: '临时事件' + 'LongTitle'.repeat(12),
     steps: [{ keys: ['Z'], frames: 4, expect: { room: 'start' } }],
   }
   const stopped = {
@@ -117,6 +117,10 @@ export async function compareBrowser(browser) {
       await p.setViewportSize({ width: w, height: 740 })
       await p.selectOption('#lang', lang)
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), w)
+      assert.equal(
+        await p.locator('#routes').evaluate((s) => s.clientWidth <= s.parentElement.clientWidth),
+        true,
+      )
     }
     await p.selectOption('#routes', '02')
     assert.equal(await p.isVisible('#empty'), true)
