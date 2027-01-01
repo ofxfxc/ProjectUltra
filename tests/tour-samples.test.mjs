@@ -27,20 +27,25 @@ test('随附示例保留每一帧和截图标记，阻止错用其他网页的�
   assert.equal(steps.length, 1961)
   assert.equal(steps.filter((s) => s.shot).length, 184)
   assert.equal(steps.filter((s) => s.chapter).length, 60)
-  assert.equal(steps.filter((s) => s.expect || s.until).length, 346)
-  assert.equal(steps.filter((s) => s.until).length, 44)
-  // 最后一条根据画面条件推进。此处只能算最坏等待上限，实跑时另核计帧数。
+  assert.equal(steps.filter((s) => s.expect || s.until).length, 368)
+  assert.equal(steps.filter((s) => s.until).length, 66)
+  // 敌方对白结束与返回指令菜单都根据实际标记推进。此处只能算最坏等待上限，实跑时另核计帧数。
   assert.equal(
     steps.reduce((n, s) => n + duration(s), 0),
-    71221,
+    79921,
   )
   assert.equal(
     plans
       .slice(0, 4)
       .flatMap((r) => r.steps)
       .reduce((n, s) => n + duration(s), 0),
-    42718,
+    51418,
   )
+  for (const [i, route] of plans.entries()) {
+    const waits = route.steps.filter((step) => step.until)
+    assert.equal(waits.length, [3, 7, 8, 4, 44][i])
+    assert.ok(waits.every((s) => s.limit && ['wave', 'command', 'won'].includes(s.until.stage)))
+  }
   assert.deepEqual(await sampleRoutes(), plans)
   await assert.rejects(() => attachments({ stitch: true }), /HTML/)
   await assert.rejects(() => attachments({ html: 'index.html', stitch: true }), /SHA-256/)
