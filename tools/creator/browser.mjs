@@ -47,6 +47,15 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Tools/Recorder.html"]')
+    await page.waitForSelector('#choose')
+    assert.equal(await page.inputValue('#ui'), 'en')
+    assert.equal(await page.isVisible('#sample'), false)
+    await page.goto(base + 'index.html#zh-CN')
+    await page.click('a[href^="Tools/Planner.html"]')
+    await page.waitForSelector('#setup')
+    assert.equal(await page.isVisible('#workspace'), false)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Play/AStitchShort.html"]')
     await page.waitForSelector('main[data-cover][data-focus="new"]')
     await page.keyboard.press('z')

@@ -21,6 +21,8 @@ Play/Tidefold.html       《折潮岬》。V 切换视角，向上跳跃，向�
 Play/Nightline.html     《夜间回线》。方向键移动，Z 确认，X 取消。先读值班簿，再到接线台打开「仁慈」。
 Play/Nightline-plugins.html  《夜间回线》四插件版。装有行旅手记、攻击余光、对讲机和回潮，存档独立。
 Play/Adventure.html     《借来的明天》。两章冒险与中继站支线，独立存档。
+Tools/Recorder.html      试玩录制。载入信任的玩家单页，F7 开始，F8 留图。保留原网页与路线。
+Tools/Planner.html       发行准备清单。填写后下载记录，仅供内部使用。
 Tools/Maker.html         一幕剧场。导入 Engine/docs/lesson/Lesson.json，改地图和台词后导出单页。
 Tools/Workshop.html      按 F3 打开工作台，试排气泡、搜索事件、跟踪故障和试装 Plugins 中的插件。
 Tools/Debug.html         含源码映射的调试版本。适合配合浏览器开发工具查错。
@@ -59,6 +61,8 @@ Play/EighthBell.html     Pull the lever on the left before you meet the bellkeep
 Play/Tidefold.html is an offline adventure. V changes the view. Press Up to jump or Down to drop through a platform. Bring the letter to the lighthouse and choose “Mail it”.
 Play/Nightline-plugins.html ships with four extensions and has its own save slots.
 Play/Nightline.html and Play/Adventure.html each work as a single offline game. Move with arrows, confirm with Z and go back with X. Export your saves before moving a file.
+Open a trusted game in Tools/Recorder.html. F7 records and F8 marks a frame. Keep the player HTML with its recording.
+Tools/Planner.html is a release checklist in Simplified Chinese. Keep completed forms private.
 Start a story in Tools/Maker.html. Press F3 in Tools/Workshop.html for the event reference, plugin loader and battle tests. Only install trusted modules. They have the same privileges as the page.
 Open Manual/docs/QUICKSTART.en.html for the English guide and press / to search. Most in-depth reference material is in Chinese. External links require internet access.
 With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm run build for the game or npm test for the plugin. First install requires network access or a local package cache.
@@ -80,6 +84,8 @@ Play/EighthBell.html は『八つ目の鐘を待って』です。左のレバ�
 Play/Tidefold.html は『潮折り岬』です。V で視点切替、上でジャンプ、下で足場を降ります。手紙を灯台に届けて「明日へ出す」を選んでください。
 Play/Nightline-plugins.html は４種類のプラグインを同梱し、専用のセーブ枠を使います。
 Play/Nightline.html と Play/Adventure.html はそれぞれ単体で動作します。矢印で移動、Z で決定、X で戻ります。移動前にセーブデータを書き出してください。
+Tools/Recorder.html に信頼できるゲームを読み込み、F7 で記録、F8 で場面を保存します。元の HTML とルートを一緒に保管してください。
+Tools/Planner.html は簡体字中国語の公開準備リストです。記入したファイルは公開しないでください。
 Tools/Maker.html で短編を作れます。Tools/Workshop.html の F3 でイベント検索、拡張の読み込み、戦闘テストができます。
 プラグインはページと同じ権限で動きます。信頼できるコードだけを読み込んでください。
 日本語ガイドは Manual/docs/QUICKSTART.ja.html です。/ キーで検索できます。詳しい技術資料は主に中国語です。外部リンクには通信が必要です。

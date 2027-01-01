@@ -60,6 +60,8 @@ export async function assemble(stage, version, commit) {
     ['-debug', 'Tools/Debug'],
     ['-workshop', 'Tools/Workshop'],
     ['-maker', 'Tools/Maker'],
+    ['-Recorder', 'Tools/Recorder'],
+    ['-Planner', 'Tools/Planner'],
   ])
     await include(suffix + '.html', page + '.html')
   for (const { title, map, web } of works) {

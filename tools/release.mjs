@@ -20,6 +20,7 @@ import { starterScripts } from './scaffold.mjs'
 import { checkStarter } from './check-starter.mjs'
 import { packPlugin } from './pack-plugin.mjs'
 import { packCreator } from './creator.mjs'
+import { companions } from './companion/pack.mjs'
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tag = 'v' + version
@@ -94,6 +95,11 @@ try {
     '--output=' + join(stage, name + '-source.zip'),
     commit,
   )
+  // 发布附件固定使用空白工具。随附作品、录制或项目记录只由单独的命令显式选择。
+  const tools = await companions(version)
+  await writeFile(join(stage, name + '-Tools.zip'), tools.bytes)
+  for (const page of ['Recorder.html', 'Planner.html'])
+    await writeFile(join(stage, name + '-' + page), tools.files.get(page))
   await packCreator(stage, version, commit)
   const files = (await readdir(stage)).sort()
   const sums = []
