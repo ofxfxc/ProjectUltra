@@ -60,6 +60,7 @@ export async function home(version, api, events) {
      const state = [
        'Play/Adventure.html',
        'Play/EighthBell.html',
+       'Play/AStitchShort.html',
        'Play/OneStopFurther.html',
        'Play/Whalelight.html',
        'Play/DayOff.html',
@@ -103,6 +104,7 @@ ${col(
   1,
   ['游玩与观摩', 'Play & watch', 'プレイと映像'],
   [
+    ['Play/AStitchShort.html', 'Shop', '少了一寸的影子', 'A Stitch Short', '影をひと縫い'],
     ['Play/OneStopFurther.html', 'Cast', '多出来的一站', 'One Stop Further', 'もうひと駅'],
     ['Play/Whalelight.html', 'Wave', '鲸灯夜市', 'Whalelight Fair', '鯨灯夜市'],
     ['Play/DayOff.html', 'Lens', '影子放假那天', 'A Day Off', '影の休日'],
@@ -199,6 +201,13 @@ ${col(
       '影の休日・制作',
     ],
     [
+      'Manual/docs/WHALELIGHT.html',
+      'Wave',
+      '第九课 · 鲸灯夜市',
+      'Lesson · Whalelight Fair',
+      '鯨灯夜市・制作',
+    ],
+    [
       'Manual/docs/ONE_STOP.html',
       'Cast',
       '第十课 · 多出来的一站',
@@ -206,11 +215,11 @@ ${col(
       'もうひと駅・制作',
     ],
     [
-      'Manual/docs/WHALELIGHT.html',
-      'Wave',
-      '第九课 · 鲸灯夜市',
-      'Lesson · Whalelight Fair',
-      '鯨灯夜市・制作',
+      'Manual/docs/STITCH.html',
+      'Shop',
+      '第十一课 · 少了一寸的影子',
+      'Lesson · A Stitch Short',
+      '影をひと縫い・制作',
     ],
     ['Manual/MyGame.html', 'TS', '修改第一部游戏', 'Edit your first game', 'ゲームを改造する'],
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
@@ -236,6 +245,15 @@ ${col(
     ['Manual/docs/ART.html', 'TS', '角色、帧与事件', 'Art, frames & events', 'キャラクターとイベント'],
     ['Manual/docs/BUBBLES.html', 'UI', '排版与气泡', 'Bubbles & layout', '吹き出しと配置'],
     ['Manual/docs/BEHAVIOUR.html', 'AI', '状态机与效用决策', 'States and utility AI', '状態と効用 AI'],
+    ['Manual/docs/ITEMS.html', 'TS', '物资与商店', 'Shops & inventory', 'お店と持ち物'],
+    [
+      'Manual/docs/PUBLISHING.html',
+      'Web',
+      '权属、登记和发行',
+      'Rights and publication',
+      '権利と登録・配信',
+    ],
+    ['Manual/docs/MARKETS.html', 'Web', '按地区核对', 'Regional checklist', '地域別の確認'],
     ['Manual/docs/EVENTS.html', 'TS', '事件、时钟与存档', 'Events & saves', 'イベントとセーブ'],
   ],
 )}</div>
