@@ -1,6 +1,11 @@
 /** @file 网页发行和本地核对包的界面与说明。 */
-import { languages, type Locale } from '../project/draft.ts'
+import { languages, type Locale } from '../project/languages.ts'
 export const publishWords = {
+  'release.offline': [
+    '双击 Review.html，核对网页 ZIP。可与旧版 manifest.json 对比。下载工作表 JSON 留存，下一次打开才能接着填。',
+    'Open Review.html and check the web ZIP. Compare against a previous manifest.json. Save the worksheet as JSON to resume later.',
+    'Review.html を開いて Web 用 ZIP を照合し、以前の manifest.json と比較できます。再開するには作業表を JSON で保存してください。',
+  ],
   'opening.panel': ['标题画面和存档', 'Title screen & files', 'タイトルとセーブ'],
   'opening.enable': ['开场显示标题菜单', 'Start with the title menu', 'タイトル画面から始める'],
   'opening.help': [

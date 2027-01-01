@@ -4,9 +4,8 @@ import { assertInput as valid, inputObject as object } from '../../author/index.
 export { valid, object }
 export { inputChoice as pick, inputInteger as integer } from '../../author/index.ts'
 
-/** @brief 字典、编辑界面与发布页使用相同的语言标记。 */
-export const languages = ['zh-CN', 'en', 'ja'] as const
-export type Locale = (typeof languages)[number]
+import { languages, type Locale } from './languages.ts'
+export { languages, type Locale }
 
 export const menus = ['steady', 'drift', 'attack'] as const
 export type Translation = Record<Locale, string>
