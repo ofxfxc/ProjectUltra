@@ -94,7 +94,7 @@ function line(v: TitleRowView) {
   const color = entry.disabled ? '#938aa5' : active ? accent : entry.muted ? muted : (s.color ?? chalk)
   const show = entry.meta !== undefined
   const adjust = !!row.minus && !!row.plus
-  const split = adjust ? 178 : show ? Math.min(w * 0.56, 264) : 0
+  const split = adjust ? x + w - row.minus!.x + 4 : show ? Math.min(w * 0.56, 264) : 0
   const meta = show ? tr.resolve(entry.meta!) : ''
   const size = limit(s.size, 23, 12, 31)
   if (active) {

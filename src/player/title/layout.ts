@@ -65,6 +65,15 @@ export interface TitleRowView extends TitleView {
 
 /** @brief 默认每屏命令行数。文件页可为迁移命令预留最后一行。 */
 export const titleRows = 4
+
+/** @brief 带触屏选项的两页使用五行，导航、绘制和点按共用容量。 */
+export function titleCapacity(panel: PanelView) {
+  return (panel.page === titlePages.controls || panel.page === titlePages.options) &&
+    panel.items.some((e) => e.key === 'touch')
+    ? 5
+    : titleRows
+}
+
 /** @brief 计算当前可见行及其触摸区域。长插件列表按光标自动分页。 */
 export function titleLayout(ctx: TitleContext, style: TitleStyle = {}): TitleLayout {
   const { panel, mode, depth, pages } = ctx
@@ -72,26 +81,29 @@ export function titleLayout(ctx: TitleContext, style: TitleStyle = {}): TitleLay
   const center = !root || style.side === 'center'
   const width = center ? 490 : 354
   const x = center ? (768 - width) / 2 : style.side === 'right' ? 768 - 44 - width : 44
-  const first = Math.floor(Math.max(0, panel.index) / titleRows) * titleRows
-  const count = Math.min(titleRows, panel.items.length - first)
-  const top = 156 + (count < 4 && !root ? (titleRows - count) * 14 : 0)
+  const capacity = titleCapacity(panel)
+  const first = Math.floor(Math.max(0, panel.index) / capacity) * capacity
+  const count = Math.min(capacity, panel.items.length - first)
+  const compact = count > titleRows
+  const top = compact ? 143 : 156 + (count < 4 && !root ? (titleRows - count) * 14 : 0)
+  const stride = compact ? 43 : 48
   const rows: TitleRow[] = []
   for (let i = 0; i < count; i++) {
     const index = first + i
     const key = panel.items[index].key
-    const box = { x, y: top + i * 48, w: width, h: 46 }
+    const box = { x, y: top + i * stride, w: width, h: compact ? 42 : 46 }
     const buttons = panel.items[index].adjustable
     rows.push({
       key,
       index,
       box,
       ...(buttons && {
-        minus: { x: x + width - 174, y: box.y, w: 44, h: box.h },
+        minus: { x: x + width - (key === 'touch' ? 210 : 174), y: box.y, w: 44, h: box.h },
         plus: { x: x + width - 44, y: box.y, w: 44, h: box.h },
       }),
     })
   }
-  const more = pages > 1 || panel.items.length > titleRows
+  const more = pages > 1 || panel.items.length > capacity
   const canBack = depth > 1 || mode !== 'start'
   const left = canBack ? 176 : 44
   const right = more ? 228 : 38

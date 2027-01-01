@@ -23,11 +23,18 @@ export type FaceLabels = 'ABXY' | 'BAYX' | 'symbols'
 export type KeyAction = keyof typeof keys
 /** @brief 允许用面键、肩键或扳机操作的常用指令。 */
 export type ButtonAction = keyof typeof buttons
-/** @brief 完整键位快照。仅持有物理位置，不包含设备名、文本输入或玩家进度。 */
+/** @brief 屏幕方向控制。与实体手柄的左右摇杆、方向键和按键映射独立。 */
+export type TouchLayout = 'dpad' | 'joystick'
+/** @brief 兼容没有选择触屏布局的旧记录。损坏的布局字段不影响其余按键。 */
+export function touchLayout(value: unknown): TouchLayout {
+  return value === 'joystick' ? 'joystick' : 'dpad'
+}
+/** @brief 完整键位快照。不包含设备名、文本输入或玩家进度。 */
 export interface ControlScheme {
   readonly keys: Readonly<Record<KeyAction, string>>
   readonly buttons: Readonly<Record<ButtonAction, number>>
   readonly faces: FaceLabels
+  readonly touch?: TouchLayout
 }
 /** @brief 首选键盘动作，顺序与默认设置页一致。 */
 export const keyActions = Object.freeze(Object.keys(keys) as KeyAction[])
@@ -44,6 +51,7 @@ export function controlScheme(data: unknown = { keys, buttons, faces: 'ABXY' }):
     keys: read(x.keys, keyActions, keyboardPosition),
     buttons: read(x.buttons, buttonActions, buttonPosition),
     faces: x.faces,
+    touch: touchLayout(x.touch),
   }
 }
 

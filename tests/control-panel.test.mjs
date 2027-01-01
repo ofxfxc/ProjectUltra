@@ -247,3 +247,30 @@ test('启动时恢复偏好。触屏取消采集不会按下相邻选项或误�
   step('back')
   assert.equal(titlePanel(a).page, titlePages.controls)
 })
+
+test('触屏方向可被插件取消，两个入口共享偏好，修改不松开物理按键', (t) => {
+  const { g, m, p, c, s, memory, input, down } = open(t)
+  const read = () => new StoryProfile(project.id, { slots: 3, storage: memory }).controls.touch
+  const events = []
+  g.scope.on(controlEvents.after, (e) => events.push([e.target, e.data]))
+  g.scope.on(controlEvents.before, (e) => e.cancel(), { once: true })
+  m.choose('touch')
+  assert.equal(c.touch, 'dpad')
+  assert.equal(read(), 'dpad')
+  assert.equal(events.length, 0)
+  down('ArrowLeft')
+  const version = input.bindingVersion
+  m.choose('touch')
+  assert.equal(c.touch, 'joystick')
+  assert.equal(p.controls.touch, 'joystick')
+  assert.equal(read(), 'joystick')
+  assert.equal(input.bindingVersion, version)
+  assert.ok(input.held.has('left'))
+  assert.deepEqual(events, [['touch', { device: 'touch', layout: 'joystick', remembered: true }]])
+  s.back()
+  assert.equal(s.page, titlePages.options)
+  assert.equal(s.view().items.find((e) => e.key === 'touch').meta, '@controls.joystick')
+  m.choose('touch')
+  assert.equal(read(), 'dpad')
+  assert.equal(c.touch, 'dpad')
+})

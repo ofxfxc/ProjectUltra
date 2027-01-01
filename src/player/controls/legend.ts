@@ -4,10 +4,12 @@ import type { I18n } from '../../engine/i18n.ts'
 import type { TextFields } from '../../engine/fields.ts'
 import { Lifetime } from '../../engine/events/lifetime.ts'
 import {
+  buttonActions,
   controlBindings,
   controlScheme,
   keyActions,
   type ControlScheme,
+  type TouchLayout,
   type FaceLabels,
   type KeyAction,
 } from './settings.ts'
@@ -98,6 +100,11 @@ export class PlayerControls {
     this.refresh()
   }
 
+  /** @brief 直接查询本帧触屏布局，不复制整份键位表。 */
+  get touch(): TouchLayout {
+    return this.current.touch ?? 'dpad'
+  }
+
   /** @brief 玩家偏好的独立快照，不含临时覆盖。 */
   get scheme(): ControlScheme {
     return controlScheme(this.current)
@@ -107,9 +114,15 @@ export class PlayerControls {
   configure(data: ControlScheme) {
     if (this.scope.disposed) throw Error('操作设置已卸载')
     const next = controlScheme(data)
-    const off = this.input.bindControls(controlBindings(next), -100)
-    this.cancel?.()
-    this.cancel = off
+    if (
+      keyActions.some((a) => next.keys[a] !== this.current.keys[a]) ||
+      buttonActions.some((a) => next.buttons[a] !== this.current.buttons[a])
+    ) {
+      const off = this.input.bindControls(controlBindings(next), -100)
+      this.cancel?.()
+      this.cancel = off
+    }
+    if (next.faces !== this.current.faces) this.seen = -1
     this.current = next
     this.refresh()
   }

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { I18n, defaultButtons, defaultKeys } from '../src/engine/index.ts'
 import {
   controlEvents,
+  crossDirection,
+  stickDirection,
   pluginKit,
   paintFaceButtons,
   faceLabels,
@@ -240,4 +242,41 @@ test('插件和内置面键方位图共用字形、输入事件和标准位置',
       [cx - 7, cy - 7, cx + 7, cy + 7],
     )
   }
+})
+
+test('触屏默认十字键，旧记录和无效布局保留其余偏好', () => {
+  const { touch, ...legacy } = assignKey(controlScheme(), 'menu', 'KeyL')
+  assert.equal(touch, 'dpad')
+  for (const choice of [undefined, null, false, 'row', 'stick', {}, []]) {
+    const copy = controlScheme({ ...legacy, touch: choice })
+    assert.equal(copy.touch, 'dpad')
+    assert.equal(copy.keys.menu, 'KeyL')
+  }
+  assert.equal(controlScheme({ ...legacy, touch: 'joystick' }).touch, 'joystick')
+})
+
+test('十字键四个键面不串键，摇杆有回差，越界拖动仍按八向取样', () => {
+  const axes = (read, ...args) => Object.values(read(...args)).filter(Boolean)
+  assert.deepEqual(axes(crossDirection, 0.32, -0.32), [])
+  assert.deepEqual(axes(crossDirection, -0.3, -0.36), ['up'])
+  assert.deepEqual(axes(crossDirection, -0.8, -0.8), ['left', 'up'])
+  assert.deepEqual(axes(stickDirection, 0.14, 0.1), [])
+  assert.deepEqual(axes(stickDirection, 0.14, 0.1, true), ['right', 'down'])
+  assert.deepEqual(axes(stickDirection, 0.09, 0.08, true), [])
+  const octants = [
+    ['right'],
+    ['right', 'down'],
+    ['down'],
+    ['left', 'down'],
+    ['left'],
+    ['left', 'up'],
+    ['up'],
+    ['right', 'up'],
+  ]
+  for (const [i, expected] of octants.entries())
+    for (const offset of [-0.37, 0, 0.37]) {
+      const a = (i * Math.PI) / 4 + offset
+      for (const length of [0.25, 1, 2])
+        assert.deepEqual(axes(stickDirection, length * Math.cos(a), length * Math.sin(a)), expected)
+    }
 })

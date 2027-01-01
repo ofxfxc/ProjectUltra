@@ -20,6 +20,7 @@ import {
   assignButton,
   controlScheme,
   type ControlScheme,
+  type TouchLayout,
   type ButtonAction,
   type KeyAction,
 } from './settings.ts'
@@ -27,7 +28,10 @@ import {
 type Binding = { device: 'keyboard'; action: KeyAction } | { device: 'gamepad'; action: ButtonAction }
 type Listen = Binding & { scope: GameScope; id: string }
 /** @brief 改键页通知。只传操作名和来源，不传物理按键。 */
-export type ControlChange = Binding | { device: 'faces' | 'defaults' }
+export type ControlChange =
+  | Binding
+  | { device: 'faces' | 'defaults' }
+  | { device: 'touch'; layout: TouchLayout }
 /** @brief 标题页的键位请求和完成事件。请求可以取消，完成时额外携带 remembered。 */
 export const controlEvents = {
   before: 'user:controls/before',
@@ -145,6 +149,20 @@ export class ControlPages {
       accept: () => this.listen(b),
     }
   }
+  /** @brief 主设置页和操作子页使用同一个选项及可取消事件。 */
+  touch(): PanelEntry {
+    return {
+      key: 'touch',
+      label: '@controls.touch',
+      hint: '@controls.touchHint',
+      meta: '@controls.' + this.controls.touch,
+      adjustable: true,
+      accept: () => {
+        const layout = this.controls.touch === 'dpad' ? 'joystick' : 'dpad'
+        this.save({ ...this.controls.scheme, touch: layout }, { device: 'touch', layout })
+      },
+    }
+  }
   page(page: CustomPage): Panel | undefined {
     const c = this.controls.scheme
     if (page === pages.keyboard)
@@ -192,6 +210,7 @@ export class ControlPages {
                 { device: 'faces' },
               ),
           },
+          this.touch(),
           {
             key: 'defaults',
             label: '@controls.defaults',

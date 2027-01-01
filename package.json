@@ -104,6 +104,7 @@
       "types": "./dist/player/index.d.ts",
       "import": "./dist/player/index.js"
     },
+    "./player/touch.css": "./dist/player/controls/touch.css",
     "./chart": {
       "types": "./dist/chart/index.d.ts",
       "import": "./dist/chart/index.js"

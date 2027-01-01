@@ -11,7 +11,7 @@ import { fileRows, titlePages, type TitleActions } from './pages.ts'
 import { TitleMenu } from './menu.ts'
 import {
   titleLayout,
-  titleRows,
+  titleCapacity,
   titleHit,
   type TitleLayout,
   type TitleContext,
@@ -48,6 +48,7 @@ function context(m: TitleMenu, o: TitleOptions, elapsed: number): TitleContext |
   const { game } = m
   const groups = panel.page === titlePages.load && m.pages > 1
   const group = Math.floor(m.offset / fileRows)
+  const titleRows = titleCapacity(panel)
   const sections = Math.max(1, Math.ceil(panel.items.length / titleRows))
   const files = groups && sections === 1
   return {
@@ -193,6 +194,7 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
     if (dx && (paging || !panel.items[panel.index]?.adjustable)) {
       if (v.pages <= 1) return
       const files = panel.page === titlePages.load && menu.pages > 1
+      const titleRows = titleCapacity(panel)
       const index = v.page + dx
       if (files && (!v.group || index < 0 || index >= v.pages)) {
         menu.turn(dx, dx < 0 ? { lastPage: titleRows } : 0)

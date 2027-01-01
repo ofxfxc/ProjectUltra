@@ -1,0 +1,214 @@
+/* @file 宿主只决定 --unit 的大小与左右区的位置，方向布局不随长宽比变化。 */
+[data-move-pad] {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  place-items: stretch;
+  width: calc(3 * var(--unit));
+  height: calc(3 * var(--unit));
+  grid-template: '. up .' 1fr 'left core right' 1fr '. down .' 1fr / 1fr 1fr 1fr;
+  padding: 0;
+  gap: 0;
+  touch-action: none;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-move-pad] [data-key='up'] {
+  grid-area: up;
+  --turn: 0deg;
+}
+[data-move-pad] [data-key='left'] {
+  grid-area: left;
+  --turn: -90deg;
+}
+[data-move-pad] [data-key='right'] {
+  grid-area: right;
+  --turn: 90deg;
+}
+[data-move-pad] [data-key='down'] {
+  grid-area: down;
+  --turn: 180deg;
+}
+[data-move-pad]::before,
+[data-move-pad]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+}
+[data-move-pad]::before {
+  inset: 0;
+  background: #77678f;
+  clip-path: polygon(
+    33.33% 0,
+    66.67% 0,
+    66.67% 33.33%,
+    100% 33.33%,
+    100% 66.67%,
+    66.67% 66.67%,
+    66.67% 100%,
+    33.33% 100%,
+    33.33% 66.67%,
+    0 66.67%,
+    0 33.33%,
+    33.33% 33.33%
+  );
+}
+[data-move-pad]::after {
+  inset: calc(33.33% - 1px);
+  background: #29233e;
+  border: calc(var(--unit) * 0.29) solid #1c182d;
+}
+[data-move-pad] button[data-key] {
+  display: block;
+  position: relative;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: #241e39 padding-box;
+  color: #f0eaff;
+  font-size: 0;
+  box-shadow: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-move-pad] button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  background: currentColor;
+  clip-path: polygon(
+    40% 10%,
+    60% 10%,
+    60% 30%,
+    80% 30%,
+    80% 50%,
+    100% 50%,
+    100% 80%,
+    0 80%,
+    0 50%,
+    20% 50%,
+    20% 30%,
+    40% 30%
+  );
+}
+[data-move-pad] button[data-held] {
+  background: #ffda5c padding-box;
+  color: #171329;
+}
+[data-move-pad] button:focus-visible {
+  outline: 2px solid #fff7ab;
+  outline-offset: -4px;
+}
+[data-move-pad][data-layout='joystick']::before {
+  border-radius: 50%;
+  clip-path: none;
+  background: #171329;
+  border: 2px solid #77678f;
+  box-shadow: inset 0 0 0 4px #0e0b1c;
+}
+[data-move-pad][data-layout='joystick'] button {
+  background: none;
+  color: #b1a3d1;
+}
+[data-move-pad][data-layout='joystick'] button[data-held] {
+  color: #ffda5c;
+}
+[data-move-pad][data-layout='joystick'] button::before {
+  width: 31%;
+}
+[data-move-pad][data-layout='joystick']::after {
+  inset: auto;
+  width: 42%;
+  height: 42%;
+  box-sizing: border-box;
+  top: calc(50% + var(--stick-y, 0%));
+  left: calc(50% + var(--stick-x, 0%));
+  transform: translate(-50%, -50%);
+  background: #50466e;
+  border: 2px solid #d7ceff;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -5px #312847,
+    0 4px #0806169c;
+}
+[data-move-pad][data-dragging]::after {
+  background: #ffda5c;
+  border-color: #fff4c3;
+  box-shadow:
+    inset 0 -5px #c38c30,
+    0 4px #0806169c;
+}
+[data-side-keys] {
+  width: calc(2.68 * var(--unit));
+  display: grid;
+  flex: none;
+  gap: calc(0.15 * var(--unit));
+  pointer-events: auto;
+}
+[data-side-keys] select {
+  width: 100%;
+  height: calc(var(--unit) * 0.89);
+  min-width: 0;
+  padding: 0 4px;
+  border: 1px solid #756689;
+  background: #181429;
+  color: #e8dfff;
+  font-size: clamp(11px, calc(var(--unit) * 0.35), 17px);
+}
+[data-pad-actions] {
+  display: grid;
+  gap: calc(0.15 * var(--unit));
+  grid-template: 'menu ok' 1fr 'back ok' 1fr / 1fr 1fr;
+  height: calc(2.38 * var(--unit));
+}
+[data-side-keys]:has(select:not([hidden])) [data-pad-actions] {
+  height: calc(1.96 * var(--unit));
+}
+[data-pad-actions] button[data-key] {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  height: 100%;
+  font: bold calc(var(--unit) * 0.48) monospace;
+  border: 2px solid #77678f;
+  border-radius: 0;
+  background: #211c32;
+  color: #e0d9f9;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-pad-actions] button[data-key='menu'] {
+  grid-area: menu;
+}
+[data-pad-actions] button[data-key='back'] {
+  grid-area: back;
+  border-color: #57998f;
+  color: #98f5de;
+}
+[data-pad-actions] button[data-key='ok'] {
+  grid-area: ok;
+  color: #ffdf59;
+  background: #291f30;
+  border-color: #daac45;
+  font-size: calc(var(--unit) * 0.64);
+}
+[data-pad-actions] button[data-held] {
+  color: #100e1e;
+  background: #ffdf59;
+  border-color: #fff1ac;
+}

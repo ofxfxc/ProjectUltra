@@ -137,6 +137,7 @@ export class TitleMenu {
     }
     if (profile) {
       for (const b of channels) items.push(this.bus(profile, b))
+      if (this.bindings) items.push(this.bindings.touch())
       for (const key of ['motion', 'flashes'] as const) {
         const next = profile.visuals[key]
         items.push({
