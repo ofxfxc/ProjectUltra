@@ -295,3 +295,58 @@ test('硬换行之间分别均衡，不吞掉空行、样式和页界，不给�
   const long = typeset('上\n界\n之\n别挂。就再听七秒。\n下')
   assert.deepEqual(paginate(long, area), paginate(long, { ...area, balance: false }))
 })
+
+test('整段翻页不拆短段，超长段仍自动跨页，原稿索引和每字语音可追溯', () => {
+  const area = {
+    width: 5,
+    rows: 4,
+    lineHeight: 10,
+    measure: () => 1,
+    balance: true,
+    keepParagraphs: true,
+  }
+  const source = '开头\n续行\n\n{voice:7}等一下。\n还有一句。\n\n' + '弦'.repeat(21) + '\n\n\n尾声\n\n'
+  const glyphs = typeset(source)
+  const pages = paginate(glyphs, area)
+  assert.deepEqual(
+    pages.map((p) => p.map((g) => g.value).join('')),
+    ['开头续行', '等一下。还有一句。', '弦'.repeat(20), '弦尾声'],
+  )
+  assert.deepEqual(
+    pages.at(-1).map((g) => g.y),
+    [0, 20, 20],
+  )
+  for (const { x, y, index, ...g } of pages.flat()) {
+    assert.deepEqual(g, glyphs[index])
+    assert.ok(y >= 0 && y < 40 && x >= 0 && x < 5)
+  }
+  assert.deepEqual(paginate(typeset('\n\n\n'), area), [[]])
+  const legacy = paginate(glyphs, { ...area, keepParagraphs: false })
+  assert.equal(legacy[0].at(-1).value, '。')
+  assert.equal(legacy[0].at(-1).voice, 7)
+  assert.deepEqual(
+    paginate(typeset('a\nb'), area),
+    paginate(typeset('a\nb'), { ...area, keepParagraphs: false }),
+  )
+})
+
+test('有整段翻页时仍然只测量一次，按字素保留英文、日文和合字', () => {
+  let calls = 0
+  const glyphs = typeset('I see.\n\nきょうは。\n\n{face:x}e\u0301👩‍🚀')
+  const pages = paginate(glyphs, {
+    width: 8,
+    rows: 3,
+    lineHeight: 1,
+    keepParagraphs: true,
+    measure: () => {
+      calls++
+      return 1
+    },
+  })
+  assert.equal(calls, glyphs.filter((g) => g.value !== '\n').length)
+  assert.deepEqual(
+    pages.map((p) => p.map((g) => g.value).join('')),
+    ['I see.きょうは。', 'e\u0301👩‍🚀'],
+  )
+  assert.equal(pages[1][1].face, 'x')
+})

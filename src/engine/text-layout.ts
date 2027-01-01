@@ -11,6 +11,8 @@ export interface TextArea {
   measure: (value: string) => number
   /** @brief 按作者手动断行分段，均衡页内短段的行宽。保留手动断点、页界和原有行数。 */
   balance?: boolean
+  /** @brief 空行分隔的短段尽量整段翻页，页间不保留分隔空行。默认关闭。 */
+  keepParagraphs?: boolean
 }
 
 const word = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}'’_-]/u
@@ -99,6 +101,43 @@ export function paginate(glyphs: readonly Glyph[], area: TextArea): Letter[][] {
     if (!Number.isFinite(w) || w < 0) throw new RangeError('无效的字素宽度')
     return w
   })
+  if (area.keepParagraphs && glyphs.some((g, i) => g.value === '\n' && glyphs[i + 1]?.value === '\n'))
+    return paragraphs(glyphs, sizes, area)
+  return flow(glyphs, sizes, area)
+}
+
+// 空行属于段间距，不在新页重复。单个硬换行、样式和作者的时间轴原样保留。
+function paragraphs(glyphs: readonly Glyph[], sizes: number[], area: TextArea): Letter[][] {
+  const pages: Letter[][] = []
+  let start = 0
+  while (start < glyphs.length) {
+    let end = start
+    while (end < glyphs.length && !(glyphs[end].value === '\n' && glyphs[end + 1]?.value === '\n')) end++
+    const parts = flow(glyphs.slice(start, end), sizes.slice(start, end), area)
+    const page = pages.at(-1)
+    const last = page?.at(-1)
+    const line = (g?: Letter) => (g ? Math.round(g.y / area.lineHeight) : 0)
+    const shift = line(last) + 2
+    const append = page && parts.length === 1 && line(parts[0].at(-1)) + shift < area.rows
+    for (const part of parts) {
+      if (!part.length) continue
+      for (const letter of part) {
+        letter.index += start
+        if (append) {
+          letter.y = (line(letter) + shift) * area.lineHeight
+          page.push(letter)
+        }
+      }
+      if (!append) pages.push(part)
+    }
+    start = end
+    while (glyphs[start]?.value === '\n') start++
+  }
+  return pages.length ? pages : [[]]
+}
+
+function flow(glyphs: readonly Glyph[], sizes: number[], area: TextArea): Letter[][] {
+  const { width, lineHeight, rows } = area
   const pages: Letter[][] = [[]]
   let x = 0,
     row = 0
