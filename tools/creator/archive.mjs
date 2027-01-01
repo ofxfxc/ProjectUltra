@@ -86,7 +86,7 @@ export async function assemble(stage, version, commit) {
     await include('-' + base + '.zip', 'Sprites/' + base + '.zip')
     unpack(files, await read('-' + base + '.zip'), 'Sprites/' + base + '/')
   }
-  for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow', 'salute'])
+  for (const addon of ['recall', 'field-notes', 'intercom', 'afterglow', 'salute', 'rehearsal'])
     await include('-' + addon + '.mjs', 'Plugins/' + addon + '.mjs')
   const bundled = Buffer.from(files.get('Play/Nightline-plugins.html')).toString()
   const packed = JSON.parse(bundled.split('id="ultra-plugins">')[1]?.split('</script>')[0] ?? '[]')
