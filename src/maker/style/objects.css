@@ -166,6 +166,22 @@
 #body-controls {
   gap: 8px;
 }
+#piece-center {
+  gap: 7px;
+}
+#piece-center summary {
+  cursor: pointer;
+  color: var(--a);
+  padding-block: 6px;
+}
+#piece-center small {
+  display: block;
+  margin-block: 8px;
+}
+#center-fix {
+  white-space: normal;
+}
+#center-warn,
 #body-warn,
 #piece-blocked {
   color: var(--pink);

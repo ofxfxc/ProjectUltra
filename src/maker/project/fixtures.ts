@@ -106,6 +106,7 @@ export function fixture(p: Piece, hasPortrait: Parameters<typeof conversation>[1
     },
     passable: !p.solid,
     body: footprint(p),
+    ...(p.useOffset && { useOffset: { ...p.useOffset } }),
     ...(p.motion ? { patrol: patrol(p.motion) } : {}),
     lines:
       p.act === 'shop'

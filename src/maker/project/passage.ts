@@ -1,4 +1,5 @@
 /** @file 对话已经交还控制权时才尝试通过门。条件阻止、被事件取消和落点不可用是三种不同结果。 */
+import { interactionPoint } from '../../engine/index.ts'
 import type { NPC, ObjectLife, Point, World } from '../../engine/index.ts'
 import { sfx } from '../../player/index.ts'
 import { district, type Atlas, type District } from './atlas.ts'
@@ -30,6 +31,7 @@ export function* destinations(page: District, route: Route): Generator<Point> {
   const anchor = page.pieces?.find((p) => p.id === route.anchor)
   if (anchor) {
     const start = facings.indexOf(route.facing)
+    const point = interactionPoint(anchor)
     for (const turn of [0, 1, 3, 2]) {
       const [dx, dy] = vectors[facings[(start + turn) % 4]]
       // 避开接触半径，以便落地后再次靠近同一扇门。
@@ -44,7 +46,7 @@ export function* destinations(page: District, route: Route): Generator<Point> {
         24,
       ]) {
         if (anchor.sensor === 'touch' && step <= anchor.reach) continue
-        const at = { x: anchor.x + step * dx, y: anchor.y + step * dy }
+        const at = { x: point.x + step * dx, y: point.y + step * dy }
         if (!page.map.ground || openFoot(page.map.ground, at)) yield at
       }
     }

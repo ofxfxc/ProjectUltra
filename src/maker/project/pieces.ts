@@ -75,6 +75,8 @@ export interface Piece extends Point, FlagFilter {
   speech?: Speech[]
   sensor: (typeof sensors)[number]
   reach: number
+  /** @brief 以脚底为原点的交互偏移，独立于占地和图像。 */
+  useOffset?: Point
   gift: Gift
   /** @brief 绑定资料库中的商店，改名不会改变分店。 */
   shop?: ShopId
@@ -93,6 +95,13 @@ export interface Piece extends Point, FlagFilter {
 }
 
 export const footprintLimits = { w: [1, 768], h: [1, 432], x: [-768, 768], y: [-432, 432] } as const
+function offset(value: unknown, label: string): Point {
+  const row = object(value, label)
+  return {
+    x: integer(row.x, footprintLimits.x, label + '.x'),
+    y: integer(row.y, footprintLimits.y, label + '.y'),
+  }
+}
 function readBox(value: unknown, name: string): Rect {
   const b = object(value, name)
   const num = (k: keyof Rect) => integer(b[k], footprintLimits[k], name + '.' + k)
@@ -187,6 +196,7 @@ export function readPieces(value: unknown, map: Placement) {
       ...(p.body === undefined ? {} : { body: readBox(p.body, name + '.body') }),
       ...(p.speech === undefined ? {} : { speech: readSpeech(p.speech, name + '.speech') }),
       act: pick(acts, p.act, name + '.act'),
+      ...(p.useOffset === undefined ? {} : { useOffset: offset(p.useOffset, name + '.useOffset') }),
       sensor: pick(sensors, p.sensor, name + '.sensor'),
       show: pick(showWhen, p.show, name + '.show'),
       ...readFilter(p, name, pieceTests),

@@ -1,6 +1,8 @@
 /** @file 仅在地图编辑层显示物件的编号、激活范围、脚下碰撞和信号连接。 */
 import { fixture, visibility } from '../project/fixtures.ts'
 import { layers } from '../../player/index.ts'
+import { covered } from './sensor.ts'
+import { interactionPoint } from '../../engine/index.ts'
 import type { Game } from '../../engine/index.ts'
 import { drawFixture, frame, text, type Ink } from '../../kit/index.ts'
 import { district } from '../project/atlas.ts'
@@ -32,7 +34,13 @@ function guide(c: Ink, p: Piece, q: Piece, channel: string) {
 
 function badge(c: Ink, p: Piece, index: number, selected: boolean, visible: boolean) {
   const color = selected ? '#79fff0' : visible ? '#fff7dc' : '#a49ccd'
-  const x = p.x,
+  const near =
+    selected &&
+    p.act !== 'idle' &&
+    p.useOffset &&
+    Math.abs(p.useOffset.x) < 22 &&
+    Math.abs(p.useOffset.y - 23) < 19
+  const x = p.x + (near ? (p.x > 716 ? -25 : 25) : 0),
     y = p.y
   c.fillStyle = color
   c.fillRect(x - 1, y + 5, 2, 9)
@@ -40,13 +48,24 @@ function badge(c: Ink, p: Piece, index: number, selected: boolean, visible: bool
   text(c, String(index + 1), x, y + 24, 16, selected ? '#08091b' : color)
 }
 
-function bounds(c: Ink, p: Piece) {
+function bounds(c: Ink, p: Piece, blocked: boolean) {
   const { x, y, w, h } = footprint(p)
   if (p.act !== 'idle') {
+    const at = interactionPoint(p)
+    const accent = blocked ? '#ff7799' : '#83ffee'
+    if (p.useOffset) {
+      c.beginPath()
+      c.moveTo(p.x, p.y)
+      c.lineTo(at.x, at.y)
+      c.lineWidth = 2
+      c.strokeStyle = accent
+      c.setLineDash([2, 3])
+      c.stroke()
+    }
     c.beginPath()
-    c.arc(p.x, p.y, p.reach, 0, Math.PI * 2)
+    c.arc(at.x, at.y, p.reach, 0, Math.PI * 2)
     c.setLineDash(p.sensor === 'touch' ? [3, 4] : [9, 5])
-    c.strokeStyle = '#83ffee'
+    c.strokeStyle = accent
     c.lineWidth = 2
     c.stroke()
     c.setLineDash([])
@@ -59,6 +78,19 @@ function bounds(c: Ink, p: Piece) {
   c.strokeStyle = p.solid ? '#ffbb6a' : '#75fff0'
   c.strokeRect(p.x + x, p.y + y, w, h)
   c.setLineDash([])
+  if (p.act !== 'idle' && (p.useOffset || blocked)) {
+    const { x, y } = interactionPoint(p)
+    c.save()
+    c.translate(x, y)
+    if (blocked) c.rotate(Math.PI / 4)
+    c.fillStyle = '#0c0c1e'
+    c.fillRect(-8, -3, 16, 6)
+    c.fillRect(-3, -8, 6, 16)
+    c.fillStyle = blocked ? '#ff7799' : '#83ffee'
+    c.fillRect(-7, -1, 14, 2)
+    c.fillRect(-1, -7, 2, 14)
+    c.restore()
+  }
 }
 
 /** @brief 隐藏物以半透明轮廓留在编辑层，试玩时不起作用。信号线只展开当前选择。 */
@@ -104,7 +136,7 @@ export function drawBoard(c: Ink, game: Game, d: Draft, board: Board, t: number)
         c.stroke()
         c.setLineDash([])
       }
-    } else bounds(c, chosen)
+    } else bounds(c, chosen, covered(page.map, chosen, board))
   }
   for (const [i, p] of pieces.entries()) if (chosen !== p) badge(c, p, i, false, visible.has(p.id))
   if (chosen) {

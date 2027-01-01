@@ -28,6 +28,7 @@ import { el, input, options, select, setText } from './dom.ts'
 import { speechPanel } from './speech/panel.ts'
 import { depthPanel } from './depth-panel.ts'
 import { pinPanel } from './pin-panel.ts'
+import { sensorPanel } from './sensor-panel.ts'
 import { bodyPanel } from './body-panel.ts'
 import { doorPanel } from './door-panel.ts'
 import { landingPanel } from './landing-panel.ts'
@@ -46,6 +47,7 @@ export function iconName(s: Session, icon: Icon) {
 export function pieceFields(s: Session, edit: ChangePiece) {
   const sync: ((p: Piece) => void)[] = [
     bodyPanel(s, edit),
+    sensorPanel(s, edit),
     depthPanel(s, edit),
     pinPanel(s, edit),
     landingPanel(s, edit),

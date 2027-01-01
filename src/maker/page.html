@@ -909,6 +909,19 @@
                 </label>
                 <label id="piece-radius"><span data-t="piece.reach"></span></label>
               </div>
+              <div id="piece-center" class="sheet">
+                <details>
+                  <summary data-t="piece.center"></summary>
+                  <div class="pair">
+                    <label id="center-field-x"><span data-t="piece.centerX"></span></label>
+                    <label id="center-field-y"><span data-t="piece.centerY"></span></label>
+                  </div>
+                  <small data-t="piece.centerHint"></small>
+                  <button id="center-reset" data-t="piece.recenter"></button>
+                </details>
+                <strong hidden id="center-warn" role="status" data-t="piece.covered"></strong>
+                <button hidden id="center-fix"></button>
+              </div>
               <div class="sheet" id="piece-door" hidden>
                 <div class="room-meta">
                   <label>
