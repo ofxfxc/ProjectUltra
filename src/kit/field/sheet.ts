@@ -1,6 +1,6 @@
 /** @file 动态角色临时图集。先按行摆放，再一次回读整批，避免为每个角色单独同步画布。 */
 import { StampBook, stampId, type InkVersion, type LocalStamp } from './stamp.ts'
-import type { Rect } from '../../engine/index.ts'
+import type { Rect, SpriteFrame } from '../../engine/index.ts'
 import type { Ink } from '../../player/paint.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
 
@@ -34,7 +34,7 @@ export class InkSheet {
   add(
     box: Rect,
     paint: (c: Ink) => void,
-    stamp: (atlas: PixelTexture, slot: Rect) => void,
+    stamp: (atlas: PixelTexture, slot: SpriteFrame) => void,
     version?: InkVersion | LocalStamp,
   ) {
     const { w, h } = box
@@ -52,7 +52,8 @@ export class InkSheet {
     if (key !== undefined) {
       const cached = this.cache.get(key)
       if (cached) {
-        const use = () => stamp(cached, { x: 0, y: 0, w, h })
+        const use = () =>
+          stamp(cached, { x: 0, y: 0, w: cached.width, h: cached.height, trim: cached.trim })
         // 半透明贴图的顺序必须和原画笔一致。中间命中时也不拆开回读批次。
         if (this.pending.length) this.pending.push(use)
         else use()

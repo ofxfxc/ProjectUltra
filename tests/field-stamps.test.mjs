@@ -60,9 +60,14 @@ test('图集命中不改变绘画顺序，不产生额外回读。画幅或帧�
     clip() {},
     translate() {},
     clearRect() {},
+    sparse: false,
     getImageData(x, y, w, h) {
       reads++
       const pixels = Uint32Array.from({ length: w * h }, (_, i) => 100 * reads + i)
+      if (this.sparse) {
+        pixels.fill(0)
+        pixels[1] = 1
+      }
       return { data: new Uint8ClampedArray(pixels.buffer) }
     },
   }
@@ -120,4 +125,74 @@ test('图集命中不改变绘画顺序，不产生额外回读。画幅或帧�
   add({ local: 'sun', x: Infinity, y: 0 }, 44)
   sheet.flush()
   assert.deepEqual([reads, paints], [6, 9])
+  ink.sparse = true
+  const frames = []
+  for (let i = 0; i < 2; i++) {
+    sheet.add(
+      { x: 10, y: 3, w: 4, h: 2 },
+      () => paints++,
+      (a, r) => frames.push([a.width, a.height, r]),
+      'needle',
+    )
+    sheet.flush()
+  }
+  assert.deepEqual(frames, [
+    [4, 2, { x: 0, y: 0, w: 4, h: 2 }],
+    [1, 1, { x: 0, y: 0, w: 1, h: 1, trim: { x: 1, y: 0, w: 4, h: 2 } }],
+  ])
+  assert.deepEqual([reads, paints], [7, 10])
+})
+
+test('画幅收紧到非零像素，忽略相邻格。单级透明度、间隙、偏移和空帧均可还原', () => {
+  const page = { width: 9, height: 6, pixels: new Uint32Array(54) }
+  const box = { x: 2, y: 1, w: 6, h: 4 }
+  const a = page.pixels
+  a[9 + 1] = a[9 + 8] = a[4] = a[45 + 5] = 0xffffffff
+  a[18 + 4] = 0x01000000
+  a[27 + 6] = 0x8f412fc1
+  const book = new StampBook(7)
+  book.put('dim', page, box)
+  const dim = book.get('dim')
+  assert.deepEqual(dim, {
+    width: 3,
+    height: 2,
+    pixels: Uint32Array.of(0x01000000, 0, 0, 0, 0, 0x8f412fc1),
+    trim: { x: 2, y: 1, w: 6, h: 4 },
+  })
+  assert.notEqual(dim.pixels.buffer, page.pixels.buffer)
+  a[18 + 4] = a[27 + 6] = 0
+  book.put('gone', page, box)
+  assert.deepEqual(book.get('gone'), {
+    width: 1,
+    height: 1,
+    pixels: Uint32Array.of(0),
+    trim: { x: 0, y: 0, w: 6, h: 4 },
+  })
+  assert.equal(book.get('dim'), dim)
+  book.put('third', page, box)
+  assert.equal(book.get('gone'), undefined)
+  assert.equal(book.get('dim'), dim)
+  assert.equal(dim.pixels[0], 0x01000000)
+  const none = new StampBook(0)
+  none.put('skip', page, box)
+  assert.equal(none.get('skip'), undefined)
+})
+
+test('缓存收紧后所有小画幅组合逐像素可逆，不把临时图集留在内存中', () => {
+  const book = new StampBook(192)
+  for (let mask = 0; mask < 512; mask++) {
+    const pixels = Uint32Array.from({ length: 25 }, () => 0xff00ffff)
+    const page = { width: 5, height: 5, pixels }
+    for (let i = 0; i < 9; i++) pixels[6 + (i % 3) + 5 * Math.floor(i / 3)] = mask & (1 << i) ? i + 1 : 0
+    book.put('slot', page, { x: 1, y: 1, w: 3, h: 3 })
+    const frame = book.get('slot')
+    assert.notEqual(frame.pixels.buffer, pixels.buffer)
+    const { x, y, w, h } = frame.trim ?? { x: 0, y: 0, w: 3, h: 3 }
+    assert.deepEqual([w, h], [3, 3])
+    const result = new Uint32Array(9)
+    for (let j = 0; j < frame.height; j++)
+      for (let i = 0; i < frame.width; i++)
+        result[(y + j) * 3 + x + i] = frame.pixels[j * frame.width + i]
+    assert.deepEqual(result, sliceInk(page, { x: 1, y: 1, w: 3, h: 3 }).pixels)
+  }
 })

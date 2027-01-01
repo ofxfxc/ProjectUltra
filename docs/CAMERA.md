@@ -168,7 +168,9 @@ export function drawDoor(stage: PixelStage, angle: number, lit: boolean) {
 
 创作器的投影地图从有序的布景中选取第一个动态面之前的部分，与地面同步缓存。第一位说话的角色之前若有不动的栏杆，栏杆可以留在底图中。角色之后的薄雾仍按原顺序混合，镜头移动时整批绘制。没有声明版本的地表或造型按动态处理。
 
-[图集裁边、平铺与命中测试](../tests/space-trim.test.mjs) · [布景缓存校验](../tests/backdrop.test.mjs) · [三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
+投影地图按画幅版本复用物件。缓存只保存包住非零像素的最小矩形，预算按实际保留的面积计算，最多 192 项、4 MiB 像素。空帧留一个透明像素。原来的脚底点、镜像轴和墙面平铺间距都保持不变。未给出稳定版本的画笔仍会每帧执行。
+
+[透明边与缓存上限测试](../tests/field-stamps.test.mjs) · [图集裁边、平铺与命中测试](../tests/space-trim.test.mjs) · [布景缓存校验](../tests/backdrop.test.mjs) · [三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
 
 ## 在游戏里点选物体
 

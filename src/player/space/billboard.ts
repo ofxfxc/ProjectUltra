@@ -105,11 +105,18 @@ export function billboard(
   if (lo >= hi || start >= end) return
   // 一列内横向取样不受深度或高度影响。保留与表面绘制共用的单行空间。
   const columns = (target.columns ??= new Int32Array(width))
+  let first = hi,
+    last = lo
   for (let u = lo; u < hi; u++) {
     const col = Math.min(sw - 1, Math.max(0, Math.floor((u + 0.5 - x) / size)))
     const local = (flip ? sw - 1 - col : col) - tx
-    columns[u] = local < 0 || local >= source.w ? -1 : source.x + local
+    if (local < 0 || local >= source.w) continue
+    columns[u] = source.x + local
+    if (u < first) first = u
+    last = u + 1
   }
+  // 角色横向只取样一次，裁后可见的列在正向与镜像时都连续。
+  if (first >= last) return
   const bytes = new Uint8Array(tex.pixels.buffer, tex.pixels.byteOffset, tex.pixels.byteLength)
   const destination =
     opacity === undefined
@@ -120,13 +127,11 @@ export function billboard(
     if (row < 0 || row >= source.h) continue
     const src = (source.y + row) * tex.width
     const rowZ = axis ? refZ + axis.y * ((v + 0.5) * pixel - axis.oy) : refZ
-    for (let u = lo, j = v * width + lo; u < hi; u++, j++) {
-      const column = columns[u]
-      if (column < 0) continue
+    for (let u = first, j = v * width + first; u < last; u++, j++) {
       const z = axis ? rowZ + axis.x * ((u + 0.5) * pixel - axis.ox) : rowZ
       if (axis && (z > axis.near || z <= axis.far)) continue
       if (z < depths[j] && !options.overlay && through !== tags[j]) continue
-      const idx = src + column
+      const idx = src + columns[u]
       const alpha = bytes[idx * 4 + 3]
       if (alpha < cutoff) continue
       if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {
