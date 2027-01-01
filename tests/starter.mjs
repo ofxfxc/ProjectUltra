@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { downloadSave } from './transfer-browser.mjs'
+import { checkPad } from './pad-browser.mjs'
 import { nextInputStep } from './input-step.mjs'
 import { openChrome } from '../tools/chrome.mjs'
 
@@ -80,7 +81,13 @@ export async function playStarter(file, capture, resources = false, costumes = f
     await stage('map')
     await page.evaluate(() => document.fonts.ready)
     await shot('opening')
-    await page.selectOption('select', 'en')
+    await checkPad(page)
+    await page.selectOption('#touch-layout', 'joystick')
+    await checkPad(page, 'joystick')
+    await page.selectOption('header select', 'en')
+    assert.equal(await page.textContent('#touch-layout option:checked'), 'Joystick')
+    await page.selectOption('#touch-layout', 'dpad')
+    await checkPad(page)
     assert.equal(await page.title(), 'Last Light at the Pier')
     await page.click('#about')
     await page.waitForSelector('#credits[open]')

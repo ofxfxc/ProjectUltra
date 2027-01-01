@@ -43,11 +43,7 @@ const fieldLog = new FieldLog()
 const stopSample = audition(book)
 const frame = input('frame')
 fitPixels(el('game'))
-const stage = new Stage(
-  el('game'),
-  Array.from(document.querySelectorAll<HTMLElement>('[data-key]')),
-  update,
-)
+const stage = new Stage(el('game'), el('touch'), update)
 const recordings = new RunPanel(
   book,
   panel.matrix,

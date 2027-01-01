@@ -2,7 +2,7 @@
 import { challenge } from '../project/lineups.ts'
 import { Trials } from './trial.ts'
 import { WaveRun, type WaveTape } from '../../engine/index.ts'
-import { Player, unlock, pauseAudio } from '../../player/index.ts'
+import { Player, unlock, pauseAudio, bindTouchChoice, bindTouchControls } from '../../player/index.ts'
 import { createTheme } from '../../kit/index.ts'
 import { floorScene } from './floor-scene.ts'
 import { drawMap } from '../project/map.ts'
@@ -99,11 +99,11 @@ export class Stage {
   readonly trials = new Trials()
   private readonly canvas: HTMLCanvasElement
   private readonly update: (player: Player) => void
-  private readonly controls: HTMLElement[]
+  private readonly controls: HTMLElement
   private live?: Player
   mode?: Mode
 
-  constructor(canvas: HTMLCanvasElement, keys: HTMLElement[], update: (p: Player) => void) {
+  constructor(canvas: HTMLCanvasElement, keys: HTMLElement, update: (p: Player) => void) {
     this.canvas = canvas
     this.controls = keys
     this.update = update
@@ -213,9 +213,18 @@ export class Stage {
       const run = tape ? WaveRun.replay(p.project, tape) : new WaveRun(p.project, 'dusk', index)
       p.runWave(run)
     }
-    for (const button of this.controls) p.input.bindButton(button, button.dataset.key!)
+    const pad = this.controls.querySelector<HTMLElement>('[data-move-pad]')!
+    const choice = this.controls.querySelector('select')!
+    const buttons = this.controls.querySelectorAll<HTMLElement>('[data-key]')
+    for (const button of buttons)
+      button.setAttribute('aria-label', p.i18n.t('pad.' + button.dataset.key))
+    choice.setAttribute('aria-label', p.i18n.t('controls.touch'))
+    for (const option of choice.options) option.text = p.i18n.t('controls.' + option.value)
+    bindTouchChoice(p, choice, 'ultra:maker:touch')
+    const touch = bindTouchControls(p, pad, buttons)
     this.canvas.focus({ preventScroll: true })
     const next = (player: Player) => {
+      touch()
       const run = player.waveRun
       if (run?.done && !player.paused) player.pause(true)
       const state =

@@ -1,4 +1,4 @@
-import { Player, fitPixels, type Mode, unlock, startPacked } from './player/index.ts'
+import { Player, bindTouchControls, fitPixels, type Mode, unlock, startPacked } from './player/index.ts'
 import { project as original } from './example/project.ts'
 import { tideCover } from './example/tide/cover.ts'
 import { tideEdition } from './example/tide/edition.ts'
@@ -65,7 +65,6 @@ function mount(game: Player) {
     get('saves').hidden = mode !== 'world'
     get('version').hidden = mode === 'world'
     trial.hidden = mode === 'world'
-    get('middle').style.visibility = mode === 'world' ? 'visible' : 'hidden'
   }
 
   async function fullscreen() {
@@ -82,10 +81,11 @@ function mount(game: Player) {
       unlock()
       change(button.dataset.mode as Mode)
     }
-  game.input.bindPad(get('direction'))
-  const padButtons = Array.from(document.querySelectorAll<HTMLElement>('[data-key]'))
-  for (const b of padButtons)
-    if (['back', 'ok', 'menu'].includes(b.dataset.key!)) game.input.bindButton(b, b.dataset.key!)
+  const touch = bindTouchControls(
+    game,
+    get('direction'),
+    document.querySelectorAll<HTMLElement>('[data-key]'),
+  )
   get('audio').onclick = () => game.input.tap('mute')
   get('pause').onclick = () => game.pause(!game.paused)
   get('reset').onclick = () => {
@@ -135,10 +135,7 @@ function mount(game: Player) {
       p.battle?.combat.actor,
       p.game.world.room.id,
     ].join('/')
-    for (const button of padButtons) {
-      const active = p.input.held.has(button.dataset.key!)
-      if (active !== button.hasAttribute('data-held')) button.toggleAttribute('data-held', active)
-    }
+    touch()
     const focus = stage === 'map' ? (p.game.world.nearby?.id ?? '') : ''
     const state = [id, activity, focus, p.game.world.lineRevision].join('|')
     if (last === state) return

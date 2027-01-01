@@ -1,3 +1,4 @@
+import { checkPad } from './pad-browser.mjs'
 import { hostedBrowser } from './hosted-browser.mjs'
 import { checkFonts } from './fonts.mjs'
 import { nextInputStep } from './input-step.mjs'
@@ -195,6 +196,19 @@ try {
   await page.close()
   await touch.goto(url)
   await touch.waitForSelector('#screen[data-state]')
+  await checkPad(touch)
+  await touch.tap('#options')
+  assert.equal(await touch.inputValue('#touch-layout'), 'dpad')
+  await touch.selectOption('#touch-layout', 'joystick')
+  await touch.tap('#close')
+  await checkPad(touch, 'joystick')
+  await touch.reload()
+  await touch.waitForSelector('#screen[data-state]')
+  await checkPad(touch, 'joystick')
+  await touch.tap('#options')
+  await touch.selectOption('#touch-layout', 'dpad')
+  await touch.tap('#close')
+  await checkPad(touch)
   assert.ok(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await touch.tap('[data-key=ok]')
   await touch.waitForSelector('[data-state^="battle/target"]')

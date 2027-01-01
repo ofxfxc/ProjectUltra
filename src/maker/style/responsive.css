@@ -121,17 +121,10 @@
   .transport {
     gap: 6px;
   }
-  .transport button,
-  #touch button {
+  .transport button {
     min-height: 39px;
     padding: 6px 9px;
     font-size: 13px;
-  }
-  #touch > div {
-    gap: 3px;
-  }
-  #touch button {
-    min-width: 37px;
   }
   #touch {
     gap: 2px;
@@ -213,9 +206,6 @@
   #brushes button[data-ink] {
     padding: 0;
   }
-  #touch button {
-    min-width: 34px;
-  }
 }
 
 .status.warning small:first-child {
@@ -237,5 +227,43 @@
   }
   body:is([data-look], [data-map]:not([data-live])) :is(button, input, textarea, select) {
     scroll-margin-top: min(57vw, 438px);
+  }
+}
+
+/* 试跑时把方向盘和操作区放在画面两边，保留画面下的暂停与返回编辑。 */
+@media (orientation: landscape) and (max-height: 550px) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 550px) and (max-width: 900px) {
+  body[data-live] main {
+    display: block;
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+  }
+  body[data-live] #stage {
+    --unit: clamp(24px, min(7vw, 11.8dvh), 54px);
+    --rail: calc(var(--unit) * 3 + 8px);
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+  body[data-live] #stage > .bar {
+    order: 1;
+  }
+  body[data-live] #stage > .screen {
+    grid-area: 1 / 1;
+    width: min(calc(100% - 2 * var(--rail)), calc((100dvh - 78px) * 16 / 9));
+    margin-inline: auto;
+  }
+  body[data-live] #touch {
+    --unit: inherit;
+    grid-area: 1 / 1;
+    width: 100%;
+    margin-top: 0;
+    pointer-events: none;
+  }
+  body[data-live] #live {
+    margin-top: 8px;
+  }
+  body[data-live] .desk {
+    margin-top: 15px;
   }
 }

@@ -216,16 +216,22 @@
           <button id="restart" data-t="restart"></button>
         </div>
         <div id="touch" hidden>
-          <div>
+          <div data-move-pad>
             <button data-key="left">←</button>
             <button data-key="up">↑</button>
             <button data-key="down">↓</button>
             <button data-key="right">→</button>
           </div>
-          <div>
-            <button data-key="menu">C</button>
-            <button data-key="back">X</button>
-            <button data-key="ok">Z</button>
+          <div data-side-keys>
+            <select>
+              <option value="dpad">十字键</option>
+              <option value="joystick">摇杆</option>
+            </select>
+            <div data-pad-actions>
+              <button data-key="menu">C</button>
+              <button data-key="back">X</button>
+              <button data-key="ok">Z</button>
+            </div>
           </div>
         </div>
         <div class="hint">

@@ -64,6 +64,7 @@ async function pageFor(edition, packed = false) {
       'data-edition="workshop"',
       story ? 'data-edition="game" data-scenario="' + edition + '"' : 'data-edition="' + edition + '"',
     )
+    .replace('/* TOUCH_CSS */', await readFile('src/player/controls/touch.css', 'utf8'))
     .replace('/* WORKSHOP_CSS */', () => style)
     .replace('<!-- PANEL -->', () => panel)
     .replace('<!-- INSPECT -->', () =>

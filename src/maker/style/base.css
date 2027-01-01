@@ -155,7 +155,6 @@ svg {
 #seeker,
 .hint,
 #touch,
-#touch > div,
 .status,
 #wave-tabs,
 #brushes,
@@ -340,14 +339,10 @@ button.square {
   color: var(--a);
 }
 #touch {
+  --unit: clamp(34px, min(13.5vw, 15cqw), 56px);
   display: none;
   justify-content: space-between;
   margin-top: 12px;
-}
-#touch button {
-  touch-action: none;
-  min-width: 40px;
-  min-height: 44px;
 }
 .hint {
   align-items: flex-start;

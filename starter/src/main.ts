@@ -25,7 +25,7 @@ else mount(create(original))
 function mount(player: Player) {
   fitPixels(canvas)
   const project = player.project
-  const language = document.querySelector('select')!
+  const language = document.querySelector<HTMLSelectElement>('header select')!
   const tr = player.i18n
   const profile = opening ? new StoryProfile(project.id, { slots: opening.slots }) : undefined
   if (profile) profile.connect(player.extensions)
@@ -67,7 +67,7 @@ function mount(player: Player) {
   )
   localize()
 
-  const controls = bindControls(player.input)
+  const controls = bindControls(player, !!profile)
   const update =
     opening && profile ? mountTitle(player, opening, profile, language, localize, files.open) : undefined
   if (!update)

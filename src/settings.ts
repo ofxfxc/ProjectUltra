@@ -1,11 +1,12 @@
 import { language } from './language.ts'
-import { localSlots, setMix, sfx, type Player, unlock } from './player/index.ts'
+import { bindTouchChoice, localSlots, setMix, sfx, type Player, unlock } from './player/index.ts'
 
 /** @brief 绑定示例站点的混音与三个存档槽。仅操作用户选择的本地 JSON。 */
 export function settings(game: Player, toast: (msg: string) => void, onImport: () => void) {
   const tr = game.i18n
   const field = (id: string) => document.getElementById(id) as HTMLInputElement
   const modal = document.getElementById('settings') as HTMLDialogElement
+  bindTouchChoice(game, document.querySelector<HTMLSelectElement>('#touch-layout')!)
   const status = field('result')
   const slot = document.getElementById('slot') as HTMLSelectElement
   const storage = localSlots(game.project.id, slot.options.length, () => Number(slot.value))

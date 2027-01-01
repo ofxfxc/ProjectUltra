@@ -1,5 +1,6 @@
 /** @file 用导出的单页验证窄屏布局、浏览器捕获指针与切换方向。 */
 import assert from 'node:assert/strict'
+import { checkPad } from './pad-browser.mjs'
 import { nextInputStep } from './input-step.mjs'
 
 /** @brief 查询玩家真正点到的元素。按钮移到画里、被遮挡或重叠时报告对应的名字。 */
@@ -28,12 +29,12 @@ function controlsInView() {
   return faults
 }
 
-/** @brief 一个手指走斜线，另一个操作按钮。横排模式可连续滑过相邻按钮。 */
+/** @brief 一个手指走斜线，另一个操作按钮。所有尺寸保留十字布局。 */
 export async function touchControls(browser, html) {
   await exercise(browser, html, true)
   // Firefox 的触屏模拟环境会忽略 Playwright 的鼠标事件。另开非触屏上下文检查鼠标捕获。
   if (browser.browserType().name() === 'firefox') await exercise(browser, html, false)
-  console.log('PASS 滑动换向、失焦、转屏、键盘和按钮、三语窄屏布局')
+  console.log('PASS 十字键布局、摇杆回中、多指换向、失焦、转屏、记忆偏好与三语窄屏布局')
 }
 async function exercise(browser, html, hasTouch) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch })
@@ -66,16 +67,100 @@ async function exercise(browser, html, hasTouch) {
   const resize = async (width, height) => {
     await p.setViewportSize({ width, height })
     await p.evaluate(nextInputStep)
+    await checkPad(p)
     assert.deepEqual(await p.evaluate(controlsInView), [], width + ' × ' + height)
   }
   try {
     await p.goto(url)
     await p.waitForSelector('main[data-focus=new]')
     await p.evaluate(() => document.fonts.ready)
+    await checkPad(p)
+    // 首页可由作者左右对齐。用方向键进入设置，再点“触屏方向”一行。
+    const choose = async (x, y) => {
+      const rect = await box('canvas')
+      const at = point(rect, 1, x / 768, y / 432)
+      if (hasTouch) await p.touchscreen.tap(at.x, at.y)
+      else await p.mouse.click(at.x, at.y)
+      await p.evaluate(nextInputStep)
+    }
+    const tap = (action) => (hasTouch ? p.locator(key(action)).tap() : p.locator(key(action)).click())
+    const options = async () => {
+      for (const action of ['down', 'down', 'ok']) {
+        await tap(action)
+        await p.evaluate(nextInputStep)
+      }
+      await p.waitForSelector('main[data-focus=language]')
+    }
+    await options()
+    await choose(507, 336)
+    await p.waitForSelector('main[data-focus=touch]')
+    await checkPad(p, 'joystick')
+    await p.reload()
+    await p.waitForSelector('main[data-focus=new]')
+    await checkPad(p, 'joystick')
+    if (browser.browserType().name() === 'chromium') {
+      const port = await c.newCDPSession(p)
+      const send = (type, ...touchPoints) => port.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const area = await box('#directions')
+      const stick = p.locator('#directions')
+      const centered = async () => {
+        await held()
+        assert.ok(
+          await stick.evaluate(
+            (e) =>
+              !e.hasAttribute('data-dragging') &&
+              !e.style.getPropertyValue('--stick-x') &&
+              !e.style.getPropertyValue('--stick-y'),
+          ),
+        )
+      }
+      const origin = point(area)
+      const right = point(area, 1, 0.92, 0.5)
+      const second = point(area, 2, 0.1, 0.5)
+      const upRight = point(area, 1, 1.3, -0.3)
+      const back = point(await box(key('back')), 3)
+      await send('touchStart', origin)
+      await held()
+      await send('touchMove', right)
+      await held('right')
+      assert.equal(
+        await stick.evaluate((e) => parseFloat(e.style.getPropertyValue('--stick-x')) > 26),
+        true,
+      )
+      await send('touchStart', right, second)
+      await held('right')
+      await send('touchStart', right, second, back)
+      await held('right', 'back')
+      await send('touchMove', upRight, second, back)
+      await held('up', 'right', 'back')
+      await send('touchMove', origin, second, back)
+      await held('back')
+      await send('touchEnd')
+      await centered()
+      await send('touchStart', right)
+      await held('right')
+      await send('touchCancel')
+      await centered()
+      await send('touchStart', right)
+      await held('right')
+      await p.evaluate(() => window.dispatchEvent(new Event('blur')))
+      await centered()
+      await send('touchEnd')
+      await port.detach()
+      // 上方扇区会移动标题焦点，重新从第一页检验摇杆的菜单操作。
+      await p.reload()
+      await p.waitForSelector('main[data-focus=new]')
+      await checkPad(p, 'joystick')
+    }
+    await options()
+    await choose(605, 336)
+    await checkPad(p)
+    await p.reload()
+    await p.waitForSelector('main[data-focus=new]')
+    await checkPad(p)
     await p.locator(key('down')).focus()
     await p.keyboard.press('Enter')
     await p.waitForSelector('main[data-focus=continue]')
-    const tap = (action) => (hasTouch ? p.locator(key(action)).tap() : p.locator(key(action)).click())
     await tap('up')
     await p.waitForSelector('main[data-focus=new]')
     await tap('ok')
@@ -124,8 +209,6 @@ async function exercise(browser, html, hasTouch) {
     await p.selectOption('header select', 'en')
     assert.equal(await p.getAttribute(key('left'), 'aria-label'), 'Left')
     await resize(640, 360)
-    const strip = await box('#directions')
-    assert.ok(strip.width > strip.height * 2)
     const start = point(await box(key('left')))
     const end = point(await box(key('up')))
     await p.mouse.move(start.x, start.y)
@@ -144,10 +227,15 @@ async function exercise(browser, html, hasTouch) {
       [280, 210],
       [320, 240],
       [320, 540],
+      [375, 375],
+      [393, 852],
+      [480, 320],
       [510, 510],
       [768, 432],
       [915, 412],
+      [1024, 768],
       [1280, 720],
+      [1366, 768],
     ])
       await resize(w, h)
     assert.deepEqual(errors, [])

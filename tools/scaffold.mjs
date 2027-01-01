@@ -28,6 +28,12 @@ export async function scaffold(target, tarball) {
   if (tarball) await copyFile(tarball, join(vendor, basename(tarball)))
   for (const file of ['src', 'tsconfig.json', ...starterScripts, 'README.md'])
     await cp(join('starter', file), join(root, file), { recursive: true })
+  const page = join(root, 'src', 'page.html')
+  const touch = await readFile('src/player/controls/touch.css', 'utf8')
+  await writeFile(
+    page,
+    (await readFile(page, 'utf8')).replace('/* TOUCH_CSS */', () => touch),
+  )
   const file = join(root, 'src', 'project.ts')
   const source = await readFile(file, 'utf8')
   await writeFile(file, source.replace("'ultra-starter'", "'ultra-" + name + "'"))
