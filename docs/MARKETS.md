@@ -39,9 +39,10 @@
 ```sh
 npm run records:us
 npm run records:us -- --from=v0.16.0
+npm run records:us -- --scope=editor --from=v0.17.0
 ```
 
-结果在每次新建的 `dist/records-us-…` 目录。第二条命令要求干净的 Git 版本和可用的祖先标签。网页下载的源码 ZIP 没有提交历史，可使用第一条命令。两种取样均限于引擎五个公开模块。
+结果在每次新建的 `dist/records-us-…` 目录。指定 `--from` 需要干净的程序目录和本机可用的祖先标签或完整提交号。源码 ZIP 没有提交历史，请去掉 `--from`。默认核对引擎五个公开模块。`--scope=editor` 单独核对 `src/maker`，只跟踪该目录内的修订，输出目录为 `dist/records-us-editor-…`。两种工具的程序范围与[登记材料说明](PUBLISHING.md)一致。比较基线请按实际旧版选择，示例标签不代表已有登记。
 
 | 文件 | 应当核对什么 |
 | --- | --- |

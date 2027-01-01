@@ -196,6 +196,7 @@ npm run dev
 | `npm run demo -- wave.json` | 在本地重新播放导出的输入，核验通过后[登记无伤示范](docs/DEVELOPMENT.md) |
 | `npm run locale -- export en fr.json` | 导出完整的 943 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
 | `npm run records` | 离线准备源文件清单、摘要和前后各 30 页的程序核对稿，见[登记与发行](docs/PUBLISHING.md) |
+| `npm run records -- --scope=editor` | 单独核对创作工具源码和内置样例目录。美国稿使用 `npm run records:us -- --scope=editor` |
 | `npm run records:us -- --from=v0.16.0` | 以本机已有的 Git 标签为对比基准，生成[美国程序登记核对材料](docs/MARKETS.md) |
 | `npm run recorder` | 生成独立的中英日[路线录制页](docs/TOUR.md)，可选附带玩家网页与路线 |
 | `npm run tour -- --html=game.html --route=route.json` | 用本机 Chromium 复现输入、导出逐步状态和画面，加 `--movie` 可用 FFmpeg 生成带声音和章节的视频 |
