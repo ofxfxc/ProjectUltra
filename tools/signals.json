@@ -548,6 +548,12 @@
     "en": "The menu contact resolved. Damage is the actual loss.",
     "ja": "メニュー上の接触を処理しました。damage は実際の減少量です。"
   },
+  "menu:inspect": {
+    "target": "key",
+    "cancel": true,
+    "en": "Inspect the current target without confirming a command.",
+    "ja": "コマンドを決定せず、選択中の対象を調べます。"
+  },
   "menu:open": {
     "target": "key",
     "cancel": true,
@@ -599,17 +605,17 @@
     "en": "Replace or cancel an incoming route, follow or control command.",
     "ja": "経路・追従・制御の指示を確定前に変更または中止できます。"
   },
-  "npc:state": {
-    "target": "npc.id",
-    "cancel": false,
-    "en": "A mobile actor accepted an order, reached a waypoint or changed route state.",
-    "ja": "指示の受理、経由地点への到着、移動状態の変化を通知します。"
-  },
   "npc:signal": {
     "target": "npc.id",
     "cancel": false,
     "en": "A patrol sent a state or pursuit signal.",
     "ja": "巡回中の相手から状態変化や追跡の合図が届きました。"
+  },
+  "npc:state": {
+    "target": "npc.id",
+    "cancel": false,
+    "en": "A mobile actor accepted an order, reached a waypoint or changed route state.",
+    "ja": "指示の受理、経由地点への到着、移動状態の変化を通知します。"
   },
   "object:before": {
     "target": "id",
@@ -834,6 +840,54 @@
     "cancel": false,
     "en": "The new branch and its scoped bindings are ready.",
     "ja": "新しい状態の経路と処理が有効になりました。"
+  },
+  "storage:before": {
+    "target": "item",
+    "cancel": true,
+    "en": "Change or cancel the requested quantity before depositing, withdrawing or claiming items.",
+    "ja": "預ける、取り出す、受け取る操作の前に個数を変更したり中止したりできます。"
+  },
+  "storage:focus": {
+    "target": "item",
+    "cancel": false,
+    "en": "The cursor moved to a different item or storage section.",
+    "ja": "別の道具や預かり欄にカーソルが移りました。"
+  },
+  "storage:result": {
+    "target": "item",
+    "cancel": false,
+    "en": "Report the quantity and outcome of a storage request.",
+    "ja": "預かり操作の個数と結果を通知します。"
+  },
+  "store:before": {
+    "target": "key",
+    "cancel": true,
+    "en": "Intercept a shop selection, confirmation request or purchase decision.",
+    "ja": "店の選択、確認画面の表示、取引の決定をそれぞれ中止できます。"
+  },
+  "store:focus": {
+    "target": "key",
+    "cancel": false,
+    "en": "The shop cursor moved to a different row.",
+    "ja": "店のカーソルが別の行に移りました。"
+  },
+  "store:heard": {
+    "target": "key",
+    "cancel": false,
+    "en": "The last shop dialogue page was acknowledged without leaving early.",
+    "ja": "店での話を途中でやめずに最後まで読みました。"
+  },
+  "store:line": {
+    "target": "key",
+    "cancel": false,
+    "en": "Edit the next shop line, typing speed and voice before it appears.",
+    "ja": "店の次のせりふ、文字送りの速さと声を表示前に変更できます。"
+  },
+  "store:result": {
+    "target": "key",
+    "cancel": false,
+    "en": "Report the shop interaction stage and whether it succeeded.",
+    "ja": "店での操作の段階と成否を通知します。"
   },
   "team:intents": {
     "target": "battle.id",
