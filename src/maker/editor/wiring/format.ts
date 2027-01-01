@@ -81,6 +81,10 @@ export function caption(s: Session, port: Port) {
         const row = d.waves[a.wave]?.chart?.cues.find((c) => c.id === a.id)
         return tr('pattern') + ' ' + (a.wave + 1) + ' / ' + (row?.title.trim() || a.id)
       }
+      case 'act': {
+        const row = findRole(d, a.foe)?.actSet?.actions.find((x) => x.id === a.index)
+        return foe(a.foe) + ' / ' + (row?.name[lang].trim() || '#' + a.index)
+      }
       case 'tactics':
         return foe(a.foe) + ' / #' + a.index
       case 'motion': {

@@ -36,6 +36,17 @@ export function wireNavigator(
       return
     }
     if (a.kind === 'motion') return art(a.slot, a.index)
+    if (a.kind === 'act') {
+      const action = findRole(s.draft, a.foe)?.actSet?.actions.find((x) => x.id === a.index)
+      if (!action) return
+      s.focusFoe(a.foe)
+      rules.showLineup(s.battle)
+      el<HTMLDetailsElement>('act-book').open = true
+      el('act-actions').click()
+      choose('act-entry', String(a.index))
+      focus('act-key-' + (action.tests?.findIndex((t) => t.key === key) ?? 0))
+      return
+    }
     if (a.kind === 'tactics') {
       const i = findRole(s.draft, a.foe)?.tactics?.rules.findIndex((r) => r.id === a.index) ?? 0
       rules.focus(a.foe, Math.max(0, i))

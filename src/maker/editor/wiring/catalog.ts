@@ -23,6 +23,7 @@ export type Address =
   | { kind: 'floor'; room: string }
   | { kind: 'climate'; room: string; index: number }
   | { kind: 'lens' | 'logic'; room: string; id: string }
+  | { kind: 'act'; foe: string; index: number }
   | { kind: 'tactics'; foe: string; index: number }
   | { kind: 'backdrop'; battle: string; layer: string }
   | { kind: 'mix'; battle: string; part: Section }
@@ -86,6 +87,10 @@ function rooms(d: Draft, add: Emit) {
 }
 function battles(d: Draft, add: Emit) {
   for (const { key: foe, role } of members(d)) {
+    for (const action of role.actSet?.actions ?? []) {
+      const at: Address = { kind: 'act', foe, index: action.id }
+      for (const t of action.tests ?? []) add(t.key, at, { match: !t.off })
+    }
     for (const r of role.tactics?.rules ?? []) {
       const at: Address = { kind: 'tactics', foe, index: r.id }
       for (const t of r.tests)

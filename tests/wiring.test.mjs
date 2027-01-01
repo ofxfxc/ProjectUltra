@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { dayOff } from '../src/maker/examples/holiday.ts'
+import { expandActs } from '../src/maker/project/act-set.ts'
 import { fresh } from '../src/maker/defaults.ts'
 import { newRule } from '../src/maker/project/logic/model.ts'
 import { newPiece } from '../src/maker/project/pieces.ts'
@@ -10,6 +11,18 @@ import { blankGround } from '../src/maker/project/ground.ts'
 import { spareWire } from '../src/maker/editor/court.ts'
 import { wiring, activeOutput, occupied } from '../src/maker/editor/wiring/catalog.ts'
 
+test('行动用稳定编号参与反查，保留正反条件，内建结局不占通道', () => {
+  const d = fresh()
+  d.actSet = expandActs(d)
+  d.actSet.actions[1].tests = [{ key: 'F', off: true }, { key: 'done' }, { key: 'D' }]
+  d.actSet.actions.reverse()
+  const w = wiring(d)
+  const at = { kind: 'act', foe: 'enemy-0', index: 2 }
+  assert.deepEqual(w.F.inputs, [{ key: 'F', at, match: false, inactive: false }])
+  assert.deepEqual(w.D.inputs, [{ key: 'D', at, match: true, inactive: false }])
+  assert.equal(occupied(w.F), true)
+  assert.equal(w.done, undefined)
+})
 test('同一份索引看见机关、对话、楼层、机位、战果和物件之间的依赖', () => {
   const d = dayOff()
   const w = wiring(d)
