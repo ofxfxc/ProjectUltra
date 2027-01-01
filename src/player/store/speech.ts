@@ -20,6 +20,7 @@ export class StoreSpeech {
   private measure: (value: string) => number
   private options: StorefrontOptions
   private pages: Letter[][] = [[]]
+  private instant = false
   private time = 0
   private mouth = 0
   part = 0
@@ -51,17 +52,19 @@ export class StoreSpeech {
       lineHeight: lh,
       measure: this.measure,
       balance: true,
+      keepParagraphs: this.options.keepParagraphs ?? true,
     })
     this.part = 0
     this.time = this.mouth = 0
-    this.shown = speed === undefined ? this.letters.length : 0
+    this.instant = speed === undefined
+    this.shown = this.instant ? this.letters.length : 0
   }
   advance() {
     if (this.complete) {
       if (this.part + 1 >= this.parts) return false
       this.part++
       this.time = this.letters[0]?.time ?? 0
-      this.shown = 0
+      this.shown = this.instant ? this.letters.length : 0
     } else this.shown = this.letters.length
     this.mouth = 0
     return true

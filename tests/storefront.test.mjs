@@ -211,8 +211,11 @@ test('条件式加工清单按页展示，最后一页前点确认区域不会�
   const pending = g.save()
   assert.ok(u.view.parts > 1)
   const finish = () => {
-    for (let n = 0; n < 50 && (!u.view.complete || u.view.part + 1 !== u.view.parts); n++)
+    for (let n = 0; n < 50 && (!u.view.complete || u.view.part + 1 !== u.view.parts); n++) {
+      assert.equal(u.view.complete, true)
       u.tap(u.view.layout.yes)
+      assert.equal(u.view.complete, true)
+    }
   }
   finish()
   assert.equal(g.bag[0].count, 1)
@@ -292,4 +295,31 @@ test('插件可插入整页，移动控件与触摸区域同步，失效的改�
   const broken = storeRows(g, { rows: (_, p, r) => [...r, r[0]] }, 'home')
   assert.equal(broken.length, 4)
   assert.equal(g.diagnostics.issues.at(-1).site, 'store.rows')
+})
+
+test('柜台默认把完整段落留给下一页，能切换回连续排版', () => {
+  for (const keepParagraphs of [undefined, false]) {
+    const u = visit({
+      measure: () => 70,
+      keepParagraphs,
+      topics: [{ id: 'first', label: '线', lines: ['一寸去哪里了\n\n问问楼上的人吧'] }],
+    })
+    u.row(2)
+    u.row(0)
+    assert.equal(u.view.parts, 2)
+    assert.equal(
+      u.view.letters.map((g) => g.value).join(''),
+      keepParagraphs === false ? '一寸去哪里了问问楼上的' : '一寸去哪里了',
+    )
+    u.go('ok', 'ok')
+    assert.equal(u.view.part, 1)
+    assert.equal(u.view.letters[0].y, 0)
+    assert.equal(u.view.complete, false)
+    assert.equal(
+      u.events.some(([e]) => e === 'heard'),
+      false,
+    )
+    u.go('ok', 'ok')
+    assert.equal(u.events.filter(([e]) => e === 'heard').length, 1)
+  }
 })

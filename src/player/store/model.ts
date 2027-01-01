@@ -100,6 +100,8 @@ export interface StorefrontOptions extends StoreRules {
   layout?: (game: Game, page: string) => StoreLayout
   font?: string
   size?: number
+  /** @brief 默认把空行分隔的短段完整放在同一页，关闭后可以跨页续读。 */
+  keepParagraphs?: boolean
   sound?: (cue: Cue, voice?: number) => void
   /** @brief 自定义宿主可提供实际字体测量函数。 */
   measure?: (value: string, font: string) => number
