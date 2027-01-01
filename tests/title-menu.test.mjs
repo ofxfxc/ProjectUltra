@@ -150,3 +150,27 @@ test('独立宿主未配置作品名时显示本地化菜单，作者可覆盖�
   g.i18n.use('en')
   assert.equal(g.i18n.resolve(list.view().title), 'Menu')
 })
+
+test('标题选项可关闭动效或闪烁，确认、左右、插件取消与多语言共用同一条路', (t) => {
+  const { menu, list, g, profile } = make(t)
+  menu.choose('options')
+  const previous = list.view().items.map((i) => i.key)
+  assert.deepEqual(previous, ['language', 'music', 'effects', 'voice', 'motion', 'flashes'])
+  g.scope.on('panel:before', (e) => e.cancel(), { once: true })
+  assert.equal(menu.choose('motion'), 'cancelled')
+  assert.equal(profile.visuals.motion, 'system')
+  menu.choose('motion')
+  assert.equal(profile.visuals.motion, 'reduced')
+  menu.choose('flashes', -1)
+  assert.equal(profile.visuals.flashes, 'full')
+  for (const locale of ['zh-CN', 'en', 'ja']) {
+    g.i18n.use(locale)
+    for (const item of list.view().items.slice(-2))
+      for (const text of [item.label, item.meta, item.hint]) {
+        assert.ok(g.i18n.resolve(text).length)
+        assert.ok(!g.i18n.resolve(text).includes('title.'))
+      }
+  }
+  menu.choose('motion', -1)
+  assert.equal(profile.visuals.motion, 'system')
+})

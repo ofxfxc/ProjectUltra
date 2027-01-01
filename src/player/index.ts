@@ -39,6 +39,15 @@ export { paintStorage } from './storage/view.ts'
 export { savePoint, type SavePointOptions } from './save/point.ts'
 export { saveLayout, saveHit, type SavePage, type SaveLayout } from './save/layout.ts'
 export { paintSavePoint } from './save/view.ts'
+export {
+  visualEffects,
+  useVisuals,
+  visualModes,
+  type VisualArea,
+  type VisualMode,
+  type VisualEffects,
+  type VisualPreferences,
+} from './visuals.ts'
 export { StoryProfile, type ProfileOptions, type SoundLevels } from './title/profile.ts'
 export { localSlots } from './storage.ts'
 export {
@@ -939,7 +948,7 @@ export {
   type AttachmentPose,
   type AttachmentView,
 } from './attachment.ts'
-export { titlePages } from './title/menu.ts'
+export { titlePages } from './title/pages.ts'
 export {
   titleLayout,
   titleHit,

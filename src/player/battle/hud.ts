@@ -1,3 +1,4 @@
+import { visualEffects } from '../visuals.ts'
 import { layers } from '../layers.ts'
 import { memberInk } from './colors.ts'
 import { partyBand, type Encounter } from '../../engine/index.ts'
@@ -105,7 +106,9 @@ export function paintPartyCard(v: PartyCardView) {
       y - 8,
       68,
       16,
-      Math.sin(v.time * 11) > 0 ? '#ff5c62' : '#fff',
+      visualEffects(b.events, 'interface').reduceFlashes || Math.sin(v.time * 11) > 0
+        ? '#ff5c62'
+        : '#fff',
       s.font,
       'right',
     )

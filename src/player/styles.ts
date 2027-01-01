@@ -1,4 +1,5 @@
 /** @file 在分页、测量和命中测试之前合并主题与插件。绘制装饰器仍由 layers 管理。 */
+import type { VisualArea, VisualEffects } from './visuals.ts'
 import {
   Lifetime,
   Pipeline,
@@ -209,6 +210,10 @@ export interface WalkerContext {
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  visuals: new StyleLayer<VisualEffects, { area: VisualArea }>('visuals', (v) => {
+    if (typeof v.reduceMotion !== 'boolean' || typeof v.reduceFlashes !== 'boolean')
+      throw new TypeError('视觉效果需要两个布尔值')
+  }),
   title: new StyleLayer<TitleLayout, TitleContext>('title', validateTitle),
   viewSwitch: new StyleLayer<ViewSwitchStyle, ViewSwitchContext>('viewSwitch', (s) => {
     if (![s.x, s.y, s.w, s.h].every(Number.isFinite) || s.w <= 0 || s.h <= 0)

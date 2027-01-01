@@ -1,4 +1,5 @@
 /** @file 房间揭幕动画。跟随地图逻辑时钟，离开、换档或返回标题后立即清除。 */
+import { visualEffects } from '../../player/index.ts'
 import type { Game, World } from '../../engine/index.ts'
 import { text, glint, type Ink } from '../../kit/index.ts'
 import type { Route } from './route.ts'
@@ -30,9 +31,10 @@ export function drawReveal(c: Ink, g: Game) {
   const entry = live.get(w)
   if (!entry) return
   const { age, style } = entry
+  const { reduceMotion, reduceFlashes } = visualEffects(g.events, 'world')
   const { hero } = w
   c.save()
-  if (age < 0.36) {
+  if (age < 0.36 && !reduceMotion && !reduceFlashes) {
     const t = age / 0.36
     c.fillStyle = '#080715'
     if (style === 'curtain') {

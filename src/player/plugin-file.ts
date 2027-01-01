@@ -24,6 +24,7 @@ import { paintTension, paintTensionFill } from './battle/gauge.ts'
 import { BattleLookStack } from './looks/stack.ts'
 import { applyBattleLook } from './looks/bind.ts'
 import { readBattleLook, lookFields } from './looks/model.ts'
+import { visualEffects } from './visuals.ts'
 import { styles } from './styles.ts'
 import { savePoint } from './save/point.ts'
 import { saveLayout, saveHit } from './save/layout.ts'
@@ -32,7 +33,7 @@ import { present, drawActivity } from './activity.ts'
 import { drawArena } from './arena/view.ts'
 import { practiceFrame } from './practice.ts'
 import { soulHint } from './arena/abilities.ts'
-import { titlePages } from './title/menu.ts'
+import { titlePages } from './title/pages.ts'
 import { titleLayout, titleHit } from './title/layout.ts'
 import { titlePanel } from './title/screen.ts'
 import { paintTitle } from './title/view.ts'
@@ -78,6 +79,7 @@ export function pluginKit() {
     paint,
     layers,
     styles,
+    visualEffects,
     applyBattleLook,
     BattleLookStack,
     readBattleLook,

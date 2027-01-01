@@ -216,11 +216,23 @@ test('设置插件可增设普通按钮。箭头用于翻页，只有确认才�
   input('down')
   input('ok')
   input('ok', { x: 700, y: 388 })
+  const selected = () => {
+    const panel = titlePanel(active)
+    return panel.items[panel.index]
+  }
   assert.equal(titlePanel(active).index, 4)
+  // 单语言作品中，第二页的第一项现在是可调整的闪烁偏好。
+  assert.equal(selected().key, 'flashes')
+  input('right')
+  assert.equal(selected().meta, '@title.visual.reduced')
+  input('down')
+  assert.equal(selected().key, 'a')
   input('right')
   assert.deepEqual(acts, [])
-  assert.equal(titlePanel(active).index, 0)
+  assert.equal(titlePanel(active).index, 1)
   input('up')
+  input('up')
+  assert.equal(selected().key, 'c')
   input('ok')
   assert.deepEqual(acts, ['c'])
 })

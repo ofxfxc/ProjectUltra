@@ -1,4 +1,5 @@
 /** @file 在剧情实例中打开标题页。暂停底层输入和时钟，只在事件派发结束后读档或重开。 */
+import { visualEffects } from '../visuals.ts'
 import type { Activity, ActivityEnd, ActivityInput, Text, Game } from '../../engine/index.ts'
 import type { Ink } from '../paint.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
@@ -6,7 +7,8 @@ import type { Player } from '../index.ts'
 import { present } from '../activity.ts'
 import { sfx, type Cue } from '../audio.ts'
 import { styles } from '../styles.ts'
-import { fileRows, titlePages, TitleMenu, type TitleActions } from './menu.ts'
+import { fileRows, titlePages, type TitleActions } from './pages.ts'
+import { TitleMenu } from './menu.ts'
 import {
   titleLayout,
   titleRows,
@@ -52,7 +54,7 @@ function context(m: TitleMenu, o: TitleOptions, elapsed: number): TitleContext |
     game,
     panel,
     mode: m.host.mode,
-    time: o.still ? 0 : elapsed,
+    time: o.still || visualEffects(game.events, 'title').reduceMotion ? 0 : elapsed,
     depth: m.stack.depth,
     page: files ? group : Math.floor(Math.max(0, panel.index) / titleRows),
     pages: files ? m.pages : sections,

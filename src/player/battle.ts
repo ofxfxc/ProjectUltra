@@ -1,3 +1,4 @@
+import { visualEffects } from './visuals.ts'
 import { memberInk } from './battle/colors.ts'
 import { actionPose, type ActionPose } from './effects/windup.ts'
 import { layers } from './layers.ts'
@@ -90,6 +91,7 @@ function pad(c: Ink, x: number, y: number, color: string, active: boolean, time:
 
 function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, occupied?: Rect[]): Point[] {
   const party = b.combat.party
+  const still = visualEffects(b.events, 'battle').reduceMotion
   const act = actionPose(b)
   const performing = act?.result.plan
   const slots = b.combat.fielded
@@ -129,7 +131,8 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, occu
               : active && b.stage === 'timing'
                 ? 'attack'
                 : 'idle'
-    const jump = b.stage === 'won' && hero.hp ? Math.max(0, Math.sin(b.elapsed * 7 - i * 0.9)) * 12 : 0
+    const jump =
+      !still && b.stage === 'won' && hero.hp ? Math.max(0, Math.sin(b.elapsed * 7 - i * 0.9)) * 12 : 0
     const step = active ? 15 * Math.min(1, (time - s.selected) * 8) : 0
     const sample = attacking ? act : undefined
     const lunge = attacking ? (performing.command.kind === 'attack' ? 57 : 23) * (sample?.reach ?? 0) : 0
@@ -138,13 +141,16 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, occu
     const at = partyPlacement(b, i, enter, slots)
     const { y, scale } = at
     const x = Math.round(
-      at.x - exit * exit * 250 + (step + lunge - (hit ? 8 + Math.sin(time * 96) * 4 : 0)) * scale,
+      at.x -
+        exit * exit * 250 +
+        (step + lunge * (still ? 0.25 : 1) - (hit ? (still ? 4 : 8 + Math.sin(time * 96) * 4) : 0)) *
+          scale,
     )
     c.save()
     c.translate(x, y)
     c.scale(scale, scale)
     c.translate(-x, -y)
-    pad(c, x, y, color, active, time)
+    pad(c, x, y, color, active, still ? 0 : time)
     layers.party.draw(
       b.events,
       { c, battle: b, time, index: i, x, y, scale, pose, action: sample },
@@ -181,7 +187,7 @@ function members(c: Ink, b: Encounter, s: Motion, time: number, skin: Skin, occu
         }
         if (exit > 0) {
           c.save()
-          c.translate(x, y - Math.abs(Math.round(Math.sin(exit * 18) * 6)))
+          c.translate(x, y - (still ? 0 : Math.abs(Math.round(Math.sin(exit * 18) * 6))))
           c.scale(-1, 1)
           ink(0, 0)
           c.restore()
@@ -266,12 +272,13 @@ function enemies(
     }
     return at
   })
+  const effects = visualEffects(b.events, 'battle')
   const focus = occupied && focusEnemy({ c, battle: b, time }, positions, s.pose.foes, skin.aim)
   for (const i of slots) {
     const at = positions[i]
     const { x, y, scale } = at
     const pose = s.pose.foes[i]
-    const { x: dx, y: dy, opacity } = reaction(pose)
+    const { x: dx, y: dy, opacity } = reaction(pose, effects)
     if (!opacity) continue
     c.save()
     c.globalAlpha = opacity * (focus && focus.index !== i ? focus.others : 1)
@@ -322,7 +329,7 @@ export function drawBattle(c: Ink, b: Encounter, time: number, skin: Skin, story
       c.fillRect(0, 0, 768, 432)
       layers.background.draw(b.events, view, () => {
         if (skin.background) skin.background(c, time, b)
-        else grid(c, time, 272)
+        else grid(c, visualEffects(b.events, 'battle').reduceMotion ? 0 : time, 272)
       })
       const s = motion(b, time)
       const colors =

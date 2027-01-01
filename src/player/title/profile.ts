@@ -1,6 +1,7 @@
 /** @file 剧情档位和播放偏好。偏好损坏、禁用存储或写入失败都不阻止开局。 */
 import type { CheckpointStore } from '../../engine/index.ts'
 import type { Extensions } from '../extensions.ts'
+import { visualModes, useVisuals, type VisualMode, type VisualPreferences } from '../visuals.ts'
 import { setMix } from '../audio.ts'
 import { localSlots } from '../storage.ts'
 
@@ -10,7 +11,7 @@ export interface SoundLevels {
   effects: number
   voice: number
 }
-type Preferences = SoundLevels & { slot: number; locale?: string }
+type Preferences = SoundLevels & VisualPreferences & { slot: number; locale?: string }
 
 /** @brief 可使用自有档案服务。storage 仅存偏好，传 null 可完全禁用偏好的持久化。 */
 export interface ProfileOptions {
@@ -21,10 +22,17 @@ export interface ProfileOptions {
 }
 const buses = ['music', 'effects', 'voice'] as const
 
-/** @brief 跨重开保留当前档位和设置。只监听剧情实例，不会把编辑试玩或练习写进存档。 */
+/** @brief 跨重开保留当前档位和设置。各模式共享视觉偏好，只有剧情实例连接存档。 */
 export class StoryProfile {
   readonly files: CheckpointStore
-  private readonly settings: Preferences = { slot: 0, music: 0.62, effects: 0.86, voice: 0.8 }
+  private readonly settings: Preferences = {
+    slot: 0,
+    motion: 'system',
+    flashes: 'system',
+    music: 0.62,
+    effects: 0.86,
+    voice: 0.8,
+  }
   private readonly key: string
   private readonly options: ProfileOptions
   private persisted = false
@@ -47,6 +55,8 @@ export class StoryProfile {
           const { slot, locale } = data
           if (this.valid(slot)) this.settings.slot = slot
           if (typeof locale === 'string' && locale.length <= 80) this.settings.locale = locale
+          for (const k of ['motion', 'flashes'] as const)
+            if (visualModes.includes(data[k])) this.settings[k] = data[k]
           for (const b of buses)
             if (Number.isFinite(data[b]) && data[b] >= 0 && data[b] <= 1) this.settings[b] = data[b]
           this.persisted = true
@@ -101,6 +111,17 @@ export class StoryProfile {
     this.apply()
     this.persist()
   }
+  /** @brief 取得当前动效和闪烁设置的副本。 */
+  get visuals(): VisualPreferences {
+    return { motion: this.settings.motion, flashes: this.settings.flashes }
+  }
+  /** @brief 调整视觉表现。按作品保存，不随剧情读档回退。 */
+  visual(key: keyof VisualPreferences, value: VisualMode) {
+    if ((key !== 'motion' && key !== 'flashes') || !visualModes.includes(value))
+      throw new RangeError('视觉偏好无效')
+    this.settings[key] = value
+    this.persist()
+  }
   /** @brief 读档确认后选择本次档位，不读写游戏进度。 */
   select(slot: number) {
     if (!this.valid(slot)) throw RangeError('存档编号超出范围')
@@ -110,7 +131,12 @@ export class StoryProfile {
   /** @brief 绑定到现有及将来的剧情实例。成功写入后采用插件实际写入的槽位。返回解除绑定的函数。 */
   connect(extensions: Extensions) {
     this.apply()
-    return extensions.forStory((game, scope) => {
+    const visualBindings = (['story', 'practice', 'trial', 'playtest'] as const).map((role) =>
+      extensions.forRole(role, (_, scope) => {
+        useVisuals(scope, this.settings)
+      }),
+    )
+    const unbind = extensions.forStory((game, scope) => {
       game.checkpoints.connect(this.files, scope)
       scope.on('checkpoint:result', ({ data }) => {
         if (data.result === 'saved' && this.valid(data.slot)) this.select(data.slot)
@@ -120,5 +146,9 @@ export class StoryProfile {
         this.persist()
       })
     })
+    return () => {
+      unbind()
+      for (const remove of visualBindings) remove()
+    }
   }
 }

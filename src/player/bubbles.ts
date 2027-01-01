@@ -1,4 +1,5 @@
 /** @file 敌方气泡布局与绘制。台词携带组件名，主题负责排版与绘制。 */
+import { visualEffects, stationary } from './visuals.ts'
 import {
   paginate,
   typeset,
@@ -244,6 +245,7 @@ function print(
   style: BubbleStyle,
   line: SpeechFrame,
   letters: readonly Letter[],
+  still = false,
 ) {
   const { x, y, w, h } = plan.body
   c.textAlign = 'left'
@@ -258,7 +260,7 @@ function print(
   }
   for (const g of letters) {
     if (g.index >= line.shown) break
-    const shift = glyphOffset(g, g.index, line.clock)
+    const shift = still ? stationary : glyphOffset(g, g.index, line.clock)
     c.fillStyle = g.color === '#fff' ? (style.color ?? '#080610') : g.color
     c.fillText(g.value, Math.round(x + inset + g.x + shift.x), Math.round(y + dy + g.y + shift.y))
   }
@@ -292,7 +294,8 @@ export function balloon(c: Ink, b: Encounter, positions: readonly Point[], theme
         )
   const letters = plan.pages[page] ?? []
   const drawBody = () => shell(c, plan, style)
-  const drawText = () => print(c, plan, style, line, letters)
+  const drawText = () =>
+    print(c, plan, style, line, letters, visualEffects(b.events, 'text').reduceMotion)
   const drawDefault = () => {
     drawBody()
     drawText()

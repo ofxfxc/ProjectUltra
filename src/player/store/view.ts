@@ -1,4 +1,5 @@
 /** @file 默认商店绘制。自定义场景在独立裁剪范围内，店主肖像不会与选单或确认键争用位置。 */
+import { visualEffects, stationary } from '../visuals.ts'
 import { glyphOffset, type Rect } from '../../engine/index.ts'
 import { synchronous } from '../../engine/events/diagnostics.ts'
 import { stamp, frame, type Ink } from '../paint.ts'
@@ -118,9 +119,10 @@ export function paintStore(c: Ink, v: StoreView, o: StorefrontOptions = {}) {
   c.font = fontFace(size, o.font)
   c.textAlign = 'left'
   c.textBaseline = 'middle'
+  const still = visualEffects(v.game.events, 'text').reduceMotion
   for (let i = 0; i < v.shown; i++) {
     const g = v.letters[i],
-      d = glyphOffset(g, g.index, v.time)
+      d = still ? stationary : glyphOffset(g, g.index, v.time)
     c.fillStyle = g.color
     c.fillText(g.value, Math.round(t.x + g.x + d.x), Math.round(t.y + g.y + size * 0.6 + d.y))
   }

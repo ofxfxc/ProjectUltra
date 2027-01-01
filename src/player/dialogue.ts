@@ -1,3 +1,4 @@
+import { visualEffects, stationary } from './visuals.ts'
 import {
   typeset,
   spokenBetween,
@@ -255,16 +256,17 @@ export class DialogueBox {
     c.textAlign = 'left'
     c.textBaseline = 'middle'
     c.font = fontFace(size, style.font)
+    const still = visualEffects(this.host?.events, 'text').reduceMotion
     for (let i = 0; i < this.shown; i++) {
       const g = this.letters[i]
       c.fillStyle = g.color
-      const shift = glyphOffset(g, g.index, t)
+      const shift = still ? stationary : glyphOffset(g, g.index, t)
       c.fillText(g.value, body.x + g.x + shift.x, body.y + g.y + shift.y)
     }
     if (this.shown < this.letters.length) return
     const selected = style.selectedColor ?? '#ffea51'
     if (!d.choices.length || !this.complete) {
-      text(c, '▼', right - 14, r.y + r.h - 26 + Math.sin(t * 6) * 2, 14, selected)
+      text(c, '▼', right - 14, r.y + r.h - 26 + (still ? 0 : Math.sin(t * 6) * 2), 14, selected)
       return
     }
     for (const item of plan.buttons) {

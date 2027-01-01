@@ -1,3 +1,4 @@
+import { visualEffects } from '../visuals.ts'
 import { allyEffect } from '../../engine/combat.ts'
 import { actionPose } from './windup.ts'
 import type { Encounter, Point } from '../../engine/index.ts'
@@ -124,6 +125,7 @@ function strike(c: Ink, x: number, y: number, t: number, color: string, reverse:
 export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], colors: string[]) {
   const sample = actionPose(b)
   if (!sample) return
+  const { reduceMotion: still, reduceFlashes: steady } = visualEffects(b.events, 'battle')
   const { result, age, progress } = sample
   const { actor, command } = result.plan
   const from = heroes[actor]
@@ -147,7 +149,7 @@ export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], col
       if (age >= 0) outlined(c, b.i18n.t('ui.miss'), x, y - t * 24, 24, '#d7c8ff')
       continue
     }
-    if ((kind === 'magic' || kind === 'act' || kind === 'item') && progress < 1.3) {
+    if (!still && (kind === 'magic' || kind === 'act' || kind === 'item') && progress < 1.3) {
       for (let i = 7; i >= 0; i--) {
         const u = progress - i * 0.045
         if (u < 0 || u > 1) continue
@@ -158,7 +160,7 @@ export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], col
     }
     if (age < 0) continue
     c.save()
-    c.globalAlpha = Math.sin(Math.PI * t) * 0.7
+    c.globalAlpha = Math.sin(Math.PI * t) * (steady ? 0.25 : 0.7)
     glow(c, x, y, 76, color)
     c.globalAlpha = 1
     if (kind === 'attack') strike(c, x, y, t, color, actor % 2 === 1)
@@ -166,12 +168,14 @@ export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], col
       strike(c, x, y, t, color, false)
       strike(c, x, y, t, color, true)
     }
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < (still ? 5 : 13); i++) {
       const a = i * 2.399 + (kind === 'magic' ? t * 2 : 0)
-      const r = (10 + Math.sqrt(t) * ((i % 3) * 14 + 23)) * (heal || kind === 'defend' ? 0.57 : 1)
+      const r = still
+        ? 19
+        : (10 + Math.sqrt(t) * ((i % 3) * 14 + 23)) * (heal || kind === 'defend' ? 0.57 : 1)
       const px = x + Math.cos(a) * r,
         py = y + Math.sin(a) * r - (heal ? 24 * t : 0)
-      c.globalAlpha = 1 - t * t
+      c.globalAlpha = (1 - t * t) * (steady ? 0.66 : 1)
       if (i % 3 === 0 || kind === 'spare') glint(c, px, py, 4 + (i % 3), color)
       else {
         c.fillStyle = color
@@ -184,8 +188,9 @@ export function impact(c: Ink, b: Encounter, heroes: Point[], foes: Point[], col
 
 /** @brief 结算后为胜利、落败和换回合绘制过场。 */
 export function transition(c: Ink, b: Encounter, state: Motion, time: number) {
+  const { reduceMotion: still, reduceFlashes: steady } = visualEffects(b.events, 'battle')
   if (b.stage === 'won') {
-    for (let i = 0; i < 56; i++) {
+    for (let i = 0; i < (still ? 0 : 56); i++) {
       const x = ((i * 379 + 23) % 768) + Math.sin(time * 3 + i) * 14
       const y = (i * i * 47 + b.elapsed * (45 + (i % 9) * 5)) % 270
       const color = ['#fed258', '#ff73bd', '#9ffff2'][i % 3]
@@ -202,7 +207,7 @@ export function transition(c: Ink, b: Encounter, state: Motion, time: number) {
     c.fillStyle = '#16081c99'
     c.fillRect(0, 0, 768, 265)
     outlined(c, b.i18n.t('ui.defeat'), 384, 123, 38, '#ff596c')
-  } else if (time - state.turn < 0.36) {
+  } else if (!still && !steady && time - state.turn < 0.36) {
     const t = (time - state.turn) / 0.36
     c.save()
     c.globalAlpha = Math.sin(t * Math.PI) * 0.32

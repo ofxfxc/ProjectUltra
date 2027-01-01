@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { I18n } from '../src/engine/index.ts'
-import { Extensions, StoryProfile } from '../src/player/index.ts'
+import { Extensions, StoryProfile, visualEffects } from '../src/player/index.ts'
 import { project } from '../src/example/project.ts'
 
 const prepare = (t) => {
@@ -85,4 +85,33 @@ test('损坏的偏好、无法使用的存储和削减档位数不删除原始�
   assert.equal(mem.get(key), '{broken')
   assert.equal(JSON.parse(mem.get(2)).project, project.id)
   assert.throws(() => new StoryProfile('x', { slots: 0 }))
+})
+
+test('各模式同读视觉设置，卸载、重连、旧档和无效选项不会污染剧情数据', (t) => {
+  const { ext, options, game, mem } = prepare(t)
+  const g = game(),
+    before = JSON.stringify(g.save())
+  const key = 'project-ultra:preferences:' + project.id
+  mem.set(key, JSON.stringify({ version: 1, slot: 1, flashes: 'bad', music: 0.3 }))
+  const p = new StoryProfile(project.id, options)
+  assert.deepEqual(p.visuals, { motion: 'system', flashes: 'system' })
+  assert.equal(p.levels.music, 0.3)
+  const stop = p.connect(ext)
+  const trial = game('trial'),
+    practice = game('practice'),
+    scratch = game('playtest')
+  p.visual('motion', 'full')
+  p.visual('flashes', 'reduced')
+  const next = new StoryProfile(project.id, options)
+  assert.deepEqual(next.visuals, { motion: 'full', flashes: 'reduced' })
+  for (const x of [g, trial, practice, scratch])
+    assert.deepEqual(visualEffects(x.events, 'arena'), { reduceMotion: false, reduceFlashes: true })
+  assert.equal(trial.checkpoints.count, 0)
+  assert.throws(() => p.visual('bad', 'full'))
+  assert.throws(() => p.visual('flashes', 'anything'))
+  assert.equal(JSON.stringify(g.save()), before)
+  next.visuals.motion = 'reduced'
+  assert.equal(next.visuals.motion, 'full')
+  stop()
+  assert.equal(visualEffects(g.events, 'arena').reduceFlashes, false)
 })

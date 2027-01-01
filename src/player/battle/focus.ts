@@ -1,4 +1,5 @@
 /** @file 把一次选敌的光标、弱化和字幕避让绑定到同一份真实舞台采样。 */
+import { visualEffects } from '../visuals.ts'
 import { targetReadout, type EnemyPose, type Rect } from '../../engine/index.ts'
 import { reaction } from '../effects/reaction.ts'
 import { layers, type BattleView } from '../layers.ts'
@@ -31,7 +32,7 @@ export function focusEnemy(
     at = positions[index],
     pose = poses[index]
   if (!at?.scale || !pose) return
-  const move = reaction(pose)
+  const move = reaction(pose, visualEffects(b.events, 'battle'))
   if (!move.opacity) return
   const { x, y, scale } = at
   const body = enemyBody(at, move)
@@ -41,7 +42,12 @@ export function focusEnemy(
     index,
     others: (style.others ?? 66) / 100,
     paint(occupied: Rect[], labels: Rect[]) {
-      const geometry = aimLayout(body, style, [...occupied, ...labels], time)
+      const geometry = aimLayout(
+        body,
+        style,
+        [...occupied, ...labels],
+        visualEffects(b.events, 'interface').reduceMotion ? 0 : time,
+      )
       const mark = { ...context, style, ...geometry }
       layers.aim.draw(b.events, mark, () => paintAim(mark))
       if (style.shape !== 'hidden') occupied.push(geometry.bounds)

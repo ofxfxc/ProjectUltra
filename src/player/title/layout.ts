@@ -1,7 +1,7 @@
 /** @file 开场菜单绘制、方向导航和指针命中的共同逻辑坐标。 */
 import type { CheckpointInfo, Game, PanelEntry, PanelView, Point, Rect } from '../../engine/index.ts'
 import type { Ink } from '../paint.ts'
-import { titlePages, type TitleActions } from './menu.ts'
+import { titlePages, type TitleActions } from './pages.ts'
 
 /** @brief 首页菜单支持的水平锚点。子页默认居中。 */
 export const titleSides = ['left', 'center', 'right'] as const

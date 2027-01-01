@@ -1,3 +1,4 @@
+import { visualEffects } from './visuals.ts'
 import { layers } from './layers.ts'
 import { soulHint } from './arena/abilities.ts'
 import { listEntry, drawEntry, type ListView } from './battle/entries.ts'
@@ -137,7 +138,14 @@ function interference(c: Ink, b: Encounter, button: MenuButton) {
     top = y - 4 * scale
   for (const dx of [-scale, 0, scale])
     for (const dy of [-scale, 0, scale]) stamp(c, cursorHeart, left + dx, top + dy, scale, '#11020d')
-  stamp(c, cursorHeart, left, top, scale, b.flash ? 'white' : '#ff172f')
+  stamp(
+    c,
+    cursorHeart,
+    left,
+    top,
+    scale,
+    b.flash && !visualEffects(b.events, 'interface').reduceFlashes ? 'white' : '#ff172f',
+  )
 }
 
 const orange = '#ff962c'

@@ -1,3 +1,4 @@
+import { type VisualEffects } from '../visuals.ts'
 import { curve, type EnemyPose, type I18n } from '../../engine/index.ts'
 import { glint, outlined, text, type Ink } from '../paint.ts'
 
@@ -5,11 +6,11 @@ const push = curve([0, 0, 'out'], [0.048, 13, 'in'], [0.09, 5], [0.14, 9], [0.24
 const dodge = curve([0, 0, 'out'], [0.09, 48, 'hold'], [0.19, 48, 'smooth'], [0.35, 0])
 
 /** @brief 只改变摆放，不拉伸精灵。角色内部的部位动作由画风组件绘制。 */
-export function reaction(pose: EnemyPose) {
+export function reaction(pose: EnemyPose, effects?: VisualEffects) {
   const { state, age } = pose
   if (!Number.isFinite(age)) return { x: 0, y: 0, opacity: 0 }
   const hurt = state === 'hurt' || state === 'defeated' || state === 'frozen'
-  const blink = hurt && age < 0.18 && Math.floor(age * 30) % 2 === 0
+  const blink = !effects?.reduceFlashes && hurt && age < 0.18 && Math.floor(age * 30) % 2 === 0
   const leave = state === 'spared' || state === 'pacified' || state === 'defeated' || state === 'frozen'
   const out = leave ? Math.max(0, Math.min(1, (age - (state === 'frozen' ? 0.55 : 0.2)) / 0.42)) : 0
   const cast = pose.cast
@@ -31,8 +32,8 @@ export function reaction(pose: EnemyPose) {
           ? -dodge(age) / 3
           : 0
   return {
-    x: Math.round(x),
-    y: Math.round(y + windup * 3 - thrust * 4),
+    x: Math.round(effects?.reduceMotion ? x * 0.2 : x),
+    y: Math.round((y + windup * 3 - thrust * 4) * (effects?.reduceMotion ? 0.2 : 1)),
     opacity: (1 - out) * (blink ? 0.55 : 1),
   }
 }

@@ -9,29 +9,10 @@ import {
   type Panel,
   type PanelEntry,
 } from '../../engine/index.ts'
+import { visualModes } from '../visuals.ts'
+import { fileRows, titlePages, type TitleActions } from './pages.ts'
 import type { StoryProfile, SoundLevels } from './profile.ts'
 
-/** @brief 解耦页面和宿主。读档、重开和署名均由游戏外壳决定。 */
-export interface TitleActions {
-  mode: 'start' | 'menu' | 'load'
-  profile?: StoryProfile
-  languages?: readonly { id: string; label: string }[]
-  language?: (id: string) => void
-  credits?: () => void
-  transfer?: () => void
-  load: (slot: number) => void
-  restart: () => void
-}
-
-/** @brief 默认导航页的稳定标识。扩展可按页修改命令或插入独立子页。 */
-export const titlePages = {
-  start: 'user:title',
-  menu: 'user:title/menu',
-  load: 'user:title/files',
-  options: 'user:title/options',
-  confirm: 'user:title/confirm',
-} as const
-export const fileRows = 3
 const channels = ['music', 'effects', 'voice'] as const
 const back: PanelEntry = { key: 'back', label: '@title.back', accept: (n) => n.back() }
 
@@ -150,7 +131,24 @@ export class TitleMenu {
           language(languages[(at + step + languages.length) % languages.length].id),
       })
     }
-    if (profile) for (const b of channels) items.push(this.bus(profile, b))
+    if (profile) {
+      for (const b of channels) items.push(this.bus(profile, b))
+      for (const key of ['motion', 'flashes'] as const) {
+        const next = profile.visuals[key]
+        items.push({
+          key,
+          label: '@title.' + key,
+          meta: '@title.visual.' + next,
+          hint: '@title.adjust.' + key,
+          adjustable: true,
+          accept: ({ step = 1 }) =>
+            profile.visual(
+              key,
+              visualModes[(visualModes.indexOf(next) + step + visualModes.length) % visualModes.length],
+            ),
+        })
+      }
+    }
     return { title: '@title.options', items }
   }
   private bus(profile: StoryProfile, b: keyof SoundLevels): PanelEntry {

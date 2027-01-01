@@ -1,3 +1,4 @@
+import { visualEffects } from '../visuals.ts'
 import type { Arena, Contact } from '../../engine/index.ts'
 import { glint, text, type Ink } from '../paint.ts'
 
@@ -19,6 +20,7 @@ const palette: Readonly<Record<Contact['kind'], string>> = {
 
 /** @brief 只读取模拟事件。靠近弹幕时火花朝着经过的一侧飞出，落点不会跟随下一帧的灵魂漂移。 */
 export function sparks(c: Ink, a: Arena, paint?: ContactPainter) {
+  const { reduceMotion: still, reduceFlashes: steady } = visualEffects(a.events, 'arena')
   let grazes = 0
   let captions = 0
   c.save()
@@ -42,11 +44,17 @@ export function sparks(c: Ink, a: Arena, paint?: ContactPainter) {
     const x = remote ? e.x : e.soulX,
       y = remote ? e.y : e.soulY
     const tint = palette[e.kind]
-    const points = near ? 2 : 8
-    c.globalAlpha = Math.min(1, (1 - t) * 1.8)
+    const points = near ? 2 : still ? 4 : 8
+    c.globalAlpha = Math.min(steady ? 0.66 : 1, (1 - t) * 1.8)
     for (let j = 0; j < points; j++) {
       const dir = near ? angle + (j - 1) * 0.58 : e.id * 0.67 + (j * Math.PI) / 4
-      const d = near ? 18 + (j === 1 ? 13 : 10) * t : 6 + Math.sqrt(t) * (j % 2 ? 18 : 26)
+      const d = still
+        ? near
+          ? 18
+          : 13
+        : near
+          ? 18 + (j === 1 ? 13 : 10) * t
+          : 6 + Math.sqrt(t) * (j % 2 ? 18 : 26)
       const px = Math.round(x + Math.cos(dir) * d),
         py = Math.round(y + Math.sin(dir) * d)
       if (j === 1 && near) glint(c, px, py, 2 + (1 - t) * 1.5, tint)
@@ -60,7 +68,7 @@ export function sparks(c: Ink, a: Arena, paint?: ContactPainter) {
       (e.kind === 'bounce' || e.kind === 'pickup' || e.kind === 'perfect' || e.kind === 'parry') &&
       captions++ === 0
     ) {
-      text(c, '+' + e.amount + ' TP', x, y - 19 - 24 * t, 14, tint)
+      text(c, '+' + e.amount + ' TP', x, y - 19 - (still ? 0 : 24 * t), 14, tint)
     }
   }
   c.restore()

@@ -1,4 +1,5 @@
 /** @file 战场边框、精确判定区、预警投影、弹体和灵魂的像素渲染。 */
+import { visualEffects } from '../visuals.ts'
 import { brushes } from './brushes.ts'
 import { layers } from '../layers.ts'
 import { colorOf, rasterize, threshold } from './raster.ts'
@@ -51,7 +52,7 @@ function orb(c: Ink, x: number, y: number, size: number, color: string) {
   c.drawImage(sprite, x - size, y - size)
 }
 
-function paint(c: Ink, b: Bullet, debug: boolean) {
+function paint(c: Ink, b: Bullet, debug: boolean, steady = false) {
   const x = Math.round(b.x),
     y = Math.round(b.y)
   const color = colorOf(b),
@@ -84,7 +85,7 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
     c.save()
     c.translate(x, y)
     c.fillStyle = warn ? '#fff6ae' : color
-    const flash = warn && Math.sin(b.age * 34) > 0
+    const flash = warn && !steady && Math.sin(b.age * 34) > 0
     for (let j = -r + 1; j < r; j++) {
       const w = Math.round(Math.sqrt(r * r - j * j))
       c.fillRect(-w, j, 2 * w, 1)
@@ -110,7 +111,7 @@ function paint(c: Ink, b: Bullet, debug: boolean) {
   c.strokeStyle = debug ? '#f641d5' : warn && b.kind !== 'pulse' ? '#ff3e4d' : color
   c.fillStyle = color
   if (warn) {
-    c.globalAlpha = 0.6 + 0.4 * Math.cos(b.age * Math.PI * 12)
+    c.globalAlpha = steady ? 0.9 : 0.6 + 0.4 * Math.cos(b.age * Math.PI * 12)
     c.setLineDash([5, 5])
   }
   c.lineWidth = debug ? 1 : 2
@@ -186,7 +187,8 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
       c.rotate(rotation)
       c.translate(-(left + right) * 0.5, -(top + bottom) * 0.5)
     }
-    const edge = a.time < 0.12 ? '#fff' : '#39f56a'
+    const steady = visualEffects(a.events, 'arena').reduceFlashes
+    const edge = !steady && a.time < 0.12 ? '#fff' : '#39f56a'
     layers.border.draw(a.events, { ...view, edge }, () => {
       shell(c, a.board, edge)
       c.fillStyle = '#242438'
@@ -202,7 +204,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
       const custom = layers.projectile.active(a.events)
       const kinds = brushes(a.events)
       const sprite = (b: Bullet) => {
-        if (!options.drawBullet?.(c, b, a)) paint(c, b, false)
+        if (!options.drawBullet?.(c, b, a)) paint(c, b, false, steady)
       }
       const styled = (b: Bullet) => {
         const brush = kinds?.get(b.brush ?? b.kind)
@@ -224,7 +226,7 @@ export function drawArena(c: Ink, a: Arena, options: ArenaView = {}) {
             3,
           )
         }
-        if (options.hitboxes) paint(c, b, true)
+        if (options.hitboxes) paint(c, b, true, steady)
       }
       if (
         !custom &&

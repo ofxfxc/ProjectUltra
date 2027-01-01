@@ -31,6 +31,38 @@
 - 文件上限 4 MiB，使用 UTF-8。预览先检查大小和基本字段，最终按游戏规则恢复。源工程、草稿、训练录像和角色图集都不能当作存档。剧情存档在战斗中回到战前检查点。浏览器拒绝存储时仍可开局和用文件迁移。
 - 进度是明文。请自行保管，避免公开上传或用作排行榜凭据。文件不安装脚本，导入不绕过现有版本和迁移校验。
 
+## 控制动效和闪烁
+
+在标题页或主菜单的「设置」里按上下键移动到第二页，也可以点右下角的翻页箭头。左右切换「系统」「减少」「标准」，确认键循环切换。两项单独保存。没有系统偏好接口时「系统」使用标准效果。浏览器提供 `prefers-reduced-motion` 时，两项的「系统」都会跟随它。
+
+- **动效**　静止封面和文字晃动，收小受击位移与粒子运动，减弱默认战斗背景、选敌标记与过场。地图移动、攻击节拍、弹道和战场转动仍按相同逻辑运行。
+- **闪烁**　把敌人受击和灵魂无敌期间的快速闪动改为稳定显示，去掉擦弹心形外沿的白闪。警告仍有颜色、虚线或符号。命中、擦弹、无敌与 TP 规则不变。
+
+游戏偏好和进度分开保管。旧版偏好缺少新字段时采用系统设置。连接 `StoryProfile` 的各游戏模式共享视觉选择。清除站点数据或换设备后需重新选择。没有使用标题页时，可由宿主直接调用 `profile.visual('motion', 'reduced')` 或在作用域内用 `useVisuals` 绑定自己的设置。
+
+```ts
+import { styles, visualEffects, type VisualPreferences, useVisuals } from 'project-ultra/player'
+import type { GameScope } from 'project-ultra'
+
+export function quietScene(scope: GameScope, prefs: VisualPreferences) {
+  // 没有 StoryProfile 的宿主可以维护这一份对象。
+  const release = useVisuals(scope, prefs)
+  const stop = styles.visuals.patch(scope, (v, { area }) =>
+    area === 'text' ? { ...v, reduceMotion: true } : v,
+  )
+  return {
+    // 一组弹幕绘制前读取一次，避免逐弹查找。
+    arena: () => visualEffects(scope.events, 'arena'),
+    close() {
+      stop()
+      release()
+    },
+  }
+}
+```
+
+样式可以按 `title`、`text`、`battle`、`arena`、`world` 或 `interface` 进一步收敛动效。插件也可从 `pluginKit()` 获取 `visualEffects`。引擎不会在合成后分析或过滤画面。自定义画笔、视频、图集帧、作者编写的镜头和插件都需要逐项适配。上线前应检查高亮、反差、面积和连续闪动，并用目标设备复测。减少效果无法保证作品适合所有光敏感玩家。
+
 ## 给标题页添自己的分支
 
 下面的代码放进工程，作为普通插件注册到 `Project.plugins`。打开设置可以选标题高亮色。按 Z 或左右调整。页面再次出现时由插件重新提供当前值，卸载插件会一并撤去菜单和样式。此例只在当前实例保留偏好。
