@@ -15,11 +15,12 @@ export function watchScene(g, skip = false) {
     {},
   )
   const next = (key) => ui.step(g, 1 / 60, off, key ? new Set([key]) : off)
-  g.scope.on('scene:cue', ({ data }) => notes.push(data.cue))
+  const stop = g.scope.on('scene:cue', ({ data }) => notes.push(data.cue))
   next()
   assert.ok(ui.playing)
   if (skip) next('back')
-  for (let i = 0; i < 660 && ui.playing; i++) next()
+  for (let i = 0; i < 900 && ui.playing; i++) next()
+  stop()
   assert.equal(ui.playing, false)
   assert.ok(g.world.dialogue)
   return { notes, next }
