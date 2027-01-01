@@ -1,4 +1,5 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
+import { bindControls } from './touch.ts'
 import { mountFiles } from './transfer.ts'
 import { mountTitle } from './front.ts'
 import {
@@ -45,6 +46,11 @@ function mount(player: Player) {
     document
       .querySelectorAll<HTMLElement>('[data-text]')
       .forEach((el) => (el.textContent = tr.t(el.dataset.text!)))
+    for (const el of document.querySelectorAll<HTMLElement>('[data-label]')) {
+      const label = tr.t(el.dataset.label!)
+      el.setAttribute('aria-label', label)
+      if (el instanceof HTMLButtonElement) el.title = label
+    }
     const home = document.querySelector<HTMLButtonElement>('#home')!
     home.title = tr.t('title.home')
     home.setAttribute('aria-label', home.title)
@@ -61,8 +67,7 @@ function mount(player: Player) {
   )
   localize()
 
-  for (const button of document.querySelectorAll<HTMLElement>('[data-key]'))
-    player.input.bindButton(button, button.dataset.key!)
+  const controls = bindControls(player.input)
   const update =
     opening && profile ? mountTitle(player, opening, profile, language, localize, files.open) : undefined
   if (!update)
@@ -86,6 +91,7 @@ function mount(player: Player) {
   const sound = document.querySelector<HTMLButtonElement>('[data-key="mute"]')!
   player.start((p) => {
     update?.()
+    controls()
     if (pause.ariaPressed !== String(p.paused)) pause.ariaPressed = String(p.paused)
     if (sound.ariaPressed !== String(p.sound)) sound.ariaPressed = String(p.sound)
     // 保留既有 data-state 读法。data-stage 单独区分叠加活动、分镜与普通对白。

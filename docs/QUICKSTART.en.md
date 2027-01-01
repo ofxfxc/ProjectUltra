@@ -192,6 +192,10 @@ Download `adventure.html` for the story or `index.html` for the workshop. Open t
 
 The optional `-resources.zip` includes 56 animated sprite sheets, 138 WAV files, input replays and translation templates. Extract it and open its `index.html` to preview the assets offline. See the [example adapter](../tools/resources/starter/moth.ts) and [setup instructions](../tools/resources/README.md).
 
+### Test a phone layout
+
+In exports from the current source tree, slide a thumb toward a corner of the D-pad for diagonal movement. Hold X with the other hand to run or to slow down during a wave. Slide back to the centre to stop. The controls move to the sides when space allows. Shorter views can display a single row of directions. Edit `src/page.html` and `src/touch.ts` in the exported project to change the layout and mapping. Keep `data-label` in sync for screen readers.
+
 ## Start a game
 
 The `-starter.zip` release contains a tiny standalone project with its own playable `index.html`. Extract it, install Node.js 24 and run `npm ci` and `npm run dev` in that directory. To generate a new project from the engine repository, run the following instead.

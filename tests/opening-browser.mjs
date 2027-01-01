@@ -1,6 +1,7 @@
 /** @file 从创作页选择标题画面、导出工程，实际点击标题、切换语言、存档并刷新。 */
 import assert from 'node:assert/strict'
 import { nextInputStep } from './input-step.mjs'
+import { touchControls } from './embedded-controls.mjs'
 import { embeddedSave } from './embedded-save.mjs'
 import { downloadSave, portable } from './transfer-browser.mjs'
 import { importFile } from '../src/maker/files.ts'
@@ -187,6 +188,7 @@ export async function playOpening(browser, html, d = importFile(html)) {
     assert.equal(await read(slot + ':2'), progress)
     await portable(browser, html, doc)
     await embeddedSave(browser, html, doc)
+    await touchControls(browser, html)
     assert.deepEqual(errors, [])
     console.log('PASS 离线封面、触摸目标、署名、音量、语言、跨页选档、刷新读档和重开取消')
   } finally {
