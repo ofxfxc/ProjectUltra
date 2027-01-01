@@ -157,4 +157,10 @@ function truce(tag: Locale) {
   })
   return track
 }
-export const yarn = (tag: Locale) => [running(tag), bobbin(tag), pull(tag), unwind(tag), truce(tag)]
+export const yarn = (tag: Locale) => [
+  { ...running(tag), names: t('扣子排成行', 'Buttons in a Row', 'ボタンの行列') },
+  { ...bobbin(tag), names: t('绕指线', 'Round My Finger', '指にからむ糸') },
+  { ...pull(tag), names: t('留一线', 'By a Thread', '糸一本の差') },
+  { ...unwind(tag), names: t('脱线的星星', 'Loose Stars', 'ほつれた星') },
+  { ...truce(tag), names: t('把线头藏好', 'Tuck in the Ends', '糸端をしまって') },
+]

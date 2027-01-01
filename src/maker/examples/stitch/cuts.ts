@@ -154,4 +154,10 @@ function bow(tag: Locale) {
   })
   return track
 }
-export const cuts = (tag: Locale) => [tack(tag), darts(tag), slash(tag), scraps(tag), bow(tag)]
+export const cuts = (tag: Locale) => [
+  { ...tack(tag), names: t('别针雨', 'A Shower of Pins', 'まち針の雨') },
+  { ...darts(tag), names: t('沿虚线剪开', 'Dotted Lines', '点線にそって') },
+  { ...slash(tag), names: t('一剪两段', 'Snip in Two', '真っ二つ') },
+  { ...scraps(tag), names: t('碎纸纷飞', 'Paper Flurry', '舞い散る型紙') },
+  { ...bow(tag), names: t('谢幕的蝴蝶结', 'The Final Bow', 'おじぎのリボン') },
+]
