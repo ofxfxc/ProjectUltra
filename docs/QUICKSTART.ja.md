@@ -238,6 +238,8 @@ npm run recorder -- --html=shadow.html --stitch --translation=docs/tours/transla
 
 自作ルートなら `npm run tour:translate -- --route=one.json --route=two.json` を実行します。テンプレートのコピーに `captions` と `languages` の訳を記入してください。元のキーは残し、開始時の言語と設定で切り替えた先の言語をそれぞれ指定します。先ほどのコマンドに `--translation=japanese.json` を付けると、操作や判定を保ったままルートを別のファイルに書き出せます。ゲーム内の文章は作品側で翻訳します。せりふの長さが違う場合は、移動前に `{"until":{"stage":"wave"},"limit":520}` で弾幕の開始を待ちます。
 
+開始言語の違うレポートを用意し、同じ順序でルートを収録します。実際のフォルダー名を使って `npm run tour:locales -- --report=dist/verify-AAA --report=dist/verify-BBB` を実行してください。新しい `locales-…/index.html` で、せりふの長さが異なる画面も同じ手順で比較できます。画面の言語、訳、文字の位置を確認し、閉じる前にメモを JSON で保存します。同じレポートで再開でき、絞り込んだ結果は CSV で渡せます。ゲームの再実行は不要です。
+
 ## サンプルの仕組みを調べる
 
 リポジトリのルートで `npm ci`、`npm run dev` を実行します。[ひと幕シアター](http://127.0.0.1:5173/maker.html?lang=ja)・[テスト画面](http://127.0.0.1:5173/?lang=ja)・[物語](http://127.0.0.1:5173/adventure.html?lang=ja)・[デバッグ版](http://127.0.0.1:5173/debug.html?lang=ja)を開けます。エディターや同梱のエンジンを変更した後は `npm run maker` を実行し、ひと幕シアターを再読み込みしてください。

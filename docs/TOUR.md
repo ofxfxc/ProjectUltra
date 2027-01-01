@@ -218,6 +218,26 @@ npm run tour:verify -- --html=game.html --route=one.json --route=two.json --tran
 
 也可给 `tools:pack` 和 `tour:compare` 传同一份表。缺少译文时命令会指出对应条目。新增一个场景或修改一句说明后，先更新语言表再跑全程。要改玩家见到的文字，见[游戏本地化](I18N.md)。
 
+### 并排校对已经录完的不同语言
+
+在含 `tour:locales` 的源码中，先分别生成简中、英文和日文报告。每次运行都会打印一个新的 `verify-…/index.html`。最后一行将示例目录换成实际目录，只传各自的上层文件夹。
+
+```sh
+npm run tour:verify -- --html=shadow.html --stitch --timeline --words --out=dist/zh
+npm run tour:verify -- --html=shadow.html --stitch --timeline --words --out=dist/en --translation=docs/tours/translations/en.json
+npm run tour:verify -- --html=shadow.html --stitch --timeline --words --out=dist/ja --translation=docs/tours/translations/ja.json
+npm run tour:locales -- --report=dist/zh/verify-AAA --report=dist/en/verify-BBB --report=dist/ja/verify-CCC
+```
+
+只需要两种语言也可以。最后一步能断网运行，不再打开游戏，不需要调用 Chrome 或 FFmpeg。每份报告的起始语言要一致，使用同一份玩家网页、相同的路线顺序、输入和截图位置。允许通过设置菜单在游戏中途换语言。受信材料的校验表用来检查文件是否匹配，仍请核实材料来源。
+
+1. 打开新建的 `locales-…/index.html`，在「原图与中断」点图放大。光标离开表单后可按左右键。标题上方为这条路线的起始语言，「画面语言」取自当前步骤。点击「路线」或键入标题、房间、阶段等文字找对应步骤。
+2. 「状态差异与中断」列出错误和步骤结束时不同的非语言字段。未执行的步骤明确标为未到达。等待耗时不同但抵达同一状态时，会单列在「步骤耗时不同」中。不同语言的截图按操作序号对齐，不能用同一个帧号对齐。
+3. 逐个标记「已核对」或「需要修改」，写下改动建议。关页前点「保存全部记录」下载 JSON。下次对同一份报告使用「读入记录」。从另一版或不同批次导入时，如摘要不符会保留原记录。交接前看一下「需要修改」，用 CSV 交给译者。CSV 只含当前筛选结果，不能作为回读文件。
+4. 对照完整目录可以离线分享。交接时请同时保留图片和校验清单。截图仅含玩家画布，系统弹窗、网页控件、手柄提示、未录分支、实际翻译和配音质量要再检查。
+
+退出码 `0` 代表没有发现中断或相应步骤的非语言状态差异。等待耗时差异、未检查的翻译和无断言记录不会使它失败。`2` 代表生成了报告，其中有中断或状态差异。`1` 代表输入不匹配、数据错误或生成未完成。最多并排 8 种语言，工具限制单报告的步骤对照数据为 64 MiB，不含截图。更大的作品可以分章核对。
+
 ### 留出不同语言的阅读时间
 
 有些对白按字数显示。英文和日文的敌人说完话时，同一条输入可能已经在中文里躲完第一颗子弹。把固定的等待改为 `{"until":{"stage":"wave"},"limit":360}`，下一步再移动。这样会在首次观测到弹幕时结束等待，六秒后仍未出现就报告差异。换语言后要再次核对每张画面和后续分支。

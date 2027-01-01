@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ProjectUltra · Localization</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="bar">
+          <strong>
+            <i aria-hidden="true"></i>
+            ProjectUltra
+          </strong>
+          <label class="lang">
+            <span data-ui="language"></span>
+            <select id="lang">
+              <option value="zh-CN">简体中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </label>
+        </div>
+        <div class="bar lead">
+          <h1 data-ui="heading"></h1>
+          <span id="metrics"></span>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="filters">
+        <label>
+          <span data-ui="route"></span>
+          <select id="route"></select>
+        </label>
+        <label>
+          <span data-ui="show"></span>
+          <select id="group"></select>
+        </label>
+        <label>
+          <span data-ui="find"></span>
+          <input type="search" id="search" maxlength="160" autocomplete="off" />
+        </label>
+        <button id="reset" data-ui="reset"></button>
+      </div>
+      <div class="pager">
+        <button id="prev">
+          <b aria-hidden="true">←</b>
+          <span data-ui="prev"></span>
+        </button>
+        <label class="picker">
+          <span id="count" aria-live="polite"></span>
+          <select id="jump"></select>
+        </label>
+        <button id="next">
+          <span data-ui="next"></span>
+          <b aria-hidden="true">→</b>
+        </button>
+      </div>
+      <div id="context"></div>
+      <div id="cards"></div>
+      <div class="ledger">
+        <div>
+          <h2 data-ui="notes"></h2>
+          <div id="progress"></div>
+        </div>
+        <div class="buttons">
+          <button id="load" data-ui="load"></button>
+          <input id="file" type="file" accept=".json,application/json" hidden />
+          <button id="excel" data-ui="excel"></button>
+          <button id="save" data-ui="save"></button>
+        </div>
+      </div>
+      <div id="result" aria-live="polite" role="status"></div>
+      <p data-ui="manual"></p>
+      <details>
+        <summary data-ui="detail"></summary>
+        <p data-ui="scope"></p>
+        <div id="routes"></div>
+        <p>
+          <span data-ui="player"></span>
+          　
+          <code id="hash"></code>
+        </p>
+        <a href="review.csv" download data-ui="original"></a>
+      </details>
+    </main>
+    <dialog id="zoom" aria-labelledby="zoomtitle">
+      <div class="bar">
+        <h2 id="zoomtitle"></h2>
+        <button id="close" data-ui="close"></button>
+      </div>
+      <img id="large" alt="" />
+    </dialog>
+    <!-- DATA -->
+    <!-- SCRIPT -->
+    <template><!-- LICENSE --></template>
+  </body>
+</html>

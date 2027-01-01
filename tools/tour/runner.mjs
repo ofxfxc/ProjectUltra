@@ -10,8 +10,9 @@ import { difference, duration, readTour } from './plan.ts'
 
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
-function screenshot(value, scale = 1) {
-  const bytes = Buffer.from(value, 'base64')
+/** @brief 接受采样时的 Base64 或实机相册中的原始 PNG，核对尺寸和文件上限。 */
+export function screenshot(value, scale = 1) {
+  const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value, 'base64')
   if (
     bytes.length < 32 ||
     bytes.length > 4194304 * scale * scale ||

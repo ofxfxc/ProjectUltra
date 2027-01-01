@@ -239,6 +239,8 @@ npm run recorder -- --html=shadow.html --stitch --translation=docs/tours/transla
 
 For a new story, run `npm run tour:translate -- --route=one.json --route=two.json`. Save a copy of the template and fill in `captions` and `languages`. Map the initial language and each language reached through the settings menu. Keep the original keys. Pass the completed file with `--translation=english.json` to the same command to generate portable routes. This keeps your inputs and checks intact. Localize the game itself in your project. When speech lengths differ, wait for `{"until":{"stage":"wave"},"limit":520}` before moving.
 
+Run `npm run tour:locales -- --report=dist/verify-AAA --report=dist/verify-BBB` with two or more actual report folders in the same route order, one per starting language. In the new `locales-…/index.html`, compare stills by step. A longer speech may change the frame number. Check the on-screen language and mark any wording or layout issue. Save all notes as JSON before closing. Reload it in the matching report, or export a filtered CSV for a translator. This command only reads existing reports.
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.

@@ -1,5 +1,6 @@
 /** @file 使用打包后的玩家页，让真实插件通过路线检查；失败时核对截图和停止时刻。 */
 import assert from 'node:assert/strict'
+import { localesBrowser } from './tour-locales-browser.mjs'
 import { verifyBrowser } from './tour-verify-browser.mjs'
 import { compareBrowser } from './tour-compare-browser.mjs'
 import { stillsBrowser } from './tour-stills-browser.mjs'
@@ -40,6 +41,7 @@ export async function tourBrowser(browser, packed) {
   await profileBrowser(browser, packed, locked, run)
   await compareBrowser(browser)
   await verifyBrowser(browser)
+  await localesBrowser(browser)
   // 即使机器上没有外部编码器，仍可复验每帧的原图和真实 Web Audio 输出。
   let frames = 0
   const replay = await walk(browser, packed, locked, {

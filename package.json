@@ -31,6 +31,7 @@
     "artwork": "node tools/artwork.mjs",
     "tour": "node tools/tour.mjs",
     "tour:translate": "node tools/tour-translation.mjs",
+    "tour:locales": "node tools/tour-locales.mjs",
     "tour:verify": "node tools/verify-tours.mjs",
     "tour:compare": "node tools/compare.mjs",
     "tour:study": "node tools/study.mjs",
