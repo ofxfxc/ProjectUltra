@@ -343,6 +343,12 @@
     "en": "Change the save slot or cancel before the snapshot is captured.",
     "ja": "進行状況の保存前にスロットを変更または中止できます。"
   },
+  "checkpoint:transfer": {
+    "target": "action",
+    "cancel": true,
+    "en": "Cancel a save file export or a confirmed import. The event never exposes the file contents.",
+    "ja": "進行データの書き出しや、確認後の読み込みを中止できます。イベントにファイルの中身は含まれません。"
+  },
   "checkpoint:result": {
     "target": "point",
     "cancel": false,

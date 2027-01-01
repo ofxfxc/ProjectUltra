@@ -40,6 +40,12 @@ export type CheckpointResult =
 export interface CheckpointEvents {
   /** @brief 建立快照之前可修改槽位或取消。 */
   'checkpoint:before': CheckpointRequest
+  /** @brief 按 export 或 import 取消存档文件操作。导入在确认后派发，事件不携带文件内容。 */
+  'checkpoint:transfer': {
+    readonly game: Game
+    readonly action: 'export' | 'import'
+    readonly slot?: number
+  }
   /** @brief 一次写入的结果。记录结果时不附带整份玩家进度。 */
   'checkpoint:result': { game: Game; point: string; slot: number; result: CheckpointResult }
 }
@@ -48,26 +54,37 @@ function valid(store: CheckpointStore, slot: number) {
   return Number.isSafeInteger(slot) && slot >= 0 && slot < store.slots
 }
 
-function decode(game: Game, json: string): GameSave | undefined {
+/** @internal 槽位摘要和存档文件共用同一头部校验。数值字段可安全显示为纯文本。 */
+export function parseCheckpoint(game: Game, json: string): GameSave | 'invalid' | 'project' | 'version' {
   try {
     const data: GameSave = JSON.parse(json)
-    const version = data?.revision ?? 0
     if (
       !data ||
-      data.version !== 1 ||
-      data.project !== game.project.id ||
-      !Number.isSafeInteger(version) ||
-      version < 0 ||
-      version > (game.project.migrations?.length ?? 0) ||
+      typeof data !== 'object' ||
+      typeof data.project !== 'string' ||
+      !Number.isSafeInteger(data.version)
+    )
+      return 'invalid'
+    if (data.project !== game.project.id) return 'project'
+    const version = data.revision === undefined ? 0 : data.revision
+    if (!Number.isSafeInteger(version) || version < 0) return 'invalid'
+    if (data.version !== 1 || version > (game.project.migrations?.length ?? 0)) return 'version'
+    if (
       typeof data.world?.room !== 'string' ||
       !Array.isArray(data.hp) ||
-      !data.hp.every(Number.isFinite)
+      !data.hp.every(Number.isFinite) ||
+      (data.campaign?.gold !== undefined && !Number.isFinite(data.campaign.gold))
     )
-      return
+      return 'invalid'
     return data
   } catch {
-    return
+    return 'invalid'
   }
+}
+
+function decode(game: Game, json: string) {
+  const value = parseCheckpoint(game, json)
+  return typeof value === 'string' ? undefined : value
 }
 
 /** @brief 由 game.checkpoints 访问。无宿主时保持离线，不会把内存副本误报为持久化成功。 */

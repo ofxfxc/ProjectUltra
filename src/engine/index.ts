@@ -53,6 +53,15 @@ export type { Loot, LootEvents, PickupRequest, PickupResult } from './world/loot
 export type { CampaignEvents, Quote, Transaction } from './transactions.ts'
 export * from './encounter.ts'
 export * from './game.ts'
+export {
+  readSaveFile,
+  writeSaveFile,
+  saveFileLimit,
+  type SaveFileInfo,
+  type SaveFileResult,
+  type SaveFilePreview,
+  type SaveFileOutput,
+} from './portable.ts'
 export type {
   Checkpoints,
   CheckpointStore,
