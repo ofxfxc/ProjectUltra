@@ -1,7 +1,7 @@
 /** @file 所有预览都由 Player 绘制。静帧不运行 requestAnimationFrame，试玩不写剧情存档。 */
 import { challenge } from '../project/lineups.ts'
 import { Trials } from './trial.ts'
-import { topActivity, WaveRun, type WaveTape } from '../../engine/index.ts'
+import { WaveRun, type WaveTape } from '../../engine/index.ts'
 import { Player, unlock, pauseAudio } from '../../player/index.ts'
 import { createTheme } from '../../kit/index.ts'
 import { floorScene } from './floor-scene.ts'
@@ -225,7 +225,7 @@ export class Stage {
         '/' +
         player.paused
       if (this.canvas.dataset.state !== state) this.canvas.dataset.state = state
-      const activity = topActivity(player.game.events)?.id ?? ''
+      const activity = player.activity?.id ?? ''
       if (this.canvas.dataset.activity !== activity) this.canvas.dataset.activity = activity
       this.update(player)
     }

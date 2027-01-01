@@ -62,6 +62,8 @@ function mount(player: Player) {
     const state =
       p.battle?.stage ?? p.story.inventory.active ?? (p.game.world.dialogue ? 'dialogue' : 'map')
     if (canvas.dataset.state !== state) canvas.dataset.state = state
+    const activity = p.activity?.id ?? ''
+    if (canvas.dataset.activity !== activity) canvas.dataset.activity = activity
     const w = p.game.world
     if (canvas.dataset.room !== w.room.id) canvas.dataset.room = w.room.id
     const d = worldCamera(w)?.director
