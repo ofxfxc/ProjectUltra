@@ -24,6 +24,8 @@
 
 [物资与商店](docs/ITEMS.md) · [队伍与魔法](docs/CREW.md) · [地图角色、交接与追击](docs/ACTORS.md) · [条件布景](docs/BACKDROP.md) · [分镜与曲线](docs/FILM.md) · [战斗](docs/BATTLE.md) · [事件](docs/EVENTS.md) · [插件](docs/PLUGINS.md)
 
+**试一次不同的结局**　先将 v0.18.0《少了一寸的影子》原始玩家网页下载到仓库外，命名为 `../game.html`。在当前分支运行 `npm run tools:pack -- --html=../game.html --stitch`。解压 `dist/` 中名字以 `-Demo.zip` 结尾的包，打开 `index.html`。选「打开示范录制器」→「体验随附短篇」，选一条路线，点「重演」回到所选画面，再按 F7 接手。
+
 **[录下自己的试玩路线](docs/TOUR.md)**　用当前分支的源码运行 `npm run recorder`，打开 `dist/recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。录制器与已发布的 v0.18.0 套件分开提供。
 
 ## 给你的作品加一个入口
@@ -198,6 +200,7 @@ npm run dev
 | `npm run records` | 离线准备源文件清单、摘要和前后各 30 页的程序核对稿，见[登记与发行](docs/PUBLISHING.md) |
 | `npm run records -- --scope=editor` | 单独核对创作工具源码和内置样例目录。美国稿使用 `npm run records:us -- --scope=editor` |
 | `npm run records:us -- --from=v0.16.0` | 以本机已有的 Git 标签为对比基准，生成[美国程序登记核对材料](docs/MARKETS.md) |
+| `npm run tools:pack` | 单独打包录制器和发行准备页。可选附带一份玩家 HTML 与最多 24 条[试玩路线](docs/TOUR.md) |
 | `npm run recorder` | 生成独立的中英日[路线录制页](docs/TOUR.md)，可选附带玩家网页与路线 |
 | `npm run tour -- --html=game.html --route=route.json` | 用本机 Chromium 复现输入、导出逐步状态和画面，加 `--movie` 可用 FFmpeg 生成带声音和章节的视频 |
 | `npm test` | 规则、剧情分支、输入、动画、栅格、音频、回放和存档测试 |

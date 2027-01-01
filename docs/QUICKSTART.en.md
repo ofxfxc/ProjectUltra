@@ -28,6 +28,12 @@ Select a target, then press **C** to inspect it. Have Roan **Hold the end** for 
 
 In **Items & shops**, edit a topic and make a recipe depend on hearing it. Try leaving halfway through the conversation. [Lesson 11](STITCH.md) shows all three endings. Export the [web build](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort-Web.zip) separately from the private rights checklist. Keep the checklist and your editable draft out of the player download. [Publishing guide](PUBLISHING.md) · [Markets](MARKETS.md)
 
+## Take over at a choice
+
+The separate [playtest tools](TOUR.md) work with the player HTML. Extract the archive, open `index.html` and choose **Open demo recorder** and **Try the sample**. Pick any sample route, replay to a marked frame, then press F7 to take over. F8 saves a frame. Keep the original game file with your route JSON. The recorder and the game have separate language settings. The four sample routes replay in Simplified Chinese.
+
+To build the demo archive, use the current source tree with Node.js 24, run `npm ci` and save the v0.18.0 player for *A Stitch Short* as `../game.html`. Run `npm run tools:pack -- --html=../game.html --stitch`. For an empty toolkit, use `npm run tools:pack`. The included release planner is in Simplified Chinese. Keep completed checklists private.
+
 ## Make one more stop
 
 [Play One Stop Further](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.html) · [Edit the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.zip) · [Art and patterns](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Duskwing.zip) · [Tiled maps](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther-Tiled.zip)

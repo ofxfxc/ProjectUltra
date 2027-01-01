@@ -28,6 +28,12 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 「持ち物と店」で話題を編集し、話を最後まで聞くと使えるレシピを作ってみましょう。途中で会話をやめたらどうなるでしょうか。[第11課](STITCH.md)で三つの結末を紹介しています。[配布用のウェブ版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort-Web.zip)と権利確認用の資料は別々に書き出せます。下書きと確認資料は手元に保管してください。[公開の準備](PUBLISHING.md) · [地域別の手続き](MARKETS.md)
 
+## 分岐から操作を引き継ぐ
+
+[テストプレイのツール](TOUR.md)を展開し、`index.html` から「実演版を開く」→「同梱の短編を試す」を選びます。同梱ルートの好きな目印まで再現し、F7 で操作を引き継ぎます。F8 で場面を保存します。ルートの JSON と元の HTML は一緒に保管してください。ツールの言語は作品とは別に変更できます。同梱の 4 ルートは記録時の簡体字中国語で再現します。
+
+実演版を作る場合は現在のソースツリーで Node.js 24 と `npm ci` を使います。『影をひと縫い』の v0.18.0 のプレイヤー用 HTML を `../game.html` に保存し、`npm run tools:pack -- --html=../game.html --stitch` を実行します。ゲームを含めない場合は `npm run tools:pack` だけで作れます。同梱の公開準備リストは簡体字中国語です。記入した記録は手元に保管してください。
+
 ## 『もうひと駅』で臨時停車する
 
 [遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.zip) · [原画と弾幕](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Duskwing.zip) · [Tiled マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther-Tiled.zip)

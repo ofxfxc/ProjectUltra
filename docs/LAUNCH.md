@@ -6,6 +6,8 @@
 
 ## 第一次使用
 
+已经有试玩与发行工具 ZIP 时，先完整解压，打开 `index.html` 并点「新建清单」。也可以直接打开 `Planner.html`。只带空白工具的 ZIP 可用 `npm run tools:pack` 单独生成，不需要提供任何申报资料。
+
 在包含 `tools/launch-guide.mjs` 的源码根目录用 Node.js 22.18 或更高版本构建。已有成品网页可直接跳到下一步。
 
 ```sh

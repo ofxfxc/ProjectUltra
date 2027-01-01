@@ -106,6 +106,8 @@ git diff --check
 | 推送到 `main`、发起 PR、手动运行 | `.github/workflows/ci.yml` | Ubuntu 与 Node.js 24 上运行验收，比较 Git 中的成品和文档，生成保留 14 天的调试附件 |
 | 推送 `v主版本.次版本.修订号` 标签 | `.github/workflows/release.yml` | 调用同一套校验，打包对应提交，再由独立发布作业检查 SHA-256 并创建 GitHub Release |
 
+当前打包器从本次构建的空白工具包中提取 `-Recorder.html` 与 `-Planner.html`，同时提供 `-Tools.zip`。完整创作套件也收录这两个页面。入口的浏览器检查会打开它们，确认录制器没有随附游戏、准备页没有预填记录。需要包含样作的教学包时，另用 `npm run tools:pack -- --html=路径 --route=路径`，并核实游戏、脚本、操作路线和注释的再分发范围。
+
 验证作业只读仓库。写入发行版权限只交给发布作业。工作流固定到 action 提交，升级时一并更新旁边的版本注释。发布使用 GitHub 自带的作业令牌。库作为本地安装包随发行版交付，不会上传到 npm 注册表。
 
 ## 交付离线创作套件
