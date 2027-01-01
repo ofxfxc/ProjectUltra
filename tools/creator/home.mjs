@@ -100,7 +100,8 @@ export async function home(version, api, events) {
     'ProjectUltra 是开源的 TypeScript 像素 RPG 引擎。先玩一段故事，再用「一幕剧场」改写地图、对白和战斗，导出离线单页游戏。',
     'ProjectUltra is an open-source TypeScript RPG engine. Play a story, edit its maps, dialogue and battles in Pocket Stage, then export a single offline HTML file.',
     'ProjectUltra はオープンソースの TypeScript 製 RPG エンジンです。短編を遊んだら、「ひと幕シアター」でマップや会話、戦闘を編集して、オフラインで遊べる HTML ファイルに書き出せます。',
-  )}</p>
+  )}
+<a data-localize href="Intro.html">${i('互动介绍', 'Interactive tour', '体験ガイド')}<span aria-hidden="true">→</span></a></p>
 <div class="deck"><a class="cover" data-localize href="Play/Tidefold.html">
 <img src="Engine/docs/images/tidefold.png" alt="">
 <div class="label">${i('末班邮船', 'LAST MAIL BOAT', '最後の郵便船')}</div>

@@ -12,7 +12,7 @@ ProjectUltra 是开源 TypeScript 像素 RPG 引擎与可视化编辑器。制�
 
 [下载互动介绍](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) · [试玩与创作](../README.md) · [手机操作](OPENING.md#在手机上测试自己的游戏) · [下载中文配图](images/ProjectUltra-zh-CN.png)
 
-下载后用浏览器打开。点「裁缝铺」「断桥」「战斗」，看一枚活扣如何改变三个场景。可以直接试玩或打开编辑器。右上角下载的是原版网页，自己改过的工程要在编辑器里保存。
+下载后用浏览器打开。使用离线创作套件时，也可以从首页点「互动介绍」，沿用套件当前的语言。点「裁缝铺」「断桥」「战斗」，看一枚活扣如何改变三个场景。可以直接试玩或打开编辑器。右上角下载的是原版网页，自己改过的工程要在编辑器里保存。
 
 ## English
 
@@ -24,7 +24,7 @@ In *A Stitch Short*, listen to the tailor and make a clasp from red thread. Equi
 
 [Play or create a game](QUICKSTART.en.md) · [Download the English artwork](images/ProjectUltra-en.png)
 
-[Download the interactive introduction](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) to explore the shop, bridge and battle offline. Play the short or open the editor in the same file. The top bar downloads the original pages. Save your own changes inside the editor.
+In the offline creator kit, choose **Interactive tour** to start in the language you selected. [Download the interactive introduction](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) to explore the shop, bridge and battle offline. Play the short or open the editor in the same file. The top bar downloads the original pages. Save your own changes inside the editor.
 
 ## 日本語
 
@@ -34,7 +34,7 @@ ProjectUltra は、ドット絵の RPG を作れるオープンソースの Type
 
 短編『影をひと縫い』では、仕立屋の話を聞いて、赤い糸で留め具を作ります。装備して上の階に行くと、壊れた橋が直ります。ここで留め具を外しても橋はそのままですが、次の戦闘では「留め具を見せる」を選べなくなります。「ひと幕シアター」でお店のルールや橋の見た目、コマンドが現れる条件を変えてみましょう。TypeScript で独自のプラグインを書くこともできます。
 
-[体験版付きの紹介ページをダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) · [遊び方と作り方](QUICKSTART.ja.md) · [日本語の紹介画像をダウンロード](images/ProjectUltra-ja.png)
+制作キットのトップページで「体験ガイド」を選ぶと、選択した言語で開きます。[体験版付きの紹介ページをダウンロード](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) · [遊び方と作り方](QUICKSTART.ja.md) · [日本語の紹介画像をダウンロード](images/ProjectUltra-ja.png)
 
 ダウンロード後、ブラウザーで開くと、仕立屋・橋・バトルの仕組みをオフラインで確かめられます。上部のボタンから保存できるのは元のページです。編集中の作品はエディター内で保存してください。
 

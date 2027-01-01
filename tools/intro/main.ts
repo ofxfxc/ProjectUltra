@@ -8,13 +8,16 @@ const buttons = (data: string) =>
 const guide = one<HTMLAnchorElement>('#guide')
 const docs = new URL('.', guide.href)
 const image = one<HTMLImageElement>('figure img')
-let lang: Language = 'zh-CN'
-let manual = false
+// 从创作套件进入时沿用其语言。未指定语言时，游戏和编辑器仍各自读取原来的偏好。
+const initial = new URLSearchParams(location.search).get('lang')
+const requested = initial === 'zh-CN' || initial === 'en' || initial === 'ja' ? initial : undefined
+let lang: Language = requested ?? 'zh-CN'
+let chosen = requested !== undefined
 let scene: Scene = 'thread'
 const { open, keep } = viewer(
   one<HTMLDialogElement>('dialog'),
   () => lang,
-  () => manual,
+  () => chosen,
 )
 
 /** @brief 被选中的章节与配图保持同步，替代文字描述画面本身。 */
@@ -54,7 +57,7 @@ for (const button of buttons('tab'))
   }
 for (const button of buttons('lang'))
   button.onclick = () => {
-    manual = true
+    chosen = true
     lang = button.dataset.lang as Language
     render()
   }

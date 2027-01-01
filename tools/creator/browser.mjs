@@ -39,6 +39,20 @@ export async function checkReader(files) {
       for (const lang of ['zh-CN', 'ja', 'en']) {
         await page.selectOption('#lang', lang)
         assert.equal(await page.getAttribute('html', 'lang'), lang)
+        const tour = page.locator('.intro a')
+        assert.equal(await tour.getAttribute('href'), 'Intro.html?lang=' + lang)
+        assert.ok(
+          await tour.evaluate((a) => {
+            const r = a.getBoundingClientRect()
+            return (
+              r.height >= 44 &&
+              r.top >= 0 &&
+              r.bottom <= innerHeight &&
+              a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+            )
+          }),
+          '互动介绍入口不可见 ' + width + ' ' + lang,
+        )
         assert.equal(
           await page.evaluate(async () => {
             await document.fonts.ready
@@ -49,6 +63,12 @@ export async function checkReader(files) {
         )
       }
     }
+    // 通过真正解压出的链接进入，确认离线导览沿用了刚选的语言。
+    await page.click('.intro a')
+    await page.waitForURL(base + 'Intro.html?lang=en', { waitUntil: 'load' })
+    assert.equal(await page.getAttribute('html', 'lang'), 'en')
+    assert.equal(await page.getAttribute('[data-lang="en"]', 'aria-pressed'), 'true')
+    await page.goto(base + 'index.html#en')
     // 大型内嵌示例在 #ui 之后解析。等目标文档及初始化脚本加载完毕，再核对地址和两个语言状态。
     const enterRecorder = async (path, lang) => {
       const href = 'Tools/' + path + '.html?lang=' + lang

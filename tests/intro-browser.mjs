@@ -66,14 +66,26 @@ export async function checkIntro(browser, maker) {
   const url = 'https://overview.invalid/'
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/*', (route) => {
-    if (route.request().url() === url)
+    const target = new URL(route.request().url())
+    if (target.origin + target.pathname === url)
       return route.fulfill({ body: html, contentType: 'text/html;charset=utf-8' })
     errors.push(route.request().url().slice(0, 100))
     return route.abort()
   })
   try {
-    await page.goto(url)
     await page.context().setOffline(true)
+    for (const [search, language] of [
+      ['?lang=ja', 'ja'],
+      ['?lang=constructor', 'zh-CN'],
+      ['', 'zh-CN'],
+    ]) {
+      await page.goto(url + search)
+      assert.equal(await page.locator('html').getAttribute('lang'), language)
+      assert.equal(
+        await page.locator('[data-lang][aria-pressed=true]').getAttribute('data-lang'),
+        language,
+      )
+    }
     await visit(page)
     await page.setViewportSize({ width: 844, height: 390 })
     for (const [id, file, original] of [
