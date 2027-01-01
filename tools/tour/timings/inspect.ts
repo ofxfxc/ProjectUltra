@@ -18,7 +18,16 @@ function segment<T extends { from: number }>(items: T[], frame: number) {
   return items[start]
 }
 /** @brief 最近的实拍图可能在该帧之前或之后。距离相同选较早的一张。 */
-export function inspect(data: Trace, frame: number) {
+export function inspect(
+  data: Trace,
+  frame: number,
+): {
+  frame: number
+  cost: number
+  mark: Trace['marks'][number]
+  scene: Trace['scenes'][number]
+  shot: Trace['shots'][number] | undefined
+} {
   if (!Number.isInteger(frame) || frame < 1 || frame > data.sampleUs.length) throw Error('frame')
   let shot: Trace['shots'][number] | undefined
   for (const s of data.shots)
