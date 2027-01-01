@@ -29,7 +29,7 @@
 | 练习换波 | `[` 前一波，`]` 后一波。短按 X 也能切到下一波 | 手柄左右肩键，或点练习画面上方左右两侧。正在录制或回放时请在面板重新选波或重试，快捷键不会丢弃录像 |
 | 调试 | F3、N | 工作台 F3 面板提供单帧、暂停和倍速 |
 
-右上角设置可分别调整配乐、音效与声音音节，随时切换简体中文、英语或日语。每个剧情存档槽独立，切换槽位不会自动读档。导入 JSON 先改变正在游玩的进度，需要永久保存时再按 1。
+右上角「设置 → 触屏方向」可将默认十字键换为摇杆。两种布局都支持八向滑动和双指操作，[图示](OPENING.md#在手机上测试自己的游戏)里可以看到按住方向和 X 时的区别。设置还可调整配乐、音效与声音音节，随时切换简体中文、英语或日语。每个剧情存档槽独立，切换槽位不会自动读档。导入 JSON 先改变正在游玩的进度，需要永久保存时再按 1。
 
 项目可调用 `const release = player.input.bindKey("KeyV", "next")` 追加键位。传 `null` 屏蔽一个键，调用 `release()` 恢复前一层。短按和按住分别由 `pressed` 和 `held` 读取。
 
@@ -71,6 +71,24 @@ function setup(player: Player) {
 
 在消息中使用 `{bind:key.ok=Z}`、`{bind:key.back=X}`、`{bind:key.menu=C}` 或其他 `keyActions` 名称。等号后是缺省文字。示例中键盘会显示 J，切到手柄时显示面键右方的 A，触控仍然对应屏幕上的 Z。临时接管会让标签跟随真实可用的键。用 `controls.label('throw')` 查询自定义动作。静态预览保留缺省文字。逐字对白已经开始后不会因切换设备重播。
 
+### 在自己的页面使用十字键和摇杆
+
+用模板或一幕剧场导出时已经包含样式和脚本。自制网页可引入 `project-ultra/player/touch.css`，在外层指定 `--unit: 48px` 控制单个方向的大小。参考[模板](../starter/src/page.html)把 up、left、right、down 四个 `data-key` 按钮放在 `data-move-pad` 容器内，其他动作放在外面。布局由玩家的 `controls.touch` 决定。
+
+```ts
+import { bindTouchChoice, bindTouchControls, type Player } from 'project-ultra/player'
+
+export function mountPad(player: Player, root: HTMLElement) {
+  const pad = root.querySelector<HTMLElement>('[data-move-pad]')!
+  const choice = root.querySelector<HTMLSelectElement>('#touch-layout')
+  if (choice) bindTouchChoice(player, choice)
+  const buttons = root.querySelectorAll<HTMLElement>('[data-key]')
+  return bindTouchControls(player, pad, buttons)
+}
+```
+
+在启动时执行一次，把返回的函数放到现有 `player.start` 回调内逐帧调用。宿主只在切换布局时重绑方向区，松开上一种布局的动作。卸载玩家时会解绑。标题页已有 `StoryProfile` 的作品由设置菜单管理偏好，可省略选择器。独立选择器的两个值是 `dpad` 和 `joystick`。手动调整使用 `player.controls.configure({ ...player.controls.scheme, touch: 'joystick' })`，需要持久化时由宿主保存设置。
+
 ### 为一个场景临时换触控区
 
 `player.input.bindPad(element)` 默认把中心当作摇杆死区，斜向可以同时按住两个方向。当前源码允许传入取样函数。触点坐标原点在中心，左右边缘为 -1 和 1，上下同理。滑出面板后位置可以超出这个范围。记得给面板设置 `touch-action: none`，接住滑动。
@@ -81,14 +99,14 @@ import { padDirection, type Input } from 'project-ultra'
 export function bindStagePad(input: Input, panel: HTMLElement) {
   return input.bindPad(panel, (x, y, bounds) => {
     if (bounds.width <= bounds.height * 2) return padDirection(x, y)
-    // 横排时把两端换成上一页、下一页。滑回中间就松开。
+    // 独立的翻页条用两端控制上一页、下一页。滑回中间就松开。
     if (Math.abs(x) < 0.25 || Math.abs(y) > 1) return {}
     return { x: x < 0 ? 'previous' : 'next' }
   })
 }
 ```
 
-把返回的解除函数交给场景作用域的 `own`。同一元素重新绑定会解除原控制器，旧的解除函数不影响新绑定。失焦或锁定输入会终止当前拖动。窗口尺寸变化时，如果面板的位置或大小跟着变化，它也会松开。解除一块面板时，另一块面板和键盘按住的动作仍然有效。[多点输入测试](../tests/input.test.mjs)覆盖同时松开、转向和切换场景时的状态。
+若有自定义摇杆帽，可用 `bindPad` 的第三个参数接收已结束的指针编号并回正。把返回的解除函数交给场景作用域的 `own`。同一元素重新绑定会解除原控制器，旧的解除函数不影响新绑定。失焦或锁定输入会终止当前拖动。窗口尺寸变化时，如果面板的位置或大小跟着变化，它也会松开。解除一块面板时，另一块面板和键盘按住的动作仍然有效。[多点输入测试](../tests/input.test.mjs)覆盖同时松开、转向和切换场景时的状态。
 
 ## 战斗诀窍
 
