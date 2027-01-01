@@ -232,6 +232,32 @@
           height: 28px;
         }
       }
+      #title-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      [data-cover] header :is(h1, #home, [data-store]) {
+        visibility: hidden;
+      }
+      header button:disabled {
+        opacity: 0.5;
+      }
+      #home svg {
+        display: block;
+      }
+      @media (max-width: 425px) {
+        header nav {
+          gap: 2px;
+        }
+        header nav button,
+        header select {
+          padding: 5px 3px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -244,6 +270,11 @@
         </button>
         <h1 data-text="title"></h1>
         <nav>
+          <button id="home" hidden>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M1 2H15V4H1ZM1 7H15V9H1ZM1 12H15V14H1Z" fill="currentColor" />
+            </svg>
+          </button>
           <button data-store="save" data-text="save"></button>
           <button data-store="load" data-text="load"></button>
           <button data-key="pause" data-text="pause"></button>
@@ -255,6 +286,7 @@
           </select>
         </nav>
       </header>
+      <span role="status" id="title-status" aria-live="polite"></span>
       <canvas width="768" height="432" aria-label="RPG"></canvas>
       <footer>
         <nav>

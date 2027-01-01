@@ -1,7 +1,10 @@
 /** @file 改写 draft.json，或直接在 makeGame 后扩展游戏。 */
 import data from './draft.json' with { type: 'json' }
 import { readDraft } from './draft.ts'
+import { openingFor } from './opening.ts'
 import { makeGame } from './game.ts'
 
 /** @brief 浏览器入口和内容校验器共享同一个工程。 */
-export const project = makeGame(readDraft(data))
+const draft = readDraft(data)
+export const project = makeGame(draft)
+export const opening = openingFor(draft)

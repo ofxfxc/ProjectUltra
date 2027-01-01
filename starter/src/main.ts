@@ -1,7 +1,15 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
-import { Player, fitPixels, localSlots, populateLanguages, startPacked } from 'project-ultra/player'
+import { mountTitle } from './front.ts'
+import {
+  Player,
+  StoryProfile,
+  fitPixels,
+  localSlots,
+  populateLanguages,
+  startPacked,
+} from 'project-ultra/player'
 import { createTheme } from 'project-ultra/kit'
-import { project as original } from './project.ts'
+import { project as original, opening } from './project.ts'
 import { worldCamera, type Project } from 'project-ultra'
 import { mountCredits } from './about.ts'
 import { drawMap } from './map.ts'
@@ -17,9 +25,12 @@ function mount(player: Player) {
   const project = player.project
   const language = document.querySelector('select')!
   const tr = player.i18n
-  player.extensions.forStory((game, scope) => {
-    game.checkpoints.connect(localSlots(project.id, 1), scope)
-  })
+  const profile = opening ? new StoryProfile(project.id, { slots: opening.slots }) : undefined
+  if (profile) profile.connect(player.extensions)
+  else
+    player.extensions.forStory((game, scope) => {
+      game.checkpoints.connect(localSlots(project.id, 1), scope)
+    })
   const notice = document.querySelector('output')!
   let hide = 0
 
@@ -32,6 +43,9 @@ function mount(player: Player) {
     document
       .querySelectorAll<HTMLElement>('[data-text]')
       .forEach((el) => (el.textContent = tr.t(el.dataset.text!)))
+    const home = document.querySelector<HTMLButtonElement>('#home')!
+    home.title = tr.t('title.home')
+    home.setAttribute('aria-label', home.title)
     credits()
     language.blur()
   }
@@ -39,32 +53,36 @@ function mount(player: Player) {
   populateLanguages(
     language,
     tr,
-    new URLSearchParams(location.search).get('lang'),
+    new URLSearchParams(location.search).get('lang') || profile?.locale,
     Object.keys(project.locales!),
   )
   localize()
 
   for (const button of document.querySelectorAll<HTMLElement>('[data-key]'))
     player.input.bindButton(button, button.dataset.key!)
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-store]')) {
-    button.onclick = () => {
-      const save = button.dataset.store === 'save'
-      try {
-        const archive = player.game.checkpoints
-        if (save ? archive.save('menu', 0, true) !== 'saved' : !player.restore(archive.read(0)))
-          throw Error()
-        notice.textContent = tr.t(save ? 'saved' : 'loaded')
-      } catch {
-        notice.textContent = tr.t('error')
+  const update =
+    opening && profile ? mountTitle(player, opening, profile, language, localize) : undefined
+  if (!update)
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-store]')) {
+      button.onclick = () => {
+        const save = button.dataset.store === 'save'
+        try {
+          const archive = player.game.checkpoints
+          if (save ? archive.save('menu', 0, true) !== 'saved' : !player.restore(archive.read(0)))
+            throw Error()
+          notice.textContent = tr.t(save ? 'saved' : 'loaded')
+        } catch {
+          notice.textContent = tr.t('error')
+        }
+        clearTimeout(hide)
+        hide = window.setTimeout(() => (notice.textContent = ''), 2200)
+        button.blur()
       }
-      clearTimeout(hide)
-      hide = window.setTimeout(() => (notice.textContent = ''), 2200)
-      button.blur()
     }
-  }
   const pause = document.querySelector<HTMLButtonElement>('[data-key="pause"]')!
   const sound = document.querySelector<HTMLButtonElement>('[data-key="mute"]')!
   player.start((p) => {
+    update?.()
     if (pause.ariaPressed !== String(p.paused)) pause.ariaPressed = String(p.paused)
     if (sound.ariaPressed !== String(p.sound)) sound.ariaPressed = String(p.sound)
     // 保留既有 data-state 读法。data-stage 单独区分叠加活动、分镜与普通对白。

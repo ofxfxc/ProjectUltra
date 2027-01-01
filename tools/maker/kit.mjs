@@ -48,6 +48,7 @@ export async function createKit(tarball) {
     for (const path of [
       'src/page.html',
       'src/main.ts',
+      'src/front.ts',
       'src/messages.ts',
       'src/about.ts',
       'vendor/NOTICES.txt',

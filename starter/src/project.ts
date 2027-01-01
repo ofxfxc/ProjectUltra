@@ -1,4 +1,5 @@
 /** @file 从这里改队伍、遭遇和剧情。文件可直接由 Node 的校验器加载。 */
+import type { TitleOptions } from 'project-ultra/player'
 import { continuousGraze, sequence, type Project, type WaveFactory } from 'project-ultra'
 import { messages } from './messages.ts'
 
@@ -87,3 +88,5 @@ export const project: Project = {
     },
   ],
 }
+/** @brief 设成 { slots: 3 } 开启标题页和选档。省略时沿用单槽直接开局。 */
+export const opening: (TitleOptions & { slots: number }) | undefined = undefined
