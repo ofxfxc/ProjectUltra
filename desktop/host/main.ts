@@ -41,6 +41,9 @@ async function run() {
   if (createHash('sha256').update(html).digest('hex') !== meta.sha256) throw Error('Player file changed')
   const csp = policy(meta.scripts)
   const ses = session.defaultSession
+  // 窗口的 spellcheck 只管渲染页。离线宿主也要关闭会话词典。
+  ses.setSpellCheckerEnabled(false)
+  ses.setSpellCheckerLanguages([])
   ses.protocol.handle(scheme, (req) => {
     if (req.url !== entry || req.method !== 'GET') return new Response(null, { status: 404 })
     return new Response(new Uint8Array(html), {
