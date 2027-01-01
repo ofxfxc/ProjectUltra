@@ -134,3 +134,19 @@ test('调整键、翻页、整行和空白处使用同一套几何。插件可�
   owner.dispose()
   assert.equal(styles.title.resolve(g.events, layout, context), layout)
 })
+
+test('独立宿主未配置作品名时显示本地化菜单，作者可覆盖各自语言的标题', (t) => {
+  const { g, list } = make(t)
+  for (const [locale, caption] of [
+    ['zh-CN', '主菜单'],
+    ['en', 'Menu'],
+    ['ja', 'メニュー'],
+  ]) {
+    g.i18n.use(locale)
+    assert.equal(g.i18n.resolve(list.view().title), caption)
+  }
+  g.i18n.add({ ja: { title: '星の船' } })
+  assert.equal(g.i18n.resolve(list.view().title), '星の船')
+  g.i18n.use('en')
+  assert.equal(g.i18n.resolve(list.view().title), 'Menu')
+})

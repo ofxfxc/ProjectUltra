@@ -20,6 +20,7 @@
   "files.busy": "少し待ってからやり直してください。",
   "files.unavailable": "このデータは読み込めません。",
   "files.download": "ダウンロードを開始しました。保存先を確認してください。",
+  "title": "メニュー",
   "title.new": "はじめから",
   "title.continue": "つづきから",
   "title.options": "せってい",

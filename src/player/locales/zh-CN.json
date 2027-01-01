@@ -20,6 +20,7 @@
   "files.busy": "请稍后重试。",
   "files.unavailable": "无法读取这个存档。",
   "files.download": "下载请求已发送，请检查下载目录。",
+  "title": "主菜单",
   "title.new": "新的旅程",
   "title.continue": "继续旅程",
   "title.options": "设置",

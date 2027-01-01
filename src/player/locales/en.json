@@ -20,6 +20,7 @@
   "files.busy": "Try again in a moment.",
   "files.unavailable": "This save is unavailable.",
   "files.download": "Download requested. Check your downloads.",
+  "title": "Menu",
   "title.new": "New game",
   "title.continue": "Continue",
   "title.options": "Settings",
