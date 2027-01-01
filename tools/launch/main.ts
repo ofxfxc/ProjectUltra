@@ -1,6 +1,6 @@
 /** @file 发行准备页。所有内容留在内存，用户自行决定保存与对外沟通范围。 */
 import { format, products, rights, type Plan } from './profile.ts'
-import { load } from './plan.ts'
+import { freshTemplate, load } from './plan.ts'
 import { el, input, btn, notify, fail, download, pressed, all } from './dom.ts'
 import { brief, summary } from './brief.ts'
 import { configure, showForm } from './setup.ts'
@@ -138,4 +138,14 @@ window.addEventListener('beforeunload', (e) => {
   e.preventDefault()
   e.returnValue = true
 })
-showForm()
+const seed = document.getElementById('starting-plan')
+if (seed) {
+  try {
+    const preset = freshTemplate(JSON.parse(seed.textContent ?? ''))
+    display(preset)
+    notify('正在使用空白模板。请先确认名称、版本和发行范围。')
+  } catch (e) {
+    showForm()
+    fail(e)
+  }
+} else showForm()

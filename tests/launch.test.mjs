@@ -144,3 +144,21 @@ test('打包后能读回，工作索引不会泄漏到中英文接洽提纲，�
   assert.match(text('03-参考入口.csv'), /nppa.gov.cn/)
   assert.throws(() => pack({ ...p, entries: { ...p.entries, unsure: { state: 'ready', note: '' } } }))
 })
+
+test('分发的空白模板拒绝内部索引、预算和预先确认的权利', async () => {
+  const { launchGuide } = await import('../tools/launch/build.mjs')
+  for (const patch of [
+    { entries: { 'cn-file': { state: 'ask', note: '内部编号' } } },
+    { budget: [emptyQuote('cn')] },
+    { profile: { ...engine, rights: 'fan' } },
+  ]) {
+    await assert.rejects(() => launchGuide({ ...example, ...patch }), /新计划/)
+  }
+  await assert.rejects(() => launchGuide({ ...example, secret: '私密' }))
+  const title = '</script><script>bad()</script>$&'
+  const output = await launchGuide({ ...example, name: title })
+  assert.ok(!output.includes(title))
+  const embedded = output.match(/id="starting-plan">([^<]+)<\/script>/)
+  assert.deepEqual(JSON.parse(embedded[1]), load({ ...example, name: title }))
+  assert.equal((await launchGuide()).includes('id="starting-plan"'), false)
+})

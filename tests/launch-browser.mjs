@@ -7,7 +7,7 @@ import { load } from '../tools/launch/plan.ts'
 
 export async function guideBrowser(browser) {
   const url = 'https://planning.invalid/'
-  const body = await launchGuide()
+  let body = await launchGuide()
   assert.match(body, /connect-src 'none'/)
   assert.match(body, /fflate\n\nMIT License/)
   const context = await browser.newContext({
@@ -101,6 +101,23 @@ export async function guideBrowser(browser) {
     await loadFile(Buffer.from(JSON.stringify({ ...parsed, links: [] })))
     await p.locator('#notice.bad').waitFor()
     assert.deepEqual(JSON.parse(await download('#save')), parsed)
+    const preset = load({
+      ...parsed,
+      entries: {},
+      budget: [],
+      name: '剧场 A</script> & B',
+      profile: { ...parsed.profile, rights: 'unknown' },
+    })
+    body = await launchGuide(preset)
+    await p.reload()
+    await p.waitForSelector('#workspace')
+    assert.ok((await get('#project')).includes(preset.name))
+    assert.match(await get('#notice'), /空白模板/)
+    assert.deepEqual(JSON.parse(await download('#save')), preset)
+    await click('#change')
+    assert.equal(await p.locator('#version').inputValue(), preset.version)
+    await click('#create')
+    assert.deepEqual(JSON.parse(await download('#save')), preset)
     assert.deepEqual(attempts, [])
     console.log('PASS 离线发行准备页、变化条件、费用、私有索引隔离、换版和读回')
   } finally {

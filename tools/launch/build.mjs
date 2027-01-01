@@ -1,11 +1,19 @@
 /** @file 将提示和表单离线打包。生成的文件既不加载游戏也不读取仓库内容。 */
 import { build } from 'esbuild'
+import { freshTemplate } from './plan.ts'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 const path = (name) => fileURLToPath(new URL(name, import.meta.url))
 const read = (name) => readFile(path(name), 'utf8')
 
-export async function launchGuide() {
+/** @brief 只嵌入校验并重新序列化的空白计划。避免把原始文件或记录带入网页。 */
+export async function launchGuide(template) {
+  const seed =
+    template === undefined
+      ? ''
+      : '<script type="application/json" id="starting-plan">' +
+        JSON.stringify(freshTemplate(template)).replaceAll('<', '\\u003c') +
+        '</script>'
   const [page, theme, owner, dependency, { outputFiles }] = await Promise.all([
     read('page.html'),
     read('page.css'),
@@ -32,5 +40,5 @@ export async function launchGuide() {
   return page
     .replace('/* THEME */', () => theme)
     .replace('<!-- NOTICE -->', () => notices)
-    .replace('<!-- CLIENT -->', () => '<script>' + source + '</script>')
+    .replace('<!-- CLIENT -->', () => seed + '<script>' + source + '</script>')
 }
