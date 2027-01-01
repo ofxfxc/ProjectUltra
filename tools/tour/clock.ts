@@ -1,0 +1,129 @@
+/** @file 只装入独立的验收浏览器。让播放器按 60 Hz 推进，保留原网页的输入和绘制路径。 */
+import type { Visible, Expect, Button } from './plan.ts'
+
+type Sample = { frame: number; state: Visible }
+interface Batch extends Sample {
+  changes: Sample[]
+  images: (string | null)[]
+  matched: boolean
+}
+
+declare global {
+  interface Window {
+    ultraTour: {
+      pending(): boolean
+      start(): Promise<Visible>
+      step(n: number, until?: Expect): Promise<Batch>
+      snapshot(): string
+      button(key: Button): void
+    }
+    tourMixer?: { advance(frame: number): Promise<void> }
+  }
+}
+/** @brief 由 Playwright 在页面脚本之前装入。所有函数依赖都在闭包中，不注入引擎对象。 */
+export function installClock({ movie }: { movie: boolean }) {
+  const queue = new Map<number, FrameRequestCallback>()
+  let serial = 0,
+    frame = 0
+  window.requestAnimationFrame = (fn) => {
+    queue.set(++serial, fn)
+    return serial
+  }
+  window.cancelAnimationFrame = (id) => {
+    queue.delete(id)
+  }
+  let canvas: HTMLCanvasElement
+  let main: HTMLElement
+  let last: Visible
+  let previous = ''
+  function render() {
+    const callbacks = Array.from(queue.keys())
+    if (!callbacks.length) throw new Error('没有等待绘制的画面。请确认打开的是一幕剧场的玩家单页。')
+    for (const id of callbacks) {
+      const cb = queue.get(id)
+      queue.delete(id)
+      // 为逻辑累加器留小于一微秒的余量，避免浮点舍入把本步推迟一帧。
+      if (cb) cb(500 + frame * (1000 / 60 + 0.000001))
+    }
+  }
+  function read(): Visible {
+    const d = canvas.dataset,
+      host = main.dataset
+    const pause = main.querySelector('[data-key=pause]')?.getAttribute('aria-pressed')
+    return {
+      stage: d.stage ?? '',
+      state: d.state ?? '',
+      room: d.room ?? '',
+      line: d.line ?? '',
+      shop: d.shop ?? '',
+      nearby: d.nearby ?? '',
+      camera: d.camera ?? '',
+      moving: d.moving !== undefined ? 'true' : 'false',
+      activity: d.activity ?? '',
+      page: host.page ?? '',
+      focus: host.focus ?? '',
+      paused: pause ?? 'false',
+      language: document.documentElement.lang,
+    }
+  }
+  const png = () => {
+    const data = canvas.toDataURL('image/png')
+    if (!data.startsWith('data:image/png;base64,')) throw new Error('画布不可读取')
+    return data.slice(22)
+  }
+  window.ultraTour = {
+    pending: () => queue.size > 0,
+    async start() {
+      await document.fonts.ready
+      const c = document.querySelector('main canvas'),
+        m = document.querySelector('main')
+      if (!(c instanceof HTMLCanvasElement) || !(m instanceof HTMLElement))
+        throw new Error('玩家页面没有主画布')
+      canvas = c
+      main = m
+      render()
+      last = read()
+      if (!last.stage || !last.room) throw new Error('找不到玩家页面的场景标记')
+      return last
+    },
+    button(key) {
+      const b = main.querySelector(key === 'menu' ? '#home' : '[data-store="' + key + '"]')
+      if (
+        !(b instanceof HTMLButtonElement) ||
+        b.disabled ||
+        !b.getClientRects().length ||
+        getComputedStyle(b).visibility !== 'visible'
+      )
+        throw new Error('当前不能操作 ' + key)
+      b.click()
+      b.blur()
+    },
+    snapshot: png,
+    async step(n, until) {
+      const images: (string | null)[] = [],
+        changes: Sample[] = []
+      const target = Object.entries(until ?? {})
+      let matched = false
+      for (let i = 0; i < n; i++) {
+        frame++
+        if (window.tourMixer) await window.tourMixer.advance(frame)
+        render()
+        const next = read()
+        if (Object.keys(last).some((k) => last[k as keyof Visible] !== next[k as keyof Visible])) {
+          last = next
+          changes.push({ frame, state: last })
+        }
+        if (movie) {
+          const raw = png()
+          images.push(raw === previous ? null : raw)
+          previous = raw
+        }
+        if (until && target.every(([k, v]) => next[k as keyof Visible] === v)) {
+          matched = true
+          break
+        }
+      }
+      return { frame, state: last, changes, images, matched }
+    },
+  }
+}

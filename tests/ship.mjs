@@ -8,6 +8,7 @@ import { firefox } from 'playwright-core'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { tourBrowser } from './tour-browser.mjs'
 import { nextInputStep } from './input-step.mjs'
 
 export const file = (name, code) => ({ name, buffer: Buffer.from(code), mimeType: 'text/javascript' })
@@ -100,6 +101,7 @@ async function maker({ page, dir, open, download, boot }) {
   await choose([file('rehearsal.mjs', await readFile('addons/rehearsal.mjs'))])
   await page.waitForSelector('#modules-list li')
   const training = await send('html')
+  if (!process.env.USE_FIREFOX) await tourBrowser(page.context().browser(), training)
   await open(training)
   await page.waitForSelector('html[data-boot="ready"] main[data-focus="new"]')
   const press = async (...input) => {

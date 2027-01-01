@@ -1,0 +1,186 @@
+/** @file 在全新、断网的 Chromium 上操作作者自己的单页。只采集游戏画布和有限的界面状态。 */
+import { createHash } from 'node:crypto'
+import { installClock } from './clock.ts'
+import { difference, duration, readTour } from './plan.ts'
+
+export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const code = (k) =>
+  ({
+    Up: 'ArrowUp',
+    Down: 'ArrowDown',
+    Left: 'ArrowLeft',
+    Right: 'ArrowRight',
+    Esc: 'Escape',
+    Shift: 'ShiftLeft',
+  })[k] ?? (k.length === 1 ? 'Key' + k : k)
+
+function screenshot(value) {
+  const bytes = Buffer.from(value, 'base64')
+  if (
+    bytes.length < 32 ||
+    bytes.length > 4194304 ||
+    !bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ||
+    bytes.readUInt32BE(16) !== 768 ||
+    bytes.readUInt32BE(20) !== 432
+  )
+    throw new Error('需要 768 × 432 的 PNG 游戏画面')
+  return bytes
+}
+
+/** @brief 重现单步输入。按住期间等待实际状态，超时后保留末帧供定位。 */
+async function act(page, step, result, movie) {
+  if (step.button) await page.evaluate((k) => window.ultraTour.button(k), step.button)
+  const held = []
+  let remaining = duration(step)
+  try {
+    for (const key of step.keys ?? []) {
+      const physical = code(key)
+      await page.keyboard.down(physical)
+      held.push(physical)
+    }
+    while (remaining > 0) {
+      const batch = await page.evaluate(
+        ([n, to]) => window.ultraTour.step(n, to),
+        [Math.min(remaining, movie ? 16 : 90), step.until],
+      )
+      const count = batch.frame - result.frame
+      if (!Number.isInteger(count) || count < 1 || count > remaining)
+        throw new Error('验收时钟没有正常推进')
+      remaining -= count
+      result.frame = batch.frame
+      result.state = batch.state
+      result.changes.push(...batch.changes)
+      if (movie) {
+        if (batch.images.length !== count) throw new Error('画面与时钟步数不符')
+        for (const b of batch.images) await movie.push(b === null ? null : screenshot(b))
+      }
+      if (batch.matched) break
+    }
+  } finally {
+    for (const physical of held.reverse()) await page.keyboard.up(physical)
+  }
+}
+
+function outcome(step, state) {
+  const waiting = difference(step.until, state)
+  const items = waiting.length ? waiting : difference(step.expect, state)
+  if (items.length)
+    return (
+      (waiting.length ? '等待超时' : '画面不符') +
+      ' · ' +
+      items
+        .map(
+          (d) => d.field + ' 预期 ' + JSON.stringify(d.expected) + '，实际 ' + JSON.stringify(d.actual),
+        )
+        .join(' / ')
+    )
+}
+
+async function prepare(context, html, locale, movie, warnings) {
+  const page = await context.newPage()
+  const url = 'https://local.invalid/play?lang=' + encodeURIComponent(locale)
+  let served = false
+  await context.route('**/*', (r) => {
+    if (!served && r.request().url() === url && r.request().isNavigationRequest()) {
+      served = true
+      return r.fulfill({ body: html, contentType: 'text/html;charset=utf-8' })
+    }
+    if (warnings.length < 10) warnings.push('阻止了额外的页面或网络请求')
+    return r.abort()
+  })
+  page.on('pageerror', (e) => {
+    if (warnings.length < 10) warnings.push(e.message.slice(0, 480))
+  })
+  await context.setOffline(true)
+  await page.addInitScript(installClock, { movie: !!movie })
+  if (movie) await movie.setup(page)
+  else
+    await page.addInitScript(() => Object.defineProperty(window, 'AudioContext', { value: undefined }))
+  await page.goto(url, { timeout: 20000, waitUntil: 'load' })
+  await page
+    .waitForFunction(
+      () => {
+        const boot = document.documentElement.dataset.boot
+        return boot
+          ? boot !== 'loading'
+          : !!document.querySelector('main canvas') && window.ultraTour.pending()
+      },
+      undefined,
+      { polling: 50, timeout: 10000 },
+    )
+    .catch(() => {
+      throw new Error('没有检测到可运行的导出单页。' + (warnings[0] ?? ''))
+    })
+  const boot = await page.getAttribute('html', 'data-boot')
+  if (boot && boot !== 'ready') throw new Error('打开玩家页面失败 · ' + boot)
+  return page
+}
+
+/**
+ * @brief 报告中只保留画面文件编号和摘要，二进制经 onImage 交给调用方。
+ * @details 失败时返回有 error 和定位画面的报告。页面无法启动或文件摘要有误时抛出。
+ */
+export async function walk(browser, html, raw, { onImage = () => {}, progress = () => {}, movie } = {}) {
+  const plan = readTour(raw)
+  const hash = digest(html)
+  if (plan.sha256 && hash !== plan.sha256) throw new Error('玩家文件 SHA-256 与指定版本不符')
+  const context = await browser.newContext({
+    locale: plan.locale,
+    viewport: { width: 1152, height: 900 },
+    serviceWorkers: 'block',
+    acceptDownloads: false,
+  })
+  const warnings = []
+  try {
+    const page = await prepare(context, html, plan.locale, movie, warnings)
+    const initial = await page.evaluate(() => window.ultraTour.start())
+    if (initial.language !== plan.locale)
+      throw new Error('当前构建无法切换到 ' + plan.locale + '，实际 ' + initial.language)
+    const result = {
+      format: 'ultra.walk/1',
+      title: plan.title,
+      locale: plan.locale,
+      html: hash,
+      browser: browser.version(),
+      frame: 0,
+      state: initial,
+      changes: [{ frame: 0, state: initial }],
+      steps: [],
+      shots: [],
+    }
+    for (const [index, step] of plan.steps.entries()) {
+      const entry = { index: index + 1, from: result.frame + 1, step }
+      try {
+        await act(page, step, result, movie)
+        entry.error = warnings[0] ?? outcome(step, result.state)
+      } catch (e) {
+        entry.error = String(e.message ?? e).slice(0, 600)
+      }
+      entry.to = result.frame
+      entry.state = result.state
+      result.steps.push(entry)
+      if (entry.error)
+        result.error = '第 ' + entry.index + ' 步 · 第 ' + result.frame + ' 帧 · ' + entry.error
+      if (step.shot || result.error) {
+        const raw = screenshot(await page.evaluate(() => window.ultraTour.snapshot()))
+        const file = String(result.shots.length + 1).padStart(3, '0') + '.png'
+        const shot = {
+          index: entry.index,
+          frame: result.frame,
+          file,
+          sha256: digest(raw),
+          title: step.shot ?? '停止位置',
+          note: step.note,
+        }
+        result.shots.push(shot)
+        await onImage(shot, raw)
+      }
+      await progress(entry, result)
+      if (result.error) break
+    }
+    if (movie && !result.error) await movie.finish(page, result.frame)
+    return result
+  } finally {
+    await context.close()
+  }
+}
