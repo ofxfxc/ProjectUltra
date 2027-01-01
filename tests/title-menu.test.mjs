@@ -112,3 +112,25 @@ test('语言和混音也经过可取消的 panel:before。自定义入口可替�
   menu.choose('new')
   assert.equal(list.page, undefined)
 })
+import { titleLayout, titleHit, styles } from '../src/player/index.ts'
+test('调整键、翻页、整行和空白处使用同一套几何。插件可移动命中框，坏布局被隔离', (t) => {
+  const { g, list, menu } = make(t)
+  menu.choose('options')
+  const context = { game: g, mode: 'start', panel: list.view(), depth: 2, time: 0, page: 0, pages: 1 }
+  const layout = titleLayout(context)
+  for (const { key, box, minus, plus } of layout.rows) {
+    assert.deepEqual(titleHit(layout, box), { key, direction: 0 })
+    assert.deepEqual(titleHit(layout, minus), { key, direction: -1 })
+    assert.deepEqual(titleHit(layout, plus), { key, direction: 1 })
+  }
+  assert.equal(titleHit(layout, { x: 3, y: 3 }), undefined)
+  assert.equal(titleHit(layout, layout.back), 'back')
+  const owner = g.scope.fork()
+  styles.title.patch(owner, (b) => ({ ...b, back: { ...b.back, x: 4 } }))
+  styles.title.patch(owner, (b) => ({ ...b, title: { ...b.title, w: NaN } }))
+  const patched = styles.title.resolve(g.events, layout, context)
+  assert.equal(titleHit(patched, { x: 6, y: 374 }), 'back')
+  assert.equal(patched.title.w, layout.title.w)
+  owner.dispose()
+  assert.equal(styles.title.resolve(g.events, layout, context), layout)
+})

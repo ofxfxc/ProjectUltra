@@ -14,6 +14,7 @@ import {
   type SpeechFrame,
   type Transform,
 } from '../engine/index.ts'
+import { validateTitle, type TitleLayout, type TitleContext } from './title/layout.ts'
 import type {
   EnemyPlacement,
   FormationContext,
@@ -208,6 +209,7 @@ export interface WalkerContext {
 
 /** @brief 按组件、游戏和作用域组合样式。可在逻辑事件中安装，独立撤下。 */
 export const styles = {
+  title: new StyleLayer<TitleLayout, TitleContext>('title', validateTitle),
   viewSwitch: new StyleLayer<ViewSwitchStyle, ViewSwitchContext>('viewSwitch', (s) => {
     if (![s.x, s.y, s.w, s.h].every(Number.isFinite) || s.w <= 0 || s.h <= 0)
       throw new RangeError('视角按钮需要有效的屏幕矩形')

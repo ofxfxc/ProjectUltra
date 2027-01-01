@@ -17,6 +17,7 @@ import type {
   Point,
   Cancel,
 } from '../engine/index.ts'
+import type { TitleView, TitleRowView } from './title/layout.ts'
 import type { BackdropView } from './battle/backdrop.ts'
 import type { PixelStage } from './space/stage.ts'
 import type { PixelTexture } from './space/billboard.ts'
@@ -159,6 +160,9 @@ export type SpriteView = Point &
 
 /** @brief 默认渲染器的可替换组件。world 和 battle 包住完整画面，npc、walker 位于地图相机内，enemy 位于局部原点。 */
 export const layers = {
+  title: new PaintLayer<TitleView>('title'),
+  titleArt: new PaintLayer<TitleView>('titleArt'),
+  titleRow: new PaintLayer<TitleRowView>('titleRow'),
   actorMark: new PaintLayer<ActorMarkView>('actorMark'),
   sceneTrack: new PaintLayer<SceneTrackView>('sceneTrack'),
   world: new PaintLayer<WorldView>('world'),

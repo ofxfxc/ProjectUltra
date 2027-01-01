@@ -877,3 +877,16 @@ export {
   type AttachmentPose,
   type AttachmentView,
 } from './attachment.ts'
+export { titlePages } from './title/menu.ts'
+export {
+  titleLayout,
+  titleHit,
+  titleSides,
+  titleRows,
+  type TitleStyle,
+  type TitleContext,
+  type TitleLayout,
+  type TitleView,
+  type TitleRow,
+  type TitleRowView,
+} from './title/layout.ts'
