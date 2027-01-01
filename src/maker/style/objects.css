@@ -178,6 +178,13 @@
   display: block;
   margin-block: 8px;
 }
+#piece-key-options {
+  margin-top: 12px;
+  gap: 6px;
+}
+#piece-key-options small {
+  margin: 0;
+}
 #center-fix {
   white-space: normal;
 }

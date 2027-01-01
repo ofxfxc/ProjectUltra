@@ -116,7 +116,12 @@ export function fixture(p: Piece, hasPortrait: Parameters<typeof conversation>[1
           : p.act === 'talk'
             ? conversation(p, hasPortrait)
             : [],
-    interaction: { enabled: key, reach: p.reach },
+    interaction: {
+      enabled: key,
+      reach: p.reach,
+      ...(p.priority !== undefined && { priority: p.priority }),
+      ...(p.prompt && { promptX: p.prompt.x, promptY: p.prompt.y }),
+    },
     ...(p.act !== 'idle' && p.sensor === 'touch' ? { touch: p.reach } : {}),
   }
 }

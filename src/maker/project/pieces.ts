@@ -42,6 +42,7 @@ export const limits = {
   amount: [1, 99],
   chance: [0, 100],
   reach: [24, 320],
+  priority: [-9999, 9999],
 } as const
 export type Operation = (typeof acts)[number]
 
@@ -77,6 +78,10 @@ export interface Piece extends Point, FlagFilter {
   reach: number
   /** @brief 以脚底为原点的交互偏移，独立于占地和图像。 */
   useOffset?: Point
+  /** @brief 按键范围重叠时先比优先级，再比实际距离。省略为零。 */
+  priority?: number
+  /** @brief 可选提示框屏幕偏移。省略时根据画面中的角色、贴图和边界避让。 */
+  prompt?: Point
   gift: Gift
   /** @brief 绑定资料库中的商店，改名不会改变分店。 */
   shop?: ShopId
@@ -197,6 +202,10 @@ export function readPieces(value: unknown, map: Placement) {
       ...(p.speech === undefined ? {} : { speech: readSpeech(p.speech, name + '.speech') }),
       act: pick(acts, p.act, name + '.act'),
       ...(p.useOffset === undefined ? {} : { useOffset: offset(p.useOffset, name + '.useOffset') }),
+      ...(p.priority === undefined
+        ? {}
+        : { priority: integer(p.priority, limits.priority, name + '.priority') }),
+      ...(p.prompt === undefined ? {} : { prompt: offset(p.prompt, name + '.prompt') }),
       sensor: pick(sensors, p.sensor, name + '.sensor'),
       show: pick(showWhen, p.show, name + '.show'),
       ...readFilter(p, name, pieceTests),

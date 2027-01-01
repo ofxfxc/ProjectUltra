@@ -919,6 +919,21 @@
                   </div>
                   <small data-t="piece.centerHint"></small>
                   <button id="center-reset" data-t="piece.recenter"></button>
+                  <div class="sheet" id="piece-key-options">
+                    <label id="prompt-rank"><span data-t="piece.priority"></span></label>
+                    <small data-t="piece.rankHint"></small>
+                    <label class="line-check">
+                      <input id="prompt-fixed" type="checkbox" />
+                      <span data-t="piece.fixed"></span>
+                    </label>
+                    <div id="prompt-position" hidden>
+                      <div class="pair">
+                        <label id="prompt-field-x"><span data-t="piece.hintX"></span></label>
+                        <label id="prompt-field-y"><span data-t="piece.hintY"></span></label>
+                      </div>
+                      <small data-t="piece.fixedHint"></small>
+                    </div>
+                  </div>
                 </details>
                 <strong hidden id="center-warn" role="status" data-t="piece.covered"></strong>
                 <button hidden id="center-fix"></button>

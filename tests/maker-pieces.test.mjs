@@ -23,6 +23,21 @@ const field = (...pieces) => ({ ...fresh(), id: projectId, multilingual: true, p
 const prop = (act, x = 125, params = {}) => ({ ...newPiece('prop-' + x, { x, y: 328 }, act), ...params })
 const setup = (...pieces) => new Game(makeGame(readDraft(field(...pieces))))
 
+test('重叠的随从不抢门的确认键，提示可锁定屏幕偏移且不改变选中半径', () => {
+  const npc = prop('talk', 278, { priority: -4, solid: false, reach: 60 })
+  const door = prop('door', 251, { solid: false, reach: 40, prompt: { x: -73, y: 16 } })
+  const d = field(npc, door)
+  d.map.guide = false
+  const g = new Game(makeGame(readDraft(d)))
+  assert.equal(g.world.nearby?.id, door.id)
+  assert.deepEqual(g.world.nearby.interaction, { enabled: true, reach: 40, promptX: -73, promptY: 16 })
+  for (const patch of [{ priority: 10000 }, { priority: null }, { prompt: { x: 3, y: 1.5 } }]) {
+    assert.throws(() => readDraft(field({ ...door, ...patch })), /priority|prompt/)
+  }
+  for (let i = 0; i < 6; i++) g.step(1 / 60, new Set(['right']), off)
+  assert.equal(g.world.nearby?.id, npc.id)
+  g.dispose()
+})
 test('仅事件触发的拾取物无按键和接触入口，脚本仍能调用完整的领取流程', () => {
   const gift = prop('take', 272, { amount: 19, reach: 56, sensor: 'event', solid: false })
   const g = setup(gift)
