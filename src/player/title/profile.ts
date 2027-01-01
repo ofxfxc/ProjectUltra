@@ -3,6 +3,7 @@ import type { CheckpointStore } from '../../engine/index.ts'
 import type { Extensions } from '../extensions.ts'
 import { visualModes, useVisuals, type VisualMode, type VisualPreferences } from '../visuals.ts'
 import { setMix } from '../audio.ts'
+import { controlScheme, type ControlScheme } from '../controls/settings.ts'
 import { localSlots } from '../storage.ts'
 
 /** @brief 音量沿用 setMix 的区间 0 至 1。与具体游戏进度独立。 */
@@ -11,7 +12,8 @@ export interface SoundLevels {
   effects: number
   voice: number
 }
-type Preferences = SoundLevels & VisualPreferences & { slot: number; locale?: string }
+type Preferences = SoundLevels &
+  VisualPreferences & { slot: number; locale?: string; controls?: ControlScheme }
 
 /** @brief 可使用自有档案服务。storage 仅存偏好，传 null 可完全禁用偏好的持久化。 */
 export interface ProfileOptions {
@@ -59,6 +61,13 @@ export class StoryProfile {
             if (visualModes.includes(data[k])) this.settings[k] = data[k]
           for (const b of buses)
             if (Number.isFinite(data[b]) && data[b] >= 0 && data[b] <= 1) this.settings[b] = data[b]
+          if (data.controls !== undefined) {
+            try {
+              this.settings.controls = controlScheme(data.controls)
+            } catch {
+              // 旧版偏好或局部损坏不影响语言、音量、档位和其他设置。
+            }
+          }
           this.persisted = true
         }
       }
@@ -79,6 +88,16 @@ export class StoryProfile {
   /** @brief 可选语言偏好。由宿主与当前可发布语言求交集。 */
   get locale() {
     return this.settings.locale
+  }
+  /** @brief 按作品保存的键位副本，旧版记录缺少此字段时采用默认设置。 */
+  get controls(): ControlScheme {
+    return controlScheme(this.settings.controls)
+  }
+  /** @brief 只写偏好，不改存档。无法持久化时仍保留本次会话的键位，并返回 false。 */
+  setControls(value: ControlScheme): boolean {
+    this.settings.controls = controlScheme(value)
+    this.persist()
+    return this.remembered
   }
   /** @brief 最近一次有持久化记录或写入成功。和进度是否保存无关。 */
   get remembered() {

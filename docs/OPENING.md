@@ -50,6 +50,32 @@
 
 要改布局，编辑工程里的 `src/page.html`。要把横排四格改成自己定义的动作，在 `src/touch.ts` 里调整 [bindPad 取样函数](PLAY.md#为一个场景临时换触控区)。改动键名时同步检查 `data-key` 和给读屏器使用的 `data-label`。切换语言会再次读取对应词条。发布前再检查真机、浏览器安全区和平台自己的全屏按钮。[浏览器测试](../tests/embedded-controls.mjs)检查键盘激活、触控取消、失焦、转屏、窄屏按钮遮挡和中英日切换。
 
+## 更换操作键
+
+用当前源码导出带标题的版本。进入「设置」，向上走一行就能到最后的「操作设置」。也可以在地图上从页眉菜单进入同一处。
+
+- 选择「键盘」或「手柄」，选定操作并确认。按新键后立即生效。已占用的位置会互换，两边都能继续使用。键盘支持字母、数字行、左右方括号，读取的是物理位置。非美式布局的键帽文字可能不同。
+- 手柄需要浏览器提供标准映射。支持四个面键、两个肩键和两个扳机。面键标记按照下、右、左、上的顺序显示。只改标记时，确认键不会自动跑到右边。想让右边的键确认，在手柄设置里选中「确认 / 互动」再按右面键。
+- 正在等待输入时，Esc、退格、手柄 Start 或点击画面可取消。方向键、Enter、空格、退格、Shift、Esc、十字键和 Start 不参与重绑。「恢复默认按键」多一层确认，保留游戏进度。
+- 偏好按作品保存在当前浏览器，禁用存储时本次会话仍可用。存档文件不带走设备偏好。浏览器会话间需采用相同网页来源和作品编号。切换语言、重开游戏或载入旧存档不重置偏好。
+
+### 给创作者
+
+页面依次使用 `titlePages.controls`、`keyboard`、`gamepad` 和 `defaults`，均接受 `game.panels.patch`。可以用 `panel:before` 拦下某行。玩家实际选择新按键后，还有可取消的 `controlEvents.before`。提交后 `controlEvents.after` 带有是否记住的 `remembered`。事件提供来源和操作名，键位详情仅从 `player.controls.scheme` 主动读取。
+
+```ts
+import type { GameScope } from 'project-ultra'
+import { controlEvents } from 'project-ultra/player'
+
+export function keepBindings(scope: GameScope) {
+  scope.on(controlEvents.before, event => {
+    if (event.target === 'defaults') event.cancel()
+  })
+}
+```
+
+普通场景需要接管操作时，用可撤回的 [输入映射和提示](PLAY.md#玩家偏好和动态提示)。预览没有实体输入或玩家档案，不显示操作设置。动作名称由游戏决定，例如地图需要实现镜头切换才会响应 `view`。第三方插件中的操作说明应使用有缺省值的文本变量。
+
 ## 控制动效和闪烁
 
 在标题页或主菜单的「设置」里按上下键移动到第二页，也可以点右下角的翻页箭头。左右切换「系统」「减少」「标准」，确认键循环切换。两项单独保存。没有系统偏好接口时「系统」使用标准效果。浏览器提供 `prefers-reduced-motion` 时，两项的「系统」都会跟随它。

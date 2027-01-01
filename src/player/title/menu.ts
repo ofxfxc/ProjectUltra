@@ -9,6 +9,7 @@ import {
   type Panel,
   type PanelEntry,
 } from '../../engine/index.ts'
+import { ControlPages } from '../controls/panels.ts'
 import { visualModes } from '../visuals.ts'
 import { fileRows, titlePages, type TitleActions } from './pages.ts'
 import type { StoryProfile, SoundLevels } from './profile.ts'
@@ -30,6 +31,7 @@ export class TitleMenu {
   readonly stack: PanelStack
   readonly game: Game
   readonly host: TitleActions
+  private readonly bindings?: ControlPages
   private slot = 0
   private cache = new Map<number, CheckpointInfo>()
   private target?: number
@@ -37,6 +39,8 @@ export class TitleMenu {
     this.game = g
     this.host = host
     this.stack = new PanelStack(g, (page) => this.content(page), owner)
+    if (host.profile && host.controls)
+      this.bindings = new ControlPages(this.stack, owner, host.profile, host.controls)
     this.refresh()
     owner.on('checkpoint:result', () => this.refresh())
     const key =
@@ -149,6 +153,13 @@ export class TitleMenu {
         })
       }
     }
+    if (this.bindings)
+      items.push({
+        key: 'controls',
+        label: '@controls.name',
+        hint: '@controls.hint',
+        accept: (n) => n.open(titlePages.controls),
+      })
     return { title: '@title.options', items }
   }
   private bus(profile: StoryProfile, b: keyof SoundLevels): PanelEntry {
@@ -215,7 +226,7 @@ export class TitleMenu {
       case titlePages.confirm:
         return this.ask()
       default:
-        return { title: '', items: [] }
+        return this.bindings?.page(page) ?? { title: '', items: [] }
     }
   }
   /** @brief 左右键和触摸按钮也通过 panel:before，不直接绕过插件修改音量或选择语言。 */
@@ -234,7 +245,11 @@ export class TitleMenu {
       this.stack.seek(last - (last % landing.lastPage))
     }
   }
+  get listening() {
+    return this.bindings?.listening ?? false
+  }
   back() {
+    if (this.bindings?.cancel()) return
     if (this.stack.depth === 1 && this.host.mode === 'start') return
     this.stack.back()
   }

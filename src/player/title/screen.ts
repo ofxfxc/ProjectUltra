@@ -56,6 +56,7 @@ function context(m: TitleMenu, o: TitleOptions, elapsed: number): TitleContext |
     mode: m.host.mode,
     time: o.still || visualEffects(game.events, 'title').reduceMotion ? 0 : elapsed,
     depth: m.stack.depth,
+    listening: m.listening,
     page: files ? group : Math.floor(Math.max(0, panel.index) / titleRows),
     pages: files ? m.pages : sections,
     ...(groups && !files && { group: { page: group, pages: m.pages } }),
@@ -146,6 +147,13 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
   function input({ activity: a, pressed, pointer }: ActivityInput) {
     if (waiting) return
     const s = menu.stack
+    if (menu.listening) {
+      if (pressed.has('back') || (pressed.has('ok') && (pointer || player.input.device === 'touch'))) {
+        menu.back()
+        play('back')
+      }
+      return
+    }
     if (!pressed.size && s.page) {
       s.move(0)
       return
@@ -212,9 +220,17 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
     id: 'title',
     opaque: true,
     start(a) {
+      if (mode === 'start' && options.profile && player.controls)
+        player.controls.configure(options.profile.controls)
       menu = new TitleMenu(
         game,
-        { ...options, mode, load: (slot) => later(a, slot), restart: () => later(a) },
+        {
+          ...options,
+          mode,
+          controls: player.controls,
+          load: (slot) => later(a, slot),
+          restart: () => later(a),
+        },
         a.scope,
       )
       sessions.set(a, menu)

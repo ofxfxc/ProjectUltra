@@ -1,5 +1,6 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
 import { PlayerControls } from './controls/legend.ts'
+export { controlEvents, type ControlChange } from './controls/panels.ts'
 export { PlayerControls, buttonLabel, keyLabel } from './controls/legend.ts'
 export {
   assignKey,

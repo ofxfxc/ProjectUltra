@@ -21,6 +21,8 @@ export interface TitleContext {
   mode: TitleActions['mode']
   panel: PanelView
   depth: number
+  /** @brief 设置页正在等待物理按键。返回按钮用于取消本次采集。 */
+  listening?: boolean
   time: number
   page: number
   pages: number

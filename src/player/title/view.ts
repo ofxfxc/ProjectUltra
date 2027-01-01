@@ -166,7 +166,7 @@ function help(v: TitleView) {
   if (back)
     label(
       c,
-      tr.t('ui.back'),
+      tr.t(v.listening ? 'controls.cancel' : 'ui.back'),
       back.x + back.w / 2,
       back.y + back.h / 2,
       back.w,
