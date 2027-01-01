@@ -81,10 +81,18 @@ function routes(files, pages, options) {
   return { target, source, indexes, list }
 }
 
-function markdown(source, page, body, route, record) {
+// 让 open、close、search 等成员名避开页面本身的控件，目录和页内检索继续使用同一个锚点。
+const chromeIds = Array.from(
+  layout('Manual/README.html', '', '', { version: '', commit: '' }).matchAll(/\sid="([^"]+)"/g),
+  ([, id]) => id,
+)
+
+/** @brief 每份文档单独分配标题锚点，预留阅读器与作者显式声明的锚点。 */
+export function markdown(source, page, body, route, record) {
   const renderer = new Renderer()
   let title = ''
-  const used = new Set()
+  const used = new Set(chromeIds)
+  for (const [, id] of body.matchAll(/<a\b[^>]*?\sid=["']([^"']+)["']/gi)) used.add(id)
   renderer.heading = function (token) {
     const text = this.parser.parseInline(token.tokens)
     const label = text

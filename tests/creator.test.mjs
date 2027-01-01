@@ -5,6 +5,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { pack, unpack } from '../tools/creator/archive.mjs'
 import { audit, readKit } from '../tools/creator/verify.mjs'
 import { languages, nav, phrases } from '../tools/creator/contents.mjs'
+import { markdown } from '../tools/creator/handbook.mjs'
 import { layout } from '../tools/creator/layout.mjs'
 import { linesOf } from '../tools/creator/code.mjs'
 
@@ -85,4 +86,24 @@ test('手册中英日目录共用稳定页面地址。禁用脚本时也能从�
     assert.ok(html.includes('&lt;title&gt;'))
     for (const page of pages) assert.ok(html.includes(phrases[page][i]), page)
   }
+})
+
+test('API 成员与目录控制同名时，正文、显式锚点和阅读器仍各有唯一目标', () => {
+  const page = 'Manual/guide.html'
+  const opts = { version: '0', commit: 'abc' }
+  const ids = (html) => Array.from(html.matchAll(/\sid="([^"]+)"/g), ([, id]) => id)
+  const chrome = ids(layout(page, '', '', opts))
+  const body =
+    [...chrome, 'open', 'close', 'Example'].map((k) => '### ' + k).join('\n\n') +
+    '\n\n<a id="example"></a>'
+  const targets = []
+  const { output } = markdown('Engine/guide.md', page, body, {}, (_category, _title, dest) =>
+    targets.push(dest),
+  )
+  const list = ids(layout(page, '', output, opts))
+  assert.equal(new Set(list).size, list.length)
+  assert.equal(targets.length, chrome.length + 3)
+  for (const dest of targets) assert.ok(ids(output).includes(dest.split('#')[1]), dest)
+  assert.ok(list.includes('open-2') && list.includes('open-3'))
+  assert.ok(list.includes('example') && list.includes('example-2'))
 })
