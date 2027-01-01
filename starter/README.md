@@ -12,6 +12,8 @@
 
 想显示标题菜单，在 `src/project.ts` 最后一行把赋值的 `undefined` 改为 `{ slots: 3, style: { side: 'left' } }`，重新构建。开场、语言选择和三路音量在 `src/front.ts` 中接入，文件转移由 `src/transfer.ts` 处理。保留 `Project.id` 以继续同一作品，另起新作时改用新 ID。
 
+嵌入页限制下载时选「存档文件 → 文本」，点「当前进度」，手动复制全部内容并私下保存。粘贴时先检查摘要再确认。切换到文件或关闭窗口会清空文本。
+
 ## 改成自己的游戏
 
 安装 Node.js 22.18 以上版本，推荐 24。在本目录打开终端，运行以下命令。
@@ -46,6 +48,8 @@ npm run dev
 
 ## English
 
+If the host blocks downloads, choose **Save files → Text → Current progress**. Copy the full text and keep it private. Paste it into the same game and check the summary before loading. The dialog clears the text when closed.
+
 To ship trusted standalone plugins, put them in `plugins/` and list the filenames in `plugins.json`, for example `["intercom.mjs"]`. Build and verify the offline page. Scripts run with page permissions. Save slots are separate for each set of plugin IDs. Check redistribution rights and retain notices.
 
 Open `index.html` to play a built game. To edit it, install Node.js 24, then run `npm ci` and `npm run dev`. Open [the local server](http://127.0.0.1:5174/?lang=en). Edit `src/project.ts` for combat and rooms, `src/messages.ts` for text, and `src/map.ts` for map rendering. Run `npm run build` to bundle the offline page.
@@ -53,6 +57,8 @@ Open `index.html` to play a built game. To edit it, install Node.js 24, then run
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+ダウンロードできない場合は「セーブファイル → テキスト → 現在の進行状況」を選び、全文をコピーして安全な場所に保管してください。同じゲームに貼り付け、内容を確認してから読み込めます。画面を閉じるとテキストは消えます。
 
 配布許可がある信頼済みの単一ファイルプラグインを `plugins/` に置き、`plugins.json` に `["intercom.mjs"]` のように記入します。ビルド後にオフラインで起動を確認してください。プラグインはページと同じ権限で実行されます。セーブ枠はプラグイン ID の組み合わせごとに分かれます。
 

@@ -52,6 +52,7 @@ export async function createKit(tarball) {
       'src/front.ts',
       'src/dialog.ts',
       'src/transfer.ts',
+      'src/save-text.ts',
       'src/messages.ts',
       'src/about.ts',
       'vendor/NOTICES.txt',

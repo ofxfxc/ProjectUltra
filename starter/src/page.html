@@ -172,8 +172,7 @@
       #files::backdrop {
         background: #03020bd9;
       }
-      #credits form,
-      #files form {
+      .dialog-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -193,6 +192,7 @@
       }
       #files {
         width: min(94vw, 560px);
+        scroll-padding-top: 84px;
         font:
           16px/1.55 system-ui,
           sans-serif;
@@ -205,7 +205,7 @@
           18px UltraPixel,
           monospace;
       }
-      #files form {
+      .dialog-head {
         z-index: 1;
       }
       #files h3 {
@@ -214,6 +214,36 @@
       #files p {
         color: #d6cde8;
         margin: 10px 0;
+      }
+      #files :is(button, textarea):focus-visible {
+        outline: 2px solid #ffdb47;
+        outline-offset: 2px;
+      }
+      #transfer-mode {
+        display: flex;
+        gap: 6px;
+        margin-top: 14px;
+      }
+      #transfer-mode button {
+        flex: 1;
+      }
+      #transfer-mode [aria-pressed='true'] {
+        color: #100e1e;
+        background: #92edda;
+        border-color: #92edda;
+      }
+      #carry-save {
+        width: 100%;
+        resize: vertical;
+        height: clamp(66px, 14dvh, 120px);
+        padding: 7px;
+        font: 16px/1.4 monospace;
+        background: #05040a;
+        color: white;
+        border: 2px solid #564a71;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        margin-bottom: 6px;
       }
       #files #file-note {
         color: #ffdf78;
@@ -236,10 +266,11 @@
         max-width: 100%;
         overflow-wrap: anywhere;
       }
-      #files form button {
+      #files .dialog-head button {
         min-height: 32px;
       }
       #file-card div,
+      #text-actions,
       #backups {
         display: flex;
         gap: 7px;
@@ -376,10 +407,10 @@
       </footer>
     </main>
     <dialog id="credits" aria-labelledby="credits-title">
-      <form method="dialog">
+      <div class="dialog-head">
         <h2 id="credits-title" data-text="aboutTitle"></h2>
-        <button type="submit" data-text="aboutClose" autofocus></button>
-      </form>
+        <button type="button" data-dismiss data-text="aboutClose"></button>
+      </div>
       <div id="bylines">
         <pre id="byline"><!-- CREDITS --></pre>
         <!-- TRANSLATED -->
@@ -390,13 +421,34 @@
       </details>
     </dialog>
     <dialog id="files" aria-labelledby="file-heading">
-      <form method="dialog">
+      <div class="dialog-head">
         <h2 id="file-heading" data-text="files.name"></h2>
-        <button type="submit" data-text="aboutClose" autofocus></button>
-      </form>
+        <button type="button" data-dismiss data-text="aboutClose"></button>
+      </div>
+      <div id="transfer-mode" role="group" aria-labelledby="file-heading">
+        <button id="use-file" aria-pressed="true" data-text="files.file"></button>
+        <button id="use-text" aria-pressed="false" data-text="files.text"></button>
+      </div>
       <p id="file-status" role="status"></p>
       <input hidden type="file" accept=".json,application/json" id="pick-save" />
       <button id="choose-file" data-text="files.input"></button>
+      <div id="text-backup" hidden>
+        <textarea
+          id="carry-save"
+          aria-labelledby="use-text"
+          aria-describedby="file-status"
+          dir="ltr"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+        ></textarea>
+        <div id="text-actions">
+          <button id="check-text" data-text="files.check"></button>
+          <button id="select-text" data-text="files.select" hidden></button>
+          <button id="clear-text" data-text="files.erase"></button>
+        </div>
+      </div>
       <section hidden id="file-card">
         <p id="file-note"></p>
         <p data-text="files.info" id="file-warning"></p>
@@ -413,7 +465,7 @@
           ></button>
         </div>
       </section>
-      <h3 data-text="files.backup"></h3>
+      <h3 id="backup-heading" data-text="files.backup"></h3>
       <p data-text="files.about"></p>
       <div id="backups"></div>
     </dialog>
