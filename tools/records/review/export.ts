@@ -1,5 +1,6 @@
 /** @file 导出供内部复核的表格，所有用户字段作为文本，避免在电子表格中执行公式。 */
 import type { Catalogue } from './catalogue.ts'
+import { groupOf } from './filter.ts'
 import { empty, fields, type Notes } from './sheet.ts'
 const cell = (s: string | number) => {
   let text = String(s)
@@ -12,7 +13,7 @@ export function table(c: Catalogue, notes: Notes, translate: (key: string) => st
   const header = [
     'scope',
     'version',
-    'revision',
+    ...(c.scope === 'game' ? ['gameKey', 'fileGroup', 'refHash'] : ['revision']),
     'path',
     'sha256',
     'bytes',
@@ -30,7 +31,9 @@ export function table(c: Catalogue, notes: Notes, translate: (key: string) => st
     return [
       translate(c.scope),
       c.version,
-      c.revision?.head ?? '',
+      ...(c.scope === 'game'
+        ? [c.gameKey ?? '', translate(groupOf(item)), item.reference ?? '']
+        : [c.revision?.head ?? '']),
       item.path,
       item.sha256,
       item.bytes,

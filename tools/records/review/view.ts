@@ -22,24 +22,30 @@ export const limit = 14
 
 export function translate(s: View) {
   const { c, t } = s
-  for (const e of document.querySelectorAll<HTMLElement>('[data-t]')) e.textContent = t(e.dataset.t!)
+  const game = c.scope === 'game'
+  for (const e of document.querySelectorAll<HTMLElement>('[data-t]')) {
+    const key = e.dataset.t!
+    e.textContent = t(game && ['purpose', 'step1', 'list'].includes(key) ? 'game_' + key : key)
+  }
   document.title = t('title') + ' · ' + c.title
   el('product').textContent = c.title
   el('intro').textContent = t(c.scope) + '    /    ' + c.version
-  el('rev').textContent = c.revision
-    ? c.revision.head.slice(0, 12) + (c.revision.modified ? '   ' + t('modified') : '')
-    : t('noGit')
-  el('rev').title = c.revision?.head ?? ''
+  el('rev').textContent = c.gameKey
+    ? c.gameKey.slice(0, 12)
+    : c.revision
+      ? c.revision.head.slice(0, 12) + (c.revision.modified ? '   ' + t('modified') : '')
+      : t('noGit')
+  el('rev').title = c.gameKey ?? c.revision?.head ?? ''
   input('search').placeholder = t('search')
   input('search').setAttribute('aria-label', t('search'))
   choices('group', ['all', ...new Set(c.files.map(groupOf))], (n) =>
-    !['all', 'support'].includes(n) ? n : t(n),
+    game || ['all', 'support'].includes(n) ? t(n) : n,
   )
   choices(
     'filter',
     [
       'all',
-      'sampled',
+      ...(game ? ['comparedSame', 'comparedChanged', 'comparedAdded'] : ['sampled']),
       'remaining',
       ...states,
       'due',
@@ -63,7 +69,10 @@ function summary(s: View, day: string) {
   el('summary').replaceChildren(
     ...(['total', 'remaining', 'logged', 'hold', 'exclude', 'due'] as const).map((id) => {
       const d = node('div')
-      d.append(node('span', s.t(id)), node('b', String(counts[id])))
+      d.append(
+        node('span', s.t(id === 'total' && s.c.scope === 'game' ? 'game_total' : id)),
+        node('b', String(counts[id])),
+      )
       return d
     }),
   )

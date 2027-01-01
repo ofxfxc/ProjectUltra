@@ -50,7 +50,7 @@ async function emit() {
   const path = join(dir, 'Review.html')
   await writeFile(path, page, { flag: 'wx' })
   console.log(path)
-  console.log(data.title + ' · ' + data.files.length + ' 个文件 · 只供内部核对')
+  console.log(data.title + ' · ' + data.files.length + ' 个核对项 · 只供内部核对')
 }
 emit().catch((error) => {
   console.error(

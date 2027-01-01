@@ -40,6 +40,7 @@
     "desktop:verify": "node desktop/verify.ts",
     "desktop:smoke": "npm run lib && node tests/desktop/exercise.mjs",
     "records": "node tools/records.mjs",
+    "records:game": "node tools/records/game.mjs",
     "records:review": "node tools/records/review.mjs",
     "records:us": "node tools/records/us.mjs",
     "check:guides": "node tools/guides.mjs",

@@ -1,4 +1,6 @@
 /** @file 单文件和批量记录共享相同的字段。翻译切换不重置编辑中的值。 */
+import { draftPart } from '../game/parts.ts'
+import { groupOf } from './filter.ts'
 import type { Item } from './catalogue.ts'
 import { el, node, input, button, select, choices } from './dom.ts'
 import { states, sources, involvement, noteFor, fields, type Note } from './sheet.ts'
@@ -40,12 +42,25 @@ export function renderForm(
   el('form').hidden = !item
   el('empty').hidden = !!item
   if (!item) return
+  button('check').textContent = t(
+    item.reference !== undefined && item.path.startsWith(draftPart) ? 'checkDraft' : 'check',
+  )
   el('name').textContent = item.path
   el('sha').textContent = 'SHA-256  ' + item.sha256
   const parts = [
     item.bytes + ' ' + t('bytes'),
-    item.lines === undefined ? t('support') : t('lines') + ' ' + item.lines,
+    item.lines === undefined ? t(groupOf(item)) : t('lines') + ' ' + item.lines,
   ]
+  if (item.reference !== undefined)
+    parts.push(
+      t(
+        !item.reference
+          ? 'comparedAdded'
+          : item.sha256 === item.reference
+            ? 'comparedSame'
+            : 'comparedChanged',
+      ),
+    )
   if (item.pages.length) parts.push(t('pages') + ' ' + item.pages.join(', '))
   if (kind) parts.push(t(kind))
   el('info').textContent = parts.join('   ·   ')

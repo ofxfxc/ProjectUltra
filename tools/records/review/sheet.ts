@@ -99,7 +99,7 @@ export function toSheet(c: Catalogue, notes: Notes) {
     const note = notes.get(path)
     return note && !blank(note) ? { path, sha256, note: noteFor(note) } : { path, sha256 }
   })
-  const json = JSON.stringify({ format, scope, title, version, revision, files })
+  const json = JSON.stringify({ format, scope, gameKey: c.gameKey, title, version, revision, files })
   if (new TextEncoder().encode(json).byteLength > maxBytes) throw Error('large')
   return json
 }
@@ -119,6 +119,7 @@ export function inspectSheet(c: Catalogue, raw: unknown): ImportSummary {
   expect(doc.format === format)
   const previous = identity(doc)
   if (c.scope !== previous.scope) throw Error('otherScope')
+  if (c.scope === 'game' && c.gameKey !== previous.gameKey) throw Error('otherGame')
   expect(Array.isArray(doc.files) && doc.files.length > 0 && doc.files.length <= 5000)
   const old = new Map<string, { hash: string; note?: Note }>()
   for (const row of doc.files) {

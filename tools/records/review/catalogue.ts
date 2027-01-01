@@ -1,17 +1,21 @@
 /** @file 只提取程序核对所需的元数据。独立页面中不写入源代码、提交邮箱或电脑上的绝对路径。 */
 
-export type Scope = 'engine' | 'editor'
+import { gameArea } from '../game/parts.ts'
+
+export type Scope = 'engine' | 'editor' | 'game'
 export interface Item {
   path: string
   sha256: string
   bytes: number
   lines?: number
+  reference?: string | null
   pages: number[]
 }
 export interface Catalogue {
   title: string
   version: string
   scope: Scope
+  gameKey?: string
   revision: { head: string; modified: boolean } | null
   files: Item[]
 }
@@ -49,14 +53,21 @@ export function filePath(value: unknown) {
 }
 export function identity(raw: unknown) {
   const data = record(raw)
-  const scope = literal<Scope>(data.scope, ['engine', 'editor'])
+  const scope = literal<Scope>(data.scope, ['engine', 'editor', 'game'])
   const version = line(data.version, 64, true)
   expect(/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(version))
   const title = line(data.title, 128, true)
   const ref = data.revision === null ? null : record(data.revision)
   const head = ref ? line(ref.head, 64, true) : ''
   if (ref) expect(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head) && typeof ref.modified === 'boolean')
-  return { scope, title, version, revision: ref ? { head, modified: ref.modified === true } : null }
+  const key = scope === 'game' ? { gameKey: sha(data.gameKey) } : {}
+  return {
+    scope,
+    title,
+    version,
+    ...key,
+    revision: ref ? { head, modified: ref.modified === true } : null,
+  }
 }
 function count(n: unknown) {
   expect(typeof n === 'number' && Number.isSafeInteger(n) && n >= 0)
@@ -67,8 +78,9 @@ export function catalogue(raw: unknown): Catalogue {
   const doc = record(raw)
   expect(Array.isArray(doc.entries) && doc.entries.length > 0)
   const scope = doc.scope ?? 'engine'
-  expect(record(doc.entries[0]).module === (scope === 'engine' ? 'engine' : 'maker'))
   const info = identity({ ...doc, scope })
+  const game = info.scope === 'game'
+  expect(record(doc.entries[0]).module === (scope === 'editor' ? 'maker' : scope))
   expect(Array.isArray(doc.files) && doc.files.length > 0 && doc.files.length <= 5000)
   const rows = new Map<string, Item>()
   let n = 0
@@ -77,12 +89,17 @@ export function catalogue(raw: unknown): Catalogue {
     const path = filePath(file.path)
     expect(!rows.has(path))
     const item: Item = { path, sha256: sha(file.sha256), bytes: count(file.bytes), pages: [] }
+    if (game) {
+      item.reference = file.reference === null ? null : sha(file.reference)
+      expect((file.lines !== undefined) === (gameArea(path) === 'scripts'))
+    }
     if (file.lines !== undefined) {
       expect(
         path.endsWith('.ts') &&
-          (scope === 'editor'
-            ? path.startsWith('src/maker/')
-            : /^src\/(engine|player|author|chart|kit)\//.test(path)),
+          (game ||
+            (scope === 'editor'
+              ? path.startsWith('src/maker/')
+              : /^src\/(engine|player|author|chart|kit)\//.test(path))),
       )
       item.lines = count(file.lines)
       n++
@@ -90,7 +107,10 @@ export function catalogue(raw: unknown): Catalogue {
     rows.set(path, item)
   }
   expect(n > 0 && n === doc.programFiles)
-  expect(Array.isArray(doc.pages) && doc.pages.length > 0 && doc.pages.length <= 60)
+  expect(
+    Array.isArray(doc.pages) &&
+      (game ? doc.pages.length === 0 : doc.pages.length > 0 && doc.pages.length <= 60),
+  )
   for (const [index, page] of doc.pages.entries()) {
     const parts = record(page).parts
     expect(Array.isArray(parts) && parts.length > 0 && parts.length <= 5000)

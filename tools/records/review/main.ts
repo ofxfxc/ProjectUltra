@@ -1,6 +1,6 @@
 /** @file 离线程序贡献记录。文件读取、确认、批量更新与回退分别持有清晰的作用域。 */
 import type { Catalogue, Item } from './catalogue.ts'
-import { button, confirmChange, el, fingerprint, input, select, snapshot } from './dom.ts'
+import { button, confirmChange, el, fingerprint, input, select, snapshot, matchesSource } from './dom.ts'
 import { save, table } from './export.ts'
 import { matching, today } from './filter.ts'
 import { mountForm, proof, readForm } from './form.ts'
@@ -19,7 +19,7 @@ const state: View = {
   dirty: false,
   pending: false,
 }
-const name = 'Contributions-' + c.scope + '-' + c.version
+const name = ['Contributions', c.scope, c.gameKey?.slice(0, 12), c.version].filter(Boolean).join('-')
 const filter = { group: 'all', mode: 'all', search: '', day: today() }
 const file = input('read')
 const evidence = input('evidence-file')
@@ -178,7 +178,8 @@ source.onchange = () => {
   if (f && item)
     void act(async () => {
       message('wait')
-      const same = f.size === item.bytes && (await fingerprint(f)) === item.sha256
+      const same = await matchesSource(f, item)
+      if (state.item !== item) return
       message(same ? 'matched' : 'different', !same)
     })
 }

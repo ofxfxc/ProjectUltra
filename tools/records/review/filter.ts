@@ -1,4 +1,5 @@
 /** @file 按来源、取样和复核状态筛选。日期使用本地日历，不发送到第三方服务。 */
+import { gameArea } from '../game/parts.ts'
 import type { Catalogue, Item } from './catalogue.ts'
 import { due, empty, type Notes, type ImportSummary } from './sheet.ts'
 
@@ -9,6 +10,7 @@ export interface Filter {
   day: string
 }
 export function groupOf(item: Item) {
+  if (item.reference !== undefined) return gameArea(item.path)
   if (item.lines === undefined) return 'support'
   const parts = item.path.split('/')
   if (parts[1] !== 'maker') return parts[1]
@@ -44,6 +46,12 @@ export function matching(c: Catalogue, notes: Notes, query: Filter, comparison?:
     switch (query.mode) {
       case 'all':
         return true
+      case 'comparedSame':
+        return item.reference === item.sha256
+      case 'comparedChanged':
+        return !!item.reference && item.reference !== item.sha256
+      case 'comparedAdded':
+        return item.reference === null
       case 'sampled':
         return item.pages.length > 0
       case 'due':
