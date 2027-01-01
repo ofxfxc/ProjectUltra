@@ -36,7 +36,11 @@ export class Input {
   private pad = new Set<string>()
   private readonly repeat = new MenuRepeat()
   private canReadPad = true
-  private blocked = false
+  private suspended = false
+  private locks = 0
+  private get blocked() {
+    return this.suspended || this.locks > 0 || this.listeners.signal.aborted
+  }
 
   private readonly keys = new Map<string, { action: string | null }[]>()
   private readonly sources = new Map<string, string>()
@@ -104,8 +108,24 @@ export class Input {
 
   /** @brief 对话框打开时隔离所有输入，关闭时不补发按住的按钮。 */
   suspend(value: boolean) {
-    this.blocked = value
+    this.suspended = value
     this.clear()
+  }
+
+  /**
+   * @brief 独立占用输入。只有所有持有者归还并且 suspend(false) 后才接收新操作。
+   * @return 可重复调用的归还函数。关窗时仍按着的手柄按钮须松开后再按。
+   */
+  lock(): () => void {
+    if (this.listeners.signal.aborted) return () => {}
+    let held = true
+    if (++this.locks === 1) this.clear()
+    return () => {
+      if (!held) return
+      held = false
+      if (this.locks === 1 && !this.listeners.signal.aborted) this.poll(0)
+      if (--this.locks === 0) this.clear()
+    }
   }
 
   /**
@@ -138,7 +158,7 @@ export class Input {
 
   /** @brief 每个逻辑步开始时调用。失去窗口焦点或系统不允许时禁用手柄轮询。 */
   poll(dt: number, menu = false) {
-    if (this.canReadPad && navigator.getGamepads) {
+    if (this.canReadPad && typeof navigator !== 'undefined' && navigator.getGamepads) {
       let next: Set<string>
       try {
         next = gamepadActions(
@@ -172,7 +192,11 @@ export class Input {
     pad.addEventListener(
       'pointerdown',
       (e) => {
-        if (e.button !== 0 || (e.target instanceof Element && e.target.closest('[data-key="menu"]')))
+        if (
+          this.blocked ||
+          e.button !== 0 ||
+          (e.target instanceof Element && e.target.closest('[data-key="menu"]'))
+        )
           return
         e.preventDefault()
         pad.setPointerCapture(e.pointerId)
@@ -206,7 +230,7 @@ export class Input {
     button.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.button !== 0) return
+        if (this.blocked || event.button !== 0) return
         event.preventDefault()
         button.setPointerCapture(event.pointerId)
         this.hold(`pointer:${event.pointerId}`, action)

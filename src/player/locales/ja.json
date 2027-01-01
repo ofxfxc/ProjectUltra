@@ -101,6 +101,7 @@
   "point.busy": "セーブ中です",
   "point.done": "Z 続ける",
   "pause.title": "ポーズ",
+  "pause.held": "外部の操作が終わるまでお待ちください",
   "pause.help": "画面をタップ、または P で再開",
   "practice.wave": "ウェーブ",
   "practice.result": "被弾 {hits}     かすり {grazes}     +{tp} TP",

@@ -8,7 +8,7 @@
 
 ## Canvas 播放器　`project-ultra/player`
 
-[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ActorIcon`](#player-ActorIcon) · [`ActorMark`](#player-ActorMark) · [`ActorMarkView`](#player-ActorMarkView) · [`AimContext`](#player-AimContext) · [`AimLayout`](#player-AimLayout) · [`AimStyle`](#player-AimStyle) · [`AimView`](#player-AimView) · [`ArenaView`](#player-ArenaView) · [`ArtMatch`](#player-ArtMatch) · [`ArtSignal`](#player-ArtSignal) · [`AssetStyle`](#player-AssetStyle) · [`Attachment`](#player-Attachment) · [`AttachmentLayer`](#player-AttachmentLayer) · [`AttachmentPose`](#player-AttachmentPose) · [`AttachmentView`](#player-AttachmentView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BackdropStyle`](#player-BackdropStyle) · [`BackdropView`](#player-BackdropView) · [`BattleLook`](#player-BattleLook) · [`BattleLookStack`](#player-BattleLookStack) · [`BattleRelation`](#player-BattleRelation) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BoxSkin`](#player-BoxSkin) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Costume`](#player-Costume) · [`CostumeOptions`](#player-CostumeOptions) · [`CostumeView`](#player-CostumeView) · [`Cue`](#player-Cue) · [`DepthContext`](#player-DepthContext) · [`DepthStyle`](#player-DepthStyle) · [`DescriptionView`](#player-DescriptionView) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`DirectorOptions`](#player-DirectorOptions) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FaceMaterial`](#player-FaceMaterial) · [`FieldEffects`](#player-FieldEffects) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`GuideCard`](#player-GuideCard) · [`GuideEntry`](#player-GuideEntry) · [`GuideLayout`](#player-GuideLayout) · [`GuideOptions`](#player-GuideOptions) · [`GuideRow`](#player-GuideRow) · [`GuideView`](#player-GuideView) · [`HealthNumberView`](#player-HealthNumberView) · [`HelperView`](#player-HelperView) · [`InventoryCard`](#player-InventoryCard) · [`InventoryCardContext`](#player-InventoryCardContext) · [`InventoryCardStyle`](#player-InventoryCardStyle) · [`InventoryCardView`](#player-InventoryCardView) · [`ListRow`](#player-ListRow) · [`ListStyle`](#player-ListStyle) · [`ListView`](#player-ListView) · [`LocalPose`](#player-LocalPose) · [`LookContext`](#player-LookContext) · [`LookOptions`](#player-LookOptions) · [`LookPart`](#player-LookPart) · [`LoopOptions`](#player-LoopOptions) · [`MenuHit`](#player-MenuHit) · [`Mode`](#player-Mode) · [`ModelGeometry`](#player-ModelGeometry) · [`ModelOptions`](#player-ModelOptions) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyCardBand`](#player-PartyCardBand) · [`PartyCardContext`](#player-PartyCardContext) · [`PartyCardLayout`](#player-PartyCardLayout) · [`PartyCardStyle`](#player-PartyCardStyle) · [`PartyCardView`](#player-PartyCardView) · [`PartyFormationContext`](#player-PartyFormationContext) · [`PartyPlacement`](#player-PartyPlacement) · [`PartyPose`](#player-PartyPose) · [`PixelFrames`](#player-PixelFrames) · [`PixelGeometry`](#player-PixelGeometry) · [`PixelHit`](#player-PixelHit) · [`PixelModel`](#player-PixelModel) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`ProfileOptions`](#player-ProfileOptions) · [`ProjectedView`](#player-ProjectedView) · [`ProjectileView`](#player-ProjectileView) · [`RecordedVoice`](#player-RecordedVoice) · [`ReliefView`](#player-ReliefView) · [`SaveLayout`](#player-SaveLayout) · [`SavePage`](#player-SavePage) · [`SavePointOptions`](#player-SavePointOptions) · [`SceneMotion`](#player-SceneMotion) · [`SceneTrack`](#player-SceneTrack) · [`SceneTrackView`](#player-SceneTrackView) · [`Score`](#player-Score) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SoundLevels`](#player-SoundLevels) · [`SpriteAxis`](#player-SpriteAxis) · [`SpriteCache`](#player-SpriteCache) · [`SpriteDirector`](#player-SpriteDirector) · [`SpriteOptions`](#player-SpriteOptions) · [`SpriteRequest`](#player-SpriteRequest) · [`SpriteSample`](#player-SpriteSample) · [`SpriteTrackOptions`](#player-SpriteTrackOptions) · [`SpriteView`](#player-SpriteView) · [`StorageColumn`](#player-StorageColumn) · [`StorageLayout`](#player-StorageLayout) · [`StorageOptions`](#player-StorageOptions) · [`StoragePage`](#player-StoragePage) · [`StorageRow`](#player-StorageRow) · [`StorageRules`](#player-StorageRules) · [`StorageTrack`](#player-StorageTrack) · [`StoreActions`](#player-StoreActions) · [`StoreLayout`](#player-StoreLayout) · [`StoreRecipe`](#player-StoreRecipe) · [`StoreRow`](#player-StoreRow) · [`StoreRules`](#player-StoreRules) · [`StoreTopic`](#player-StoreTopic) · [`StoreView`](#player-StoreView) · [`StorefrontOptions`](#player-StorefrontOptions) · [`StoryProfile`](#player-StoryProfile) · [`Storyboard`](#player-Storyboard) · [`StoryboardHost`](#player-StoryboardHost) · [`StrikeContext`](#player-StrikeContext) · [`StrikeStyle`](#player-StrikeStyle) · [`StrikeView`](#player-StrikeView) · [`StyleLayer`](#player-StyleLayer) · [`Surface`](#player-Surface) · [`SurfaceStyle`](#player-SurfaceStyle) · [`SynthScore`](#player-SynthScore) · [`TargetBadge`](#player-TargetBadge) · [`TargetBadgeView`](#player-TargetBadgeView) · [`TargetCaptionView`](#player-TargetCaptionView) · [`TargetColumn`](#player-TargetColumn) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionFlow`](#player-TensionFlow) · [`TensionLayout`](#player-TensionLayout) · [`TensionMark`](#player-TensionMark) · [`TensionMarkView`](#player-TensionMarkView) · [`TensionPart`](#player-TensionPart) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`TitleContext`](#player-TitleContext) · [`TitleLayout`](#player-TitleLayout) · [`TitleOptions`](#player-TitleOptions) · [`TitleRow`](#player-TitleRow) · [`TitleRowView`](#player-TitleRowView) · [`TitleStyle`](#player-TitleStyle) · [`TitleView`](#player-TitleView) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`UnitAction`](#player-UnitAction) · [`UnitCue`](#player-UnitCue) · [`ViewSwitch`](#player-ViewSwitch) · [`ViewSwitchContext`](#player-ViewSwitchContext) · [`ViewSwitchPanel`](#player-ViewSwitchPanel) · [`ViewSwitchStyle`](#player-ViewSwitchStyle) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WalkerContext`](#player-WalkerContext) · [`WorldView`](#player-WorldView) · [`WriteTone`](#player-WriteTone) · [`actionPose`](#player-actionPose) · [`actorBounds`](#player-actorBounds) · [`actorIcons`](#player-actorIcons) · [`actorMarkBox`](#player-actorMarkBox) · [`aimLayout`](#player-aimLayout) · [`applyArt`](#player-applyArt) · [`applyBattleLook`](#player-applyBattleLook) · [`arrangeLoop`](#player-arrangeLoop) · [`artStyle`](#player-artStyle) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`battleSlots`](#player-battleSlots) · [`bindAttachment`](#player-bindAttachment) · [`bindSpriteTrack`](#player-bindSpriteTrack) · [`blends`](#player-blends) · [`captionSpace`](#player-captionSpace) · [`composeLoop`](#player-composeLoop) · [`costumeBounds`](#player-costumeBounds) · [`costumeFrame`](#player-costumeFrame) · [`coversScene`](#player-coversScene) · [`createStoryboard`](#player-createStoryboard) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawAsset`](#player-drawAsset) · [`drawAssetRegion`](#player-drawAssetRegion) · [`drawBackdrop`](#player-drawBackdrop) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`drawViewSwitch`](#player-drawViewSwitch) · [`enemyPlacement`](#player-enemyPlacement) · [`enemyPoses`](#player-enemyPoses) · [`enemySlots`](#player-enemySlots) · [`fallbackFonts`](#player-fallbackFonts) · [`fireBattleArt`](#player-fireBattleArt) · [`fitLabel`](#player-fitLabel) · [`fitPixels`](#player-fitPixels) · [`foeAnchor`](#player-foeAnchor) · [`guideHit`](#player-guideHit) · [`guideLayout`](#player-guideLayout) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`inventoryCards`](#player-inventoryCards) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`lifeText`](#player-lifeText) · [`loadSprite`](#player-loadSprite) · [`localMatrix`](#player-localMatrix) · [`localSlots`](#player-localSlots) · [`lookFields`](#player-lookFields) · [`lookupArt`](#player-lookupArt) · [`menuHit`](#player-menuHit) · [`music`](#player-music) · [`nightCounter`](#player-nightCounter) · [`npcCostume`](#player-npcCostume) · [`openTargetGuide`](#player-openTargetGuide) · [`paintActorMark`](#player-paintActorMark) · [`paintAim`](#player-paintAim) · [`paintDescription`](#player-paintDescription) · [`paintEntry`](#player-paintEntry) · [`paintGuide`](#player-paintGuide) · [`paintHealthNumber`](#player-paintHealthNumber) · [`paintHelper`](#player-paintHelper) · [`paintInventoryCard`](#player-paintInventoryCard) · [`paintPartyCard`](#player-paintPartyCard) · [`paintPartyLife`](#player-paintPartyLife) · [`paintSavePoint`](#player-paintSavePoint) · [`paintSceneTrack`](#player-paintSceneTrack) · [`paintStorage`](#player-paintStorage) · [`paintStore`](#player-paintStore) · [`paintStrike`](#player-paintStrike) · [`paintTarget`](#player-paintTarget) · [`paintTargetBadge`](#player-paintTargetBadge) · [`paintTargetCaption`](#player-paintTargetCaption) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`paintTensionFill`](#player-paintTensionFill) · [`paintTensionLabel`](#player-paintTensionLabel) · [`paintTensionMark`](#player-paintTensionMark) · [`paintTitle`](#player-paintTitle) · [`paintViewSwitch`](#player-paintViewSwitch) · [`partyAnchor`](#player-partyAnchor) · [`partyCardLayout`](#player-partyCardLayout) · [`partyCards`](#player-partyCards) · [`partyPlacement`](#player-partyPlacement) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`practiceFrame`](#player-practiceFrame) · [`prepareSpeech`](#player-prepareSpeech) · [`prepareSprite`](#player-prepareSprite) · [`present`](#player-present) · [`readBattleLook`](#player-readBattleLook) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`repeats`](#player-repeats) · [`sampleSprite`](#player-sampleSprite) · [`sampleSpriteFrame`](#player-sampleSpriteFrame) · [`saveHit`](#player-saveHit) · [`saveLayout`](#player-saveLayout) · [`savePoint`](#player-savePoint) · [`sceneLoop`](#player-sceneLoop) · [`scenePose`](#player-scenePose) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`shopkeepers`](#player-shopkeepers) · [`soulHint`](#player-soulHint) · [`spriteBounds`](#player-spriteBounds) · [`spriteCostume`](#player-spriteCostume) · [`spriteCues`](#player-spriteCues) · [`spriteInkBounds`](#player-spriteInkBounds) · [`startPacked`](#player-startPacked) · [`storageBox`](#player-storageBox) · [`storageHit`](#player-storageHit) · [`storageLayout`](#player-storageLayout) · [`storeHit`](#player-storeHit) · [`storeLayout`](#player-storeLayout) · [`storeRows`](#player-storeRows) · [`storefront`](#player-storefront) · [`styles`](#player-styles) · [`switchHit`](#player-switchHit) · [`targetGuide`](#player-targetGuide) · [`targetGuideCard`](#player-targetGuideCard) · [`targetLayout`](#player-targetLayout) · [`tempo`](#player-tempo) · [`tensionLayout`](#player-tensionLayout) · [`tensionLevel`](#player-tensionLevel) · [`tensionMarkLayout`](#player-tensionMarkLayout) · [`tensionMarks`](#player-tensionMarks) · [`tensionPoint`](#player-tensionPoint) · [`tensionRange`](#player-tensionRange) · [`titleHit`](#player-titleHit) · [`titleLayout`](#player-titleLayout) · [`titlePages`](#player-titlePages) · [`titlePanel`](#player-titlePanel) · [`titlePreview`](#player-titlePreview) · [`titleRows`](#player-titleRows) · [`titleScreen`](#player-titleScreen) · [`titleSides`](#player-titleSides) · [`titleSky`](#player-titleSky) · [`toggleAudio`](#player-toggleAudio) · [`traceBoundary`](#player-traceBoundary) · [`unlock`](#player-unlock) · [`viewSwitch`](#player-viewSwitch) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices) · [`walkingPoses`](#player-walkingPoses) · [`watchUnitCues`](#player-watchUnitCues) · [`wrapProjectile`](#player-wrapProjectile)
+[`ActionPose`](#player-ActionPose) · [`ActivityView`](#player-ActivityView) · [`ActorIcon`](#player-ActorIcon) · [`ActorMark`](#player-ActorMark) · [`ActorMarkView`](#player-ActorMarkView) · [`AimContext`](#player-AimContext) · [`AimLayout`](#player-AimLayout) · [`AimStyle`](#player-AimStyle) · [`AimView`](#player-AimView) · [`ArenaView`](#player-ArenaView) · [`ArtMatch`](#player-ArtMatch) · [`ArtSignal`](#player-ArtSignal) · [`AssetStyle`](#player-AssetStyle) · [`Attachment`](#player-Attachment) · [`AttachmentLayer`](#player-AttachmentLayer) · [`AttachmentPose`](#player-AttachmentPose) · [`AttachmentView`](#player-AttachmentView) · [`AudioEffect`](#player-AudioEffect) · [`AudioTrack`](#player-AudioTrack) · [`BackdropStyle`](#player-BackdropStyle) · [`BackdropView`](#player-BackdropView) · [`BattleLook`](#player-BattleLook) · [`BattleLookStack`](#player-BattleLookStack) · [`BattleRelation`](#player-BattleRelation) · [`BattleView`](#player-BattleView) · [`BillboardOptions`](#player-BillboardOptions) · [`BoardView`](#player-BoardView) · [`BoxSkin`](#player-BoxSkin) · [`BubbleLayout`](#player-BubbleLayout) · [`BubblePainter`](#player-BubblePainter) · [`BubbleStyle`](#player-BubbleStyle) · [`BubbleTheme`](#player-BubbleTheme) · [`BubbleView`](#player-BubbleView) · [`ChoiceArea`](#player-ChoiceArea) · [`ContactPainter`](#player-ContactPainter) · [`Costume`](#player-Costume) · [`CostumeOptions`](#player-CostumeOptions) · [`CostumeView`](#player-CostumeView) · [`Cue`](#player-Cue) · [`DepthContext`](#player-DepthContext) · [`DepthStyle`](#player-DepthStyle) · [`DescriptionView`](#player-DescriptionView) · [`DialogueBox`](#player-DialogueBox) · [`DialogueLayout`](#player-DialogueLayout) · [`DialoguePanel`](#player-DialoguePanel) · [`DialogueStyle`](#player-DialogueStyle) · [`DialogueTheme`](#player-DialogueTheme) · [`DirectorOptions`](#player-DirectorOptions) · [`EnemyPlacement`](#player-EnemyPlacement) · [`Extensions`](#player-Extensions) · [`FaceColors`](#player-FaceColors) · [`FaceMaterial`](#player-FaceMaterial) · [`FieldEffects`](#player-FieldEffects) · [`FormationContext`](#player-FormationContext) · [`FrameSource`](#player-FrameSource) · [`Frames`](#player-Frames) · [`FramesOptions`](#player-FramesOptions) · [`GuideCard`](#player-GuideCard) · [`GuideEntry`](#player-GuideEntry) · [`GuideLayout`](#player-GuideLayout) · [`GuideOptions`](#player-GuideOptions) · [`GuideRow`](#player-GuideRow) · [`GuideView`](#player-GuideView) · [`HealthNumberView`](#player-HealthNumberView) · [`HelperView`](#player-HelperView) · [`HostedClient`](#player-HostedClient) · [`HostedSession`](#player-HostedSession) · [`InventoryCard`](#player-InventoryCard) · [`InventoryCardContext`](#player-InventoryCardContext) · [`InventoryCardStyle`](#player-InventoryCardStyle) · [`InventoryCardView`](#player-InventoryCardView) · [`ListRow`](#player-ListRow) · [`ListStyle`](#player-ListStyle) · [`ListView`](#player-ListView) · [`LocalPose`](#player-LocalPose) · [`LookContext`](#player-LookContext) · [`LookOptions`](#player-LookOptions) · [`LookPart`](#player-LookPart) · [`LoopOptions`](#player-LoopOptions) · [`MenuHit`](#player-MenuHit) · [`Mode`](#player-Mode) · [`ModelGeometry`](#player-ModelGeometry) · [`ModelOptions`](#player-ModelOptions) · [`MusicScene`](#player-MusicScene) · [`PaintLayer`](#player-PaintLayer) · [`Painter`](#player-Painter) · [`ParticlePainter`](#player-ParticlePainter) · [`PartyCardBand`](#player-PartyCardBand) · [`PartyCardContext`](#player-PartyCardContext) · [`PartyCardLayout`](#player-PartyCardLayout) · [`PartyCardStyle`](#player-PartyCardStyle) · [`PartyCardView`](#player-PartyCardView) · [`PartyFormationContext`](#player-PartyFormationContext) · [`PartyPlacement`](#player-PartyPlacement) · [`PartyPose`](#player-PartyPose) · [`PixelFrames`](#player-PixelFrames) · [`PixelGeometry`](#player-PixelGeometry) · [`PixelHit`](#player-PixelHit) · [`PixelModel`](#player-PixelModel) · [`PixelStage`](#player-PixelStage) · [`PixelTexture`](#player-PixelTexture) · [`PlayDecision`](#player-PlayDecision) · [`Player`](#player-Player) · [`PluginKit`](#player-PluginKit) · [`PluginModule`](#player-PluginModule) · [`PluginSource`](#player-PluginSource) · [`Portrait`](#player-Portrait) · [`ProfileOptions`](#player-ProfileOptions) · [`ProjectedView`](#player-ProjectedView) · [`ProjectileView`](#player-ProjectileView) · [`RecordedVoice`](#player-RecordedVoice) · [`ReliefView`](#player-ReliefView) · [`SaveLayout`](#player-SaveLayout) · [`SavePage`](#player-SavePage) · [`SavePointOptions`](#player-SavePointOptions) · [`SceneMotion`](#player-SceneMotion) · [`SceneTrack`](#player-SceneTrack) · [`SceneTrackView`](#player-SceneTrackView) · [`Score`](#player-Score) · [`SessionHost`](#player-SessionHost) · [`SessionStatus`](#player-SessionStatus) · [`Skin`](#player-Skin) · [`SoulPainter`](#player-SoulPainter) · [`SoundLevels`](#player-SoundLevels) · [`SpriteAxis`](#player-SpriteAxis) · [`SpriteCache`](#player-SpriteCache) · [`SpriteDirector`](#player-SpriteDirector) · [`SpriteOptions`](#player-SpriteOptions) · [`SpriteRequest`](#player-SpriteRequest) · [`SpriteSample`](#player-SpriteSample) · [`SpriteTrackOptions`](#player-SpriteTrackOptions) · [`SpriteView`](#player-SpriteView) · [`StorageColumn`](#player-StorageColumn) · [`StorageLayout`](#player-StorageLayout) · [`StorageOptions`](#player-StorageOptions) · [`StoragePage`](#player-StoragePage) · [`StorageRow`](#player-StorageRow) · [`StorageRules`](#player-StorageRules) · [`StorageTrack`](#player-StorageTrack) · [`StoreActions`](#player-StoreActions) · [`StoreLayout`](#player-StoreLayout) · [`StoreRecipe`](#player-StoreRecipe) · [`StoreRow`](#player-StoreRow) · [`StoreRules`](#player-StoreRules) · [`StoreTopic`](#player-StoreTopic) · [`StoreView`](#player-StoreView) · [`StorefrontOptions`](#player-StorefrontOptions) · [`StoryProfile`](#player-StoryProfile) · [`Storyboard`](#player-Storyboard) · [`StoryboardHost`](#player-StoryboardHost) · [`StrikeContext`](#player-StrikeContext) · [`StrikeStyle`](#player-StrikeStyle) · [`StrikeView`](#player-StrikeView) · [`StyleLayer`](#player-StyleLayer) · [`Surface`](#player-Surface) · [`SurfaceStyle`](#player-SurfaceStyle) · [`SynthScore`](#player-SynthScore) · [`TargetBadge`](#player-TargetBadge) · [`TargetBadgeView`](#player-TargetBadgeView) · [`TargetCaptionView`](#player-TargetCaptionView) · [`TargetColumn`](#player-TargetColumn) · [`TargetMeter`](#player-TargetMeter) · [`TargetRow`](#player-TargetRow) · [`TargetStatView`](#player-TargetStatView) · [`TargetStyle`](#player-TargetStyle) · [`TargetView`](#player-TargetView) · [`TensionFlow`](#player-TensionFlow) · [`TensionLayout`](#player-TensionLayout) · [`TensionMark`](#player-TensionMark) · [`TensionMarkView`](#player-TensionMarkView) · [`TensionPart`](#player-TensionPart) · [`TensionStyle`](#player-TensionStyle) · [`TensionView`](#player-TensionView) · [`Theme`](#player-Theme) · [`TitleContext`](#player-TitleContext) · [`TitleLayout`](#player-TitleLayout) · [`TitleOptions`](#player-TitleOptions) · [`TitleRow`](#player-TitleRow) · [`TitleRowView`](#player-TitleRowView) · [`TitleStyle`](#player-TitleStyle) · [`TitleView`](#player-TitleView) · [`Tone`](#player-Tone) · [`Typeface`](#player-Typeface) · [`UnitAction`](#player-UnitAction) · [`UnitCue`](#player-UnitCue) · [`ViewSwitch`](#player-ViewSwitch) · [`ViewSwitchContext`](#player-ViewSwitchContext) · [`ViewSwitchPanel`](#player-ViewSwitchPanel) · [`ViewSwitchStyle`](#player-ViewSwitchStyle) · [`Voice`](#player-Voice) · [`VoiceBank`](#player-VoiceBank) · [`WalkerContext`](#player-WalkerContext) · [`WorldView`](#player-WorldView) · [`WriteTone`](#player-WriteTone) · [`actionPose`](#player-actionPose) · [`actorBounds`](#player-actorBounds) · [`actorIcons`](#player-actorIcons) · [`actorMarkBox`](#player-actorMarkBox) · [`aimLayout`](#player-aimLayout) · [`applyArt`](#player-applyArt) · [`applyBattleLook`](#player-applyBattleLook) · [`arrangeLoop`](#player-arrangeLoop) · [`artStyle`](#player-artStyle) · [`bakePixels`](#player-bakePixels) · [`balloon`](#player-balloon) · [`battleSlots`](#player-battleSlots) · [`bindAttachment`](#player-bindAttachment) · [`bindSpriteTrack`](#player-bindSpriteTrack) · [`blends`](#player-blends) · [`captionSpace`](#player-captionSpace) · [`composeLoop`](#player-composeLoop) · [`costumeBounds`](#player-costumeBounds) · [`costumeFrame`](#player-costumeFrame) · [`coversScene`](#player-coversScene) · [`createStoryboard`](#player-createStoryboard) · [`decodeAudio`](#player-decodeAudio) · [`disposeAudio`](#player-disposeAudio) · [`drawActivity`](#player-drawActivity) · [`drawArena`](#player-drawArena) · [`drawAsset`](#player-drawAsset) · [`drawAssetRegion`](#player-drawAssetRegion) · [`drawBackdrop`](#player-drawBackdrop) · [`drawBattle`](#player-drawBattle) · [`drawFieldGeometry`](#player-drawFieldGeometry) · [`drawMenuGeometry`](#player-drawMenuGeometry) · [`drawParticles`](#player-drawParticles) · [`drawSprite`](#player-drawSprite) · [`drawTiles`](#player-drawTiles) · [`drawViewSwitch`](#player-drawViewSwitch) · [`enemyPlacement`](#player-enemyPlacement) · [`enemyPoses`](#player-enemyPoses) · [`enemySlots`](#player-enemySlots) · [`fallbackFonts`](#player-fallbackFonts) · [`fireBattleArt`](#player-fireBattleArt) · [`fitLabel`](#player-fitLabel) · [`fitPixels`](#player-fitPixels) · [`foeAnchor`](#player-foeAnchor) · [`guideHit`](#player-guideHit) · [`guideLayout`](#player-guideLayout) · [`heartShield`](#player-heartShield) · [`invalidateBubble`](#player-invalidateBubble) · [`inventoryCards`](#player-inventoryCards) · [`label`](#player-label) · [`layers`](#player-layers) · [`layoutBubble`](#player-layoutBubble) · [`layoutDialogue`](#player-layoutDialogue) · [`lifeText`](#player-lifeText) · [`loadSprite`](#player-loadSprite) · [`localMatrix`](#player-localMatrix) · [`localSlots`](#player-localSlots) · [`lookFields`](#player-lookFields) · [`lookupArt`](#player-lookupArt) · [`menuHit`](#player-menuHit) · [`music`](#player-music) · [`nightCounter`](#player-nightCounter) · [`npcCostume`](#player-npcCostume) · [`openTargetGuide`](#player-openTargetGuide) · [`paintActorMark`](#player-paintActorMark) · [`paintAim`](#player-paintAim) · [`paintDescription`](#player-paintDescription) · [`paintEntry`](#player-paintEntry) · [`paintGuide`](#player-paintGuide) · [`paintHealthNumber`](#player-paintHealthNumber) · [`paintHelper`](#player-paintHelper) · [`paintInventoryCard`](#player-paintInventoryCard) · [`paintPartyCard`](#player-paintPartyCard) · [`paintPartyLife`](#player-paintPartyLife) · [`paintSavePoint`](#player-paintSavePoint) · [`paintSceneTrack`](#player-paintSceneTrack) · [`paintStorage`](#player-paintStorage) · [`paintStore`](#player-paintStore) · [`paintStrike`](#player-paintStrike) · [`paintTarget`](#player-paintTarget) · [`paintTargetBadge`](#player-paintTargetBadge) · [`paintTargetCaption`](#player-paintTargetCaption) · [`paintTargetStat`](#player-paintTargetStat) · [`paintTension`](#player-paintTension) · [`paintTensionFill`](#player-paintTensionFill) · [`paintTensionLabel`](#player-paintTensionLabel) · [`paintTensionMark`](#player-paintTensionMark) · [`paintTitle`](#player-paintTitle) · [`paintViewSwitch`](#player-paintViewSwitch) · [`partyAnchor`](#player-partyAnchor) · [`partyCardLayout`](#player-partyCardLayout) · [`partyCards`](#player-partyCards) · [`partyPlacement`](#player-partyPlacement) · [`pauseAudio`](#player-pauseAudio) · [`pixelTexture`](#player-pixelTexture) · [`playEffect`](#player-playEffect) · [`playerMessages`](#player-playerMessages) · [`pluginKit`](#player-pluginKit) · [`pluginTag`](#player-pluginTag) · [`populateLanguages`](#player-populateLanguages) · [`practiceFrame`](#player-practiceFrame) · [`prepareSpeech`](#player-prepareSpeech) · [`prepareSprite`](#player-prepareSprite) · [`present`](#player-present) · [`readBattleLook`](#player-readBattleLook) · [`readPlugin`](#player-readPlugin) · [`readPluginSource`](#player-readPluginSource) · [`repeats`](#player-repeats) · [`sampleSprite`](#player-sampleSprite) · [`sampleSpriteFrame`](#player-sampleSpriteFrame) · [`saveHit`](#player-saveHit) · [`saveLayout`](#player-saveLayout) · [`savePoint`](#player-savePoint) · [`sceneLoop`](#player-sceneLoop) · [`scenePose`](#player-scenePose) · [`setEffect`](#player-setEffect) · [`setMix`](#player-setMix) · [`sfx`](#player-sfx) · [`shopkeepers`](#player-shopkeepers) · [`soulHint`](#player-soulHint) · [`spriteBounds`](#player-spriteBounds) · [`spriteCostume`](#player-spriteCostume) · [`spriteCues`](#player-spriteCues) · [`spriteInkBounds`](#player-spriteInkBounds) · [`startPacked`](#player-startPacked) · [`storageBox`](#player-storageBox) · [`storageHit`](#player-storageHit) · [`storageLayout`](#player-storageLayout) · [`storeHit`](#player-storeHit) · [`storeLayout`](#player-storeLayout) · [`storeRows`](#player-storeRows) · [`storefront`](#player-storefront) · [`styles`](#player-styles) · [`switchHit`](#player-switchHit) · [`targetGuide`](#player-targetGuide) · [`targetGuideCard`](#player-targetGuideCard) · [`targetLayout`](#player-targetLayout) · [`tempo`](#player-tempo) · [`tensionLayout`](#player-tensionLayout) · [`tensionLevel`](#player-tensionLevel) · [`tensionMarkLayout`](#player-tensionMarkLayout) · [`tensionMarks`](#player-tensionMarks) · [`tensionPoint`](#player-tensionPoint) · [`tensionRange`](#player-tensionRange) · [`titleHit`](#player-titleHit) · [`titleLayout`](#player-titleLayout) · [`titlePages`](#player-titlePages) · [`titlePanel`](#player-titlePanel) · [`titlePreview`](#player-titlePreview) · [`titleRows`](#player-titleRows) · [`titleScreen`](#player-titleScreen) · [`titleSides`](#player-titleSides) · [`titleSky`](#player-titleSky) · [`toggleAudio`](#player-toggleAudio) · [`traceBoundary`](#player-traceBoundary) · [`unlock`](#player-unlock) · [`viewSwitch`](#player-viewSwitch) · [`voiceBank`](#player-voiceBank) · [`voicePCM`](#player-voicePCM) · [`voices`](#player-voices) · [`walkingPoses`](#player-walkingPoses) · [`watchUnitCues`](#player-watchUnitCues) · [`wrapProjectile`](#player-wrapProjectile)
 
 ## 创作校验　`project-ultra/author`
 
@@ -9473,6 +9473,7 @@ export class Input {
   readonly pressed: Set<string>;
   constructor(onGesture: () => void);
   suspend(value: boolean): void;
+  lock(): () => void;
   bindKey(code: string, action: string | null): () => void;
   set(source: string, action?: string): void;
   poll(dt: number, menu?: boolean): void;
@@ -9502,6 +9503,12 @@ export class Input {
 #### `suspend`
 
 对话框打开时隔离所有输入，关闭时不补发按住的按钮。
+
+#### `lock`
+
+独立占用输入。只有所有持有者归还并且 suspend(false) 后才接收新操作。
+
+- **返回值**　可重复调用的归还函数。关窗时仍按着的手柄按钮须松开后再按。
 
 #### `bindKey`
 
@@ -21259,6 +21266,120 @@ export function guideLayout(c: Ink, card: GuideCard, options?: Typeface): GuideL
 export function guideHit(layout: GuideLayout, p: Point): "previous" | "next" | "close" | undefined;
 ```
 
+## [src/player/hosted.ts](../src/player/hosted.ts)
+
+<a id="player-PlayDecision"></a>
+
+### `PlayDecision`
+
+来自 `project-ultra/player`
+
+允许时须提供有限的有效期。单位为毫秒，从请求开始算。
+
+```ts
+export type PlayDecision = {
+    allow: true;
+    validForMs: number;
+} | {
+    allow: false;
+};
+```
+
+<a id="player-SessionStatus"></a>
+
+### `SessionStatus`
+
+来自 `project-ultra/player`
+
+拒绝、过期和无法取得结果分别处理。closed 不可重新启动。
+
+```ts
+export type SessionStatus = 'idle' | 'checking' | 'active' | 'denied' | 'expired' | 'unavailable' | 'closed';
+```
+
+<a id="player-HostedClient"></a>
+
+### `HostedClient`
+
+来自 `project-ultra/player`
+
+只要求会话能够独立暂停并卸载。Player 满足这个接口。
+
+```ts
+export interface HostedClient {
+  readonly signal: AbortSignal;
+  suspend(owner: string): () => void;
+  dispose(): void;
+}
+```
+
+<a id="player-SessionHost"></a>
+
+### `SessionHost`
+
+来自 `project-ultra/player`
+
+页面只拿到放行结论与有效期。协议转换、网络访问和凭据均留在宿主。
+
+```ts
+export interface SessionHost {
+  check(signal: AbortSignal): Promise<PlayDecision>;
+  start(): HostedClient;
+  timeoutMs?: number;
+}
+```
+
+#### `check`
+
+重试、超时、撤销和关闭时收到取消信号。服务端应同时限制敏感操作。
+
+#### `start`
+
+第一次放行时才创建并启动播放器。启动失败应清理创建到一半的对象。
+
+#### `timeoutMs`
+
+单次请求上限，默认 15 秒。超时继续保持暂停，直到主动重试。
+
+<a id="player-HostedSession"></a>
+
+### `HostedSession`
+
+来自 `project-ultra/player`
+
+为需要外部准入的网页管理一个播放器。默认不联网，不创建游戏。状态变动会发出 change。
+
+续期、手动撤销或账号切换立即收回旧结论。只接受最新请求的结果，失败不沿用过期结论。
+这是页面生命周期控制，无法代替服务端认证、付费校验或防沉迷系统。独立离线游戏无需使用。
+
+```ts
+export class HostedSession extends EventTarget {
+  constructor(host: SessionHost);
+  get status(): SessionStatus;
+  revoke(): void;
+  check(): void;
+  dispose(): void;
+}
+```
+
+#### `status`
+
+仅公开当前阶段。将状态映射到宿主自己的本地化界面。
+
+#### `revoke`
+
+收到外部暂停或会话撤销时立即锁住。保持当前游戏对象，下一次明确放行才能恢复。
+
+#### `check`
+
+由宿主在进入页面、重试或续期时调用。并发时最后一次生效。
+
+请求期间暂停已启动的实例。不长期保存服务返回内容或报错正文。
+
+#### `dispose`
+
+退出账号或移除页面时卸载播放器，终止计时与请求。迟到的结果不能重开。
+
 ## [src/player/index.ts](../src/player/index.ts)
 
 <a id="player-Mode"></a>
@@ -21292,7 +21413,11 @@ export class Player {
   readonly project: Project;
   game: Game;
   mode: Mode;
-  paused: boolean;
+  get paused(): boolean;
+  set paused(value: boolean);
+  get suspended(): boolean;
+  get suspensions(): readonly string[];
+  suspend(owner: string, until?: AbortSignal): () => void;
   pauseOverlay: boolean;
   get frames(): number;
   get speed(): number;
@@ -21329,6 +21454,26 @@ export class Player {
 #### `story`
 
 当前剧情的对话、物品栏和演出控制器。
+
+#### `paused`
+
+手动暂停、后台暂停与宿主占用合并后的状态。直接赋值等同于调用 pause。
+
+#### `suspended`
+
+当前由宿主占用时，输入、单步与恢复按钮均不能推进剧情。
+
+#### `suspensions`
+
+按请求顺序列出占用来源。同名来源分别归还。
+
+#### `suspend`
+
+外部窗口、平台或扩展可独立暂停播放器。已开始的逻辑帧执行完毕，后续帧不补跑。
+
+- 参数 `owner`　供调试的来源名，不写入存档。勿使用账号等个人数据。
+- 参数 `until`　可选的取消信号。例如关闭弹窗的 AbortController.signal。
+- **返回值**　归还此次占用的函数。可交给插件的 scope.own 自动归还。
 
 #### `pauseOverlay`
 
@@ -21437,7 +21582,7 @@ export class Player {
 
 #### `pause`
 
-设置暂停并清空尚未消费的按键。显式恢复会撤销尚未到达的断点。
+设置手动暂停并清空按键。显式恢复撤销未到达的断点，保留其他宿主持有的暂停。
 
 #### `draw`
 
@@ -21953,6 +22098,7 @@ export const playerMessages: {
         "point.busy": string;
         "point.done": string;
         "pause.title": string;
+        "pause.held": string;
         "pause.help": string;
         "practice.wave": string;
         "practice.result": string;
@@ -22167,6 +22313,7 @@ export const playerMessages: {
         "point.busy": string;
         "point.done": string;
         "pause.title": string;
+        "pause.held": string;
         "pause.help": string;
         "practice.wave": string;
         "practice.result": string;
@@ -22381,6 +22528,7 @@ export const playerMessages: {
         "point.busy": string;
         "point.done": string;
         "pause.title": string;
+        "pause.held": string;
         "pause.help": string;
         "practice.wave": string;
         "practice.result": string;

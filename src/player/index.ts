@@ -1,4 +1,5 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { Suspensions } from './suspension.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import { drawActivity, coversScene } from './activity.ts'
 export { present, drawActivity, coversScene, type ActivityView } from './activity.ts'
@@ -40,6 +41,13 @@ export { saveLayout, saveHit, type SavePage, type SaveLayout } from './save/layo
 export { paintSavePoint } from './save/view.ts'
 export { StoryProfile, type ProfileOptions, type SoundLevels } from './title/profile.ts'
 export { localSlots } from './storage.ts'
+export {
+  HostedSession,
+  type HostedClient,
+  type PlayDecision,
+  type SessionStatus,
+  type SessionHost,
+} from './hosted.ts'
 export { Extensions } from './extensions.ts'
 import { menuHit } from './battle/hit.ts'
 export { menuHit, type MenuHit } from './battle/hit.ts'
@@ -230,7 +238,43 @@ export class Player {
   private trialId: string
   game: Game
   mode: Mode = 'world'
-  paused = false
+  private manualPause = false
+  private restoreInput?: () => void
+  private readonly holds = new Suspensions((held) => {
+    this.lag = this.last = 0
+    if (held) this.restoreInput = this.input.lock()
+    else {
+      this.restoreInput?.()
+      this.restoreInput = undefined
+    }
+    this.forgetInput()
+    if (!this.signal.aborted) pauseAudio(this.paused)
+  })
+  /** @brief 手动暂停、后台暂停与宿主占用合并后的状态。直接赋值等同于调用 pause。 */
+  get paused() {
+    return this.manualPause || this.holds.active
+  }
+  set paused(value: boolean) {
+    this.pause(value)
+  }
+
+  /** @brief 当前由宿主占用时，输入、单步与恢复按钮均不能推进剧情。 */
+  get suspended() {
+    return this.holds.active
+  }
+  /** @brief 按请求顺序列出占用来源。同名来源分别归还。 */
+  get suspensions(): readonly string[] {
+    return this.holds.owners
+  }
+  /**
+   * @brief 外部窗口、平台或扩展可独立暂停播放器。已开始的逻辑帧执行完毕，后续帧不补跑。
+   * @param owner 供调试的来源名，不写入存档。勿使用账号等个人数据。
+   * @param until 可选的取消信号。例如关闭弹窗的 AbortController.signal。
+   * @return 归还此次占用的函数。可交给插件的 scope.own 自动归还。
+   */
+  suspend(owner: string, until?: AbortSignal): () => void {
+    return this.holds.acquire(owner, until)
+  }
   /** @brief 暂停时是否盖住画面。逐帧检查时可设为 false。 */
   pauseOverlay = true
   private rate = 1
@@ -421,6 +465,7 @@ export class Player {
 
   /** @brief 暂停并推进一帧，可选按键仅参与这一帧。 */
   stepFrame(keys: readonly string[] = []) {
+    if (this.suspended || this.signal.aborted) return
     if (!this.paused) this.pause(true)
     for (const key of keys) if (!['pause', 'mute'].includes(key)) this.input.tap(key)
     this.halted = undefined
@@ -500,17 +545,23 @@ export class Player {
   pauseAfterFrame() {
     if (!this.paused) this.stopAfterTick = true
   }
-  /** @brief 设置暂停并清空尚未消费的按键。显式恢复会撤销尚未到达的断点。 */
-  pause(value: boolean) {
-    this.stopAfterTick = false
+  private forgetInput() {
     this.input.clear()
+    const id = this.pointerId
+    if (id !== undefined && this.canvas.hasPointerCapture?.(id)) this.canvas.releasePointerCapture(id)
     this.pointer = undefined
     this.pointerId = undefined
     this.pendingPoint = undefined
     this.practice.cancelInput()
-    this.paused = value
+  }
+
+  /** @brief 设置手动暂停并清空按键。显式恢复撤销未到达的断点，保留其他宿主持有的暂停。 */
+  pause(value: boolean) {
+    this.stopAfterTick = false
+    this.forgetInput()
+    this.manualPause = value
     if (!value) this.halted = undefined
-    pauseAudio(value)
+    pauseAudio(this.paused)
   }
 
   private bind() {
@@ -527,6 +578,7 @@ export class Player {
     c.addEventListener(
       'pointerdown',
       (e) => {
+        if (this.suspended) return
         unlock()
         if (this.paused) {
           if (this.pauseOverlay || this.halted) this.pause(false)
@@ -576,6 +628,7 @@ export class Player {
     c.addEventListener(
       'pointermove',
       (e) => {
+        if (this.suspended) return
         if (this.pointerId === e.pointerId && c.hasPointerCapture(e.pointerId)) this.pointer = pos(e)
         else if (e.pointerType === 'mouse' && this.battle && !this.paused && !this.activity) {
           const p = pos(e)
@@ -741,7 +794,7 @@ export class Player {
       c.fillStyle = '#060313dc'
       c.fillRect(0, 0, 768, 432)
       text(c, this.i18n.t('pause.title'), 384, 192, 30, '#ffc44a')
-      text(c, this.i18n.t('pause.help'), 384, 243, 17)
+      text(c, this.i18n.t(this.suspended ? 'pause.held' : 'pause.help'), 384, 243, 17)
     }
   }
 
@@ -754,7 +807,8 @@ export class Player {
     const loop = (now: number) => {
       this.lag += Math.min(0.1, (now - (this.last || now)) * 0.001) * (this.paused ? 1 : this.rate)
       this.last = now
-      while (this.lag >= 1 / 60) {
+      if (this.suspended) this.lag = 0
+      while (this.lag >= 1 / 60 && !this.suspended) {
         this.lag -= 1 / 60
         this.guard('step', step)
       }
@@ -772,6 +826,7 @@ export class Player {
     if (this.listeners.signal.aborted) return
     if (this.request !== undefined) cancelAnimationFrame(this.request)
     this.listeners.abort()
+    this.holds.dispose()
     this.input.dispose()
     this.game.dispose()
     this.original?.game.dispose()
@@ -779,6 +834,7 @@ export class Player {
     this.practice.dispose()
     this.extensions.dispose()
     music('off')
+    pauseAudio(false)
   }
 }
 export {

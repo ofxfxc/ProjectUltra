@@ -101,6 +101,7 @@
   "point.busy": "Save in progress",
   "point.done": "Z Continue",
   "pause.title": "PAUSED",
+  "pause.held": "Waiting for the host to resume",
   "pause.help": "Tap the screen or press P to resume",
   "practice.wave": "WAVE",
   "practice.result": "Hits {hits}     Grazes {grazes}     +{tp} TP",

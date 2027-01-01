@@ -1,3 +1,4 @@
+import { hostedBrowser } from './hosted-browser.mjs'
 import { checkFonts } from './fonts.mjs'
 import { nextInputStep } from './input-step.mjs'
 import { testWorkshop } from './workshop.mjs'
@@ -302,6 +303,7 @@ try {
   console.log('PASS 标准手柄映射、长按暂停、设置焦点隔离、背包')
   await controller.close()
   await testWorkshop(browser, url + 'debug')
+  await hostedBrowser(browser)
 } finally {
   await browser?.close()
   server.close()

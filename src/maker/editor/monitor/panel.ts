@@ -122,14 +122,18 @@ export function monitor(s: Session, rules: RulePanel, signals: (key: Channel) =>
   }
   open.onclick = () => {
     const p = current
+    // 日志关窗后仍停在原断点。只释放日志占用的输入。
+    const releaseInput = p?.input.lock()
     if (p) {
       p.pause(true)
-      p.input.suspend(true)
       render()
     }
-    table(s, log, !!p, visit, () => {
-      if (p && p === current) p.input.suspend(false)
-    })
+    try {
+      table(s, log, !!p, visit, () => releaseInput?.())
+    } catch (error) {
+      releaseInput?.()
+      throw error
+    }
   }
   return {
     edit() {

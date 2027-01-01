@@ -101,6 +101,7 @@
   "point.busy": "保存中，请稍候",
   "point.done": "Z 继续",
   "pause.title": "已暂停",
+  "pause.held": "正在等待外部操作完成",
   "pause.help": "点击画面或按 P 继续",
   "practice.wave": "波次",
   "practice.result": "受击 {hits}     擦弹 {grazes}     +{tp} TP",
