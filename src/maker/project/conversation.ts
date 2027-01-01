@@ -9,16 +9,16 @@ import type { Locale } from './schema.ts'
 import type { Piece } from './pieces.ts'
 
 const style = { plain: '', shake: '{shake:1}', wave: '{wave:2}', gold: '{color:#ffcd57}' }
-const key = (p: Piece, i: number) => p.id + '.line.' + i
+export const speechKey = (p: Piece, i: number) => p.id + '.line.' + i
 
-export const panelId = (p: Piece, i: number) => key(p, i) + '.panel'
-export const reelId = (p: Piece, i: number) => key(p, i) + '.reel'
+export const panelId = (p: Piece, i: number) => speechKey(p, i) + '.panel'
+export const reelId = (p: Piece, i: number) => speechKey(p, i) + '.reel'
 
 /** @brief 使用稳定的物件编号区分同名发言人。语种切换只改变词条，分支游标保持不变。 */
 export function speechText(p: Piece, locale: Locale, fallback: string) {
   const dict: Record<string, string> = {}
   for (const [i, row] of (p.speech ?? []).entries()) {
-    const name = key(p, i)
+    const name = speechKey(p, i)
     const effect = style[row.manner ?? 'plain'] + (row.expression ? '{face:' + row.expression + '}' : '')
     dict[name] = effect + (row.text[locale].trim() ? row.text[locale] : '…')
     for (const [index, track] of (row.reel?.tracks ?? []).entries())
@@ -73,7 +73,7 @@ function presentation(p: Piece, row: Speech, name: string, custom: Portraits) {
 export function conversation(p: Piece, custom: Portraits = false): Line[] {
   if (!p.speech) return [{ text: '@' + p.id }]
   return p.speech.map((row, i) => {
-    const name = '@' + key(p, i)
+    const name = '@' + speechKey(p, i)
     const person = { ...presentation(p, row, name, custom), ...(row.panel && { layout: panelId(p, i) }) }
     // 有选项的行把默认遭遇交给选中的分支，确保只为实际进入的一场写入结局。
     const shared = row.challenge && row.answers?.length

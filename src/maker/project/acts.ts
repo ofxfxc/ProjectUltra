@@ -8,7 +8,9 @@ import type { Locale } from './schema.ts'
 
 export const actKey = (id: number) => 'act-' + id
 export const statusKey = (id: number) => 'state-' + id
-const word = (key: string, id: number, suffix: string) => '@' + phraseKey(key, actKey(id) + '-' + suffix)
+export const actPhrase = (key: string, id: number, suffix: string) =>
+  phraseKey(key, actKey(id) + '-' + suffix)
+const word = (key: string, id: number, suffix: string) => '@' + actPhrase(key, id, suffix)
 export function makeStatus(key: string, source: StatusSpec): BattleStatus {
   const { id, opening: _, name: __, turns, ...rest } = source
   return {
@@ -97,7 +99,7 @@ export function actWords(set: ActSet, key: string, locale: Locale) {
     ja = locale === 'ja'
   for (const s of set.statuses) map[phraseKey(key, statusKey(s.id))] = stateName(s.id)
   for (const a of set.actions) {
-    const label = (field: string) => word(key, a.id, field).slice(1)
+    const label = (field: string) => actPhrase(key, a.id, field)
     const title = a.name[locale].trim() || '—'
     map[label('name')] = title
     if (a.message) map[label('message')] = a.message[locale].trim() || title

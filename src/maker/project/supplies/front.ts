@@ -10,12 +10,12 @@ import {
 import type { OfferText, Shopfront, Supplies } from './model.ts'
 import { resource } from '../logic/stock.ts'
 
-const root = (id: string) => 'stock.' + id + '.front.'
+export const frontPrefix = (id: string) => 'stock.' + id + '.front.'
 /** @brief 单店内的词条使用完整编号，中文或日文编号也通过 Message.key 读取。 */
 export function* frontPhrases(book: Supplies) {
   for (const { id, front } of book.shops) {
     if (!front || front.paused) continue
-    const prefix = root(id)
+    const prefix = frontPrefix(id)
     yield { id, key: prefix + 'hello', field: 'greeting' as const, words: front.hello, required: true }
     for (const t of [...front.tales, ...front.formulas])
       yield { id, key: prefix + t.id + '.name', field: 'offer' as const, words: t.name, required: true }
@@ -45,7 +45,7 @@ function shopArt(art: Shopfront['art'], book?: ArtBook): StorefrontOptions['scen
 function desk(id: string, f: Shopfront, book?: ArtBook): StorefrontOptions {
   const flag = (key: string) => 'store/' + id + '/' + key
   const seen = (g: Game, key: string) => g.world.has(flag(key))
-  const label = (r: OfferText) => ({ key: root(id) + r.id + '.name' })
+  const label = (r: OfferText) => ({ key: frontPrefix(id) + r.id + '.name' })
   const visible = (r: OfferText, g: Game) => !r.after || seen(g, r.after)
   function notify(g: Game, r: OfferText) {
     if (r.signal) g.events.emit('user:pier.message', r.signal, '$hero')
@@ -53,13 +53,13 @@ function desk(id: string, f: Shopfront, book?: ArtBook): StorefrontOptions {
   return {
     voice: f.voice,
     speed: f.rate,
-    greeting: { key: root(id) + 'hello' },
+    greeting: { key: frontPrefix(id) + 'hello' },
     storage: f.storage,
     scene: shopArt(f.art, book),
     topics: f.tales.map((t) => ({
       id: t.id,
       label: label(t),
-      lines: [{ key: root(id) + t.id + '.text' }],
+      lines: [{ key: frontPrefix(id) + t.id + '.text' }],
       visible: (g) => visible(t, g) && (!t.once || !seen(g, t.id)),
       read: (g) => seen(g, t.id),
       heard(g) {
