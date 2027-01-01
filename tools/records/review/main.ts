@@ -183,6 +183,10 @@ const draft = input('draft-file')
 button('pick-folder').onclick = () => {
   if (allowed()) folder.click()
 }
+// 小窗口可能不显示浏览器的目录选择器，取消事件保留上一次比对。
+folder.addEventListener('cancel', () => {
+  if (!busy && !state.pending && (innerWidth < 400 || innerHeight < 300)) message('smallPicker')
+})
 button('pick-draft').onclick = () => {
   if (allowed()) draft.click()
 }

@@ -3,6 +3,11 @@ export const languages = ['zh-CN', 'en', 'ja'] as const
 export type Language = (typeof languages)[number]
 export const terms = {
   pickFolder: ['比对工程目录', 'Check project folder', 'フォルダを照合'],
+  smallPicker: [
+    '未选择目录。如果没有弹出窗口，请放大浏览器或横屏后重试。',
+    'No folder selected. If the picker did not open, try a larger window or rotate the screen.',
+    'フォルダが選択されませんでした。選択画面が開かない場合はウィンドウを広げるか横向きでお試しください。',
+  ],
   pickDraft: ['比对整份剧本', 'Check draft.json', '作品全体を照合'],
   removeScan: ['清除比对', 'Clear checks', '照合結果を消去'],
   privateScan: [

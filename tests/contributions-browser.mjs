@@ -80,8 +80,14 @@ export async function contributionsBrowser(browser) {
         await mkdir(dirname(dst), { recursive: true })
         await writeFile(dst, index === 0 ? source : 'modified')
       }
+      // Chrome 158 在小于 400 × 300 的顶层窗口取消目录选择。仅在选择时放宽窗口。
+      await p.setViewportSize({ width: 680, height: 760 })
       await p.setInputFiles('#folder', project)
+      await p.setViewportSize({ width: 320, height: 760 })
       await wait(() => document.getElementById('local-count').textContent.includes('本机一致 1'))
+      await p.dispatchEvent('#folder', 'cancel')
+      assert.match(await text('message'), /放大浏览器/)
+      assert.match(await text('local-count'), /本机一致 1/)
       await select('filter', 'localChanged')
       assert.equal(await text('name'), data.files[1].path)
       assert.equal(await text('count'), '1 / ' + data.files.length)
