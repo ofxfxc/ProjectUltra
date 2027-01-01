@@ -32,7 +32,7 @@ function readJSON(raw) {
 }
 
 /** @brief 逐个文件读入以限制峰值，保留被跳过的数量。目录链接和冲突的分项路径会使整次采集失败。 */
-export async function gameSnapshot(folder) {
+export async function gameSnapshot(folder, inspect) {
   const entries = new Map()
   let size = 0,
     skipped = 0,
@@ -110,14 +110,22 @@ export async function gameSnapshot(folder) {
     throw Error('作品信息与 package.json 不符，请核对版本和代号')
   for (const [key, value] of gameParts(draft)) add(key, Buffer.from(value))
   const gameKey = sha(JSON.stringify([draft.id, pkg.name]))
-  return { gameKey, title, version, entries, library, skipped }
+  return {
+    gameKey,
+    title,
+    version,
+    entries,
+    library,
+    skipped,
+    ...(inspect && { layers: inspect(draft) }),
+  }
 }
 
 /** @brief 对照同一引擎包的另一个工程，保留移除项和实际对照摘要。不同内容需要核实作者及许可。 */
-export async function compareGames(project, base) {
+export async function gamePair(project, base, inspect) {
   if (!project || !base || (await realpath(project)) === (await realpath(base)))
     throw Error('需要不同的 --project 和 --base 目录')
-  const source = await gameSnapshot(project)
+  const source = await gameSnapshot(project, inspect)
   const prior = await gameSnapshot(base)
   const library = source.library.slice(5)
   if (
@@ -135,7 +143,7 @@ export async function compareGames(project, base) {
     prior.entries.delete(item.path)
   }
   const { title, version, gameKey, skipped } = source
-  return {
+  const manifest = {
     scope: 'game',
     gameKey,
     title,
@@ -154,4 +162,5 @@ export async function compareGames(project, base) {
       removed: [...prior.entries.values()],
     },
   }
+  return { current: source, manifest }
 }

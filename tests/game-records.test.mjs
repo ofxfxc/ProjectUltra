@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { compareGames, gameSnapshot } from '../tools/records/game/scan.mjs'
+import { encodeQoi } from '../src/author/qoi.ts'
+import { layers, history, historyFiles } from '../tools/records/game/history.mjs'
+import { gamePair, gameSnapshot } from '../tools/records/game/scan.mjs'
 import { gameParts } from '../tools/records/game/parts.ts'
 import { reviewPage } from '../tools/records/review/build.mjs'
 import { catalogue } from '../tools/records/review/catalogue.ts'
@@ -15,6 +17,7 @@ import { matching } from '../tools/records/review/filter.ts'
 import { table } from '../tools/records/review/export.ts'
 import { apply, empty, inspectSheet, toSheet } from '../tools/records/review/sheet.ts'
 import { words } from '../tools/records/review/language.ts'
+const compareGames = async (project, base) => (await gamePair(project, base)).manifest
 const library = 'vendor/project-ultra-1.2.0.tgz'
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const npm = (slug) => ({
@@ -244,4 +247,45 @@ test('draft verification keeps names, author credit and pixel previews local to 
   assert.deepEqual(changed.get(key), { state: 'localChanged' })
   assert.equal(changed.get('src/draft.json#/art/sources/1').state, 'localMissing')
   assert.deepEqual(matching(book, new Map(), query, undefined, changed), [])
+})
+
+test('prior releases identify reordered pixels and charts shared behind renamed patterns', async (t) => {
+  const [game, other] = await pair(t)
+  const art = (name, r) => {
+    const data = new Uint8Array([r, 2, 3, 255])
+    const pixels = Buffer.from(encodeQoi({ width: 1, height: 1, data })).toString('base64')
+    return { name, asset: { format: 'ultra.sprite/1', width: 1, height: 1, pixels } }
+  }
+  const older = source('first')
+  older.art.sources = [art('red', 115), art('orange', 210)]
+  older.waves = [{ names: { en: 'Fold' }, chart: { duration: 100, cues: [] } }]
+  const newer = structuredClone(older)
+  newer.waves[0].names.en = 'Shift'
+  newer.art.sources.reverse()
+  newer.art.sources[0].name = 'New badge'
+  const save = (folder, d) => writeFile(join(folder, 'src/draft.json'), JSON.stringify(d))
+  await save(game, newer)
+  const { current } = await gamePair(game, other, layers)
+  await save(other, older)
+  await assert.rejects(history(current, [other]), /代号/)
+  await writeFile(join(other, 'package.json'), JSON.stringify(npm('first')))
+  const result = await history(current, [other])
+  const row = (key) => result.editions[0].rows.find((x) => x.path === 'src/draft.json#/' + key)
+  assert.equal(row('waves/0/chart').state, 'equal')
+  assert.equal(row('waves/0').state, 'different')
+  assert.equal(row('art/sources/0/asset/pixels').state, 'different')
+  assert.equal(row('art/sources/0/asset/pixels').alsoAt, 'src/draft.json#/art/sources/1/asset/pixels')
+  assert.equal(row('art/sources/1/asset/pixels').matches, 1)
+  assert.equal(row('art/sources/0').matches, 0)
+  const downloads = historyFiles(result)
+  assert.deepEqual(JSON.parse(downloads['History.json']), JSON.parse(JSON.stringify(result)))
+  assert.equal(
+    downloads['History.csv'].trimEnd().split('\r\n').length,
+    result.editions[0].rows.length + 1,
+  )
+  assert.ok(!downloads['History.json'].includes('New badge'))
+  older.art.sources[0].asset.width = 2
+  assert.throws(() => layers(older), /尺寸/)
+  older.art.sources[0].asset.pixels = '???'
+  assert.throws(() => layers(older), /编码/)
 })

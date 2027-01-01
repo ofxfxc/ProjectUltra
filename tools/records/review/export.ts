@@ -2,7 +2,7 @@
 import type { Catalogue } from './catalogue.ts'
 import { groupOf } from './filter.ts'
 import { empty, fields, type Notes } from './sheet.ts'
-const cell = (s: string | number) => {
+export const cell = (s: string | number) => {
   let text = String(s)
   if (/^[\s\p{Cf}]*[=+@\-＝＋＠－]/u.test(text)) text = "'" + text
   return '"' + text.replaceAll('"', '""') + '"'
