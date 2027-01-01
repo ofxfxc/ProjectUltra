@@ -1,5 +1,7 @@
 import { synchronous } from './events/diagnostics.ts'
 import type { Lifetime, Cancel } from './events/lifetime.ts'
+import { FieldLayers, formatted, type TextFields } from './fields.ts'
+export { fieldDefaults, type TextFields } from './fields.ts'
 import { engineMessages } from './locales/index.ts'
 
 /** @brief 可翻译的文本。普通字符串按原文显示，@键名 延迟翻译，@@ 表示字面量 @。 */
@@ -105,6 +107,7 @@ export class I18n {
   private fallback = 'zh-CN'
   private readonly dictionaries: Tables = new Map()
   private visible = this.dictionaries
+  private readonly fields = new FieldLayers()
   private readonly layers: PackLayer[] = []
   private readonly observers = new Set<Switch>()
   private switching = false
@@ -132,7 +135,7 @@ export class I18n {
   get overlayLocales() {
     return [...new Set(this.layers.flatMap((layer) => Array.from(layer.tables.keys())))]
   }
-  /** @brief 每次加载语言包或切换语言均递增，可用于清除排版缓存。 */
+  /** @brief 加载语言包、切换语言或改变可见的文本变量时递增，可用于清除排版缓存。 */
   get version() {
     return this.generation
   }
@@ -237,11 +240,24 @@ export class I18n {
     return true
   }
 
+  /**
+   * @brief 绑定可替换的文本变量层。写成 {bind:key.ok=Z}，未赋值时显示 Z。
+   * @param owner 层的有效期，释放后恢复下层。回收后写入无效。
+   * @param priority 数值较高者优先，同级取后注册的层。普通 {name} 插值不受影响。
+   * @return 整层更新函数。空对象清空本层，非法值将使整次更新失败。
+   */
+  bindFields(owner: Lifetime, priority = 0): (values: TextFields) => void {
+    return this.fields.bind(owner, priority, () => {
+      this.generation++
+    })
+  }
+
   /** @brief 翻译文本或消息引用。未提供的参数及打字机标签保持原样。 */
   resolve(value: Text): string {
     if (typeof value !== 'string') return this.t(value.key, value.values)
     if (value.startsWith('@@')) return value.slice(1)
-    return /^@[\w.-]+$/.test(value) ? this.t(value.slice(1)) : value
+    if (/^@[\w.-]+$/.test(value)) return this.t(value.slice(1))
+    return value.includes('{bind:') ? this.format(value) : value
   }
 
   /** @brief 按键翻译，缺少词条时返回键名便于作者定位。 */
@@ -260,12 +276,22 @@ export class I18n {
         const count = typeof values.count === 'number' ? values.count : 0
         text = entry[rule.select(count)] ?? entry.other
       }
-      return text.replace(/\{([\w.-]+)\}/g, (match, id: string) => {
-        if (!Object.hasOwn(values, id)) return match
-        const value = values[id]
-        return typeof value === 'number' ? String(value) : this.resolve(value)
-      })
+      return this.format(text, values)
     }
     return key
+  }
+
+  private format(text: string, values?: Message['values']) {
+    if (!text.includes('{')) return text
+    return text.replace(
+      formatted,
+      (match: string, id: string | undefined, bound: string | undefined, fallback: string) => {
+        const name = id ?? bound!
+        if (!values || !Object.hasOwn(values, name))
+          return bound === undefined ? match : (this.fields.get(bound) ?? fallback)
+        const value = values[name]
+        return typeof value === 'number' ? String(value) : this.resolve(value)
+      },
+    )
   }
 }

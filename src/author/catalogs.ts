@@ -3,7 +3,10 @@ import type { Catalog } from '../engine/i18n.ts'
 const tokenPattern = /\{[\w.-]+(?::[^{}]*)?\}/g
 
 export function tags(entry: string) {
-  return (entry.match(tokenPattern) ?? []).sort().join('\n')
+  return (entry.match(tokenPattern) ?? [])
+    .map((t) => t.replace(/^\{bind:([\w.-]+)=[^{}\r\n]+\}$/, 'bind:$1'))
+    .sort()
+    .join('\n')
 }
 
 /** @brief 对发行模板执行严格的全语种校验。库用户可按需依靠备选语言。 */
