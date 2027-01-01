@@ -61,12 +61,20 @@ async function mapFile(src, key, story, map) {
   }
 }
 
+/** @brief 候选版和正式版使用完全相同的草稿、存档槽位与导出路径。 */
+export function renderExample({ key, save }, kit) {
+  const entry = shelf.find((i) => i.id === key)
+  if (!entry) throw Error('找不到短篇 ' + key)
+  const story = entry.create('zh-CN', save)
+  const page = gamePage(story, kit)
+  assert.deepEqual(importFile(page), story)
+  return { story, page }
+}
+
 export async function packExamples(stage, name, kit) {
   const root = join(stage, name)
   for (const { title, key, save, map, web } of works) {
-    const story = shelf.find((i) => i.id === key).create('zh-CN', save)
-    const page = gamePage(story, kit)
-    assert.deepEqual(importFile(page), story)
+    const { story, page } = renderExample({ key, save }, kit)
     const path = root + '-' + title
     await writeFile(path + '.html', page)
     await writeFile(path + '.zip', gameArchive(story, kit))

@@ -111,6 +111,8 @@ npm run tour -- --html=game.html --route=route.json --out=dist/inspection --movi
 
 ## 给新版本做一次画面对照
 
+如果想比较引擎内置的短篇，运行 `npm run example`。默认在 `dist/example-…/` 生成《少了一寸的影子》，并打印页面的 SHA-256。用 `npm run example -- --name=OneStopFurther` 生成《多出来的一站》。支持的作品见[发行清单](../tools/maker/works.mjs)。候选文件和正式打包使用相同的存档编号与导出入口。
+
 把上次通过的玩家 HTML、当时的路线和本次导出的玩家 HTML 放在仓库外。只使用有权执行且来源可信的文件。需要 Node.js、`npm ci` 和 Chromium。
 
 ```sh
