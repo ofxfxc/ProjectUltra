@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { strFromU8, unzipSync } from 'fflate'
+import { ledgerBrowser } from './ledger-browser.mjs'
 import { publish } from './publishing-browser.mjs'
 import { importFile } from '../src/maker/files.ts'
 
@@ -52,5 +53,6 @@ export async function identity(p, shot = async () => {}) {
   await p.click('#imprint summary')
   await p.click('#close')
   console.log('PASS 发行署名、未完成输入回退、工程包与正式网页一致')
+  await ledgerBrowser(p.context().browser(), { review, web, html })
   return { html, web, review, raw }
 }
