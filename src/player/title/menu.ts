@@ -216,7 +216,7 @@ export class TitleMenu {
     }
   }
   /** @brief 左右键和触摸按钮也通过 panel:before，不直接绕过插件修改音量或选择语言。 */
-  choose(key: string, direction = 0) {
+  choose(key?: string, direction = 0) {
     this.direction = direction
     try {
       return this.stack.choose(key)
