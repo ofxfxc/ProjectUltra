@@ -48,7 +48,9 @@ export async function checkReader(files) {
       }
     }
     await page.click('a[href^="Play/AStitchShort.html"]')
-    await page.waitForSelector('canvas[data-state="map"][data-room="pier"]')
+    await page.waitForSelector('main[data-cover][data-focus="new"]')
+    await page.keyboard.press('z')
+    await page.waitForSelector('main:not([data-cover]) canvas[data-stage="map"][data-room="pier"]')
     assert.equal(await page.title(), 'A Stitch Short')
     await page.goto(base + 'index.html#en')
     await page.click('a[href^="Manual/docs/STITCH.html"]')

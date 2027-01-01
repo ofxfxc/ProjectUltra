@@ -1,5 +1,6 @@
 /** @file 主角、舞台与敌方动作的绑定。场景代码只提交插槽、图集名和片段，换图不改变任务条件。 */
 import type { ArtBinding, ArtBook, SpriteAsset } from '../../../author/index.ts'
+import { cover } from '../../art/stitch/cover.ts'
 import { runner, canary } from '../../art/stitch/walk.ts'
 import { runnerFace, birdFace, inchFace } from '../../art/stitch/portrait.ts'
 import { desk, tuftFace } from '../../art/stitch/tuft.ts'
@@ -45,6 +46,7 @@ const collection = {
   loft,
   fence,
   loom,
+  cover,
 }
 export type Sheet = keyof typeof collection
 export type Slots = Record<string, ArtBinding>
@@ -74,6 +76,7 @@ export const stock: Record<Sheet, Translation> = {
   rooftop: names.roof,
   loft: t('阁楼门', 'Loft entrance', '屋根裏の扉'),
   fence: t('天台栏杆', 'Balustrade', '手すり'),
+  cover: t('伞下的一寸', 'Inch under the parasol', '傘の下のイッスン'),
   loom: t('晾月机', 'Moon loom', '月の織機'),
 }
 const cache: Partial<Record<Sheet, SpriteAsset>> = {}

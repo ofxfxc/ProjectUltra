@@ -5,7 +5,7 @@ import { art, type Slots } from './art.ts'
 import { shop } from './workroom.ts'
 import { mill } from './mill.ts'
 import { roof } from './roof.ts'
-import { words, legend } from './words.ts'
+import { words, legend, t } from './words.ts'
 import { notions } from './stock.ts'
 import { atWork, upstairs, skyline } from './music.ts'
 import { fittingRoom } from './battle.ts'
@@ -31,7 +31,18 @@ export function stitch(locale: Locale = 'zh-CN', id?: string): Draft {
     lines: words,
     channelNames: legend(),
     supplies: notions(),
-    imprint: { slug: 'a-stitch-short', version: '1.0.0', byline: 'ProjectUltra contributors' },
+    opening: {
+      slots: 3,
+      side: 'left',
+      accent: '#ffd288',
+      subtitle: t(
+        '影子也想晒晒太阳。',
+        'Even a shadow needs a little sun.',
+        '影だって、日なたに出たい。',
+      ),
+      art: { source: 'cover', clip: 'idle', fit: 'cover' },
+    },
+    imprint: { slug: 'a-stitch-short', version: '1.1.0', byline: 'ProjectUltra contributors' },
     multilingual: true,
   })
 }
