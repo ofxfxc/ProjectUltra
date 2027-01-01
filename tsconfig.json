@@ -14,5 +14,5 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true
   },
-  "include": ["src", "tools/resources/*.ts", "tools/tour/**/*.ts"]
+  "include": ["src", "tools/resources/*.ts", "tools/tour/**/*.ts", "tools/launch/**/*.ts"]
 }

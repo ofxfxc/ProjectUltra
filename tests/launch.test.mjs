@@ -1,0 +1,123 @@
+/** @file 按真实产品范围组装可核对的事项。不产生审批结论。 */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  format,
+  products,
+  regions,
+  stores,
+  features,
+  templates,
+  rights,
+} from '../tools/launch/profile.ts'
+import { list, load } from '../tools/launch/plan.ts'
+import { sources } from '../tools/launch/sources.ts'
+import { groups } from '../tools/launch/tasks.ts'
+import { emptyQuote, totals } from '../tools/launch/budget.ts'
+
+const engine = { ...templates.library, regions: ['cn'] }
+const game = { ...templates.story, regions: ['cn'] }
+const includes = (p, id) => list(p).some((row) => row.id === id)
+const example = {
+  format: format,
+  name: 'UL',
+  version: 'v0.18',
+  profile: engine,
+  entries: {},
+  budget: [],
+}
+
+test('纯引擎、携带可玩作品的工具与独立游戏分别给出不同准备路径', () => {
+  assert.ok(includes(engine, 'cn-file'))
+  for (const id of ['path', 'cn-license', 'game', 'cn-footage', 'cn-minors']) {
+    assert.equal(includes(engine, id), false)
+    assert.ok(includes(game, id))
+    assert.ok(includes({ ...engine, features: ['example'] }, id))
+    assert.equal(includes({ ...engine, product: 'editor', features: ['plugins'] }, id), false)
+    assert.ok(includes(templates.editor, id))
+  }
+  assert.ok(includes({ ...game, rights: 'fan' }, 'clear'))
+  assert.ok(includes({ ...game, rights: 'licensed' }, 'contract'))
+  assert.equal(includes({ ...game, rights: 'licensed' }, 'clear'), false)
+  assert.ok(includes({ ...game, stores: ['apple'] }, 'cn-apple'))
+  assert.equal(includes({ ...engine, stores: ['apple'] }, 'cn-apple'), false)
+  assert.equal(includes({ ...engine, regions: ['us'] }, 'cn-file'), false)
+  assert.ok(includes({ ...game, regions: ['eu'], stores: ['steam'] }, 'germany'))
+  assert.equal(includes({ ...game, regions: ['eu'], stores: ['apple'] }, 'germany'), false)
+  assert.ok(includes({ ...game, regions: ['us'], stores: ['steam'], features: ['live'] }, 'us-human'))
+  assert.ok(includes({ ...game, features: ['random'] }, 'billing'))
+})
+test('市场、渠道、产品和权利组合的编号唯一，来源存在，步骤有序', () => {
+  const found = new Set()
+  for (const product of Object.keys(products))
+    for (const right of Object.keys(rights))
+      for (const r of Object.keys(regions))
+        for (const s of Object.keys(stores)) {
+          const p = {
+            product,
+            rights: right,
+            regions: [r],
+            stores: [s],
+            features: Object.keys(features).filter((k) => product !== 'game' || k !== 'example'),
+          }
+          const rows = list(p)
+          assert.equal(rows.length, new Set(rows.map((t) => t.id)).size)
+          assert.equal(rows.at(-1).id, 'handoff')
+          let index = -1
+          for (const t of rows) {
+            const pos = Object.keys(groups).indexOf(t.section)
+            assert.ok(pos >= index && pos >= 0)
+            index = pos
+            assert.ok(t.title && t.details && t.record && t.links.length)
+            for (const key of t.links) {
+              const [label, url] = sources[key]
+              assert.ok(label)
+              assert.equal(new URL(url).protocol, 'https:')
+              found.add(key)
+            }
+          }
+        }
+  assert.deepEqual(found, new Set(Object.keys(sources)))
+})
+test('记录外部输入不能带来新规则、链接、错用其他地区的进度或超长文本', () => {
+  assert.deepEqual(load(example), example)
+  for (const bad of [
+    { format: 'old' },
+    { profile: { ...engine, regions: [] } },
+    { profile: { ...engine, stores: ['source', 'source'] } },
+    { profile: { ...game, features: ['example'] } },
+    { profile: { ...game, product: 'constructor' } },
+    { entries: { 'cn-license': { state: 'ready', note: 'OK' } } },
+    { entries: { 'cn-file': { state: 'ready', note: 'OK', url: 'x' } } },
+    { entries: JSON.parse('{"__proto__":{}}') },
+    { name: 'x\n' },
+    { version: 'x'.repeat(50) },
+    { budget: [{ type: 'us' }] },
+  ])
+    assert.throws(() => load({ ...example, ...bad }))
+})
+test('估算按每件每类计数，超项、币种和非法输入分开处理', () => {
+  const cn = emptyQuote('cn')
+  assert.deepEqual(totals([]), { CNY: 0, USD: 0 })
+  assert.deepEqual(totals([{ ...cn, count: 2, items: 10 }]), { CNY: 540, USD: 0 })
+  assert.deepEqual(
+    totals([
+      { ...cn, count: 2, items: 11 },
+      { ...emptyQuote('us'), count: 2, classes: 3 },
+      emptyQuote('eco'),
+      emptyQuote('steam'),
+    ]),
+    { CNY: 594, USD: 2265 },
+  )
+  for (const b of [
+    { count: NaN },
+    { count: 0 },
+    { count: 1.2 },
+    { items: '3' },
+    { items: -101 },
+    { classes: 2 },
+    { type: 'toString' },
+  ])
+    assert.throws(() => totals([{ ...cn, ...b }]))
+  assert.throws(() => totals(Array(25).fill(cn)))
+})
