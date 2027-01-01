@@ -57,8 +57,12 @@ export function stage(scene: Scene, slots: Slots) {
     prop('wheel', 384, 168, 'millwheel', -324, true)
     prop('bridge', crossing.x, crossing.y, 'stitches', -479, false, { show: 'on', watch: 'D' })
   } else {
-    prop('city', 384, 432, 'port', -1420, false, { scroll: { ...freshScroll(), x: 0, y: 0 } })
-    prop('glint', 384, 248, 'ripples', -1190, false, { scroll: { ...freshScroll(), x: 0, y: 0 } })
+    prop('city', 384, 432, 'port', -1420, false, { pose: 'P', scroll: { ...freshScroll(), x: 0, y: 0 } })
+    prop('glint', 384, 248, 'ripples', -1190, false, {
+      show: 'off',
+      watch: 'P',
+      scroll: { ...freshScroll(), x: 0, y: 0 },
+    })
     prop('roof', 384, 432, 'rooftop', -874)
     prop('rail', 384, 264, 'fence', -320, true)
   }

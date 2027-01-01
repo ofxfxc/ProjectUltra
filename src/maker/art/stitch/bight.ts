@@ -2,13 +2,13 @@
 import { type Pixel, type Dot, k, sheet, loop, random, facet, disc, seam, thread } from './ink.ts'
 import { wash } from './glow.ts'
 
-function houses(p: Pixel) {
+function houses(p: Pixel, day = false) {
   const r = random(8397)
   for (let layer = 0; layer < 3; layer++) {
     const w = [9, 15, 21][layer],
       rise = [68, 80, 90][layer]
-    const shade = ['#554383', '#342e64', '#1d1d42'][layer]
-    const roof = ['#413977', '#2a2550', '#14132e'][layer]
+    const shade = (day ? ['#dd7481', '#b45575', '#513463'] : ['#554383', '#342e64', '#1d1d42'])[layer]
+    const roof = (day ? ['#da6079', '#98456a', '#35234e'] : ['#413977', '#2a2550', '#14132e'])[layer]
     for (let u = 0; u < 384; u += w) {
       const width = Math.min(w, 384 - u),
         h = 6 + Math.floor(r() * (w + 12)),
@@ -25,7 +25,9 @@ function houses(p: Pixel) {
         p.rect(x, top - 10, 1, 1, k.honey)
       }
       if (width >= 9) {
-        p.line(u + 1, y - 2, x, top, '#875389')
+        if (day)
+          p.line(x, top, x + (x < 239 ? 1 : -1) * (width / 2 - 1), y - 2, layer === 2 ? k.peach : k.sand)
+        else p.line(u + 1, y - 2, x, top, '#875389')
         const first = r() > 0.75 ? k.sand : '#d07194'
         for (let xx = u + 2; xx < u + width - 2; xx += 4) {
           for (let yy = y + 3; yy < Math.min(103, y + h + 6); yy += 5) {
@@ -113,6 +115,53 @@ export function glimmer(p: Pixel, i: number) {
     if (a < 5) p.rect(x + a, y, 4 + a, 1, j % 2 ? k.pink : k.iris)
   }
 }
-export const port = () => sheet({ w: 384, h: 216, count: 1, paint: skyline }, { idle: [[0], 1] })
+/** @brief 用同一颗种子保留每一栋房子。色温和入射方向改变，地平线不跳动。 */
+export function morning(p: Pixel) {
+  wash(p, 0, 0, 384, 107, ['#553973', '#ad5390', '#f6788a', '#ffa168', '#ffd68a', '#fff4ae'])
+  const r = random(677)
+  for (let i = 0; i < 23; i++) {
+    const x = 14 + Math.floor(r() * 310),
+      y = 6 + Math.floor(r() * 51),
+      w = 9 + Math.floor(r() * 31)
+    const color = y < 18 ? '#ad5b97' : y < 42 ? '#ec7898' : '#ff9b7e'
+    for (let j = 0; j < 6; j++) {
+      const xx = x + Math.floor(r() * w),
+        a = r() * 10 + 3
+      p.oval(xx, y, a, a * 0.44, color)
+      p.rect(xx - a, y + 1, a * 2, 2, color)
+    }
+    p.rect(x - 9, y + 3, w + 27, 1, y < 22 ? '#eb7aa1' : '#ffc584')
+  }
+  disc(p, 239, 48, 30, '#ffbe69', '#ffda6a', '#ffe696', '#fff7ba', '#fffbdc')
+  for (let i = 0; i < 48; i++)
+    p.rect(166 + r() * 135, 29 + r() * 36, 3 + r() * 21, 1, i % 3 ? k.bone : '#ffe899')
+  for (const [x, y] of [
+    [122, 29],
+    [132, 23],
+    [143, 32],
+    [284, 18],
+    [294, 14],
+    [312, 12],
+    [303, 22],
+  ]) {
+    p.line(x - 3, y - 2, x, y, '#783e70')
+    p.line(x, y, x + 3, y - 3, '#783e70')
+  }
+  houses(p, true)
+  wash(p, 0, 102, 384, 68, ['#fc8e7b', '#c26180', '#753b75', '#352451'])
+  for (let i = 0; i < 370; i++) {
+    const x = Math.floor(r() * 375),
+      y = Math.floor(103 + r() * 44)
+    const fire = Math.abs(x - 236) < (y - 100) * 0.56 + r() * 30
+    p.rect(x, y, 1 + r() * 7, 1, fire ? (i % 3 ? k.bone : k.honey) : i % 2 ? '#f97e79' : '#ffac73')
+  }
+  p.c.light(239, 56, 147, 88, [52, 44, 11])
+  p.c.light(239, 75, 92, 89, [39, 20, 15])
+}
+export const port = () =>
+  sheet(
+    { w: 384, h: 216, count: 2, paint: (p, i) => (i ? morning(p) : skyline(p)) },
+    { idle: [[0], 1], on: [[1], 1] },
+  )
 export const ripples = () =>
   sheet({ w: 384, h: 124, count: 8, columns: 4, paint: glimmer }, { idle: [loop, 5] })
