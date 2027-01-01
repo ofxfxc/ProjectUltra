@@ -3,6 +3,7 @@ import type { CheckpointInfo, Game, PanelEntry, PanelView, Point, Rect } from '.
 import type { Ink } from '../paint.ts'
 import { titlePages, type TitleActions } from './menu.ts'
 
+/** @brief 首页菜单支持的水平锚点。子页默认居中。 */
 export const titleSides = ['left', 'center', 'right'] as const
 /** @brief 可由作者提供单页配色、字体和对齐方向。复杂布局可按页面重新排列每个矩形。 */
 export interface TitleStyle {
@@ -46,16 +47,19 @@ export interface TitleLayout {
   previous?: Rect
   next?: Rect
 }
+/** @brief 完整标题页的绘制上下文，包含当前可交互布局。 */
 export interface TitleView extends TitleContext {
   c: Ink
   layout: TitleLayout
 }
+/** @brief 单行渲染层使用的命令、焦点和命中矩形。 */
 export interface TitleRowView extends TitleView {
   row: TitleRow
   entry: PanelEntry
   active: boolean
 }
 
+/** @brief 默认每屏命令行数。文件页可为迁移命令预留最后一行。 */
 export const titleRows = 4
 /** @brief 计算当前可见行及其触摸区域。长插件列表按光标自动分页。 */
 export function titleLayout(ctx: TitleContext, style: TitleStyle = {}): TitleLayout {

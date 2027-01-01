@@ -23,6 +23,7 @@ export interface TitleActions {
   restart: () => void
 }
 
+/** @brief 默认导航页的稳定标识。扩展可按页修改命令或插入独立子页。 */
 export const titlePages = {
   start: 'user:title',
   menu: 'user:title/menu',
