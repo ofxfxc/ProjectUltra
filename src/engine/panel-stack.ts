@@ -136,8 +136,18 @@ export class PanelStack {
     const n = v.items.length
     this.focus(f, v.items, n ? (v.index + (delta % n) + n) % n : -1)
   }
-  /** @brief 选择当前项，或选择触摸时绘制的键。确认事件后重新求值，以免执行已改变的行。 */
-  choose(key = this.top?.key): PanelResult {
+  /** @brief 直接到达目标行，负数从末尾倒数。越界夹到首尾，不逐个触发路过的焦点。 */
+  seek(index: number) {
+    if (!Number.isSafeInteger(index)) throw RangeError('目标行号无效')
+    const f = this.top
+    if (!f) return
+    const { items } = this.sample(f)
+    const n = items.length
+    this.focus(f, items, index < 0 && n ? Math.max(0, n + index) : Math.min(index, n - 1))
+  }
+  /** @brief 确认指定行或当前行。指定步长时只调节可调行，确认事件后按稳定键再次检查。 */
+  choose(key = this.top?.key, step?: -1 | 1): PanelResult {
+    if (step !== undefined && step !== -1 && step !== 1) throw RangeError('调节方向无效')
     if (this.accepting || this.switching) return 'busy'
     const f = this.top
     if (!f) return 'stale'
@@ -150,9 +160,11 @@ export class PanelStack {
         this.move(0)
         return 'stale'
       }
+      if (step && !items[index].adjustable) return 'stale'
       this.focus(f, items, index)
       if (f !== this.top) return 'stale'
-      const selected = { ...this.context(f.page), entry: items[index], index }
+      const action = { ...this.context(f.page), ...(step && { step }) }
+      const selected = { ...action, entry: items[index], index }
       return (
         game.events.request(
           'panel:before',
@@ -167,10 +179,11 @@ export class PanelStack {
               return 'stale'
             }
             const entry = fresh[into]
+            if (step && !entry.adjustable) return 'stale'
             this.focus(f, fresh, into)
             if (!valid()) return 'stale'
             if (entry.disabled) return 'disabled'
-            return invokeEntry({ ...this.context(f.page), index: into, entry }, valid, {
+            return invokeEntry({ ...action, index: into, entry }, valid, {
               open: (p, key) => this.open(p, key),
               back: () => this.back(),
               close: () => this.close(),

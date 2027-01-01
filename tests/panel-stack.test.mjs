@@ -129,3 +129,40 @@ for (const at of ['open', 'focus', 'close'])
     assert.equal(count, 1)
     assert.equal(stack.depth, 0)
   })
+
+test('方向与普通确认分开传递。允许取消、重排，二次采样时已不可调的同名行不会执行', (t) => {
+  const log = []
+  let adjustable = true
+  const { g, stack } = setup(t, () => [
+    row('plain', () => log.push('plain')),
+    { ...row('pace', (control) => log.push(control.step)), adjustable },
+  ])
+  const focus = []
+  g.scope.on('panel:focus', (e) => focus.push(e.target))
+  g.scope.on('panel:before', (e) => log.push('before ' + e.data.step))
+  g.scope.on('panel:after', (e) => log.push('after ' + e.data.step))
+  stack.open('user:score')
+  assert.throws(() => stack.seek(2.5))
+  assert.throws(() => stack.choose(undefined, 0))
+  assert.equal(stack.choose(undefined, 1), 'stale')
+  stack.seek(-1)
+  stack.seek(40)
+  assert.deepEqual(focus, ['plain', 'pace'])
+  assert.equal(stack.choose(undefined, -1), 'accepted')
+  assert.deepEqual(log, ['before -1', -1, 'after -1'])
+  g.scope.on('panel:before', (e) => e.cancel(), { once: true })
+  assert.equal(stack.choose(undefined, 1), 'cancelled')
+  g.scope.on(
+    'panel:before',
+    () => {
+      adjustable = false
+    },
+    { once: true },
+  )
+  assert.equal(stack.choose(undefined, 1), 'stale')
+  assert.deepEqual(log.slice(3), ['before 1', 'before 1'])
+  assert.equal(stack.choose(), 'accepted')
+  assert.deepEqual(log.slice(-3), ['before undefined', undefined, 'after undefined'])
+  stack.seek(-100)
+  assert.deepEqual(focus, ['plain', 'pace', 'plain'])
+})

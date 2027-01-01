@@ -27,6 +27,8 @@ export interface PanelContext {
 
 /** @brief 仅在选择回调中生效的页面导航。回到上层时按稳定键找回原位置。 */
 export interface PanelControls extends PanelContext {
+  /** @brief 调节命令收到 -1 或 1。普通确认不带此字段。 */
+  readonly step?: -1 | 1
   /** @brief 可在首次打开时按键定位，避免短暂聚焦错误的行。 */
   open: (page: `user:${string}`, key?: string) => void
   close: () => void
@@ -42,6 +44,8 @@ export interface PanelEntry {
   readonly quantity?: number
   /** @brief 关联队伍的稳定下标。重排或翻页时，左侧队员卡跟随此人。 */
   readonly member?: number
+  /** @brief 允许支持调节的宿主向该行发送增减步长。默认行只处理确认。 */
+  readonly adjustable?: boolean
   readonly meta?: Text
   readonly hint?: Text
   readonly muted?: boolean
@@ -57,6 +61,8 @@ export interface Panel {
 
 /** @brief 当前聚焦或确认的操作。key 是事件目标，下标从零开始。 */
 export interface PanelSelection extends PanelContext {
+  /** @brief 请求或提交时的调节方向。焦点与普通确认均不带方向。 */
+  readonly step?: -1 | 1
   readonly index: number
   readonly entry: PanelEntry
 }
@@ -143,6 +149,7 @@ export function validatePanel(panel: Panel) {
       !validText(entry.label) ||
       (entry.quantity !== undefined && (!Number.isSafeInteger(entry.quantity) || entry.quantity < 0)) ||
       (entry.member !== undefined && (!Number.isSafeInteger(entry.member) || entry.member < 0)) ||
+      (entry.adjustable !== undefined && typeof entry.adjustable !== 'boolean') ||
       (entry.meta !== undefined && !validText(entry.meta)) ||
       (entry.hint !== undefined && !validText(entry.hint)) ||
       typeof entry.accept !== 'function'
@@ -164,6 +171,7 @@ export function invokeEntry(
     if (!accepting || !active()) throw new Error('页面导航只在本次确认回调内有效')
   }
   const controls: PanelControls = {
+    ...(selected.step && { step: selected.step }),
     game,
     page,
     hero,
