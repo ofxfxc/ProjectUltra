@@ -61,9 +61,12 @@ export async function assemble(stage, version, commit) {
     ['-workshop', 'Tools/Workshop'],
     ['-maker', 'Tools/Maker'],
     ['-Recorder', 'Tools/Recorder'],
+    ['-Recorder-Stitch', 'Tools/Recorder-Stitch'],
     ['-Planner', 'Tools/Planner'],
   ])
     await include(suffix + '.html', page + '.html')
+  for (const base of ['Tools', 'Tools-Demo'])
+    await include('-' + base + '.zip', 'Tools/' + base + '.zip')
   for (const { title, map, web } of works) {
     const suffix = '-' + title + '.zip'
     unpack(files, await read(suffix), title + '/')

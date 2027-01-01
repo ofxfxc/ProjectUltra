@@ -20,7 +20,9 @@ import { starterScripts } from './scaffold.mjs'
 import { checkStarter } from './check-starter.mjs'
 import { packPlugin } from './pack-plugin.mjs'
 import { packCreator } from './creator.mjs'
+import { checkDownloads } from './creator/downloads.mjs'
 import { companions } from './companion/pack.mjs'
+import { attachments } from './tour/attachments.mjs'
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tag = 'v' + version
@@ -95,13 +97,24 @@ try {
     '--output=' + join(stage, name + '-source.zip'),
     commit,
   )
-  // 发布附件固定使用空白工具。随附作品、录制或项目记录只由单独的命令显式选择。
+  // 空白工具包不含示例。独立的教学版只读取已核对的发行样作与仓库内四份路线。
   const tools = await companions(version)
   await writeFile(join(stage, name + '-Tools.zip'), tools.bytes)
   for (const page of ['Recorder.html', 'Planner.html'])
     await writeFile(join(stage, name + '-' + page), tools.files.get(page))
+  const demo = await companions(
+    version,
+    await attachments({ html: join(stage, name + '-AStitchShort.html'), stitch: true }),
+  )
+  for (const page of ['Planner.html', 'Recorder.html']) {
+    if (!Buffer.from(tools.files.get(page)).equals(demo.files.get(page)))
+      throw Error('示范包与空白工具版本不一致')
+  }
+  await writeFile(join(stage, name + '-Tools-Demo.zip'), demo.bytes)
+  await writeFile(join(stage, name + '-Recorder-Stitch.html'), demo.files.get('Demo.html'))
   await packCreator(stage, version, commit)
   const files = (await readdir(stage)).sort()
+  await checkDownloads(tag, files)
   const sums = []
   for (const file of files) {
     const buf = await readFile(join(stage, file))

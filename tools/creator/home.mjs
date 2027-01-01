@@ -74,6 +74,7 @@ export async function home(version, api, events) {
        'MyGame/index.html',
        'Tools/Debug.html',
        'Tools/Recorder.html',
+       'Tools/Recorder-Stitch.html',
      ].includes(path)
        ? ' data-localize'
        : path === 'Manual/README.html'
@@ -226,6 +227,13 @@ ${col(
     ['Manual/MyPlugin.html', 'TS', '写一个插件 · 回潮', 'Build a recall plugin', 'プラグインを作る'],
     ['Manual/docs/TIDEFOLD.html', 'TS', '折潮岬制作笔记', 'Inside Tidefold', '潮折り岬の制作ノート'],
     ['Manual/docs/PLUGINS.html', 'JS', '试装与导出插件', 'Ship your plugins', 'プラグインの同梱'],
+    [
+      'Tools/Recorder-Stitch.html',
+      '4',
+      '接手四条试玩路线',
+      'Play from four recordings',
+      '4つのルートを体験',
+    ],
     ['Tools/Recorder.html', 'F7', '试玩录制与接手', 'Record and replay', 'プレイの記録と再現'],
     ['Tools/Planner.html', '中文', '发行准备清单', 'Release checklist (ZH)', '公開準備リスト（中国語）'],
     ['Tools/Debug.html', 'F3', '调试与逐帧检查', 'Frame debugger', 'フレーム単位のデバッグ'],

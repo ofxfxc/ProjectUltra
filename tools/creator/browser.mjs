@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { openChrome } from '../chrome.mjs'
 import { nextInputStep } from '../../tests/input-step.mjs'
 import { posix } from 'node:path'
+import { digest } from './archive.mjs'
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -47,6 +48,25 @@ export async function checkReader(files) {
         )
       }
     }
+    await page.click('a[href^="Tools/Recorder-Stitch.html"]')
+    assert.equal(await page.inputValue('#ui'), 'en')
+    await page.click('#sample')
+    await page.waitForSelector('#presets')
+    assert.equal(await page.locator('#presets option').count(), 4)
+    assert.equal(
+      await page.getAttribute('#signature', 'title'),
+      digest(files.get('Play/AStitchShort.html')),
+    )
+    await page.click('#inspect')
+    await page.selectOption('#until', '1')
+    await page.click('#confirm')
+    await page.waitForFunction(
+      () =>
+        document.querySelector('#ticks')?.textContent?.startsWith('183f') &&
+        document.body.getAttribute('aria-busy') !== 'true',
+    )
+    assert.equal(await page.locator('.photo').count(), 1)
+    await page.goto(base + 'index.html#en')
     await page.click('a[href^="Tools/Recorder.html"]')
     await page.waitForSelector('#choose')
     assert.equal(await page.inputValue('#ui'), 'en')
