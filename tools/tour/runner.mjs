@@ -1,4 +1,5 @@
 /** @file 在全新、断网的 Chromium 上操作作者自己的单页。只采集游戏画布和有限的界面状态。 */
+import { checkStills } from './stills.mjs'
 import { createHash } from 'node:crypto'
 import { physicalCode as code } from './controls.ts'
 import { isCadence } from './timings/cadence.ts'
@@ -8,16 +9,16 @@ import { difference, duration, readTour } from './plan.ts'
 
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
-function screenshot(value) {
+function screenshot(value, scale = 1) {
   const bytes = Buffer.from(value, 'base64')
   if (
     bytes.length < 32 ||
-    bytes.length > 4194304 ||
+    bytes.length > 4194304 * scale * scale ||
     !bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ||
-    bytes.readUInt32BE(16) !== 768 ||
-    bytes.readUInt32BE(20) !== 432
+    bytes.readUInt32BE(16) !== 768 * scale ||
+    bytes.readUInt32BE(20) !== 432 * scale
   )
-    throw new Error('需要 768 × 432 的 PNG 游戏画面')
+    throw new Error('需要 ' + 768 * scale + ' × ' + 432 * scale + ' 的 PNG 游戏画面')
   return bytes
 }
 
@@ -123,13 +124,13 @@ async function prepare(context, html, locale, movie, warnings, profile, pace) {
 
 /**
  * @brief 报告中只保留画面文件编号和摘要，二进制经 onImage 交给调用方。
- * @details 失败时返回有 error 和定位画面的报告。页面无法启动或文件摘要有误时抛出。
+ * @details 指定 shotScale 时，onImage 第三个参数为同一帧的整数倍大图。失败时返回有 error 和定位画面的报告。页面无法启动或文件摘要有误时抛出。
  */
 export async function walk(
   browser,
   html,
   raw,
-  { onImage = () => {}, progress = () => {}, movie, timings, capture, cadence } = {},
+  { onImage = () => {}, progress = () => {}, movie, timings, capture, cadence, shotScale } = {},
 ) {
   if (
     cadence !== undefined &&
@@ -146,6 +147,7 @@ export async function walk(
     if (!Array.isArray(timings) || timings.length) throw new Error('需要空的帧耗时列表')
   }
   const plan = readTour(raw)
+  checkStills(shotScale, plan, timings || capture)
   const hash = digest(html)
   if (plan.sha256 && hash !== plan.sha256) throw new Error('玩家文件 SHA-256 与指定版本不符')
   const context = await browser.newContext({
@@ -186,7 +188,14 @@ export async function walk(
       if (entry.error)
         result.error = '第 ' + entry.index + ' 步 · 第 ' + result.frame + ' 帧 · ' + entry.error
       if (step.shot || result.error) {
-        const raw = screenshot(await page.evaluate(() => window.ultraTour.snapshot()))
+        const [original, large] =
+          shotScale && !result.error
+            ? await page.evaluate(
+                (scale) => [window.ultraTour.snapshot(), window.ultraTour.snapshot(scale)],
+                shotScale,
+              )
+            : [await page.evaluate(() => window.ultraTour.snapshot())]
+        const raw = screenshot(original)
         const file = String(result.shots.length + 1).padStart(3, '0') + '.png'
         const shot = {
           index: entry.index,
@@ -197,7 +206,7 @@ export async function walk(
           ...(step.note ? { note: step.note } : {}),
         }
         result.shots.push(shot)
-        await onImage(shot, raw)
+        await onImage(shot, raw, large === undefined ? undefined : screenshot(large, shotScale))
       }
       await progress(entry, result)
       if (result.error) break

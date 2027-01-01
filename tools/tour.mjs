@@ -4,10 +4,11 @@ import { readFile, stat } from 'node:fs/promises'
 import { openChrome } from './chrome.mjs'
 import { readTour } from './tour/plan.ts'
 import { exceeded, limitUs, ms } from './tour/timings/stats.ts'
+import { checkStills, parseShotScale } from './tour/stills.mjs'
 import { record } from './tour/output.mjs'
 
 const info =
-  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie | (--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
+  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie] [--shot-scale=2|3|4] [(--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
 async function load(file, max) {
   const meta = await stat(file)
   if (!meta.isFile() || meta.size > max) throw new Error('不是文件或文件过大 · ' + file)
@@ -20,6 +21,7 @@ async function main() {
       html: { type: 'string' },
       out: { type: 'string', default: 'dist' },
       movie: { type: 'boolean' },
+      'shot-scale': { type: 'string' },
       profile: { type: 'boolean' },
       pace: { type: 'boolean' },
       peaks: { type: 'string' },
@@ -33,15 +35,18 @@ async function main() {
   if (v.peaks !== undefined && !/^(?:[1-9]|1\d|2[0-4])$/.test(v.peaks))
     throw Error('--peaks 需要 1 至 24 的整数')
   const profile = v.pace || v.profile || v.peaks !== undefined || limit !== undefined
+  const shotScale = parseShotScale(v['shot-scale'])
   if (v.movie && profile) throw Error('请分两次运行录像与性能采样')
   const plan = readTour(
     JSON.parse((await load(v.route, 4 * 1024 ** 2)).toString('utf8').replace(/^\uFEFF/, '')),
   )
+  checkStills(shotScale, plan, profile)
   const html = await load(v.html, 64 * 1024 ** 2)
   const browser = await openChrome()
   try {
     const { dir, run, summary, stills, intervals } = await record(browser, html, plan, v.out, {
       movie: v.movie,
+      shotScale,
       profile,
       pace: v.pace,
       limitUs: limit,
@@ -92,6 +97,7 @@ async function main() {
       }
     }
     if (run.error) throw new Error(run.error)
+    if (shotScale) console.log(dir + '/stills-' + shotScale + 'x/ · ' + run.shots.length + ' 张')
     if (stills?.diverged) throw Error('峰值重演未完成或与原记录不符，已保留首轮报告，未保存重演图')
     if (v.peaks) console.log('峰值重演图 · ' + stills.shots.length)
     if (exceeded(summary, limit)) throw Error('整条路线 p95 超过 ' + ms(limit))

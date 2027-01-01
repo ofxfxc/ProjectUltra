@@ -19,7 +19,7 @@ declare global {
       pending(): boolean
       start(): Promise<Visible>
       step(n: number, until?: Expect): Promise<Batch>
-      snapshot(): string
+      snapshot(scale?: number): string
       available(key: Button): boolean
       button(key: Button): void
     }
@@ -98,8 +98,32 @@ export function installClock({
       language: document.documentElement.lang,
     }
   }
-  const png = () => {
-    const data = canvas.toDataURL('image/png')
+  // 仅在显式选择的大图标记处复用一张离屏画布。不要改变游戏分辨率或 CSS。
+  let sheet: HTMLCanvasElement | undefined
+  const png = (scale = 1) => {
+    let source = canvas
+    if (scale !== 1) {
+      if (
+        !Number.isInteger(scale) ||
+        scale < 2 ||
+        scale > 4 ||
+        canvas.width !== 768 ||
+        canvas.height !== 432
+      )
+        throw new Error('不支持的画面尺寸或倍数')
+      sheet ??= document.createElement('canvas')
+      if (sheet.width !== canvas.width * scale) {
+        sheet.width = canvas.width * scale
+        sheet.height = canvas.height * scale
+      }
+      const ctx = sheet.getContext('2d')
+      if (!ctx) throw new Error('无法创建大图画布')
+      ctx.globalCompositeOperation = 'copy'
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(canvas, 0, 0, sheet.width, sheet.height)
+      source = sheet
+    }
+    const data = source.toDataURL('image/png')
     if (!data.startsWith('data:image/png;base64,')) throw new Error('画布不可读取')
     return data.slice(22)
   }

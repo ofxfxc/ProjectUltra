@@ -2,6 +2,7 @@
 import { readFile, writeFile, mkdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { walk, digest } from './runner.mjs'
+import { checkStills, makeStills } from './stills.mjs'
 import { encode } from './movie.mjs'
 import { album, tables } from './report.ts'
 const json = (data) => JSON.stringify(data, null, 2) + '\n'
@@ -12,15 +13,17 @@ export async function record(
   html,
   plan,
   root,
-  { progress, movie: film = false, profile = false, pace = false, peaks, limitUs } = {},
+  { progress, movie: film = false, profile = false, pace = false, peaks, limitUs, shotScale } = {},
 ) {
   if (peaks !== undefined && (!Number.isInteger(peaks) || peaks < 1 || peaks > 24))
     throw Error('--peaks 需要 1 至 24 的整数')
   const cadence = pace ? { gapUs: [], boundaries: [] } : undefined
   const timings = pace || profile || peaks || limitUs !== undefined ? [] : undefined
+  checkStills(shotScale, plan, timings)
   if (timings && film) throw Error('请分两次运行录像与性能采样')
   await mkdir(root, { recursive: true, mode: 0o700 })
   const dir = await mkdtemp(join(root, 'tour-'))
+  const prints = makeStills(dir, shotScale)
   const inventory = []
   const add = async (rel, bytes) => {
     await writeFile(join(dir, rel), bytes, { flag: 'wx', mode: 0o600 })
@@ -35,7 +38,11 @@ export async function record(
       movie,
       timings,
       cadence,
-      onImage: (s, raw) => add('screens/' + s.file, raw),
+      shotScale,
+      async onImage(s, raw, large) {
+        await add('screens/' + s.file, raw)
+        if (large) await prints.put(s, large, digest(large))
+      },
     })
     if (run.movie) inventory.push(run.movie.sha256 + '  play.mp4')
     const { index, events } = tables(run)
@@ -55,11 +62,12 @@ export async function record(
       }
     }
     await add('index.html', album(run, style, run.locale, !!timings))
+    await prints?.publish(run, inventory, add)
     await add('SHA256SUMS', inventory.sort().join('\n') + '\n')
     return { dir, run, ...(timings && { summary, stills }), ...(intervals && { intervals }) }
   } catch (e) {
     throw new Error('· ' + dir + ' · ' + e.message, { cause: e })
   } finally {
-    await movie?.dispose()
+    await Promise.all([movie?.dispose(), prints?.dispose()])
   }
 }

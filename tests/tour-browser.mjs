@@ -1,6 +1,7 @@
 /** @file 使用打包后的玩家页，让真实插件通过路线检查；失败时核对截图和停止时刻。 */
 import assert from 'node:assert/strict'
 import { compareBrowser } from './tour-compare-browser.mjs'
+import { stillsBrowser } from './tour-stills-browser.mjs'
 import { profileBrowser } from './tour-timings-browser.mjs'
 import { recorderBrowser } from './tour-desk-browser.mjs'
 import { installMixer } from '../tools/tour/mixer.ts'
@@ -32,6 +33,7 @@ export async function tourBrowser(browser, packed) {
   for (const [shot, sum] of images) assert.equal(shot.sha256, sum)
   const locked = { ...plan, sha256: run.html }
   await recorderBrowser(browser, packed, locked, run)
+  await stillsBrowser(browser, packed, locked, run)
   await profileBrowser(browser, packed, locked, run)
   await compareBrowser(browser)
   // 即使机器上没有外部编码器，仍可复验每帧的原图和真实 Web Audio 输出。

@@ -82,6 +82,22 @@ npm run tour -- --html=game.html --route=route.json --out=dist/inspection --movi
 
 每次生成新的 `tour-…` 目录，终端会打印相册入口。只需要图册时用第一条命令。生成 `play.mp4` 时，另需本机的 `ffmpeg` 可执行文件，支持 libx264 和 AAC。画面按最近邻放大到 1536 × 864，以每秒 60 帧编码。内置 Web Audio 音频图在离线时钟上另行渲染，无需录音权限。外部媒体、硬件输入、依赖实时网络或自定义音频工作线程的插件可能无法复现。先检查短片的音量和同步。
 
+### 取出可复查的商店截图
+
+使用当前分支的命令行工具。选择不透露结局的游玩过程，在希望展示的帧加 `shot`，然后运行以下命令。只在明确传入参数时导出额外文件。
+
+```sh
+npm run tour -- --html=game.html --route=route.json --out=dist/inspection --shot-scale=3
+```
+
+`screens/` 仍然是 768 × 432 原图。上述命令从**同一个游戏画布、同一帧**以最近邻另存 2304 × 1296 的 PNG。每个原始像素对应 3 × 3 个同色像素。也可以用 2 倍（1536 × 864）或 4 倍（3072 × 1728）。保持 16:9，不补画、不拉伸、不叠加说明文字。整条路线成功后才会出现 `stills-3x/` 和 `stills.json`。在后者里核对语言、游戏摘要、步号、帧号和两份图片的 SHA-256。失败时查 `walk.json` 和原图。可与 `--movie` 同用，性能采样请另跑。
+
+[Steam 截图规范](https://partner.steamgames.com/doc/store/assets/standard?l=schinese)要求至少五张实机画面、最低 1920 × 1080。用 3 或 4 倍，筛掉标题、普通菜单、未打完的台词和剧透。逐张检查物料授权和年龄适宜性。按实际语言分别重演，按需给选中的副本命名为 `pier_english.png`、`pier_schinese.png`、`pier_japanese.png`。提交前再看平台最新规定。截图、宣传图和[预告片](https://partner.steamgames.com/doc/store/trailer?l=schinese)的尺寸要求不同。
+
+### 留出不同语言的阅读时间
+
+有些对白按字数显示。英文和日文的敌人说完话时，同一条输入可能已经在中文里躲完第一颗子弹。把固定的等待改为 `{"until":{"stage":"wave"},"limit":360}`，下一步再移动。这样会在首次观测到弹幕时结束等待，六秒后仍未出现就报告差异。换语言后要再次核对每张画面和后续分支。
+
 通常从简短的几步开始。下面表示先停 125 帧，然后按 Z 一帧，松开后最多等待 150 帧。检测到对白就核对房间并截图。
 
 ```json
