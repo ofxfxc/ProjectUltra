@@ -18,9 +18,14 @@ const segmenter =
     : undefined
 const token =
   /(\{(?:wait:[0-9]+(?:\.[0-9]+)?|speed:[0-9]+|voice:(?:[0-9]+|off)|color:#[0-9a-fA-F]{6}|face:[\w.-]{1,64}|(?:wave|shake):[0-9]+|reset)\})/
+/** @brief 去掉逐字器实际消耗的标记，保留插值变量、未知标记和原换行。不会执行插值。 */
+export function plainSpeech(text: string) {
+  return text.replace(new RegExp(token, 'g'), '')
+}
+
 /** @brief 发布前检查对白是否含未识别的花括号标记。与逐字播放共用标记语法。 */
 export function validSpeechMarkup(text: string) {
-  return !/[{}]/.test(text.replace(new RegExp(token, 'g'), ''))
+  return !/[{}]/.test(plainSpeech(text))
 }
 
 const audible = /[\p{L}\p{N}]/u

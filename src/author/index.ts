@@ -11,6 +11,7 @@ import {
   type Catalog,
   type MemberRef,
 } from '../engine/index.ts'
+export { transcript, type TranscriptEntry } from './transcript.ts'
 export { checkCatalogs } from './catalogs.ts'
 
 /** @brief 校验开关。不要求自定义宿主使用标准界面或提供所有语言。 */
