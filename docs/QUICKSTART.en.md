@@ -4,7 +4,7 @@
 
 **ProjectUltra is an open-source TypeScript engine and visual editor for pixel RPGs.** Build a DELTARUNE-style fan game or an original adventure. Connect choices on the map to party commands, real-time bullet patterns and the people who return after a fight. Export a single HTML file with artwork, fonts and sound for offline play.
 
-[Play *A Stitch Short*](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [Edit a story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [MIT license](../LICENSE)
+[Interactive introduction](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) · [Play *A Stitch Short*](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [Edit a story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [MIT license](../LICENSE)
 
 **On a phone** the D-pad stays in a cross in both orientations. To use a joystick, open **Settings → Touch movement**. During an editor playtest or in games without a title screen, use the selector above C, X and Z. Drag to move, lift to stop and use a second finger for actions.
 

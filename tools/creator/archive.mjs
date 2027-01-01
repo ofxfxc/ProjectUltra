@@ -60,6 +60,7 @@ export async function assemble(stage, version, commit) {
     ['-debug', 'Tools/Debug'],
     ['-workshop', 'Tools/Workshop'],
     ['-maker', 'Tools/Maker'],
+    ['-Intro', 'Intro'],
     ['-Recorder', 'Tools/Recorder'],
     ['-Recorder-Stitch', 'Tools/Recorder-Stitch'],
     ['-Planner', 'Tools/Planner'],

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="ProjectUltra 开源 TypeScript 像素 RPG 引擎与可视化编辑器。含可离线游玩的示例《少了一寸的影子》和一幕剧场。"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>ProjectUltra · 开源 TypeScript 像素 RPG 引擎</title>
+    <link rel="stylesheet" href="intro.css" />
+    <noscript>
+      <style>
+        .actions,
+        main,
+        .top aside {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <section class="hero">
+      <div class="scene" aria-hidden="true"></div>
+      <header class="top wrapper">
+        <a class="release" href="__REPO__/releases/tag/__TAG__" target="_blank" rel="noopener">
+          <span class="star"></span>
+          __TAG__
+          <span class="minor">· MIT</span>
+        </a>
+        <aside>
+          <nav class="langs">
+            <button lang="zh-CN" data-lang="zh-CN">中文</button>
+            <button lang="en" data-lang="en">EN</button>
+            <button lang="ja" data-lang="ja">日本語</button>
+          </nav>
+          <a class="gh" href="__REPO__" target="_blank" rel="noopener">GitHub ↗</a>
+        </aside>
+      </header>
+      <div class="mainPitch wrapper">
+        <!-- prettier-ignore -->
+        <h1>Project<span>Ultra</span></h1>
+        <h2 data-t="subtitle">开源 TypeScript 像素 RPG 引擎</h2>
+        <p data-t="description">
+          用「一幕剧场」搭建地图、写分支对白、编排小队战斗和弹幕。写好故事，导出一个 HTML
+          文件，离线也能玩。
+        </p>
+        <noscript>
+          <p>
+            请在浏览器中启用 JavaScript 以离线试玩。
+            <a style="text-decoration: underline" href="__REPO__">GitHub ↗</a>
+          </p>
+        </noscript>
+        <div class="actions">
+          <button class="btn primary" data-open="game">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor" d="M4 2h3v2h3v2h3v2h3v4h-3v2h-3v2H7v2H4z" />
+            </svg>
+            <span data-t="play"></span>
+          </button>
+          <button class="btn" data-open="maker">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M2 14h2v-2h2v-2h2V8h2V6h2V4l4 4h-2v2h-2v2h-2v2H8v2H6v2H2zM14 3l2-2 3 3-2 2z"
+              />
+            </svg>
+            <span data-t="edit"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <main class="wrapper">
+      <section class="demo block">
+        <article>
+          <div class="eyebrow" data-t="sample"></div>
+          <h2 id="hook" data-t="scene"></h2>
+          <p class="lead" data-t="intro"></p>
+          <div class="tabs" role="group" aria-labelledby="hook">
+            <button data-tab="thread"></button>
+            <button data-tab="bridge"></button>
+            <button data-tab="battle"></button>
+          </div>
+          <div class="example" aria-live="polite">
+            <h3></h3>
+            <p></p>
+            <p></p>
+          </div>
+        </article>
+        <figure><img alt="" width="768" height="432" style="height: auto" /></figure>
+      </section>
+      <section class="help">
+        <h2 data-t="help"></h2>
+        <p data-t="mobile"></p>
+        <p data-t="desktop"></p>
+      </section>
+      <section class="resources block">
+        <div>
+          <h2 data-t="keep"></h2>
+          <p data-t="keepText"></p>
+          <div class="links">
+            <button data-download="game">
+              ↓
+              <span data-t="keepPlayer"></span>
+            </button>
+            <button data-download="maker">
+              ↓
+              <span data-t="keepMaker"></span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <h2 data-t="learn"></h2>
+          <p data-t="external"></p>
+          <div class="links">
+            <a href="__RELEASE__-AStitchShort.zip" target="_blank" rel="noopener">
+              <span data-t="src"></span>
+              ↗
+            </a>
+            <a id="guide" href="__REPO__/blob/__TAG__/docs/AUTHORING.md" target="_blank" rel="noopener">
+              <span data-t="docs"></span>
+              ↗
+            </a>
+            <a href="__RELEASE__-CreatorKit.zip" target="_blank" rel="noopener">
+              <span data-t="kit"></span>
+              ↗
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrapper">
+      <span>
+        © ProjectUltra contributors ·
+        <a href="__REPO__/blob/__TAG__/LICENSE" target="_blank" rel="noopener">MIT</a>
+      </span>
+      <a href="__REPO__" target="_blank" rel="noopener">github.com/ofxfxc/ProjectUltra</a>
+    </footer>
+    <dialog aria-labelledby="current">
+      <div class="bar">
+        <button id="back">
+          ‹
+          <span data-t="back"></span>
+        </button>
+        <strong id="current"></strong>
+        <button id="save">
+          ↓
+          <span></span>
+        </button>
+      </div>
+    </dialog>
+    <!-- ASSETS -->
+    <!-- CLIENT -->
+  </body>
+</html>

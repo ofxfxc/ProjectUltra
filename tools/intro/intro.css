@@ -1,0 +1,4 @@
+/* @file 导览样式入口。顺序从通用版面到小屏覆盖。 */
+@import './cover.css';
+@import './guide.css';
+@import './mobile.css';

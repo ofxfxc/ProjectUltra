@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { checkIntro } from './intro-browser.mjs'
 import { makerTouch } from './pad-browser.mjs'
 import { checkStrokes } from './stroke-browser.mjs'
 import { authorChart, playChart } from './chart-browser.mjs'
@@ -464,6 +465,7 @@ try {
   const browser = await openChrome()
   try {
     const page = await browser.newPage({ hasTouch: true, viewport: { width: 1340, height: 920 } })
+    await checkIntro(browser, html)
     await makerTouch(browser, html)
     await studio(page, html, tmp)
     await draftRecovery(browser, html)

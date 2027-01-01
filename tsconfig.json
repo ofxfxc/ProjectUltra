@@ -20,6 +20,7 @@
     "tools/artwork/**/*.ts",
     "tools/tour/**/*.ts",
     "tools/launch/**/*.ts",
+    "tools/intro/**/*.ts",
     "tools/records/**/*.ts"
   ]
 }

@@ -1,0 +1,255 @@
+/* @file 窄屏改用单栏，手机横屏将试玩键留在第一屏。 */
+@media (max-width: 1000px) {
+  .demo {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .demo h2 {
+    font-size: 32px;
+  }
+  .demo .lead {
+    margin: 8px 0;
+  }
+  .tabs {
+    margin-top: 14px;
+  }
+  .help {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+  }
+  .help h2 {
+    grid-column: 1/-1;
+  }
+  .mainPitch p {
+    width: 50%;
+  }
+  .scene {
+    background-position: 70% center;
+  }
+  .scene:before {
+    background:
+      linear-gradient(90deg, #090817f7 4%, #090817e3 30%, #0908179a 53%, transparent 70%),
+      linear-gradient(180deg, #090817bf, transparent 27%);
+  }
+  .btn {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --rail: 90%;
+  }
+  .top {
+    gap: 7px;
+    padding-block: 10px;
+  }
+  .release {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .release .star {
+    height: 17px;
+    width: 17px;
+  }
+  .top aside,
+  .langs {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .gh {
+    display: none;
+  }
+  .mainPitch {
+    padding-top: 28px;
+    padding-bottom: clamp(182px, 48vw, 305px);
+  }
+  .scene {
+    width: 100%;
+    height: 64vw;
+    background-size: cover;
+    background-position: right bottom;
+  }
+  .scene:before {
+    background: linear-gradient(180deg, #090817 0%, #090817bb 15%, transparent 46%);
+  }
+  .mainPitch h1 {
+    font-size: clamp(42px, 13.4vw, 77px);
+  }
+  .mainPitch h2,
+  .mainPitch p {
+    max-width: 100%;
+    width: auto;
+  }
+  .mainPitch h2 {
+    margin-top: 10px;
+    font-size: clamp(18px, 4.9vw, 26px);
+  }
+  .mainPitch p {
+    font-size: 16px;
+    margin-top: 12px;
+  }
+  .btn {
+    font-size: 15px;
+    gap: 6px;
+    min-height: 46px;
+    flex: 1 0 auto;
+    padding: 9px 10px;
+  }
+  .actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .help,
+  .resources {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  .resources {
+    gap: 32px;
+  }
+  .links {
+    gap: 4px 16px;
+  }
+  .resources p {
+    margin-bottom: 8px;
+  }
+  h3 {
+    font-size: 19px;
+  }
+  .demo h2 {
+    font-size: clamp(25px, 6vw, 31px);
+  }
+  .bar {
+    padding-inline: 12px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .bar strong {
+    display: none;
+  }
+  .tabs button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 430px) {
+  .minor {
+    display: none;
+  }
+}
+@media (max-height: 410px) {
+  .bar,
+  .bar button {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 545px) {
+  .top {
+    padding-block: 5px;
+    gap: 9px;
+  }
+  .gh {
+    display: none;
+  }
+  .release,
+  .top aside,
+  .langs {
+    font-size: 13px;
+    gap: 13px;
+  }
+  .scene {
+    height: 100%;
+    background-size: cover;
+    background-position: 80% 57%;
+  }
+  .scene:before {
+    background:
+      linear-gradient(90deg, #090817 0%, #090817ef 29%, #090817ad 52%, transparent 72%),
+      linear-gradient(180deg, #090817e0, transparent 27%);
+  }
+  .mainPitch {
+    padding-block: clamp(9px, 4vh, 24px) clamp(26px, 12vh, 65px);
+  }
+  .mainPitch h1 {
+    font-size: clamp(36px, min(8vw, 15vh), 68px);
+  }
+  .mainPitch h2,
+  html:lang(ja) .mainPitch h2 {
+    margin-top: 8px;
+    max-width: 58%;
+    font-size: clamp(16px, 2.24vw, 23px);
+    line-height: 1.28;
+  }
+  .mainPitch p {
+    margin-top: 12px;
+    font-size: clamp(14px, 1.8vw, 17px);
+    line-height: 1.55;
+    width: 54%;
+  }
+  .actions {
+    margin-top: 17px;
+    gap: 10px;
+  }
+  .btn {
+    flex: 0 0 auto;
+    gap: 7px;
+    min-height: 44px;
+    padding: 7px 14px;
+    font-size: 15px;
+  }
+  .btn svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .top {
+    padding-block: 2px;
+  }
+  .mainPitch {
+    padding-block: 7px 27px;
+  }
+  .mainPitch p {
+    width: 60%;
+    margin-top: 9px;
+    line-height: 1.43;
+  }
+  .actions {
+    margin-top: 12px;
+  }
+  .btn {
+    padding: 5px 12px;
+    min-height: 42px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 303px) {
+  .mainPitch p {
+    margin-top: 5px;
+    line-height: 1.37;
+    font-size: 13px;
+    width: 74%;
+  }
+  .mainPitch h1 {
+    font-size: 34px;
+  }
+  .mainPitch h2,
+  html:lang(ja) .mainPitch h2 {
+    max-width: 75%;
+    font-size: 15px;
+    margin-top: 5px;
+  }
+  .actions {
+    margin-top: 9px;
+  }
+  .mainPitch {
+    padding-block: 3px 24px;
+  }
+}

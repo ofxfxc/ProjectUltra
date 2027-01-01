@@ -6,6 +6,8 @@
 
 [English](docs/QUICKSTART.en.md) · [日本語](docs/QUICKSTART.ja.md) · [项目简介与配图](docs/ABOUT.md) · [下载发行版](https://github.com/ofxfxc/ProjectUltra/releases) · [参与开发](CONTRIBUTING.md) · [操作与路线](docs/PLAY.md) · [一幕剧场](docs/MAKER.md) · [平台接入](docs/HOSTED.md) · [创作手册](docs/AUTHORING.md) · [API](docs/API.md)
 
+**[下载三语互动介绍](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html)**　一个 HTML 文件，内含《少了一寸的影子》和「一幕剧场」。可以离线试玩、打开编辑器，也可以把它们分别保存。给朋友看项目，发这一份就够了。
+
 ## 从这里开始
 
 | 想做什么 | 第一步 |

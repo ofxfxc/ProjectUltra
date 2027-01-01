@@ -4,7 +4,7 @@
 
 **ProjectUltra は、ドット絵の RPG を作るためのオープンソースの TypeScript エンジンです。** ビジュアルエディターを使って、『DELTARUNE』風のファンゲームやオリジナル作品を作れます。街での会話によって、仲間のコマンドや敵の弾幕、戦いの後に出会う人を変えられます。画像やフォント、音声も含め、オフラインで遊べる HTML ファイルをひとつ書き出せます。
 
-[短編を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [エディターを使う](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [MIT ライセンス](../LICENSE)
+[体験版付きの紹介ページ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Intro.html) · [短編を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [エディターを使う](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [MIT ライセンス](../LICENSE)
 
 **スマートフォンでは**、縦画面でも横画面でも初期設定は十字キーです。「せってい → タッチ移動」でスティックに切り替えられます。エディターの試遊中やタイトル画面のない作品では、C・X・Z ボタンの上で選べます。片手で移動しながら、もう片方の手で操作できます。
 
