@@ -26,6 +26,19 @@
 
 [官方 DELTARUNE 政策](https://deltarune.com/help/#policy)主要列周边和音乐使用条件。这里没有找到覆盖收费同人游戏或开源素材再分发的普遍许可。官方帮助页上的 Fangamer 邮箱标注为技术支持，只宜先询问正确的授权联系人。对角色、标志、图像、剧情、程序、曲谱、录音、字幕或原声音效的权利要分别确认。不要用原作名称或近似图标暗示官方关系。独立创作也应检查整体表达和商标混淆风险。
 
+### 四个研究项目的声明
+
+下表按[查阅版本](RESEARCH.md)核对。链接固定到对应提交。四份参考项目均位于本仓库外，不参与 ProjectUltra 构建。条款只适用于许可人有权许可的部分。
+
+| 项目与原文 | 该版本的声明 | 考虑引入时先做什么 |
+| --- | --- | --- |
+| [KristalTeam/Kristal](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/LICENSE) | BSD 3-Clause，署名 SylviBlossom | 源码保留版权、条件与免责声明，二进制在文档或其他随附材料保留这些内容。未经书面许可，不以作者或贡献者名义背书 |
+| [Animeliqite/DELTARUNE-Battle-Engine](https://github.com/Animeliqite/DELTARUNE-Battle-Engine/blob/cd511b6f19dee3cc2e92c722ebcb169546d4eb3a/LICENSE) | MIT，版权行写作 Animelici | 软件副本或实质部分保留版权与许可声明。对字体、图像、声音及其他外部组件另查来源 |
+| [DanOlson/deltarune-engine](https://github.com/DanOlson/deltarune-engine/blob/ea3e138a21dce587232b0427377e6406d06c709d/README.md) | 根目录未见许可证，说明页称从上项分叉 | 把相同部分追溯到确有许可的上游，再逐项核实新增内容。仅凭分叉关系不能确定全部版本的权利 |
+| [ThatsYar/Deltarune-Source-Code](https://github.com/ThatsYar/Deltarune-Source-Code/blob/1ae796462476a92c07b63f48ff02e06baf1fda31/README.md) | 根目录未见许可证，说明页自述文件来自反编译，并提示版权风险 | 不把这份上传记录当作许可。涉及原作表达、程序和素材，向有授权权利的主体确认 |
+
+向权利人列出具体文件、改动、地区、语言、平台、收费方式和期限。分别确认成品内使用、商店宣传、可拆解的编辑器范例、公开源码，以及其他开发者修改后继续发布的权限。留存完整签署文件和授权链。没有回复时，先使用自己的内容。
+
 ## 申请中国大陆软件著作权登记
 
 [计算机软件保护条例](https://www.gov.cn/gongbao/content/2013/content_2339471.htm)第六条、第十四条说明，软件著作权自开发完成之日起产生，保护不延及开发用的思想、处理过程、操作方法和数学概念等。登记有助于证明事实。它不能让某人垄断擦弹、回合制、事件驱动等抽象机制。[著作权法](https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html)另规定了合作、职务、委托创作、改编和许可。受委托创作的合同如果没有明确约定，委托方不能仅凭付款推定自己取得全部著作权。
