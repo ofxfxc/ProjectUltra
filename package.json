@@ -25,6 +25,7 @@
     "bundle": "node tools/build.mjs",
     "build": "npm run check && npm run validate && npm run maker && node tools/build.mjs",
     "docs": "node tools/docs.mjs",
+    "tour": "node tools/tour.mjs",
     "records": "node tools/records.mjs",
     "records:us": "node tools/records/us.mjs",
     "check:guides": "node tools/guides.mjs",

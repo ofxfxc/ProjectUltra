@@ -1,0 +1,52 @@
+{
+  "format": "ultra.tour/1",
+  "locale": "zh-CN",
+  "title": "少了一寸的影子 · 开场核对",
+  "steps": [
+    {
+      "chapter": "伞下的人",
+      "frames": 125,
+      "expect": {
+        "activity": "title",
+        "focus": "new"
+      },
+      "shot": "标题画面",
+      "note": "右边是撑着伞的一寸。确认选项位于作品名下方，与角色保持距离。"
+    },
+    {
+      "keys": ["Down"]
+    },
+    {
+      "frames": 12,
+      "expect": {
+        "focus": "continue"
+      },
+      "shot": "继续旅程"
+    },
+    {
+      "keys": ["Up"]
+    },
+    {
+      "chapter": "灯芯裁缝铺",
+      "keys": ["Z"]
+    },
+    {
+      "until": {
+        "stage": "dialogue"
+      },
+      "limit": 150,
+      "expect": {
+        "room": "pier"
+      }
+    },
+    {
+      "frames": 94,
+      "shot": "铃的第一句话",
+      "note": "检查姓名、字宽、换行和头像位置。",
+      "expect": {
+        "state": "dialogue",
+        "line": "1"
+      }
+    }
+  ]
+}
