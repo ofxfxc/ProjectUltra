@@ -1,6 +1,35 @@
 /** @file 网页发行和本地核对包的界面与说明。 */
 import { languages, type Locale } from '../project/draft.ts'
 export const publishWords = {
+  'release.profile': ['作品信息与署名', 'Game details & credits', '作品情報とクレジット'],
+  'release.public': [
+    '选填。下列文字会公开，含在游戏、工程和发行包内。请勿填写真实证件、私人联系方式或合同。',
+    'Optional. These fields are public in the game, project and export files. Keep identity documents, private contacts and contracts out.',
+    '任意。入力した内容はゲーム・プロジェクト・配布物に含まれます。身分証、個人の連絡先、契約内容は入力しないでください。',
+  ],
+  'release.slug': ['工程短名', 'Project slug', 'プロジェクト名（英数字）'],
+  'release.badSlug': [
+    '短名使用小写字母、数字，词间可加一个短横线。',
+    'Use lowercase letters and digits with single hyphens between words.',
+    '半角小文字と数字を使い、単語の間はハイフン一つでつなぎます。',
+  ],
+  'release.badVersion': [
+    '请填写如 1.2.0 或 1.2.0-rc.1 的版本号。',
+    'Enter a version such as 1.2.0 or 1.2.0-rc.1.',
+    '1.2.0 または 1.2.0-rc.1 の形式で入力してください。',
+  ],
+  'release.byline': ['公开署名或团队', 'Public credit or team', '公開する名義・チーム名'],
+  'release.notice': ['声明、许可与鸣谢', 'Notices, terms & thanks', '権利表記・利用条件・謝辞'],
+  'release.badText': [
+    '请移除控制字符，检查署名和声明的长度。',
+    'Remove control characters and check the length of the credit and notice.',
+    '制御文字や文字数を確認してください。',
+  ],
+  'release.scopeNote': [
+    '短名和版本只改工程包的信息，存档编号保持不变。MIT 适用于 ProjectUltra 引擎和模板。请自行确认游戏内容的权利。',
+    'The package name and version leave saved games intact. MIT covers ProjectUltra and its templates. Check rights for game content separately.',
+    '名前とバージョンを変えてもセーブ ID は変わりません。MIT は ProjectUltra と雛形に適用されます。作品の権利は別途ご確認ください。',
+  ],
   'release.version': ['游戏版本', 'Game version', 'ゲームのバージョン'],
   'release.more': ['网页发行与权属核对', 'Web distribution & rights', 'Web 公開と権利確認'],
   'release.web': ['网页上传包 ZIP', 'Web upload ZIP', 'Web 公開用 ZIP'],

@@ -1419,6 +1419,42 @@
         <input type="file" multiple hidden accept=".js,.mjs" id="modules-file" />
         <div id="modules-error" role="alert" hidden></div>
       </details>
+      <details id="imprint">
+        <summary data-t="release.profile"></summary>
+        <small data-t="release.public"></small>
+        <div class="imprint-row">
+          <label>
+            <span data-t="release.slug"></span>
+            <input
+              id="release-slug"
+              spellcheck="false"
+              placeholder="my-game"
+              autocapitalize="none"
+              aria-describedby="imprint-alert"
+            />
+          </label>
+          <label>
+            <span data-t="release.version"></span>
+            <input
+              id="release-version"
+              placeholder="0.1.0"
+              spellcheck="false"
+              aria-describedby="imprint-alert"
+            />
+          </label>
+        </div>
+        <label>
+          <span data-t="release.byline"></span>
+          <input id="release-byline" autocomplete="off" aria-describedby="imprint-alert" />
+        </label>
+        <label>
+          <span data-t="release.notice"></span>
+          <textarea rows="3" id="release-notice" aria-describedby="imprint-alert"></textarea>
+        </label>
+        <small id="imprint-alert" hidden role="alert"></small>
+        <output id="imprint-result"></output>
+        <small data-t="release.scopeNote"></small>
+      </details>
       <details id="release-tools">
         <summary data-t="release.more"></summary>
         <small data-t="release.warning"></small>

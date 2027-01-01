@@ -32,6 +32,7 @@ import { checkShotFit } from './shot-fit-browser.mjs'
 import { checkBackdrop } from './backdrop-browser.mjs'
 import { authorCrew, playCrew } from './crew-browser.mjs'
 import { authorCargo } from './cargo-browser.mjs'
+import { identity } from './identity-browser.mjs'
 import { publish } from './publishing-browser.mjs'
 import { authorStore, playStore } from './shop-browser.mjs'
 import { authorSupplies, playSupplies } from './supplies-browser.mjs'
@@ -436,6 +437,9 @@ async function studio(page, html, root) {
   assert.equal(publicPage.html, keeper.html)
   await playStore(page.context().browser(), publicPage.html)
   await authorCargo(page)
+  await page.click('#stitch-open')
+  await identity(page)
+  await page.click('#sample-back')
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
   console.log('PASS 三语创作、保存恢复、连续笔画、逐帧接手、七种预设、草稿与发行导入')

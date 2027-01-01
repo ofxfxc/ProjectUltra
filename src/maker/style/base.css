@@ -714,19 +714,46 @@ dialog small {
   padding: 9px 0;
   border-block: 1px solid #3b354d;
 }
+#imprint,
 #release-tools {
   padding-block: 9px;
   border-bottom: 1px solid var(--edge);
 }
+#imprint > small,
 #release-tools > small {
   margin-top: 6px;
   line-height: 1.6;
 }
+#imprint summary,
 #release-tools summary,
 #modules summary {
   cursor: pointer;
   color: var(--a);
   padding: 4px 0;
+}
+.imprint-row {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+}
+#imprint label {
+  margin-top: 10px;
+  min-width: 0;
+}
+#imprint-result {
+  display: block;
+  margin-top: 8px;
+  font:
+    14px ui-monospace,
+    monospace;
+  color: var(--b);
+  overflow-wrap: anywhere;
+}
+#imprint-alert {
+  color: #ffbaa2;
+}
+#imprint [aria-invalid='true'] {
+  border-color: #ffbaa2;
 }
 #modules-count {
   color: var(--b);
