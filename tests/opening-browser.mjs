@@ -39,8 +39,7 @@ export async function authorOpening(p) {
 }
 
 /** @brief 页面级存档可跨重开，但每次测试使用独立的浏览器上下文。 */
-export async function playOpening(browser, html) {
-  const d = importFile(html)
+export async function playOpening(browser, html, d = importFile(html)) {
   assert.equal(d.opening.slots, 7)
   assert.equal(d.opening.side, 'right')
   assert.equal(d.opening.still, true)

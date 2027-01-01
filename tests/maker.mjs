@@ -398,12 +398,7 @@ async function studio(page, html, root) {
     assert.ok(lock.packages['node_modules/@esbuild/' + platform].integrity)
   assert.deepEqual(Buffer.from(entries['index.html']), file)
   assert.deepEqual(importFile(Buffer.from(entries['src/draft.json']).toString()), back)
-  for (const [name, data] of Object.entries(entries)) {
-    assert.ok(!name.includes('..') && /^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/i.test(name))
-    const path = join(root, name)
-    await mkdir(dirname(path), { recursive: true })
-    await writeFile(path, data)
-  }
+  await unpack(root, entries)
   await layouts(page)
   await authorRoster(page)
   await authorAtlas(page)
@@ -443,10 +438,20 @@ async function studio(page, html, root) {
   await authorOpening(page)
   const published = await identity(page)
   await playOpening(page.context().browser(), published.html)
+  await writeFile(join(root, 'opening.zip'), published.raw)
   await page.click('#sample-back')
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
   console.log('PASS 三语创作、保存恢复、连续笔画、逐帧接手、七种预设、草稿与发行导入')
+}
+
+async function unpack(root, entries) {
+  for (const [name, data] of Object.entries(entries)) {
+    assert.ok(!name.includes('..') && /^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/i.test(name))
+    const path = join(root, name)
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, data)
+  }
 }
 
 const tmp = await mkdtemp(join(tmpdir(), 'ultra-maker-test-'))
@@ -471,6 +476,20 @@ try {
   npm(['run', 'build'], tmp)
   await playStarter(game, undefined, false, true)
   console.log('PASS 浏览器导出的单页与重新编译的两波工程均已离线通关')
+  // 复用上面安装的同版本工具链，检查带有标题页和独立数据源的重编译结果。
+  const archive = unzipSync(await readFile(join(tmp, 'opening.zip')))
+  await unpack(tmp, archive)
+  npm(['run', 'build', '--', '--inline=gzip'], tmp)
+  const reader = await openChrome()
+  try {
+    await playOpening(
+      reader,
+      await readFile(game, 'utf8'),
+      importFile(Buffer.from(archive['src/draft.json']).toString()),
+    )
+  } finally {
+    await reader.close()
+  }
 } finally {
   await rm(tmp, { recursive: true, force: true })
 }
