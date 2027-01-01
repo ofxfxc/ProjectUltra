@@ -195,6 +195,8 @@ export interface BattleEvents {
   'menu:page': { battle: Encounter; previous?: MenuPage; current?: MenuPage }
   /** @brief 战斗光标移动到了另一个选项。 */
   'menu:focus': MenuSelection
+  /** @brief 按下菜单键查看光标当前选项。不会预留资源或提交指令。 */
+  'menu:inspect': MenuSelection
   /** @brief 返回上级或撤销上一名队员的行动之前。 */
   'menu:back': CommandContext & { stage: Stage }
   /** @brief 行动排入队列前。改写 command 后仍需通过目标和资源检查。 */

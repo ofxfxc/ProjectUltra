@@ -637,6 +637,24 @@ export class Encounter {
     return true
   }
 
+  /**
+   * @brief 查看当前指令、分支、目标或明细，包括禁用的选项。活动占用输入或菜单暂时消失时无效。
+   * @return 已派发且没有被取消。默认不改变光标和计划。
+   */
+  inspect() {
+    if (
+      this.scope.disposed ||
+      topActivity(this.events) ||
+      !['command', 'branch', 'target', 'detail'].includes(this.stage) ||
+      this.menu.suspend
+    )
+      return false
+    const option = this.options[this.cursor]
+    if (!option) return false
+    const selection = this.selection(this.cursor, option)
+    return !this.events.emit('menu:inspect', selection, selection.key).cancelled
+  }
+
   /** @brief 按显示顺序选择，键盘、指针、脚本共用一条事件路径。 */
   choose(index: number) {
     if (this.scope.disposed) return
@@ -909,6 +927,10 @@ export class Encounter {
       }
       if (pressed.has('back')) {
         this.back()
+        return
+      }
+      if (pressed.has('menu') && this.events.wants('menu:inspect')) {
+        this.inspect()
         return
       }
       const dir =
