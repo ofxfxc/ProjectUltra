@@ -437,6 +437,7 @@ async function studio(page, html, root) {
   assert.equal(publicPage.html, keeper.html)
   await playStore(page.context().browser(), publicPage.html)
   await authorCargo(page)
+  await page.click('[data-tab=story]')
   await page.click('#stitch-open')
   await identity(page)
   await page.click('#sample-back')
