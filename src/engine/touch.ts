@@ -20,6 +20,7 @@ export function touchPad(
   read: PadMapping,
   enabled: () => boolean,
   write: (id: number, x?: string, y?: string) => void,
+  end?: (id: number) => void,
 ) {
   const events = new AbortController()
   const { signal } = events
@@ -30,6 +31,13 @@ export function touchPad(
     if (!active.delete(id)) return
     write(id)
     if (pad.hasPointerCapture(id)) pad.releasePointerCapture(id)
+    try {
+      end?.(id)
+    } catch (error) {
+      // 自定义摇杆的外观代码异常也必须继续松开其他指针和设备。
+      if (typeof window.reportError === 'function') window.reportError(error)
+      else console.error(error)
+    }
   }
   function cancel() {
     for (const id of active) finish(id)
@@ -57,7 +65,7 @@ export function touchPad(
       throw error
     }
   }
-  // 窗口转向可能把十字键变成一排按钮。仅打断真正移动或变形的面板。
+  // 旋转屏幕或浏览器工具栏伸缩时，仅打断真正移动或变形的面板。
   window.addEventListener(
     'resize',
     () => {

@@ -227,9 +227,14 @@ export class Input {
    * @brief 绑定可同时控制两个动作的触控区域，允许多个指针和按钮并用。
    * @param pad 设置了 touch-action: none 的区域。同一元素重绑时会先松开原动作。
    * @param read 默认支持死区和斜向。可按面板尺寸、位置和设备类型自定动作名。
+   * @param end 每个指针结束时回收其可视状态。松手、失焦、取消、换绑和卸载均调用一次。
    * @returns 解除这一次绑定。重复调用和提前松开都不会影响其它设备。
    */
-  bindPad(pad: HTMLElement, read: PadMapping = padDirection): () => void {
+  bindPad(
+    pad: HTMLElement,
+    read: PadMapping = padDirection,
+    end?: (pointerId: number) => void,
+  ): () => void {
     if (this.listeners.signal.aborted) throw Error('输入设备已卸载')
     this.surfaces.get(pad)?.dispose()
     const key = 'touch:' + ++this.surfaceId + ':'
@@ -244,6 +249,7 @@ export class Input {
         if (y) this.hold(source + 'y', y, 'touch')
         else this.release(source + 'y')
       },
+      end,
     )
     this.surfaces.set(pad, binding)
     return () => {
