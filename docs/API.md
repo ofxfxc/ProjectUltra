@@ -21871,6 +21871,7 @@ export const playerMessages: {
         "files.busy": string;
         "files.unavailable": string;
         "files.download": string;
+        title: string;
         "title.new": string;
         "title.continue": string;
         "title.options": string;
@@ -22084,6 +22085,7 @@ export const playerMessages: {
         "files.busy": string;
         "files.unavailable": string;
         "files.download": string;
+        title: string;
         "title.new": string;
         "title.continue": string;
         "title.options": string;
@@ -22297,6 +22299,7 @@ export const playerMessages: {
         "files.busy": string;
         "files.unavailable": string;
         "files.download": string;
+        title: string;
         "title.new": string;
         "title.continue": string;
         "title.options": string;
