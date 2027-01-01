@@ -31,6 +31,7 @@ import type { DescriptionView } from './battle/description.ts'
 import type { ListView, HelperView } from './battle/entries.ts'
 import type { ViewSwitchPanel } from './space/switch.ts'
 import type { TargetCaptionView } from './battle/target-caption.ts'
+import type { GuideView } from './guide/paint.ts'
 import type { TargetBadgeView } from './battle/badges.ts'
 import type { PartyCardView } from './battle/cards.ts'
 import type { AimView } from './battle/aim.ts'
@@ -178,6 +179,7 @@ export const layers = {
   backdrop: new PaintLayer<BackdropView>('backdrop'),
   strike: new PaintLayer<StrikeView>('strike'),
   target: new PaintLayer<TargetView>('target'),
+  guide: new PaintLayer<GuideView>('guide'),
   targetCaption: new PaintLayer<TargetCaptionView>('targetCaption'),
   badge: new PaintLayer<TargetBadgeView>('badge'),
   stat: new PaintLayer<TargetStatView>('stat'),

@@ -1,8 +1,9 @@
 /** @file 菜单附加操作的命中与绘制共用一份几何。目标行和作者移动后的选项始终优先。 */
+import { dockHit } from '../guide/button.ts'
 import type { Encounter, MenuButton, Point, Rect } from '../../engine/index.ts'
 
 /** @brief 数字表示当前选项索引，字符串表示翻页或退回操作。 */
-export type MenuHit = number | 'previous' | 'next' | 'back'
+export type MenuHit = number | 'previous' | 'next' | 'back' | 'menu'
 type Tool = Rect & { action: Exclude<MenuHit, number>; label: string }
 
 export function targetTools(b: Encounter, button: MenuButton): Tool[] {
@@ -24,6 +25,7 @@ export function menuHit(b: Encounter, p: Point): MenuHit | undefined {
   if (index !== undefined) return index
   if (b.stage === 'target') {
     const first = b.buttons[0]
+    if (first?.table && dockHit(b, first, p)) return 'menu'
     if (first?.table)
       return targetTools(b, first).find(
         (t) => p.x >= t.x && p.x < t.x + t.w && p.y >= t.y && p.y < t.y + t.h,

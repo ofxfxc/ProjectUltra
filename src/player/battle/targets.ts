@@ -1,4 +1,5 @@
 /** @file 目标选择表。每行、每项属性与状态标记可独立替换。 */
+import { placeDock } from '../guide/button.ts'
 import { projectMeters } from './target-forecast.ts'
 import { targetLayout, type TargetColumn } from './target-geometry.ts'
 import { departureSeal, targetReadout, type MenuButton, type TargetReadout } from '../../engine/index.ts'
@@ -248,8 +249,14 @@ export function targetMessage(
   const controls = targetTools(b, button)
   for (const t of controls)
     text(c, t.label, t.x + 1, t.y + 9, 15, t.action === 'back' ? '#b7acc7' : '#ffcd6e', 'left', t.w - 2)
-  const offset = controls.length > 1 ? 170 : 82
-  const available = right - button.x - offset
+  let offset = controls.length > 1 ? 170 : 82
+  const inspect = placeDock(b, button, button.x + offset, right)
+  if (inspect) {
+    const r = inspect.rect
+    text(c, inspect.label, r.x + 1, r.y + 9, 15, '#79fff1', 'left', r.w - 2)
+    offset += r.w + 4
+  }
+  const available = Math.max(0, right - button.x - offset)
   if (b.message && fitLabel(c, b.message, available, 16).value !== b.message) return b.message
   if (b.message) {
     text(c, b.message, button.x + offset, button.y - 8, 16, '#ff746e', 'left', available)

@@ -4,6 +4,10 @@ import { drawActivity } from './activity.ts'
 export { present, drawActivity, type ActivityView } from './activity.ts'
 import { styles } from './styles.ts'
 import { Extensions } from './extensions.ts'
+export { targetGuide, openTargetGuide, type GuideOptions } from './guide/inspect.ts'
+export { guideLayout, guideHit, type GuideLayout, type GuideRow } from './guide/plan.ts'
+export { paintGuide, type GuideView } from './guide/paint.ts'
+export { targetGuideCard, type GuideEntry, type GuideCard } from './guide/contents.ts'
 export { storefront, shopkeepers } from './store/front.ts'
 export { paintStore } from './store/view.ts'
 export { nightCounter } from './store/counter.ts'
@@ -540,7 +544,7 @@ export class Player {
         if (b && b.options.length) {
           const slot = menuHit(b, p)
           if (typeof slot === 'number') b.choose(slot)
-          else if (slot === 'back') this.input.tap('back')
+          else if (slot === 'back' || slot === 'menu') this.input.tap(slot)
           else if (slot) b.turnPage(slot === 'previous' ? -1 : 1)
           return
         }
