@@ -49,7 +49,11 @@ function heading(v: TitleView) {
   put(accent, 2)
   put(color)
   const intro = panel.page === titlePages.start || panel.page === titlePages.menu
-  const line = intro ? v.subtitle : panel.page === titlePages.load ? game.i18n.t('title.choose') : ''
+  const line = intro
+    ? v.subtitle?.trim()
+    : panel.page === titlePages.load
+      ? game.i18n.t('title.choose')
+      : ''
   if (line)
     label(
       c,

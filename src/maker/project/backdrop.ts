@@ -107,8 +107,9 @@ export function readBackdrop(
     }),
   }
 }
-/** @brief 战斗与店面共用素材引用清单，裁剪资源、重命名和删除都查看同一清单。 */
+/** @brief 标题、战斗与店面共用素材引用清单，裁剪资源、重命名和删除都查看同一清单。 */
 export function* backdropRefs(d: Draft) {
+  if (d.opening?.art) yield d.opening.art
   for (const s of d.supplies?.shops ?? []) {
     const a = s.front?.art
     if (!a) continue

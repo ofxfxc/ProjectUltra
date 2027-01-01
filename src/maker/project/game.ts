@@ -47,6 +47,9 @@ export function makeGame(
         tag,
         {
           ...messages[tag],
+          ...(draft.opening?.subtitle
+            ? { 'opening.caption': draft.opening.subtitle[tag].trim() || ' ' }
+            : {}),
           pierSoothe: spellName(tag),
           ...lines,
           ...remarks(draft, tag),

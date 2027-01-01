@@ -1,4 +1,5 @@
 /** @file 小型冒险的可交换数据格式。所有数值为整数，播放时才转换为秒和弧度。 */
+import { readOpening, type Opening } from './opening.ts'
 import { readImprint, type Imprint } from './imprint.ts'
 import { readCrew } from './crew/read.ts'
 import type { Crew } from './crew/model.ts'
@@ -50,6 +51,7 @@ export interface Draft extends Role, Roster, Atlas {
   multilingual: boolean
   /** @brief 随游戏一同发布的作品署名、短名、版本与声明。 */
   imprint?: Imprint
+  opening?: Opening
   /** @brief A 至 P 的共享译名。改名不迁移关卡进度。 */
   channelNames?: ChannelNames
   lines: Record<Locale, Lines>
@@ -138,6 +140,7 @@ export function readDraft(value: unknown): Draft {
     waves: src.waves.map(readScore),
     ...readRoster(src, src.waves.length),
   }
+  if (src.opening !== undefined) draft.opening = readOpening(src.opening, draft.art)
   const lineups = readLineups(src.lineups, draft)
   if (lineups) draft.lineups = lineups
   checkSupplies(draft)

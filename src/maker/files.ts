@@ -303,6 +303,7 @@ export function publicDraft(d: Draft) {
     for (const tag of languages) {
       if (tag === d.locale) continue
       copy.lines[tag] = starterLines(tag)
+      if (copy.opening?.subtitle) copy.opening.subtitle[tag] = ''
       if (copy.supplies) for (const part of supplyPhrases(copy.supplies)) part.words[tag] = ''
       if (copy.crew) for (const part of crewPhrases(copy.crew)) part.words[tag] = ''
       for (const name of Object.values(copy.channelNames ?? {})) name[tag] = ''
