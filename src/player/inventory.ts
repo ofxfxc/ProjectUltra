@@ -134,9 +134,9 @@ export class Inventory {
       { ...selected, index, entry: current },
       () => this.page === selected.page,
       {
-        open: (page) => {
+        open: (page, key) => {
           this.stack.push({ page: selected.page, index: this.selected, key: this.key })
-          this.enter(game, page)
+          this.enter(game, page, 0, key)
         },
         back: () => this.back(game),
         close: () => this.close(game),

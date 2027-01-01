@@ -27,7 +27,8 @@ export interface PanelContext {
 
 /** @brief 仅在选择回调中生效的页面导航。回到上层时按稳定键找回原位置。 */
 export interface PanelControls extends PanelContext {
-  open: (page: `user:${string}`) => void
+  /** @brief 可在首次打开时按键定位，避免短暂聚焦错误的行。 */
+  open: (page: `user:${string}`, key?: string) => void
   close: () => void
   back: () => void
   notice: (text: Text) => void
@@ -167,11 +168,11 @@ export function invokeEntry(
     page,
     hero,
     item,
-    open(to) {
+    open(to, key) {
       check()
       if (typeof to !== 'string' || !/^user:.+/.test(to))
         throw new TypeError('自定义页面须以 user: 开头')
-      navigation.open(to)
+      navigation.open(to, key)
     },
     close() {
       check()

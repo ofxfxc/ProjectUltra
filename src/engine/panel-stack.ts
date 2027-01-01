@@ -171,7 +171,7 @@ export class PanelStack {
             if (!valid()) return 'stale'
             if (entry.disabled) return 'disabled'
             return invokeEntry({ ...this.context(f.page), index: into, entry }, valid, {
-              open: (p) => this.open(p),
+              open: (p, key) => this.open(p, key),
               back: () => this.back(),
               close: () => this.close(),
               notice: (t) => this.notice(t),
