@@ -1,6 +1,6 @@
 /** @file 所有控制都在本页处理。表单、组合键和输入法不会进入游戏按键记录。 */
 import { gameKey } from '../controls.ts'
-import type { Key, Button } from '../plan.ts'
+import { optionalKeys, type Key, type Button } from '../plan.ts'
 import type { Session } from './session.ts'
 import { btn, el, idle } from './view.ts'
 
@@ -11,6 +11,24 @@ interface Hooks {
 }
 
 export function bindInput({ active, drop, pause }: Hooks) {
+  const enabled = new Set<Key>()
+  const group = el<HTMLFieldSetElement>('extra-keys')
+  const choices = optionalKeys.map((k) => {
+    const entry = document.createElement('button')
+    entry.type = 'button'
+    entry.textContent = k
+    entry.dataset.code = k
+    entry.setAttribute('aria-pressed', 'false')
+    entry.onclick = () => {
+      if (!active() || active()?.live) return
+      if (enabled.has(k)) enabled.delete(k)
+      else enabled.add(k)
+      entry.setAttribute('aria-pressed', String(enabled.has(k)))
+      el('enabled').textContent = [...enabled].join(' ')
+    }
+    return entry
+  })
+  group.replaceChildren(...choices)
   const expanded = btn('touch')
   function toggle(open: boolean) {
     expanded.setAttribute('aria-expanded', String(open))
@@ -31,12 +49,12 @@ export function bindInput({ active, drop, pause }: Hooks) {
       return
     }
     if (!s.live) return
-    const key = gameKey(e)
+    const key = gameKey(e, enabled)
     if (!key) return
     if (
-      (key === 'Space' || key === 'Enter') &&
-      e.target instanceof HTMLButtonElement &&
-      e.target.matches(':focus-visible')
+      (key === 'Space' || key === 'Enter' || key === 'NumpadEnter') &&
+      e.target instanceof HTMLElement &&
+      e.target.matches('button:focus-visible,summary:focus-visible,a:focus-visible')
     )
       return
     e.preventDefault()
@@ -83,4 +101,11 @@ export function bindInput({ active, drop, pause }: Hooks) {
     const file = e.dataTransfer?.files[0]
     if (file && !active()?.live && idle()) drop(file)
   })
+  // 重播不改变录制者允许的按键集合。切换作品时清空，外部文件不能启用更多位置。
+  return () => {
+    enabled.clear()
+    el('enabled').textContent = ''
+    el<HTMLDetailsElement>('positions').open = false
+    for (const entry of choices) entry.setAttribute('aria-pressed', 'false')
+  }
 }

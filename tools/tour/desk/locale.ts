@@ -99,6 +99,12 @@ const message = {
   store: ['存档', 'Save', 'セーブ'],
   load: ['读档', 'Load', 'ロード'],
   menu: ['主菜单', 'Main menu', 'メニュー'],
+  positions: ['额外录制的按键', 'Extra keys to record', '追加で記録するキー'],
+  positionsHelp: [
+    '改过键时，暂停后只选实际使用的位置。所选按键会写入路线文件。换游戏后清空，导入路线不会自动勾选。',
+    'Pause to choose only the keys needed for custom bindings. Their presses will appear in the shared route. Opening a game clears this list. Importing a route never enables keys.',
+    'キーを変更した場合、停止中に必要な分だけ選びます。押したキーは共有するルートに残ります。ゲームを開くと解除され、ルートの読込では追加されません。',
+  ],
   touch: ['触屏按键', 'Touch keys', 'タッチキー'],
   pad: [
     '录制时可直接用方向键、Z、X 和 C。无声时点一下画面。',

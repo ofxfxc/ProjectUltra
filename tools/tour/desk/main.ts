@@ -125,6 +125,7 @@ async function open(file: File, routes: Tour[] = []) {
   if (!(await leave())) return
   const next = await prepare(source, selector('lang').value)
   replace(next)
+  resetPositions()
   keep()
   examples = routes
   el('examples').hidden = !routes.length
@@ -280,7 +281,7 @@ btn('book').onclick = () =>
     dirty = false
     show('done')
   })
-bindInput({
+const resetPositions = bindInput({
   active: () => session,
   pause,
   drop: (f) => void action(() => (session && /\.json$/i.test(f.name) ? load(f) : open(f))),

@@ -80,9 +80,20 @@ export async function recorderBrowser(browser, game, route, reference) {
     assert.equal(await text('time'), await p.locator('.photo time').first().textContent())
     assert.deepEqual(JSON.parse(await download('backup')), JSON.parse(Buffer.from(zip['route.json'])))
     assert.equal(p.frames().length, 2)
+    await p.click('#positions summary')
+    assert.equal(await text('enabled'), '')
+    for (const k of ['J', '7']) await p.click('#extra-keys [data-code="' + k + '"]')
+    assert.equal(await text('enabled'), 'J 7')
     await p.keyboard.press('F7')
     await p.locator('body.live').waitFor()
     assert.ok(await p.locator('[data-game=save]').isDisabled())
+    assert.ok(await p.locator('#extra-keys [data-code="J"]').isDisabled())
+    for (const k of ['j', 'k', '7', '8', 'Backspace']) await p.keyboard.press(k)
+    // 返回和向下同帧时，游戏会优先返回。先经过独立采样再操作。
+    await p.waitForFunction(
+      (n) => Number.parseInt(document.querySelector('#ticks').textContent) > n + 4,
+      Number.parseInt(await text('ticks')),
+    )
     await p.keyboard.press('ArrowDown')
     await p.waitForFunction(() => document.querySelector('#scene').textContent.includes('continue'))
     await p.keyboard.press('F8')
@@ -104,13 +115,50 @@ export async function recorderBrowser(browser, game, route, reference) {
     const edited = unzipSync(await download('book'))
     assert.equal(take.locale, route.locale)
     assert.deepEqual(JSON.parse(Buffer.from(edited['route.json'])), take)
-    assert.ok(take.steps.some((step) => step.keys?.includes('Down')))
+    const recorded = new Set(take.steps.flatMap((step) => step.keys ?? []))
+    for (const k of ['Down', 'J', '7', 'Backspace']) assert.ok(recorded.has(k), k)
+    for (const k of ['K', '8', 'X']) assert.ok(!recorded.has(k), k)
     assert.equal(take.steps.at(-1).shot, '=1+1')
     assert.match(Buffer.from(edited['steps.csv']).toString(), /'=1\+1/)
     assert.ok(!Buffer.from(edited['index.html']).toString().includes('<img src=example>'))
     const played = await walk(browser, game, take)
     assert.equal(played.error, undefined)
     assert.deepEqual(played.shots, JSON.parse(Buffer.from(edited['walk.json'])).shots)
+    // 一条外部路线可以模拟数字和字母，录制者依然只授权了 J 和 7。
+    const key = (k, focus) => ({ keys: [k], ...(focus && { expect: { focus } }) })
+    const remap = [
+      { frames: 2, expect: { focus: 'new' } },
+      key('S', 'continue'),
+      key('Down', 'rehearsal'),
+      key('Down', 'options'),
+      key('Z', 'language'),
+      key('W', 'controls'),
+      key('Z', 'keyboard'),
+      key('Z', 'keyboard/ok'),
+      key('Z'),
+      key('3', 'keyboard/ok'),
+      key('Backspace', 'keyboard'),
+      key('Z', 'keyboard'),
+      key('3', 'keyboard/ok'),
+      key('3'),
+      key('L'),
+      key('X', 'keyboard'),
+      key('L', 'keyboard/ok'),
+      { frames: 4, shot: '変更' },
+    ]
+    const check = await walk(browser, game, { ...route, steps: remap })
+    assert.equal(check.error, undefined)
+    await load(remap)
+    await tap('confirm')
+    await idle()
+    assert.match(await text('scene'), /keyboard\/ok/)
+    const after = unzipSync(await download('book'))
+    assert.deepEqual(JSON.parse(Buffer.from(after['walk.json'])).shots, check.shots)
+    assert.equal(await text('enabled'), 'J 7')
+    const [newGame] = await Promise.all([p.waitForEvent('filechooser'), tap('other')])
+    await newGame.setFiles({ name: 'new.html', mimeType: 'text/html', buffer: game })
+    await p.waitForFunction(() => !document.querySelector('#enabled').textContent)
+    assert.equal(await p.locator('#extra-keys [aria-pressed=true]').count(), 0)
     assert.deepEqual(errors, [])
     console.log('PASS 录制器独立窗口、插件重演、取消和分支接手、跨工具相册核验')
   } finally {

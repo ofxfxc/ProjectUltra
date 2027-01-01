@@ -88,6 +88,7 @@ export function modes(s: Session | undefined) {
   btn('save').disabled = empty || on
   btn('reset').disabled = on
   btn('other').disabled = on
+  el<HTMLFieldSetElement>('extra-keys').disabled = on
   field('name').disabled = on
   for (const a of document.querySelectorAll<HTMLButtonElement>('[data-input]')) a.disabled = !on
   for (const a of document.querySelectorAll<HTMLButtonElement>('.photo button')) a.disabled = on

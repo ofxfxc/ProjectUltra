@@ -1,5 +1,5 @@
 /** @file 只接收玩家单页的游戏控制。录制、网页回放与 Chromium 验收使用相同的键位。 */
-import { keys, type Key } from './plan.ts'
+import { keys, optionalKeys, type Key } from './plan.ts'
 
 const special: Partial<Record<Key, string>> = {
   Up: 'ArrowUp',
@@ -11,25 +11,19 @@ const special: Partial<Record<Key, string>> = {
   '[': 'BracketLeft',
   ']': 'BracketRight',
 }
-export const physicalCode = (k: Key) => special[k] ?? (k.length === 1 ? 'Key' + k : k)
+export const physicalCode = (k: Key) =>
+  special[k] ?? (k.length === 1 ? (/^[0-9]$/.test(k) ? 'Digit' : 'Key') + k : k)
 const inputs = new Map(keys.map((k) => [physicalCode(k), k]))
-for (const [code, k] of Object.entries({
-  KeyW: 'Up',
-  KeyS: 'Down',
-  KeyA: 'Left',
-  KeyD: 'Right',
-  ShiftRight: 'Shift',
-  Backspace: 'X',
-  NumpadEnter: 'Enter',
-} as const))
-  inputs.set(code, k)
+const restricted = new Set<Key>(optionalKeys)
 
 /** @brief 限定游戏键位，忽略输入法、快捷键和表单输入。调用方负责处理目标元素。 */
 export function gameKey(
   event: Pick<KeyboardEvent, 'code' | 'isComposing' | 'ctrlKey' | 'altKey' | 'metaKey'>,
+  enabled?: ReadonlySet<Key>,
 ) {
-  if (!event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey)
-    return inputs.get(event.code)
+  if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return
+  const k = inputs.get(event.code)
+  if (k && (!restricted.has(k) || enabled?.has(k))) return k
 }
 
 export interface Chord {

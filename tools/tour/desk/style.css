@@ -759,3 +759,41 @@ progress {
 #screen div:empty {
   display: none;
 }
+
+#positions {
+  margin: 0 0 16px;
+  font-size: 0.91rem;
+  color: var(--pale);
+}
+#positions summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+#enabled {
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+#extra-keys {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  gap: 6px;
+}
+#extra-keys button {
+  padding: 7px;
+  font:
+    600 1rem ui-monospace,
+    monospace;
+}
+#extra-keys button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--mint);
+  border-color: var(--mint);
+}
+#extra-keys:disabled button {
+  opacity: 0.65;
+  cursor: default;
+}

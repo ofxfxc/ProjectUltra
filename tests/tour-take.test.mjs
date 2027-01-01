@@ -3,14 +3,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Controls, gameKey, physicalCode } from '../tools/tour/controls.ts'
 import { Take } from '../tools/tour/take.ts'
-import { maxFrames, keys, readTour, tourVersion } from '../tools/tour/plan.ts'
+import { maxFrames, keys, optionalKeys, readTour, tourVersion } from '../tools/tour/plan.ts'
 
 const state = { room: 'mill', stage: 'wave' }
 const info = { locale: 'zh-CN', title: '半空', sha256: '3'.repeat(64) }
 
 test('录制仅映射游戏键位，组合快捷键和输入法事件均不消费', () => {
-  for (const k of keys) assert.equal(gameKey({ code: physicalCode(k) }), k)
-  assert.equal(gameKey({ code: 'KeyW' }), 'Up')
+  assert.equal(new Set(keys.map(physicalCode)).size, keys.length)
+  for (const k of keys) {
+    const event = { code: physicalCode(k) }
+    assert.equal(gameKey(event), optionalKeys.includes(k) ? undefined : k)
+    assert.equal(gameKey(event, new Set([k])), k)
+    assert.equal(gameKey({ ...event, ctrlKey: true }, new Set([k])), undefined)
+  }
+  assert.equal(gameKey({ code: 'KeyW' }), 'W')
+  assert.equal(gameKey({ code: 'ArrowUp' }), 'Up')
+  assert.equal(physicalCode('7'), 'Digit7')
+  assert.equal(gameKey({ code: 'Digit7' }, new Set(['J'])), undefined)
+  assert.equal(gameKey({ code: 'Backspace' }), 'Backspace')
   for (const props of [
     { code: 'KeyF' },
     { ctrlKey: true },

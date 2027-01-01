@@ -1,5 +1,34 @@
 /** @file 可带走的试玩路线。仅描述按键、页内按钮与可见状态，不接受任意脚本。 */
 export const tourVersion = 'ultra.tour/1'
+/** @brief 除默认控制以外，录制者需要逐项开启的字母和数字位置。 */
+export const optionalKeys = [
+  'B',
+  'E',
+  'F',
+  'G',
+  'H',
+  'I',
+  'J',
+  'K',
+  'L',
+  'N',
+  'O',
+  'Q',
+  'R',
+  'T',
+  'U',
+  'Y',
+  '0',
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+] as const
 export const keys = [
   'Up',
   'Down',
@@ -17,6 +46,14 @@ export const keys = [
   'Shift',
   '[',
   ']',
+  'W',
+  'A',
+  'S',
+  'D',
+  'Backspace',
+  'NumpadEnter',
+  'ShiftRight',
+  ...optionalKeys,
 ] as const
 export type Key = (typeof keys)[number]
 export const buttons = ['menu', 'save', 'load'] as const
