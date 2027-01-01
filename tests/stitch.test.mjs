@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openShop, visit, sew, stairs, cross, fitting, done, truce } from './stitch.mjs'
-import { act, attack, defend, spare } from './one-act.mjs'
+import { act, attack, defend, spare, ok, off } from './one-act.mjs'
 import { round, at, magic } from './crew-turn.mjs'
 import { visible, score, has, tick, reload } from './walk.mjs'
 
@@ -86,3 +86,46 @@ for (const first of [0, 1])
     assert.ok(!visible(g, 'spoolafter'))
     assert.deepEqual(g.diagnostics.issues, [])
   })
+
+test('实机路线从裁缝铺走到桥边。按波次时钟移动，九次擦弹后两人都能无伤离开', (t) => {
+  const g = openShop()
+  t.after(() => g.dispose())
+  visit(g)
+  sew(g)
+  stairs(g)
+  // 存档前后使用相同的一组输入。每段的结束帧不计入移动。
+  const save = JSON.parse(JSON.stringify(g.save()))
+  const keys = [
+    [13, 39, 'down'],
+    [63, 110, 'up', 'left'],
+    [168, 175, 'up', 'right'],
+    [218, 277, 'down', 'right'],
+    [333, 360, 'left'],
+  ]
+  for (const resume of [false, true]) {
+    if (resume) assert.ok(g.restore(save))
+    cross(g)
+    const b = g.battle
+    const hp = () => b.combat.party.map((a) => a.hp)
+    const before = hp()
+    assert.ok(b.submit(act(0)))
+    assert.ok(b.submit(at(act(0))))
+    for (let i = 0; i < 840 && b.stage !== 'command'; i++) {
+      const tick = Math.round((b.arena?.time ?? 0) * 60)
+      const step = b.stage === 'wave' && keys.find(([start, end]) => start <= tick && tick < end)
+      g.step(1 / 60, step ? new Set(step.slice(2)) : off, ['log', 'speech'].includes(b.stage) ? ok : off)
+    }
+    assert.equal(b.stage, 'command')
+    assert.equal(b.lastWave.counts.graze, 9)
+    assert.equal(b.lastWave.counts.hit, 0)
+    assert.deepEqual(hp(), before)
+    assert.deepEqual(round(g, act(1), at(act(1))), [])
+    round(g, spare, at(spare))
+    done(g)
+    assert.deepEqual(
+      g.party.map((a) => a.hp),
+      before,
+    )
+    assert.ok(has(g, 'M') && has(g, 'N'))
+  }
+})
