@@ -1,0 +1,94 @@
+# 让玩家从标题页出发
+
+![一寸站在雨伞下，左边的红心指向新的旅程](images/stitch-title.png)
+
+[下载《少了一寸的影子》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-maker.html) · [练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-rehearsal.mjs)
+
+## 做一张能动的封面
+
+1. 在一幕剧场选「剧本 → 少了一寸的影子」，先保存自己的草稿。点「导出 → 标题画面和存档」，打开「开场显示标题菜单」。
+2. 选「封面图集」和「动画片段」。例作选用了伞下的八帧循环。也可以选内置的月门。选「铺满裁边」会保持比例裁掉边缘，想保留全部画面可改为完整显示。勾选「停在第一帧」可以检查字和光标是否遮住人物。
+3. 主标题来自作品名。选择「预览和编辑语言」改副标题，各语种分别写，最多 56 个 UTF-16 码元。副标题留空时会画一条细线。预览不读玩家存档，也不运行待打包的外部脚本。
+4. 选择 1 至 12 个档位，改菜单位置和强调色。切到英文，确认最长的标题和头像之间还有余地。设计满意后导出单页，再断网实际启动一次。
+
+编辑时关闭开场，私有稿保留这套设置。正式包会舍弃停用的设计以及只在这里用到的原画。旧稿默认直接从场景开始，保留原来的一格存档。编辑器的「从头试玩」便于直接改场景，最终开场以导出的游戏为准。
+
+## 保存、换设备和旧稿升级
+
+| 操作 | 结果 |
+| --- | --- |
+| 方向键、Z、X | 移动红心、确认、返回。可直接点选一行。上下翻行，左右翻页或调节当前值。点击空白不执行选中项 |
+| 设置 | 切换作品已发布的语言，分别调节音乐、音效和对白声。M 切换总静音 |
+| 顶栏的保存和读取 | 保存页选档，已有进度要再次确认。读取页每组三个档位，选择时显示地点、生命值和持有金钱 |
+| 标题页「继续旅程 → 存档文件」 | 备份已有档位或选择设备上的 JSON 文件。没有本机存档也可从文件开始 |
+| 游戏中「读取进度 → 存档文件」 | 还可以下载当前进度。未开启标题页的作品使用顶栏文件按钮 |
+| 游戏中打开菜单，选新的旅程或读档 | 首先选中「保留当前进度」。取消后可继续原来的旅程。开始新游戏不会自动删除已有存档 |
+
+**实际换机时**，在旧设备下载备份，确认文件存在，再在新设备打开**同一款、同一组插件**的游戏。选择这份 JSON，核对地点、生命值和持有金钱后按「载入这份进度」。载入成功后主动存到想要的档位。试读和取消都不改写存档。浏览器无痕窗口、清理站点数据、更换文件位置或域名，都可能让原来的本机进度不可见。
+
+- 第一格沿用旧的本机键。作者要保持 `Project.id` 稳定，改作品版本号不会自动迁移删去的房间或技能。需要更改存档结构时，为旧稿添加 `Project.migrations` 并实际回读。给衍生作品另设编号。
+- 随包插件的逻辑 ID 集合参与作品编号。同一模块改文件名或调整加载顺序不会改变该编号。增加、删除或改插件 ID 会隔离存档。普通版和另加练习室的版本应分别保存。
+- 文件上限 4 MiB，使用 UTF-8。预览先检查大小和基本字段，最终按游戏规则恢复。源工程、草稿、训练录像和角色图集都不能当作存档。剧情存档在战斗中回到战前检查点。浏览器拒绝存储时仍可开局和用文件迁移。
+- 进度是明文。请自行保管，避免公开上传或用作排行榜凭据。文件不安装脚本，导入不绕过现有版本和迁移校验。
+
+## 给标题页添自己的分支
+
+下面的代码放进工程，作为普通插件注册到 `Project.plugins`。打开设置可以选标题高亮色。按 Z 或左右调整。页面再次出现时由插件重新提供当前值，卸载插件会一并撤去菜单和样式。此例只在当前实例保留偏好。
+
+```ts
+import type { Plugin } from 'project-ultra'
+import { styles, titlePages } from 'project-ultra/player'
+
+export const torch: Plugin = {
+  id: 'pier/torch', api: 1,
+  setup(api) {
+    let i = 0
+    const colors = ['#ffd288', '#9afceb', '#f4b6fc']
+    api.game.panels.patch((base, { page }) => {
+      if (page !== titlePages.options) return base
+      return {
+        ...base,
+        items: [...base.items, {
+          key: 'torch', label: '灯色', meta: String(i + 1),
+          adjustable: true,
+          accept({ step = 1 }) {
+            i = (i + step + colors.length) % colors.length
+          },
+        }],
+      }
+    }, api)
+    styles.title.patch(api, layout => ({
+      ...layout, style: { ...layout.style, accent: colors[i] },
+    }))
+  },
+}
+```
+
+`game.panels.patch` 也能插入、删掉或重排一行。返回新的数组，保持键唯一。求值可能发生在绘制、输入和最后一次确认时，发物品、写进度或切换镜头放在 `accept` 或事件处理里。
+
+| 需要的行为 | 使用的接口 |
+| --- | --- |
+| 从任意现有入口打开新页面 | 在 `accept(nav)` 里调用 `nav.open('user:gallery', 'print')`，给新页提供 `title` 和 `items`。`nav.back()` 恢复父页，`nav.close()` 关闭整组 |
+| 监听或拦截 | `panel:open`、`panel:focus`、`panel:before`、`panel:after`、`panel:close`。在 `before` 中用 `event.cancel()`。键丢失、行变成禁用或调节能力撤销时，不执行替代项 |
+| 自制列表 | `PanelStack` 提供无 DOM 的导航。`move` 循环，`seek(-1)` 直接去末行。作用域销毁后导航失效。`view()` 不确认操作。嵌套上限 64 层 |
+| 改图、行或整页 | `layers.titleArt`、`layers.titleRow`、`layers.title`。用 `styles.title` 同时修改文字和命中矩形。只替换画笔时保持原来的点击区域 |
+| 自建宿主 | `StoryProfile.connect(player.extensions)`，随后 `titleScreen(player, options)`。`mode` 可选 `start`、`menu`、`load`。用 `titlePanel(player.activity)` 更新辅助文字。预览用独立游戏上的 `titlePreview`，结束后调用 `dispose()` |
+| 自己接文件服务 | `writeSaveFile(game, slot?)` 和 `readSaveFile(game, text)`。后者在 `state === 'ready'` 时提供只读摘要和 `load(player)`。用 `checkpoint:transfer` 按 `import` 或 `export` 拦截。已换场的预览需重选文件 |
+
+[最小模板](../starter/src/project.ts)里将 `opening` 从 `undefined` 改成 `{ slots: 3, style: { side: 'left' } }` 即可打开标题页。对照[浏览器连接](../starter/src/front.ts)、[文件窗口](../starter/src/transfer.ts)和[自定义页面](../src/engine/panel-stack.ts)继续改。
+
+## 把自己的弹幕做成练习室
+
+[下载独立脚本](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-rehearsal.mjs)或在创作套件里打开 `Plugins/rehearsal.mjs`。读过代码并确认可分发后，在创作页「导出」里选中该文件，下载单页并打开。普通版《少了一寸的影子》没有启用此脚本。
+
+![第一组四张弹谱在同一页，当前正在选扣子排成行](images/stitch-practice.png)
+
+1. 在标题页或游戏中的背包找到「弹幕练习室」。目录来自各场遭遇的标准波次和额外情境，允许选到尚未遇见的攻击。想避免剧透，可在[脚本](../addons/rehearsal.mjs)的 `exercises` 里按自己的进度条件筛选，再排一次编号。也可把入口放到通关后。
+2. 在「弹幕」里给每张谱写「本波名称」。切换语言可分别改名。留空时显示弹幕组名称。作者分享整波文件时会带上全部已写的波名，单独分享轨道时不会。玩家版只保留已发行语言。
+3. 选「扣子排成行」，用左右或 Z 选择 0.5、0.75、1 或 1.25 倍速。打完按 X 看回放，按 Z 从当前帧开始接手。按 C 回到选谱页，X 回上一级。手机可用游戏底部的方向键和 C、X、Z。
+
+![按钮擦过红心，回放时按 Z 接手](images/stitch-replay.png)
+
+练习按 60 Hz 输入录制，每个物理步仍按原时长计算。慢速只减少单位真实时间内处理的步数。练习脚本使用 `WaveRun` 单独建场，在运行时加载的扩展只会在该工程显式传入或作为项目插件时参与演练。每个剧情实例保留最近十二个不同条目的末次完成记录，退出途中保留上一份。记录只用内存，重开、卸载和关闭页面会释放。要保留录像文件、逐帧审看或把无伤路线发给朋友，用[创作页试跑](MAKER.md)。
+
+插件通过 `user:rehearsal` 报告 `start`、`takeover`、`finish`，目标是遭遇编号，数据含选中的波次、速度、帧数、回放标志和受击、擦弹、TP 等摘要。可以在 `activity:before` 按 `rehearsal` 阻止进入。要改键位、评分、排行或视觉风格，直接改插件。练习结果默认不发道具，不改变剧情队伍，也不联网。

@@ -10,6 +10,10 @@
 - `LICENSE-ProjectUltra.txt` 是引擎与模板许可。`vendor/NOTICES.txt` 包含引擎与字体声明。请保留适用的声明。你新增的剧情、素材、插件和翻译由各自权利人决定许可，改工程名不会改变权利归属。发行前参看[权属与登记](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/PUBLISHING.md)。
 - 改作品版本时同步更新 `package.json` 和 `package-lock.json` 的根工程版本。不要为此修改存档编号。换一款独立游戏时再分配新编号。
 
+### 开场、选档和迁移
+
+在创作器的「导出 → 标题画面和存档」选择图集、片段、菜单方向和 1 至 12 个存档位。工程内的 `src/opening.ts` 读取这份配置，`src/front.ts` 连接标题，`src/transfer.ts` 处理玩家选中的文件。普通网页和插件版的存档编号分开。载入 JSON 不覆盖本地进度，想保留这次游玩请再存档。
+
 ### 范例路线
 
 《少了一寸的影子》从灯芯裁缝铺出发。先和伞下的一寸说话。在左下拿红线，向店主打听一寸，再选加工，做一枚活扣给栎装备。也可以直接去右上的纸样间，调查断桥前的踏板。战斗中先拉住卷先生的线头、与小裁比剪刀，然后打活结、剪线尾，最后分别饶恕。上天台后试试把伞交给一寸。查找物资和商店可看 `src/supplies/cast.ts`、`src/supplies/front.ts`。行动条件见 `src/acts.ts` 和 `src/flags.ts`。详见[短篇创作课](https://github.com/ofxfxc/ProjectUltra/blob/main/docs/STITCH.md)。
@@ -61,6 +65,9 @@ npm run dev
 
 ## English
 
+Use **Title screen & files** in the export dialog to choose cover art and save slots. The player can import or export a JSON save through **Continue → Save files**. Save again after loading on another device. Keep the game ID and bundled plugin IDs stable across compatible updates. Save the internal review ZIP privately and open `Review.html` to compare web packages.
+
+
 Open `index.html` to play. Click the “i” next to the title to see credits and license notices. Share the page or the web upload ZIP with players. The editable project includes source and assets. Keep private records elsewhere.
 
 `CREDITS.txt` is the primary public credit list. Update translations such as `CREDITS.en.txt` and rebuild when editing by hand. Keep the engine and template license in `LICENSE-ProjectUltra.txt` and the notices in `vendor/NOTICES.txt`. The authors of your additional work decide its licensing. Check each component and region separately. A new version can keep the same save ID.
@@ -92,6 +99,9 @@ For TypeScript, install Node.js 24 and run `npm ci` followed by `npm run dev`. V
 To check size and optionally compress the single HTML file, run `npm run build -- --outdir=dist/web --inline=auto --report`. Use the default plain build for older browsers. Select `--minify=safe` if an extension relies on function names.
 
 ## 日本語
+
+書き出す前に「タイトルとセーブ」で背景やファイル数を選べます。「つづきから → セーブファイル」で進行データを読み込んだ後は、移動先でもう一度セーブしてください。同じ作品の更新では作品 ID と同梱プラグインの ID を保ちます。内部確認用 ZIP は公開せず、`Review.html` で配信用 ZIP を照合します。
+
 
 `index.html` を開くと遊べます。題名の左にある「i」でクレジットと利用条件を確認できます。プレイヤーには HTML または Web 公開用 ZIP を渡します。編集用プロジェクトにはコードと素材も含まれます。契約書などは別に保管してください。
 

@@ -6,7 +6,7 @@ Git COMMIT
 完整解压后打开 index.html。右上角可切换中文、英语和日语。
 保留目录结构才能浏览手册、播放素材和使用源码跳转。
 
-Play/AStitchShort.html 《少了一寸的影子》。先问撑伞的一寸，拿红线找店主加工活扣。第十一课讲商店、战斗条件和结局。Sprites/Needlework/Patterns 含十份弹谱和无伤路线。
+Play/AStitchShort.html 《少了一寸的影子》。在标题按 Z 开始，从「继续旅程」迁移存档。先问撑伞的一寸，拿红线找店主加工活扣。第十一课讲商店、战斗条件和结局。Sprites/Needlework/Patterns 含十份弹谱和无伤路线。
 Play/AStitchShort-Web.zip   供核对的网页发行包。先查 Manual/docs/PUBLISHING.html 与 Manual/docs/MARKETS.html，确认权属和目标市场要求。
 Play/OneStopFurther.html 《多出来的一站》。左侧车门选等人，上车后到车厢中央按 Z。第十课讲分队、检票战和三个结局。Sprites/Duskwing/Patterns 有八份弹谱和录像。
 Play/Whalelight.html     《鲸灯夜市》。向右领票，再到摊位前按 Z。第九课教你改弹幕、排双人合奏。Sprites/NightMarket/Patterns/ 里有 11 份弹谱和配套的无伤路线。
@@ -45,7 +45,7 @@ SHA256SUMS 覆盖套件中的其他文件。在此目录使用 sha256sum --check
 English
 
 Extract the entire folder. Open index.html and select English.
-Play/AStitchShort.html  A Stitch Short. Speak to Inch under the umbrella, collect the red thread and ask Tuft to tie a clasp. Lesson eleven covers shops and branching battles. Sprites/Needlework/Patterns holds ten no-hit routes.
+Play/AStitchShort.html  A Stitch Short. Press Z to start. Use Continue to transfer a save. Speak to Inch under the umbrella, collect the red thread and ask Tuft to tie a clasp. Lesson eleven covers shops and branching battles. Sprites/Needlework/Patterns holds ten no-hit routes.
 Play/AStitchShort-Web.zip   Web release sample. Check rights and regional requirements before distribution.
 Play/OneStopFurther.html  One Stop Further. Wait by the left door. On board, press Z in the middle of the car. Lesson ten covers party routes and three endings. Try eight patterns in Sprites/Duskwing/Patterns.
 Play/Whalelight.html      Whalelight Fair. Walk right for a ticket, then press Z at the stall. In lesson nine, change a pattern and arrange a duet. Find 11 charts and their no-hit routes in Sprites/NightMarket/Patterns/.
@@ -66,7 +66,7 @@ With Node.js 22.18 or later, run npm ci inside MyGame or MyPlugin. Then use npm 
 日本語
 
 フォルダー全体を展開し、index.html を開いて右上で日本語を選びます。
-Play/AStitchShort.html は『影をひと縫い』です。傘を差したイッスンと話し、赤い糸を拾って店で留め具に加工します。第11課は店と戦闘の分岐です。Sprites/Needlework/Patterns に弾幕と記録が十組あります。
+Play/AStitchShort.html は『影をひと縫い』です。Z で開始。「つづきから」でセーブファイルを移せます。傘を差したイッスンと話し、赤い糸を拾って店で留め具に加工します。第11課は店と戦闘の分岐です。Sprites/Needlework/Patterns に弾幕と記録が十組あります。
 Play/AStitchShort-Web.zip　配信用の見本です。配信前に権利と地域ごとの要件を確認してください。
 Play/OneStopFurther.html は『もうひと駅』です。左の扉で待ち、乗車したら車両の中央で Z。第10課では別行動と三つの結末を扱います。弾幕と記録は Sprites/Duskwing/Patterns に八組あります。
 Play/Whalelight.html は『鯨灯夜市』です。右に進んで切符を取り、屋台の前で Z。第9課では弾幕譜と二重奏の編曲を扱います。Sprites/NightMarket/Patterns/ に11組の譜面とノーダメージルートがあります。
