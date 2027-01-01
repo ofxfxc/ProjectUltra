@@ -1390,6 +1390,25 @@
         <input type="file" multiple hidden accept=".js,.mjs" id="modules-file" />
         <div id="modules-error" role="alert" hidden></div>
       </details>
+      <details id="release-tools">
+        <summary data-t="release.more"></summary>
+        <small data-t="release.warning"></small>
+        <button data-download="web">
+          <b>WEB</b>
+          <span>
+            <strong data-t="release.web"></strong>
+            <small data-t="release.webHelp"></small>
+          </span>
+        </button>
+        <button data-download="review">
+          <b>ZIP</b>
+          <span>
+            <strong data-t="release.check"></strong>
+            <small data-t="release.checkHelp"></small>
+          </span>
+        </button>
+        <small role="status" id="release-wait" data-t="release.wait" hidden></small>
+      </details>
       <div id="invalid" role="alert" hidden></div>
       <button id="talk-fix" data-t="talk.fix" hidden></button>
       <button data-download="html">

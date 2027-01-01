@@ -714,6 +714,15 @@ dialog small {
   padding: 9px 0;
   border-block: 1px solid #3b354d;
 }
+#release-tools {
+  padding-block: 9px;
+  border-bottom: 1px solid var(--edge);
+}
+#release-tools > small {
+  margin-top: 6px;
+  line-height: 1.6;
+}
+#release-tools summary,
 #modules summary {
   cursor: pointer;
   color: var(--a);

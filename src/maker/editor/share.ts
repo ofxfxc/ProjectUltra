@@ -1,4 +1,6 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { reviewPackage } from '../publish/review.ts'
+import { webPackage } from '../publish/web.ts'
 import { openSupplies } from './supplies/panel.ts'
 import { battleTitle } from '../project/lineups.ts'
 import { district, nameOfRoom } from '../project/atlas.ts'
@@ -21,6 +23,8 @@ import { send } from './download.ts'
 export function files(s: Session, kit: Kit, settle: () => void) {
   const dialog = el<HTMLDialogElement>('share-dialog')
   const picker = input('file')
+  let generation = 0
+  const wait = el('release-wait')
   const modules = attachments(s, refresh)
   let pending = 0
   let notice = 0
@@ -42,6 +46,8 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     notice = window.setTimeout(dismiss, 4000)
   }
   function refresh() {
+    generation++
+    wait.hidden = true
     const d = s.draft,
       t = s.tr
     input('multi').checked = d.multilingual
@@ -243,14 +249,30 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     dialog.showModal()
   }
   button('close').onclick = () => dialog.close()
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) {
+      generation++
+      wait.hidden = true
+    }
+  })
   for (const node of document.querySelectorAll<HTMLButtonElement>('[data-download]')) {
-    node.onclick = () => {
+    node.onclick = async () => {
+      const step = ++generation
       const d = s.draft
       const kind = node.dataset.download
       try {
         if (kind === 'html')
           send(d.id + '.html', gamePage(d, kit, modules.files), 'text/html;charset=utf-8')
-        else if (kind === 'zip')
+        else if (kind === 'web') {
+          const { zip } = webPackage(d, kit, modules.files)
+          send(d.id + '-web.zip', new Uint8Array(zip).buffer, 'application/zip')
+        } else if (kind === 'review') {
+          node.disabled = true
+          wait.hidden = false
+          const archive = await reviewPackage(d, kit, [...modules.files])
+          if (step !== generation || !dialog.open || d !== s.draft) return
+          send(d.id + '-review.zip', new Uint8Array(archive).buffer, 'application/zip')
+        } else if (kind === 'zip')
           send(
             d.id + '.zip',
             new Uint8Array(gameArchive(d, kit, modules.files)).buffer,
@@ -260,6 +282,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
         if (dialog.open) dialog.close()
         toast('exported')
       } catch {
+        if (step !== generation) return
         if (dialog.open) dialog.close()
         toast('error')
       }

@@ -32,6 +32,7 @@ import { checkShotFit } from './shot-fit-browser.mjs'
 import { checkBackdrop } from './backdrop-browser.mjs'
 import { authorCrew, playCrew } from './crew-browser.mjs'
 import { authorCargo } from './cargo-browser.mjs'
+import { publish } from './publishing-browser.mjs'
 import { authorStore, playStore } from './shop-browser.mjs'
 import { authorSupplies, playSupplies } from './supplies-browser.mjs'
 import { authorMotion, playMotion } from './motion-browser.mjs'
@@ -431,7 +432,9 @@ async function studio(page, html, root) {
   const supplies = await authorSupplies(page)
   await playSupplies(page.context().browser(), supplies.html)
   const keeper = await authorStore(page)
-  await playStore(page.context().browser(), keeper.html)
+  const publicPage = await publish(page)
+  assert.equal(publicPage.html, keeper.html)
+  await playStore(page.context().browser(), publicPage.html)
   await authorCargo(page)
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
