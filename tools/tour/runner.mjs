@@ -162,7 +162,7 @@ export async function walk(browser, html, raw, { onImage = () => {}, progress = 
           file,
           sha256: digest(raw),
           title: step.shot ?? '停止位置',
-          note: step.note,
+          ...(step.note ? { note: step.note } : {}),
         }
         result.shots.push(shot)
         await onImage(shot, raw)

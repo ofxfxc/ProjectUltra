@@ -1,5 +1,6 @@
 /** @file 使用打包后的玩家页，让真实插件通过路线检查；失败时核对截图和停止时刻。 */
 import assert from 'node:assert/strict'
+import { recorderBrowser } from './tour-desk-browser.mjs'
 import { installMixer } from '../tools/tour/mixer.ts'
 import { digest, walk } from '../tools/tour/runner.mjs'
 
@@ -28,6 +29,7 @@ export async function tourBrowser(browser, packed) {
   assert.equal(run.browser, browser.version())
   for (const [shot, sum] of images) assert.equal(shot.sha256, sum)
   const locked = { ...plan, sha256: run.html }
+  await recorderBrowser(browser, packed, locked, run)
   // 即使机器上没有外部编码器，仍可复验每帧的原图和真实 Web Audio 输出。
   let frames = 0
   const replay = await walk(browser, packed, locked, {
