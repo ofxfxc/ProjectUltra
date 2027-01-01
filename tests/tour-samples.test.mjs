@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { duration, readTour } from '../tools/tour/plan.ts'
-import { attachments, lockRoutes } from '../tools/tour/attachments.mjs'
+import { attachments, lockRoutes, sampleRoutes } from '../tools/tour/attachments.mjs'
 
 test('随附示例保留每一帧和截图标记，阻止错用其他网页的输入', async () => {
   const files = ['01-canopy', '02-frost', '03-scissors', '04-vow', '05-nightshift']
@@ -41,6 +41,7 @@ test('随附示例保留每一帧和截图标记，阻止错用其他网页的�
       .reduce((n, s) => n + duration(s), 0),
     42718,
   )
+  assert.deepEqual(await sampleRoutes(), plans)
   await assert.rejects(() => attachments({ stitch: true }), /HTML/)
   await assert.rejects(() => attachments({ html: 'index.html', stitch: true }), /SHA-256/)
   await assert.rejects(() => attachments({ stitch: true, route: ['index.html'] }), /请选择/)

@@ -34,19 +34,26 @@ export function lockRoutes(game, routes) {
   })
 }
 
-/** @brief --stitch 仅取仓库内五份示范输入，实际玩家 HTML 仍需明确选择。 */
-export async function attachments({ html, route = [], stitch = false }) {
-  if (stitch && route.length) throw Error('请选择 --stitch 或逐条使用 --route')
-  const paths = stitch
-    ? sample.map((id) => new URL('../../docs/tours/' + id + '.json', import.meta.url))
-    : route
-  if (paths.length > 24) throw Error('一组最多选择 24 条路线')
-  if (paths.length && !html) throw Error('请指定对应的玩家 HTML')
-  const game = html === undefined ? undefined : await load(html, 64 * 1024 ** 2)
+async function readRoutes(paths) {
   const routes = []
   for (const path of paths) {
     const raw = await load(path, 4 * 1024 ** 2)
-    routes.push(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)))
+    routes.push(readTour(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw))))
   }
+  return routes
+}
+
+/** @brief 按正式发布顺序读取随附示范。打包工具和离线检查共用这份列表。 */
+export function sampleRoutes() {
+  return readRoutes(sample.map((id) => new URL('../../docs/tours/' + id + '.json', import.meta.url)))
+}
+
+/** @brief --stitch 仅取指定的示范输入，实际玩家 HTML 仍需明确选择。 */
+export async function attachments({ html, route = [], stitch = false }) {
+  if (stitch && route.length) throw Error('请选择 --stitch 或逐条使用 --route')
+  if (route.length > 24) throw Error('一组最多选择 24 条路线')
+  if ((stitch || route.length) && !html) throw Error('请指定对应的玩家 HTML')
+  const game = html === undefined ? undefined : await load(html, 64 * 1024 ** 2)
+  const routes = await (stitch ? sampleRoutes() : readRoutes(route))
   return { game, routes: lockRoutes(game, routes) }
 }

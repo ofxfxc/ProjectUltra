@@ -4,6 +4,7 @@ import { openChrome } from '../chrome.mjs'
 import { nextInputStep } from '../../tests/input-step.mjs'
 import { posix } from 'node:path'
 import { digest } from './archive.mjs'
+import { sampleRoutes } from '../tour/attachments.mjs'
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -60,7 +61,14 @@ export async function checkReader(files) {
     await enterRecorder('Recorder-Stitch', 'en')
     await page.click('#sample')
     await page.waitForSelector('#presets')
-    assert.equal(await page.locator('#presets option').count(), 4)
+    // 核对完整次序和索引，能发现等量替换、重复路线或错位。
+    const routes = await sampleRoutes()
+    assert.deepEqual(
+      await page
+        .locator('#presets option')
+        .evaluateAll((items) => items.map((el) => [el.value, el.textContent])),
+      routes.map((route, index) => [String(index), route.title]),
+    )
     assert.equal(
       await page.getAttribute('#signature', 'title'),
       digest(files.get('Play/AStitchShort.html')),
