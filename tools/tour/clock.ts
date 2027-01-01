@@ -7,6 +7,8 @@ interface Batch extends Sample {
   changes: Sample[]
   images: (string | null)[]
   matched: boolean
+  /** @brief 开启帧采样才返回，单位为微秒。 */
+  timings?: number[]
 }
 
 declare global {
@@ -23,7 +25,7 @@ declare global {
   }
 }
 /** @brief 由 Playwright 在页面脚本之前装入。所有函数依赖都在闭包中，不注入引擎对象。 */
-export function installClock({ movie }: { movie: boolean }) {
+export function installClock({ movie, profile }: { movie: boolean; profile?: boolean }) {
   const queue = new Map<number, FrameRequestCallback>()
   let serial = 0,
     frame = 0
@@ -110,12 +112,18 @@ export function installClock({ movie }: { movie: boolean }) {
     async step(n, until) {
       const images: (string | null)[] = [],
         changes: Sample[] = []
+      const timings = profile ? ([] as number[]) : undefined
       const target = Object.entries(until ?? {})
       let matched = false
       for (let i = 0; i < n; i++) {
         frame++
         if (window.tourMixer) await window.tourMixer.advance(frame)
-        render()
+        // 只计同步帧回调，不计读状态、导出画面、编码或跨进程传输。
+        if (timings) {
+          const start = performance.now()
+          render()
+          timings.push(Math.round((performance.now() - start) * 1000))
+        } else render()
         const next = read()
         if (Object.keys(last).some((k) => last[k as keyof Visible] !== next[k as keyof Visible])) {
           last = next
@@ -131,7 +139,7 @@ export function installClock({ movie }: { movie: boolean }) {
           break
         }
       }
-      return { frame, state: last, changes, images, matched }
+      return { frame, state: last, changes, images, matched, ...(timings && { timings }) }
     },
   }
 }

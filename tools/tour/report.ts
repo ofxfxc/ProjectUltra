@@ -51,7 +51,8 @@ export function timecode(n: number) {
   const f = Math.max(0, n - 1)
   return pad(Math.floor(f / 3600)) + ':' + pad(Math.floor(f / 60) % 60) + ':' + pad(f % 60)
 }
-function input(step: Step) {
+/** @brief 用箭头区分上一段延续的按键和本步新按的按键。 */
+export function input(step: Step) {
   return step.button
     ? '#' + step.button
     : step.keys?.map((k) => (step.carry?.includes(k) ? '↳ ' + k : k)).join(' + ') || '—'
@@ -147,7 +148,7 @@ function figure(shot: Still, entry: Entry, n: number, run: Walk, t: Labels) {
   )
 }
 /** @brief 相册不含 JavaScript，不嵌入被测游戏。模板中的用户内容一律作为纯文本。 */
-export function album(run: Walk, style: string, locale = run.locale) {
+export function album(run: Walk, style: string, locale = run.locale, profile = false) {
   const t = labels(locale)
   const shots = new Map(run.shots.map((s, i) => [s.index, [s, i + 1] as const]))
   let chapters = 0
@@ -200,6 +201,7 @@ export function album(run: Walk, style: string, locale = run.locale) {
     (run.error ? '<p role="alert">' + escape(run.error) + '</p>' : '') +
     '</div></header>' +
     '<main>' +
+    (profile ? '<p class="links"><a href="timings.html">' + t.timings + ' →</a></p>' : '') +
     (run.movie
       ? '<p class="links"><a href="play.mp4">▶ ' + t.movie + '</a><span>' + t.jump + '</span></p>'
       : '') +

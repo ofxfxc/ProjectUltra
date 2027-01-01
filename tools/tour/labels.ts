@@ -1,6 +1,7 @@
 /** @file 实机相册的界面词。步骤中的文字始终保留原文。 */
 const words = {
   'zh-CN': {
+    timings: '查看逐帧耗时',
     watch: '从这里播放',
     idle: '等待',
     frames: '帧',
@@ -20,6 +21,7 @@ const words = {
     top: '回到顶部',
   },
   en: {
+    timings: 'Inspect frame timings',
     watch: 'Play from here',
     idle: 'Wait',
     frames: 'frames',
@@ -39,6 +41,7 @@ const words = {
     top: 'Back to top',
   },
   ja: {
+    timings: 'フレームごとの処理時間',
     watch: 'ここから再生',
     idle: '待機',
     frames: 'フレーム',

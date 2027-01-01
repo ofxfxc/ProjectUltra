@@ -1,6 +1,7 @@
 /** @file 在全新、断网的 Chromium 上操作作者自己的单页。只采集游戏画布和有限的界面状态。 */
 import { createHash } from 'node:crypto'
 import { physicalCode as code } from './controls.ts'
+import { valid } from './timings/stats.ts'
 import { installClock } from './clock.ts'
 import { difference, duration, readTour } from './plan.ts'
 
@@ -20,7 +21,7 @@ function screenshot(value) {
 }
 
 /** @brief 重现单步输入。按住期间等待实际状态，超时后保留末帧供定位。 */
-async function act(page, step, result, movie, next) {
+async function act(page, step, result, movie, next, timings, capture) {
   if (step.button) await page.evaluate((k) => window.ultraTour.button(k), step.button)
   const held = [...(step.carry ?? [])]
   let remaining = duration(step)
@@ -31,13 +32,16 @@ async function act(page, step, result, movie, next) {
       held.push(key)
     }
     while (remaining > 0) {
-      const batch = await page.evaluate(
-        ([n, to]) => window.ultraTour.step(n, to),
-        [Math.min(remaining, movie ? 16 : 90), step.until],
-      )
+      const target = capture?.frames.find((f) => f > result.frame)
+      const size = Math.min(remaining, movie ? 16 : 90, target ? target - result.frame : Infinity)
+      const batch = await page.evaluate(([n, to]) => window.ultraTour.step(n, to), [size, step.until])
       const count = batch.frame - result.frame
-      if (!Number.isInteger(count) || count < 1 || count > remaining)
-        throw new Error('验收时钟没有正常推进')
+      if (!Number.isInteger(count) || count < 1 || count > size) throw new Error('验收时钟没有正常推进')
+      if (timings) {
+        const values = batch.timings
+        if (!valid(values, count)) throw new Error('耗时样本与实际帧数不符')
+        timings.push(...values)
+      }
       remaining -= count
       result.frame = batch.frame
       result.state = batch.state
@@ -46,6 +50,8 @@ async function act(page, step, result, movie, next) {
         if (batch.images.length !== count) throw new Error('画面与时钟步数不符')
         for (const b of batch.images) await movie.push(b === null ? null : screenshot(b))
       }
+      if (target === batch.frame)
+        capture.take(target, screenshot(await page.evaluate(() => window.ultraTour.snapshot())))
       if (batch.matched) break
     }
   } finally {
@@ -68,7 +74,7 @@ function outcome(step, state) {
     )
 }
 
-async function prepare(context, html, locale, movie, warnings) {
+async function prepare(context, html, locale, movie, warnings, profile) {
   const page = await context.newPage()
   const url = 'https://local.invalid/play?lang=' + encodeURIComponent(locale)
   let served = false
@@ -84,7 +90,7 @@ async function prepare(context, html, locale, movie, warnings) {
     if (warnings.length < 10) warnings.push(e.message.slice(0, 480))
   })
   await context.setOffline(true)
-  await page.addInitScript(installClock, { movie: !!movie })
+  await page.addInitScript(installClock, { movie: !!movie, profile })
   if (movie) await movie.setup(page)
   else
     await page.addInitScript(() => Object.defineProperty(window, 'AudioContext', { value: undefined }))
@@ -112,7 +118,17 @@ async function prepare(context, html, locale, movie, warnings) {
  * @brief 报告中只保留画面文件编号和摘要，二进制经 onImage 交给调用方。
  * @details 失败时返回有 error 和定位画面的报告。页面无法启动或文件摘要有误时抛出。
  */
-export async function walk(browser, html, raw, { onImage = () => {}, progress = () => {}, movie } = {}) {
+export async function walk(
+  browser,
+  html,
+  raw,
+  { onImage = () => {}, progress = () => {}, movie, timings, capture } = {},
+) {
+  if (capture && (timings || movie)) throw new Error('峰值截图需要单独重演')
+  if (timings !== undefined) {
+    if (movie) throw new Error('请分两次运行录像与性能采样')
+    if (!Array.isArray(timings) || timings.length) throw new Error('需要空的帧耗时列表')
+  }
   const plan = readTour(raw)
   const hash = digest(html)
   if (plan.sha256 && hash !== plan.sha256) throw new Error('玩家文件 SHA-256 与指定版本不符')
@@ -124,7 +140,7 @@ export async function walk(browser, html, raw, { onImage = () => {}, progress = 
   })
   const warnings = []
   try {
-    const page = await prepare(context, html, plan.locale, movie, warnings)
+    const page = await prepare(context, html, plan.locale, movie, warnings, !!timings)
     const initial = await page.evaluate(() => window.ultraTour.start())
     if (initial.language !== plan.locale)
       throw new Error('当前构建无法切换到 ' + plan.locale + '，实际 ' + initial.language)
@@ -143,7 +159,7 @@ export async function walk(browser, html, raw, { onImage = () => {}, progress = 
     for (const [index, step] of plan.steps.entries()) {
       const entry = { index: index + 1, from: result.frame + 1, step }
       try {
-        await act(page, step, result, movie, plan.steps[index + 1])
+        await act(page, step, result, movie, plan.steps[index + 1], timings, capture)
         entry.error = warnings[0] ?? outcome(step, result.state)
       } catch (e) {
         entry.error = String(e.message ?? e).slice(0, 600)
