@@ -1,0 +1,142 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { I18n, defaultButtons, defaultKeys } from '../src/engine/index.ts'
+import {
+  PlayerControls,
+  keyLabel,
+  buttonLabel,
+  assignKey,
+  assignButton,
+  controlScheme,
+  controlBindings,
+  keyActions,
+  buttonActions,
+} from '../src/player/index.ts'
+import { host, pad } from './support/input.mjs'
+
+test('改键快照独立、冲突交换，键盘和手柄预留备用键', () => {
+  const first = controlScheme()
+  const user = assignKey(assignKey(assignButton(first, 'ok', 1), 'back', 'KeyZ'), 'menu', 'KeyJ')
+  assert.equal(first.keys.menu, 'KeyC')
+  assert.equal(user.keys.ok, 'KeyX')
+  assert.equal(user.buttons.back, 0)
+  assert.deepEqual(controlBindings(user), {
+    keys: { KeyX: 'ok', KeyZ: 'back', KeyC: null, KeyJ: 'menu' },
+    buttons: { 0: 'back', 1: 'ok' },
+  })
+  const dup = structuredClone(user)
+  dup.keys.left = 'KeyJ'
+  assert.throws(() => controlScheme(dup))
+  assert.throws(() => controlScheme({ ...first, buttons: { ok: 9 } }))
+  for (const k of [
+    'Tab',
+    'ArrowLeft',
+    'Escape',
+    'AltLeft',
+    'Backspace',
+    'Enter',
+    'Space',
+    'ShiftLeft',
+    'Bracket',
+    'Key10',
+    null,
+    '__proto__',
+  ])
+    assert.throws(() => assignKey(first, 'left', k))
+  for (const n of [-1, 0.5, '1', 8, 9, 10, 15, NaN, null])
+    assert.throws(() => assignButton(user, 'ok', n))
+  assert.throws(() => assignButton(user, 'up', 4))
+  assert.throws(() => assignKey(first, 'toString', 'KeyB'))
+  first.keys.menu = 'KeyL'
+  assert.equal(controlScheme().keys.menu, 'KeyC')
+})
+
+test('遍历全部可分配位置，连续交换仍可用默认备用键', () => {
+  let user = controlScheme()
+  const letters = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (l) => 'Key' + l)
+  const digits = Array.from('0123456789', (l) => 'Digit' + l)
+  function check() {
+    const changes = controlBindings(user)
+    const keyboard = { ...defaultKeys, ...changes.keys }
+    const buttons = { ...defaultButtons, ...changes.buttons }
+    for (const action of keyActions) assert.equal(keyboard[user.keys[action]], action)
+    for (const action of buttonActions) assert.equal(buttons[user.buttons[action]], action)
+    assert.equal(keyboard.Enter, 'ok')
+    assert.equal(keyboard.Backspace, 'back')
+    assert.equal(buttons[9], 'pause')
+  }
+  for (const a of keyActions)
+    for (const k of [...letters, ...digits, 'BracketLeft', 'BracketRight']) {
+      user = assignKey(user, a, k)
+      check()
+    }
+  for (const a of buttonActions)
+    for (let n = 0; n < 8; n++) {
+      user = assignButton(user, a, n)
+      check()
+    }
+})
+
+test('有效键位提示反映剧情覆盖、手柄字形和触控；脚本输入不切换设备', (t) => {
+  const { input, scope, down, up, poll } = host(t)
+  const tr = new I18n()
+  const controls = new PlayerControls(input, tr)
+  const show = () => {
+    controls.refresh()
+    return tr.resolve('{bind:key.ok=默认}/{bind:key.back=返回}/{bind:key.menu=菜单}')
+  }
+  assert.equal(show(), 'Z/X/C')
+  controls.configure(assignKey(controlScheme(), 'ok', 'KeyJ'))
+  down('KeyJ')
+  assert.equal(show(), 'J/X/C')
+  const v = tr.version
+  controls.configure(assignButton(controls.scheme, 'menu', 6))
+  assert.equal(show(), 'J/X/C')
+  assert.equal(tr.version, v)
+  assert.ok(input.held.has('ok'))
+  const temp = input.bindKey('KeyJ', 'boss')
+  assert.ok(!input.held.has('ok'))
+  assert.equal(show(), '↵/X/C')
+  assert.equal(controls.label('boss'), 'J')
+  temp()
+  up('KeyJ')
+  assert.equal(show(), 'J/X/C')
+  poll(pad([0]))
+  assert.equal(show(), 'A/B/L2')
+  controls.configure({ ...controls.scheme, faces: 'BAYX' })
+  assert.equal(show(), 'B/A/L2')
+  controls.configure({ ...controls.scheme, faces: 'symbols' })
+  assert.equal(show(), '×/○/L2')
+  assert.throws(() => controls.configure({ ...controls.scheme, faces: 'none' }))
+  const out = controls.scheme
+  out.keys.ok = 'oops'
+  assert.equal(controls.scheme.keys.ok, 'KeyJ')
+  input.tap('ok')
+  input.set('auto', 'ok')
+  assert.equal(show(), '×/○/L2')
+  const surface = new EventTarget()
+  input.bindButton(surface, 'back')
+  surface.dispatchEvent(new Event('click'))
+  assert.equal(show(), 'Z/X/C')
+  const custom = tr.bindFields(scope)
+  custom({ 'key.ok': '击' })
+  down('KeyJ')
+  assert.equal(show(), '击/X/C')
+  custom({})
+  assert.equal(show(), 'J/X/C')
+  controls.dispose()
+  controls.dispose()
+  assert.equal(input.keyFor('ok'), 'KeyZ')
+  assert.equal(show(), '默认/返回/菜单')
+  assert.throws(() => controls.configure(controlScheme()))
+})
+
+test('短标签不把作者标识解释成演出标记', () => {
+  for (const k of [undefined, '{hold:10}', 'KeyA\n', '']) assert.equal(keyLabel(k), '—')
+  assert.equal(keyLabel('Digit7'), '7')
+  assert.equal(keyLabel('BracketRight'), ']')
+  assert.equal(buttonLabel(0), 'A')
+  assert.equal(buttonLabel(3, 'symbols'), '△')
+  assert.equal(buttonLabel(20), '#20')
+  assert.equal(buttonLabel(64), '—')
+})

@@ -54,6 +54,23 @@ export function rail(input: Input, scene: Lifetime) {
 
 改键窗口可在打开时调用 `input.interceptStroke(scope, receive)`，关闭时释放该作用域。接管只看键盘物理位置和标准手柄按钮的按下沿。返回 `true` 消费本次操作，返回 `false` 继续正常处理。只有最后安装且仍在使用的接管层会收到回调。文本框、输入法组合、系统组合键与长按重复不进入接管层。不要在非改键界面记录原始输入。
 
+### 玩家偏好和动态提示
+
+`player.controls` 在各模式之间共享，优先级为 -100。用 `scheme` 读取独立副本，改完交给 `configure`。不能覆盖的备用按键包括方向键、Enter、空格、Esc、退格、Shift、十字键和 Start。若所选位置已经分配给其他主操作，两个主键互换。重开剧情不会清空映射。
+
+```ts
+import { assignKey, assignButton, type Player } from 'project-ultra/player'
+
+function setup(player: Player) {
+  const { controls, i18n } = player
+  const keyboard = assignKey(controls.scheme, 'ok', 'KeyJ')
+  controls.configure({ ...assignButton(keyboard, 'ok', 1), faces: 'BAYX' })
+  return i18n.resolve('按 {bind:key.ok=Z} 推门')
+}
+```
+
+在消息中使用 `{bind:key.ok=Z}`、`{bind:key.back=X}`、`{bind:key.menu=C}` 或其他 `keyActions` 名称。等号后是缺省文字。示例中键盘会显示 J，切到手柄时显示面键右方的 A，触控仍然对应屏幕上的 Z。临时接管会让标签跟随真实可用的键。用 `controls.label('throw')` 查询自定义动作。静态预览保留缺省文字。逐字对白已经开始后不会因切换设备重播。
+
 ### 为一个场景临时换触控区
 
 `player.input.bindPad(element)` 默认把中心当作摇杆死区，斜向可以同时按住两个方向。当前源码允许传入取样函数。触点坐标原点在中心，左右边缘为 -1 和 1，上下同理。滑出面板后位置可以超出这个范围。记得给面板设置 `touch-action: none`，接住滑动。

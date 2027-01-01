@@ -135,7 +135,9 @@ export class BindingLayers {
   buttonFor(action: string) {
     return first(this.buttons, action)
   }
+  version = 0
   private refresh() {
+    this.version++
     const keys = resolve(this.layers, (l) => l.keys)
     const buttons = resolve(this.layers, (l) => l.buttons)
     changed(this.keys, keys, this.release)

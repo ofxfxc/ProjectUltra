@@ -1,4 +1,18 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
+import { PlayerControls } from './controls/legend.ts'
+export { PlayerControls, buttonLabel, keyLabel } from './controls/legend.ts'
+export {
+  assignKey,
+  assignButton,
+  controlScheme,
+  controlBindings,
+  keyActions,
+  buttonActions,
+  type KeyAction,
+  type ButtonAction,
+  type ControlScheme,
+  type FaceLabels,
+} from './controls/settings.ts'
 import { Suspensions } from './suspension.ts'
 import { synchronous } from '../engine/events/diagnostics.ts'
 import { drawActivity, coversScene } from './activity.ts'
@@ -243,6 +257,8 @@ export class Player {
     return this.narrative
   }
   readonly i18n: I18n
+  /** @brief 共享于各模式的玩家键位及界面提示，重开剧情不重置。 */
+  readonly controls: PlayerControls
   readonly project: Project
   private trialId: string
   game: Game
@@ -377,6 +393,7 @@ export class Player {
         { signal: this.listeners.signal },
       )
     this.i18n = new I18n(project.locale, playerMessages, project.locales)
+    this.controls = new PlayerControls(this.input, this.i18n)
     this.game = this.extensions.create(project, sfx, this.i18n, 'story')
     this.test = this.trial(encounterId)
     this.practice = new Practice(() => this.trial(encounterId, true))
@@ -681,6 +698,7 @@ export class Player {
         !stage &&
         !!(this.story.inventory.active || this.game.shop || this.game.world.dialogue?.choices.length))
     this.input.poll(dt, navigating && !this.paused)
+    this.controls.refresh()
     const { held, pressed } = this.input
     if (pressed.has('mute')) this.sound = toggleAudio()
     if (
@@ -766,6 +784,7 @@ export class Player {
 
   /** @brief 立即重绘当前状态，不推进逻辑帧、不读取按键。可在调用 start 前绘制静态预览。 */
   draw() {
+    this.controls.refresh()
     const c = this.ink
     if (this.halted) {
       c.fillStyle = '#090817'
@@ -836,6 +855,7 @@ export class Player {
     if (this.request !== undefined) cancelAnimationFrame(this.request)
     this.listeners.abort()
     this.holds.dispose()
+    this.controls.dispose()
     this.input.dispose()
     this.game.dispose()
     this.original?.game.dispose()

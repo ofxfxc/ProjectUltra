@@ -25,6 +25,7 @@ export class Input {
   private surfaceId = 0
   private readonly pads = new StandardPads()
   private readonly gates = new StrokeGates()
+  private deviceChanges = 0
   private lastDevice: InputDevice = 'keyboard'
   private readonly repeat = new MenuRepeat()
   private canReadPad = true
@@ -93,7 +94,7 @@ export class Input {
   private hold(source: string, action: string, device?: InputDevice) {
     if (this.blocked || this.sources.get(source) === action) return
     this.release(source)
-    if (device) this.lastDevice = device
+    if (device) this.mark(device)
     this.sources.set(source, action)
     if (!this.held.has(action)) this.pressed.add(action)
     this.held.add(action)
@@ -146,6 +147,17 @@ export class Input {
   bindControls(bindings: InputBindings, priority = 0): () => void {
     if (this.listeners.signal.aborted) throw Error('输入设备已卸载')
     return this.bindings.install(bindings, priority)
+  }
+
+  private mark(device: InputDevice) {
+    if (device === this.lastDevice) return
+    this.lastDevice = device
+    this.deviceChanges++
+  }
+
+  /** @brief 用于设备提示缓存。输入来源切换或键位层更新时递增，长按与脚本输入不刷新。 */
+  get bindingVersion() {
+    return this.bindings.version + this.deviceChanges
   }
 
   /** @brief 最近一次成功按下动作的设备。长按、松开和连接新设备不改变提示。 */
@@ -276,7 +288,7 @@ export class Input {
         const skip = paired && event.detail !== 0
         paired = false
         if (!skip && !this.blocked) {
-          this.lastDevice = 'touch'
+          this.mark('touch')
           this.tap(action)
         }
       },
