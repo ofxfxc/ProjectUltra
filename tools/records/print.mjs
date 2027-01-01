@@ -2,22 +2,55 @@
 const escape = (s) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
+const columns = (text) =>
+  Array.from(text).reduce((n, c) => n + (c === '\t' ? 4 : c.charCodeAt(0) > 255 ? 2 : 1), 0)
+
+/** @brief 只在版面上折长行。按字素分段，不拆组合字符，不插入新的换行、标记或行号。 */
+function wrapSource(text) {
+  if (columns(text) <= 114) return [text]
+  const parts = []
+  let current = '',
+    width = 0
+  for (const { segment } of new Intl.Segmenter('en').segment(text)) {
+    const size = columns(segment)
+    if (width && size + width > 92) {
+      parts.push(current)
+      current = ''
+      width = 0
+    }
+    current += segment
+    width += size
+  }
+  parts.push(current)
+  return parts
+}
+
 /** @brief 不执行被收录的代码，不连接网络。页脚列原始程序区间，完整映射在独立清单中。 */
 export function printSource(title, source, locale = 'zh-CN') {
   const english = locale === 'en'
   const name = escape(title)
   const body = source.entries
     .map((p, i) => {
-      const size = Math.min(14.4, Math.floor((707 / p.lines.length) * 10) / 10)
-      const rows = p.lines
-        .map(({ text }) => {
-          // 对极长行单独调整字号，保留原始换行和空格。打印前仍须按本机字体逐页核对。
-          const columns = Array.from(text).reduce(
-            (n, c) => n + (c === '\t' ? 4 : c.charCodeAt(0) > 255 ? 2 : 1),
-            0,
-          )
-          const font = Math.min(9.1, Math.floor(8040 / Math.max(1, columns)) / 10, size * 0.78)
-          return `<div class="row" style="font-size:${font.toFixed(1)}pt">${escape(text)}</div>`
+      const layout = p.lines.map((l) => wrapSource(l.text))
+      const count = layout.reduce((n, parts) => n + parts.length, 0)
+      const size = Math.min(14.4, Math.floor((707 / count) * 10) / 10)
+      const rows = layout
+        .map((parts) => {
+          const width = Math.max(1, ...parts.map(columns))
+          const font = Math.min(9.1, Math.floor(8040 / width) / 10, size * 0.78)
+          if (font < 6.5) throw Error('第 ' + p.original + ' 页含过长的行或过多的空行，请另行排版并校对')
+          if (parts.length > 1) {
+            const spans = parts.map(
+              (part, i) =>
+                '<span style="display:block' +
+                (i ? ';padding-left:8pt' : '') +
+                '">' +
+                escape(part) +
+                '</span>',
+            )
+            return `<div class="row" style="height:auto;font-size:${font.toFixed(1)}pt">${spans.join('')}</div>`
+          }
+          return `<div class="row" style="font-size:${font.toFixed(1)}pt">${escape(parts[0])}</div>`
         })
         .join('')
       return `<section><header><strong>${name}</strong><span>${i + 1}</span></header>

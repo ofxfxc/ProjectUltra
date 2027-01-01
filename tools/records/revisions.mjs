@@ -1,6 +1,6 @@
 /** @file 将 Git 的新增和替换行定位到完整分页。只比较已有提交，不修改、检出或向远端传送任何材料。 */
 import { execFileSync } from 'node:child_process'
-import { modules } from '../modules.mjs'
+import { recordScope } from './scopes.mjs'
 import { ranges } from './pages.mjs'
 
 /** @brief 只解析零上下文补丁中当前版本的路径和区间。忽略删除行、二进制文件与文件内类似路径的源码。 */
@@ -38,7 +38,8 @@ export function changedLines(patch) {
 }
 
 /** @brief 只接收本地已有版本标签或完整提交号。基线和当前版本必须在同一条祖先链中。 */
-export function compareRevision(ref, revision) {
+export function compareRevision(ref, revision, id) {
+  const scope = recordScope(id)
   if (!revision || revision.modified)
     throw Error('比较版本前请核实程序目录和版本文件的本地改动，并使用有 Git 历史的干净版本')
   if (!/^(?:v?\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?|[0-9a-f]{40}|[0-9a-f]{64})$/.test(ref))
@@ -70,7 +71,7 @@ export function compareRevision(ref, revision) {
     base,
     revision.head,
     '--',
-    ...modules.map((m) => 'src/' + m),
+    ...scope.folders.map(({ key }) => 'src/' + key),
   )
   return { base, changes: changedLines(patch) }
 }

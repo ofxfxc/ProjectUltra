@@ -4,22 +4,15 @@ import { gather } from './files.mjs'
 import { printSource } from './print.mjs'
 import { sourcePages, ranges } from './pages.mjs'
 import { compareRevision, selectRevisions } from './revisions.mjs'
-const values = new Map()
-for (const arg of process.argv.slice(2)) {
-  const m = arg.match(/^--(name|from)=(.+)$/u)
-  if (!m || values.has(m[1]))
-    throw Error('用法 npm run records:us -- --name="ProjectUltra Game Engine" --from=v0.16.0')
-  values.set(m[1], m[2])
-}
-const name = (values.get('name') ?? 'ProjectUltra Game Engine').trim()
-if (!name || name.length > 64 || /[\p{Cc}\p{Cf}\p{Cs}]/u.test(name)) throw Error('请核对程序名称')
-const { info, sheets } = await gather()
+import { recordOptions, editorNotes } from './scopes.mjs'
+
+const { name, scope, from: ref } = recordOptions(process.argv.slice(2), true)
+const { info, sheets } = await gather(scope.id)
 const title = name + ' V' + info.version
 const layout = sourcePages(sheets, Infinity)
 const { entries: all } = layout
 const primary = all.length <= 50 ? all : [...all.slice(0, 25), ...all.slice(-25)]
-const ref = values.get('from')
-const change = ref ? compareRevision(ref, info.revision) : undefined
+const change = ref ? compareRevision(ref, info.revision, scope.id) : undefined
 const extra = change && selectRevisions(all, change.changes)
 const chosen = new Set(extra?.selection)
 const alternate = all.filter((row) => chosen.has(row.original))
@@ -48,12 +41,14 @@ const summary = {
       }
     : {}),
 }
+const print = printSource(title, { entries: primary }, 'en')
+const revisions = alternate.length ? printSource(title, { entries: alternate }, 'en') : null
 await mkdir('dist', { recursive: true })
 if (!(await lstat('dist')).isDirectory()) throw Error('dist 不能是符号链接')
-const dir = await mkdtemp('dist/records-us-' + info.version + '-')
+const dir = await mkdtemp('dist/records-us-' + scope.prefix + info.version + '-')
 const write = (path, value) => writeFile(dir + '/' + path, value, { flag: 'wx' })
-await write('source.html', printSource(title, { entries: primary }, 'en'))
-if (alternate.length) await write('revisions.html', printSource(title, { entries: alternate }, 'en'))
+await write('source.html', print)
+if (revisions) await write('revisions.html', revisions)
 await write('manifest.json', JSON.stringify(summary, null, 2) + '\n')
 await write('LICENSE.txt', await readFile('LICENSE'))
 await write('SHA256SUMS', info.files.map((f) => f.sha256 + '  ' + f.path + '\n').join(''))
@@ -66,8 +61,12 @@ await write(
     'AI guidance  https://www.copyright.gov/ai/',
     '',
     '以下为非保密程序内部核对材料。使用者须自行核定权利人、首次发表、既有材料、注册记录、人类创作和 AI 辅助范围。请勿整包提交。',
-    '程序范围为引擎五个模块。编辑器、游戏、图像、屏幕画面、配乐、第三方依赖和文档需按实际情况另行评估。',
-    'A4 纵向打印，比例 100%，取消浏览器页眉页脚与额外边距。逐页核对长行显示、源文件顺序和目标版本。',
+    ...(scope.id === 'editor'
+      ? editorNotes
+      : [
+          '程序范围为引擎五个模块。编辑器、游戏、图像、屏幕画面、配乐、第三方依赖和文档需按实际情况另行评估。',
+        ]),
+    'A4 纵向打印，比例 100%，取消浏览器页眉页脚与额外边距。逐页核对长行显示、源文件顺序和目标版本。过长的行在页内略缩进续排。',
     'source.html    ' +
       (all.length <= 50
         ? '含全部程序。申请时说明提交全部。'

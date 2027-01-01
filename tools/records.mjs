@@ -1,21 +1,18 @@
-/** @file 仅在本机生成引擎目录指纹和软著鉴别材料核对稿。不会上传、申报或写入发行包。 */
+/** @file 仅在本机生成程序目录指纹和软著鉴别材料核对稿。不会上传、申报或写入发行包。 */
 import { mkdir, lstat, mkdtemp, writeFile } from 'node:fs/promises'
 import { gather } from './records/files.mjs'
 import { sourcePages, ranges } from './records/pages.mjs'
 import { printSource } from './records/print.mjs'
+import { recordOptions, editorNotes } from './records/scopes.mjs'
 
-const [flag, extra] = process.argv.slice(2)
-if (extra || (flag !== undefined && !flag.startsWith('--name=')))
-  throw Error('用法 npm run records -- --name=软件全称')
-const name = flag?.slice(7).trim() ?? 'ProjectUltra 游戏引擎'
-if (!name || name.length > 64 || /[\p{Cc}\p{Cf}]/u.test(name))
-  throw Error('请使用 1 至 64 个可见字符作为软件全称')
-const { info, sheets } = await gather()
+const { name, scope } = recordOptions(process.argv.slice(2))
+const { info, sheets } = await gather(scope.id)
 const title = name + ' V' + info.version
 const source = sourcePages(sheets)
+const print = printSource(title, source)
 await mkdir('dist', { recursive: true })
 if (!(await lstat('dist')).isDirectory()) throw Error('dist 不能是符号链接')
-const dir = await mkdtemp('dist/records-' + info.version + '-')
+const dir = await mkdtemp('dist/records-' + scope.prefix + info.version + '-')
 const write = (file, data) => writeFile(dir + '/' + file, data, { flag: 'wx' })
 const pages = source.entries.map(ranges)
 const summary = {
@@ -28,7 +25,7 @@ const summary = {
   pages,
 }
 await write('manifest.json', JSON.stringify(summary, null, 2) + '\n')
-await write('source.html', printSource(title, source))
+await write('source.html', print)
 await write('SHA256SUMS', info.files.map((f) => f.sha256 + '  ' + f.path + '\n').join(''))
 await write(
   'readme.txt',
@@ -36,8 +33,13 @@ await write(
     title + '  ·  本地核对稿',
     '',
     '此目录含源代码，请按权属和保密范围保管。程序不能判断原创性、申请资格或商用授权。',
-    '仅收录五个库入口下的 TypeScript 实现。另列出语言包、配置和许可摘要。未打包示例游戏、编辑器、字体或 npm 依赖。',
-    '模块顺序见 manifest.json 中的 entries。每个模块先 index.ts，后按路径排序。保留空行，统一换行符，不把空行计入每页行数。',
+    ...(scope.id === 'editor'
+      ? editorNotes
+      : [
+          '仅收录五个库入口下的 TypeScript 实现。另列出语言包、配置和许可摘要。未打包示例游戏、编辑器、字体或 npm 依赖。',
+          '模块顺序见 manifest.json 中的 entries。每个模块先 index.ts，后按路径排序。',
+        ]),
+    '保留空行，统一换行符，不把空行计入每页行数。过长的行在页内折行，续行略缩进，仍算一行。',
     '程序共 ' +
       sheets.length +
       ' 个文件、' +
