@@ -7,6 +7,7 @@ import { label, type Typeface } from '../typography.ts'
 import type { GuideCard } from './contents.ts'
 import type { GuideLayout } from './plan.ts'
 
+/** @brief 目标详情绘制层收到的完整视图。page 从零开始，索引 layout.pages 中的当前页。 */
 export interface GuideView extends TargetView {
   card: GuideCard
   layout: GuideLayout

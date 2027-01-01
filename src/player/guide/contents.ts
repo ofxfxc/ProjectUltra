@@ -12,6 +12,7 @@ export interface GuideEntry {
   /** @brief 可选仪表。只使用已经应用样式和可见性规则的目标栏。 */
   meter?: Readonly<TargetMeter>
 }
+/** @brief 目标查看页的标题、类别和有序条目。自定义内容在排版与分页前提供。 */
 export interface GuideCard {
   title: string
   tag: string

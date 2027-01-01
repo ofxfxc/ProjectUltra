@@ -4,9 +4,11 @@ import type { Ink } from '../paint.ts'
 import { fontFace, limit, type Typeface } from '../typography.ts'
 import type { GuideCard, GuideEntry } from './contents.ts'
 
+/** @brief 单行排版结果。continuation 标记同一条目的后续行。 */
 export interface GuideRow extends GuideEntry {
   continuation?: boolean
 }
+/** @brief 目标详情的面板、翻页和关闭按钮命中区，以及按实际字体测量的分页结果。 */
 export interface GuideLayout {
   panel: Rect
   previous: Rect
@@ -16,7 +18,7 @@ export interface GuideLayout {
   rowHeight: number
   pages: readonly (readonly GuideRow[])[]
 }
-/** @brief 正文按字素与单词分行，保持正文孔径与绘制层一致。 */
+/** @brief 正文按字素与单词分行，按绘制时的可用宽度测量。 */
 export function guideLayout(c: Ink, card: GuideCard, options: Typeface = {}): GuideLayout {
   const size = limit(options.size, 20, 14, 26)
   const h = limit(options.lineHeight, Math.max(39, size + 17), size + 8, 64)
