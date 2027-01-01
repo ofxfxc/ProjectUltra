@@ -286,14 +286,46 @@
         }
       }
       @media (pointer: coarse), (max-width: 650px) {
+        #screen {
+          --size: clamp(36px, min(13.4vw, 10.5dvh), 62px);
+        }
         #pad {
           display: flex;
           justify-content: space-between;
           align-items: center;
           background: #0b0a12;
           padding: 25px 5vw 12px;
-          --size: clamp(36px, 13.4vw, 62px);
           --unit: var(--size);
+        }
+      }
+      /* 分屏和近方形窗口要给完整的三排方向键留出空间。 */
+      @media (orientation: portrait) and (max-width: 650px),
+        (orientation: portrait) and (pointer: coarse) {
+        #screen:has(#title[hidden]) canvas {
+          margin-inline: auto;
+          max-width: max(
+            160px,
+            calc((100dvh - var(--size) * 3 - var(--controls-space, 180px)) * 16 / 9)
+          );
+        }
+      }
+      @media (orientation: portrait) and (max-height: 660px) {
+        main {
+          padding-block: 3px;
+        }
+        header {
+          height: 38px;
+          margin-bottom: 6px;
+        }
+        #screen {
+          --controls-space: 110px;
+        }
+        #pad {
+          padding-block: 10px 6px;
+        }
+        footer {
+          padding-top: 4px;
+          min-height: 36px;
         }
       }
       @media (max-height: 510px) and (orientation: landscape) {
@@ -312,11 +344,12 @@
           padding: 4px 7px;
         }
       }
-      @media (pointer: coarse) and (orientation: landscape) {
+      @media (pointer: coarse) and (orientation: landscape),
+        (max-width: 650px) and (orientation: landscape) {
         #screen {
-          --size: clamp(32px, 9.4dvh, 52px);
+          --size: clamp(37px, min(6.8vw, 12dvh), 54px);
           --inset: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
-          --rail: calc(var(--size) * 3 + 14px + var(--inset));
+          --rail: calc(var(--size) * 3 + 8px + var(--inset));
           --space: calc(100vw - var(--rail) * 2);
           width: min(100%, var(--space));
           margin-inline: auto;
@@ -325,11 +358,10 @@
           width: min(var(--space), 177.77778dvh);
         }
         #pad {
-          --size: inherit;
           position: absolute;
           pointer-events: none;
           background: none;
-          top: 60%;
+          top: 54%;
           transform: translateY(-50%);
           left: calc(0px - var(--rail));
           right: calc(0px - var(--rail));
@@ -619,6 +651,15 @@
         }
         aside button {
           width: clamp(27px, 8.75vw, 38px);
+        }
+      }
+      @media (max-width: 335px) {
+        footer > .keys:first-child {
+          display: none;
+        }
+        nav button {
+          font-size: 11px;
+          padding-inline: 3px;
         }
       }
       /* TOUCH_CSS */

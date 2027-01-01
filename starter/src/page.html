@@ -386,7 +386,7 @@
       @media (orientation: landscape) and (max-height: 550px),
         (min-aspect-ratio: 8/5) and (max-height: 920px) {
         main {
-          --unit: clamp(25px, min(6.65vw, 11.7dvh), 53px);
+          --unit: clamp(min(37px, 8vw), min(6.65vw, 11.7dvh), 53px);
           --rail: calc(3 * var(--unit) + 12px);
           width: min(1120px, calc(100vw - 2 * var(--rail)), calc((100dvh - 56px) * 16 / 9));
         }

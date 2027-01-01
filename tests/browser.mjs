@@ -197,6 +197,18 @@ try {
   await touch.goto(url)
   await touch.waitForSelector('#screen[data-state]')
   await checkPad(touch)
+  for (const [width, height] of [
+    [540, 540],
+    [280, 540],
+    [640, 360],
+    [390, 844],
+  ]) {
+    await touch.setViewportSize({ width, height })
+    await checkPad(touch)
+    assert.ok(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    const pad = await touch.locator('#direction').boundingBox()
+    assert.ok(pad.y >= 0 && pad.y + pad.height <= height + 1)
+  }
   await touch.tap('#options')
   await touch.tap('#project-info summary')
   assert.match(await touch.textContent('#project-info'), /TypeScript.*RPG/)

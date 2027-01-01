@@ -11,7 +11,8 @@ export async function checkPad(page, layout = 'dpad') {
     const faults = []
     const r = pad.getBoundingClientRect()
     const size = r.width / 3
-    if (size < 23.9 || Math.abs(r.width - r.height) > 1)
+    const minimum = innerWidth >= 480 && innerHeight >= 280 ? 36 : 24
+    if (size < minimum - 0.1 || Math.abs(r.width - r.height) > 1)
       faults.push('pad size ' + r.width + ' × ' + r.height)
     for (const [key, x, y] of [
       ['up', 1, 0],

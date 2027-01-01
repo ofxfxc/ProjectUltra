@@ -230,6 +230,7 @@ async function exercise(browser, html, hasTouch) {
       [375, 375],
       [393, 852],
       [480, 320],
+      [540, 280],
       [510, 510],
       [768, 432],
       [915, 412],
