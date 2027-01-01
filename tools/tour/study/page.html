@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>ProjectUltra</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true">
+            <path fill="currentColor" d="M2 1h7v19h12V1h7v22h-4v5H6v-5H2zM12 1h6v13h-6z" />
+          </svg>
+          ProjectUltra
+          <span data-key="record"></span>
+        </div>
+        <select id="lang" aria-label="语言 · Language · 言語">
+          <option value="0">简体中文</option>
+          <option value="1">English</option>
+          <option value="2">日本語</option>
+        </select>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1 data-key="title"></h1>
+          <p data-key="approach"></p>
+        </div>
+        <div class="builds" id="targets"></div>
+      </section>
+      <div class="bar">
+        <label>
+          <span data-key="filter"></span>
+          <select id="kind"></select>
+        </label>
+        <label>
+          <span data-key="metric"></span>
+          <select id="metric"></select>
+        </label>
+      </div>
+      <section class="sheet" id="overview"></section>
+      <section class="breakdown" id="detail">
+        <div class="head">
+          <div>
+            <h2 id="title" aria-live="polite"></h2>
+            <p id="subline"></p>
+          </div>
+          <div class="tag" id="evidence"></div>
+        </div>
+        <h3 data-key="detail"></h3>
+        <div id="runs"></div>
+        <h3 data-key="stages"></h3>
+        <p id="meaning"></p>
+        <div class="sheet" id="stages"></div>
+      </section>
+      <details>
+        <summary data-key="build"></summary>
+        <div id="list"></div>
+        <p data-key="explain"></p>
+        <p data-key="limit"></p>
+      </details>
+    </main>
+    <footer class="wrap">
+      <details>
+        <summary data-key="license"></summary>
+        <pre><!-- LICENSE --></pre>
+      </details>
+    </footer>
+    <!-- DATA -->
+    <!-- SCRIPT -->
+  </body>
+</html>

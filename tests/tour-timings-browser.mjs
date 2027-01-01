@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { studyBrowser } from './tour-study-browser.mjs'
 import { record } from '../tools/tour/output.mjs'
 import { digest } from '../tools/tour/runner.mjs'
 
@@ -26,6 +27,7 @@ export async function profileBrowser(browser, packed, locked, reference) {
     assert.equal(paced.intervals.cross.count, reference.steps.length - 1)
     assert.equal(paced.intervals.inside.count, reference.frame - reference.steps.length)
     assert.ok(!paced.stills.diverged)
+    await studyBrowser(browser, JSON.parse(await readFile(join(paced.dir, 'timings.json'), 'utf8')))
     let active = dir
     const file = (n) => join(active, n)
     const read = (n) => readFile(file(n), 'utf8')

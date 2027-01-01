@@ -46,6 +46,8 @@ Windows・Linux で試すには、現在のソースにある[デスクトップ
 
 動作や画面を比較するには、信頼できるファイルで `npm run tour:compare -- --before=../old.html --after=../new.html --route=../route.json` を実行します。元の記録と HTML はそのまま残ります。`compare-…/index.html` で最初に状態が変わった箇所を確認し、スライダーと差分表示でマークの画像を比較できます。違いがあれば終了コードは 2 です。音声、マーク以外の画像、セーブの内容は別途確認してください。
 
+`--pace` でコールバックと更新間隔を測定できます。両版を交互に何度か測り、`--out=../old` と `--out=../new` で分けて保存します。`npm run tour:study -- --before=../old --after=../new` を実行し、出力の `index.html` を開くと、オフラインで各回の値、中央値、範囲を状態ごとに確認できます。ブラウザーの版、測定方法、入力と状態の経路、経路ごとの回数をそろえてください。更新間隔は直前の状態に分類され、入力や撮影の時間を含む場合があります。検証用に元の `timings.json` を残してください。
+
 ## 『もうひと駅』で臨時停車する
 
 [遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneStopFurther.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneStopFurther.zip) · [原画と弾幕](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Duskwing.zip) · [Tiled マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneStopFurther-Tiled.zip)
