@@ -41,6 +41,9 @@ export async function authorStore(p, shot = async () => {}) {
   await hit('front')
   await fill('rate', 9)
   await pick('voice', 1)
+  await fill('hello', '请按')
+  await pick('hello-key', 'menu')
+  assert.equal(await value('hello'), '请按{bind:key.menu=C}')
   await translation(
     'hello',
     '补袖口，补灯芯。影子的事，得问清楚再动针。',

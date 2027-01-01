@@ -1,4 +1,5 @@
 /** @file 选招页。编辑选中项与试战记录不进入剧本。 */
+import { promptPicker } from './prompts.ts'
 import { asSeries, seriesPanel } from './series-panel.ts'
 import { usesWave } from '../project/series.ts'
 import { members } from '../project/members.ts'
@@ -366,6 +367,9 @@ export class RulePanel {
       input.lang = draft.locale
       input.placeholder = tr(`rule.${field}Tip`)
     }
+    promptPicker(select('menu-prompt-key'), el<HTMLInputElement>('rule-menuLine'), draft.locale, () =>
+      s.history.split(),
+    )
     el('rule-explain').hidden = rule.lock === 'none'
     const text = rule.say[draft.locale]
     if (this.speech.value !== text) this.speech.value = text

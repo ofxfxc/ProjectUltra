@@ -3,6 +3,7 @@ import type { Draft, Locale } from '../../project/draft.ts'
 import type { Supplies } from '../../project/supplies/model.ts'
 import type { Label, translator } from '../labels.ts'
 import { part, numberControl, type Bounds } from '../inputs.ts'
+import { promptPicker } from '../prompts.ts'
 import { options } from '../dom.ts'
 import type { SupplyBook } from './book.ts'
 export interface Form {
@@ -51,7 +52,12 @@ export function controls({ book: b, tr, locale, update, draw }: Form) {
       update()
     }
     box.onblur = () => b.split()
-    return field(id, key, box)
+    const group = part('div', 'goods-message')
+    const picker = part('select')
+    picker.id = 'goods-' + id + '-key'
+    promptPicker(picker, box, locale, () => b.split())
+    group.append(field(id, key, box), picker)
+    return group
   }
   function numeric(id: string, key: Label, value: number, range: Bounds, edit: Edit<number>) {
     const node = part('input')

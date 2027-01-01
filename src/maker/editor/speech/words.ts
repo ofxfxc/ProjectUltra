@@ -1,5 +1,11 @@
 /** @file 对白编辑、条件试读和模拟战斗结果。 */
 export const speechLabels = {
+  'key.insert': ['＋ 插入操作提示', '＋ Insert control hint', '＋ 操作ヒントを挿入'],
+  'key.full': [
+    '字数不足，无法插入完整的操作提示。',
+    'Shorten the text to fit the whole hint.',
+    '残りの字数が足りません。',
+  ],
   'talk.panel': ['本句排版', 'Line layout', 'この行のレイアウト'],
   'talk.panel.help': [
     '留空沿用主题。姓名或头像填 0 可隐藏，选项回复沿用本句排版。',

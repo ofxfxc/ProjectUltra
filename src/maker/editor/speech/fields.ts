@@ -1,4 +1,5 @@
 /** @file 右侧编辑栏。重复输入只更新计数器、导航和试样，不替换正在使用输入法的控件。 */
+import { promptPicker } from '../prompts.ts'
 import { layoutControls } from './layout.ts'
 import { battlePicker } from '../lineup-choice.ts'
 import { firstBattle } from '../../project/lineups.ts'
@@ -20,6 +21,8 @@ export function fields(s: Session, b: Book, sync: Sync) {
     choice = input('talk-choice')
   const body = el<HTMLTextAreaElement>('talk-text'),
     reply = el<HTMLTextAreaElement>('talk-reply')
+  promptPicker(select('talk-prompt-key'), body, s.draft.locale, () => b.split())
+  promptPicker(select('reply-prompt-key'), reply, s.draft.locale, () => b.split())
   const place = select('talk-face'),
     voice = select('talk-voice'),
     expression = select('talk-expression'),

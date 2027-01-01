@@ -844,3 +844,16 @@ dialog small {
   margin-bottom: 12px;
   font-size: clamp(18px, 3vw, 25px);
 }
+
+/* 绑定提示和对应的原生文本框各自拥有可访问名称。 */
+select.prompt-picker {
+  min-width: 0;
+  width: 100%;
+  color: var(--a);
+  font-size: 13px;
+}
+.goods-message {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
