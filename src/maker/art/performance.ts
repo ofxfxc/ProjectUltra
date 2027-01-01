@@ -49,3 +49,21 @@ export function opponentClips(): Parameters<typeof strip>[1] {
     spared: [[24, 25, 26, 27], 8, false],
   }
 }
+
+/** @brief 敌方 32 格的参考重心曲线，附发射与说话的分帧标志。各图集单独决定如何运用。 */
+const sw = [0, 1, 2, 1, 0, -1, -2, -1]
+export function cue(n: number) {
+  const i = n & 7
+  const hit = n >= 16 && n < 20,
+    sleep = n >= 20 && n < 24,
+    grin = n >= 24 && n < 28,
+    alone = n >= 28 && n < 32
+  const cast = n >= 8 && n < 16,
+    shoot = cast && (i === 4 || i === 5),
+    blink = n === 3 || n === 7 || n === 31
+  const cry = shoot || n === 4 || n === 6 || n === 7
+  const dx = cast ? [0, 1, 2, 5, -4, -3, -1, 0][i] : hit ? [6, 4, 2, 0][i] : 0
+  const dy = cast ? [0, 1, 2, 4, -3, -2, -1, 0][i] : hit ? 3 : sleep || alone ? 4 + sw[i] : sw[i]
+  return { n, i, dx, dy, hit, sleep, grin, alone, cast, shoot, blink, cry }
+}
+export type Cue = ReturnType<typeof cue>
