@@ -1,20 +1,23 @@
 /** @file 把静态结算结果投到已公开的目标读数上。自定义组件可以单独指定任何一栏的预测值。 */
-import type { TargetRow, TargetStyle, TargetMeter } from './targets.ts'
+import type { TargetRow, TargetStyle, TargetMeter, TargetView } from './targets.ts'
 
 /** @brief 同一行只请求一次试算。自绘读数优先，不从隐藏栏反推出未公开的状态。 */
-export function projectMeters(row: Readonly<TargetRow>, style: TargetStyle): TargetStyle {
+export function projectMeters(
+  row: Readonly<TargetRow>,
+  style: TargetStyle,
+): Pick<TargetView, 'style' | 'tpEstimate'> {
   const enabled = style.forecast === 'candidates' || (row.selected && style.forecast === 'focused')
   if (
     !enabled ||
     !style.meters?.some((m) => m.next === undefined && (m.id === 'hp' || m.id === 'mercy'))
   )
-    return style
+    return { style }
   const { target, battle, button } = row
   const result = battle.previewTarget(button.opt)
-  if (!result) return style
+  if (!result) return { style }
   const unit = target.side === 'party' ? result.party[target.index] : result.enemies[target.index]
   const mercy = target.side === 'enemy' ? result.enemies[target.index]?.mercy : undefined
-  if (!unit) return style
+  if (!unit) return { style }
   const precise = result.steps.some((s) => s.action === 'attack')
   const verb = battle.i18n.t(precise ? 'hint.ifPerfect' : 'hint.projected')
   const meters = style.meters.map((m): TargetMeter => {
@@ -42,5 +45,11 @@ export function projectMeters(row: Readonly<TargetRow>, style: TargetStyle): Tar
         text !== m.text && { previewNote: verb + ' · ' + m.title + ' ' + m.text + ' → ' + text }),
     }
   })
-  return { ...style, meters }
+  const before = battle.combat.tp
+  return {
+    style: { ...style, meters },
+    ...(row.selected && before !== result.tp
+      ? { tpEstimate: { before, after: result.tp, perfect: precise } }
+      : {}),
+  }
 }

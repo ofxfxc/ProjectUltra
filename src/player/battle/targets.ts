@@ -77,6 +77,8 @@ export interface TargetRow extends BattleView {
 /** @brief 样式合并后的单行，可直接交给 paintTarget 重绘。 */
 export interface TargetView extends TargetRow {
   style: TargetStyle
+  /** @brief 仅在允许试算且能静态计算时提供。前值是结算前总量，后值含本轮已排入的指令与当前候选。 */
+  tpEstimate?: { readonly before: number; readonly after: number; readonly perfect: boolean }
 }
 /** @brief 一栏在逻辑画布上的位置。第一行另带列标题。 */
 export interface TargetStatView extends TargetView, TargetColumn {}
@@ -213,8 +215,11 @@ export function targetRow(
   const target = targetReadout(b, button.opt)
   if (!target) return
   const row = { ...v, target, button, selected: button.index === b.cursor }
-  const style = projectMeters(row, styles.target.resolve(b.events, { ...defaults(row), ...theme }, row))
-  const view = { ...row, style }
+  const { style, tpEstimate } = projectMeters(
+    row,
+    styles.target.resolve(b.events, { ...defaults(row), ...theme }, row),
+  )
+  const view: TargetView = { ...row, style, ...(tpEstimate ? { tpEstimate } : {}) }
   const layout = targetLayout(button, style, header)
   c.save()
   c.beginPath()

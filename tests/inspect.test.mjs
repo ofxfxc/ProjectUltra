@@ -59,14 +59,15 @@ import {
   menuHit,
   styles,
 } from '../src/player/index.ts'
-function screen(tag = 'zh-CN') {
+function screen(tag = 'zh-CN', paired = false) {
   const b = new Encounter(
     {
       enemies: ['a', 'b', 'c'].map((id) => ({ id, name: id, acts: [], hp: 95 })),
       waves: [() => ({})],
       tp: 18,
+      rules: { attackTP: true },
     },
-    [hero],
+    paired ? [{ ...hero, name: '东' }, hero] : [hero],
     [],
     undefined,
     new I18n(tag, playerMessages),
@@ -97,6 +98,7 @@ function screen(tag = 'zh-CN') {
     drawActivity(c, b.events)
     return views.at(-1)
   }
+  if (paired) assert.ok(b.submit({ kind: 'defend', target: 0 }))
   b.choose(0)
   return { b, draw, inks }
 }
@@ -229,4 +231,32 @@ test('作者完全接管画面时不留下隐形活动阻挡输入；非法绘�
   draw()
   assert.equal(topActivity(b.events), undefined)
   assert.ok(b.events.diagnostics.issues.some((e) => e.message.includes('invalid guide')))
+})
+
+test('生命和全队 TP 使用同一轮试算，包含之前的行动，查看不会提前给点或绕过隐藏', () => {
+  const { b, draw } = screen('zh-CN', true)
+  assert.equal(b.combat.availableTP, 34)
+  const original = b.previewTarget.bind(b)
+  let times = 0
+  b.previewTarget = (...args) => {
+    times++
+    return original(...args)
+  }
+  targetGuide(b, { sound: false })
+  applyBattleLook(b.scope, { target: { forecast: 'focused' } })
+  key(b, 'menu')
+  const guide = draw()
+  assert.equal(times, 1)
+  const { before, after, perfect } = guide.tpEstimate
+  assert.equal(before, 18)
+  assert.equal(after, original().tp)
+  assert.equal(perfect, true)
+  assert.equal(after, 40)
+  assert.ok(
+    guide.card.rows.some((r) => r.id === 'team/tp' && r.value.includes(before + '% → ' + after + '%')),
+  )
+  assert.equal(b.combat.tp, 18)
+  applyBattleLook(b.scope, { target: { readout: 'conceal' } }, { priority: 5 })
+  assert.equal(draw().tpEstimate, undefined)
+  assert.equal(times, 1)
 })
