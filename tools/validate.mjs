@@ -1,5 +1,7 @@
 /** @file 验证发行模板。自定义游戏可直接导入 project-ultra/author。 */
 import { sep } from 'node:path'
+import { words as ledgerWords } from '../src/maker/ledger/language.ts'
+import { defaultOpening } from '../src/maker/project/opening.ts'
 import { labels } from '../src/maker/editor/labels.ts'
 import { acts, newPiece } from '../src/maker/project/pieces.ts'
 import { shelf } from '../src/maker/examples/shelf.ts'
@@ -44,7 +46,9 @@ const keys = new Set(
 // 剧情示例与一幕剧场互不依赖，不能用另一份游戏恰好同名的词条补全缺失的翻译。
 const clean = { ...fresh(), multilingual: true }
 const pieces = acts.map((act, n) => newPiece('prop-' + n, { x: 100 + 64 * n, y: 289 }, act))
-const short = makeGame({ ...clean, pieces })
+// 让条件词条也走真实编译器。副标题只有在作者启用开场并填写文字时才会生成。
+const subtitle = Object.fromEntries(makerLanguages.map((tag) => [tag, clean.lines[tag].title]))
+const short = makeGame({ ...clean, pieces, opening: { ...defaultOpening(), subtitle } })
 for (const script of [makeGame(clean), short, ...shelf.map((example) => makeGame(example.create()))])
   assertProject(script, {
     languages: makerLanguages,
@@ -61,7 +65,12 @@ const makerKeys = new Set([
   ...Object.keys(labels).map((name) => 'maker.' + name),
   ...[...keys].filter((key) => key.startsWith('pad.')),
 ])
-const refs = await checkReferences((file) => (file.startsWith('maker' + sep) ? makerKeys : keys))
+// 核对页与创作页都用 data-t，但各自打包词典，同名词条不能互相补齐。
+const reviewKeys = new Set(Object.keys(ledgerWords).map((name) => 'maker.' + name))
+const refs = await checkReferences((file) => {
+  if (file.startsWith('maker' + sep + 'ledger' + sep)) return reviewKeys
+  return file.startsWith('maker' + sep) ? makerKeys : keys
+})
 console.log(
   '创作页校验通过，共 ' +
     Object.keys(labels).length +

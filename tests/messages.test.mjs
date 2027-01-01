@@ -72,3 +72,16 @@ test('指令键与数据键不冒充消息。内嵌标签、无参数消息和�
     ['escape.label', 'hint.missing', 'top', 'bottom'],
   )
 })
+
+test('独立发行核对页的静态标签都有自己的三语译文', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { language, words } = await import('../src/maker/ledger/language.ts')
+  const path = 'src/maker/ledger/page.html'
+  const rows = references(path, await readFile(path, 'utf8'))
+  assert.ok(rows.length > 20)
+  for (const { key, line } of rows) {
+    const name = key.slice('maker.'.length)
+    assert.ok(Object.hasOwn(words, name), `${path}:${line} · ${key}`)
+    for (const tag of ['zh-CN', 'en', 'ja']) assert.ok(language(tag)(name).trim(), name)
+  }
+})

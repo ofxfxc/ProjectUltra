@@ -122,7 +122,8 @@ const local = {
   ],
   noHash: ['未提供', 'Unavailable', '未取得'],
 } as const satisfies Record<string, readonly [string, string, string]>
-const words = { ...publishWords, ...local }
+/** @brief 独立核对页的完整词典。供构建时按页检查 HTML 引用。 */
+export const words = { ...publishWords, ...local }
 export type Key = keyof typeof words
 export type Translate = (key: Key) => string
 export function language(tag: Locale): Translate {
