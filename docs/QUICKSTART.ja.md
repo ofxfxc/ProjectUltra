@@ -30,9 +30,13 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 ## 分岐から操作を引き継ぐ
 
+[4 ルートの実演版を入手](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0-Demo.zip) · [作品を含まないツールを入手](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0.zip)
+
 [テストプレイのツール](TOUR.md)を展開し、`index.html` から「実演版を開く」→「同梱の短編を試す」を選びます。同梱ルートの好きな目印まで再現し、F7 で操作を引き継ぎます。F8 で場面を保存します。ルートの JSON と元の HTML は一緒に保管してください。ツールの言語は作品とは別に変更できます。同梱の 4 ルートは記録時の簡体字中国語で再現します。
 
 実演版を作る場合は現在のソースツリーで Node.js 24 と `npm ci` を使います。『影をひと縫い』の v0.18.0 のプレイヤー用 HTML を `../game.html` に保存し、`npm run tools:pack -- --html=../game.html --stitch` を実行します。ゲームを含めない場合は `npm run tools:pack` だけで作れます。同梱の公開準備リストは簡体字中国語です。記入した記録は手元に保管してください。
+
+開発ブランチで `npm run tour -- --html=../game.html --route=docs/tours/01-canopy.json --profile --peaks=8` を実行すると、各フレームの処理時間を測定し、測定後の再生で時間のかかった画面を撮影します。`timings.html` を日本語に切り替え、状態別の表でフレーム番号を選びます。ブラウザーの実際の描画間隔は `npm run bench:game` で測定できます。
 
 ## 『もうひと駅』で臨時停車する
 

@@ -30,9 +30,13 @@ In **Items & shops**, edit a topic and make a recipe depend on hearing it. Try l
 
 ## Take over at a choice
 
+[Download the four-route demo](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0-Demo.zip) · [Download the empty toolkit](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0.zip)
+
 The separate [playtest tools](TOUR.md) work with the player HTML. Extract the archive, open `index.html` and choose **Open demo recorder** and **Try the sample**. Pick any sample route, replay to a marked frame, then press F7 to take over. F8 saves a frame. Keep the original game file with your route JSON. The recorder and the game have separate language settings. The four sample routes replay in Simplified Chinese.
 
 To build the demo archive, use the current source tree with Node.js 24, run `npm ci` and save the v0.18.0 player for *A Stitch Short* as `../game.html`. Run `npm run tools:pack -- --html=../game.html --stitch`. For an empty toolkit, use `npm run tools:pack`. The included release planner is in Simplified Chinese. Keep completed checklists private.
+
+For timing data on the current development branch, use `npm run tour -- --html=../game.html --route=docs/tours/01-canopy.json --profile --peaks=8`. In `timings.html`, select English, group by state and select a peak frame. An extra replay captures those frames after measurement. Use `npm run bench:game` to check actual display intervals.
 
 ## Make one more stop
 

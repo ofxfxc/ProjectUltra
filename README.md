@@ -24,9 +24,9 @@
 
 [物资与商店](docs/ITEMS.md) · [队伍与魔法](docs/CREW.md) · [地图角色、交接与追击](docs/ACTORS.md) · [条件布景](docs/BACKDROP.md) · [分镜与曲线](docs/FILM.md) · [战斗](docs/BATTLE.md) · [事件](docs/EVENTS.md) · [插件](docs/PLUGINS.md)
 
-**试一次不同的结局**　先将 v0.18.0《少了一寸的影子》原始玩家网页下载到仓库外，命名为 `../game.html`。在当前分支运行 `npm run tools:pack -- --html=../game.html --stitch`。解压 `dist/` 中名字以 `-Demo.zip` 结尾的包，打开 `index.html`。选「打开示范录制器」→「体验随附短篇」，选一条路线，点「重演」回到所选画面，再按 F7 接手。
+**[试一次不同的结局](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0-Demo.zip)**　解压四路线试玩包，打开 `index.html`。选「打开示范录制器」→「体验随附短篇」，选一条路线，点「重演」回到所选画面，再按 F7 接手。
 
-**[录下自己的试玩路线](docs/TOUR.md)**　用当前分支的源码运行 `npm run recorder`，打开 `dist/recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。录制器与已发布的 v0.18.0 套件分开提供。
+**[录下自己的试玩路线](docs/TOUR.md)**　下载[空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0.zip)，解压后打开 `Recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。要准备发布时，打开同一包内的 `Planner.html`，分别核对[产品权属](docs/PUBLISHING.md)和[地区要求](docs/MARKETS.md)。填好的记录留在本机。
 
 ## 给你的作品加一个入口
 

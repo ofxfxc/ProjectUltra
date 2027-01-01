@@ -2,7 +2,9 @@
 
 先在创作器导出玩家网页。打开录制器，选这份 HTML。照常玩，在交出重要道具、打败对手或给出回答**之前**按 F8。给画面起个名字，留一句说明，继续玩到结局。你只需要把玩家网页和路线一起交给测试者，就能让对方回到同一个选择。
 
-录制器和命令行都在开发分支源码里，独立于已发布的 0.18.0 玩家。可使用那一版的[《少了一寸的影子》玩家网页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.html)。构建工具请取包含 `tools/record.mjs` 的源码。
+**[下载四路线试玩包](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0-Demo.zip) · [下载空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0.zip) · [浏览发布说明及校验表](https://github.com/ofxfxc/ProjectUltra/releases/tag/tools-0.18.0)**
+
+录制器作为配套工具单独提供。命令行示例使用 0.18.0 的[《少了一寸的影子》玩家网页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.html)。构建工具请取包含 `tools/record.mjs` 的源码。
 
 ![在心形擦弹提示处暂停。画面时间码与右侧第 23 张图一致](images/tour-stitch.png)
 
