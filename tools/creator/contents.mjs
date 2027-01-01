@@ -97,6 +97,8 @@ const groups = [
       ['docs/BUILD', '构建与优化', 'Build and optimize', 'ビルドと最適化'],
       ['docs/PERFORMANCE', '性能与开销', 'Performance', '性能と負荷'],
       ['docs/DEVELOPMENT', '调试与发布', 'Debug and release', 'デバッグと配布'],
+      ['docs/PUBLISHING', '权属、登记和发行', 'Rights and publication', '権利と登録・配信'],
+      ['docs/MARKETS', '分地区发行核对', 'Review by market', '地域別の配信確認'],
     ],
   ],
   [
