@@ -611,7 +611,8 @@ progress {
     flex-wrap: nowrap;
   }
   #photos {
-    max-height: none;
+    max-height: min(480px, 58vh);
+    overscroll-behavior: contain;
   }
   .photo .actions {
     grid-column: 2;
@@ -722,6 +723,19 @@ progress {
   #pad button {
     min-height: 40px;
   }
+}
+#prior {
+  margin: 0 0 19px;
+  padding-left: 12px;
+  border-left: 2px solid var(--edge);
+}
+#prior-name {
+  display: block;
+  font-size: 0.95rem;
+  margin: 4px 0;
+}
+#prior .fine {
+  font-size: 0.82rem;
 }
 #examples {
   margin-bottom: 18px;

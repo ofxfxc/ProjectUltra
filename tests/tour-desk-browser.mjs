@@ -77,6 +77,8 @@ export async function recorderBrowser(browser, game, route, reference) {
     await idle()
     assert.match(await text('scene'), /title.*new/)
     assert.match(await text('ticks'), /^2f/)
+    assert.equal(await text('time'), await p.locator('.photo time').first().textContent())
+    assert.deepEqual(JSON.parse(await download('backup')), JSON.parse(Buffer.from(zip['route.json'])))
     assert.equal(p.frames().length, 2)
     await p.keyboard.press('F7')
     await p.locator('body.live').waitFor()

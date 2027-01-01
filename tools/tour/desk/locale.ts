@@ -1,6 +1,12 @@
 /** @file 录制工具的语言与游戏语言相互独立。 */
 type Text = [string, string, string]
 const message = {
+  previous: ['下载上一条路线', 'Download previous route', '直前のルートを保存'],
+  previousHelp: [
+    '仅保留上一次替换前的记录。切换游戏、重置或关闭时清空。',
+    'Only the previous take is kept. Cleared on reset, when changing games or when you close this page.',
+    '一つ前の記録だけを保持します。リセット、作品の変更、ページを閉じると消えます。',
+  ],
   presets: ['随附路线', 'Sample routes', '同梱ルート'],
   mismatch: [
     '路线和玩家文件的版本不相同。请选择保存路线时的网页。',

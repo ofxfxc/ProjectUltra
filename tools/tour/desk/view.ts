@@ -48,7 +48,7 @@ export function position(s: Session) {
     if (a.disabled !== off) a.disabled = off
   }
   const { frame, state } = s.current
-  el('time').textContent = timecode(frame + 1)
+  el('time').textContent = timecode(frame)
   const set = (id: string, value: string) => {
     const node = el(id)
     if (node.textContent !== value) node.textContent = value
@@ -83,6 +83,7 @@ export function modes(s: Session | undefined) {
   btn('replay').disabled = empty || on
   btn('read').disabled = on
   btn('inspect').disabled = on
+  btn('backup').disabled = on
   btn('book').disabled = empty || on
   btn('save').disabled = empty || on
   btn('reset').disabled = on

@@ -26,6 +26,18 @@ let busy = false,
   hide = false,
   dirty = false
 let examples: Tour[] = []
+let previous: Tour | undefined
+function keep(route?: Tour) {
+  previous = route
+  el('prior').hidden = !route
+  el('prior-name').textContent = route?.title ?? ''
+}
+btn('backup').onclick = () =>
+  void action(async () => {
+    if (!previous) return
+    save('previous.json', json(previous), 'application/json')
+    show('done')
+  })
 const ui = selector('ui')
 const include = document.getElementById('included')
 
@@ -79,7 +91,7 @@ function photos() {
     gallery(
       session,
       (p) => void action(() => edit(p)),
-      (p) => void action(() => review(plan(), p.index + 1)),
+      (p) => void action(() => review(plan(), p.index + 1, true)),
     )
 }
 function refresh() {
@@ -113,6 +125,7 @@ async function open(file: File, routes: Tour[] = []) {
   if (!(await leave())) return
   const next = await prepare(source, selector('lang').value)
   replace(next)
+  keep()
   examples = routes
   el('examples').hidden = !routes.length
   selector('presets').replaceChildren(...routes.map((r, i) => new Option(r.title, String(i))))
@@ -133,15 +146,20 @@ async function load(f: File) {
   })
   await review(data)
 }
-async function review(route: Tour, step?: number) {
+async function review(route: Tour, step?: number, current = false) {
   if (!session) return
   const file: GameFile = session.file
   if (route.sha256 && file.sha256 !== route.sha256) throw Error('mismatch')
   const stop = await chooseStop(route, step)
   if (!stop) return
+  const branch = stop !== route.steps.length
+  const store = (branch || !current) && session.tape.length
+  const backup = store ? session.plan(field('name').value.trim() || t('route')) : undefined
+  const changed = dirty && current
   const next = await prepare(file, route.locale, route, stop)
   replace(next, route.title)
-  dirty = stop !== route.steps.length
+  if (backup) keep(backup)
+  dirty = changed || branch
   show('ready')
   el('screen').scrollIntoView({ block: 'nearest' })
 }
@@ -156,11 +174,14 @@ btn('sample').onclick = () =>
 btn('choose').onclick = () => select('game', open)
 btn('other').onclick = () => select('game', open)
 btn('read').onclick = () => select('inputs', load)
-btn('replay').onclick = () => void action(() => review(plan()))
+btn('replay').onclick = () => void action(() => review(plan(), undefined, true))
 btn('inspect').onclick = () => void action(() => review(examples[Number(selector('presets').value)]))
 btn('reset').onclick = () =>
   void action(async () => {
-    if (session && (await leave())) replace(await prepare(session.file, session.locale))
+    if (session && (await leave())) {
+      replace(await prepare(session.file, session.locale))
+      keep()
+    }
   })
 field('name').oninput = () => {
   dirty = true
