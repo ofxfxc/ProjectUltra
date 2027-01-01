@@ -28,6 +28,7 @@
     "tour": "node tools/tour.mjs",
     "recorder": "node tools/record.mjs",
     "launch:guide": "node tools/launch-guide.mjs",
+    "tools:pack": "node tools/companions.mjs",
     "records": "node tools/records.mjs",
     "records:us": "node tools/records/us.mjs",
     "check:guides": "node tools/guides.mjs",

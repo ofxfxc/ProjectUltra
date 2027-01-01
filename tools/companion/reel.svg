@@ -1,0 +1,17 @@
+<svg viewBox="0 0 320 246" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><pattern id="holes-LOCALE" width="20" height="24" patternUnits="userSpaceOnUse">
+    <path d="M4 5h11v14H4z" fill="#171521"/>
+  </pattern></defs>
+  <g transform="rotate(-8 155 123)">
+    <rect x="24" y="24" width="260" height="192" rx="10" fill="#aca4c9"/>
+    <path fill="url(#holes-LOCALE)" d="M40 24H270V48H40zM40 192H270V216H40z"/>
+    <path d="M24 50h260v139H24z" fill="#302945"/>
+    <path d="M47 50h10v139H47zm203 0h10v139h-10z" fill="#aca4c9"/>
+    <path d="M82 102V78h24m0 83H82v-24m140-35V78h-24m0 83h24v-24" stroke="#a8e9de" stroke-width="4"/>
+    <path d="M132 90v60l52-30z" fill="#f5e4b1"/>
+  </g>
+  <circle cx="258" cy="178" r="46" stroke="#171521" stroke-width="7" fill="#eb8067"/>
+  <circle cx="258" cy="178" r="28" stroke="#171521" stroke-width="4"/>
+  <circle cx="258" cy="178" r="18" fill="#171521"/>
+  <path d="M9 30h20m-10-10v20m21 196h14m-7-7v14" stroke="#ffca75" stroke-width="4"/>
+</svg>
