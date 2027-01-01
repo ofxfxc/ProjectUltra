@@ -85,7 +85,7 @@ npm run records:us -- --scope=editor --from=v0.17.0
 
 **第二步，选择发行渠道。**
 
-- [itch.io 网页项目](https://itch.io/docs/creators/html5)可以用根目录包含 `index.html` 的 ZIP 验证。保持草稿或受限状态，检查窗口尺寸、移动端、音频解锁、离线依赖和嵌入环境的存档持久性。按[质量指南](https://itch.io/docs/creators/quality-guidelines)核对标签和兼容性。
+- [itch.io 网页项目](https://itch.io/docs/creators/html5)可以用根目录包含 `index.html` 的 ZIP 验证。保持草稿或受限状态，检查窗口尺寸、移动端、音频解锁、离线依赖和嵌入环境的存档持久性。按[质量指南](https://itch.io/docs/creators/quality-guidelines)核对标签和兼容性。HTML5 在线模式只接受捐赠，售卖下载访问权请核对 Downloadable 类型。
 - [Steam Direct](https://partner.steamgames.com/steamdirect/?l=schinese)列有费用、身份验证和时间要求。按[发布步骤](https://partner.steamgames.com/doc/store/releasing)先提交商店页审核，再提交构建审核。留出修改时间，核清等待期与“即将推出”展示期。后台最终发布由授权人员操作。按[内容调查](https://partner.steamgames.com/doc/gettingstarted/contentsurvey?l=schinese)说明实际 AI 使用与玩家可见内容。
 - [Apple](https://developer.apple.com/cn/app-store/review/guidelines/) 和 [Google Play](https://support.google.com/googleplay/android-developer/answer/14151465?hl=zh-Hans) 需要各自的构建、账号、测试与审核。把创作工具和玩家版区分开。逐项核查远程代码、下载插件、内购、数据收集、分级、最低功能和未成年人保护。
 
