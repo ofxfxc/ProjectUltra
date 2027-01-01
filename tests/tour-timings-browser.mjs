@@ -71,13 +71,11 @@ export async function profileBrowser(browser, packed, locked, reference) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     }
     const unsafe = '</script><img src=foo onerror=alert(1)>'
-    await page
-      .locator('#file')
-      .setInputFiles({
-        name: 'bad.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify({ ...data, trace: unsafe })),
-      })
+    await page.locator('#file').setInputFiles({
+      name: 'bad.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ ...data, trace: unsafe })),
+    })
     await page.waitForSelector('#compared:text("无法对照")')
     assert.ok(!(await page.textContent('#head')).includes('Δ'))
     const stopped = await record(
