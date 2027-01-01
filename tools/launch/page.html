@@ -314,15 +314,13 @@
           <p>
             以下都由你按需添加。未计代理、律师、税费、额外程序、出版合作、运营接入和平台分成。以各机构当期通知为准。
           </p>
-          <div id="add" class="actions"></div>
+          <div id="add"></div>
           <div id="estimate"></div>
-          <div class="sum">
-            <span>所选项目小计</span>
-            <strong id="cny"></strong>
-            <strong id="usd"></strong>
-          </div>
+          <div id="sum" class="sum" role="status" aria-atomic="true" hidden></div>
           <p class="minor">
-            每行中国商标按一个类别计。不同类别请分别添加。件数相同但申报项目数不同时也应分行。
+            每行中国商标只计一个类别。不同类别或数量应分行。其他市场按每件类别数填写。国际注册请另用
+            <span id="madrid-price"></span>
+            ，避免重复计费。
           </p>
         </section>
         <section class="sheet" id="letters" hidden>

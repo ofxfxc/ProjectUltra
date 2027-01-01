@@ -59,10 +59,12 @@ export function abroad(p: Profile, add: Add) {
       'eu-brand',
       'register',
       '选成员国商标或欧盟商标',
-      '仅面向单一成员国时可先查当地国家注册途径。计划在多个成员国经营，可比较 EUIPO 的欧盟商标。先查类似标志、语义和商品服务，核实代理及送达要求。',
+      '仅面向单一成员国时可先查当地国家注册途径。计划在多个成员国经营，可比较 EUIPO 的欧盟商标。先查近似。若在欧洲经济区内无住所、主要营业地或真实有效的工商业机构，除提交申请外，后续程序一般需合资格代理。核实条例第 119、120 条的适用要求。',
       '目标国家、检索记录及申请路线。',
       'euTM',
       'brandSearch',
+      'euSearch',
+      'euFee',
     )
     add(
       'eu-data',
@@ -100,6 +102,8 @@ export function abroad(p: Profile, add: Add) {
       '英国版权通常自动产生。商标通过 UK IPO 检索并按需要单独申请，核实有效送达地址、商品服务分类和缴费规则。另核对英国适用的消费者、数据保护、分级和税务要求。',
       '英国检索、地址安排、申请记录及服务条款。',
       'ukTM',
+      'ukSearch',
+      'ukFee',
       'ukAddress',
       'ukCopyright',
     )
@@ -108,10 +112,14 @@ export function abroad(p: Profile, add: Add) {
       'jp-brand',
       'register',
       '核实日文名称和在先权利',
-      '使用 J-PlatPat 检索日文、读音、罗马字与图形，按拟发行内容评估当地商标申请和代理要求。另行确认译名、字体、翻译、配音和宣传权利。',
+      '使用 J-PlatPat 检索日文、读音、罗马字与图形，分开核对申请费和获准后的注册费。在日本没有住所、居所或营业所时，一般需当地代理，核对商标法第 77 条和特许法第 8 条。另行确认译名、字体、翻译、配音和宣传权利。',
       '日语名称、检索记录和译本授权。',
       'japanSearch',
       'japanCR',
+      'jpApply',
+      'jpReg',
+      'jpAct',
+      'jpPat',
       'madrid',
     )
     if (game)

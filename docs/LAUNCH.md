@@ -57,9 +57,14 @@ npm run launch:guide -- --template=plan.json --out=dist/overseas
 
 以下金额核对于 2027 年 1 月 1 日。费用按自选项目计算，实际金额、适用条件、币种和税费以办理时的官网或后台为准。
 
-- [商标局收费标准](https://sbj.cnipa.gov.cn/sbj/sbsq/sfbz/)中，接受电子发文的普通网上商标申请，每件每类前 10 个商品或服务项目 270 元，多一个加 27 元。两件标志各申报同一类的 11 项，试算为 594 元。另一类别另加一行。
-- [美国商标基础申请](https://www.uspto.gov/trademarks/basics/how-much-does-it-cost)每件每类 350 美元，尚可能发生附加费、使用证明与律师费。[美国标准电子版权申请](https://www.copyright.gov/about/fees.html)每份 65 美元。先确认是否适用标准申请和哪些部分可主张权利。
+- [商标局缴费指南](https://sbj.cnipa.gov.cn/shbjfzn/2026/1228/2000000066.html)中，接受电子发文的普通网上商标申请，每件每类前 10 个商品或服务项目 270 元，多一个加 27 元。两件标志各申报同一类的 11 项，试算为 594 元。另一类别另加一行。
+- [美国商标基础申请](https://www.uspto.gov/trademarks/trademark-fee-information)每件每类 350 美元，尚可能发生附加费、使用证明与律师费。[美国标准电子版权申请](https://www.copyright.gov/about/fees.html)每份 65 美元。先确认是否适用标准申请和哪些部分可主张权利。
+- [欧盟商标](https://www.wipo.int/wipolex/en/legislation/details/18298)电子申请和[英国商标](https://www.gov.uk/how-to-register-a-trade-mark/start-your-application)标准网上申请分段计费。[日本的申请费](https://laws.e-gov.go.jp/law/335CO0000000020)与[获准后的十年注册费](https://laws.e-gov.go.jp/law/335CO0000000019)各自添加。日本一件一类申请费为 12,000 日元，另加该类获准后一次缴清的 32,900 日元，两笔合计 44,900 日元。
 - [Steam Direct](https://partner.steamgames.com/steamdirect/?l=schinese)每款产品 100 美元或当地等值金额，另有等待、审核与[费用回收条件](https://partner.steamgames.com/doc/gettingstarted/appfee?l=schinese)。商店收费、登记和知识产权保护分开核算。
+
+页面、打印和工作包都按原币分别合计。例子中一个标志向美国、欧盟、英国各直接申请两类，分别按普通电子路径计算，基本申请费为 700 美元、900 欧元、265 英镑。如需美国意向使用后续程序、代理或其他服务，再按实际情况增列。多国国际注册请改用 [WIPO 计算器](https://madrid.wipo.int/feecalcapp/)询价，避免对同一范围重复计费。
+
+新版能读取先前导出的计划。使用新增选项后请保留新版页面或对应源码，旧版会拒绝未知费用类型。清单增加的事项默认待整理，原有记录仍按事项编号对应。
 
 ## 项目里已有的工具
 

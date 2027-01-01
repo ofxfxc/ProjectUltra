@@ -1,12 +1,14 @@
 /** @file 在断网环境选择产品，试算、导出、换版和恢复。除本页外不应产生其他网络访问。 */
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 import { unzipSync } from 'fflate'
 import { launchGuide } from '../tools/launch/build.mjs'
 import { load } from '../tools/launch/plan.ts'
 
 export async function guideBrowser(browser) {
-  const url = 'https://planning.invalid/'
   let body = await launchGuide()
   assert.match(body, /connect-src 'none'/)
   assert.match(body, /fflate\n\nMIT License/)
@@ -16,7 +18,15 @@ export async function guideBrowser(browser) {
     acceptDownloads: true,
     serviceWorkers: 'block',
   })
+  // Firefox 的断网模式会在路由接管前拒绝远程页面，直接测试下载到磁盘的成品。
+  const folder =
+    browser.browserType().name() === 'firefox'
+      ? await mkdtemp(join(tmpdir(), 'ultra-launch-'))
+      : undefined
+  const file = folder ? join(folder, 'plan.html') : undefined
+  const url = file ? pathToFileURL(file).href : 'https://planning.invalid/'
   try {
+    if (file) await writeFile(file, body)
     const attempts = []
     const p = await context.newPage()
     p.on('pageerror', (e) => attempts.push(e.message))
@@ -70,6 +80,23 @@ export async function guideBrowser(browser) {
     await click('[data-add="us"]')
     await p.fill('[data-key="classes"]', '3')
     assert.match(await get('#usd'), /1,050/)
+    for (const key of ['eu', 'uk', 'jp', 'jpGrant', 'usUse', 'usExtend', 'cnPaper'])
+      await click('[data-add="' + key + '"]')
+    await p.fill('[data-fee="eu"] [data-key="classes"]', '3')
+    await p.fill('[data-fee="uk"] [data-key="classes"]', '2')
+    await p.fill('[data-fee="jp"] [data-key="classes"]', '2')
+    await p.fill('[data-fee="cnPaper"] [data-key="items"]', '11')
+    assert.match(await get('#eur'), /1,050/)
+    assert.match(await get('#gbp'), /265/)
+    assert.match(await get('#jpy'), /53,500/)
+    assert.match(await get('#cny'), /924/)
+    assert.match(await get('#usd'), /1,325/)
+    assert.equal(
+      await p.locator('#madrid-price a').getAttribute('href'),
+      'https://madrid.wipo.int/feecalcapp/',
+    )
+    await p.locator('[data-fee="cnPaper"] button').click()
+    assert.match(await get('#cny'), /594/)
     await layout()
     await click('[data-tab="letters"]')
     assert.doesNotMatch(await get('#text'), /NOT-PUBLIC/)
@@ -84,9 +111,10 @@ export async function guideBrowser(browser) {
       assert.ok(bytes.length > 20000)
       assert.equal(
         await p.locator('#paper article').count(),
-        (await p.locator('#progress').evaluate((e) => e.max)) + 2,
+        (await p.locator('#progress').evaluate((e) => e.max)) + parsed.budget.length,
       )
     }
+    assert.equal(parsed.budget.length, 8)
     await click('#change')
     await p.fill('#version', '2')
     p.once('dialog', (d) => d.dismiss())
@@ -109,6 +137,7 @@ export async function guideBrowser(browser) {
       profile: { ...parsed.profile, rights: 'unknown' },
     })
     body = await launchGuide(preset)
+    if (file) await writeFile(file, body)
     await p.reload()
     await p.waitForSelector('#workspace')
     assert.ok((await get('#project')).includes(preset.name))
@@ -122,5 +151,6 @@ export async function guideBrowser(browser) {
     console.log('PASS 离线发行准备页、变化条件、费用、私有索引隔离、换版和读回')
   } finally {
     await context.close()
+    if (folder) await rm(folder, { force: true, recursive: true })
   }
 }

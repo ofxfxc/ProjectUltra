@@ -1,6 +1,6 @@
 /** @file 纸面版包含全部事项与当前材料进度。打印不受筛选条件影响。 */
 import { summary } from './brief.ts'
-import { totals, examples } from './budget.ts'
+import { totalText, examples } from './budget.ts'
 import { quoteLine } from './costs.ts'
 import { node, el } from './dom.ts'
 import { list } from './plan.ts'
@@ -43,19 +43,21 @@ export function printView(plan: Plan) {
     paper.append(card)
   }
   if (plan.budget.length) {
-    const { CNY, USD } = totals(plan.budget)
-    paper.append(node('h2', '费用试算　/　所选项目合计 CNY ' + CNY + '　USD ' + USD))
+    paper.append(node('h2', '费用试算　/　所选项目合计 ' + totalText(plan.budget)))
     for (const q of plan.budget) {
       const card = node('article')
       const more =
-        q.type === 'cn'
+        examples[q.type].scale === 'items'
           ? ' · 本类每件 ' + q.items + ' 项'
-          : q.type === 'us'
+          : examples[q.type].scale === 'classes'
             ? ' · 每件 ' + q.classes + ' 类'
             : ''
       card.append(
         node('h3', examples[q.type].label + ' × ' + q.count + more + '　' + quoteLine(q)),
         node('p', examples[q.type].basis),
+        Object.assign(node('a', sources[examples[q.type].source][0]), {
+          href: sources[examples[q.type].source][1],
+        }),
       )
       paper.append(card)
     }

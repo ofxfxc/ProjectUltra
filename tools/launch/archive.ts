@@ -1,7 +1,7 @@
 /** @file 本地交付清单。工作记录与接洽草稿分别生成，导出的表格对公式前缀做文本处理。 */
 import { csv } from '../../src/maker/publish/csv.ts'
 import { strToU8, zipSync, type Zippable } from 'fflate'
-import { examples, price, totals } from './budget.ts'
+import { examples, price, totalText } from './budget.ts'
 import { brief, summary } from './brief.ts'
 import { list, load } from './plan.ts'
 import { states, type Plan } from './profile.ts'
@@ -35,8 +35,8 @@ export function pack(raw: Plan) {
       return [
         e.label,
         String(q.count),
-        q.type === 'us' ? String(q.classes) : q.type === 'cn' ? '1' : '',
-        q.type === 'cn' ? String(q.items) : '',
+        e.scale === 'copies' ? '' : String(q.classes),
+        e.scale === 'items' ? String(q.items) : '',
         e.unit,
         String(price(q)),
         e.basis,
@@ -44,7 +44,6 @@ export function pack(raw: Plan) {
       ]
     }),
   ])
-  const { CNY, USD } = totals(plan.budget)
   const links = new Set([
     ...rows.flatMap((t) => t.links),
     ...plan.budget.map((q) => examples[q.type].source),
@@ -59,9 +58,7 @@ export function pack(raw: Plan) {
     (plan.name || '未命名版本') + '　' + plan.version,
     summary(plan),
     '事项 ' + rows.length + ' 项。自填的材料状态不代表获得授权、批准或平台审核通过。',
-    plan.budget.length
-      ? '所选费用试算合计　人民币 ' + CNY + ' 元　/　美元 ' + USD + ' 元'
-      : '未选择费用试算项目。',
+    plan.budget.length ? '所选费用试算合计　' + totalText(plan.budget) : '未选择费用试算项目。',
     '试算按 ' + checkedOn + ' 核对的部分费用。价格、资格和实际要求以办理时主管部门与商店为准。',
     '',
     'plan.json 可在同一版本准备页重新打开。不要编辑 JSON 里的标识来沿用其他产品的核对结果。',

@@ -591,7 +591,29 @@ progress::-webkit-progress-value {
   margin: auto;
 }
 #add {
-  margin: 18px 0;
+  margin: 20px 0 24px;
+  display: grid;
+  gap: 14px;
+}
+#add section {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+#add h3 {
+  font-size: 0.95rem;
+}
+#add button {
+  font-size: 0.91rem;
+  padding: 8px 11px;
+}
+.sum strong {
+  overflow-wrap: anywhere;
+}
+.row strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .row {
   border-top: 1px solid var(--border);
@@ -851,9 +873,16 @@ dialog pre {
   .row .actions {
     gap: 9px;
   }
-  #add {
+  #add section {
+    grid-template-columns: 1fr;
+  }
+  #add .actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #add button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
   }
   .row .line {
     display: grid;
