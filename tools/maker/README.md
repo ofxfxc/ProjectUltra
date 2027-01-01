@@ -67,7 +67,6 @@ npm run dev
 
 Use **Title screen & files** in the export dialog to choose cover art and save slots. The player can import or export a JSON save through **Continue → Save files**. Save again after loading on another device. Keep the game ID and bundled plugin IDs stable across compatible updates. Save the internal review ZIP privately and open `Review.html` to compare web packages.
 
-
 Open `index.html` to play. Click the “i” next to the title to see credits and license notices. Share the page or the web upload ZIP with players. The editable project includes source and assets. Keep private records elsewhere.
 
 `CREDITS.txt` is the primary public credit list. Update translations such as `CREDITS.en.txt` and rebuild when editing by hand. Keep the engine and template license in `LICENSE-ProjectUltra.txt` and the notices in `vendor/NOTICES.txt`. The authors of your additional work decide its licensing. Check each component and region separately. A new version can keep the same save ID.
@@ -101,7 +100,6 @@ To check size and optionally compress the single HTML file, run `npm run build -
 ## 日本語
 
 書き出す前に「タイトルとセーブ」で背景やファイル数を選べます。「つづきから → セーブファイル」で進行データを読み込んだ後は、移動先でもう一度セーブしてください。同じ作品の更新では作品 ID と同梱プラグインの ID を保ちます。内部確認用 ZIP は公開せず、`Review.html` で配信用 ZIP を照合します。
-
 
 `index.html` を開くと遊べます。題名の左にある「i」でクレジットと利用条件を確認できます。プレイヤーには HTML または Web 公開用 ZIP を渡します。編集用プロジェクトにはコードと素材も含まれます。契約書などは別に保管してください。
 
