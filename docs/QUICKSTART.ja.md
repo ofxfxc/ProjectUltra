@@ -28,6 +28,8 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 現在のソースで `npm run records:review -- --scope=engine` を実行すると、オフラインの寄与記録を作成できます。エディターには `--scope=editor` を使います。言語を日本語に切り替え、JSON で保存し、次の版では変更されたファイルを再確認してください。
 
+現在のソースで `npm run export:game -- --draft=game.json` を実行します。保存した編集用 JSON を指定するか、作例なら `--draft` を `--example=AStitchShort` に置き換えます。`Play/index.html` で試遊し、`Internal/Review.html` で `Upload` の ZIP を照合します。内部資料は手元に保管し、権利と配信条件を確認した上で必要な ZIP だけを提出してください。動作と再配布条件を確認したモジュールは `--plugin=file.mjs` で個別に指定できます。プラグインはゲームと同じ権限で動作します。
+
 Windows・Linux で試すには、現在のソースにある[デスクトップ用ツール](../desktop/README.md#日本語)に配布用の ZIP を渡します。ブラウザー版には不要です。
 
 「持ち物と店」で話題を編集し、話を最後まで聞くと使えるレシピを作ってみましょう。途中で会話をやめたらどうなるでしょうか。[第11課](STITCH.md)で三つの結末を紹介しています。[配布用のウェブ版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort-Web.zip)と権利確認用の資料は別々に書き出せます。下書きと確認資料は手元に保管してください。[公開の準備](PUBLISHING.md) · [地域別の手続き](MARKETS.md)

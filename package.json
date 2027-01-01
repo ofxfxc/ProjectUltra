@@ -27,6 +27,7 @@
     "build": "npm run check && npm run validate && npm run maker && node tools/build.mjs",
     "docs": "node tools/docs.mjs",
     "example": "npm run lib && node tools/example.mjs",
+    "export:game": "npm run lib && node tools/edition.mjs",
     "tour": "node tools/tour.mjs",
     "tour:compare": "node tools/compare.mjs",
     "recorder": "node tools/record.mjs",

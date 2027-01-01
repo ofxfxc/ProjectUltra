@@ -28,6 +28,8 @@ Select a target, then press **C** to inspect it. Have Roan **Hold the end** for 
 
 Run `npm run records:review -- --scope=engine` in the current source tree to make a private offline contribution sheet. Use `--scope=editor` for the editor. Switch the page to English, keep a JSON copy, and check changed files before carrying permissions forward.
 
+From the current source tree, run `npm run export:game -- --draft=game.json` with your saved Pocket Stage JSON, or try `--example=AStitchShort` instead of `--draft`. Test `Play/index.html`. Compare the ZIP in `Upload` with `Internal/Review.html`. Keep the internal material private. After clearance, submit only the ZIP expected by the host. To include an inspected, redistributable module, repeat `--plugin=file.mjs` for each file. A plugin will run with the player page’s privileges.
+
 To build a Windows or Linux test copy, use the [optional desktop tool](../desktop/README.md#english) from the current source tree with your player ZIP. Browser games need no desktop runtime.
 
 In **Items & shops**, edit a topic and make a recipe depend on hearing it. Try leaving halfway through the conversation. [Lesson 11](STITCH.md) shows all three endings. Export the [web build](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort-Web.zip) separately from the private rights checklist. Keep the checklist and your editable draft out of the player download. [Publishing guide](PUBLISHING.md) · [Markets](MARKETS.md)
