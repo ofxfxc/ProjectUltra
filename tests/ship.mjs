@@ -8,6 +8,7 @@ import { firefox } from 'playwright-core'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { nextInputStep } from './input-step.mjs'
 
 export const file = (name, code) => ({ name, buffer: Buffer.from(code), mimeType: 'text/javascript' })
 export const client = file(
@@ -92,6 +93,34 @@ async function maker({ page, dir, open, download, boot }) {
     await page.waitForSelector('#modules-add:enabled')
   }
   const send = (key) => download('dialog [data-download="' + key + '"]')
+  // 只通过发布窗口给原作装一份实际扩展。游戏进度与插件源码均不得回流到编辑器。
+  await page.click('[data-tab=story]')
+  await page.click('#stitch-open')
+  await dialog()
+  await choose([file('rehearsal.mjs', await readFile('addons/rehearsal.mjs'))])
+  await page.waitForSelector('#modules-list li')
+  const training = await send('html')
+  await open(training)
+  await page.waitForSelector('html[data-boot="ready"] main[data-focus="new"]')
+  const press = async (...input) => {
+    for (const k of input) {
+      await page.keyboard.press(k)
+      await page.evaluate(nextInputStep)
+    }
+  }
+  await press('ArrowDown', 'ArrowDown', 'z')
+  await page.waitForSelector('main[data-focus="study/0"]')
+  assert.match(await page.textContent('#title-status'), /扣子排成行/)
+  await press('ArrowUp')
+  await page.waitForSelector('main[data-focus="study/9"]')
+  await press('z', 'z')
+  await page.waitForSelector('canvas[data-activity="rehearsal"]')
+  await press('c')
+  await page.waitForSelector('main[data-focus="begin"]')
+  await press('x', 'x')
+  await page.waitForSelector('main[data-focus="rehearsal"]')
+  console.log('PASS 真实单页插件从标题进入最后一张弹谱，离开后返回原命令')
+  await open(source)
   await dialog()
   await choose([client, file('draft.json', '{}')])
   assert.equal(await page.locator('#modules-list li').count(), 0)
