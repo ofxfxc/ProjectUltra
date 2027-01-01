@@ -5,6 +5,12 @@ import type { BattleDraft } from './roster.ts'
 
 const evaluating = new WeakSet<Act>()
 
+/** @brief 只传查询口，不泄露代理、随机源或记忆写入操作。 */
+export function memoryReader(r: BattleDraft, target: number) {
+  const read = r.readEnemy
+  return (key: string, enemy = target) => read?.(enemy, key)
+}
+
 /** @brief 预览时传实时阵容，执行时传事务内阵容，前一条命令引起的变更立即可见。 */
 export function checkAct(r: BattleDraft, actor: number, target: number, act: Act): boolean {
   if (!act.when) return true
@@ -12,6 +18,7 @@ export function checkAct(r: BattleDraft, actor: number, target: number, act: Act
   evaluating.add(act)
   try {
     const result = act.when(r.heroes[actor], r.foes[target], {
+      readMemory: memoryReader(r, target),
       actor,
       target,
       round: r.round,

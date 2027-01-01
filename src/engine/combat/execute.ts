@@ -4,7 +4,7 @@ import type { ActionResult, BattleChange, Effect, Plan } from './model.ts'
 import type { BattleDraft } from './roster.ts'
 import { allyEffect, present, validateAct } from './rules.ts'
 import { departureSeal, modifier, support } from './status.ts'
-import { checkAct } from './condition.ts'
+import { checkAct, memoryReader } from './condition.ts'
 import { strike } from './strike.ts'
 
 /** @brief 在草稿中结算一条指令，记录有序结果，失效目标不扣费。 */
@@ -81,6 +81,7 @@ export function execute(r: BattleDraft, plan: Plan, timing: number): ActionResul
     name = act.name
     const result =
       act.perform?.(hero, enemy, {
+        readMemory: memoryReader(r, target),
         data: command.data,
         target,
         round: r.round,

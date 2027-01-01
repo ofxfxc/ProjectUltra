@@ -109,6 +109,11 @@ export type ActObstacle =
   | { readonly reason: 'tp'; readonly needed: number }
 /** @brief 行动结算上下文，round 从零开始。 */
 export interface ActContext {
+  /**
+   * @brief 读取本场战斗中一位敌人实例的记忆副本。默认读目标，未知键或索引返回 undefined。
+   * @details Combat 会在条件与执行上下文中传入此函数。手写上下文和旧适配器可以省略。
+   */
+  readMemory?: (key: string, enemy?: number) => SaveValue | undefined
   /** @brief 当前指令携带的可序列化参数，例如小游戏成绩或先前选择的符号。 */
   data?: SaveValue
   target: number

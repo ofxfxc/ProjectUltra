@@ -102,6 +102,8 @@ export class Combat {
       used.add(id)
       return new EnemyAgent(this, index, id)
     })
+    this.roster.readEnemy = (enemy, key) =>
+      Number.isSafeInteger(enemy) && enemy >= 0 ? this.instances[enemy]?.memory.get(key) : undefined
     if (!this.living.length) this.state = 'lost'
   }
 

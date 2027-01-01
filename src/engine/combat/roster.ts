@@ -1,4 +1,5 @@
 import { combineGraze } from '../arena/bonuses.ts'
+import type { SaveValue } from '../events/memory.ts'
 import type { BattleRules, Enemy, EnemyState, Hero, HeroState, Item } from './model.ts'
 import { canTire, refreshTired } from './status.ts'
 import { readSequence } from './sequence.ts'
@@ -120,6 +121,7 @@ type ResolvedRules = Readonly<BattleRules & Required<Pick<BattleRules, 'defendTP
 
 /** @brief 仅暴露结算时可读写的数值与成员，不提供控制流入口。 */
 export interface BattleDraft {
+  readEnemy?: (enemy: number, key: string) => SaveValue | undefined
   heroes: HeroState[]
   foes: EnemyState[]
   bag: Item[]
@@ -136,6 +138,7 @@ export class Roster {
   points: number
   round = 0
   readonly rules: ResolvedRules
+  readEnemy?: BattleDraft['readEnemy']
 
   constructor(
     party: readonly Hero[],
@@ -195,6 +198,7 @@ export class Roster {
       bag: this.bag.map((i) => ({ ...i })),
       round: this.round,
       points: this.points,
+      readEnemy: this.readEnemy,
       rules: this.rules,
     }
   }
