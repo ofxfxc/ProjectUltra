@@ -85,7 +85,7 @@ function pier(p: Pixel) {
 }
 
 /** @brief 同一个表情画笔用在头像和封面，动作缩略图与标题角色保持一致。 */
-function shadow(p: Pixel, i: number) {
+export function shadow(p: Pixel, i: number) {
   const { ink, black, grape, iris, lavender, port, plum, slate, light, pink } = k
   const s = sway[i],
     d = Math.sign(s)

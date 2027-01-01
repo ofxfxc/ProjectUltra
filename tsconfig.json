@@ -17,6 +17,7 @@
   "include": [
     "src",
     "tools/resources/*.ts",
+    "tools/artwork/**/*.ts",
     "tools/tour/**/*.ts",
     "tools/launch/**/*.ts",
     "tools/records/**/*.ts"

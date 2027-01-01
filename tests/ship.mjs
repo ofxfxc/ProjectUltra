@@ -8,6 +8,7 @@ import { firefox } from 'playwright-core'
 import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
+import { artworkBrowser } from './artwork-browser.mjs'
 import { tourBrowser } from './tour-browser.mjs'
 import { contributionsBrowser } from './contributions-browser.mjs'
 import { guideBrowser } from './launch-browser.mjs'
@@ -106,6 +107,7 @@ async function maker({ page, dir, open, download, boot }) {
   if (!process.env.USE_FIREFOX) {
     await tourBrowser(page.context().browser(), training)
     await guideBrowser(page.context().browser())
+    await artworkBrowser(page.context().browser())
     await contributionsBrowser(page.context().browser())
   }
   await open(training)

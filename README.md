@@ -206,6 +206,7 @@ npm run dev
 | `npm run records:review -- --scope=editor` | [三语源码贡献核对页](docs/PUBLISHING.md#逐份核对源码与贡献)。按目录填写作者、AI 参与、贡献和证据，跨版本找出需要重看的文件。改为 `--scope=engine` 可核对引擎。 |
 | `npm run records:us -- --from=v0.16.0` | 以本机已有的 Git 标签为对比基准，生成[美国程序登记核对材料](docs/MARKETS.md) |
 | `npm run export:game -- --draft=game.json` | [从底稿交付游戏](docs/PUBLISHING.md#从底稿导出交付文件)。试玩、网页上传和内部核对分目录保存，可用 `--expect` 固定网页包 |
+| `npm run artwork -- --example=AStitchShort` | [制作三语商店图](docs/ARTWORK.md)，可换画笔和画幅，离线核对小图与透明标题 |
 | `npm run example` | 按正式版的存档编号与导出方式构建一份样作，默认《少了一寸的影子》 |
 | `npm run tour:compare -- --before=old.html --after=new.html --route=old.json` | [对照两个版本](docs/TOUR.md)的可见状态和标记图，定位短暂的分歧和画面变化 |
 | `npm run tour:study -- --before=old --after=new` | [比较多轮测量](docs/TOUR.md)的中位数、范围与逐轮数据，可切换场景阶段、回调和刷新间隔 |

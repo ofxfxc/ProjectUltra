@@ -1,0 +1,141 @@
+* {
+  box-sizing: border-box;
+}
+[data-ui='0'] [data-lang]:not([data-lang='0']),
+[data-ui='1'] [data-lang]:not([data-lang='1']),
+[data-ui='2'] [data-lang]:not([data-lang='2']),
+[hidden] {
+  display: none;
+}
+body {
+  margin: 0;
+  background: #11101b;
+  color: #f7f5ff;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+main,
+header {
+  width: min(1160px, 92vw);
+  margin: auto;
+}
+header,
+.tools,
+.line,
+label,
+.samples {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+header {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid #403852;
+  justify-content: space-between;
+}
+strong {
+  color: #f7c182;
+  letter-spacing: 0.045em;
+}
+h1 {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  margin: 1.6rem 0 0.3rem;
+  line-height: 1.22;
+}
+p {
+  margin: 0 0 1.3rem;
+  max-width: 48rem;
+  color: #c5bfd6;
+}
+select {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  background: #242031;
+  color: #fff;
+  border: 1px solid #635777;
+  border-radius: 6px;
+}
+a {
+  color: #98e7d4;
+  text-underline-offset: 4px;
+}
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ffcd66;
+  outline-offset: 5px;
+}
+section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 2rem 0;
+}
+article {
+  min-width: 0;
+}
+article a {
+  display: block;
+  text-decoration: none;
+}
+article a:hover b {
+  text-decoration: underline;
+}
+.board {
+  background: #211e33;
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  overflow: hidden;
+}
+*:is([data-id='logo'], [data-id='shortcut']) .board {
+  background: repeating-conic-gradient(#2d2840 0% 25%, #201e2c 25% 50%) 0 0 / 24px 24px;
+}
+article[data-id='hero'] {
+  grid-column: 1/-1;
+}
+.line {
+  margin: 0.7rem 0 0.1rem;
+  justify-content: space-between;
+}
+.line span:last-child,
+code,
+footer {
+  color: #b9b1ce;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.line b span:last-child {
+  color: inherit;
+  font-size: inherit;
+}
+.board img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 30rem;
+  object-fit: contain;
+}
+.samples {
+  padding-top: 1rem;
+}
+.samples img {
+  max-width: 100%;
+}
+footer {
+  border-top: 1px solid #403852;
+  padding: 1.2rem 0 3rem;
+}
+@media (max-width: 760px) {
+  section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header,
+  label {
+    gap: 0.55rem;
+  }
+  .board {
+    min-height: auto;
+  }
+}
