@@ -398,16 +398,20 @@ export const deliveries: Plugin = {
 角色的坐标取脚底中心。`NPC.body` 给出相对这个原点的矩形，宽高均须为正数。下例把柜台大部分放在老板左侧。`objectBody` 返回世界坐标中的矩形副本，适合调试绘制。
 
 ```ts
-import { objectBody, type NPC } from 'project-ultra'
+import { objectBody, interactionPoint, type NPC } from 'project-ultra'
 
 const stall: NPC = {
   id: 'baker', name: '面包店', x: 220, y: 154,
   body: { x: -67, y: -12, w: 86, h: 24 },
+  useOffset: { x: -24, y: 18 },
   interaction: { reach: 84, promptY: -100 },
   lines: [{ text: '最后一炉，还剩两袋。' }],
 }
 const rect = objectBody(stall) // x = 153，y = 142
+const enter = interactionPoint(stall) // x = 196，y = 172
 ```
+
+`useOffset` 从脚底量到互动中心，单位是世界像素。柜台挡住老板时把这个点放在顾客那边。按键、指针和自动接触使用偏移后的点，移动时检查整个掠过区间。墙仍会挡住交互。改变它不会平移立绘、碰撞或巡逻路径。提示文字位置由 `interaction` 另设。见[移动、遮挡与高速接触测试](../tests/use-offset.test.mjs)。
 
 默认占地为 `{x:-9,y:-6,w:18,h:12}`。队员脚底宽 14、高 6，贴着边缘可以走。移动、生成初始队形和 `openGround` 搜索落点都使用这个边界。`passable` 与 `zone` 对象仍允许穿行。脚下刚出现实体时允许走出，离开后再次走近就会受阻。`body` 只调整队伍的阻挡判定，巡逻寻路与视线继续以房间地形为准。
 
