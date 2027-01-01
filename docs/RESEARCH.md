@@ -67,6 +67,20 @@ ProjectUltra 把一次攻击的来源、接触、表现分成三件事。即使�
 
 [BulletML 的 fireRef 和 actionRef](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html) 展示了复用动作的做法。[Godot 方法轨](https://docs.godotengine.org/en/stable/tutorials/animation/animation_track_types.html)通过动画时间点触发函数。[Phaser 时钟](https://docs.phaser.io/phaser/concepts/time)让暂停和速度跟随场景。这里用独立的模拟步执行引信和事件。拖动预览会从同样的输入重新算到指定时刻，试听和剧情提交分开处理。[照着编一发烟花](PATTERNS.md)可以观察定时、擦弹和击破三种来源。
 
+### 为什么捡得到、拿得出和能使用要分开
+
+[背包资料](https://deltarune.wiki/w/Inventory)和[合成条件](https://deltarune.wiki/w/Fusion)给了一个有用的反例。玩家拥有某件物品，但它现在不在可交付的位置。程序需要先判断这项服务实际能拿到什么。四份代码有不同的适用范围。
+
+| 复核位置 | 可以观察到什么 | 在这里怎样试 |
+| --- | --- | --- |
+| `Deltarune-Source-Code` 的 `scr_itemget`、`scr_itemget_anytype`、`scr_itemcheck_inventory_and_pocket` | 获得、归类和跨位置查询是不同步骤。第一次放不下时还有另一处可试 | 保留一格寄存空间，随身栏塞满再去买一件东西。读 [stock](../src/engine/stock.ts) 的 `plan`，对照[自动转存与拒绝](../tests/inventory-storage.test.mjs) |
+| Kristal 的 [Inventory](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/common/inventory.lua) 和 [Shop](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/shop.lua) | 是否允许换储位、购买确认、卖出和话题替换有各自的入口。`registerTalkAfter` 把后续话题接到记录上 | 让玩家只读半段就退出，再回来读完。比较两次配方栏的差别，见[店主测试](../tests/storefront.test.mjs) |
+| `deltarune-engine` 和 `DELTARUNE-Battle-Engine` 的 `objects/ui/Draw_0.gml`、`objects/soul_graze/Step_0.gml` | 这两个项目提供了局部战斗行为的对照。两处擦弹都先查子弹的 `grazed` 再给 2 点 TP，同一次贴近不能逐帧重复加分。不能从这段逻辑推算地图物品容量与合成方式 | 比较第一次擦过、停留、离开再接近和更换弹体。这里让装备改变收益，弹体自己保留接触记录，见[擦弹](BATTLE.md#擦弹与暗战) |
+
+[商店资料](https://deltarune.wiki/w/Shop)还展示了对话、买卖和不同分类的选项。这里把这些选项写成行和页面。客人可能只听一段话就走，也可能在付款前听见警报。因此，货架上有没有这行、今天能否交易和交易是否成功必须分别记录。回调中途改变价格时，陈旧的确认不能按新价扣钱。一个故事可以让多处柜台共享限额，另一个则可以让每座城单独记账。
+
+实际例子见[第十一课](STITCH.md)。玩家的红线、已读话题、做好活扣、当前佩戴、修好断桥和战斗中的行动分别保存。把活扣卸下不会让桥断掉。挑选材料时通过[整笔交换](../src/engine/exchange.ts)做试算。把原料放进寄存箱后，它仍计入拥有量，默认的加工服务只消耗随身原料。[材料测试](../tests/trade-materials.test.mjs)还检查了把它当药用的请求会被拒绝。
+
 ### 镜头为什么能开一座桥
 
 四个参考工程把镜头挂在不同的层级。`Deltarune-Source-Code` 的 `obj_camera_area` 和 `obj_camera_advanced` 由区域与相机对象配合。DanOlson 和 Animeliqite 两个工程的 `objects/camera/Step_0.gml` 分轴更新震幅和间隔，这一段相同。Kristal 的 [CameraTarget](https://github.com/KristalTeam/Kristal/blob/1331666497181d649818e481496c97c43fc9aab5/src/engine/game/world/events/cameratarget.lua) 处理进入和离开，运动交给相机。这里将目标选择、跟拍、取景、投影和触发分开。要换一段跟拍，只动一项配置。要让到位触发条件，只检查当前机位与转场状态。
