@@ -40,7 +40,9 @@ export function supplyLines(book: Supplies | undefined, tag: Locale) {
             .join(' · ')
         : entry.kind === 'key'
           ? tr.t('storage.key')
-          : describeItem(tr, item(entry))
+          : entry.kind === 'material'
+            ? tr.t('storage.material')
+            : describeItem(tr, item(entry))
     lines[k + '.hint'] = entry.hint[tag].trim() || describe() || lines[k]
   }
   return lines

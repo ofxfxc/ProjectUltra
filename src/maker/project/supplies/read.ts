@@ -56,7 +56,7 @@ function readItem(raw: unknown, k: string): Supply {
     valid(typeof row[key] === 'boolean', k + '.' + key)
     if (row[key]) v[key] = true
   }
-  if (v.kind === 'key')
+  if (v.kind !== 'supply')
     valid(
       v.fieldHeal === undefined &&
         !v.heal &&
@@ -64,7 +64,7 @@ function readItem(raw: unknown, k: string): Supply {
         !v.cleanse &&
         !v.reviveOnly &&
         !v.all &&
-        !v.pocketOnly,
+        (v.kind === 'material' || !v.pocketOnly),
       k + '.kind',
     )
   else {

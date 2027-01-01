@@ -100,6 +100,12 @@ export const goodsWords = {
   'goods.pocket': ['开局随身', 'Starting load', '初期持ち物'],
   'goods.kind': ['类型', 'Type', '種類'],
   'goods.supply': ['消耗品', 'Consumable', '消耗品'],
+  'goods.material': ['材料', 'Material', '材料'],
+  'goods.materialHint': [
+    '材料占用背包，可以寄存、交易和加工。不能在地图或战斗中直接使用。',
+    'Materials use inventory space and can be stored, traded or crafted. They cannot be used directly on the map or in battle.',
+    '持ち物の枠を使います。預けたり、売買や加工に使ったりできます。マップや戦闘では直接使えません。',
+  ],
   'goods.key': ['重要物品', 'Key item', '大切なもの'],
   'goods.health': ['战斗回复 HP', 'Battle HP', '戦闘中の HP 回復'],
   'goods.separate': ['地图回复单独设置', 'Separate map healing', 'マップ用の回復量を指定'],

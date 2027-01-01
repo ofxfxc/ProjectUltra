@@ -16,7 +16,7 @@ export const stockLimits = {
   price: [0, 99999999],
 } as const
 export const stockSizes = { items: 96, gear: 96, shops: 24, stock: 96 } as const
-export const goodsKinds = ['supply', 'key'] as const
+export const goodsKinds = ['supply', 'key', 'material'] as const
 export const goodsSlots = ['weapon', 'armor'] as const
 export const overflowKinds = ['store', 'refuse'] as const
 export const storageDoors = ['menu', 'point', 'custom'] as const

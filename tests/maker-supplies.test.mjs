@@ -381,3 +381,24 @@ test('暂停店主把整套未公开文案留在编辑稿内，重新启用后�
   assert.match(single, /未发表配方/)
   assert.equal(importFile(single).supplies.shops[0].front.hello.en, '')
 })
+
+test('材料在创作器、草稿、发行与三语目录间往返，拒绝地图回复和超出初始容量', () => {
+  const d = world()
+  const m = d.supplies.items[1]
+  m.kind = 'material'
+  m.hint = words('晒干才能纺。', '', '')
+  m.pocketOnly = true
+  const draft = readDraft(d)
+  const p = makeGame(draft)
+  assert.equal(p.items[1].kind, 'material')
+  assert.equal(p.items[1].pocketOnly, true)
+  assert.equal(p.locales.en['stock.item-1.hint'], 'Material')
+  assert.equal(p.locales.ja['stock.item-1.hint'], '材料')
+  assert.equal(p.locales['zh-CN']['stock.item-1.hint'], '晒干才能纺。')
+  assertProject(p, { player: true, catalogs: { player: playerMessages }, languages, simulate: 8 })
+  m.fieldHeal = 18
+  assert.throws(() => readDraft(d), /kind/)
+  delete m.fieldHeal
+  m.count = 3
+  assert.throws(() => readDraft(d), /pocket|capacity|initial/)
+})

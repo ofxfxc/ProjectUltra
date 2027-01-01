@@ -86,13 +86,13 @@ function supplyForm(ui: Form, host: HTMLElement, row: Supply) {
       choice('kind', 'goods.kind', row.kind, goodsKinds, (s, i, k) => {
         const p = s.items[i]
         p.kind = k
-        if (k === 'key') {
+        if (k !== 'supply') {
           p.heal = p.tp = 0
           delete p.fieldHeal
           delete p.all
           delete p.cleanse
           delete p.reviveOnly
-          delete p.pocketOnly
+          if (k === 'key') delete p.pocketOnly
         } else p.heal = 12
       }),
       numeric('count', 'goods.amount', row.count, limits.count, (s, i, n) => (s.items[i].count = n)),
@@ -100,6 +100,22 @@ function supplyForm(ui: Form, host: HTMLElement, row: Supply) {
   )
   if (row.kind === 'key') {
     host.append(note('goods.keyHint'))
+    return
+  }
+  if (row.kind === 'material') {
+    host.append(
+      note('goods.materialHint'),
+      toggle(
+        'pocketOnly',
+        tr('goods.carry'),
+        !!row.pocketOnly,
+        (s, i, on) => {
+          if (on) s.items[i].pocketOnly = true
+          else delete s.items[i].pocketOnly
+        },
+        false,
+      ),
+    )
     return
   }
   host.append(
