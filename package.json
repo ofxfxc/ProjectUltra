@@ -27,6 +27,7 @@
     "build": "npm run check && npm run validate && npm run maker && node tools/build.mjs",
     "docs": "node tools/docs.mjs",
     "tour": "node tools/tour.mjs",
+    "tour:compare": "node tools/compare.mjs",
     "recorder": "node tools/record.mjs",
     "launch:guide": "node tools/launch-guide.mjs",
     "tools:pack": "node tools/companions.mjs",

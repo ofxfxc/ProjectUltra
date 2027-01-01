@@ -38,6 +38,8 @@ To build the demo archive, use the current source tree with Node.js 24, run `npm
 
 For timing data on the current development branch, use `npm run tour -- --html=../game.html --route=docs/tours/01-canopy.json --profile --peaks=8`. In `timings.html`, select English, group by state and select a peak frame. An extra replay captures those frames after measurement. Use `npm run bench:game` to check actual display intervals.
 
+For visual regression tests run `npm run tour:compare -- --before=../old.html --after=../new.html --route=../route.json` on trusted local files. Keep the original recording with its original player. Open the new `compare-…/index.html` to review the first state change and compare marked frames with a slider or a pixel mask. Exit code 2 means differences were found. Audio, unmarked images and save contents need separate checks.
+
 ## Make one more stop
 
 [Play One Stop Further](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.html) · [Edit the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.zip) · [Art and patterns](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Duskwing.zip) · [Tiled maps](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther-Tiled.zip)

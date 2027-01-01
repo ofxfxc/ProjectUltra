@@ -38,6 +38,8 @@ ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作�
 
 開発ブランチで `npm run tour -- --html=../game.html --route=docs/tours/01-canopy.json --profile --peaks=8` を実行すると、各フレームの処理時間を測定し、測定後の再生で時間のかかった画面を撮影します。`timings.html` を日本語に切り替え、状態別の表でフレーム番号を選びます。ブラウザーの実際の描画間隔は `npm run bench:game` で測定できます。
 
+動作や画面を比較するには、信頼できるファイルで `npm run tour:compare -- --before=../old.html --after=../new.html --route=../route.json` を実行します。元の記録と HTML はそのまま残ります。`compare-…/index.html` で最初に状態が変わった箇所を確認し、スライダーと差分表示でマークの画像を比較できます。違いがあれば終了コードは 2 です。音声、マーク以外の画像、セーブの内容は別途確認してください。
+
 ## 『もうひと駅』で臨時停車する
 
 [遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.zip) · [原画と弾幕](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Duskwing.zip) · [Tiled マップ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther-Tiled.zip)
