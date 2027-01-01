@@ -201,4 +201,6 @@ npm run dev
 
 ## 许可
 
+计划登记或发行游戏时，先看[权属、登记和发行指南](docs/PUBLISHING.md)。运行 `npm run records` 可在本机生成引擎源码目录、校验值和可打印的程序核对稿。
+
 ProjectUltra 是独立的非官方同人创作工具。引擎、示例剧本、原创绘图与合成音频代码使用 [MIT 许可](LICENSE)。Fusion Pixel Font 及其字形来源的许可见 [src/fonts](src/fonts/)，构建时会随单页嵌入。一幕剧场使用 [fflate](https://github.com/101arrowz/fflate) 在本地打包 ZIP，MIT 许可随创作页附带。项目不包含官方游戏代码、角色贴图、原声或剧情。发布自己的作品前，请核对新增素材的使用与署名要求。
