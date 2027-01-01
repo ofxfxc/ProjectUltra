@@ -255,8 +255,8 @@ export interface Item {
   /** @brief 跨版本稳定编号。同一目录全有或全无，启用时存档可跟随重排。 */
   id?: string
   name: string
-  /** @brief 重要物品不占消耗品容量，不能从战斗菜单中消耗。 */
-  kind?: 'supply' | 'key'
+  /** @brief 材料与消耗品共用容量，可交易和寄存。重要物品不占容量。材料与重要物品无法直接消耗。 */
+  kind?: 'supply' | 'key' | 'material'
   /** @brief 限定随身携带，不接受手动寄存或溢出转存。 */
   pocketOnly?: boolean
   /** @brief 道具说明，支持 @词条。 */

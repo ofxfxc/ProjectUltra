@@ -6,27 +6,28 @@ import { sfx, type Cue } from './audio.ts'
 import { storageBox } from './storage/box.ts'
 type Action = (ok: boolean, msg: Text, cue: Cue) => void
 
-/** @brief 默认随身物品与寄存入口。重要物品在地图可查看，不会被带到使用目标页。 */
+/** @brief 默认随身物品与寄存入口。材料和重要物品在地图可查看，不会被带到使用目标页。 */
 export function supplyRows(g: Game, select: (item: number) => void, report: Action): PanelEntry[] {
   const tr = g.i18n,
     rows: PanelEntry[] = []
   let pending = 0
   for (const [i, p] of g.bag.entries()) {
     pending = Math.min(Number.MAX_SAFE_INTEGER, pending + g.stock.pending(i))
-    if (p.kind === 'key' && !p.count) continue
-    const key = p.kind === 'key'
+    const category =
+      p.kind === 'key' ? 'storage.key' : p.kind === 'material' ? 'storage.material' : undefined
+    if (category && !p.count) continue
     const heal = fieldHealing(p)
     if (!p.count && g.project.inventory) continue
     rows.push({
       key: 'item/' + i,
       label: tr.resolve(p.name),
       quantity: p.count,
-      meta: key ? tr.t('storage.key') : heal ? 'HP +' + heal : tr.t('bag.combat'),
+      meta: category ? tr.t(category) : heal ? 'HP +' + heal : tr.t('bag.combat'),
       hint: fieldHint(tr, p),
       muted: !p.count,
       accept: (ui) => {
-        if (key) {
-          ui.notice(p.hint || '@storage.key')
+        if (category) {
+          ui.notice(p.hint || '@' + category)
           sfx('ok')
           return
         }

@@ -7,13 +7,13 @@ export function requireStat(valid: boolean, field: string) {
   if (!valid) throw new RangeError('无效战斗配置：' + field)
 }
 
-/** @brief 探索回复量。重要物品不参与治疗。 */
+/** @brief 探索回复量。仅消耗品参与治疗。 */
 export function fieldHealing(item: Readonly<Item>) {
-  return item.kind === 'key' ? 0 : (item.fieldHeal ?? item.heal)
+  return item.kind === 'key' || item.kind === 'material' ? 0 : (item.fieldHeal ?? item.heal)
 }
 /** @brief 战斗菜单与战斗指令校验采用相同的可用目录。 */
 export function battleItem(item: Readonly<Item>) {
-  return item.kind !== 'key' && !!(item.heal || item.tp || item.cleanse)
+  return item.kind !== 'key' && item.kind !== 'material' && !!(item.heal || item.tp || item.cleanse)
 }
 
 /** @brief 探索与战斗使用同一套物品目录校验。 */
@@ -25,8 +25,13 @@ export function copyItem(item: Item): Item {
       integer(item.heal) &&
       (item.fieldHeal === undefined || integer(item.fieldHeal)) &&
       integer(item.tp ?? 0, 0, 100) &&
-      (item.kind === 'key'
-        ? item.fieldHeal === undefined && !item.heal && !item.tp && !item.cleanse && !item.reviveOnly
+      (item.kind === 'key' || item.kind === 'material'
+        ? item.fieldHeal === undefined &&
+          !item.heal &&
+          !item.tp &&
+          !item.cleanse &&
+          !item.reviveOnly &&
+          (item.kind !== 'material' || !item.all)
         : (item.kind === undefined || item.kind === 'supply') &&
           (battleItem(item) || fieldHealing(item) > 0)) &&
       (!item.reviveOnly || item.heal > 0 || (!battleItem(item) && fieldHealing(item) > 0)),
