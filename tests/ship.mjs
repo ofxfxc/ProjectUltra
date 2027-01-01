@@ -9,6 +9,7 @@ import { unzipSync } from 'fflate'
 import { openChrome } from '../tools/chrome.mjs'
 import { npm } from '../tools/npm.mjs'
 import { tourBrowser } from './tour-browser.mjs'
+import { contributionsBrowser } from './contributions-browser.mjs'
 import { guideBrowser } from './launch-browser.mjs'
 import { nextInputStep } from './input-step.mjs'
 
@@ -105,6 +106,7 @@ async function maker({ page, dir, open, download, boot }) {
   if (!process.env.USE_FIREFOX) {
     await tourBrowser(page.context().browser(), training)
     await guideBrowser(page.context().browser())
+    await contributionsBrowser(page.context().browser())
   }
   await open(training)
   await page.waitForSelector('html[data-boot="ready"] main[data-focus="new"]')
