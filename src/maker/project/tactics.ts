@@ -2,7 +2,8 @@
 import { seats } from './crew/model.ts'
 import { readBattleLook, type BattleLook } from '../../player/index.ts'
 import { integer, menus, object, pick, translated, valid, type Translation } from './schema.ts'
-import { channels, writes, type Channel } from './pieces.ts'
+import { channels, type Channel } from './signals.ts'
+import { type Transmission, readTransmission } from './transmission.ts'
 import { members } from './members.ts'
 import { readOutcome, usesWave, moveReferences, type Outcome, type Fallback } from './series.ts'
 export type { Outcome, Fallback } from './series.ts'
@@ -17,10 +18,7 @@ export const noticeLength = 32
 /** @brief 需要一起检查、翻译和裁剪的逐招文本字段。 */
 export const captions = ['notice', 'menuLine', 'lockHint'] as const
 export const ruleLines = ['say', ...captions] as const
-export interface Transmission {
-  channel: Channel
-  write: (typeof writes)[number]
-}
+export type { Transmission } from './transmission.ts'
 type SignalFact = `wire${Channel}`
 const wireTests = Object.fromEntries(channels.map((key) => ['wire' + key, [0, 1] as const])) as Record<
   SignalFact,
@@ -211,7 +209,7 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
     ruleIds.add(id)
     valid(Array.isArray(r.tests) && r.tests.length <= maxTests, name + '.tests')
     const look = r.look === undefined ? undefined : readBattleLook(r.look)
-    const send = r.send === undefined ? undefined : object(r.send, name + '.send')
+    const send = r.send === undefined ? undefined : readTransmission(r.send, name + '.send')
     const read = (key: keyof typeof bounds) => integer(r[key], bounds[key], name + '.' + key)
     return {
       id,
@@ -237,14 +235,7 @@ export function readTactics(value: unknown, count: number, ids?: ReadonlySet<str
           ]),
       ),
       ...(look && Object.keys(look).length && { look }),
-      ...(send
-        ? {
-            send: {
-              channel: pick(channels, send.channel, name + '.send.channel'),
-              write: pick(writes, send.write, name + '.send.write'),
-            },
-          }
-        : {}),
+      ...(send && { send }),
     }
   })
   return { rules, fallback }

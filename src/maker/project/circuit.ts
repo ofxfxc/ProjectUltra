@@ -6,6 +6,7 @@ import { channels, writes, type Channel, type Write } from './signals.ts'
 import { battleFlag } from './flags.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
+import { actKey } from './acts.ts'
 import { members } from './members.ts'
 import { hasLineup } from './lineups.ts'
 import type { Draft } from './draft.ts'
@@ -90,6 +91,14 @@ export const usesMarkers = (draft: Draft) =>
 export function battleCircuit(draft: Draft): Plugin {
   const tables = rulebooks(draft)
   const markers = usesMarkers(draft)
+  const actions = new Map(
+    members(draft).flatMap(({ key, role }) => {
+      const sends = role.actSet?.actions.flatMap((a) =>
+        a.send ? [[actKey(a.id), a.send] as const] : [],
+      )
+      return sends?.length ? [[key, new Map(sends)] as const] : []
+    }),
+  )
   return {
     id: 'pier/circuit',
     api: 1,
@@ -123,6 +132,20 @@ export function battleCircuit(draft: Draft): Plugin {
                 owner.id,
                 'chart/' + e.wave + '/' + mark.id,
               )
+          })
+        // 结果按实际结算顺序只发布一次。菜单预览、无效计划、撤销、演出快进都不发送。
+        if (actions.size)
+          scope.on('action:result', ({ data }) => {
+            if (data.battle !== battle) return
+            const {
+              act,
+              blocked,
+              plan: { command },
+            } = data.result
+            if (!act || blocked || command.kind !== 'act') return
+            const owner = battle.combat.agents[command.target]
+            const send = owner && actions.get(owner.id)?.get(act)
+            if (send) stageSignal(battle, send.channel, send.write, owner.id, act)
           })
         scope.on('enemy:enter', ({ data }) => {
           if (data.battle === battle) copy(data.agent)

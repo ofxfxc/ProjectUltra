@@ -1,4 +1,5 @@
 /** @file 导入行动表。先确认所有可用的效果编号，再检查条件和动作，不允许静默指向替代项。 */
+import { readTransmission } from './transmission.ts'
 import { readFilter } from './flags.ts'
 import { seats } from './crew/model.ts'
 import { integer, pick, object, valid, translated } from './schema.ts'
@@ -81,6 +82,7 @@ export function readActs(value: unknown, who: string): ActSet {
       cost: integer(src.cost, actRanges.cost, k + 'cost'),
       mercy: integer(src.mercy, actRanges.mercy, k + 'mercy'),
     }
+    if (src.send !== undefined) item.send = readTransmission(src.send, k + 'send')
     if (src.actor !== undefined) item.actor = pick(participants, src.actor, k + 'actor')
     if (item.actor === 'group') {
       const group = src.group

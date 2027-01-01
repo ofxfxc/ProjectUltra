@@ -1,4 +1,5 @@
 /** @file 可编辑的敌人行动和持续效果。索引只决定显示次序，条件与应答始终引用本地稳定编号。 */
+import type { Transmission } from './transmission.ts'
 import type { FlagFilter } from './flags.ts'
 import type { Translation } from './schema.ts'
 import type { Role } from './members.ts'
@@ -45,6 +46,8 @@ export interface StatusSpec {
 
 /** @brief 先核对剧情标记和敌人状态，再解除、施加和结算。省略 lockedHint 时隐藏暂不可用的行动。 */
 export interface ActSpec extends FlagFilter {
+  /** @brief 成功结算才暂存，敌人选招可以立即读取。已结算的本轮指令不会重算。 */
+  send?: Transmission
   id: number
   name: Translation
   hint?: Translation

@@ -3,6 +3,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/engine/index.ts'
 import { fresh } from '../src/maker/defaults.ts'
+import { enlist } from '../src/maker/casting.ts'
+import { expandActs } from '../src/maker/project/act-set.ts'
+import { stageSignal } from '../src/maker/project/circuit.ts'
 import { makeGame } from '../src/maker/project/game.ts'
 import { nextRule } from '../src/maker/project/tactics.ts'
 import { newPiece } from '../src/maker/project/pieces.ts'
@@ -51,6 +54,78 @@ function turn(b, first = defend, second = defend) {
   assert.equal(b.stage, 'log')
   for (let i = 0; i < 80 && b.stage !== 'command' && !b.finished; i++) b.step(0.04, off, ok)
 }
+test('成功行动只发送一次，敌人本轮据此选招，胜利和剧情提交之后地图才能读到', () => {
+  const d = scene()
+  d.actSet = expandActs(d)
+  const signal = { channel: 'H', write: 'toggle' }
+  Object.assign(d.actSet.actions[0], { send: signal, mercy: 100 })
+  d.tactics.rules[0].tests = [{ fact: 'wireH', op: 'eq', value: 1 }]
+  const g = new Game(makeGame(readDraft(d)))
+  const b = play(g),
+    seen = []
+  g.events.on('user:pier.staged', (e) => seen.push([e.data.source, e.data.move, e.data.channel]))
+  assert.ok(b.combat.actOption(0, 0))
+  assert.equal(seen.length, 0)
+  turn(b, act(0))
+  assert.equal(activeMove(b.combat.agents[0], b.round), 'rule-1')
+  assert.deepEqual(seen, [
+    ['enemy-0', 'act-1', 'H'],
+    ['enemy-0', 'rule-1', 'B'],
+  ])
+  assert.equal(g.world.has(wire('H')), false)
+  turn(b, spare)
+  assert.equal(b.stage, 'won')
+  g.step(0.01, off, ok)
+  assert.ok(g.world.has(wire('H')))
+  assert.deepEqual(g.diagnostics.issues, [])
+  g.dispose()
+  for (const send of [{ channel: 'Z', write: 'on' }, null, { channel: 'A', write: 'none' }]) {
+    d.actSet.actions[0].send = send
+    assert.throws(() => readDraft(d), /actions\.0\.send/)
+  }
+})
+test('无选招表也可以从行动暂存剧情标记，失效、拦截和试战不会误写', () => {
+  for (const mode of ['blocked', 'cancel', 'standalone']) {
+    const d = fresh()
+    d.actSet = expandActs(d)
+    const a = d.actSet.actions[0]
+    a.send = { channel: 'H', write: 'toggle' }
+    if (mode === 'blocked') a.tests = [{ key: 'A', off: true }]
+    const g = new Game(makeGame(readDraft(d)))
+    const b = g.encounter('dusk')
+    if (mode === 'cancel') g.events.on('user:pier.stage', (e) => e.cancel())
+    b.submit(act(0))
+    if (mode === 'blocked') stageSignal(b, 'A', 'on')
+    b.submit(defend)
+    assert.equal(b.combat.agents[0].memory.get(wire('H')), mode === 'standalone', mode)
+    assert.equal(g.world.has(wire('H')), false)
+    assert.deepEqual(g.diagnostics.issues, [])
+    g.dispose()
+  }
+})
+test('两个敌人编号相同的行动按各自的角色分派，同回合发送顺序保持不变', () => {
+  const d = fresh()
+  d.actSet = expandActs(d)
+  d.actSet.actions[0].send = { channel: 'D', write: 'on' }
+  const other = enlist(d)
+  d.foes[0].actSet = expandActs(d.foes[0])
+  d.foes[0].actSet.actions[0].send = { channel: 'D', write: 'off' }
+  const g = new Game(makeGame(readDraft(d)))
+  const b = g.encounter('dusk'),
+    messages = []
+  g.events.on('user:pier.staged', (e) => messages.push([e.data.source, e.data.after]))
+  b.submit(act(0))
+  b.submit({ ...act(0), target: 1 })
+  assert.deepEqual(messages, [
+    ['enemy-0', true],
+    [other, false],
+  ])
+  assert.deepEqual(
+    b.combat.agents.map((x) => x.memory.get(wire('D'))),
+    [false, false],
+  )
+  g.dispose()
+})
 test('世界信号触发选招，信号写入下一轮，战斗结算后才改变地图并随档恢复', () => {
   const p = makeGame(readDraft(scene()))
   const g = new Game(p),

@@ -5,7 +5,7 @@ import { readReel, type Reel } from './reel.ts'
 import { marked, readFilter, type FlagFilter } from './flags.ts'
 export type { TestFlag } from './flags.ts'
 import { ranges } from './limits.ts'
-import { channels, writes, type Channel, type Write } from './signals.ts'
+import { type Transmission, readTransmission } from './transmission.ts'
 import { object, pick, integer, valid, translated, type Translation } from './schema.ts'
 
 export const maxSpeech = { lines: 16, answers: 4, tests: 3, bytes: 1024 * 1024 } as const
@@ -15,7 +15,7 @@ export const speakers = ['none', 'guide', 'hero', 'ally', 'self'] as const
 
 /** @brief 在确认动作后改变场景。存在遭遇时等待胜利，失败不提交本行和所选分支。 */
 export interface Decision extends FlagFilter {
-  send?: { channel: Channel; write: Write }
+  send?: Transmission
   challenge?: boolean
   /** @brief 独立遭遇 ID。省略时使用首场。 */
   battle?: string
@@ -75,11 +75,7 @@ function decision(row: Record<string, unknown>, label: string): Decision {
     out.battle = row.battle
   }
   if (row.send !== undefined) {
-    const op = object(row.send, label + '.send')
-    out.send = {
-      channel: pick(channels, op.channel, label + '.send.channel'),
-      write: pick(writes, op.write, label + '.send.write'),
-    }
+    out.send = readTransmission(row.send, label + '.send')
   }
   return out
 }
