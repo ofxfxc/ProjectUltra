@@ -1,5 +1,6 @@
-/** @file 地表缓存。只保留最近一幅纹理和未放置演员的舞台，不按帧或地图数量累积。 */
+/** @file 复用上一帧地表和未放置演员的舞台。纯动画可以另外启用定额的帧差缓存。 */
 import { poseFields, type Projection } from '../../engine/view/projection.ts'
+import { GroundCycle } from './cycle.ts'
 import { PixelStage } from '../../player/space/stage.ts'
 import type { PixelTexture } from '../../player/space/billboard.ts'
 
@@ -11,15 +12,27 @@ export class Scenery {
     layer: string | number
     floor: PixelTexture
   }
-  private texture?: { key: string | number; pixels: PixelTexture }
+  private texture?: { key: string | number; group?: string | number; pixels: PixelTexture }
   private previous?: Projection
+  private cycle?: GroundCycle
 
-  sample(key: string | number | undefined, paint: () => PixelTexture) {
-    if (key !== undefined && this.texture?.key === key) return this.texture.pixels
+  sample(key: string | number | undefined, paint: () => PixelTexture, group?: string | number) {
+    if (group === undefined || key === undefined) this.cycle = undefined
+    if (key !== undefined && this.texture?.key === key && this.texture.group === group)
+      return this.texture.pixels
     this.texture = undefined
     this.saved = undefined
-    const pixels = paint()
-    if (key !== undefined) this.texture = { key, pixels }
+    let pixels: PixelTexture
+    try {
+      pixels =
+        group === undefined || key === undefined
+          ? paint()
+          : (this.cycle ??= new GroundCycle()).read(group, key, paint)
+    } catch (error) {
+      this.cycle = undefined
+      throw error
+    }
+    if (key !== undefined) this.texture = { key, group, pixels }
     return pixels
   }
 

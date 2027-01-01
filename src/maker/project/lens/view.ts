@@ -50,12 +50,12 @@ export function paintField(
   const grid = game.world.tiles
   const custom = layers.terrain.active(game.events)
   const sample = custom ? undefined : groundStamp(plan, grid, time)
+  const relief = layers.relief.active(game.events)
   field.draw(c, game, time, camera, {
     terrainKey: sample,
+    cacheGroundFrames: sample !== undefined && !relief,
     stampKey: mapStamp,
-    buildKey: layers.relief.active(game.events)
-      ? undefined
-      : JSON.stringify([plan.relief, plan.thickness]),
+    buildKey: relief ? undefined : JSON.stringify([plan.relief, plan.thickness]),
     terrain: (ctx) =>
       layers.terrain.draw(game.events, { c: ctx, ...shared }, () => {
         // 自定义图层可能改变画布变换或裁切方式，保留它原有的完整地表。

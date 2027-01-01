@@ -17053,6 +17053,7 @@ export interface FieldPaint {
   build?: (stage: PixelStage, floor: PixelTexture) => void;
   background?: number;
   terrainKey?: string | number;
+  cacheGroundFrames?: boolean;
   stampKey?: StampKey;
   buildKey?: string | number;
   cast?: Cast;
@@ -17067,6 +17068,10 @@ export interface FieldPaint {
 #### `terrainKey`
 
 地表画笔的内容版本。未提供时或贴地物件缺少内容版本时逐帧绘制。
+
+#### `cacheGroundFrames`
+
+为反复出现的贴地动画帧保留至多 2 MiB 的基准与差异。需要稳定的 terrainKey 和 stampKey，build 应只读地面像素。
 
 #### `stampKey`
 

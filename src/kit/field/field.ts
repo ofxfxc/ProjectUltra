@@ -19,6 +19,8 @@ export interface FieldPaint {
   background?: number
   /** @brief 地表画笔的内容版本。未提供时或贴地物件缺少内容版本时逐帧绘制。 */
   terrainKey?: string | number
+  /** @brief 为反复出现的贴地动画帧保留至多 2 MiB 的基准与差异。需要稳定的 terrainKey 和 stampKey，build 应只读地面像素。 */
+  cacheGroundFrames?: boolean
   /** @brief 可选的纯画笔缓存键。相同键与画幅须产生相同像素。LocalStamp 仅需局部像素相同，位置在画框内换算。返回 undefined 每次重画。 */
   stampKey?: StampKey
   /** @brief build 的内容版本。与 terrainKey 同时提供才会缓存投影，镜头和背景色变化自动失效。 */
@@ -63,18 +65,22 @@ export class ProjectedField {
       key && cast.some((row) => row.effects)
         ? (row: CastItem) => (row.effects ? undefined : key(row))
         : key
-    const floor = this.scenery.sample(floorVersion(paint.terrainKey, terrain, stamp), () => {
-      base.clearRect(0, 0, w, h)
-      base.save()
-      try {
-        base.beginPath()
-        paint.terrain(base)
-        for (const item of terrain) paintCastItem(base, item)
-      } finally {
-        base.restore()
-      }
-      return image(base)
-    })
+    const floor = this.scenery.sample(
+      floorVersion(paint.terrainKey, terrain, stamp),
+      () => {
+        base.clearRect(0, 0, w, h)
+        base.save()
+        try {
+          base.beginPath()
+          paint.terrain(base)
+          for (const item of terrain) paintCastItem(base, item)
+        } finally {
+          base.restore()
+        }
+        return image(base)
+      },
+      paint.cacheGroundFrames && terrain.length ? paint.terrainKey : undefined,
+    )
     const scene = backdrop(paint.buildKey, panels, stamp)
     const walls = (first: number, end: number) => {
       for (let i = first; i < end; i++) {

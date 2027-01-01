@@ -170,7 +170,13 @@ export function drawDoor(stage: PixelStage, angle: number, lit: boolean) {
 
 投影地图按画幅版本复用物件。缓存只保存包住非零像素的最小矩形，预算按实际保留的面积计算，最多 192 项、4 MiB 像素。空帧留一个透明像素。原来的脚底点、镜像轴和墙面平铺间距都保持不变。未给出稳定版本的画笔仍会每帧执行。
 
-[透明边与缓存上限测试](../tests/field-stamps.test.mjs) · [图集裁边、平铺与命中测试](../tests/space-trim.test.mjs) · [布景缓存校验](../tests/backdrop.test.mjs) · [三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
+### 让地板上的动画循环
+
+桥面的齿轮每隔几帧换一次图案，地板和静物保持不动。使用 `ProjectedField.draw` 时，可以在 `FieldPaint` 上设 `cacheGroundFrames: true`。把地面本身的版本填入 `terrainKey`，给每个贴地物件的 `stampKey` 返回能区分实际画面的版本。光照、配色、装备或图案发生变化时更新相应的键。`build` 要保持传入的像素只读。
+
+同一组里再次出现的画面才参与缓存。首个重复帧作为基准，其他帧只记录每行变化的区间。每个场景最多记住 24 个版本，基准与差异合计上限 2 MiB。超过预算的帧正常绘制。无版本的画笔、中途报错或更换地表会使旧组失效。创作器默认在有版本的投影地面使用这项优化，插件接管地面或立体地形时停用。
+
+[贴地动画与拾取校验](../tests/field-cycle.test.mjs) · [透明边与缓存上限测试](../tests/field-stamps.test.mjs) · [图集裁边、平铺与命中测试](../tests/space-trim.test.mjs) · [布景缓存校验](../tests/backdrop.test.mjs) · [三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
 
 ## 在游戏里点选物体
 
