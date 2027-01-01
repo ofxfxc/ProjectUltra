@@ -2,7 +2,7 @@
   "format": "ultra.tour/1",
   "locale": "zh-CN",
   "title": "少了一寸的影子 · 木轴上的霜花",
-  "sha256": "5bb7f96d757b257247d544cdc2233f7e597472a4948ab0ea5c6cc7ab0136f506",
+  "sha256": "fa44da91a6b1c3f62e3c9ecf32211e9d13a52cec3c337e28f39bb8b5c89d6390",
   "steps": [
     {"frames":183,"expect":{"focus":"new","activity":"title"},"chapter":"那一把伞","shot":"少了一寸的影子","note":"作品 1.1.0。游戏从无本地进度的标题画面开始。"},
     {"keys":["Z"]},

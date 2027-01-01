@@ -1,4 +1,4 @@
-/** @file 四份公开路线都绑定在首次演示时使用的同一网页版本。 */
+/** @file 四份公开路线都绑定在本次发行的同一网页版本。 */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
@@ -13,7 +13,7 @@ test('随附示例保留每一帧和截图标记，阻止错用其他网页的�
     const route = readTour(raw)
     assert.deepEqual(route, raw)
     assert.equal(route.locale, 'zh-CN')
-    assert.equal(route.sha256, '5bb7f96d757b257247d544cdc2233f7e597472a4948ab0ea5c6cc7ab0136f506')
+    assert.equal(route.sha256, 'fa44da91a6b1c3f62e3c9ecf32211e9d13a52cec3c337e28f39bb8b5c89d6390')
     assert.equal(route.steps.at(-1).expect.room, 'room-roof')
     plans.push(route)
   }

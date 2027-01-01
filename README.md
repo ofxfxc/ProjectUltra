@@ -10,7 +10,7 @@
 
 影子来做一把伞。茸师傅问她，影子也怕晒吗。她说，今天想去太阳底下站一站。
 
-**[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.html) · [打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-maker.html) · [独立 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.zip) · [完整离线套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-CreatorKit.zip)**
+**[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort.html) · [打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-maker.html) · [独立 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort.zip) · [完整离线套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-CreatorKit.zip)**
 
 选择「新的旅程」，按 **Z**。方向键移动，**Z** 交谈，**X** 返回，**C** 打开菜单，**V** 切换平面和透视镜头。先跟右边撑伞的一寸说话，捡起左下角的红线。到柜台听完「少的一寸」，加工一枚活扣，给栎戴上。也可以径直上楼，自己想办法过桥。
 
@@ -20,23 +20,23 @@
 | **战场倾斜，擦过红扣** | **天亮后回到同一个屋顶** |
 | ![细小的心形护盾贴着落下的针线](docs/images/stitch-graze.png) | ![两人在日出后与影子重逢](docs/images/stitch-day.png) |
 
-[第十一课](docs/STITCH.md)给出三种约定和一条擦弹九次的无伤路线。用[三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort-Tiled.zip)改布景，用[拆件包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Needlework.zip)里的 27 张图集和 10 组弹谱、录像制作自己的战斗。[网页包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort-Web.zip)可用来试传私密草稿，正式发行前请先核对[权利和市场要求](docs/PUBLISHING.md)。
+[第十一课](docs/STITCH.md)给出三种约定和一条擦弹九次的无伤路线。用[三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort-Tiled.zip)改布景，用[拆件包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Needlework.zip)里的 27 张图集和 10 组弹谱、录像制作自己的战斗。[网页包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort-Web.zip)可用来试传私密草稿，正式发行前请先核对[权利和市场要求](docs/PUBLISHING.md)。
 
 [物资与商店](docs/ITEMS.md) · [队伍与魔法](docs/CREW.md) · [地图角色、交接与追击](docs/ACTORS.md) · [条件布景](docs/BACKDROP.md) · [分镜与曲线](docs/FILM.md) · [战斗](docs/BATTLE.md) · [事件](docs/EVENTS.md) · [插件](docs/PLUGINS.md)
 
-**[试一次不同的结局](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0-Demo.zip)**　解压四路线试玩包，打开 `index.html`。选「打开示范录制器」→「体验随附短篇」，选一条路线，点「重演」回到所选画面，再按 F7 接手。
+**[单页录制器与四条路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Recorder-Stitch.html)** · **[下载可拆开的试玩包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools-Demo.zip)**　单页里点「体验随附短篇」。用 ZIP 时先解压，打开 `index.html`，点「打开示范录制器」。再选一条路线，点「重演」回到所选画面，再按 F7 接手。
 
-**[录下自己的试玩路线](docs/TOUR.md)**　下载[空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/tools-0.18.0/ProjectUltra-Tools-0.18.0.zip)，解压后打开 `Recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。要准备发布时，打开同一包内的 `Planner.html`，分别核对[产品权属](docs/PUBLISHING.md)和[地区要求](docs/MARKETS.md)。填好的记录留在本机。
+**[录下自己的试玩路线](docs/TOUR.md)**　下载[空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools.zip)，解压后打开 `Recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。要准备发布时，打开同一包内的 [Planner.html](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Planner.html)，分别核对[产品权属](docs/PUBLISHING.md)和[地区要求](docs/MARKETS.md)。填好的记录留在本机。
 
 ## 给你的作品加一个入口
 
-在「导出 → 标题画面和存档」预览动态封面，选择菜单位置、语言与档位。玩家从「继续旅程 → 存档文件」下载进度或换设备。读档、选项调节、翻页与新页面都可由插件改变。[标题页与文件迁移](docs/OPENING.md)
+玩家在「设置」翻到第二页，可分别减少动效和闪烁。作者在「导出 → 标题画面和存档」预览动态封面，选择菜单位置、语言与档位。玩家从「继续旅程 → 存档文件」下载进度或换设备。读档、选项调节、翻页与新页面都可由插件改变。[标题页与文件迁移](docs/OPENING.md)
 
 | 练习室从这份作品读取弹谱 | 回放中按 Z，换一种走法 |
 | --- | --- |
 | [![弹幕练习室里四张不同的谱](docs/images/stitch-practice.png)](docs/OPENING.md) | [![以 0.75 倍速接手红扣](docs/images/stitch-replay.png)](docs/OPENING.md) |
 
-[下载可选的练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-rehearsal.mjs)，在导出时选中它。试玩版和含插件版的存档分开。发布前可以打开内部包中的 `Review.html`，检查网页包、素材授权、署名和三语剧本。[核对与发行](docs/PUBLISHING.md) · [分地区要求](docs/MARKETS.md)
+[下载可选的练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-rehearsal.mjs)，在导出时选中它。试玩版和含插件版的存档分开。发布前可以打开内部包中的 `Review.html`，检查网页包、素材授权、署名和三语剧本。[核对与发行](docs/PUBLISHING.md) · [分地区要求](docs/MARKETS.md)
 
 ## 改一个现成的短篇
 
@@ -45,16 +45,16 @@
 | 跟着做 | 在游戏里试什么 | 可改的文件 |
 | --- | --- | --- |
 | [第一课 · 小灯蛾的假条](docs/lesson/README.md) | 跟着 80 秒视频画弹幕，在第 232 帧接手 | [练习稿](docs/lesson/Lesson.json) · [完成稿](docs/lesson/NightShift.json) |
-| [第二课 · 等到第八声](docs/EIGHTH_BELL.md) | 拨一根拉杆，改变开场台词、招式和回合中的菜单 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-EighthBell.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-EighthBell.zip) |
-| [第三课 · 借一碗月亮](docs/MOON_BOWL.md) | 画地面和桥，检查路线，再试着改一条选招规则 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-MoonBowl.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-MoonBowl.zip) |
-| [第四课 · 寄给长大的我](docs/RETURN_POST.md) | 让信使递信动作的第 3 帧发出信号 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-ReturnPost.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-ReturnPost.zip) |
-| [第五课 · 请把掌声分成两份](docs/APPLAUSE.md) | 让两名演员错开半拍，其中一人离场后另一人独舞 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-ApplauseForTwo.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-ApplauseForTwo.zip) |
-| [第六课 · 海底气象台](docs/WEATHER.md) | 让四间房记住电话里的承诺、掉落物和回程的雨 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-WeatherBelow.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-WeatherBelow.zip) |
-| [第七课 · 散场以后](docs/FILM.md) | 重剪七秒胶片，做三场战斗，让对手的去留影响散场后的房间 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneMoreFrame.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneMoreFrame.zip) |
-| [第八课 · 影子放假那天](docs/DAY_OFF.md) | 改掉开电梯的条件，跟拍离队同伴，逐帧检查开关 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-DayOff.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-DayOff.zip) |
-| [第九课 · 鲸灯夜市](docs/WHALELIGHT.md) | 改两个人的弹谱和声部，试试让桥上的脚步影响谢幕 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Whalelight.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-Whalelight.zip) |
-| [第十课 · 多出来的一站](docs/ONE_STOP.md) | 让三人分头行动，借一分钟，带候鸟回家 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-OneStopFurther.zip) |
-| [第十一课 · 少了一寸的影子](docs/STITCH.md) | 听店主说话，让一枚活扣改变桥、战斗和两位裁缝的去留 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-AStitchShort.zip) |
+| [第二课 · 等到第八声](docs/EIGHTH_BELL.md) | 拨一根拉杆，改变开场台词、招式和回合中的菜单 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-EighthBell.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-EighthBell.zip) |
+| [第三课 · 借一碗月亮](docs/MOON_BOWL.md) | 画地面和桥，检查路线，再试着改一条选招规则 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-MoonBowl.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-MoonBowl.zip) |
+| [第四课 · 寄给长大的我](docs/RETURN_POST.md) | 让信使递信动作的第 3 帧发出信号 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-ReturnPost.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-ReturnPost.zip) |
+| [第五课 · 请把掌声分成两份](docs/APPLAUSE.md) | 让两名演员错开半拍，其中一人离场后另一人独舞 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-ApplauseForTwo.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-ApplauseForTwo.zip) |
+| [第六课 · 海底气象台](docs/WEATHER.md) | 让四间房记住电话里的承诺、掉落物和回程的雨 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-WeatherBelow.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-WeatherBelow.zip) |
+| [第七课 · 散场以后](docs/FILM.md) | 重剪七秒胶片，做三场战斗，让对手的去留影响散场后的房间 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneMoreFrame.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneMoreFrame.zip) |
+| [第八课 · 影子放假那天](docs/DAY_OFF.md) | 改掉开电梯的条件，跟拍离队同伴，逐帧检查开关 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-DayOff.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-DayOff.zip) |
+| [第九课 · 鲸灯夜市](docs/WHALELIGHT.md) | 改两个人的弹谱和声部，试试让桥上的脚步影响谢幕 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Whalelight.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Whalelight.zip) |
+| [第十课 · 多出来的一站](docs/ONE_STOP.md) | 让三人分头行动，借一分钟，带候鸟回家 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneStopFurther.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-OneStopFurther.zip) |
+| [第十一课 · 少了一寸的影子](docs/STITCH.md) | 听店主说话，让一枚活扣改变桥、战斗和两位裁缝的去留 | [试玩](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort.html) · [工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort.zip) |
 
 | 选出一个通道，反查它连接的对白、物件和敌人 | 选中断点，找到同一帧里谁改了这个值 |
 | --- | --- |
@@ -68,11 +68,11 @@
 
 ## 用 TypeScript 写自己的规则
 
-[项目模板](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-starter.zip) · [创作手册](docs/AUTHORING.md) · [触发器与事件](docs/EVENTS.md) · [战斗界面](docs/BATTLE.md) · [地图物件](docs/WORLD.md) · [镜头投影](docs/CAMERA.md) · [插件示例](addons/)
+[项目模板](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-starter.zip) · [创作手册](docs/AUTHORING.md) · [触发器与事件](docs/EVENTS.md) · [战斗界面](docs/BATTLE.md) · [地图物件](docs/WORLD.md) · [镜头投影](docs/CAMERA.md) · [插件示例](addons/)
 
-解压[完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-CreatorKit.zip)后打开根目录的 `index.html`。游戏、编辑器、源码和素材图鉴均可离线使用。手册按 `/` 搜索，点击事件名可查阅这一版的源码。初次安装 TypeScript 开发依赖需要网络或缓存。下面两部短篇直接使用引擎 API 编写。
+解压[完整创作套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-CreatorKit.zip)后打开根目录的 `index.html`。游戏、编辑器、源码和素材图鉴均可离线使用。手册按 `/` 搜索，点击事件名可查阅这一版的源码。初次安装 TypeScript 开发依赖需要网络或缓存。下面两部短篇直接使用引擎 API 编写。
 
-[试玩《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-tidefold.html) · [试玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-nightline.html)
+[试玩《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-tidefold.html) · [试玩《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-nightline.html)
 
 [![纸鸥小折飞过灯塔，海上只剩最后一班船](docs/images/tidefold.png)](docs/TIDEFOLD.md)
 
@@ -100,25 +100,25 @@
 
 | 目标 | 入口 |
 | --- | --- |
-| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [158 个事件的触发时机与目标](docs/SIGNALS.md) |
-| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.18.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
+| 查看事件触发条件 | 工作台按 F3，展开「事件索引」。搜索 `menu:open`，直接跟踪、[试用计数插件](docs/EVENTS.md)，或对照 [事件索引里的触发时机与目标](docs/SIGNALS.md) |
+| 不写代码先做一场战斗 | 打开 `ProjectUltra-v0.19.0-maker.html`。有简体中文、英语和日语。[跟做一遍](docs/MAKER.md) |
 | 给队伍编排合作行动 | [队伍与魔法](docs/CREW.md) · [路线、追击与交班](docs/ACTORS.md) |
 | 设计多场战斗与电影过场 | [散场以后](docs/FILM.md) · [行动条件、TP 与选敌界面](docs/BATTLE.md) |
 | 编排多间房的分支剧情 | [海底气象台](docs/WEATHER.md) · [批量改地图](docs/TILED.md#整本地图册) |
-| 替换形象，给帧加事件 | [角色、图集与演出](docs/ART.md) · [给能看见玩家的 NPC 安装招呼插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-salute.mjs) |
-| 画新地形、机关和掉落物 | [《借一碗月亮》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-MoonBowl.html) · [拆开源码](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-MoonBowl.zip) · [Tiled 交换指南](docs/TILED.md) |
-| 查看地图怎样影响战斗 | [《等到第八声》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-EighthBell.html) · [拆解教程](docs/EIGHTH_BELL.md) · [完整工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-EighthBell.zip) |
-| 切换视角与跳台 | [《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-tidefold.html) · [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-tidefold-compact.html)。按 V 或点上方的三个标签，试着在行走中转动相机 |
-| 体验插件联动 | [装好插件的《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-nightline-plugins.html) · [查看模块](addons/) |
-| 双敌夺走指令 | `ProjectUltra-v0.18.0-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
-| 两章剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.18.0.html`。按 Z 开始 |
+| 替换形象，给帧加事件 | [角色、图集与演出](docs/ART.md) · [给能看见玩家的 NPC 安装招呼插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-salute.mjs) |
+| 画新地形、机关和掉落物 | [《借一碗月亮》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-MoonBowl.html) · [拆开源码](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-MoonBowl.zip) · [Tiled 交换指南](docs/TILED.md) |
+| 查看地图怎样影响战斗 | [《等到第八声》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-EighthBell.html) · [拆解教程](docs/EIGHTH_BELL.md) · [完整工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-EighthBell.zip) |
+| 切换视角与跳台 | [《折潮岬》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-tidefold.html) · [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-tidefold-compact.html)。按 V 或点上方的三个标签，试着在行走中转动相机 |
+| 体验插件联动 | [装好插件的《夜间回线》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-nightline-plugins.html) · [查看模块](addons/) |
+| 双敌夺走指令 | `ProjectUltra-v0.19.0-nightline.html`。另有更小的 [压缩版](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-nightline-compact.html)，需浏览器支持 `DecompressionStream` |
+| 两章剧情 | 下载仓库后打开 [adventure.html](adventure.html)，或在发行版里取 `ProjectUltra-v0.19.0.html`。按 Z 开始 |
 | 试战斗与弹幕 | 打开 [index.html](index.html)。下方选择遭遇，上方切到「弹幕练习」。按 F3 可查看判定、放慢速度、逐帧回放、接手示范或试读新译文 |
-| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
-| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.18.0/ProjectUltra-v0.18.0-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
-| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.18.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
-| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.18.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
-| 接入其他项目 | 安装发行版的 `project-ultra-0.18.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
-| 调试源码 | 在发行版下载 `ProjectUltra-v0.18.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
+| 自定义气泡或试装插件 | 下载 [工作台](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-workshop.html)，按 F3 设计气泡、跟踪事件、导出诊断。只加载自己信任的 [单文件插件](addons) |
+| 想写一个独立插件 | [下载回潮工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-plugin-starter.zip)和[可直接试装的插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-recall.mjs)。在工作台导入[回潮](addons/recall/README.md)，擦弹后离开原位，按 Z 沿虚线返回 |
+| 从 TypeScript 模板起步 | 下载发行版的 `ProjectUltra-v0.19.0-starter.zip`，解压后先玩 `index.html`，再改 [src/project.ts](starter/src/project.ts) 和 [src/messages.ts](starter/src/messages.ts) |
+| 取动画、音效或翻译模板 | 下载 `ProjectUltra-v0.19.0-resources.zip`，完整解压后打开其中的 `index.html`。[素材接入说明](docs/RESOURCES.md) |
+| 接入其他项目 | 安装发行版的 `project-ultra-0.19.0.tgz`。核心包可在 Node.js 中运行，图像、音频和页面入口按需使用 |
+| 调试源码 | 在发行版下载 `ProjectUltra-v0.19.0-debug.html`，或本地构建 `debug.html`。带源码映射和自动展开的检查器 |
 
 GitHub 文件页展示的是源码。请先下载原文件再用现代浏览器打开。若本地文件的存储受到限制，可启动下面的开发服务器。单页无需 CDN、外部音频或后端服务。第一次键盘或指针操作会启用声音。
 
@@ -200,6 +200,8 @@ npm run dev
 | `npm run records` | 离线准备源文件清单、摘要和前后各 30 页的程序核对稿，见[登记与发行](docs/PUBLISHING.md) |
 | `npm run records -- --scope=editor` | 单独核对创作工具源码和内置样例目录。美国稿使用 `npm run records:us -- --scope=editor` |
 | `npm run records:us -- --from=v0.16.0` | 以本机已有的 Git 标签为对比基准，生成[美国程序登记核对材料](docs/MARKETS.md) |
+| `npm run example` | 按正式版的存档编号与导出方式构建一份样作，默认《少了一寸的影子》 |
+| `npm run tour:compare -- --before=old.html --after=new.html --route=old.json` | [对照两个版本](docs/TOUR.md)的可见状态和标记图，定位短暂的分歧和画面变化 |
 | `npm run tools:pack` | 单独打包录制器和发行准备页。可选附带一份玩家 HTML 与最多 24 条[试玩路线](docs/TOUR.md) |
 | `npm run recorder` | 生成独立的中英日[路线录制页](docs/TOUR.md)，可选附带玩家网页与路线 |
 | `npm run tour -- --html=game.html --route=route.json` | 用本机 Chromium 复现输入、导出逐步状态和画面，加 `--movie` 可用 FFmpeg 生成带声音和章节的视频 |
