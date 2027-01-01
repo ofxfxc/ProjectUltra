@@ -76,8 +76,9 @@ export class ProjectedField {
       return image(base)
     })
     const scene = backdrop(paint.buildKey, panels, stamp)
-    const walls = () => {
-      for (const [i, { item, bounds, id, face }] of panels.entries()) {
+    const walls = (first: number, end: number) => {
+      for (let i = first; i < end; i++) {
+        const { item, bounds, id, face } = panels[i]
         batch.add(
           bounds,
           item.draw,
@@ -87,14 +88,19 @@ export class ProjectedField {
       }
     }
     try {
-      this.scenery.project(stage, camera, paint.background, floor, scene.key, () => {
-        paint.build?.(stage, floor)
-        if (scene.bake) {
-          walls()
+      const included = this.scenery.project(
+        stage,
+        camera,
+        paint.background,
+        floor,
+        scene.key,
+        () => paint.build?.(stage, floor),
+        () => {
+          walls(0, scene.prefix)
           batch.flush()
-        }
-      })
-      if (!scene.bake) walls()
+        },
+      )
+      walls(included ? scene.prefix : 0, panels.length)
       for (const { point, screen, id, bounds, order, front, item, appearance } of cards) {
         const { x, y, w: sw, h: sh } = bounds
         const { scale = 1, flip } = appearance

@@ -23,7 +23,10 @@ export class Scenery {
     return pixels
   }
 
-  /** @brief 静止镜头连续出现两帧时开始留底。镜头运动期间不额外复制逐像素数据。 */
+  /**
+   * @brief 静止镜头连续出现两帧时开始留底。只有留底时才单独绘制可复用的布景。
+   * @returns 本帧是否已包含这些布景。移动或没有版本时，可与其余物件合批绘制。
+   */
   project(
     stage: PixelStage,
     camera: Projection,
@@ -31,6 +34,7 @@ export class Scenery {
     floor: PixelTexture,
     layer: string | number | undefined,
     build: () => void,
+    decorate?: () => void,
   ) {
     const last = this.previous
     this.previous = camera
@@ -45,7 +49,7 @@ export class Scenery {
       this.slab
     ) {
       stage.beginFrom(this.slab)
-      return
+      return true
     }
     this.saved = undefined
     stage.begin(camera, background)
@@ -60,9 +64,12 @@ export class Scenery {
     )
     build()
     if (still && layer !== undefined && floor === this.texture?.pixels) {
+      decorate?.()
       this.slab ??= new PixelStage(stage.width, stage.height, stage.pixel)
       this.slab.beginFrom(stage)
       this.saved = { background, floor, layer }
+      return true
     }
+    return false
   }
 }

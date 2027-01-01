@@ -3,8 +3,8 @@ import type { FieldPanel } from './panels.ts'
 import { stampId, type InkVersion, type StampKey } from './stamp.ts'
 
 /**
- * @brief 同一批布景都具备有效版本时，才与底图一起保留。
- * @details 任意一个面不确定，就让所有面照原顺序绘制，不能把半透明的后置面提前到动态面之前。
+ * @brief 只把从绘制顺序起点到第一个动态面之前的布景放进地表缓存。
+ * @details 后面的面仍能复用自己的图案，但不能提前混合或改写命中顺序。版本回调每面只求值一次。
  */
 export function backdrop(
   layer: InkVersion | undefined,
@@ -13,15 +13,13 @@ export function backdrop(
 ) {
   const versions = panels.map((p) => stamp?.(p.item))
   if (layer === undefined || (typeof layer === 'number' && !Number.isFinite(layer)))
-    return { versions, key: undefined, bake: false }
-  const base = JSON.stringify([layer])
-  if (!panels.length) return { versions, key: base, bake: false }
+    return { versions, key: undefined, prefix: 0 }
   const rows: unknown[] = [layer]
   for (let i = 0; i < panels.length; i++) {
     const { bounds, face, id, item } = panels[i]
     const key = stampId(versions[i], bounds)
-    if (!key) return { versions, key: base, bake: false }
+    if (!key) break
     rows.push([key, bounds.w, bounds.h, item.alpha, id, face.at, face.across, face.down])
   }
-  return { versions, key: JSON.stringify(rows), bake: true }
+  return { versions, key: JSON.stringify(rows), prefix: rows.length - 1 }
 }
