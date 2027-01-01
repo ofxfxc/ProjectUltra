@@ -48,8 +48,16 @@ export async function checkReader(files) {
         )
       }
     }
-    await page.click('a[href^="Tools/Recorder-Stitch.html"]')
-    assert.equal(await page.inputValue('#ui'), 'en')
+    // 大型内嵌示例在 #ui 之后解析。等目标文档及初始化脚本加载完毕，再核对地址和两个语言状态。
+    const enterRecorder = async (path, lang) => {
+      const href = 'Tools/' + path + '.html?lang=' + lang
+      await page.click('a[href="' + href + '"]')
+      await page.waitForURL(base + href, { waitUntil: 'load' })
+      assert.equal(await page.getAttribute('html', 'lang'), lang)
+      assert.equal(await page.inputValue('#ui'), lang)
+      assert.ok(await page.textContent('[data-t="app"]'))
+    }
+    await enterRecorder('Recorder-Stitch', 'en')
     await page.click('#sample')
     await page.waitForSelector('#presets')
     assert.equal(await page.locator('#presets option').count(), 4)
@@ -66,11 +74,16 @@ export async function checkReader(files) {
         document.body.getAttribute('aria-busy') !== 'true',
     )
     assert.equal(await page.locator('.photo').count(), 1)
-    await page.goto(base + 'index.html#en')
-    await page.click('a[href^="Tools/Recorder.html"]')
-    await page.waitForSelector('#choose')
-    assert.equal(await page.inputValue('#ui'), 'en')
-    assert.equal(await page.isVisible('#sample'), false)
+    for (const lang of ['en', 'zh-CN', 'ja']) {
+      await page.goto(base + 'index.html#' + lang)
+      await enterRecorder('Recorder', lang)
+      await page.waitForSelector('#choose')
+      assert.equal(await page.isVisible('#sample'), false)
+      if (lang === 'en') continue
+      await page.goto(base + 'index.html#' + lang)
+      await enterRecorder('Recorder-Stitch', lang)
+      assert.equal(await page.isVisible('#sample'), true)
+    }
     await page.goto(base + 'index.html#zh-CN')
     await page.click('a[href^="Tools/Planner.html"]')
     await page.waitForSelector('#setup')
@@ -83,6 +96,7 @@ export async function checkReader(files) {
     assert.equal(await page.title(), 'A Stitch Short')
     await page.goto(base + 'index.html#en')
     await page.click('a[href^="Manual/docs/STITCH.html"]')
+    await page.waitForURL('**/Manual/docs/STITCH.html?lang=en')
     assert.equal(await page.locator('article a[href*="Play/AStitchShort-Web.zip"]').count(), 1)
     await page
       .locator('article a[href*="AStitchShort.html"]')
