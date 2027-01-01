@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { tmpdir } from 'node:os'
-import { mkdir, mkdtemp, copyFile, writeFile, readFile, rm, lstat } from 'node:fs/promises'
+import { mkdir, mkdtemp, copyFile, cp, writeFile, readFile, rm, lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { assemble } from '../../desktop/src/assemble.ts'
@@ -122,6 +122,13 @@ async function main() {
     join(saved, 'test.json'),
     line({ info, verified, first, resume, save: await fingerprint(join(testRoot, 'progress.json')) }),
   )
+  // 仅在明确要求时留存启动过的目录。禁止在打包后混入测试存档或调试脚本。
+  if (process.env.ULTRA_KEEP_TEST_BUILD === 'true') {
+    const copy = join(saved, 'package')
+    await cp(folder, copy, { recursive: true, force: false, errorOnExist: true })
+    assert.deepEqual(await verifyFolder(copy, verified.sha256), verified)
+    console.log('Exact unsigned demo copy', verified.sha256)
+  }
   console.log('PASS', target, ' · ', saved)
 }
 try {

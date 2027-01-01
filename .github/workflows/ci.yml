@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      keep_unsigned:
+        description: Retain the tested unsigned demo for one day (Windows exercise only)
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       release:
@@ -36,6 +41,8 @@ jobs:
       - run: npm run desktop:check
       - name: Launch the packaged demo and exercise the same host code
         run: npm run desktop:smoke
+        env:
+          ULTRA_KEEP_TEST_BUILD: ${{ inputs.keep_unsigned }}
       - name: Upload test data and rendered frames
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -45,6 +52,14 @@ jobs:
             dist/desktop-proof/check-*/test.json
           if-no-files-found: error
           retention-days: 14
+      - name: Retain the exact verified Windows directory on request
+        if: inputs.keep_unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-demo-win32-x64-${{ github.sha }}
+          path: dist/desktop-proof/check-*/package/
+          if-no-files-found: error
+          retention-days: 1
   verify:
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.desktop }}
     runs-on: ubuntu-24.04
