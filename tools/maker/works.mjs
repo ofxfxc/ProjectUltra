@@ -1,5 +1,6 @@
 /** @brief 发行目录沿用已经公开的文件名，存档编号、入口和可见标题互不依赖。 */
 export const works = [
+  { title: 'AStitchShort', key: 'stitch', save: 'pier-1700000000000017', map: 'world' },
   { title: 'OneStopFurther', key: 'station', save: 'pier-1600000000000017', map: 'world' },
   { title: 'Whalelight', key: 'market', save: 'pier-1500000000000015', map: 'world' },
   { title: 'DayOff', key: 'holiday', save: 'pier-1400000000000014', map: 'world' },
