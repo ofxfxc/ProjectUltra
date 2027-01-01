@@ -47,13 +47,18 @@ async function audio(page, path, total) {
   }
 }
 
-/** @brief 仅 --movie 启用。编码器或断言失败后不发布半成品。 */
-export async function encode(dir, plan) {
+/** @brief 在启动浏览器录制之前先核实本机有 FFmpeg。 */
+export async function checkEncoder() {
   try {
     await ffmpeg('ffmpeg', ['-version'])
   } catch {
-    throw new Error('录像需要本机 ffmpeg（libx264 与 AAC）。去掉 --movie 可只生成图册。')
+    throw new Error('录像需要本机 ffmpeg（libx264 与 AAC）。去掉 --movie 或 --cut 可只生成图册。')
   }
+}
+
+/** @brief 仅 --movie 启用。编码器或断言失败后不发布半成品。 */
+export async function encode(dir, plan) {
+  await checkEncoder()
   const work = await mkdtemp(join(dir, '.capture-'))
   const video = join(work, 'raw.mp4'),
     sound = join(work, 'audio.pcm'),

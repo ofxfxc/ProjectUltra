@@ -3,6 +3,8 @@ import { readFile, writeFile, mkdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { walk, digest } from './runner.mjs'
 import { checkStills, makeStills } from './stills.mjs'
+import { captureCut } from './cut/capture.mjs'
+import { readCut } from './cut/sequence.ts'
 import { encode } from './movie.mjs'
 import { album, tables } from './report.ts'
 const json = (data) => JSON.stringify(data, null, 2) + '\n'
@@ -13,14 +15,16 @@ export async function record(
   html,
   plan,
   root,
-  { progress, movie: film = false, profile = false, pace = false, peaks, limitUs, shotScale } = {},
+  { progress, movie: film = false, profile = false, pace = false, peaks, limitUs, shotScale, cut } = {},
 ) {
   if (peaks !== undefined && (!Number.isInteger(peaks) || peaks < 1 || peaks > 24))
     throw Error('--peaks 需要 1 至 24 的整数')
   const cadence = pace ? { gapUs: [], boundaries: [] } : undefined
   const timings = pace || profile || peaks || limitUs !== undefined ? [] : undefined
   checkStills(shotScale, plan, timings)
-  if (timings && film) throw Error('请分两次运行录像与性能采样')
+  if (film && cut !== undefined) throw Error('请分两次运行完整录像与短片剪辑')
+  const edit = cut === undefined ? undefined : readCut(cut, plan)
+  if (timings && (film || edit)) throw Error('请分两次运行录像与性能采样')
   await mkdir(root, { recursive: true, mode: 0o700 })
   const dir = await mkdtemp(join(root, 'tour-'))
   const prints = makeStills(dir, shotScale)
@@ -31,7 +35,7 @@ export async function record(
   }
   await mkdir(join(dir, 'screens'))
   const style = await readFile(new URL('./album.css', import.meta.url), 'utf8')
-  const movie = film ? await encode(dir, plan) : undefined
+  const movie = film ? await encode(dir, plan) : edit ? await captureCut(dir, plan, edit) : undefined
   try {
     const run = await walk(browser, html, plan, {
       progress,
@@ -45,6 +49,12 @@ export async function record(
       },
     })
     if (run.movie) inventory.push(run.movie.sha256 + '  play.mp4')
+    const trailer = movie?.trailer
+    if (edit) await add('cut.json', json(edit))
+    if (trailer) {
+      inventory.push(trailer.sha256 + '  ' + trailer.file)
+      await add('trailer.json', json(trailer))
+    }
     const { index, events } = tables(run)
     await add('route.json', json({ ...plan, sha256: run.html }))
     await add('walk.json', json(run))
@@ -61,10 +71,16 @@ export async function record(
         intervals = cadenceStats(cadence)
       }
     }
-    await add('index.html', album(run, style, run.locale, !!timings))
+    await add('index.html', album(run, style, run.locale, !!timings, !!trailer))
     await prints?.publish(run, inventory, add)
     await add('SHA256SUMS', inventory.sort().join('\n') + '\n')
-    return { dir, run, ...(timings && { summary, stills }), ...(intervals && { intervals }) }
+    return {
+      dir,
+      run,
+      ...(trailer && { trailer }),
+      ...(timings && { summary, stills }),
+      ...(intervals && { intervals }),
+    }
   } catch (e) {
     throw new Error('· ' + dir + ' · ' + e.message, { cause: e })
   } finally {

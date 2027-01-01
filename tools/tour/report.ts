@@ -148,7 +148,7 @@ function figure(shot: Still, entry: Entry, n: number, run: Walk, t: Labels) {
   )
 }
 /** @brief 相册不含 JavaScript，不嵌入被测游戏。模板中的用户内容一律作为纯文本。 */
-export function album(run: Walk, style: string, locale = run.locale, profile = false) {
+export function album(run: Walk, style: string, locale = run.locale, profile = false, trailer = false) {
   const t = labels(locale)
   const shots = new Map(run.shots.map((s, i) => [s.index, [s, i + 1] as const]))
   let chapters = 0
@@ -202,6 +202,11 @@ export function album(run: Walk, style: string, locale = run.locale, profile = f
     '</div></header>' +
     '<main>' +
     (profile ? '<p class="links"><a href="timings.html">' + t.timings + ' →</a></p>' : '') +
+    (trailer
+      ? '<p class="links"><a href="trailer.mp4">▶ ' +
+        t.trailer +
+        '</a><a href="trailer.json">JSON</a></p>'
+      : '') +
     (run.movie
       ? '<p class="links"><a href="play.mp4">▶ ' + t.movie + '</a><span>' + t.jump + '</span></p>'
       : '') +

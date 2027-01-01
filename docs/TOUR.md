@@ -82,6 +82,31 @@ npm run tour -- --html=game.html --route=route.json --out=dist/inspection --movi
 
 每次生成新的 `tour-…` 目录，终端会打印相册入口。只需要图册时用第一条命令。生成 `play.mp4` 时，另需本机的 `ffmpeg` 可执行文件，支持 libx264 和 AAC。画面按最近邻放大到 1536 × 864，以每秒 60 帧编码。内置 Web Audio 音频图在离线时钟上另行渲染，无需录音权限。外部媒体、硬件输入、依赖实时网络或自定义音频工作线程的插件可能无法复现。先检查短片的音量和同步。
 
+### 用同一条路线剪一支预告片
+
+当前分支的 `--cut` 从单页按路线重玩。它只取原始画面和游戏当时发出的声音。先跑一遍不带剪辑的路线，查看 `steps.csv`，记下想用的起止步号。下面的例子用随附的[开场路线](../tools/tour/opening.json)和[两镜头剪辑表](../tools/tour/opening-cut.json)，先看裁缝铺，再回到标题。
+
+```sh
+npm run tour -- --html=game.html --route=tools/tour/opening.json --cut=tools/tour/opening-cut.json --out=dist/clips
+```
+
+```json
+{
+  "format": "ultra.cut/1",
+  "clips": [
+    { "start": 5, "end": 7, "skip": 8, "trim": 4 },
+    { "start": 1, "end": 1, "skip": 12 }
+  ]
+}
+```
+
+`start` 和 `end` 是从 1 开始的**步骤**，两端都包含。可选的 `skip` 和 `trim` 分别从开头和结尾去掉若干**帧**。每秒 60 帧。可以重排或重复片段。每段至少保留一帧，成片上限 30 分钟。根据实际等待时长定位，换语言后仍要检查对白是否完整。调整了路线步骤数时同时检查剪辑表。
+
+- 在相册里播放 `trailer.mp4`，核对 `trailer.json` 中的原始帧区间 `from…to`、成片帧区间 `first…last` 和文件摘要。所有帧号从 1 开始。`walk.json`、截图和控制台里的总帧数仍然对应完整路线。保留 `cut.json`、`route.json` 和相同版本的游戏，方便复录。
+- 视频采用 H.264、1920 × 1080、60 fps，目标码率 7200 Kbps，AAC 48 kHz 立体声。逐帧读取原始 PNG，单次编码。每段声音两端最多 20 毫秒淡入淡出，不伸缩或重叠画面。没有额外配乐、宣传文案或片尾字卡。录制前确认画面和音频的授权也覆盖宣传用途。
+- 使用与 `--movie` 相同的本机 FFmpeg 和离线混音。两种录像和性能采样请分开运行。可同时指定 `--shot-scale=3`。短片仍需重演整条输入，在临时目录按需缓存入选步骤的 PNG，完整路线越长、变化越多，占用的时间与空间越多。失败时检查终端和保留的停止位置。
+- 提交前复查[平台规则](https://partner.steamgames.com/doc/store/trailer?l=schinese)和实际编码结果。优先展示玩家操作，避免剧透和过快闪烁。若有多个本地化版本，在 Steam 设置基础英文版，再为对应语言指定其他影片。另行准备[商店图片](ARTWORK.md)。
+
 ### 取出可复查的商店截图
 
 使用当前分支的命令行工具。选择不透露结局的游玩过程，在希望展示的帧加 `shot`，然后运行以下命令。只在明确传入参数时导出额外文件。

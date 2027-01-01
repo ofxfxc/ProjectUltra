@@ -177,6 +177,7 @@ export async function walk(
     for (const [index, step] of plan.steps.entries()) {
       const entry = { index: index + 1, from: result.frame + 1, step }
       try {
+        movie?.begin?.(entry.index)
         await act(page, step, result, movie, plan.steps[index + 1], timings, capture, cadence)
         entry.error = warnings[0] ?? outcome(step, result.state)
       } catch (e) {

@@ -208,6 +208,7 @@ npm run dev
 | `npm run export:game -- --draft=game.json` | [从底稿交付游戏](docs/PUBLISHING.md#从底稿导出交付文件)。试玩、网页上传和内部核对分目录保存，可用 `--expect` 固定网页包 |
 | `npm run artwork -- --example=AStitchShort` | [制作三语商店图](docs/ARTWORK.md)，可换画笔和画幅，离线核对小图与透明标题 |
 | `npm run example` | 按正式版的存档编号与导出方式构建一份样作，默认《少了一寸的影子》 |
+| `npm run tour -- --html=game.html --route=route.json --cut=edit.json` | 按实际步骤[剪辑实机预告片](docs/TOUR.md#用同一条路线剪一支预告片)，可加 `--shot-scale=3` 同时输出高清截图。需要 FFmpeg |
 | `npm run tour:compare -- --before=old.html --after=new.html --route=old.json` | [对照两个版本](docs/TOUR.md)的可见状态和标记图，定位短暂的分歧和画面变化 |
 | `npm run tour:study -- --before=old --after=new` | [比较多轮测量](docs/TOUR.md)的中位数、范围与逐轮数据，可切换场景阶段、回调和刷新间隔 |
 | `npm run tools:pack` | 单独打包录制器和发行准备页。可选附带一份玩家 HTML 与最多 24 条[试玩路线](docs/TOUR.md) |
