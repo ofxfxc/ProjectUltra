@@ -65,11 +65,26 @@ function pattern(p: Pixel, id: GardenTile, edges: number, seed: number, frame: n
   }
 }
 
-const columns = 32
+// drawImage 后再向同一张源图写入，浏览器可能为待绘命令保留整页快照。
+// 分页只改变一次写入涉及的像素数，总槽位数和替换顺序不变。
+const capacity = 1024
+const columns = 4
+const perPage = columns * columns
+const pages: Ink[] = []
 const index = new Map<number, number>()
 const slots: number[] = []
 let nextSlot = 0
-let atlas: Ink | undefined
+
+/** @brief 按需分配小页。即使遍历全部地形，常驻图集也只有 1024 块。 */
+function sheet(slot: number) {
+  const i = Math.floor(slot / perPage)
+  if (!pages[i]) {
+    const page = document.createElement('canvas')
+    page.width = page.height = columns * tile
+    pages[i] = page.getContext('2d', { willReadFrequently: true })!
+  }
+  return pages[i]
+}
 
 /** @brief 绘制一个 24 × 24 的地面格，x 与 y 为左上角。切换碰撞属性不改变外形。 */
 export function drawGardenTile(c: Ink, id: GardenTile, x: number, y: number, style: GardenPaint = {}) {
@@ -84,19 +99,15 @@ export function drawGardenTile(c: Ink, id: GardenTile, x: number, y: number, sty
   if (id === 'light' || id === 'switch' || id === 'glass' || id === 'star' || id === 'brass') seed = 0
   const frame = water || id === 'light' ? Math.floor(t * 5) & 7 : 0
   const key = ((kind * 16 + edges) * 8 + seed) * 8 + frame
-  let slot = index.get(key)
-  if (!atlas) {
-    const page = document.createElement('canvas')
-    page.width = page.height = columns * tile
-    atlas = page.getContext('2d', { willReadFrequently: true })!
-  }
-  if (slot === undefined) {
-    slot = nextSlot
-    nextSlot = (nextSlot + 1) % (columns * columns)
+  const cached = index.get(key)
+  const slot = cached ?? nextSlot
+  const atlas = sheet(slot)
+  const x0 = (slot % columns) * tile,
+    y0 = Math.floor((slot % perPage) / columns) * tile
+  if (cached === undefined) {
+    nextSlot = (nextSlot + 1) % capacity
     if (slots[slot] !== undefined) index.delete(slots[slot])
     slots[slot] = key
-    const x0 = (slot % columns) * tile,
-      y0 = Math.floor(slot / columns) * tile
     atlas.save()
     try {
       atlas.translate(x0, y0)
@@ -110,17 +121,7 @@ export function drawGardenTile(c: Ink, id: GardenTile, x: number, y: number, sty
     }
     index.set(key, slot)
   }
-  c.drawImage(
-    atlas.canvas,
-    (slot % columns) * tile,
-    Math.floor(slot / columns) * tile,
-    tile,
-    tile,
-    Math.round(x),
-    Math.round(y),
-    tile,
-    tile,
-  )
+  c.drawImage(atlas.canvas, x0, y0, tile, tile, Math.round(x), Math.round(y), tile, tile)
 }
 
 function family(id?: GardenTile) {
@@ -136,8 +137,15 @@ export type GardenReader = (col: number, row: number) => GardenTile | undefined
  * @brief 只画相机能看到的格子。支持负坐标、相邻图案自动衔接和水面逐帧变化。
  * @param read 纯读函数。向外至多四格用于相邻接缝和屏外灯光。
  * @param time 逻辑秒。传相同时间可冻结动画。
+ * @param visible 可选的格面筛选。跳过被遮挡的格面和水纹，仍参与相邻接缝与跨格照明。
  */
-export function drawGarden(c: Ink, read: GardenReader, time: number, camera: Point = { x: 0, y: 0 }) {
+export function drawGarden(
+  c: Ink,
+  read: GardenReader,
+  time: number,
+  camera: Point = { x: 0, y: 0 },
+  visible?: (tile: GardenTile, col: number, row: number) => boolean,
+) {
   const x = Math.round(camera.x),
     y = Math.round(camera.y)
   if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) throw RangeError('相机坐标无效')
@@ -171,6 +179,7 @@ export function drawGarden(c: Ink, read: GardenReader, time: number, camera: Poi
           lights.push({ x: px, y: py, kind: id, strength: 1 / (1 + 0.17 * near * near) })
         }
         if (i < 0 || j < 0 || i >= w || j >= h) continue
+        if (visible && !visible(id, col, row)) continue
         const kind = family(id)
         const diff = (other?: GardenTile) =>
           other === undefined ? kind !== 'pool' : family(other) !== kind

@@ -48,6 +48,44 @@ test('离线按像素比较负坐标相机和全图裁切。图集轮转后静�
         c.imageSmoothingEnabled = false
         return c
       }
+      // 对照有遮挡裁剪与全量绘制，所有格子仍参与收边和大于一格的余晖。
+      const screen = paint(336, 216)
+      const masked = paint(336, 216)
+      const field = (i, j) =>
+        i === 6 && j === 2
+          ? 'light'
+          : i === 7 && j === 4
+            ? 'star'
+            : i === 4
+              ? 'hedge'
+              : j < 3
+                ? 'bloom'
+                : j < 6
+                  ? 'grass'
+                  : i < 7
+                    ? 'pool'
+                    : 'deep'
+      const covered = (i, j) => i === 0 || i === 1 || i === 7 || j === 2 || j === 8
+      let tested = 0
+      let equal = true
+      const sources = new Set()
+      const original = screen.drawImage.bind(screen)
+      screen.drawImage = (image, ...args) => {
+        if (args.length === 8) sources.add(image)
+        original(image, ...args)
+      }
+      for (let f = 0; f < 8; f++) {
+        drawGarden(screen, field, f / 5)
+        drawGarden(masked, field, f / 5, undefined, (id, i, j) => {
+          if (id !== field(i, j)) throw new Error('wrong tile')
+          tested++
+          return !covered(i, j)
+        })
+        for (let i = 0; i < 14; i++)
+          for (let j = 0; j < 9; j++)
+            if (covered(i, j)) for (const c of [screen, masked]) c.clearRect(i * 24, j * 24, 24, 24)
+        if (screen.canvas.toDataURL() !== masked.canvas.toDataURL()) equal = false
+      }
       const tiles = paint(384, 24)
       gardenTiles.forEach((id, i) => drawGardenTile(tiles, id, 24 * i, 0))
       const before = tiles.canvas.toDataURL()
@@ -84,6 +122,10 @@ test('离线按像素比较负坐标相机和全图裁切。图集轮转后静�
       drawGarden(sub, read, 2.5, { x: -68, y: -59 })
       const d = sub.getImageData(0, 0, 195, 127).data
       return {
+        pages: sources.size,
+        largest: Math.max(...[...sources].map((c) => c.width * c.height)),
+        equal,
+        tested,
         same: before === after,
         opaque,
         count,
@@ -94,6 +136,9 @@ test('离线按像素比较负坐标相机和全图裁切。图集轮转后静�
         changed: b.filter((v, i) => v !== d[i]).length,
       }
     })
+    assert.equal(data.tested, 8 * 14 * 9)
+    assert.ok(data.equal)
+    assert.ok(data.pages > 1 && data.largest <= 192 * 192)
     assert.ok(data.opaque && data.same)
     assert.equal(data.style, '#ff00ff')
     assert.equal(data.blend, 'source-over')

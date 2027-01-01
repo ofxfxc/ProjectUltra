@@ -42,11 +42,13 @@ function layout(plan: LensPlan, grid: TileBoard) {
     let last: Ridge | undefined
     for (let col = 0; col < cols; col++) {
       const tile = gardenKind(grid.get(groundLayer, col, row) ?? 0)
+      // 灯芯挖空后，光晕仍会扫到相邻格。水纹则完全留在自己的格内。
+      if (tile === 'star' || tile === 'light') moving = true
       if (tile && plan.cutout?.includes(tile)) {
         last = undefined
         continue
       }
-      if (tile === 'star' || tile === 'light' || tile === 'pool' || tile === 'deep') moving = true
+      if (tile === 'pool' || tile === 'deep') moving = true
       const height = tile && plan.relief[tile]
       if (!tile || !height) {
         last = undefined

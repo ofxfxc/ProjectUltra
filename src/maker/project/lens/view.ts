@@ -1,7 +1,7 @@
 /** @file 房间里的远景、地面、墙面和角色分层。表现层只读游戏状态。 */
 import type { Game, Projection } from '../../../engine/index.ts'
 import { drawViewSwitch, layers, viewSwitch } from '../../../player/index.ts'
-import { drawPrompt, ProjectedField, type Cast, type Ink } from '../../../kit/index.ts'
+import { drawPrompt, ProjectedField, type Cast, type GardenTile, type Ink } from '../../../kit/index.ts'
 import { mapStamp, focusCostume } from '../costumes.ts'
 import { drawReceipts } from '../receipt.ts'
 import type { RoomLens } from './binding.ts'
@@ -36,7 +36,7 @@ export function paintField(
   game: Game,
   time: number,
   state: RoomLens,
-  terrain: (ctx: Ink) => void,
+  terrain: (ctx: Ink, cutout?: readonly GardenTile[]) => void,
   cast: Cast,
   hidePrompt: boolean,
   overlay?: (c: Ink) => void,
@@ -48,7 +48,8 @@ export function paintField(
   layers.horizon.draw(game.events, { c, ...shared }, () => horizon(c, camera, time, state))
   // 本地图的水面与灯光以像素动画帧率采样，图块版本变化即时刷新。插件仍可每帧绘制。
   const grid = game.world.tiles
-  const sample = layers.terrain.active(game.events) ? undefined : groundStamp(plan, grid, time)
+  const custom = layers.terrain.active(game.events)
+  const sample = custom ? undefined : groundStamp(plan, grid, time)
   field.draw(c, game, time, camera, {
     terrainKey: sample,
     stampKey: mapStamp,
@@ -57,7 +58,8 @@ export function paintField(
       : JSON.stringify([plan.relief, plan.thickness]),
     terrain: (ctx) =>
       layers.terrain.draw(game.events, { c: ctx, ...shared }, () => {
-        terrain(ctx)
+        // 自定义图层可能改变画布变换或裁切方式，保留它原有的完整地表。
+        terrain(ctx, custom ? undefined : plan.cutout)
         cutFloor(ctx, plan, grid)
       }),
     build: (stage, floor) =>

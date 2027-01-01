@@ -20,6 +20,7 @@ import {
   drawEnemy,
   outlined,
   type Cast,
+  type GardenTile,
   type Ink,
 } from '../../kit/index.ts'
 
@@ -32,7 +33,7 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false, flat = f
       g,
       t,
       camera,
-      (ctx) => drawTerrain(ctx, g, t),
+      (ctx, cutout) => drawTerrain(ctx, g, t, cutout),
       people,
       hidePrompt,
       (ctx) => weatherIn(g.world)?.draw(ctx),
@@ -46,12 +47,18 @@ export function drawMap(c: Ink, g: Game, t: number, hidePrompt = false, flat = f
   drawReveal(c, g)
 }
 
-function drawTerrain(c: Ink, g: Game, t: number) {
+function drawTerrain(c: Ink, g: Game, t: number, cutout?: readonly GardenTile[]) {
   const board = g.world.tiles
   if (board.get(groundLayer, 0, 0) !== undefined) {
     c.fillStyle = '#080c21'
     c.fillRect(0, 0, 768, 432)
-    drawGarden(c, (col, row) => gardenKind(board.get(groundLayer, col, row) ?? 0), t)
+    drawGarden(
+      c,
+      (col, row) => gardenKind(board.get(groundLayer, col, row) ?? 0),
+      t,
+      undefined,
+      cutout?.length ? (tile) => !cutout.includes(tile) : undefined,
+    )
   } else drawHarbor(c, t, g.world.has('safe') ? 1 : g.world.has('quiet') ? 0 : 0.66)
 }
 

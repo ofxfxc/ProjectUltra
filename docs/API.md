@@ -17367,9 +17367,10 @@ export type GardenReader = (col: number, row: number) => GardenTile | undefined;
 
 - 参数 `read`　纯读函数。向外至多四格用于相邻接缝和屏外灯光。
 - 参数 `time`　逻辑秒。传相同时间可冻结动画。
+- 参数 `visible`　可选的格面筛选。跳过被遮挡的格面和水纹，仍参与相邻接缝与跨格照明。
 
 ```ts
-export function drawGarden(c: Ink, read: GardenReader, time: number, camera?: Point): void;
+export function drawGarden(c: Ink, read: GardenReader, time: number, camera?: Point, visible?: (tile: GardenTile, col: number, row: number) => boolean): void;
 ```
 
 ## [src/kit/garden/palette.ts](../src/kit/garden/palette.ts)

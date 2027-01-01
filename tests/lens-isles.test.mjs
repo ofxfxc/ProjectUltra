@@ -80,3 +80,19 @@ test('错误的孔洞清单或异常底座厚度不能在导入时变成合法�
     assert.throws(() => readDraft(d), /lens.thickness/)
   }
 })
+
+test('镂空地灯保留跨格动画，镂空水面无需让地板缓存失效', () => {
+  const d = readDraft(isle())
+  const g = new Game(makeGame(d))
+  const grid = g.world.tiles,
+    plan = d.lens
+  plan.cutout.push('light', 'star')
+  const changes = () => groundStamp(plan, grid, 0) !== groundStamp(plan, grid, 1)
+  assert.ok(!changes())
+  for (const tile of ['light', 'star']) {
+    grid.paint([{ layer: 'ground', col: 5, row: 4, value: gardenId(tile) }])
+    assert.ok(changes())
+  }
+  grid.paint([{ layer: 'ground', col: 5, row: 4, value: gardenId('deep') }])
+  assert.ok(!changes())
+})
