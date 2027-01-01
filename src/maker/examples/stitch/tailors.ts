@@ -96,9 +96,9 @@ export function cutting() {
     target: 'rotate',
     notice: t('断线', 'Severed', '糸切れ'),
     menuLine: t(
-      '纸卷会裂开。按住 Z 在它裂开前射落它。',
-      'Hold Z to shoot each roll before it splits.',
-      'Ｚを押し続け、紙の巻物がほどける前に撃ち落とそう。',
+      '纸卷会裂开。移到左上，点按 Z 向右射击。',
+      'Move up and left. Tap Z to fire right before the rolls split.',
+      '左上へ移動。Ｚを押して右に撃ち、巻物がほどける前に落とそう。',
     ),
     menu: 'drift',
     look: {
