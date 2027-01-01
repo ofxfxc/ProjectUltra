@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const { setTimeout: tick } = require('node:timers/promises')
 const mode = process.env.ULTRA_TEST_CASE
 const out = process.env.ULTRA_TEST_RESULT
-assert.ok(out && ['early', 'first', 'resume'].includes(mode))
+assert.ok(out && ['hidden', 'early', 'first', 'resume'].includes(mode))
 app.setPath('appData', out)
 function fail(e) {
   console.error(e.stack || e)
@@ -18,6 +18,25 @@ setTimeout(() => fail(Error('No result before timeout')), 65_000).unref()
 app.on('browser-window-created', (_, window) => {
   const c = window.webContents,
     ses = c.session
+  if (mode === 'hidden') {
+    const order = []
+    c.once('did-start-navigation', () => {
+      order.push('navigate')
+      setImmediate(() => {
+        assert.equal(window.isVisible(), false)
+        window.close()
+      })
+    })
+    window.once('show', () => fail(Error('Window revealed during a canceled launch')))
+    window.once('close', () => order.push('close'))
+    window.once('closed', () => {
+      order.push('closed')
+      assert.deepEqual(order, ['navigate', 'close', 'closed'])
+      writeFileSync(join(out, mode + '.json'), JSON.stringify({ mode, completed: true, order }))
+      console.log('PASS', mode, order)
+    })
+    return
+  }
   if (mode === 'early') {
     const order = []
     c.once('did-finish-load', () => order.push('load'))

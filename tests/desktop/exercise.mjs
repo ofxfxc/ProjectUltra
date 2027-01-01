@@ -70,6 +70,7 @@ async function rehearse(archive, mode) {
     env: { ...env, ULTRA_TEST_CASE: mode },
     stdio: 'inherit',
     timeout: 85_000,
+    killSignal: 'SIGKILL',
   })
   const [code, signal] = await once(app, 'exit')
   assert.equal(code, 0, '试运行失败 ' + mode + ' ' + (signal ?? code))
@@ -105,6 +106,7 @@ async function main() {
   assert.equal(info.archive, await fingerprint(archive))
   console.log('desktop', JSON.stringify(info), 'files', verified.count, 'manifest', verified.sha256)
   await launch(join(folder, info.entry), info.name, env)
+  const hidden = await rehearse(archive, 'hidden')
   const early = await rehearse(archive, 'early')
   const first = await rehearse(archive, 'first')
   const resume = await rehearse(archive, 'resume')
@@ -122,6 +124,7 @@ async function main() {
     line({
       info,
       verified,
+      hidden,
       early,
       first,
       resume,
