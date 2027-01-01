@@ -29,6 +29,6 @@ export function bodyPanel(s: Session, edit: ChangePiece) {
     for (const draw of fields) draw(b)
     const { x, y } = p.useOffset ?? { x: 0, y: 0 }
     const gap = Math.min(7 - b.x + x, 7 + b.x + b.w - x, 3 - b.y + y, 3 + b.y + b.h - y)
-    el('body-warn').hidden = p.act === 'idle' || !p.solid || gap <= p.reach
+    el('body-warn').hidden = p.act === 'idle' || p.sensor === 'event' || !p.solid || gap <= p.reach
   }
 }

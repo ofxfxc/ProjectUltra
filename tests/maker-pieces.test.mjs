@@ -23,6 +23,18 @@ const field = (...pieces) => ({ ...fresh(), id: projectId, multilingual: true, p
 const prop = (act, x = 125, params = {}) => ({ ...newPiece('prop-' + x, { x, y: 328 }, act), ...params })
 const setup = (...pieces) => new Game(makeGame(readDraft(field(...pieces))))
 
+test('仅事件触发的拾取物无按键和接触入口，脚本仍能调用完整的领取流程', () => {
+  const gift = prop('take', 272, { amount: 19, reach: 56, sensor: 'event', solid: false })
+  const g = setup(gift)
+  for (let i = 0; i < 12; i++) g.step(1 / 60, new Set(['left']), off)
+  assert.notEqual(g.world.nearby?.id, gift.id)
+  tap(g)
+  assert.equal(g.gold, 0)
+  assert.ok(g.world.interact(gift.id))
+  assert.equal(g.gold, 19)
+  assert.ok(!has(g, gift.id))
+})
+
 test('碰触拾取只记一次，脚本拦截时物品和通道不变。改外观并换位置后仍能读档', () => {
   const gift = prop('take', 218, { amount: 18, write: 'on' })
   const sign = prop('talk', 498, { show: 'on' })

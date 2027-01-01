@@ -29,7 +29,7 @@ export function sensorPanel(s: Session, edit: ChangePiece) {
     if (at) update({ x: at.x - p.x, y: at.y - p.y })
   }
   return (p: Piece) => {
-    el('piece-center').hidden = p.act === 'idle'
+    el('piece-center').hidden = p.act === 'idle' || p.sensor === 'event'
     for (const draw of fields) draw(p.useOffset ?? origin)
     reset.disabled = !p.useOffset
     const blocked = covered(s.page.map, p, s.board)

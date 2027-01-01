@@ -136,13 +136,14 @@ export function shop(locale: Locale, slots: Slots) {
   })
   add('bell', 26, 64, 'talk', t('门铃', 'Doorbell', '呼び鈴'), actor('notions'), {
     reach: 24,
+    sensor: 'event',
     opacity: 0,
     solid: false,
     show: 'off',
     watch: 'A',
     speech: hello(),
   })
-  door('stairs', 672, 226, 'room-mill', names.mill)
+  door('stairs', 672, 198, 'room-mill', names.mill, {}, { useOffset: { x: 0, y: 28 } })
   const r = book(locale)
   r.add(
     'arrival',

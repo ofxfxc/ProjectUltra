@@ -232,6 +232,12 @@ export const pieceLabels = {
   'spawn.on': ['通道开启', 'Signal on', '信号オン'],
   'spawn.off': ['通道关闭', 'Signal off', '信号オフ'],
   'sense.key': ['按 Z', 'Press Z', 'Z キー'],
+  'piece.script': [
+    '只由事件调用。可在房间规则里添加「与对象交互」，按键和碰触不会触发它。',
+    'Call from a room rule. Keys and contact cannot trigger this object.',
+    '部屋のルールから呼び出します。キーや接触では作動しません。',
+  ],
+  'sense.event': ['仅事件调用', 'Event only', 'イベントのみ'],
   'sense.touch': ['碰触', 'On touch', '接触時'],
   'gift.gold': ['金币', 'Gold', 'ゴールド'],
   'gift.tea': ['茶', 'Tea', 'お茶'],

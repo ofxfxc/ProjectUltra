@@ -37,6 +37,7 @@ function badge(c: Ink, p: Piece, index: number, selected: boolean, visible: bool
   const near =
     selected &&
     p.act !== 'idle' &&
+    p.sensor !== 'event' &&
     p.useOffset &&
     Math.abs(p.useOffset.x) < 22 &&
     Math.abs(p.useOffset.y - 23) < 19
@@ -50,7 +51,7 @@ function badge(c: Ink, p: Piece, index: number, selected: boolean, visible: bool
 
 function bounds(c: Ink, p: Piece, blocked: boolean) {
   const { x, y, w, h } = footprint(p)
-  if (p.act !== 'idle') {
+  if (p.act !== 'idle' && p.sensor !== 'event') {
     const at = interactionPoint(p)
     const accent = blocked ? '#ff7799' : '#83ffee'
     if (p.useOffset) {
@@ -78,7 +79,7 @@ function bounds(c: Ink, p: Piece, blocked: boolean) {
   c.strokeStyle = p.solid ? '#ffbb6a' : '#75fff0'
   c.strokeRect(p.x + x, p.y + y, w, h)
   c.setLineDash([])
-  if (p.act !== 'idle' && (p.useOffset || blocked)) {
+  if (p.act !== 'idle' && p.sensor !== 'event' && (p.useOffset || blocked)) {
     const { x, y } = interactionPoint(p)
     c.save()
     c.translate(x, y)

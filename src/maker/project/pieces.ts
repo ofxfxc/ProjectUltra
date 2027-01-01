@@ -32,7 +32,7 @@ export const acts = [
   'shop',
   'storage',
 ] as const
-export const sensors = ['key', 'touch'] as const
+export const sensors = ['key', 'touch', 'event'] as const
 export const showWhen = ['always', 'before', 'done', 'safe', 'quiet', 'on', 'off'] as const
 export const planes = ['floor', 'feet', 'front'] as const
 export const paintRange = { offset: [-1536, 1536], opacity: [0, 100] } as const

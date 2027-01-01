@@ -10,7 +10,7 @@ type Preview = Pick<Board, 'matches'>
 const active = (board: Preview) => new Set<PatchKey>(patchKeys.filter((k) => board.matches(k)))
 /** @brief 引擎射线碰墙边也被阻挡。格角上的点要检查四格，不能只用向下取整。 */
 export function covered(map: Placement, p: Piece, board: Preview) {
-  if (p.act === 'idle') return false
+  if (p.act === 'idle' || p.sensor === 'event') return false
   const { x, y } = interactionPoint(p),
     area = travelArea(map)
   if (

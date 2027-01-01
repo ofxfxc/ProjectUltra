@@ -209,6 +209,8 @@ export function pieceFields(s: Session, edit: ChangePiece) {
     const value = p.label?.[tag] ?? ''
     if (name.value !== value) name.value = value
     el('piece-method').hidden = idle
+    el('piece-radius').hidden = p.sensor === 'event'
+    el('piece-script').hidden = idle || p.sensor !== 'event'
     el('piece-pulse').hidden = idle
     el('piece-reward').hidden = p.act !== 'drop' && p.act !== 'take'
     el('piece-units').hidden = p.gift === 'heal'
