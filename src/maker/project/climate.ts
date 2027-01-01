@@ -15,6 +15,9 @@ export const musicChoices = [
   'duskwing',
   'punchcard',
   'homebound',
+  'buttonhole',
+  'selvage',
+  'firstlight',
   'off',
 ] as const
 export const climateLimit = 12

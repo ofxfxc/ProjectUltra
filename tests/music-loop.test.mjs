@@ -109,7 +109,7 @@ test('房间和插件可用同一段乐谱切换编配，失效的编配规则�
 
 test('每首内置曲都能按角色接管声部，循环重用同一份谱', async () => {
   const { tempo, sceneLoop } = await import('../src/player/index.ts')
-  assert.equal(Object.keys(tempo).length, 10)
+  assert.equal(Object.keys(tempo).length, 13)
   for (const id of Object.keys(tempo)) {
     const song = sceneLoop(id)
     assert.equal(sceneLoop(id), song)

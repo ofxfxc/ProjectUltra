@@ -1,4 +1,4 @@
-/** @file 十首原创芯片乐。每拍分为四步，16 小节一循环。 */
+/** @file 原创芯片乐。每拍分为四步，16 小节一循环。 */
 import type { Bus, Tone } from './synth.ts'
 import { composeLoop, playLoop, type WriteTone, type SynthScore } from './program.ts'
 import { fair } from './fair.ts'
@@ -7,7 +7,10 @@ import { ascent } from './ascent.ts'
 import { duskwing } from './duskwing.ts'
 import { punchcard } from './punchcard.ts'
 import { homebound } from './homebound.ts'
-const band = { fair, clatter, ascent, duskwing, punchcard, homebound }
+import { buttonhole } from './buttonhole.ts'
+import { selvage } from './selvage.ts'
+import { firstlight } from './firstlight.ts'
+const band = { buttonhole, selvage, firstlight, fair, clatter, ascent, duskwing, punchcard, homebound }
 
 /** @brief 场景名和每分钟四分音符数。 */
 export const tempo = Object.freeze({
@@ -21,6 +24,9 @@ export const tempo = Object.freeze({
   duskwing: 116,
   punchcard: 162,
   homebound: 82,
+  buttonhole: 106,
+  selvage: 156,
+  firstlight: 84,
 })
 
 /** @brief off 停止配乐，保留界面与战斗音效。 */

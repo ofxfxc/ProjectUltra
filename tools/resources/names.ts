@@ -91,6 +91,9 @@ const labels: Record<string, [string, string, string]> = {
   'track-ascent': ['绳结以上', 'Above the Knot', '結び目の向こう'],
   'track-duskwing': ['还有一张月台票', 'One More Platform Ticket', '入場券がもう一枚'],
   'track-punchcard': ['迟到六十秒', 'Sixty Seconds Late', '六十秒の遅刻'],
+  'track-buttonhole': ['半价的星期三', 'Half-Price Wednesday', '水曜日は半額'],
+  'track-selvage': ['裁两次', 'Cut Twice', '二度裁ち'],
+  'track-firstlight': ['七点零三分', 'Seven Oh Three', '七時三分'],
   'track-homebound': ['窗台上的脚步', 'Footsteps on the Sill', '窓辺の足音'],
   'track-quiet': ['熄灯之后', 'After Lights Out', '消灯後'],
 }
