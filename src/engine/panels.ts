@@ -74,8 +74,30 @@ export interface StorageSelection {
   readonly count: number
 }
 
+/** @brief 店主界面的选中项。page 和 key 描述稳定路径，stock 保留原始货架下标。 */
+export interface StoreSelection {
+  readonly game: Game
+  readonly id: string
+  readonly page: string
+  readonly key: string
+  readonly stock?: number
+}
+
 /** @brief open / close 以页面为目标。before 可取消。after 表示回调执行完成，具体资源是否支付见 campaign:after。 */
 export interface PanelEvents {
+  /** @brief 店主选单的焦点变化。target 为行键。 */
+  'store:focus': StoreSelection
+  /** @brief 点选、打开确认框或正式执行之前。可取消，执行时复查行键与成交条件。 */
+  'store:before': StoreSelection & { readonly stage: 'choose' | 'ask' | 'commit' }
+  /** @brief 菜单动作完成或被拒绝。stage 为 ask 时只代表确认框是否打开。 */
+  'store:result': StoreSelection & {
+    readonly stage: 'choose' | 'ask' | 'commit'
+    readonly success: boolean
+  }
+  /** @brief 显示店主的下一句台词前，允许改写文本、速度和声线。 */
+  'store:line': StoreSelection & { readonly index: number; text: Text; voice: number; speed: number }
+  /** @brief 最后一句话读完。中途退出不触发。 */
+  'store:heard': StoreSelection
   /** @brief 光标换到新的物品或来源栏。target 为物品下标的十进制文本。 */
   'storage:focus': StorageSelection
   /** @brief 玩家要求存取或补领，允许取消或更改件数。最终交易仍经 campaign:before。 */

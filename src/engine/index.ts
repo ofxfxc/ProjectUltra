@@ -70,6 +70,7 @@ export type {
   Panel,
   PanelSelection,
   StorageSelection,
+  StoreSelection,
   PanelEvents,
 } from './panels.ts'
 export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'

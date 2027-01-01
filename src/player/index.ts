@@ -4,6 +4,21 @@ import { drawActivity } from './activity.ts'
 export { present, drawActivity, type ActivityView } from './activity.ts'
 import { styles } from './styles.ts'
 import { Extensions } from './extensions.ts'
+export { storefront, shopkeepers } from './store/front.ts'
+export { paintStore } from './store/view.ts'
+export { nightCounter } from './store/counter.ts'
+export { storeLayout, storeHit } from './store/layout.ts'
+export { storeRows } from './store/pages.ts'
+export type {
+  StoreRules,
+  StoreTopic,
+  StoreRecipe,
+  StoreRow,
+  StoreActions,
+  StorefrontOptions,
+  StoreView,
+  StoreLayout,
+} from './store/model.ts'
 export { storageBox, type StorageOptions } from './storage/box.ts'
 export {
   storageLayout,

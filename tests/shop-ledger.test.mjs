@@ -2,39 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../src/engine/index.ts'
 
-function counter(options = {}) {
-  const q = { id: 'velvet', max: 2, ...options }
-  return {
-    id: 'counter',
-    gold: 60,
-    inventory: { pocket: 1, storage: 3 },
-    heroes: [{ name: 'P', hp: 9, maxHp: 21, attack: 3, skills: [] }],
-    items: [
-      { name: '绒线', count: 1, heal: 7 },
-      { name: '梭', count: 1, heal: 0, kind: 'key' },
-    ],
-    gear: [{ name: '背带', slot: 'armor', defense: 1, count: 1 }],
-    shops: {
-      desk: {
-        name: '衣箱',
-        heal: 5,
-        stock: [
-          { item: 0, price: 12, quota: q },
-          { gear: 0, price: 18, quota: { ...q } },
-          { item: 1, price: 2 },
-        ],
-      },
-    },
-    rooms: [
-      {
-        id: 'hub',
-        spawn: { x: 60, y: 80 },
-        npcs: [{ name: '裁缝', id: 't', x: 108, y: 80, lines: [{ text: '要多少？', shop: 'desk' }] }],
-      },
-    ],
-    encounters: {},
-  }
-}
+import { counter } from './counter-fixture.mjs'
 const enter = (p = counter()) => {
   const g = new Game(p)
   for (let i = 0; i < 2; i++) g.step(1 / 60, new Set(), new Set(['ok']))
@@ -89,7 +57,7 @@ test('寄存可在背包满时直接回售，可选补货，非法位置和重�
   assert.ok(Object.isFrozen(seen[0].product.quota))
   assert.equal(seen[1].from, 'storage')
 })
-test('确认雇用时上次报价已失效，提交事件改价和改货均不扣款', () => {
+test('确认购买时上次报价已失效，提交事件改价和改货均不扣款', () => {
   const g = enter()
   assert.ok(!g.buy(0, 13))
   assert.ok(!g.heal(4))
