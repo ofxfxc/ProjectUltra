@@ -3,23 +3,8 @@ import { strToU8, zipSync } from 'fflate'
 import type { PluginSource } from '../../player/plugin-pack.ts'
 import { preparePage, type Kit } from '../files.ts'
 import type { Draft } from '../project/draft.ts'
-import { inventory, type Entry } from './contents.ts'
-import { publishing } from './messages.ts'
-
-/** @brief 表格保留原文于 JSON，面向人的输出去掉控制符与伪造阅读顺序的字符。 */
-export const display = (raw: string) =>
-  raw.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').trim()
-
-function credits(d: Draft, rows: Entry[]) {
-  const t = publishing(d.locale)
-  const lines = [display(d.lines[d.locale].title), '', t('release.credits'), '']
-  for (const r of rows) {
-    if (r.kind === 'game') continue
-    lines.push(t(`release.${r.kind}`) + ' · ' + display(r.label))
-    if (r.credit) for (const line of r.credit.split(/\r?\n/)) lines.push('  ' + display(line))
-  }
-  return lines.concat('', t('release.disclosure'), '').join('\n')
-}
+import { inventory } from './contents.ts'
+import { credits } from './credits.ts'
 
 export type WebFiles = Record<string, Uint8Array>
 /** @brief 固定打包时间和顺序，在同一版工具中允许从同一草稿重建并逐字节核对。 */

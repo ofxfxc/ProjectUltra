@@ -31,7 +31,13 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
       credit: 'SIL Open Font License · NOTICES.txt',
       data: decode(kit.font),
     },
-    { kind: 'game', id: d.id, label: d.lines[d.locale].title, data: JSON.stringify(d) },
+    {
+      kind: 'game',
+      id: d.id,
+      label: d.lines[d.locale].title,
+      credit: d.imprint?.byline,
+      data: JSON.stringify(d),
+    },
     {
       kind: 'sound',
       id: 'synth',
@@ -64,6 +70,7 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
 export function details(d: Draft, kit: Kit) {
   return {
     project: d.id,
+    ...(d.imprint ? { imprint: d.imprint } : {}),
     engine: kit.version,
     languages: d.multilingual ? [...languages] : [d.locale],
     title: d.lines[d.locale].title,

@@ -5,7 +5,8 @@ import type { Kit } from '../files.ts'
 import type { PluginSource } from '../../player/plugin-pack.ts'
 import { details, type Entry } from './contents.ts'
 import { publishing } from './messages.ts'
-import { display, pack, webPackage } from './web.ts'
+import { display } from './credits.ts'
+import { pack, webPackage } from './web.ts'
 
 type Translate = ReturnType<typeof publishing>
 /** @brief 表格软件可能在 CSV 引号内识别公式。先消除控制字符，再给危险前缀添加文本标记。 */

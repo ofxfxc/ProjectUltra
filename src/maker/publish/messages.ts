@@ -1,6 +1,7 @@
 /** @file 网页发行和本地核对包的界面与说明。 */
 import { languages, type Locale } from '../project/draft.ts'
 export const publishWords = {
+  'release.version': ['游戏版本', 'Game version', 'ゲームのバージョン'],
   'release.more': ['网页发行与权属核对', 'Web distribution & rights', 'Web 公開と権利確認'],
   'release.web': ['网页上传包 ZIP', 'Web upload ZIP', 'Web 公開用 ZIP'],
   'release.webHelp': [

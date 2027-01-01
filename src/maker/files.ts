@@ -1,4 +1,5 @@
 /** @file 文件格式与浏览器无关。只对构建时打包的文件生成 ZIP，不读取任意压缩包。 */
+import { sourceFiles } from './publish/source.ts'
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
@@ -366,11 +367,10 @@ export function draftText(d: Draft): string {
 
 /** @brief 独立工程包含所选语言的剧本、实际引擎、离线字库、预制 HTML 和构建脚本。 */
 export function gameArchive(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
-  const files: Record<string, Uint8Array> = {}
-  for (const [name, source] of Object.entries(kit.files)) files[name] = strToU8(source)
+  const { data, html } = preparePage(d, kit, plugins)
+  const files = sourceFiles(data, kit, plugins)
   files['vendor/' + kit.library] = bytes(kit.tgz)
   files['vendor/pixel.woff2'] = bytes(kit.font)
-  const { data, html } = preparePage(d, kit, plugins)
   files['src/draft.json'] = strToU8(draftText(data))
   files['index.html'] = strToU8(html)
   if (plugins.length) {
