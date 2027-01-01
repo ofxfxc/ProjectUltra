@@ -2,6 +2,7 @@
 import type { PluginSource } from '../../player/plugin-pack.ts'
 import { languages, type Draft } from '../project/draft.ts'
 import { districts } from '../project/atlas.ts'
+import { waveLabel } from '../control-names.ts'
 import type { Kit } from '../files.ts'
 
 /** @brief 只为本地清单暂存源数据。表格和 JSON 都只写摘要与署名。 */
@@ -63,12 +64,13 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
         return decode(asset.pixels)
       },
     })
-  d.waves.forEach(({ chart, mode, names }, i) => {
+  d.waves.forEach((wave, i) => {
+    const { chart } = wave
     if (chart)
       rows.push({
         kind: 'chart',
         id: String(i + 1),
-        label: [names?.[d.locale]?.trim(), mode].filter(Boolean).join(' · '),
+        label: waveLabel(wave, d.locale),
         credit: chart.credit,
         get data() {
           return JSON.stringify(chart)

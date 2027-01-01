@@ -1,6 +1,7 @@
 /** @file 独立工程、网页和内部核对包使用同一份公开署名。 */
 import type { Draft } from '../project/draft.ts'
 import type { Entry } from './contents.ts'
+import { waveLabel } from '../control-names.ts'
 import { publishing } from './messages.ts'
 /** @brief 表格保留原文于 JSON，面向人的输出去掉控制符与伪造阅读顺序的字符。 */
 export const display = (raw: string) =>
@@ -17,7 +18,8 @@ export function credits(d: Draft, rows: Entry[], locale = d.locale) {
   lines.push('', t('release.credits'), '')
   for (const r of rows) {
     if (r.kind === 'game') continue
-    lines.push(t(`release.${r.kind}`) + ' · ' + display(r.label))
+    const wave = r.kind === 'chart' ? d.waves[Number(r.id) - 1] : undefined
+    lines.push(t(`release.${r.kind}`) + ' · ' + display(wave ? waveLabel(wave, locale) : r.label))
     if (r.credit) for (const line of r.credit.split(/\r?\n/)) lines.push('  ' + display(line))
   }
   return lines.concat('', t('release.disclosure'), '').join('\n')

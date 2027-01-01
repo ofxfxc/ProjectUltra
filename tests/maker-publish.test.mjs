@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { unzipSync, strFromU8 } from 'fflate'
 import { library } from './art-helper.mjs'
 import { fresh } from '../src/maker/defaults.ts'
-import { gamePage, importFile } from '../src/maker/files.ts'
+import { gamePage, importFile, preparePage } from '../src/maker/files.ts'
 import { createChart } from '../src/chart/model.ts'
 import { webPackage } from '../src/maker/publish/web.ts'
 import { reviewPackage } from '../src/maker/publish/review.ts'
@@ -117,15 +117,20 @@ test('审读表同样保护公式、控制符和多行文本。原文和词条�
 
 test('波名随公开稿选择语言。全谱分享可保留其他语言，玩家页和内部审读不泄露未发译文', async () => {
   const d = draft()
+  d.waves[0].mode = 'free'
   d.waves[0].names = { 'zh-CN': '渡船', en: 'Secret title', ja: '隠し題', 'pt-BR': 'Oculto' }
   const files = unzipSync(await reviewPackage(d, kit))
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  assert.equal(manifest.entries.find((x) => x.kind === 'chart').label, '渡船 · ' + d.waves[0].mode)
+  assert.equal(manifest.entries.find((x) => x.kind === 'chart').label, '渡船 · 自由移动')
   const html = gamePage(d, kit)
   assert.deepEqual(importFile(html).waves[0].names, { 'zh-CN': '渡船' })
   assert.doesNotMatch(html + strFromU8(files['script.json']), /Secret title|隠し題|Oculto/)
   assert.equal(d.waves[0].names.ja, '隠し題')
   d.multilingual = true
-  const published = importFile(gamePage(d, kit))
+  const multilingual = preparePage(d, kit)
+  const byLocale = Object.fromEntries(multilingual.alternatives)
+  assert.match(byLocale.en, /Secret title · Free movement/)
+  assert.match(byLocale.ja, /隠し題 · 自由移動/)
+  const published = importFile(multilingual.html)
   assert.deepEqual(published.waves[0].names, { 'zh-CN': '渡船', en: 'Secret title', ja: '隠し題' })
 })

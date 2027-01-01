@@ -1,4 +1,5 @@
 /** @file 创作页界面用语，与作者正在编辑的游戏字典相互独立。 */
+import { controlNames } from '../control-names.ts'
 import { publishWords } from '../publish/messages.ts'
 import { sceneWords } from './backdrop/words.ts'
 import { goodsWords } from './supplies/words.ts'
@@ -188,13 +189,7 @@ export const labels = {
   copy: ['复制', 'Duplicate', '複製'],
   remove: ['删除', 'Delete', '削除'],
   soul: ['灵魂', 'Soul', 'ソウル'],
-  free: ['自由', 'Free', '自由'],
-  gravity: ['重力', 'Gravity', '重力'],
-  guard: ['举盾', 'Shield', 'ガード'],
-  shot: ['射击', 'Shoot', '射撃'],
-  dash: ['冲刺', 'Dash', 'ダッシュ'],
-  rail: ['轨道', 'Rails', 'レール'],
-  light: ['光圈', 'Light', '光'],
+  ...controlNames,
   restore: ['套用预设', 'Use preset', 'お手本を適用'],
   clear: ['清空', 'Clear', '消去'],
   speed: ['弹速', 'Speed', '弾速'],
