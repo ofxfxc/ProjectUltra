@@ -20,7 +20,7 @@ const token =
   /(\{(?:wait:[0-9]+(?:\.[0-9]+)?|speed:[0-9]+|voice:(?:[0-9]+|off)|color:#[0-9a-fA-F]{6}|face:[\w.-]{1,64}|(?:wave|shake):[0-9]+|reset)\})/
 /** @brief 发布前检查对白是否含未识别的花括号标记。与逐字播放共用标记语法。 */
 export function validSpeechMarkup(text: string) {
-  return !/[{}]/.test(text.replace(token, ''))
+  return !/[{}]/.test(text.replace(new RegExp(token, 'g'), ''))
 }
 
 const audible = /[\p{L}\p{N}]/u

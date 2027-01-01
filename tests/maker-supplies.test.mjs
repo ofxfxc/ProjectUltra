@@ -402,3 +402,21 @@ test('材料在创作器、草稿、发行与三语目录间往返，拒绝地�
   m.count = 3
   assert.throws(() => readDraft(d), /pocket|capacity|initial/)
 })
+
+test('同一句内的多个店主语音、停顿和表情标记能一起发行，夹入未知标记时仍定位到原话题', () => {
+  const d = letterShop()
+  const front = d.supplies.shops[0].front
+  d.multilingual = true
+  front.hello.en = '{face:smile}Hi!{wait:0.3}{reset}'
+  const topic = front.tales[0].text
+  topic['zh-CN'] = '{voice:4}慢一步{wait:0.2}{color:#fed012}。{reset}'
+  topic.ja = '{voice:off}…{voice:4}二駅。{reset}'
+  assert.equal(issue(d), undefined)
+  for (const invalid of ['{bad:2}', '{wait:}', '{face: open}', '{', '}']) {
+    topic['zh-CN'] = '{face:y}早。{wait:0.1}' + invalid + '{reset}'
+    assert.deepEqual(
+      [issue(d)?.key, issue(d)?.reason, issue(d)?.locale],
+      ['goods.line', 'braces', 'zh-CN'],
+    )
+  }
+})
