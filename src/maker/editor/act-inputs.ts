@@ -11,6 +11,7 @@ import {
   type ActSpec,
   type StatusSpec,
 } from '../project/act-set.ts'
+import { channels, pulses, type Channel, type Write } from '../project/signals.ts'
 import { flagFields } from './flag-fields.ts'
 import { performers } from './performers.ts'
 import { emptyWords } from '../project/speech.ts'
@@ -124,6 +125,17 @@ export function statusInputs(s: Session, edit: Modify<StatusSpec>) {
 
 export function actInputs(s: Session, edit: Modify<ActSpec>) {
   const group = performers(s, edit)
+  const send = select('act-write'),
+    channel = select('act-channel')
+  send.onchange = () =>
+    edit((item) => {
+      if (send.value === 'none') delete item.send
+      else item.send = { channel: item.send?.channel ?? 'A', write: send.value as Write }
+    })
+  channel.onchange = () =>
+    edit((item) => {
+      if (item.send) item.send.channel = channel.value as Channel
+    })
   const actor = select('act-actor'),
     needs = select('act-requires'),
     grey = input('act-grey')
@@ -172,6 +184,12 @@ export function actInputs(s: Session, edit: Modify<ActSpec>) {
     options(actor, participants, (_, i) => s.tr(`actBook.${participants[i]}`))
     actor.value = item.actor ?? 'any'
     group(item)
+    options(send, pulses, (_, i) => s.tr(`send.${pulses[i]}`))
+    send.value = item.send?.write ?? 'none'
+    options(channel, channels, s.channel)
+    channel.value = item.send?.channel ?? 'A'
+    channel.disabled = !item.send
+    el('act-send-hint').hidden = !item.send
     const caption = (a: StatusSpec) => a.id + ' · ' + (a.name[s.draft.locale].trim() || '—')
     const choices = states.flatMap((a) => [String(a.id), String(-a.id)])
     options(needs, ['', ...choices], (v, i) =>

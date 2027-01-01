@@ -37,7 +37,7 @@ export const wireWords = {
   'wire.floor': ['地形覆盖', 'Tile layer', '地形レイヤー'],
   'wire.backdrop': ['战斗布景', 'Battle backdrop', '戦闘の背景'],
   'wire.mix': ['战斗声部', 'Battle part', 'バトル曲のパート'],
-  'wire.act': ['行动条件', 'ACT condition', 'こうどう条件'],
+  'wire.act': ['战斗行动', 'Battle ACT', '戦闘のこうどう'],
   'wire.tactics': ['选招规则', 'Tactic', '行動ルール'],
   'wire.payout': ['战斗结算', 'Payout', '戦闘結果'],
   'wire.chart': ['弹幕标记', 'Pattern marker', '弾幕の合図'],

@@ -30,7 +30,7 @@ export function wireNavigator(
   rules: RulePanel,
   art: (slot: string, index: number) => void,
 ): Jump {
-  return ({ key, at: a }) => {
+  return ({ key, at: a, write }) => {
     if (a.kind === 'chart') {
       jumpChart(s, a.wave, a.id)
       return
@@ -44,7 +44,7 @@ export function wireNavigator(
       el<HTMLDetailsElement>('act-book').open = true
       el('act-actions').click()
       choose('act-entry', String(a.index))
-      focus('act-key-' + (action.tests?.findIndex((t) => t.key === key) ?? 0))
+      focus(write ? 'act-channel' : 'act-key-' + (action.tests?.findIndex((t) => t.key === key) ?? 0))
       return
     }
     if (a.kind === 'tactics') {

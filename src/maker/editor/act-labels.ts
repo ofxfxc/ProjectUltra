@@ -1,5 +1,12 @@
 /** @file 行动与效果编辑里的文字也用于发布检查。 */
 export const actLabels = {
+  'actBook.send': ['行动成功后', 'On successful ACT', '成功時'],
+  'actBook.channel': ['写入标记', 'Write to flag', 'フラグ'],
+  'actBook.sendHint': [
+    '本轮敌人选招和下轮行动可读。剧情战胜利才写回地图。',
+    'Affects enemy decisions and the next turn. Only story victories save the change to the map.',
+    '敵の行動選択と次のターンに反映。物語で勝った時だけマップに保存されます。',
+  ],
   'actBook.story': ['剧情标记', 'Story flags', '物語のフラグ'],
   'actBook.storyRule': [
     '如果还选了状态，状态和标记都必须满足。',

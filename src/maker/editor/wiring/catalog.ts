@@ -90,6 +90,7 @@ function battles(d: Draft, add: Emit) {
     for (const action of role.actSet?.actions ?? []) {
       const at: Address = { kind: 'act', foe, index: action.id }
       for (const t of action.tests ?? []) add(t.key, at, { match: !t.off })
+      if (action.send) add(action.send.channel, at, { write: action.send.write })
     }
     for (const r of role.tactics?.rules ?? []) {
       const at: Address = { kind: 'tactics', foe, index: r.id }
