@@ -58,7 +58,7 @@ export interface Garment extends Named {
 export interface Counter {
   id: ShopId
   name: Translation
-  stock: { product: ProductId; price: number }[]
+  stock: { product: ProductId; price: number; limit?: number; returns?: boolean }[]
   heal?: number
 }
 /** @brief 可选的物资目录。旧工程没有此字段，沿用原背包和初始茶。 */

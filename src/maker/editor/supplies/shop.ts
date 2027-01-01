@@ -46,7 +46,7 @@ export function shopForm(ui: Form, shop: Counter, host: HTMLElement) {
     row.append(pick, add)
     host.append(row)
   }
-  shop.stock.forEach(({ product, price }, j) => {
+  shop.stock.forEach(({ product, price, limit, returns }, j) => {
     const row = part('div', 'goods-sale')
     const description = part('div', 'goods-good')
     description.append(part('strong', '', names.get(product) ?? product), part('code', '', product))
@@ -66,7 +66,38 @@ export function shopForm(ui: Form, shop: Counter, host: HTMLElement) {
       ),
       remove,
     )
-    host.append(row)
+    const block = part('div', 'goods-offer')
+    block.append(row)
+    const use = toggle('limit-' + j, tr('goods.limited'), limit !== undefined, (s, i, on) => {
+      const entry = s.shops[i].stock[j]
+      if (on) entry.limit = 1
+      else {
+        delete entry.limit
+        delete entry.returns
+      }
+    })
+    block.append(
+      limit === undefined
+        ? use
+        : grid(
+            use,
+            numeric(
+              'supply-' + j,
+              'goods.amountLeft',
+              limit,
+              limits.count,
+              (s, i, v) => (s.shops[i].stock[j].limit = v),
+            ),
+            toggle(
+              'returns-' + j,
+              tr('goods.returns'),
+              !!returns,
+              (s, i, on) => (s.shops[i].stock[j].returns = on),
+              false,
+            ),
+          ),
+    )
+    host.append(block)
   })
   host.append(note('goods.useShop'))
 }

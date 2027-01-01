@@ -107,7 +107,17 @@ function readShop(raw: unknown, k: string): Counter {
       const product = productId(entry.product, path + '.product')
       valid(!goods.has(product), path + '.product')
       goods.add(product)
-      return { product, price: integer(entry.price, limits.price, path + '.price') }
+      const price = integer(entry.price, limits.price, path + '.price')
+      if (entry.returns !== undefined)
+        valid(entry.limit !== undefined && typeof entry.returns === 'boolean', path + '.returns')
+      return {
+        product,
+        price,
+        ...(entry.limit === undefined
+          ? {}
+          : { limit: integer(entry.limit, limits.count, path + '.limit') }),
+        ...(entry.returns === undefined ? {} : { returns: entry.returns as boolean }),
+      }
     }),
   }
   if (row.heal !== undefined) value.heal = integer(row.heal, limits.price, k + '.heal')

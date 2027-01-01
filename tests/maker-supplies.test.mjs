@@ -246,3 +246,19 @@ test('只填写一种语言的可选说明也能离线编译，其余语言按�
   assert.equal(game.locales['zh-CN']['stock.tea.hint'], text['zh-CN'])
   assert.ok(!JSON.stringify(game.locales.ja).includes(text['zh-CN']))
 })
+test('创作页按店铺与物品编号共建配额，原始货架顺序不影响销量归属', () => {
+  const d = world(),
+    row = d.supplies.shops[0].stock[0]
+  row.limit = 3
+  row.returns = true
+  const c = readDraft(d)
+  assert.deepEqual(c.supplies, d.supplies)
+  c.supplies.shops[0].stock.reverse()
+  const stock = makeGame(c).shops['shop-1'].stock
+  assert.equal(stock[0].quota, undefined)
+  assert.deepEqual(stock[1].quota, { id: 'shop-1/tea', max: 3, returns: true })
+  row.limit = -1
+  assert.throws(() => readDraft(d), /limit/)
+  delete row.limit
+  assert.throws(() => readDraft(d), /returns/)
+})

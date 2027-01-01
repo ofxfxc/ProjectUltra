@@ -86,12 +86,19 @@ export function compileSupplies(s: Supplies | undefined) {
     equipment = s.gear.map(gear)
   const shops: Record<string, Shop> = {}
   for (const counter of s.shops) {
-    const stock = counter.stock.map(({ product, price }): Product => {
+    const stock = counter.stock.map(({ product, price, limit, returns }): Product => {
+      const offer =
+        limit === undefined
+          ? { price }
+          : {
+              price,
+              quota: { id: counter.id + '/' + product, max: limit, ...(returns ? { returns } : {}) },
+            }
       const i = items.findIndex((v) => v.id === product)
-      if (i >= 0) return { item: i, price }
+      if (i >= 0) return { item: i, ...offer }
       const g = equipment.findIndex((v) => v.id === product)
       if (g === -1) throw new RangeError(counter.id + ' → ' + product)
-      return { gear: g, price }
+      return { gear: g, ...offer }
     })
     shops[counter.id] = {
       name: '@' + key(counter.id),

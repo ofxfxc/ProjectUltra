@@ -183,9 +183,12 @@ label.goods-flag > span {
 .goods-note {
   line-height: 1.65;
 }
+.goods-offer {
+  border-bottom: 1px solid var(--edge);
+  padding: 5px 0 12px;
+}
 .goods-sale {
   padding: 9px 0;
-  border-bottom: 1px solid var(--edge);
   align-items: end;
 }
 .goods-good {
