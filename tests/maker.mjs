@@ -32,6 +32,7 @@ import { checkShotFit } from './shot-fit-browser.mjs'
 import { checkBackdrop } from './backdrop-browser.mjs'
 import { authorCrew, playCrew } from './crew-browser.mjs'
 import { authorCargo } from './cargo-browser.mjs'
+import { authorOpening, playOpening } from './opening-browser.mjs'
 import { identity } from './identity-browser.mjs'
 import { publish } from './publishing-browser.mjs'
 import { authorStore, playStore } from './shop-browser.mjs'
@@ -439,7 +440,9 @@ async function studio(page, html, root) {
   await authorCargo(page)
   await page.click('[data-tab=story]')
   await page.click('#stitch-open')
-  await identity(page)
+  await authorOpening(page)
+  const published = await identity(page)
+  await playOpening(page.context().browser(), published.html)
   await page.click('#sample-back')
   assert.deepEqual(traffic, ['https://studio.invalid/', 'https://studio.invalid/'])
   assert.deepEqual(errors, [])
