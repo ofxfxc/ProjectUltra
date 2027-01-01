@@ -1,6 +1,6 @@
 # 第七课 · 散场以后
 
-[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-OneMoreFrame.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-OneMoreFrame.zip) · [原画与动作](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Cinema.zip) · [四张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-OneMoreFrame-Tiled.zip)
+[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneMoreFrame.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneMoreFrame.zip) · [原画与动作](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Cinema.zip) · [四张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneMoreFrame-Tiled.zip)
 
 阿晚有两张电影票，一卷只有七秒的胶片。母亲在站台上不停地挥手。镜头后面是父亲。影院明早就要拆了。
 

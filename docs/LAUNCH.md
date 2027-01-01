@@ -8,7 +8,7 @@
 
 要给引擎、编辑器或游戏申请品牌保护，可先读[商标申请手册](TRADEMARKS.md)，按产品和市场决定查哪一类。
 
-单独使用时[下载发行准备页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Planner.html)。下载[空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Tools.zip)后，先完整解压，打开 `index.html` 并点「新建清单」。也可以直接打开 `Planner.html`。只带空白工具的 ZIP 可用 `npm run tools:pack` 单独生成，不需要提供任何申报资料。
+单独使用时[下载发行准备页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Planner.html)。下载[空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Tools.zip)后，先完整解压，打开 `index.html` 并点「新建清单」。也可以直接打开 `Planner.html`。只带空白工具的 ZIP 可用 `npm run tools:pack` 单独生成，不需要提供任何申报资料。
 
 在包含 `tools/launch-guide.mjs` 的源码根目录用 Node.js 22.18 或更高版本构建。已有成品网页可直接跳到下一步。
 

@@ -2,9 +2,9 @@
 
 先在创作器导出玩家网页。打开录制器，选这份 HTML。照常玩，在交出重要道具、打败对手或给出回答**之前**按 F8。给画面起个名字，留一句说明，继续玩到结局。你只需要把玩家网页和路线一起交给测试者，就能让对方回到同一个选择。
 
-**[下载五路线试玩包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Tools-Demo.zip) · [下载空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Tools.zip) · [浏览发布说明及校验表](https://github.com/ofxfxc/ProjectUltra/releases/tag/v0.20.0)**
+**[下载五路线试玩包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Tools-Demo.zip) · [下载空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Tools.zip) · [浏览发布说明及校验表](https://github.com/ofxfxc/ProjectUltra/releases/tag/v0.20.1)**
 
-[下载已装入五条路线的单页录制器](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-Recorder-Stitch.html)，就能直接从「体验随附短篇」开始。命令行示例使用 v0.20.0 的[《少了一寸的影子》玩家网页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.0/ProjectUltra-v0.20.0-AStitchShort.html)。命令行工具请使用同一版本的源码。旧记录请从对应的 [v0.19.0](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools-Demo.zip) 或 [v0.18.0 工具包](https://github.com/ofxfxc/ProjectUltra/releases/tag/tools-0.18.0)中取玩家页和匹配的路线。
+[下载已装入五条路线的单页录制器](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Recorder-Stitch.html)，就能直接从「体验随附短篇」开始。命令行示例使用 v0.20.1 的[《少了一寸的影子》玩家网页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html)。命令行工具请使用同一版本的源码。旧记录请从对应的 [v0.19.0](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools-Demo.zip) 或 [v0.18.0 工具包](https://github.com/ofxfxc/ProjectUltra/releases/tag/tools-0.18.0)中取玩家页和匹配的路线。
 
 ![在心形擦弹提示处暂停。画面时间码与右侧第 23 张图一致](images/tour-stitch.png)
 
@@ -12,7 +12,7 @@
 
 解压后在浏览器打开 `index.html`。空白套件有 `Recorder.html` 和简体中文的 `Planner.html`。带样作的套件另有原始玩家页 `Game.html` 和含同一份游戏的录制页 `Demo.html`。界面语言跟随浏览器，右上角可以手动更换。重演时使用原录制的游戏语言。游戏、脚本及记录要在有权分享的范围内使用。
 
-从源码构建时，先运行 `npm ci`。需要演示《少了一寸的影子》时，把上文的 v0.20.0 玩家 HTML 原样下载到仓库外，例如 `../game.html`。第一条命令只打包空白工具，第二条命令制作带五条输入的示范套件。成品都在 `dist/`，示范套件以 `-Demo.zip` 结尾。
+从源码构建时，先运行 `npm ci`。需要演示《少了一寸的影子》时，把上文的 v0.20.1 玩家 HTML 原样下载到仓库外，例如 `../game.html`。第一条命令只打包空白工具，第二条命令制作带五条输入的示范套件。成品都在 `dist/`，示范套件以 `-Demo.zip` 结尾。
 
 ```sh
 npm run tools:pack
