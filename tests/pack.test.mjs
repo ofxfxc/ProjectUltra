@@ -1,5 +1,5 @@
 /** @file 在两份权限不同、源码相同的目录打包，验证没有改动源文件。 */
-import { groups, modules as entries } from '../tools/modules.mjs'
+import { groups, modules as entries, styleFiles, aliases } from '../tools/modules.mjs'
 import manifest from '../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -11,7 +11,11 @@ import { join } from 'node:path'
 
 test('工具链和发布包使用相同的公开入口与声明', () => {
   assert.deepEqual([...manifest.files].sort(), entries.map((k) => 'dist/' + k).sort())
-  assert.equal(Object.keys(manifest.exports).length, entries.length)
+  assert.equal(Object.keys(manifest.exports).length, entries.length + Object.keys(styleFiles).length)
+  for (const [name, file] of Object.entries(styleFiles)) {
+    assert.equal(aliases[name], './src/' + file)
+    assert.equal(manifest.exports[name.replace(/^project-ultra/, '.')], './dist/' + file)
+  }
   for (const key of entries) {
     const spec = groups[key][0].replace(/^project-ultra/, '.')
     assert.deepEqual(manifest.exports[spec], {

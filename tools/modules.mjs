@@ -7,7 +7,12 @@ export const groups = {
   kit: ['project-ultra/kit', '可选绘制工具'],
 }
 export const modules = Object.keys(groups)
-export const aliases = Object.fromEntries(
+/** @brief 独立静态入口没有 JS 声明。开发时使用源码，安装后由包清单指向同一份样式。 */
+export const styleFiles = {
+  'project-ultra/player/touch.css': 'player/controls/touch.css',
+}
+export const aliases = Object.fromEntries([
   // 具体子路径先于根入口匹配，防止被重写为 engine/index.ts/…。
-  [...modules].reverse().map((key) => [groups[key][0], './src/' + key + '/index.ts']),
-)
+  ...Object.entries(styleFiles).map(([name, file]) => [name, './src/' + file]),
+  ...[...modules].reverse().map((key) => [groups[key][0], './src/' + key + '/index.ts']),
+])
