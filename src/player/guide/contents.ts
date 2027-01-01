@@ -48,8 +48,9 @@ export function targetGuideCard(v: Readonly<TargetView>): GuideCard {
   if (v.tpEstimate) {
     const { before, after, perfect } = v.tpEstimate
     const label = tr.t('guide.tp')
+    const premise = tr.t(perfect ? 'hint.ifPerfect' : 'hint.projected') + ' · '
     const value =
-      tr.t(perfect ? 'hint.ifPerfect' : 'hint.projected') + ' · ' + before + '% → ' + after + '%'
+      (projected.some((r) => r.value.startsWith(premise)) ? '' : premise) + before + '% → ' + after + '%'
     rows.push({ id: 'team/tp', label, value, color: after > before ? '#ffdf7e' : '#ffb193' })
   }
   for (const badge of badges) {

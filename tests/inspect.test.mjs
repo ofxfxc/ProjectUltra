@@ -252,6 +252,7 @@ test('生命和全队 TP 使用同一轮试算，包含之前的行动，查看�
   assert.equal(after, original().tp)
   assert.equal(perfect, true)
   assert.equal(after, 40)
+  assert.equal(guide.card.rows.filter((r) => r.value.includes('假设全员正中')).length, 1)
   assert.ok(
     guide.card.rows.some((r) => r.id === 'team/tp' && r.value.includes(before + '% → ' + after + '%')),
   )
