@@ -6,15 +6,11 @@ import type { PluginSource } from '../../player/plugin-pack.ts'
 import { details, type Entry } from './contents.ts'
 import { publishing } from './messages.ts'
 import { display } from './credits.ts'
+import { csv } from './csv.ts'
+import { reviewText } from './review-text.ts'
 import { pack, webPackage } from './web.ts'
 
 type Translate = ReturnType<typeof publishing>
-/** @brief 表格软件可能在 CSV 引号内识别公式。先消除控制字符，再给危险前缀添加文本标记。 */
-function cell(raw: string) {
-  const value = display(raw)
-  const text = /^[=+@\-＝＋－＠]/u.test(value) ? "'" + value : value
-  return '"' + text.replaceAll('"', '""') + '"'
-}
 
 type Digest = (data: Uint8Array) => Promise<string | null>
 const sha256: Digest = async (data) => {
@@ -56,7 +52,7 @@ function sheet(t: Translate, rows: Row[]) {
       '',
       r.sha256 ?? '',
     ])
-  return '\ufeff' + lines.map((cols) => cols.map(cell).join(',')).join('\r\n') + '\r\n'
+  return csv(lines)
 }
 
 /** @brief 生成与网页 ZIP 对应的内部包，浏览器缺少 Web Crypto 时明确标出缺失摘要。 */
@@ -78,7 +74,9 @@ export async function reviewPackage(
   for (const [path, body] of Object.entries(files)) web.push({ path, ...(await identify(body)) })
   const upload = { path: data.id + '-web.zip', ...(await identify(zip)) }
   const missing = entries.filter((r) => (r.kind === 'art' || r.kind === 'chart') && !r.credit?.trim())
+  const content = reviewText(data)
   const manifest = {
+    script: content.counts,
     format: 'ultra.review/1',
     ...details(data, kit),
     upload,
@@ -91,6 +89,9 @@ export async function reviewPackage(
     t('release.private'),
     t('release.missing') + '  ' + missing.length,
     t('release.ledger'),
+    t('release.textGuide'),
+    t('release.routeGuide'),
+    t('release.limits'),
     t('release.supplement'),
     t('release.scope'),
     digest ? t('release.compare') : t('release.noHash'),
@@ -101,6 +102,7 @@ export async function reviewPackage(
   const out: Record<string, Uint8Array> = {
     'README.txt': strToU8(guide.join('\n\n')),
     'manifest.json': strToU8(JSON.stringify(manifest, null, 2) + '\n'),
+    ...content.files,
     'rights.csv': strToU8(sheet(t, entries)),
     'CREDITS.txt': files['CREDITS.txt'],
     'NOTICES.txt': files['NOTICES.txt'],

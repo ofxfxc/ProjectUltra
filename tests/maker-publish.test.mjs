@@ -90,3 +90,27 @@ test('本地缺少 Web Crypto 时继续生成清单，三语说明警告核实�
     assert.match(strFromU8(files['README.txt']), /Web Crypto/)
   }
 })
+test('审读表同样保护公式、控制符和多行文本。原文和词条定位仅在内部包提供', async () => {
+  const d = draft()
+  const value = '\u200b=2+3,"文"\n第 2 行'
+  d.lines['zh-CN'].hello = value
+  d.effect = 'plain'
+  const files = unzipSync(await reviewPackage(d, kit, plugins))
+  const script = JSON.parse(strFromU8(files['script.json']))
+  assert.equal(script.text.find((t) => t.key === 'hello').raw, value)
+  assert.deepEqual(script.languages, ['zh-CN'])
+  assert.deepEqual(JSON.parse(strFromU8(files['manifest.json'])).script, {
+    format: 'ultra.script/1',
+    text: script.text.length,
+    cues: script.cues.length,
+  })
+  for (const [field, path] of [
+    ['text', 'text.csv'],
+    ['cues', 'routes.csv'],
+  ]) {
+    const raw = strFromU8(files[path])
+    assert.equal(raw.trim().split('\n').length, script[field].length + 1)
+    assert.ok(raw.includes('"\'\u200b=2+3,""文"" 第 2 行"'))
+  }
+  assert.match(strFromU8(files['README.txt']), /script.json/)
+})

@@ -28,6 +28,18 @@ export async function publish(p, shot = async () => {}) {
   assert.equal(record.upload.sha256, hash(web))
   for (const row of record.web) assert.equal(hash(files[row.path]), row.sha256)
   assert.ok(internal['rights.csv'])
+  const script = JSON.parse(strFromU8(internal['script.json']))
+  assert.equal(script.project, record.project)
+  assert.deepEqual(script.languages, record.languages)
+  for (const [field, path] of [
+    ['text', 'text.csv'],
+    ['cues', 'routes.csv'],
+  ]) {
+    assert.equal(record.script[field], script[field].length)
+    assert.equal(strFromU8(internal[path]).trim().split('\n').length, script[field].length + 1)
+    assert.ok(!files[path])
+  }
+  assert.ok(!files['script.json'])
   assert.ok(!internal['index.html'])
   assert.ok(await p.isHidden('#share-dialog'))
   await p.evaluate(() => (document.querySelector('#release-tools').open = false))
