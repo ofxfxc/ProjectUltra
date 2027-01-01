@@ -71,10 +71,15 @@ export function keyLabel(code?: string): string {
   return symbols.get(code) ?? code
 }
 
+/** @brief 按浏览器标准映射的前四键组织字形，顺序为下、右、左、上。 */
+export function faceLabels(faces: FaceLabels): string {
+  return faces === 'symbols' ? '×○□△' : faces
+}
+
 /** @brief W3C 标准手柄按键提示。字形只影响外观，不会自动交换确认和取消。 */
 export function buttonLabel(index?: number, faces: FaceLabels = 'ABXY'): string {
   if (index === undefined || !Number.isInteger(index) || index < 0 || index > 63) return '—'
-  if (index < 4) return (faces === 'symbols' ? '×○□△' : faces)[index]
+  if (index < 4) return faceLabels(faces)[index]
   return directions[index] ?? '#' + index
 }
 

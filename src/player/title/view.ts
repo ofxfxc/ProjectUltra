@@ -1,4 +1,7 @@
 /** @file 标题、菜单行、选档摘要与页脚。绘制不读取本地存储，不改变游戏逻辑。 */
+import { paintFaceButtons } from '../controls/plate.ts'
+import { faceLabels } from '../controls/legend.ts'
+import { styles as faceStyles } from '../controls/settings.ts'
 import { heart } from '../arena/heart.ts'
 import { layers } from '../layers.ts'
 import { stamp, glint, type Ink } from '../paint.ts'
@@ -124,7 +127,17 @@ function line(v: TitleRowView) {
           s.font,
           'center',
         )
-      label(c, meta, x + w - 87, ty, 84, 19, color, s.font, 'center')
+      const left = row.minus!.x + row.minus!.w
+      const space = row.plus!.x - left
+      const center = left + space / 2
+      const diagram =
+        v.panel.page === titlePages.controls &&
+        entry.key === 'faces' &&
+        space >= 66 &&
+        h >= 42 &&
+        faceStyles.find((style) => faceLabels(style) === meta)
+      if (diagram) paintFaceButtons(c, center, ty, diagram, color, s.font)
+      else label(c, meta, center, ty, Math.max(0, space - 2), 19, color, s.font, 'center')
     } else label(c, meta, x + w - 12, ty, split - 12, 19, color, s.font, 'right')
   }
 }

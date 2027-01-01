@@ -2,6 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { I18n, defaultButtons, defaultKeys } from '../src/engine/index.ts'
 import {
+  controlEvents,
+  pluginKit,
+  paintFaceButtons,
+  faceLabels,
   PlayerControls,
   playerMessages,
   keyLabel,
@@ -176,4 +180,64 @@ test('三语提示响应按键，触控按钮的可访问名称始终与其字�
   controls.refresh()
   tr.use('en')
   assert.deepEqual(hints().slice(-4), ['X Retry with aid', 'Z OK', 'X Back', 'C Menu'])
+})
+
+test('插件和内置面键方位图共用字形、输入事件和标准位置', () => {
+  const kit = pluginKit()
+  for (const [key, value] of Object.entries({
+    keyLabel,
+    buttonLabel,
+    faceLabels,
+    controlEvents,
+    paintFaceButtons,
+  }))
+    assert.equal(kit[key], value)
+  const seen = []
+  const ink = {
+    save() {},
+    restore() {},
+    fillRect() {},
+    measureText() {
+      return { width: 16 }
+    },
+    fillText(text, x, y) {
+      seen.push([text, x, y])
+    },
+  }
+  for (const face of ['ABXY', 'BAYX']) {
+    seen.length = 0
+    kit.paintFaceButtons(ink, 48, 60, face)
+    assert.deepEqual(seen.map(([name]) => name).join(''), kit.faceLabels(face))
+    assert.deepEqual(
+      seen.map(([, x, y]) => [Math.sign(x - 48), Math.sign(y - 60)]),
+      [
+        [0, 1],
+        [1, 0],
+        [-1, 0],
+        [0, -1],
+      ],
+    )
+  }
+  const points = []
+  ink.fillRect = (x, y, w, h) => {
+    if (ink.fillStyle === '#abc') points.push([x, y, x + w, y + h])
+  }
+  kit.paintFaceButtons(ink, 48, 60, 'symbols', '#abc')
+  for (const [cx, cy] of [
+    [48, 71],
+    [71, 60],
+    [25, 60],
+    [48, 49],
+  ]) {
+    const cap = points.filter(([l, t]) => Math.abs(l - cx) < 10 && Math.abs(t - cy) < 10)
+    assert.deepEqual(
+      [
+        Math.min(...cap.map((p) => p[0])),
+        Math.min(...cap.map((p) => p[1])),
+        Math.max(...cap.map((p) => p[2])),
+        Math.max(...cap.map((p) => p[3])),
+      ],
+      [cx - 7, cy - 7, cx + 7, cy + 7],
+    )
+  }
 })

@@ -33,6 +33,9 @@ import { present, drawActivity } from './activity.ts'
 import { drawArena } from './arena/view.ts'
 import { practiceFrame } from './practice.ts'
 import { soulHint } from './arena/abilities.ts'
+import { controlEvents } from './controls/panels.ts'
+import { buttonLabel, faceLabels, keyLabel } from './controls/legend.ts'
+import { paintFaceButtons } from './controls/plate.ts'
 import { titlePages } from './title/pages.ts'
 import { titleLayout, titleHit } from './title/layout.ts'
 import { titlePanel } from './title/screen.ts'
@@ -134,6 +137,11 @@ export function pluginKit() {
     soulHint,
     practiceFrame,
     titlePages,
+    controlEvents,
+    buttonLabel,
+    keyLabel,
+    faceLabels,
+    paintFaceButtons,
     titleLayout,
     titleHit,
     titlePanel,

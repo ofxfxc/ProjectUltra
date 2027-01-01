@@ -9,7 +9,7 @@ import type {
 } from '../../engine/index.ts'
 import { titlePages as pages } from '../title/pages.ts'
 import type { StoryProfile } from '../title/profile.ts'
-import { buttonLabel, keyLabel, type PlayerControls } from './legend.ts'
+import { buttonLabel, keyLabel, faceLabels, type PlayerControls } from './legend.ts'
 import {
   keyActions,
   buttonActions,
@@ -181,7 +181,7 @@ export class ControlPages {
             key: 'faces',
             label: '@controls.faces',
             hint: '@controls.faceHint',
-            meta: c.faces === 'symbols' ? '×○□△' : c.faces,
+            meta: faceLabels(c.faces),
             adjustable: true,
             accept: ({ step = 1 }) =>
               this.save(
