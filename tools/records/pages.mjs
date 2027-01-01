@@ -1,7 +1,8 @@
 /** @file 审阅用的源程序样稿。每个区间使用原文件的连续物理行，不插入虚构代码、分隔注释或行号。 */
 
 /** @brief 按原顺序分页，均摊余行，保留源程序所有空行。文档的排版另行处理。 */
-export function sourcePages(files) {
+export function sourcePages(files, edge = 30) {
+  if (edge !== Infinity && (!Number.isSafeInteger(edge) || edge < 1)) throw RangeError('无效的样稿页数')
   const lines = []
   for (const { path, body } of files) {
     const rows = body.replaceAll('\r\n', '\n').split('\n')
@@ -23,7 +24,7 @@ export function sourcePages(files) {
     all.push({ original: i + 1, start: start + 1, end, lines: lines.slice(start, end) })
     start = end
   }
-  const entries = pages <= 60 ? all : [...all.slice(0, 30), ...all.slice(-30)]
+  const entries = pages <= 2 * edge ? all : [...all.slice(0, edge), ...all.slice(-edge)]
   return { entries, pages, total: lines.length, nonempty: count }
 }
 

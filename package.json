@@ -26,6 +26,7 @@
     "build": "npm run check && npm run validate && npm run maker && node tools/build.mjs",
     "docs": "node tools/docs.mjs",
     "records": "node tools/records.mjs",
+    "records:us": "node tools/records/us.mjs",
     "check:guides": "node tools/guides.mjs",
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/browser.mjs",

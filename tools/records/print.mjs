@@ -3,7 +3,8 @@ const escape = (s) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
 /** @brief 不执行被收录的代码，不连接网络。页脚列原始程序区间，完整映射在独立清单中。 */
-export function printSource(title, source) {
+export function printSource(title, source, locale = 'zh-CN') {
+  const english = locale === 'en'
   const name = escape(title)
   const body = source.entries
     .map((p, i) => {
@@ -21,12 +22,12 @@ export function printSource(title, source) {
         .join('')
       return `<section><header><strong>${name}</strong><span>${i + 1}</span></header>
       <main style="--stride:${size}pt">${rows}</main>
-      <footer><span>${escape(p.lines[0].path)} · ${p.lines[0].line}</span><span>源程序 · ${p.start} – ${p.end}</span></footer></section>`
+      <footer><span>${escape(p.lines[0].path)} · ${p.lines[0].line}</span><span>${english ? 'Source lines' : '源程序'} · ${p.start} – ${p.end}</span></footer></section>`
     })
     .join('\n')
-  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+  return `<!doctype html><html lang="${english ? 'en' : 'zh-CN'}"><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} · 源程序核对稿</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} · ${english ? 'Source review' : '源程序核对稿'}</title>
     <style>
     @page{size:A4 portrait;margin:0}
     *{box-sizing:border-box}
