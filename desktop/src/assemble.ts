@@ -27,16 +27,11 @@ export interface DesktopOptions {
   out: string
 }
 
-/** @brief 主进程与渲染器隔离。脚本摘要保存在独立清单，标题不参与任何代码拼接。 */
-async function application(
-  dir: string,
-  game: Identity,
-  source: Awaited<ReturnType<typeof load>>,
-  icon?: Buffer,
-) {
-  await mkdir(dir)
+/** @brief 固定相对路径基准。独立工具、仓库命令和长驻构建进程都生成相同的宿主注释。 */
+export async function bundleHost() {
   const { outputFiles } = await build({
-    entryPoints: [resolve(import.meta.dirname, '../host/main.ts')],
+    absWorkingDir: resolve(import.meta.dirname, '..'),
+    entryPoints: ['host/main.ts'],
     platform: 'node',
     format: 'cjs',
     external: ['electron'],
@@ -45,10 +40,21 @@ async function application(
     legalComments: 'inline',
     write: false,
   })
+  return outputFiles[0].contents
+}
+
+/** @brief 主进程与渲染器隔离。脚本摘要保存在独立清单，标题不参与任何代码拼接。 */
+async function application(
+  dir: string,
+  game: Identity,
+  source: Awaited<ReturnType<typeof load>>,
+  icon?: Buffer,
+) {
+  await mkdir(dir)
   const manifest = { ...game, sha256: source.info.sha256, scripts: source.info.scripts, icon: !!icon }
   const files = new Map(source.files)
   files.set('game.json', Buffer.from(JSON.stringify(manifest)))
-  files.set('main.cjs', outputFiles[0].contents)
+  files.set('main.cjs', await bundleHost())
   files.set(
     'package.json',
     Buffer.from(

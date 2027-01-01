@@ -82,14 +82,12 @@ async function rehearse(archive, mode) {
 async function main() {
   const game = await demo()
   const runtime = process.env.ULTRA_TEST_RUNTIME ? resolve(process.env.ULTRA_TEST_RUNTIME) : undefined
-  const where = resolve('desktop')
   const icon = join(import.meta.dirname, 'icon.png')
   if (windows && runner) {
     // 托管机器按单次任务分配。若误配置为已有资料的环境，绝不碰玩家的实际存档。
     const personal = join(process.env.APPDATA, appId)
     await assert.rejects(lstat(personal), { code: 'ENOENT' })
   }
-  process.chdir(where)
   const { folder, info } = await assemble({
     web: game.web,
     id: appId,

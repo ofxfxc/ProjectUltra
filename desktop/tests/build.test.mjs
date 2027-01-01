@@ -120,3 +120,18 @@ test('CLI lists the supported targets and rejects typoed or mixed inputs before 
     assert.doesNotMatch(result.stderr, /node_modules|ENOENT/)
   }
 })
+
+test('host bytes stay identical when invoked from another working directory', async (t) => {
+  const dir = await sandbox(t)
+  const compile = (cwd) => {
+    const source = new URL('../src/assemble.ts', import.meta.url).href
+    const script =
+      'import {bundleHost} from ' + JSON.stringify(source) + '\nprocess.stdout.write(await bundleHost())'
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd })
+    assert.equal(result.status, 0, result.stderr?.toString())
+    return result.stdout
+  }
+  const local = compile(fileURLToPath(new URL('..', import.meta.url)))
+  assert.match(local.toString(), /^\/\/ host\/main\.ts$/m)
+  assert.deepEqual(compile(dir), local)
+})
