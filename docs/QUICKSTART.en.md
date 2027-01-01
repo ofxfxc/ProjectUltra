@@ -1,6 +1,6 @@
 # ProjectUltra for creators
 
-[简体中文](../README.md) · [日本語](QUICKSTART.ja.md) · [Downloads](https://github.com/ofxfxc/ProjectUltra/releases) · [API](API.md)
+[简体中文](../README.md) · [日本語](QUICKSTART.ja.md) · [Overview and artwork](ABOUT.md#english) · [Downloads](https://github.com/ofxfxc/ProjectUltra/releases) · [API](API.md)
 
 **ProjectUltra is an open-source TypeScript engine and visual editor for pixel RPGs.** Build a DELTARUNE-style fan game or an original adventure. Connect choices on the map to party commands, real-time bullet patterns and the people who return after a fight. Export a single HTML file with artwork, fonts and sound for offline play.
 

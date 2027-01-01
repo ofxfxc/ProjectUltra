@@ -1,6 +1,6 @@
 # ProjectUltra のはじめ方
 
-[简体中文](../README.md) · [English](QUICKSTART.en.md) · [ダウンロード](https://github.com/ofxfxc/ProjectUltra/releases) · [API 一覧](API.md)
+[简体中文](../README.md) · [English](QUICKSTART.en.md) · [紹介文と画像](ABOUT.md#日本語) · [ダウンロード](https://github.com/ofxfxc/ProjectUltra/releases) · [API 一覧](API.md)
 
 **ProjectUltra は、ドット絵の RPG を作るためのオープンソースの TypeScript エンジンです。** ビジュアルエディターを使って、『DELTARUNE』風のファンゲームやオリジナル作品を作れます。街での会話によって、仲間のコマンドや敵の弾幕、戦いの後に出会う人を変えられます。画像やフォント、音声も含め、オフラインで遊べる HTML ファイルをひとつ書き出せます。
 

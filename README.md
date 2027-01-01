@@ -4,7 +4,7 @@
 
 在示例《少了一寸的影子》里，听完店主的故事，你就能用红线做一枚活扣。戴上它，断桥会接好。过桥前摘下它，桥还在，但战斗中少了一种选择。你可以打开工程，看看商店、地图和战斗怎样记住同一个决定。
 
-[English](docs/QUICKSTART.en.md) · [日本語](docs/QUICKSTART.ja.md) · [下载发行版](https://github.com/ofxfxc/ProjectUltra/releases) · [参与开发](CONTRIBUTING.md) · [操作与路线](docs/PLAY.md) · [一幕剧场](docs/MAKER.md) · [平台接入](docs/HOSTED.md) · [创作手册](docs/AUTHORING.md) · [API](docs/API.md)
+[English](docs/QUICKSTART.en.md) · [日本語](docs/QUICKSTART.ja.md) · [项目简介与配图](docs/ABOUT.md) · [下载发行版](https://github.com/ofxfxc/ProjectUltra/releases) · [参与开发](CONTRIBUTING.md) · [操作与路线](docs/PLAY.md) · [一幕剧场](docs/MAKER.md) · [平台接入](docs/HOSTED.md) · [创作手册](docs/AUTHORING.md) · [API](docs/API.md)
 
 ## 从这里开始
 
