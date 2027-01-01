@@ -1,6 +1,6 @@
 # 第十一课 · 少了一寸的影子
 
-[单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) · [原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Needlework.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort-Tiled.zip) · [网页发行包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort-Web.zip)
+[单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [原画、弹谱和无伤路线](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Needlework.zip) · [三张 Tiled 地图](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort-Tiled.zip) · [网页发行包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort-Web.zip)
 
 影子来裁缝店做了一把伞。茸师傅量了两次。她要的尺寸刚好只够一个人。
 

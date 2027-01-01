@@ -2,7 +2,7 @@
 
 ![一寸站在雨伞下，左边的红心指向新的旅程](images/stitch-title.png)
 
-[下载《少了一寸的影子》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-rehearsal.mjs)
+[下载《少了一寸的影子》](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [打开一幕剧场](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [练习室插件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-rehearsal.mjs)
 
 ## 做一张能动的封面
 
@@ -169,7 +169,7 @@ export const torch: Plugin = {
 
 ## 把自己的弹幕做成练习室
 
-[下载独立脚本](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-rehearsal.mjs)或在创作套件里打开 `Plugins/rehearsal.mjs`。读过代码并确认可分发后，在创作页「导出」里选中该文件，下载单页并打开。普通版《少了一寸的影子》没有启用此脚本。
+[下载独立脚本](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-rehearsal.mjs)或在创作套件里打开 `Plugins/rehearsal.mjs`。读过代码并确认可分发后，在创作页「导出」里选中该文件，下载单页并打开。普通版《少了一寸的影子》没有启用此脚本。
 
 ![第一组四张弹谱在同一页，当前正在选扣子排成行](images/stitch-practice.png)
 

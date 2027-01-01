@@ -4,19 +4,19 @@
 
 **ProjectUltra is an open-source TypeScript engine and visual editor for pixel RPGs.** Build a DELTARUNE-style fan game or an original adventure. Connect choices on the map to party commands, real-time bullet patterns and the people who return after a fight. Export a single HTML file with artwork, fonts and sound for offline play.
 
-[Play *A Stitch Short*](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [Edit a story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) · [MIT license](../LICENSE)
+[Play *A Stitch Short*](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [Edit a story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [MIT license](../LICENSE)
 
 **On a phone** the D-pad stays in a cross in both orientations. To use a joystick, open **Settings → Touch movement**. During an editor playtest or in games without a title screen, use the selector above C, X and Z. Drag to move, lift to stop and use a second finger for actions.
 
-[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes standalone stories, a map, character and battle editor, an asset library and ten editable sample games with TypeScript source. In the manual, press `/` to find an API, event or code file. Open **Guides** to change the interface language. Try searching for “state machines” or “camera” with `/`. The menu and search stay in English as you follow links. Most technical articles are in Chinese.
+[Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes standalone stories, a map, character and battle editor, an asset library and ten editable sample games with TypeScript source. In the manual, press `/` to find an API, event or code file. Open **Guides** to change the interface language. Try searching for “state machines” or “camera” with `/`. The menu and search stay in English as you follow links. Most technical articles are in Chinese.
 
-In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-plugin-starter.zip) to write your own.
+In the workshop, press F3 and open **Event reference**. Look up `menu:open`, click **Trace event**, then choose an attack in battle. The trace shows which command opened the target list. **Export counter** creates a readable module you can install from the local plugins panel. [Download a TypeScript plugin project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-plugin-starter.zip) to write your own.
 
 ![The Maestro's battle menu in English](images/english.png)
 
 ## A Stitch Short
 
-[Play offline](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [Edit in Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) · [Art and patterns](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Needlework.zip) · [Tiled maps](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort-Tiled.zip)
+[Play offline](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.html) · [Edit in Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort.zip) · [Art and patterns](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Needlework.zip) · [Tiled maps](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort-Tiled.zip)
 
 Choose **New game** and press Z. In the title menu you can switch languages or change the music, sound effects and voice levels separately. Select **Continue → Save files** to bring a JSON save to another device. Load it into a matching game and plugin set, then save to a local slot. The original release keeps its first slot.
 
@@ -36,15 +36,15 @@ From the current source tree, run `npm run export:game -- --draft=game.json` wit
 
 To build a Windows or Linux test copy, use the [optional desktop tool](../desktop/README.md#english) from the current source tree with your player ZIP. Browser games need no desktop runtime.
 
-In **Items & shops**, edit a topic and make a recipe depend on hearing it. Try leaving halfway through the conversation. [Lesson 11](STITCH.md) shows all three endings. Export the [web build](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort-Web.zip) separately from the private rights checklist. Keep the checklist and your editable draft out of the player download. [Publishing guide](PUBLISHING.md) · [Markets](MARKETS.md)
+In **Items & shops**, edit a topic and make a recipe depend on hearing it. Try leaving halfway through the conversation. [Lesson 11](STITCH.md) shows all three endings. Export the [web build](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-AStitchShort-Web.zip) separately from the private rights checklist. Keep the checklist and your editable draft out of the player download. [Publishing guide](PUBLISHING.md) · [Markets](MARKETS.md)
 
 ## Take over at a choice
 
-[Download the five-route demo](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Tools-Demo.zip) · [Download the empty toolkit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Tools.zip)
+[Download the five-route demo](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Tools-Demo.zip) · [Download the empty toolkit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Tools.zip)
 
 The [playtest tools](TOUR.md) work with the player HTML. Extract the archive, open `index.html` and choose **Open demo recorder** and **Try the sample**. Pick any sample route, replay to a marked frame, then press F7 to take over. F8 saves a frame. Keep the original game file with your route JSON. The recorder and the game have separate language settings. The five sample routes replay in Simplified Chinese. The last one runs through 23 turns and stops at the battle victory screen.
 
-To build the demo archive, use the current source tree with Node.js 24, run `npm ci` and save the v0.20.1 player for *A Stitch Short* as `../game.html`. Run `npm run tools:pack -- --html=../game.html --stitch`. For an empty toolkit, use `npm run tools:pack`. The included release planner is in Simplified Chinese. Keep completed checklists private.
+To build the demo archive, use the current source tree with Node.js 24, run `npm ci` and save the v0.21.0 player for *A Stitch Short* as `../game.html`. Run `npm run tools:pack -- --html=../game.html --stitch`. For an empty toolkit, use `npm run tools:pack`. The included release planner is in Simplified Chinese. Keep completed checklists private.
 
 For timing data, use `npm run tour -- --html=../game.html --route=docs/tours/01-canopy.json --profile --peaks=8`. In `timings.html`, select English, group by state and select a peak frame. An extra replay captures those frames after measurement. Replace `--profile` with `--pace` to follow browser animation frames. Use `npm run bench:game` for separate scene measurements.
 
@@ -54,7 +54,7 @@ Use `--pace` to measure both callbacks and refresh intervals. Alternate builds a
 
 ## Make one more stop
 
-[Play One Stop Further](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneStopFurther.html) · [Edit the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneStopFurther.zip) · [Art and patterns](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Duskwing.zip) · [Tiled maps](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneStopFurther-Tiled.zip)
+[Play One Stop Further](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-OneStopFurther.html) · [Edit the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-OneStopFurther.zip) · [Art and patterns](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Duskwing.zip) · [Tiled maps](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-OneStopFurther-Tiled.zip)
 
 ![Dusk at Platform Eight. The passenger with the lamp is still on the far right.](images/rail-start.png)
 
@@ -66,7 +66,7 @@ Open **One Stop Further** in Pocket Stage to edit the [cast and spells](CREW.md)
 
 ## Take a paper fish home
 
-[Play Whalelight Fair](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Whalelight.html) · [Open Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [Editable project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Whalelight.zip) · [Sprites, patterns and no-hit routes](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-NightMarket.zip) · [Lesson 9 with screenshots](WHALELIGHT.md)
+[Play Whalelight Fair](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Whalelight.html) · [Open Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [Editable project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Whalelight.zip) · [Sprites, patterns and no-hit routes](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-NightMarket.zip) · [Lesson 9 with screenshots](WHALELIGHT.md)
 
 Walk right and press Z at the blue ticket booth. Try **Save them a seat** first. Turn back to the dumpling stall. Have Reed **Catch three** from Puff while Kit answers Clack with **Tap once**. On the next turn use **Share** and **Play along**. Spare both. Listen for the missing part if one performer leaves first.
 
@@ -76,7 +76,7 @@ In Pocket Stage, open Whalelight Fair and select **Arrange & listen** in the fir
 
 ## Give a shadow the day off
 
-[Play A Day Off](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-DayOff.html) · [Open Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [Editable project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-DayOff.zip) · [Lesson 8 with screenshots](DAY_OFF.md)
+[Play A Day Off](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-DayOff.html) · [Open Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html) · [Editable project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-DayOff.zip) · [Lesson 8 with screenshots](DAY_OFF.md)
 
 Walk left, press Z at the lift and stand on the sun. Wait for Mica to reach the moon. Take the lift, then press V once to look straight down and join the two roofs. Cross the bridge.
 
@@ -89,7 +89,7 @@ Walk left, press Z at the lift and stand on the sun. Wait for Mica to reach the 
 
 ## Play Tidefold
 
-[Download the standalone game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-tidefold.html) and select English. A letter with tomorrow’s postmark is waiting at the top of the lighthouse walk. Step on the diamond bell to turn the pier sideways. Hold ↑ and → to jump, release → over the first platform and repeat twice. Press ↓ to drop through a platform. V or the three tabs at the top switch between the overhead, side and perspective views of the same room.
+[Download the standalone game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-tidefold.html) and select English. A letter with tomorrow’s postmark is waiting at the top of the lighthouse walk. Step on the diamond bell to turn the pier sideways. Hold ↑ and → to jump, release → over the first platform and repeat twice. Press ↓ to drop through a platform. V or the three tabs at the top switch between the overhead, side and perspective views of the same room.
 
 Take the letter to Tock and choose **Mail it**. Watch the first and third attack lanes when the Return Stamp arrives. Press Z as each marker crosses its white line. Reach 100% Mercy on the stamp to restore the usual direction. After the fight, check what stayed on the pier. Use the star lantern on the left to save.
 
@@ -99,15 +99,15 @@ To build your own scene, start with the [map and camera](../src/example/tide/fol
 
 ## Try The Night Line
 
-[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
+[Download the standalone short story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-nightline.html). Open the HTML and choose English. Read the night log, then walk to the switchboard. Open **MERCY** first and watch what happens to **FLEE**. Pick **ACT → Patch in** and press Z or tap in time with the three rings. Two hits restore the missing command when the turn resolves. Watch what the post carrier does after the fight.
 
 ![Reel speaking with the party clear of the speech bubble](images/en-speech3.png)
 
-To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
+To inspect the scene, open the [workshop](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-workshop.html) and press F3. Try short and long lines in the bubble designer, change the typeface, and export a local module. Only load plugins you trust. They execute JavaScript with the same permissions as the page. See the [sample modules](../addons), [event guide](EVENTS.md), [encounter source](../src/example/relay/encounter.ts) and [build options](BUILD.md).
 
 ## Make a short adventure in your browser
 
-Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
+Download [Pocket Stage](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-maker.html), open it locally and choose **English** at the top. Everything works offline, including export. The editor starts with one pier, two heroes, a guide and one encounter. For a larger world, export the project and extend it in TypeScript.
 
 ### Rehearse a party turn
 
@@ -115,45 +115,45 @@ In the 0.17 editor, open **Party & magic** from Story or Battle. Set the party s
 
 ### Cut a film that remembers who made it home
 
-[Play One More Frame](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneMoreFrame.html). Two tickets, seven seconds of home movie, one night before the cinema closes. Press Z at the ticket desk. Try making room for Seat Seven before you leave.
+[Play One More Frame](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-OneMoreFrame.html). Two tickets, seven seconds of home movie, one night before the cinema closes. Press Z at the ticket desk. Try making room for Seat Seven before you leave.
 
-Open the same story in the editor. In the first encounter, change the outcome for just one opponent and visit the lobby again. [Lesson 7](FILM.md) · [TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-OneMoreFrame.zip) · [Portraits, sets and animation](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Cinema.zip)
+Open the same story in the editor. In the first encounter, change the outcome for just one opponent and visit the lobby again. [Lesson 7](FILM.md) · [TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-OneMoreFrame.zip) · [Portraits, sets and animation](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Cinema.zip)
 
 ### Bring an umbrella back through four rooms
 
-In [The Weather Below](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-WeatherBelow.html), someone calls from a drying yard to ask for five minutes of rain. Answer the phone and head right. Step on the red switch in the whale gallery, then go through the east door. Use Draw a cloud and defend. Next, Hum like rain and spare. Keep going right to find your caller.
+In [The Weather Below](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-WeatherBelow.html), someone calls from a drying yard to ask for five minutes of rain. Answer the phone and head right. Step on the red switch in the whale gallery, then go through the east door. Use Draw a cloud and defend. Next, Hum like rain and spare. Keep going right to find your caller.
 
 In Pocket Stage, open the example and select the third prop in the old drying yard. Preview D and E. Give the umbrella to the other party member, then walk through a door. Edit the caller’s reply under Lines and choices. Change the weather triggered by E. Use the main playtest to check the story from the phone call.
 
-[Lesson](WEATHER.md) · [Editable TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-WeatherBelow.zip) · [Tiled world](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-WeatherBelow-Tiled.zip) · [Art and animation](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Weather.zip)
+[Lesson](WEATHER.md) · [Editable TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-WeatherBelow.zip) · [Tiled world](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-WeatherBelow-Tiled.zip) · [Art and animation](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Weather.zip)
 
 ### Let two performers react to each other
 
-[Applause for Two](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-ApplauseForTwo.html) opens in a puppet theatre. Walk up to the ticket machine. Choose the first ACT on Mr. Day and have your partner defend. Next turn choose the other ACT and Spare him. Watch Miss Moon change her pose and her attack. Repeat with Miss Moon and read the ticket by the stage. The bell to the left changes the opening wave.
+[Applause for Two](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-ApplauseForTwo.html) opens in a puppet theatre. Walk up to the ticket machine. Choose the first ACT on Mr. Day and have your partner defend. Next turn choose the other ACT and Spare him. Watch Miss Moon change her pose and her attack. Repeat with Miss Moon and read the ticket by the stage. The bell to the left changes the opening wave.
 
 ![The two puppets appear in the same targeting list with separate HP, Mercy and state](images/duet-tired.png)
 
 In Pocket Stage, open a copy. Under **Battle**, choose Miss Moon. Open **Formation & entrances** and set her delay to zero. Compare the timing. Try changing her reaction to her partner’s departure. Under **Actions & TP** you can move Spare to a later group and let another hero finish an ACT first. Drag an enemy on the appearance preview. The pointer and bubble move with the actor.
 
-[Lesson](APPLAUSE.md) · [Editable TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-ApplauseForTwo.zip) · [Five sprite sheets and cues](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Theatre.zip) · [Tiled map](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-ApplauseForTwo-Tiled.zip)
+[Lesson](APPLAUSE.md) · [Editable TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-ApplauseForTwo.zip) · [Five sprite sheets and cues](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Theatre.zip) · [Tiled map](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-ApplauseForTwo-Tiled.zip)
 
 ### Let a character interrupt the menu
 
-[To Me, All Grown Up](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-ReturnPost.html) hides a letter in the attack menu. Stand in front of Iris, choose Attack and **wait**. When you hear the bell, press X. Draw a fish and have Ember defend. Hold Z during the light wave. Sign your name and spare the courier. Check the red postbox.
+[To Me, All Grown Up](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-ReturnPost.html) hides a letter in the attack menu. Stand in front of Iris, choose Attack and **wait**. When you hear the bell, press X. Draw a fish and have Ember defend. Hold Z during the light wave. Sign your name and spare the courier. Check the red postbox.
 
-Open a copy in Pocket Stage → Story → Characters & sprites. Under Events, choose Aim attack and edit the cues on `guard`. The third frame rings the bell and switches on F. The Stop early on setting lets you cancel it before that frame. Try changing frame 2 to 750 ms. [Lesson](RETURN_POST.md) · [Sprites and events](ART.md) · [Art pack](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-Iris.zip) · [Editable game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-ReturnPost.zip)
+Open a copy in Pocket Stage → Story → Characters & sprites. Under Events, choose Aim attack and edit the cues on `guard`. The third frame rings the bell and switches on F. The Stop early on setting lets you cancel it before that frame. Try changing frame 2 to 750 ms. [Lesson](RETURN_POST.md) · [Sprites and events](ART.md) · [Art pack](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-Iris.zip) · [Editable game](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-ReturnPost.zip)
 
 ### Draw a bridge that remembers the first turn
 
-In [A Bowl of Moonlight](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-MoonBowl.html), a moth wants to carry the moon down a well. Before crossing either bridge, step on both plates on the south bank. Offer to help. Have Lan **Steady the bowl** while Ember defends. Next, **Point to the moon** and spare the moth. Walk back through the middle of the river. Look under the bowl.
+In [A Bowl of Moonlight](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-MoonBowl.html), a moth wants to carry the moon down a well. Before crossing either bridge, step on both plates on the south bank. Offer to help. Have Lan **Steady the bowl** while Ember defends. Next, **Point to the moon** and spare the moth. Walk back through the middle of the river. Look under the bowl.
 
 In **Story**, find **A Bowl of Moonlight** and choose **Open example**. Under **Map → Ground**, select **After sparing** and expand **Preview lower signals**. Enable A, B and C. Turn on **Check routes**, then switch C off. The two bridges stay in place, but the shortcut disappears. Try removing the B condition from the second battle rule while keeping the first-turn check and A. Play from the start with only the west lamp lit.
 
-[Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-MoonBowl.zip) · [Get the Tiled map](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-MoonBowl-Tiled.zip). Extract both map files together and edit `ground.tmj`. Importing it back into this example replaces the ground and plates. Your characters, props and battle rules stay in the story.
+[Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-MoonBowl.zip) · [Get the Tiled map](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-MoonBowl-Tiled.zip). Extract both map files together and edit `ground.tmj`. Importing it back into this example replaces the ground and plates. Your characters, props and battle rules stay in the story.
 
 ### Make the map change a battle
 
-[Play The Eighth Bell](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-EighthBell.html) or [download the source project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-EighthBell.zip). First, walk left and pull the lever. When the flower lights up, talk to the bell keeper. Pick **ACT → Bell Moth → Tap seven times** and have the second hero defend. On turn two, try **Offer the eighth** and **SPARE**. Find the ticket on the right. Start over and walk straight to the keeper this time. Watch the command bar on turn two.
+[Play The Eighth Bell](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-EighthBell.html) or [download the source project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.21.0/ProjectUltra-v0.21.0-EighthBell.zip). First, walk left and pull the lever. When the flower lights up, talk to the bell keeper. Pick **ACT → Bell Moth → Tap seven times** and have the second hero defend. On turn two, try **Offer the eighth** and **SPARE**. Find the ticket on the right. Start over and walk straight to the keeper this time. Watch the command bar on turn two.
 
 In Pocket Stage, **Story → Open example** opens a temporary copy. Save a draft before closing the tab. Your original story keeps its own edits, undo history and plugins.
 
