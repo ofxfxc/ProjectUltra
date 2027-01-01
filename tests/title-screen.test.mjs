@@ -129,3 +129,14 @@ test('确认前隐藏旧焦点时，不提交补位的相邻选项', (t) => {
   assert.equal(titlePanel(active).page, 'user:title')
   assert.equal(titlePanel(active).items[0].key, 'continue')
 })
+import { coversScene, present } from '../src/player/index.ts'
+test('只有最上层声明整屏遮盖时才跳过底层绘制，透明子层和离场都恢复原规则', (t) => {
+  const { game, active } = setup(t)
+  assert.equal(coversScene(game.events), true)
+  const child = present(game.scope, { id: 'over', draw() {} })
+  assert.equal(coversScene(game.events), false)
+  child.cancel()
+  assert.equal(coversScene(game.events), true)
+  active.cancel()
+  assert.equal(coversScene(game.events), false)
+})

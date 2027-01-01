@@ -1,7 +1,7 @@
 /** @file Canvas 运行器。页面控件与示例数据由调用方传入。 */
 import { synchronous } from '../engine/events/diagnostics.ts'
-import { drawActivity } from './activity.ts'
-export { present, drawActivity, type ActivityView } from './activity.ts'
+import { drawActivity, coversScene } from './activity.ts'
+export { present, drawActivity, coversScene, type ActivityView } from './activity.ts'
 import { styles } from './styles.ts'
 import { Extensions } from './extensions.ts'
 export { targetGuide, openTargetGuide, type GuideOptions } from './guide/inspect.ts'
@@ -713,9 +713,13 @@ export class Player {
       return
     }
     const b = this.battle
+    const covered = coversScene(this.bus)
     c.save()
     try {
-      if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
+      if (covered) {
+        c.fillStyle = '#05040a'
+        c.fillRect(0, 0, 768, 432)
+      } else if (b) drawBattle(c, b, this.clock, this.skin, this.mode === 'world')
       else if (this.mode === 'practice') this.practice.draw(c, this.clock, this.skin.arena)
       else {
         const game = this.game,
@@ -726,7 +730,7 @@ export class Player {
           this.story.draw(game)
         })
       }
-      if (b && this.mode === 'world') this.story.draw(this.game)
+      if (!covered && b && this.mode === 'world') this.story.draw(this.game)
     } finally {
       c.restore()
     }

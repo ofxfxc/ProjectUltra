@@ -163,6 +163,7 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
   }
   return present(game.scope, {
     id: 'title',
+    opaque: true,
     start(a) {
       menu = new TitleMenu(
         game,
