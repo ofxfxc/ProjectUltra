@@ -97,6 +97,15 @@ export async function playOpening(browser, html, d = importFile(html)) {
     assert.equal(v.locale, 'ja')
     await keys('x')
     await tap(496, 179)
+    // 首幕的门铃在 586 ms 后响起。先走完这三句，再保存已记住相遇的进度。
+    const speech = p.locator('canvas[data-stage=dialogue]')
+    await speech.waitFor()
+    const seen = new Set()
+    for (let i = 0; i < 12 && (await speech.count()); i++) {
+      seen.add(await speech.getAttribute('data-line'))
+      await keys('z')
+    }
+    assert.equal(seen.size, 3)
     await map()
     await p.click('[data-store=save]')
     await p.waitForSelector('canvas[data-activity="save/menu"]')
@@ -104,6 +113,7 @@ export async function playOpening(browser, html, d = importFile(html)) {
     await map()
     const progress = await read(slot + ':2')
     assert.equal(JSON.parse(progress).project, d.id)
+    assert.ok(JSON.parse(progress).world.flags.includes('pier.circuit.A'))
     assert.equal(await read(slot), null)
     await p.reload()
     await focus('continue')
