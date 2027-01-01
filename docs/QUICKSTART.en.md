@@ -26,6 +26,8 @@ Inch is a shadow ordering an umbrella for one. Ask her why before you go upstair
 
 Select a target, then press **C** to inspect it. Have Roan **Hold the end** for Mr. Spool and Tin **Play scissors** with Scissorfin. Dodge the buttons. On the next turn choose **Slipknot** and **Snip the tail** in that order. Spare both tailors. Visit the roof at daybreak.
 
+To build a Windows or Linux test copy, use the [optional desktop tool](../desktop/README.md#english) from the current source tree with your player ZIP. Browser games need no desktop runtime.
+
 In **Items & shops**, edit a topic and make a recipe depend on hearing it. Try leaving halfway through the conversation. [Lesson 11](STITCH.md) shows all three endings. Export the [web build](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-AStitchShort-Web.zip) separately from the private rights checklist. Keep the checklist and your editable draft out of the player download. [Publishing guide](PUBLISHING.md) · [Markets](MARKETS.md)
 
 ## Take over at a choice

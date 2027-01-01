@@ -23,6 +23,8 @@
 | 新增语言或修订三语词典 | [翻译说明](docs/I18N.md) | `npm run validate`，在窄屏上检查最长选项与战报 |
 | 公共 API | [引擎入口](src/engine/index.ts) | 补上 Doxygen 风格的 `@brief` 与相关参数说明。保持核心可在无浏览器环境运行 |
 
+修改可选的桌面工具时，另运行 `npm ci --prefix desktop --ignore-scripts` 和 `npm run desktop:check`。用可信网页在目标系统验收启动、备份和升级。不要提交安装包、个人存档和签名材料。
+
 准备 PR 时运行 `npm run format` 与 `npm run verify`，检查 `git diff --check`。提交由源代码重新生成的 `index.html`、`adventure.html` 和 `docs/API.md` 的相关改动。新素材请说明来源、许可和必要的署名。把自己的长篇作品放在独立工程里，给引擎的回归测试尽量只保留复现所需的小场景。
 
 ## English

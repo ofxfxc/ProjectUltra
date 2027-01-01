@@ -28,6 +28,8 @@
 
 **[录下自己的试玩路线](docs/TOUR.md)**　下载[空白工具包](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Tools.zip)，解压后打开 `Recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。要准备发布时，打开同一包内的 [Planner.html](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.19.0/ProjectUltra-v0.19.0-Planner.html)，分别核对[产品权属](docs/PUBLISHING.md)和[地区要求](docs/MARKETS.md)。填好的记录留在本机。
 
+**[制作 Windows 和 Linux 版](desktop/README.md)**　从当前源码的 `desktop` 目录打包一幕剧场导出的网页包。F9 切换整数像素，F10 切换纯画面，F11 全屏。用户存档按应用 ID 隔离。网页版不需要安装桌面依赖。
+
 ## 给你的作品加一个入口
 
 玩家在「设置」翻到第二页，可分别减少动效和闪烁。作者在「导出 → 标题画面和存档」预览动态封面，选择菜单位置、语言与档位。玩家从「继续旅程 → 存档文件」下载进度或换设备。读档、选项调节、翻页与新页面都可由插件改变。[标题页与文件迁移](docs/OPENING.md)
@@ -197,6 +199,7 @@ npm run dev
 | `npm run validate` | 检查 7 张地图、9 组遭遇、38 个独立波次和 7 个实战情境，重演全部 45 份无伤示范 |
 | `npm run demo -- wave.json` | 在本地重新播放导出的输入，核验通过后[登记无伤示范](docs/DEVELOPMENT.md) |
 | `npm run locale -- export en fr.json` | 导出完整的 943 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
+| `npm run desktop -- --help` | 查看独立桌面工具的参数。构建前在根目录运行 `npm ci --prefix desktop --ignore-scripts`。见[打包、存档迁移与签名](desktop/README.md) |
 | `npm run records` | 离线准备源文件清单、摘要和前后各 30 页的程序核对稿，见[登记与发行](docs/PUBLISHING.md) |
 | `npm run records -- --scope=editor` | 单独核对创作工具源码和内置样例目录。美国稿使用 `npm run records:us -- --scope=editor` |
 | `npm run records:us -- --from=v0.16.0` | 以本机已有的 Git 标签为对比基准，生成[美国程序登记核对材料](docs/MARKETS.md) |
