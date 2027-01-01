@@ -9,6 +9,7 @@ import { readDraft } from '../../src/maker/project/draft.ts'
 import { tiledWorld } from '../../src/maker/editor/tiled-world.ts'
 import { applyMaps, checkMaps } from '../../src/maker/editor/tiled-import.ts'
 import { fromTiled } from '../../src/maker/editor/tiled-floor.ts'
+import { webPackage } from '../../src/maker/publish/web.ts'
 import { gameArchive, gamePage, importFile } from '../../src/maker/files.ts'
 
 import { works } from './works.mjs'
@@ -62,13 +63,20 @@ async function mapFile(src, key, story, map) {
 
 export async function packExamples(stage, name, kit) {
   const root = join(stage, name)
-  for (const { title, key, save, map } of works) {
+  for (const { title, key, save, map, web } of works) {
     const story = shelf.find((i) => i.id === key).create('zh-CN', save)
     const page = gamePage(story, kit)
     assert.deepEqual(importFile(page), story)
     const path = root + '-' + title
     await writeFile(path + '.html', page)
     await writeFile(path + '.zip', gameArchive(story, kit))
+    if (web) {
+      const { zip } = webPackage(story, kit)
+      const files = unzipSync(zip)
+      assert.deepEqual(Object.keys(files), ['index.html', 'CREDITS.txt', 'NOTICES.txt'])
+      assert.equal(strFromU8(files['index.html']), page)
+      await writeFile(path + '-Web.zip', zip)
+    }
     if (map) await writeFile(path + '-Tiled.zip', await mapFile(root + '-maker.html', key, story, map))
   }
 }

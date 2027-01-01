@@ -62,10 +62,11 @@ export async function assemble(stage, version, commit) {
     ['-maker', 'Tools/Maker'],
   ])
     await include(suffix + '.html', page + '.html')
-  for (const { title, map } of works) {
+  for (const { title, map, web } of works) {
     const suffix = '-' + title + '.zip'
     unpack(files, await read(suffix), title + '/')
     links.set(name + suffix, 'Manual/' + title + '.html')
+    if (web) await include('-' + title + '-Web.zip', 'Play/' + title + '-Web.zip')
     if (map) {
       const file = '-' + title + '-Tiled.zip'
       await include(file, 'Maps/' + title + '-Tiled.zip')

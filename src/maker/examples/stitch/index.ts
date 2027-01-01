@@ -31,6 +31,7 @@ export function stitch(locale: Locale = 'zh-CN', id?: string): Draft {
     lines: words,
     channelNames: legend(),
     supplies: notions(),
+    imprint: { slug: 'a-stitch-short', version: '1.0.0', byline: 'ProjectUltra contributors' },
     multilingual: true,
   })
 }
