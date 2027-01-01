@@ -104,6 +104,23 @@ export function paint(c: CanvasRenderingContext2D) {
 
 `stage.pick(x, y)` 返回该位置可见像素的 ID、深度和交点。传入相对于场景左上角的逻辑像素，第二次绘制前始终使用最后一帧的相机。没有命名的遮挡物也会挡住后面的可点击物。文字和对白可以在 `present` 之后用原分辨率绘制。默认每个场景像素覆盖 2 × 2 个逻辑像素。想提高精度可设为 1。深度、颜色和拾取缓冲占用也会增加到四倍。
 
+### 裁掉透明边缘后保持原来的脚底点
+
+同一段动画里，收手和伸手占用的像素宽度不同。给 `stage.sprite`、`stage.surface` 或模型材质传入 `source` 时可以使用和二维造型相同的 `SpriteFrame`。例如原帧有 48 × 64 像素，裁去左侧 10、顶部 6，剩下 26 × 58 的裁片贴在图集的 (80, 0)。以下函数使用图集的实际纹理，锚点、镜像和重复周期都按原帧计算。
+
+```ts
+import type { PixelStage, PixelTexture } from 'project-ultra/player'
+
+export function drawActor(stage: PixelStage, atlas: PixelTexture, left: boolean) {
+  const source = { x: 80, y: 0, w: 26, h: 58, trim: { x: 10, y: 6, w: 48, h: 64 } }
+  stage.sprite({ x: 380, y: 280, z: 0 }, atlas, 'actor', {
+    source, flip: left, anchorX: 0.5, anchorY: 1, cutoff: 1,
+  })
+}
+```
+
+`source.x` 和 `source.y` 是图集坐标。`trim.x` 和 `trim.y` 是这块裁片原来放在完整帧里的位置。透明留白不占深度，也不会截获拾取。原帧宽高须为正整数，总像素数不超过 4,194,304。省略 `trim` 时以裁片为整帧。以前已手动校正锚点的代码，请保留原来的四个裁片字段，避免重复补偿。
+
 ### 让门、把手和灯一起转
 
 用 `PixelModel` 记录一次模型，可以在同一帧绘制多个实例。下面门板从左边门轴起算。把局部把手装在门上，打开时跟着门走。摄像机在世界中，门和把手各自拥有拾取名。
@@ -149,7 +166,9 @@ export function drawDoor(stage: PixelStage, angle: number, lit: boolean) {
 
 同一台相机下，墙面和地板往往长时间不动。用一个独立的 `PixelStage` 画好静物，每帧在同尺寸的另一块舞台上调用 `stage.beginFrom(background)`，再画移动角色。它复制的是颜色、深度和物件编号，所以人可以走到墙后，也能透过窗洞点击墙后的道具。对前景的修改不会写回底图。相机、地图或光照变化时，由持有底图的场景重画它。镜头始终在动时直接用 `begin` 即可。
 
-[三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
+创作器的投影地图从有序的布景中选取第一个动态面之前的部分，与地面同步缓存。第一位说话的角色之前若有不动的栏杆，栏杆可以留在底图中。角色之后的薄雾仍按原顺序混合，镜头移动时整批绘制。没有声明版本的地表或造型按动态处理。
+
+[图集裁边、平铺与命中测试](../tests/space-trim.test.mjs) · [布景缓存校验](../tests/backdrop.test.mjs) · [三维交叉、透明轮廓与视口测试](../tests/pixels.test.mjs)
 
 ## 在游戏里点选物体
 

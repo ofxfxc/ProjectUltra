@@ -1,5 +1,6 @@
 /** @file 面朝镜头的像素角色。用透明度裁剪轮廓，未命中的像素不覆盖背景的深度和对象标识。 */
-import type { Rect } from '../../engine/world/model.ts'
+import type { SpriteFrame } from '../../engine/sprite.ts'
+import { region } from './region.ts'
 import type { Projected, Position3 } from '../../engine/view/projection.ts'
 import type { Ink } from '../paint.ts'
 import type { uprightDepth } from './upright.ts'
@@ -21,8 +22,8 @@ export interface BillboardOptions {
   flip?: boolean
   /** @brief 透明度低于此值的像素可穿透，范围 1 到 255。 */
   cutoff?: number
-  /** @brief 共享图集中的像素裁片，锚点相对裁片计算。 */
-  source?: Rect
+  /** @brief 共享图集中的像素裁片。存在 trim 时锚点和镜像以未裁切的原始帧为准。 */
+  source?: SpriteFrame
   /** @brief 设为 0 至 1 时按源透明度与底图混合，未给出时仍沿用直接写入。 */
   opacity?: number
   /** @brief 用参考点的深度决定遮挡与拾取，图像位置和缩放仍由锚点决定。 */
@@ -85,45 +86,47 @@ export function billboard(
     cutoff > 255
   )
     throw new RangeError('角色贴图参数不合法')
-  if (area(tex.width, tex.height) !== tex.pixels.length) throw new RangeError('角色像素尺寸不符')
-  const { opacity, source = { x: 0, y: 0, w: tex.width, h: tex.height } } = options
-  if (
-    ![source.x, source.y, source.w, source.h].every(Number.isSafeInteger) ||
-    source.w < 1 ||
-    source.h < 1 ||
-    source.x < 0 ||
-    source.y < 0 ||
-    source.x + source.w > tex.width ||
-    source.y + source.h > tex.height
-  )
-    throw new RangeError('角色图集裁片越界')
+  const { opacity } = options
+  const source = region(tex, options.source)
+  const { w: sw, h: sh } = source.trim ?? source
+  const tx = source.trim?.x ?? 0,
+    ty = source.trim?.y ?? 0
   if (opacity !== undefined && (!Number.isFinite(opacity) || opacity < 0 || opacity > 1))
     throw new RangeError('角色透明度超出范围')
   if (opacity === 0) return
   const size = (p.scale * scale) / pixel,
     refZ = sorting ? sorting.depth * sorting.scale : p.depth * p.scale
-  const x = p.x / pixel - anchorX * source.w * size,
-    y = p.y / pixel - anchorY * source.h * size
+  const x = p.x / pixel - anchorX * sw * size,
+    y = p.y / pixel - anchorY * sh * size
   const lo = Math.max(0, Math.ceil(x - 0.5)),
-    hi = Math.min(width, Math.ceil(x + source.w * size - 0.5))
+    hi = Math.min(width, Math.ceil(x + sw * size - 0.5))
   const start = Math.max(0, Math.ceil(y - 0.5)),
-    end = Math.min(height, Math.ceil(y + source.h * size - 0.5))
+    end = Math.min(height, Math.ceil(y + sh * size - 0.5))
+  if (lo >= hi || start >= end) return
+  // 一列内横向取样不受深度或高度影响。保留与表面绘制共用的单行空间。
+  const columns = (target.columns ??= new Int32Array(width))
+  for (let u = lo; u < hi; u++) {
+    const col = Math.min(sw - 1, Math.max(0, Math.floor((u + 0.5 - x) / size)))
+    const local = (flip ? sw - 1 - col : col) - tx
+    columns[u] = local < 0 || local >= source.w ? -1 : source.x + local
+  }
   const bytes = new Uint8Array(tex.pixels.buffer, tex.pixels.byteOffset, tex.pixels.byteLength)
   const destination =
     opacity === undefined
       ? undefined
       : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength)
   for (let v = start; v < end; v++) {
-    const src =
-      (source.y + Math.min(source.h - 1, Math.max(0, Math.floor((v + 0.5 - y) / size)))) * tex.width +
-      source.x
+    const row = Math.min(sh - 1, Math.max(0, Math.floor((v + 0.5 - y) / size))) - ty
+    if (row < 0 || row >= source.h) continue
+    const src = (source.y + row) * tex.width
     const rowZ = axis ? refZ + axis.y * ((v + 0.5) * pixel - axis.oy) : refZ
     for (let u = lo, j = v * width + lo; u < hi; u++, j++) {
+      const column = columns[u]
+      if (column < 0) continue
       const z = axis ? rowZ + axis.x * ((u + 0.5) * pixel - axis.ox) : rowZ
       if (axis && (z > axis.near || z <= axis.far)) continue
       if (z < depths[j] && !options.overlay && through !== tags[j]) continue
-      const col = Math.min(source.w - 1, Math.max(0, Math.floor((u + 0.5 - x) / size)))
-      const idx = src + (flip ? source.w - 1 - col : col)
+      const idx = src + column
       const alpha = bytes[idx * 4 + 3]
       if (alpha < cutoff) continue
       if (destination && opacity !== undefined && (alpha !== 255 || opacity !== 1)) {

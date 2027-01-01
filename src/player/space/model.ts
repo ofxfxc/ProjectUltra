@@ -38,7 +38,9 @@ function rgb(c: number) {
 function material(color: FaceMaterial) {
   if (typeof color === 'number') return rgb(color)
   surfaceSample(color.texture, color)
-  return { ...color, source: color.source && { ...color.source } }
+  const source = color.source && { ...color.source }
+  if (source?.trim) source.trim = { ...source.trim }
+  return { ...color, source }
 }
 
 function record(build: (shape: ModelGeometry) => void) {

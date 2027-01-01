@@ -25288,7 +25288,7 @@ export interface BillboardOptions {
   anchorY?: number;
   flip?: boolean;
   cutoff?: number;
-  source?: Rect;
+  source?: SpriteFrame;
   opacity?: number;
   depthAt?: Position3;
   upright?: boolean;
@@ -25303,7 +25303,7 @@ export interface BillboardOptions {
 
 #### `source`
 
-共享图集中的像素裁片，锚点相对裁片计算。
+共享图集中的像素裁片。存在 trim 时锚点和镜像以未裁切的原始帧为准。
 
 #### `opacity`
 
@@ -25645,13 +25645,17 @@ source 是像素图集上的整数裁片。透明像素不会写入深度或覆�
 
 ```ts
 export interface SurfaceStyle {
-  source?: Rect;
+  source?: SpriteFrame;
   cutoff?: number;
   opacity?: number;
   repeatX?: number;
   repeatY?: number;
 }
 ```
+
+#### `source`
+
+图集裁片。存在 trim 时平铺周期保留原始帧的透明边缘。
 
 #### `opacity`
 
