@@ -85,7 +85,7 @@ export type {
 export { PanelStack, type PanelView, type PanelResult, type CustomPage } from './panel-stack.ts'
 export { recruits, type Recruit, type Recruits, type RecruitEntry } from './recruits.ts'
 export * from './input.ts'
-export * from './controls.ts'
+export { gamepadActions, MenuRepeat, padDirection, type PadSample } from './controls.ts'
 export * from './i18n.ts'
 export { engineMessages } from './locales/index.ts'
 export {

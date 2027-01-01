@@ -33,6 +33,27 @@
 
 项目可调用 `const release = player.input.bindKey("KeyV", "next")` 追加键位。传 `null` 屏蔽一个键，调用 `release()` 恢复前一层。短按和按住分别由 `pressed` 和 `held` 读取。
 
+### 让一个场景接管按键和手柄
+
+用 `input.bindControls` 一次换掉一组物理位置。把返回值交给当前作用域，离开时会恢复下面的设置。玩家偏好可以放在负优先级，普通场景使用默认的 0。优先级相同的规则取最近安装的。每次安装都会复制映射，遇到非法位置时整组拒绝。
+
+```ts
+import type { Input, Lifetime } from 'project-ultra'
+
+export function rail(input: Input, scene: Lifetime) {
+  scene.own(input.bindControls({
+    keys: { KeyJ: 'ok', KeyK: 'back', KeyZ: null },
+    buttons: { 0: 'back', 1: 'ok' },
+  }))
+  // 查询的是叠加后的结果。手柄下标 0 也是一个有效按钮。
+  return { code: input.keyFor('ok'), button: input.buttonFor('ok') }
+}
+```
+
+这里使用标准手柄的位置编号。下、右、左、上四个面键依次是 0、1、2、3。肩键是 4 和 5，十字键是 12 到 15。屏蔽某个按钮不影响其他来源。左摇杆按插槽单独计算回差，换手柄或松开十字键不会让轻微的偏移变成移动。改动一个按住的位置会释放旧动作，松开再按才能使用新的动作。最近一次有效操作的来源可查 `input.device`，用 `set` 或 `tap` 注入的脚本动作不会抢走设备提示。
+
+改键窗口可在打开时调用 `input.interceptStroke(scope, receive)`，关闭时释放该作用域。接管只看键盘物理位置和标准手柄按钮的按下沿。返回 `true` 消费本次操作，返回 `false` 继续正常处理。只有最后安装且仍在使用的接管层会收到回调。文本框、输入法组合、系统组合键与长按重复不进入接管层。不要在非改键界面记录原始输入。
+
 ### 为一个场景临时换触控区
 
 `player.input.bindPad(element)` 默认把中心当作摇杆死区，斜向可以同时按住两个方向。当前源码允许传入取样函数。触点坐标原点在中心，左右边缘为 -1 和 1，上下同理。滑出面板后位置可以超出这个范围。记得给面板设置 `touch-action: none`，接住滑动。

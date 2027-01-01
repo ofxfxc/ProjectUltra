@@ -1,22 +1,28 @@
 /** @file 纯输入规则。用于手柄、键盘和触摸面板的方向判定与菜单连发。 */
 
+import { defaultButtons } from './bindings.ts'
+
 /** @brief Gamepad API 的最小只读子集，方便发布前用录制输入复测。 */
 export type PadSample = Pick<Gamepad, 'mapping' | 'connected' | 'axes' | 'buttons'>
 
-const buttons = [
-  [0, 'ok'],
-  [1, 'back'],
-  [2, 'menu'],
-  [3, 'menu'],
-  [4, 'previous'],
-  [5, 'next'],
-  [9, 'pause'],
-  [12, 'up'],
-  [13, 'down'],
-  [14, 'left'],
-  [15, 'right'],
-] as const
+const buttons = Object.entries(defaultButtons).map(([n, action]) => [Number(n), action] as const)
 const directions = ['left', 'right', 'up', 'down'] as const
+
+function tilt(pad: PadSample, j: number, active: boolean) {
+  const axis = pad.axes[j >> 1] * (j % 2 ? 1 : -1)
+  return Number.isFinite(axis) && axis >= (active ? 0.34 : 0.54)
+}
+
+/** @internal 以四位记录一个手柄左摇杆各方向的回差。 */
+export function stick(pad: PadSample, prior: number, output: Set<number | string>) {
+  let mask = 0
+  for (let j = 0; j < 4; j++)
+    if (tilt(pad, j, !!(prior & (1 << j)))) {
+      mask |= 1 << j
+      output.add(directions[j])
+    }
+  return mask
+}
 
 /** @brief 标准手柄的左摇杆有回差，约半程按下、回到三分之一时松开，避免死区抖动。 */
 export function gamepadActions(pads: ArrayLike<PadSample | null>, prior: ReadonlySet<string>) {
@@ -27,8 +33,7 @@ export function gamepadActions(pads: ArrayLike<PadSample | null>, prior: Readonl
     for (const [key, action] of buttons) if (pad.buttons[key]?.pressed) output.add(action)
     for (let j = 0; j < 4; j++) {
       const key = directions[j]
-      const axis = pad.axes[j >> 1] * (j % 2 ? 1 : -1)
-      if (axis >= (prior.has(key) ? 0.34 : 0.54)) output.add(key)
+      if (tilt(pad, j, prior.has(key))) output.add(key)
     }
   }
   return output
