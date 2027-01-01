@@ -28,7 +28,15 @@ import { styles } from './styles.ts'
 import { savePoint } from './save/point.ts'
 import { saveLayout, saveHit } from './save/layout.ts'
 import { paintSavePoint } from './save/view.ts'
-import { present } from './activity.ts'
+import { present, drawActivity } from './activity.ts'
+import { drawArena } from './arena/view.ts'
+import { practiceFrame } from './practice.ts'
+import { soulHint } from './arena/abilities.ts'
+import { titlePages } from './title/menu.ts'
+import { titleLayout, titleHit } from './title/layout.ts'
+import { titlePanel } from './title/screen.ts'
+import { paintTitle } from './title/view.ts'
+import { titleSky } from './title/sky.ts'
 import { actorMarkBox, paintActorMark, actorIcons } from './effects/marks.ts'
 import { localMatrix, actorBounds } from './effects/local-pose.ts'
 import { PaintLayer, layers } from './layers.ts'
@@ -119,6 +127,16 @@ export function pluginKit() {
     localMatrix,
     actorBounds,
     present,
+    drawActivity,
+    drawArena,
+    soulHint,
+    practiceFrame,
+    titlePages,
+    titleLayout,
+    titleHit,
+    titlePanel,
+    paintTitle,
+    titleSky,
     savePoint,
     saveLayout,
     saveHit,

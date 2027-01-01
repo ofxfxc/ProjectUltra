@@ -206,6 +206,8 @@ export {
 } from './battle/backdrop.ts'
 export { drawBattle, type Skin, type PartyPose } from './battle.ts'
 export { wrapProjectile, type ProjectileView } from './arena/brushes.ts'
+export { practiceFrame } from './practice.ts'
+export { soulHint } from './arena/abilities.ts'
 export { drawArena, type ArenaView } from './arena/view.ts'
 
 /** @brief story 和独立测试的状态互不覆盖。 */

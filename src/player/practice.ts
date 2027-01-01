@@ -14,6 +14,7 @@ import { drawArena, type ArenaView } from './arena/view.ts'
 import { soulHint } from './arena/abilities.ts'
 import { grid, text, type Ink } from './paint.ts'
 import { sfx } from './audio.ts'
+import { synchronous } from '../engine/events/diagnostics.ts'
 
 /** @brief 单独运行遭遇的每一种弹幕。不消耗剧情背包和队伍生命。 */
 export class Practice {
@@ -118,29 +119,13 @@ export class Practice {
       if (!this.run && pressed.has('ok')) this.cycle(0)
       return
     }
-    const { emitted, jumps } = this.arena
-    const activations = this.arena.soul.powers.activations
-    if (this.run) this.run.step(held, pointer)
-    else {
-      advanceTime(this.battle.events, dt, 'practice')
-      this.arena.update(dt, held, pointer)
-    }
-    if (this.arena.emitted !== emitted) sfx('shoot')
-    if (this.arena.jumps !== jumps) sfx('jump')
-    if (this.arena.soul.powers.activations !== activations)
-      sfx(this.arena.mode === 'dash' ? 'attack' : this.arena.mode === 'shot' ? 'shoot' : 'pulse')
-    for (const event of this.arena.contacts) {
-      if (event.kind === 'bounce') sfx('jump')
-      if (event.kind === 'graze') sfx('graze')
-      if (event.kind === 'heal') sfx('heal')
-      if (event.kind === 'perfect' || event.kind === 'parry') sfx('critical')
-      if (event.kind === 'guard') sfx('defend')
-      if (event.kind === 'pickup' || event.kind === 'break' || event.kind === 'purify') sfx('pulse')
-      if (event.kind === 'hit') {
-        this.hits++
-        sfx('hit')
+    this.hits += practiceFrame(this.arena, () => {
+      if (this.run) this.run.step(held, pointer)
+      else {
+        advanceTime(this.battle.events, dt, 'practice')
+        this.arena.update(dt, held, pointer)
       }
-    }
+    })
   }
 
   /** @brief 渲染训练 HUD 和结束提示。 */
@@ -188,4 +173,32 @@ export class Practice {
       724,
     )
   }
+}
+
+/**
+ * @brief 在一次真实的训练步进前后取样动作和接触，播放标准音效。重绘和静默定位不调用。
+ * @return 本步受击次数，不含前面各帧。
+ */
+export function practiceFrame(arena: Arena, step: () => void) {
+  const { emitted, jumps } = arena
+  const activations = arena.soul.powers.activations
+  let hits = 0
+  synchronous(step())
+  if (arena.emitted !== emitted) sfx('shoot')
+  if (arena.jumps !== jumps) sfx('jump')
+  if (arena.soul.powers.activations !== activations)
+    sfx(arena.mode === 'dash' ? 'attack' : arena.mode === 'shot' ? 'shoot' : 'pulse')
+  for (const event of arena.contacts) {
+    if (event.kind === 'bounce') sfx('jump')
+    if (event.kind === 'graze') sfx('graze')
+    if (event.kind === 'heal') sfx('heal')
+    if (event.kind === 'perfect' || event.kind === 'parry') sfx('critical')
+    if (event.kind === 'guard') sfx('defend')
+    if (event.kind === 'pickup' || event.kind === 'break' || event.kind === 'purify') sfx('pulse')
+    if (event.kind === 'hit') {
+      hits++
+      sfx('hit')
+    }
+  }
+  return hits
 }
