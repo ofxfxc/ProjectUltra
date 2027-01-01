@@ -230,16 +230,10 @@
   }
 }
 
-/* 试跑时把方向盘和操作区放在画面两边，保留画面下的暂停与返回编辑。 */
-@media (orientation: landscape) and (max-height: 550px) and (pointer: coarse),
-  (orientation: landscape) and (max-height: 550px) and (max-width: 900px) {
-  body[data-live] main {
-    display: block;
-    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
-  }
+/* 短窗口先排画面和按键，再放暂停按钮和编辑栏。时间轴展开也不能把下方向键挤出视口。 */
+@media (max-height: 720px) and (pointer: coarse), (max-height: 720px) and (max-width: 900px) {
   body[data-live] #stage {
-    --unit: clamp(24px, min(7vw, 11.8dvh), 54px);
-    --rail: calc(var(--unit) * 3 + 8px);
+    --unit: clamp(37px, 13.5vw, 56px);
     position: static;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -250,18 +244,38 @@
   }
   body[data-live] #stage > .screen {
     grid-area: 1 / 1;
-    width: min(calc(100% - 2 * var(--rail)), calc((100dvh - 78px) * 16 / 9));
+    width: min(100%, max(160px, calc((100dvh - 3 * var(--unit) - 28px) * 16 / 9)));
     margin-inline: auto;
   }
   body[data-live] #touch {
     --unit: inherit;
+    grid-area: 2 / 1;
+    margin-top: 8px;
+  }
+  body[data-live] #live {
+    margin-top: 8px;
+  }
+}
+
+/* 手机横屏时分列，让手指落在画面两侧。 */
+@media (orientation: landscape) and (max-height: 550px) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 550px) and (max-width: 900px) {
+  body[data-live] main {
+    display: block;
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+  }
+  body[data-live] #stage {
+    --unit: clamp(min(37px, 8vw), min(7vw, 11.8dvh), 54px);
+    --rail: calc(var(--unit) * 3 + 8px);
+  }
+  body[data-live] #stage > .screen {
+    width: min(calc(100% - 2 * var(--rail)), calc((100dvh - 78px) * 16 / 9));
+  }
+  body[data-live] #touch {
     grid-area: 1 / 1;
     width: 100%;
     margin-top: 0;
     pointer-events: none;
-  }
-  body[data-live] #live {
-    margin-top: 8px;
   }
   body[data-live] .desk {
     margin-top: 15px;

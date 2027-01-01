@@ -75,6 +75,10 @@ export async function makerTouch(browser, html, shot = async () => {}) {
       [844, 390, 'en', 'Joystick'],
       [640, 360, 'ja', 'スティック'],
       [915, 412, 'zh-CN', '摇杆'],
+      [540, 280, 'zh-CN', '摇杆'],
+      [480, 320, 'en', 'Joystick'],
+      [540, 540, 'ja', 'スティック'],
+      [375, 375, 'zh-CN', '摇杆'],
       [320, 540, 'zh-CN', '摇杆'],
     ]) {
       await p.setViewportSize({ width, height })
