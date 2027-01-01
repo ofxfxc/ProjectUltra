@@ -89,6 +89,7 @@ function inputHost(t) {
     window: view,
     document: new EventTarget(),
     HTMLElement: class {},
+    Element: class {},
   })) {
     const old = Object.getOwnPropertyDescriptor(globalThis, key)
     t.after(() =>
@@ -161,4 +162,112 @@ test('房间、插件可乱序解绑键位，切换时不会卡键或影响同�
   input.dispose()
   down('KeyZ')
   assert.deepEqual(input.held, none)
+})
+
+function surfaceTarget() {
+  const captured = new Set()
+  const pad = Object.assign(new EventTarget(), {
+    getBoundingClientRect: () => ({ left: 40, top: 5, width: 80, height: 40 }),
+    setPointerCapture: (n) => captured.add(n),
+    releasePointerCapture: (n) => captured.delete(n),
+    hasPointerCapture: (n) => captured.has(n),
+  })
+  function point(type, pointerId, dx = 0, dy = 0, button = 0) {
+    const event = new Event(type, { cancelable: true })
+    pad.dispatchEvent(Object.assign(event, { pointerId, button, clientX: 80 + dx, clientY: 25 + dy }))
+    return event.defaultPrevented
+  }
+  return { pad, point, captured }
+}
+
+test('滑动连续换向、双指和键盘可并用，解除或取消只松开相应来源', (t) => {
+  const view = inputHost(t)
+  const input = new Input(() => {})
+  const a = surfaceTarget(),
+    b = surfaceTarget()
+  const drop = input.bindPad(a.pad)
+  const stop = input.bindPad(b.pad, (x, y, box, event) => {
+    assert.equal(box.width, 80)
+    assert.equal(event.pointerId, 4)
+    return { x: x > 0 ? 'dash' : 'left', y: y < 0 ? 'block' : undefined }
+  })
+  assert.equal(a.point('pointerdown', 1, -30, 0, 2), false)
+  assert.equal(a.point('pointerdown', 1, -30, 0), true)
+  a.point('pointermove', 1, -30, -15)
+  assert.deepEqual(input.held, keys('up', 'left'))
+  a.point('pointerdown', 2, 30)
+  a.point('pointermove', 1)
+  assert.deepEqual(input.held, keys('right'))
+  view.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowRight' }))
+  b.point('pointerdown', 4, 22, -2)
+  drop()
+  drop()
+  assert.deepEqual(input.held, keys('right', 'dash', 'block'))
+  assert.equal(a.captured.size, 0)
+  assert.equal(b.captured.size, 1)
+  view.dispatchEvent(Object.assign(new Event('keyup'), { code: 'ArrowRight' }))
+  b.point('pointermove', 4, -30)
+  assert.deepEqual(input.held, keys('left'))
+  b.point('pointercancel', 4)
+  assert.deepEqual(input.held, none)
+  stop()
+  assert.equal(b.point('pointerdown', 4, 15), false)
+  input.dispose()
+})
+
+test('锁定、失焦、替换和释放后旧拖动不能重新开启，空画面会放开捕获', (t) => {
+  const view = inputHost(t)
+  const input = new Input(() => {})
+  const { pad, point, captured } = surfaceTarget()
+  const first = input.bindPad(pad)
+  point('pointerdown', 8, 33)
+  const next = input.bindPad(pad, () => ({ x: 'hop' }))
+  first()
+  assert.deepEqual(input.held, none)
+  for (const cancel of [
+    () => input.clear(),
+    () => input.lock()(),
+    () => view.dispatchEvent(new Event('blur')),
+  ]) {
+    point('pointerdown', 8, 30, 0)
+    assert.ok(input.held.has('hop'))
+    cancel()
+    point('pointermove', 8, 36, 10)
+    assert.deepEqual(input.held, none)
+    assert.equal(captured.size, 0)
+  }
+  point('pointerdown', 8, 35)
+  point('lostpointercapture', 8)
+  assert.deepEqual(input.held, none)
+  point('pointerdown', 8, 35)
+  pad.getBoundingClientRect = () => ({ width: 0, height: 0 })
+  point('pointermove', 8)
+  assert.equal(captured.size, 0)
+  assert.deepEqual(input.held, none)
+  next()
+  input.dispose()
+  assert.throws(() => input.bindPad(pad), /卸载/)
+})
+
+test('旋转设备时只释放发生位移或形变的面板，键盘仍可用', (t) => {
+  const view = inputHost(t)
+  const input = new Input(() => {})
+  const left = surfaceTarget()
+  const right = surfaceTarget()
+  input.bindPad(left.pad)
+  input.bindPad(right.pad)
+  view.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowUp' }))
+  left.point('pointerdown', 6, -30)
+  right.point('pointerdown', 7, 30)
+  view.dispatchEvent(new Event('resize'))
+  assert.deepEqual(input.held, keys('up', 'left', 'right'))
+  left.pad.getBoundingClientRect = () => ({ left: 42, top: 5, width: 80, height: 40 })
+  view.dispatchEvent(new Event('resize'))
+  left.point('pointermove', 6, -30)
+  assert.deepEqual(input.held, keys('up', 'right'))
+  assert.equal(left.captured.size, 0)
+  right.pad.getBoundingClientRect = () => ({ left: 40, top: 5, width: 40, height: 80 })
+  view.dispatchEvent(new Event('resize'))
+  assert.deepEqual(input.held, keys('up'))
+  input.dispose()
 })

@@ -33,6 +33,25 @@
 
 项目可调用 `const release = player.input.bindKey("KeyV", "next")` 追加键位。传 `null` 屏蔽一个键，调用 `release()` 恢复前一层。短按和按住分别由 `pressed` 和 `held` 读取。
 
+### 为一个场景临时换触控区
+
+`player.input.bindPad(element)` 默认把中心当作摇杆死区，斜向可以同时按住两个方向。当前源码允许传入取样函数。触点坐标原点在中心，左右边缘为 -1 和 1，上下同理。滑出面板后位置可以超出这个范围。记得给面板设置 `touch-action: none`，接住滑动。
+
+```ts
+import { padDirection, type Input } from 'project-ultra'
+
+export function bindStagePad(input: Input, panel: HTMLElement) {
+  return input.bindPad(panel, (x, y, bounds) => {
+    if (bounds.width <= bounds.height * 2) return padDirection(x, y)
+    // 横排时把两端换成上一页、下一页。滑回中间就松开。
+    if (Math.abs(x) < 0.25 || Math.abs(y) > 1) return {}
+    return { x: x < 0 ? 'previous' : 'next' }
+  })
+}
+```
+
+把返回的解除函数交给场景作用域的 `own`。同一元素重新绑定会解除原控制器，旧的解除函数不影响新绑定。失焦或锁定输入会终止当前拖动。窗口尺寸变化时，如果面板的位置或大小跟着变化，它也会松开。解除一块面板时，另一块面板和键盘按住的动作仍然有效。[多点输入测试](../tests/input.test.mjs)覆盖同时松开、转向和切换场景时的状态。
+
 ## 战斗诀窍
 
 1. 每名能行动的队员各选一条指令。合作行动会同时占用帮手本轮的行动。选择下一名队员的指令时按 X，可以撤回之前的安排。

@@ -1,4 +1,6 @@
 import { gamepadActions, MenuRepeat, padDirection } from './controls.ts'
+import { touchPad, type PadMapping } from './touch.ts'
+export type { PadMapping } from './touch.ts'
 
 const actions: Readonly<Record<string, string>> = {
   ArrowUp: 'up',
@@ -33,6 +35,8 @@ export class Input {
   /** @brief 本步新触发的动作，包括两帧之间按下又松开的短按。 */
   readonly pressed = new Set<string>()
 
+  private readonly surfaces = new Map<HTMLElement, ReturnType<typeof touchPad>>()
+  private surfaceId = 0
   private pad = new Set<string>()
   private readonly repeat = new MenuRepeat()
   private canReadPad = true
@@ -177,47 +181,34 @@ export class Input {
     else this.repeat.clear()
   }
 
-  /** @brief 绑定方向盘。一个手指可滑动转弯，第二个手指仍可按住操作键。 */
-  bindPad(pad: HTMLElement) {
-    const { signal } = this.listeners
-    const slide = (e: PointerEvent) => {
-      const rect = pad.getBoundingClientRect()
-      const d = padDirection(
-        ((e.clientX - rect.left) * 2) / rect.width - 1,
-        ((e.clientY - rect.top) * 2) / rect.height - 1,
-      )
-      this.set('dpadX' + e.pointerId, d.x)
-      this.set('dpadY' + e.pointerId, d.y)
-    }
-    pad.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (
-          this.blocked ||
-          e.button !== 0 ||
-          (e.target instanceof Element && e.target.closest('[data-key="menu"]'))
-        )
-          return
-        e.preventDefault()
-        pad.setPointerCapture(e.pointerId)
-        slide(e)
+  /**
+   * @brief 绑定可同时控制两个动作的触控区域，允许多个指针和按钮并用。
+   * @param pad 设置了 touch-action: none 的区域。同一元素重绑时会先松开原动作。
+   * @param read 默认支持死区和斜向。可按面板尺寸、位置和设备类型自定动作名。
+   * @returns 解除这一次绑定。重复调用和提前松开都不会影响其它设备。
+   */
+  bindPad(pad: HTMLElement, read: PadMapping = padDirection): () => void {
+    if (this.listeners.signal.aborted) throw Error('输入设备已卸载')
+    this.surfaces.get(pad)?.dispose()
+    const key = 'touch:' + ++this.surfaceId + ':'
+    const binding = touchPad(
+      pad,
+      read,
+      () => !this.blocked,
+      (id, x, y) => {
+        const source = key + id
+        if (x) this.hold(source + 'x', x)
+        else this.release(source + 'x')
+        if (y) this.hold(source + 'y', y)
+        else this.release(source + 'y')
       },
-      { signal },
     )
-    pad.addEventListener(
-      'pointermove',
-      (e) => {
-        if (pad.hasPointerCapture(e.pointerId)) slide(e)
-      },
-      { signal },
-    )
-    const release = (e: PointerEvent) => {
-      this.set('dpadX' + e.pointerId)
-      this.set('dpadY' + e.pointerId)
+    this.surfaces.set(pad, binding)
+    return () => {
+      if (this.surfaces.get(pad) !== binding) return
+      this.surfaces.delete(pad)
+      binding.dispose()
     }
-    pad.addEventListener('pointerup', release, { signal })
-    pad.addEventListener('pointercancel', release, { signal })
-    pad.addEventListener('lostpointercapture', release, { signal })
   }
 
   /**
@@ -279,6 +270,7 @@ export class Input {
 
   /** @brief 清空全部输入状态，防止失焦或切换场景时持续移动。 */
   clear(): void {
+    for (const surface of this.surfaces.values()) surface.cancel()
     this.repeat.clear()
     this.sources.clear()
     this.held.clear()
@@ -288,6 +280,8 @@ export class Input {
   /** @brief 解除所有键盘、触控及焦点监听，并清空状态。 */
   dispose(): void {
     this.listeners.abort()
+    for (const surface of this.surfaces.values()) surface.dispose()
+    this.surfaces.clear()
     this.keys.clear()
     this.clear()
   }
