@@ -1,6 +1,7 @@
 /** @file 从创作页选择标题画面、导出工程，实际点击标题、切换语言、存档并刷新。 */
 import assert from 'node:assert/strict'
 import { nextInputStep } from './input-step.mjs'
+import { downloadSave, portable } from './transfer-browser.mjs'
 import { importFile } from '../src/maker/files.ts'
 
 /** @brief 通过发布窗口修改三语副标题与动画，不修改剧本原语言，也不使用编辑器的游戏存档。 */
@@ -119,7 +120,17 @@ export async function playOpening(browser, html, d = importFile(html)) {
     await focus('keep')
     await keys('z', 'x')
     await map()
+    await p.click('[data-store=load]')
+    await focus('file/2')
+    await keys('ArrowDown', 'z')
+    await p.waitForSelector('#files[open]')
+    const doc = await downloadSave(p, 2)
+    assert.equal(doc.toString('utf8'), progress)
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('#files', { state: 'hidden' })
+    await focus('transfer')
     assert.equal(await read(slot + ':2'), progress)
+    await portable(browser, html, doc)
     assert.deepEqual(errors, [])
     console.log('PASS 离线封面、触摸目标、署名、音量、语言、跨页选档、刷新读档和重开取消')
   } finally {

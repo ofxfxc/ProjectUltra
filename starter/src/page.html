@@ -158,7 +158,8 @@
         line-height: 0;
         color: #99f7ff;
       }
-      #credits {
+      #credits,
+      #files {
         width: min(94vw, 680px);
         max-height: 88dvh;
         border: 3px solid white;
@@ -167,10 +168,12 @@
         color: #f4f2ff;
         overscroll-behavior: contain;
       }
-      #credits::backdrop {
+      #credits::backdrop,
+      #files::backdrop {
         background: #03020bd9;
       }
-      #credits form {
+      #credits form,
+      #files form {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -181,10 +184,72 @@
         border-bottom: 2px solid #433458;
         padding: 14px 0;
       }
-      #credits h2 {
+      #credits h2,
+      #files h2,
+      #files h3 {
         font: inherit;
         color: #ffda48;
         margin: 0;
+      }
+      #files {
+        width: min(94vw, 560px);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      #files h2,
+      #files h3,
+      #files button {
+        font:
+          18px UltraPixel,
+          monospace;
+      }
+      #files form {
+        z-index: 1;
+      }
+      #files h3 {
+        margin-top: 20px;
+      }
+      #files p {
+        color: #d6cde8;
+        margin: 10px 0;
+      }
+      #files #file-note {
+        color: #ffdf78;
+        white-space: pre-wrap;
+      }
+      #files #file-status {
+        color: #92edda;
+      }
+      #files #file-status.error {
+        color: #ff97a8;
+      }
+      #file-card {
+        margin-top: 12px;
+        background: #1c1730;
+        border-left: 4px solid #ffdf78;
+        padding: 4px 12px 16px;
+      }
+      #files button {
+        min-height: 42px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      #files form button {
+        min-height: 32px;
+      }
+      #file-card div,
+      #backups {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      #load-file {
+        color: #ffdc8b;
+      }
+      #migrate svg {
+        display: block;
       }
       #credits summary {
         cursor: pointer;
@@ -270,6 +335,14 @@
         </button>
         <h1 data-text="title"></h1>
         <nav>
+          <button id="migrate" aria-haspopup="dialog" aria-controls="files" hidden>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M1 3h5l2 2h7v3h-2V7H3v6h4v2H1zm9 5h2v4h2v-1h2v2h-2v1h-1v1H9v-1H8v-1H6v-2h2v1h2z"
+              />
+            </svg>
+          </button>
           <button id="home" hidden>
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path d="M1 2H15V4H1ZM1 7H15V9H1ZM1 12H15V14H1Z" fill="currentColor" />
@@ -315,6 +388,34 @@
         <summary data-text="aboutTerms"></summary>
         <pre id="terms" lang="en"><!-- NOTICES --></pre>
       </details>
+    </dialog>
+    <dialog id="files" aria-labelledby="file-heading">
+      <form method="dialog">
+        <h2 id="file-heading" data-text="files.name"></h2>
+        <button type="submit" data-text="aboutClose" autofocus></button>
+      </form>
+      <p id="file-status" role="status"></p>
+      <input hidden type="file" accept=".json,application/json" id="pick-save" />
+      <button id="choose-file" data-text="files.input"></button>
+      <section hidden id="file-card">
+        <p id="file-note"></p>
+        <p data-text="files.info" id="file-warning"></p>
+        <div>
+          <button
+            id="keep-game"
+            data-text="files.keep"
+            aria-describedby="file-note file-warning"
+          ></button>
+          <button
+            id="load-file"
+            data-text="files.confirm"
+            aria-describedby="file-note file-warning"
+          ></button>
+        </div>
+      </section>
+      <h3 data-text="files.backup"></h3>
+      <p data-text="files.about"></p>
+      <div id="backups"></div>
     </dialog>
     <output></output>
     <!-- SCRIPT -->

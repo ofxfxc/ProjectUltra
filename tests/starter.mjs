@@ -1,6 +1,7 @@
 /** @file 独立 HTML 的真实浏览器验收。除首次载入外，拒绝所有网络请求。 */
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { downloadSave } from './transfer-browser.mjs'
 import { nextInputStep } from './input-step.mjs'
 import { openChrome } from '../tools/chrome.mjs'
 
@@ -92,6 +93,12 @@ export async function playStarter(file, capture, resources = false, costumes = f
     await key('Escape')
     await page.waitForSelector('[data-key="pause"][aria-pressed="false"]')
     await page.locator('[data-store="save"]').click()
+    await page.click('#migrate')
+    assert.equal(await page.textContent('#file-heading'), 'Save files')
+    const fileBackup = await downloadSave(page, 0)
+    assert.equal(JSON.parse(fileBackup.toString('utf8')).world.room, 'pier')
+    await key('Escape')
+    await page.waitForSelector('[data-key="pause"][aria-pressed="false"]')
     await key('z')
     await stage('dialogue')
     await key('x')

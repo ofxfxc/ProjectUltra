@@ -15,6 +15,7 @@ export function mountTitle(
   profile: StoryProfile,
   language: HTMLSelectElement,
   change: () => void,
+  files: (live: boolean) => void,
 ) {
   const main = document.querySelector('main')!
   const home = document.querySelector<HTMLButtonElement>('#home')!
@@ -27,6 +28,7 @@ export function mountTitle(
       profile,
       mode,
       credits: () => about.click(),
+      transfer: () => files(mode !== 'start'),
       languages: Array.from(language.options, (o) => ({ id: o.value, label: o.label })),
       language: (id) => {
         language.value = id

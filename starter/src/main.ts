@@ -1,4 +1,5 @@
 /** @file 浏览器宿主。这里只处理输入、绘制和浏览器存储。 */
+import { mountFiles } from './transfer.ts'
 import { mountTitle } from './front.ts'
 import {
   Player,
@@ -35,6 +36,7 @@ function mount(player: Player) {
   let hide = 0
 
   const credits = mountCredits(player)
+  const files = mountFiles(player, !opening)
   function localize() {
     tr.use(language.value)
     notice.textContent = ''
@@ -47,6 +49,7 @@ function mount(player: Player) {
     home.title = tr.t('title.home')
     home.setAttribute('aria-label', home.title)
     credits()
+    files.update()
     language.blur()
   }
   language.onchange = localize
@@ -61,7 +64,7 @@ function mount(player: Player) {
   for (const button of document.querySelectorAll<HTMLElement>('[data-key]'))
     player.input.bindButton(button, button.dataset.key!)
   const update =
-    opening && profile ? mountTitle(player, opening, profile, language, localize) : undefined
+    opening && profile ? mountTitle(player, opening, profile, language, localize, files.open) : undefined
   if (!update)
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-store]')) {
       button.onclick = () => {
