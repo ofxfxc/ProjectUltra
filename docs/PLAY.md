@@ -71,6 +71,8 @@ function setup(player: Player) {
 
 在消息中使用 `{bind:key.ok=Z}`、`{bind:key.back=X}`、`{bind:key.menu=C}` 或其他 `keyActions` 名称。等号后是缺省文字。示例中键盘会显示 J，切到手柄时显示面键右方的 A，触控仍然对应屏幕上的 Z。临时接管会让标签跟随真实可用的键。用 `controls.label('throw')` 查询自定义动作。静态预览保留缺省文字。逐字对白已经开始后不会因切换设备重播。
 
+移动提示可以写成 `{bind:key.move=方向键}移动，擦过弹幕积累 TP`。键盘使用等号后的缺省文字。点画面或使用触控区后，提示随十字键和摇杆切换。使用手柄时会显示手柄可用的方向控制。翻译包可用 `controls.move.dpad`、`controls.move.joystick` 和 `controls.move.gamepad` 定义句中的称呼。自制触控菜单直接选中某个对象时，可调用 `player.input.useDevice('touch')` 更新提示，不会额外发送一次确认。
+
 ### 在自己的页面使用十字键和摇杆
 
 用模板或一幕剧场导出时已经包含样式和脚本。自制网页可引入 `project-ultra/player/touch.css`，在外层指定 `--unit: 48px` 控制单个方向的大小。参考[模板](../starter/src/page.html)把 up、left、right、down 四个 `data-key` 按钮放在 `data-move-pad` 容器内，其他动作放在外面。布局由玩家的 `controls.touch` 决定。

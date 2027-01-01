@@ -2,7 +2,7 @@
   "format": "ultra.tour/1",
   "locale": "zh-CN",
   "title": "少了一寸的影子 · 第三把伞",
-  "sha256": "dc567425c6954b1d94a6117fe5658d54b3cd9cd14a994b1a6edfde67f2f678bf",
+  "sha256": "213d1f20ebf620cebfd8bd988278bb4aa3f76c09cac0a250f7d3bedda7f5bad0",
   "steps": [
     {"frames":183,"expect":{"focus":"new","activity":"title"},"chapter":"那一把伞","shot":"少了一寸的影子","note":"作品 1.2.0。游戏从无本地进度的标题画面开始。"},
     {"keys":["Z"]},

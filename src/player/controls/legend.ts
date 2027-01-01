@@ -89,14 +89,18 @@ export function buttonLabel(index?: number, faces: FaceLabels = 'ABXY'): string 
 export class PlayerControls {
   readonly input: Input
   private readonly scope = new Lifetime('player:controls')
+  private readonly i18n: I18n
   private readonly write: (values: TextFields) => void
   private cancel?: () => void
   private current = controlScheme()
   private seen = -1
+  private translated = -1
 
   constructor(input: Input, i18n: I18n) {
     this.input = input
+    this.i18n = i18n
     this.write = i18n.bindFields(this.scope, -100)
+    i18n.onLanguage(this.scope, () => this.refresh())
     this.refresh()
   }
 
@@ -122,7 +126,7 @@ export class PlayerControls {
       this.cancel?.()
       this.cancel = off
     }
-    if (next.faces !== this.current.faces) this.seen = -1
+    if (next.faces !== this.current.faces || next.touch !== this.current.touch) this.seen = -1
     this.current = next
     this.refresh()
   }
@@ -137,11 +141,24 @@ export class PlayerControls {
 
   /** @brief Player 在逻辑步及绘制前自动刷新。单独使用时应在轮询输入后调用。 */
   refresh() {
-    if (this.scope.disposed || this.input.bindingVersion === this.seen) return
+    if (this.scope.disposed) return
+    const { input, i18n } = this
+    if (
+      input.bindingVersion === this.seen &&
+      (input.device === 'keyboard' || i18n.version === this.translated)
+    )
+      return
     const fields: Record<string, string> = {}
     for (const key of keyActions) fields['key.' + key] = this.label(key)
+    // 键盘提示沿用原句的缺省词。方向区名称可以随翻译插件切换，损坏的词条不应影响其他键位。
+    if (input.device !== 'keyboard') {
+      const id = 'controls.move.' + (input.device === 'touch' ? this.touch : 'gamepad')
+      const word = i18n.t(id)
+      if (word !== id && word.trim() && !/[{}\r\n]/.test(word)) fields['key.move'] = word
+    }
     this.write(fields)
-    this.seen = this.input.bindingVersion
+    this.seen = input.bindingVersion
+    this.translated = i18n.version
   }
 
   /** @brief 仅移除自己的输入层与文本层。 */

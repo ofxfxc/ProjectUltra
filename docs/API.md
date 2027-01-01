@@ -9592,6 +9592,7 @@ export class Input {
   lock(): () => void;
   bindKey(code: string, action: string | null): () => void;
   bindControls(bindings: InputBindings, priority?: number): () => void;
+  useDevice(device: InputDevice): void;
   get bindingVersion(): number;
   get device(): InputDevice;
   keyFor(action: string): string | undefined;
@@ -9644,13 +9645,19 @@ export class Input {
 
 玩家偏好可放在负优先级。已按住的位置切换动作后，需松开再按。无效映射不会部分应用。
 
+#### `useDevice`
+
+让界面跟随最近操作的设备。用于直接点击场景、选择器等没有对应动作的输入。
+
+- 参数 `device`　真实的输入来源。不产生按键，不改变原有的按住、连发、松开状态。
+
 #### `bindingVersion`
 
 用于设备提示缓存。输入来源切换或键位层更新时递增，长按与脚本输入不刷新。
 
 #### `device`
 
-最近一次成功按下动作的设备。长按、松开和连接新设备不改变提示。
+最近一次发出动作或被宿主选中的设备。长按、松开和连接新设备不改变提示。
 
 #### `keyFor`
 
@@ -22623,6 +22630,9 @@ export const playerMessages: {
         "controls.touch": string;
         "controls.dpad": string;
         "controls.joystick": string;
+        "controls.move.dpad": string;
+        "controls.move.joystick": string;
+        "controls.move.gamepad": string;
         "controls.touchHint": string;
         "controls.faces": string;
         "controls.faceHint": string;
@@ -22900,6 +22910,9 @@ export const playerMessages: {
         "controls.touch": string;
         "controls.dpad": string;
         "controls.joystick": string;
+        "controls.move.dpad": string;
+        "controls.move.joystick": string;
+        "controls.move.gamepad": string;
         "controls.touchHint": string;
         "controls.faces": string;
         "controls.faceHint": string;
@@ -23177,6 +23190,9 @@ export const playerMessages: {
         "controls.touch": string;
         "controls.dpad": string;
         "controls.joystick": string;
+        "controls.move.dpad": string;
+        "controls.move.joystick": string;
+        "controls.move.gamepad": string;
         "controls.touchHint": string;
         "controls.faces": string;
         "controls.faceHint": string;

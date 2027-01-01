@@ -610,6 +610,7 @@ export class Player {
       'pointerdown',
       (e) => {
         if (this.suspended) return
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') this.input.useDevice('touch')
         unlock()
         if (this.paused) {
           if (this.pauseOverlay || this.halted) this.pause(false)

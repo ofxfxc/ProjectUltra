@@ -133,6 +133,7 @@ export function bindTouchChoice(
   select.addEventListener(
     'change',
     () => {
+      player.input.useDevice('touch')
       set(select.value)
       try {
         localStorage.setItem(storageKey, controls.touch)

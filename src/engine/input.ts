@@ -94,7 +94,7 @@ export class Input {
   private hold(source: string, action: string, device?: InputDevice) {
     if (this.blocked || this.sources.get(source) === action) return
     this.release(source)
-    if (device) this.mark(device)
+    if (device) this.useDevice(device)
     this.sources.set(source, action)
     if (!this.held.has(action)) this.pressed.add(action)
     this.held.add(action)
@@ -149,7 +149,14 @@ export class Input {
     return this.bindings.install(bindings, priority)
   }
 
-  private mark(device: InputDevice) {
+  /**
+   * @brief 让界面跟随最近操作的设备。用于直接点击场景、选择器等没有对应动作的输入。
+   * @param device 真实的输入来源。不产生按键，不改变原有的按住、连发、松开状态。
+   */
+  useDevice(device: InputDevice) {
+    if (this.listeners.signal.aborted) return
+    if (device !== 'keyboard' && device !== 'touch' && device !== 'gamepad')
+      throw TypeError('未知的输入设备')
     if (device === this.lastDevice) return
     this.lastDevice = device
     this.deviceChanges++
@@ -160,7 +167,7 @@ export class Input {
     return this.bindings.version + this.deviceChanges
   }
 
-  /** @brief 最近一次成功按下动作的设备。长按、松开和连接新设备不改变提示。 */
+  /** @brief 最近一次发出动作或被宿主选中的设备。长按、松开和连接新设备不改变提示。 */
   get device(): InputDevice {
     return this.lastDevice
   }
@@ -290,7 +297,7 @@ export class Input {
    */
   tap(action: string, device?: InputDevice): void {
     if (this.blocked) return
-    if (device) this.mark(device)
+    if (device) this.useDevice(device)
     this.pressed.add(action)
     this.onGesture()
   }
