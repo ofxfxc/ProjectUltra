@@ -2,7 +2,11 @@
 
 [简体中文](../README.md) · [日本語](QUICKSTART.ja.md) · [Downloads](https://github.com/ofxfxc/ProjectUltra/releases) · [API](API.md)
 
-Build a DELTARUNE-style fan RPG in TypeScript. The engine combines party commands and real-time bullet dodging with maps, branching dialogue, cutscenes and persistent encounters. The included game, *Borrowed Tomorrow*, tells an original story in two short chapters. Each build runs from a single HTML file with an embedded font, artwork, sound effects and music.
+**ProjectUltra is an open-source TypeScript engine and visual editor for pixel RPGs.** Build a DELTARUNE-style fan game or an original adventure. Connect choices on the map to party commands, real-time bullet patterns and the people who return after a fight. Export a single HTML file with artwork, fonts and sound for offline play.
+
+[Play *A Stitch Short*](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [Edit a story](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [Get the TypeScript project](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) · [MIT license](../LICENSE)
+
+**On a phone** the D-pad stays in a cross in both orientations. To use a joystick, open **Settings → Touch movement**. During an editor playtest or in games without a title screen, use the selector above C, X and Z. Drag to move, lift to stop and use a second finger for actions.
 
 [Download the offline creator kit](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-CreatorKit.zip). Extract the whole folder, open `index.html` and choose English. The launcher includes standalone stories, a map, character and battle editor, an asset library and ten editable sample games with TypeScript source. In the manual, press `/` to find an API, event or code file. Open **Guides** to change the interface language. Try searching for “state machines” or “camera” with `/`. The menu and search stay in English as you follow links. Most technical articles are in Chinese.
 

@@ -1,16 +1,28 @@
 # ProjectUltra
 
+**ProjectUltra 是一套开源的 TypeScript 像素 RPG 引擎，附带可视化编辑器「一幕剧场」。** 你可以用它制作《三角符文》风格的同人游戏或原创故事，把地图探索、分支对白、小队回合战和实时躲弹放进同一个世界。
+
+在示例《少了一寸的影子》里，听完店主的故事，你就能用红线做一枚活扣。戴上它，断桥会接好。过桥前摘下它，桥还在，但战斗中少了一种选择。你可以打开工程，看看商店、地图和战斗怎样记住同一个决定。
+
 [English](docs/QUICKSTART.en.md) · [日本語](docs/QUICKSTART.ja.md) · [下载发行版](https://github.com/ofxfxc/ProjectUltra/releases) · [参与开发](CONTRIBUTING.md) · [操作与路线](docs/PLAY.md) · [一幕剧场](docs/MAKER.md) · [平台接入](docs/HOSTED.md) · [创作手册](docs/AUTHORING.md) · [API](docs/API.md)
 
-用 TypeScript 制作《三角符文》风格的同人 RPG。一个项目可以同时包含可探索的地图、角色对白、分支过场、小队回合战和实时弹幕。编译后只要分发一份 HTML，玩家就能离线游玩。
+## 从这里开始
+
+| 想做什么 | 第一步 |
+| --- | --- |
+| [先玩一局](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) | 下载 HTML，用浏览器打开。游戏自带画面、字体和声音，可以离线玩。 |
+| [用编辑器做游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) | 打开「一幕剧场」，选一个示例，改一句对白，点「从头试玩」。满意后导出单页游戏。 |
+| [用 TypeScript 扩展](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) | 解压示例工程，从[创作手册](docs/AUTHORING.md)入手，给角色加[事件](docs/EVENTS.md)，为战斗写[插件](docs/PLUGINS.md)。 |
+
+[完整离线套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-CreatorKit.zip)包含编辑器、示例工程和可搜索的手册。引擎使用 [MIT 许可](LICENSE)，是独立的非官方创作工具。
+
+**[手机操作图示](docs/OPENING.md#在手机上测试自己的游戏)**　默认左侧十字键，右侧 **Z** 确认、**X** 返回、**C** 菜单。可在「设置 → 触屏方向」切换为摇杆。编辑器试玩和直接进入场景的作品，在右侧按钮上方切换。横屏和竖屏保留同一种操作方式。
 
 ## 试玩《少了一寸的影子》
 
 [![海湾上空的弯月，一寸在码头撑着红伞。红心选中了新的旅程](docs/images/stitch-title.png)](docs/STITCH.md)
 
 影子来做一把伞。茸师傅问她，影子也怕晒吗。她说，今天想去太阳底下站一站。
-
-**[下载单页游戏](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [打开创作页](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [独立 TypeScript 工程](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) · [完整离线套件](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-CreatorKit.zip)**
 
 选择「新的旅程」，按 **Z**。方向键移动，**Z** 交谈，**X** 返回，**C** 打开菜单，**V** 切换平面和透视镜头。可在「设置 → 操作设置」修改键盘和手柄，交互提示随当前设备切换。先跟右边撑伞的一寸说话，捡起左下角的红线。到柜台听完「少的一寸」，加工一枚活扣，给栎戴上。也可以径直上楼，自己想办法过桥。
 

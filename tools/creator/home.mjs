@@ -95,7 +95,13 @@ export async function home(version, api, events) {
 <title>ProjectUltra · ${version}</title><style>${css}</style></head><body>
 <header><div class="logo"><svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#80e7d3" d="M7 0h2v4h2v2h2v1h3v2h-3v1h-2v2H9v4H7v-4H5v-2H3V9H0V7h3V6h2V4h2z"/><path fill="#fff6c6" d="M7 4h2v3h3v2H9v3H7V9H4V7h3z"/></svg>ProjectUltra</div>
 <div class="ver">v${version}</div><select aria-label="语言 · Language · 言語" id="lang"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select></header>
-<main><div class="deck"><a class="cover" data-localize href="Play/Tidefold.html">
+<main>
+<p class="intro">${i(
+    'ProjectUltra 是开源的 TypeScript 像素 RPG 引擎。先玩一段故事，再用「一幕剧场」改写地图、对白和战斗，导出离线单页游戏。',
+    'ProjectUltra is an open-source TypeScript RPG engine. Play a story, edit its maps, dialogue and battles in Pocket Stage, then export a single offline HTML file.',
+    'ProjectUltra はオープンソースの TypeScript 製 RPG エンジンです。短編を遊んだら、「ひと幕シアター」でマップや会話、戦闘を編集して、オフラインで遊べる HTML ファイルに書き出せます。',
+  )}</p>
+<div class="deck"><a class="cover" data-localize href="Play/Tidefold.html">
 <img src="Engine/docs/images/tidefold.png" alt="">
 <div class="label">${i('末班邮船', 'LAST MAIL BOAT', '最後の郵便船')}</div>
 <h1>${i('折潮岬', 'Tidefold', '潮折り岬')}</h1>

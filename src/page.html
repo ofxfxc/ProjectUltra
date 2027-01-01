@@ -4,6 +4,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="ProjectUltra 是开源 TypeScript 像素 RPG 引擎与可视化编辑器。制作分支剧情、小队回合战和实时弹幕，支持插件与多语言，可导出离线单页游戏。"
+    />
     <title>ULTRA_PAGE_TITLE</title>
     <link
       rel="icon"
@@ -539,6 +543,20 @@
         color: #ffc479;
         font-size: 14px;
       }
+      #project-info {
+        border-top: 1px solid #413252;
+        padding-top: 12px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #e2dcf2;
+      }
+      #project-info p {
+        margin: 8px 0 0;
+      }
+      #project-info summary {
+        color: #91e7da;
+        cursor: pointer;
+      }
       #options {
         color: #ccb3ee;
       }
@@ -778,6 +796,11 @@
         </section>
         <input type="file" id="file" accept=".json,application/json" hidden />
         <output id="result">战斗中保存会记录战前的进度。</output>
+        <details id="project-info">
+          <summary data-i18n="site.about">关于 ProjectUltra</summary>
+          <p data-i18n="site.intro"></p>
+          <p data-i18n="site.touchHelp"></p>
+        </details>
       </form>
     </dialog>
     <!-- PANEL -->

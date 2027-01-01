@@ -2,7 +2,11 @@
 
 [简体中文](../README.md) · [English](QUICKSTART.en.md) · [ダウンロード](https://github.com/ofxfxc/ProjectUltra/releases) · [API 一覧](API.md)
 
-ProjectUltra は、TypeScript で『DELTARUNE』風のファンゲームを作るための非公式エンジンです。フィールドの探索、仲間との会話、ターン制のコマンド選択、リアルタイムの弾幕を一つの作品にまとめられます。サンプル『借りものの明日』は全二章のオリジナル作品です。
+**ProjectUltra は、ドット絵の RPG を作るためのオープンソースの TypeScript エンジンです。** ビジュアルエディターを使って、『DELTARUNE』風のファンゲームやオリジナル作品を作れます。街での会話によって、仲間のコマンドや敵の弾幕、戦いの後に出会う人を変えられます。画像やフォント、音声も含め、オフラインで遊べる HTML ファイルをひとつ書き出せます。
+
+[短編を遊ぶ](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.html) · [エディターを使う](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-maker.html) · [TypeScript プロジェクト](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-AStitchShort.zip) · [MIT ライセンス](../LICENSE)
+
+**スマートフォンでは**、縦画面でも横画面でも初期設定は十字キーです。「せってい → タッチ移動」でスティックに切り替えられます。エディターの試遊中やタイトル画面のない作品では、C・X・Z ボタンの上で選べます。片手で移動しながら、もう片方の手で操作できます。
 
 [オフライン制作キット](https://github.com/ofxfxc/ProjectUltra/releases/download/v0.20.1/ProjectUltra-v0.20.1-CreatorKit.zip)をすべて展開し、`index.html` を開いて右上で日本語を選びます。短編、マップ・キャラ・バトルの制作ツール、素材の一覧、編集できる短編10本の TypeScript プロジェクトが入っています。マニュアルでは `/` キーでイベント、API、ファイルを検索できます。目次で表示言語を選べます。`/` キーを押して「カメラ ３Ｄ」や「効用 AI」で検索してみてください。リンク先でも目次や検索欄は日本語で表示されます。技術資料の本文は主に中国語です。
 

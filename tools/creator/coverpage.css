@@ -77,6 +77,12 @@ select:focus-visible {
   outline: 3px solid #ffcd66;
   outline-offset: 3px;
 }
+.intro {
+  margin: 0 0 22px;
+  color: #ced6ec;
+  font-size: 15px;
+  line-height: 1.7;
+}
 .deck {
   display: grid;
   grid-template-columns: minmax(0, 1.84fr) minmax(365px, 1fr);
