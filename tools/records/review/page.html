@@ -65,6 +65,17 @@
           <span id="privacy" data-t="privacy"></span>
         </div>
       </section>
+      <section class="local">
+        <div class="local-choices">
+          <button id="pick-folder" data-t="pickFolder"></button>
+          <input type="file" id="folder" webkitdirectory multiple hidden />
+          <button id="pick-draft" data-t="pickDraft" hidden></button>
+          <input type="file" id="draft-file" accept=".json,application/json" hidden />
+          <button id="remove-scan" data-t="removeScan" hidden></button>
+          <strong id="local-count" aria-live="polite"></strong>
+        </div>
+        <p data-t="privateScan"></p>
+      </section>
       <div id="message" role="status" aria-live="polite"></div>
       <section id="browser">
         <div class="list pane">
@@ -106,6 +117,7 @@
               <input type="file" id="source-file" hidden />
               <button type="button" id="check" data-t="check"></button>
             </div>
+            <div id="fingerprints" hidden></div>
             <div id="data"></div>
             <div id="proofBox">
               <span class="kicker" data-t="proof"></span>

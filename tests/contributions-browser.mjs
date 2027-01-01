@@ -1,8 +1,8 @@
 /** @file 贡献核对页在断网浏览器中比对实际源文件，更新、回退和换版。 */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile, writeFile, mkdtemp, rm, mkdir } from 'node:fs/promises'
+import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { gather } from '../tools/records/files.mjs'
@@ -73,6 +73,29 @@ export async function contributionsBrowser(browser) {
     assert.equal(await text('name'), data.files[14].path)
     await click('prev')
     const source = await readFile(data.files[0].path)
+    const project = await mkdtemp(join(tmpdir(), 'ultra-folder-'))
+    try {
+      for (const [index, item] of data.files.slice(0, 2).entries()) {
+        const dst = join(project, item.path)
+        await mkdir(dirname(dst), { recursive: true })
+        await writeFile(dst, index === 0 ? source : 'modified')
+      }
+      await p.setInputFiles('#folder', project)
+      await wait(() => document.getElementById('local-count').textContent.includes('本机一致 1'))
+      await select('filter', 'localChanged')
+      assert.equal(await text('name'), data.files[1].path)
+      assert.equal(await text('count'), '1 / ' + data.files.length)
+      await select('filter', 'localMissing')
+      assert.equal(await text('count'), data.files.length - 2 + ' / ' + data.files.length)
+      await click('remove-scan')
+      assert.equal(await text('local-count'), '')
+      assert.equal(await val('filter'), 'all')
+      await select('group', 'engine')
+      await select('group', 'all')
+      assert.equal(await text('name'), data.files[0].path)
+    } finally {
+      await rm(project, { recursive: true, force: true })
+    }
     const input = (id, buffer) =>
       p.setInputFiles('#' + id, { name: 'private-name.txt', buffer, mimeType: 'text/plain' })
     await input('source-file', source)

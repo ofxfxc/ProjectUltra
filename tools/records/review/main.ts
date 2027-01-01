@@ -2,6 +2,8 @@
 import type { Catalogue, Item } from './catalogue.ts'
 import { button, confirmChange, el, fingerprint, input, select, snapshot, matchesSource } from './dom.ts'
 import { save, table } from './export.ts'
+import { draftFile } from '../game/parts.ts'
+import { relativeFiles, verifyLocal, type Verification } from './local.ts'
 import { matching, today } from './filter.ts'
 import { mountForm, proof, readForm } from './form.ts'
 import { terms, words } from './language.ts'
@@ -54,7 +56,7 @@ function page(index: number) {
 }
 function query(preserve = true) {
   filter.day = today()
-  state.list = matching(c, state.notes, filter, state.compare)
+  state.list = matching(c, state.notes, filter, state.compare, state.local)
   const pos = state.item && preserve ? state.list.indexOf(state.item) : -1
   if (pos === -1) state.item = state.list[0]
   state.page = Math.max(0, Math.floor(pos / limit))
@@ -169,6 +171,48 @@ button('undo').onclick = () => {
   query()
   message('updated')
 }
+function useCheck(local?: Verification) {
+  state.local = local
+  translate(state)
+  filter.mode = select('filter').value
+  query()
+  message()
+}
+const folder = input('folder')
+const draft = input('draft-file')
+button('pick-folder').onclick = () => {
+  if (allowed()) folder.click()
+}
+button('pick-draft').onclick = () => {
+  if (allowed()) draft.click()
+}
+button('remove-scan').onclick = () => {
+  if (allowed()) useCheck()
+}
+for (const pick of [folder, draft])
+  pick.onchange = () => {
+    const files = pick.files
+    if (!files?.length || !allowed()) {
+      pick.value = ''
+      return
+    }
+    void act(async () => {
+      try {
+        const list = pick === folder ? relativeFiles(files) : [{ path: draftFile, data: files[0] }]
+        message('wait')
+        const result = await verifyLocal(c, list, pick === draft, (i, n) => {
+          el('message').textContent = state.t('wait') + '  ' + i + '/' + n
+        })
+        useCheck(result)
+      } catch (e) {
+        useCheck()
+        throw e
+      } finally {
+        pick.value = ''
+      }
+    })
+  }
+
 const source = input('source-file')
 button('check').onclick = () => source.click()
 source.onchange = () => {

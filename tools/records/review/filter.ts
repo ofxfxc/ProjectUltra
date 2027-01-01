@@ -1,5 +1,6 @@
 /** @file 按来源、取样和复核状态筛选。日期使用本地日历，不发送到第三方服务。 */
 import { gameArea } from '../game/parts.ts'
+import { outcomes, type Verification } from './local.ts'
 import type { Catalogue, Item } from './catalogue.ts'
 import { due, empty, type Notes, type ImportSummary } from './sheet.ts'
 
@@ -24,25 +25,40 @@ export function today() {
     .map((n) => String(n).padStart(2, '0'))
     .join('-')
 }
-export function matching(c: Catalogue, notes: Notes, query: Filter, comparison?: ImportSummary): Item[] {
+export function matching(
+  c: Catalogue,
+  notes: Notes,
+  query: Filter,
+  comparison?: ImportSummary,
+  local?: Verification,
+): Item[] {
   const phrase = query.search.trim().toLowerCase()
   return c.files.filter((item) => {
     const note = notes.get(item.path) ?? empty
-    if (query.group !== 'all' && groupOf(item) !== query.group) return false
-    if (
-      phrase &&
-      ![
-        item.path,
-        item.sha256,
-        note.owner,
-        note.evidence,
-        note.contribution,
-        note.proof,
-        note.rights,
-        note.limits,
-      ].some((s) => s.toLowerCase().includes(phrase))
-    )
-      return false
+    const scan = local?.get(item.path)
+    function matchesGroup() {
+      return query.group === 'all' || groupOf(item) === query.group
+    }
+    function matchesText() {
+      return (
+        !phrase ||
+        [
+          item.path,
+          item.sha256,
+          note.owner,
+          note.evidence,
+          note.contribution,
+          note.proof,
+          note.rights,
+          note.limits,
+          scan?.preview?.name,
+          ...Object.values(scan?.preview?.titles ?? {}),
+          scan?.preview?.credit,
+        ].some((s) => s?.toLowerCase().includes(phrase))
+      )
+    }
+    if (!matchesGroup() || !matchesText()) return false
+    if (outcomes.some((k) => k === query.mode)) return scan?.state === query.mode
     switch (query.mode) {
       case 'all':
         return true

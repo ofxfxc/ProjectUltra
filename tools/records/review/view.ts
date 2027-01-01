@@ -1,4 +1,6 @@
 /** @file 呈现目录、摘要和页码。限制单次插入的 DOM 节点数量。 */
+import { showLocal } from './preview.ts'
+import { localTitle, outcomes, type Verification } from './local.ts'
 import type { Catalogue, Item } from './catalogue.ts'
 import { el, node, input, button, choices } from './dom.ts'
 import { totals, groupOf } from './filter.ts'
@@ -10,6 +12,7 @@ export interface View {
   c: Catalogue
   list: Item[]
   item?: Item
+  local?: Verification
   notes: Notes
   compare?: ImportSummary
   page: number
@@ -27,6 +30,7 @@ export function translate(s: View) {
     const key = e.dataset.t!
     e.textContent = t(game && ['purpose', 'step1', 'list'].includes(key) ? 'game_' + key : key)
   }
+  button('pick-draft').hidden = !game
   document.title = t('title') + ' · ' + c.title
   el('product').textContent = c.title
   el('intro').textContent = t(c.scope) + '    /    ' + c.version
@@ -46,6 +50,7 @@ export function translate(s: View) {
     [
       'all',
       ...(game ? ['comparedSame', 'comparedChanged', 'comparedAdded'] : ['sampled']),
+      ...(s.local ? outcomes : []),
       'remaining',
       ...states,
       'due',
@@ -101,11 +106,15 @@ export function paint(s: View, day: string, open: (x: Item) => void, keep = fals
     b.setAttribute('aria-pressed', String(item === file))
     const name = node('span')
     const tokens = file.path.split('/')
-    name.append(node('strong', tokens.pop()))
+    const label = tokens.pop()!
+    const verification = s.local?.get(file.path)
+    const heading = localTitle(verification, document.documentElement.lang)
+    name.append(node('strong', heading ? heading + '  ·  ' + label : label))
     const folder = tokens.join('/') || '·'
     name.append(
       node('small', folder + (file.pages.length ? '  ·  ' + t('pages') + ' ' + file.pages[0] : '')),
     )
+    if (verification) name.append(node('small', t(verification.state)))
     const warn = due(note, day)
     const status = node(
       'span',
@@ -126,6 +135,7 @@ export function paint(s: View, day: string, open: (x: Item) => void, keep = fals
     keep,
     item ? s.compare?.kinds.get(item.path) : undefined,
   )
+  showLocal(s.local, item, t)
   summary(s, day)
   actions(s)
 }

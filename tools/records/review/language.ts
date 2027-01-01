@@ -2,6 +2,34 @@
 export const languages = ['zh-CN', 'en', 'ja'] as const
 export type Language = (typeof languages)[number]
 export const terms = {
+  pickFolder: ['比对工程目录', 'Check project folder', 'フォルダを照合'],
+  pickDraft: ['比对整份剧本', 'Check draft.json', '作品全体を照合'],
+  removeScan: ['清除比对', 'Clear checks', '照合結果を消去'],
+  privateScan: [
+    '只读清单中的项目。选择解压后的根目录。浏览器可能提示上传，页面只在本机比对，不发送文件。结果不写入贡献记录。',
+    'Select the extracted root. Only listed files are read locally. Your browser may mention an upload. Nothing is sent. Checks are kept separate from your notes.',
+    '展開したルートフォルダを選択してください。アップロードと表示されても、対象ファイルを手元で照合するだけです。外部に送信せず、結果は寄与記録に保存しません。',
+  ],
+  localOk: ['本机一致', 'Local match', '手元と一致'],
+  localChanged: ['本机不同', 'Local difference', '手元と異なる'],
+  localMissing: ['本机缺项', 'Local absence', '手元にない'],
+  localError: ['无法比对', 'Unreadable', '照合不可'],
+  invalidPixels: [
+    '无法预览图像，请另查格式。',
+    'Cannot preview these pixels. Check the format.',
+    '画像形式を確認してください。',
+  ],
+  creditLine: ['原署名', 'Original credit', '元のクレジット'],
+  wrongFolder: [
+    '请选择解压后包含 package.json 的工程根目录，至多 2 万个文件。',
+    'Choose the extracted root containing package.json, up to 20,000 files.',
+    'package.json がある展開済みルートを選んでください。上限は 2 万ファイルです。',
+  ],
+  largeFolder: [
+    '本地比对上限为 512 MiB。',
+    'Local checks are limited to 512 MiB.',
+    '照合は 512 MiB までです。',
+  ],
   check: ['比对本机源文件', 'Check a local source file', 'ローカルのソースを照合'],
   checkDraft: [
     '从 draft.json 比对此项',

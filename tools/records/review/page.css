@@ -478,6 +478,66 @@ dialog p {
   padding: 12px;
   background: #f1f6f3;
 }
+.local {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 0 0 14px;
+  background: #fff;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.local-choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.local-choices button {
+  padding: 6px 12px;
+  height: auto;
+  font-weight: 700;
+  color: var(--green);
+  border-color: #9ab6af;
+}
+.local p {
+  margin-top: 7px;
+}
+#local-count {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#fingerprints {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 0.93rem;
+  padding: 10px 14px;
+  background: var(--tint);
+  color: var(--green);
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+}
+#fingerprints strong {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+#fingerprints.notice {
+  background: #fff0e1;
+  color: #874115;
+}
+#fingerprints canvas {
+  display: block;
+  image-rendering: pixelated;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 250px;
+  object-fit: contain;
+  justify-self: center;
+  background: #272a3e;
+}
 [hidden] {
   display: none !important;
 }

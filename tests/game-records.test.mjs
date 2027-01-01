@@ -9,6 +9,7 @@ import { compareGames, gameSnapshot } from '../tools/records/game/scan.mjs'
 import { gameParts } from '../tools/records/game/parts.ts'
 import { reviewPage } from '../tools/records/review/build.mjs'
 import { catalogue } from '../tools/records/review/catalogue.ts'
+import { verifyLocal, relativeFiles } from '../tools/records/review/local.ts'
 import { matchesSource } from '../tools/records/review/dom.ts'
 import { matching } from '../tools/records/review/filter.ts'
 import { table } from '../tools/records/review/export.ts'
@@ -171,3 +172,76 @@ test(
     await assert.rejects(gameSnapshot(link), /真实目录/)
   },
 )
+
+test('directory check reads exact keys, ignores other files and distinguishes missing and changed', async (t) => {
+  const book = catalogue(await compareGames(...(await pair(t))))
+  const main = { path: 'src/main.ts', data: new Blob(['// common\r\nexport {}\r\n']) }
+  const checked = await verifyLocal(book, [
+    main,
+    { path: 'other/src/bonus.ts', data: new Blob(['// a hand-written scene']) },
+    { path: 'src/extra.ts', data: new Blob(['third']) },
+    { path: 'src/draft.json', data: new Blob(['broken']) },
+    {
+      path: '.env',
+      get data() {
+        throw Error('unlisted')
+      },
+    },
+  ])
+  assert.equal(checked.get('src/main.ts').state, 'localOk')
+  assert.equal(checked.get('src/extra.ts').state, 'localChanged')
+  assert.equal(checked.get('src/bonus.ts').state, 'localMissing')
+  assert.equal(checked.get('src/draft.json').state, 'localChanged')
+  assert.equal(checked.get('src/draft.json#/lines/en').state, 'localError')
+  assert.equal(checked.size, book.files.length)
+  await assert.rejects(verifyLocal(book, [main, main]), /wrongFolder/)
+  await assert.rejects(
+    verifyLocal(book, [{ path: 'other/src/main.ts', data: main.data }]),
+    /wrongFolder/,
+  )
+  await assert.rejects(
+    verifyLocal(book, [{ path: main.path, data: { size: 513 * 1024 * 1024 } }]),
+    /largeFolder/,
+  )
+  const path = (webkitRelativePath) => ({ webkitRelativePath })
+  assert.equal(relativeFiles([path('Local/src/file.ts')])[0].path, 'src/file.ts')
+  assert.throws(() => relativeFiles([path('A/one.ts'), path('B/two.ts')]), /wrongFolder/)
+  assert.throws(() => relativeFiles([path('A/../file.ts')]), /wrongFolder/)
+})
+
+test('draft verification keeps names, author credit and pixel previews local to matching components', async (t) => {
+  const [game, other] = await pair(t)
+  const draft = source('first')
+  draft.art.sources[0] = {
+    name: 'Lead sprite',
+    asset: { format: 'ultra.sprite/1', pixels: 'tiny', credit: 'Team / local only' },
+  }
+  await writeFile(join(game, 'src/draft.json'), JSON.stringify(draft))
+  const book = catalogue(await compareGames(game, other))
+  const key = 'src/draft.json#/art/sources/0'
+  const verify = () =>
+    verifyLocal(
+      book,
+      [{ path: 'src/draft.json', data: new Blob([JSON.stringify(draft, null, 2)]) }],
+      true,
+    )
+  const found = await verify()
+  assert.equal(found.get('src/draft.json').state, 'localChanged')
+  assert.ok(!found.has('src/main.ts'))
+  assert.deepEqual(found.get(key), {
+    state: 'localOk',
+    preview: { name: 'Lead sprite', pixels: 'tiny', credit: 'Team / local only' },
+  })
+  const query = { group: 'illustrations', mode: 'localOk', search: 'sprite', day: '2027-01-01' }
+  assert.deepEqual(
+    matching(book, new Map(), query, undefined, found).map((r) => r.path),
+    [key],
+  )
+  for (const text of [toSheet(book, new Map()), table(book, new Map(), words('en'))])
+    for (const secret of ['Lead sprite', 'local only', 'localOk']) assert.ok(!text.includes(secret))
+  draft.art.sources.shift()
+  const changed = await verify()
+  assert.deepEqual(changed.get(key), { state: 'localChanged' })
+  assert.equal(changed.get('src/draft.json#/art/sources/1').state, 'localMissing')
+  assert.deepEqual(matching(book, new Map(), query, undefined, changed), [])
+})
