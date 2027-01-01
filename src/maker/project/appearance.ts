@@ -2,7 +2,7 @@
 import type { Plugin } from '../../engine/index.ts'
 import { scenePainter } from './scene-painter.ts'
 import { arrangement } from './mix.ts'
-import { styles, BattleLookStack } from '../../player/index.ts'
+import { styles, BattleLookStack, targetGuide } from '../../player/index.ts'
 import { hasLineup } from './lineups.ts'
 import { belongs, moveLooks, type LookPreview } from './move-look.ts'
 import type { Draft } from './draft.ts'
@@ -23,12 +23,25 @@ export function appearance(draft: Draft, preview?: LookPreview): Plugin | undefi
     ),
   )
   const bindScenes = scenePainter(draft)
-  if (!look && !personal.length && !changes && !notices && !songs.size && !bindScenes) return
+  if (
+    !look &&
+    !personal.length &&
+    !changes &&
+    !notices &&
+    !songs.size &&
+    !bindScenes &&
+    !draft.tuning?.inspect
+  )
+    return
   return {
     id: 'pier/appearance',
     api: 1,
     setup(scope) {
       bindScenes?.(scope)
+      if (draft.tuning?.inspect)
+        scope.forBattles((b, owner) => {
+          targetGuide(b, {}, owner)
+        })
       if (songs.size)
         styles.score.patch(
           scope,

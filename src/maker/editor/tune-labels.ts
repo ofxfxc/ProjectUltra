@@ -1,5 +1,6 @@
 /** @file 一场战斗的资源规则、队友魔法与结算次序。 */
 export const tuneLabels = {
+  'tune.inspect': ['选目标时按 C 查看详情', 'C for target details', '対象を選ぶ時に C で詳細を見る'],
   'tune.title': ['结算、TP 与分页', 'Actions, TP & pages', '行動順・TP・ページ'],
   'tune.singleTargets': ['选敌与队友每页三人', 'Three targets per page', '対象を1ページ3人まで表示'],
   'tune.singleLists': [

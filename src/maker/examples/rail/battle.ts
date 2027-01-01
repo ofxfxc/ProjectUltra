@@ -91,6 +91,7 @@ export function inspection(tag: Locale, art: ArtBook) {
       waveAlone: 104,
     },
     tuning: {
+      inspect: true,
       pacify: true,
       singleTargets: true,
       singleLists: true,

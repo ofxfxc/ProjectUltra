@@ -20,6 +20,7 @@ export const switches = [
   'pacify',
   'singleTargets',
   'singleLists',
+  'inspect',
 ] as const
 /** @brief ranks 越小越先执行，同值保持选择次序。未指定的指令均为 0。 */
 export type Tuning = Partial<Record<(typeof numbers)[number], number>> &
@@ -39,6 +40,7 @@ export function defaults(dark = false) {
     pacify: false,
     singleTargets: true,
     singleLists: false,
+    inspect: false,
   }
 }
 
