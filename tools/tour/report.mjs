@@ -17,7 +17,9 @@ export function timecode(n) {
   return pad(Math.floor(f / 3600)) + ':' + pad(Math.floor(f / 60) % 60) + ':' + pad(f % 60)
 }
 function input(step) {
-  return step.button ? '#' + step.button : step.keys?.join(' + ') || '—'
+  return step.button
+    ? '#' + step.button
+    : step.keys?.map((k) => (step.carry?.includes(k) ? '↳ ' + k : k)).join(' + ') || '—'
 }
 /** @brief 记录每一步末尾和每次观察到的状态变化。CSV 适合筛选，精确值取 walk.json。 */
 export function tables(run) {

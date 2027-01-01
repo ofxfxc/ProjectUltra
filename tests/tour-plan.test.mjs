@@ -58,3 +58,21 @@ test('并列报告所有不符的状态，保留希望观察的空值', () => {
     ],
   )
 })
+test('斜走和预览切换可连续按住。只有相邻两步中都存在的键可延续', () => {
+  const steps = [
+    { keys: ['Z', 'Right'] },
+    { keys: ['Z', 'Right', 'Up'], carry: ['Right', 'Z'] },
+    { keys: ['Right', ']'], carry: ['Right'] },
+    { keys: ['['] },
+  ]
+  assert.deepEqual(run(...steps).steps, steps)
+  assert.throws(() => run(steps[1]), /steps\[1\].carry/)
+  for (const bad of [
+    { keys: ['Up'], carry: ['Right'] },
+    { carry: ['Right'] },
+    { keys: ['Up'], carry: ['Up'] },
+    { keys: ['Z'], carry: ['Z', 'Z'] },
+    { carry: ['Left'], button: 'menu' },
+  ])
+    assert.throws(() => run(steps[0], bad), /steps\[2\].carry/)
+})

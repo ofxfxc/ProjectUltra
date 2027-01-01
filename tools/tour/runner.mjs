@@ -12,6 +12,8 @@ const code = (k) =>
     Right: 'ArrowRight',
     Esc: 'Escape',
     Shift: 'ShiftLeft',
+    '[': 'BracketLeft',
+    ']': 'BracketRight',
   })[k] ?? (k.length === 1 ? 'Key' + k : k)
 
 function screenshot(value) {
@@ -28,15 +30,15 @@ function screenshot(value) {
 }
 
 /** @brief 重现单步输入。按住期间等待实际状态，超时后保留末帧供定位。 */
-async function act(page, step, result, movie) {
+async function act(page, step, result, movie, next) {
   if (step.button) await page.evaluate((k) => window.ultraTour.button(k), step.button)
-  const held = []
+  const held = [...(step.carry ?? [])]
   let remaining = duration(step)
   try {
     for (const key of step.keys ?? []) {
-      const physical = code(key)
-      await page.keyboard.down(physical)
-      held.push(physical)
+      if (held.includes(key)) continue
+      await page.keyboard.down(code(key))
+      held.push(key)
     }
     while (remaining > 0) {
       const batch = await page.evaluate(
@@ -57,7 +59,7 @@ async function act(page, step, result, movie) {
       if (batch.matched) break
     }
   } finally {
-    for (const physical of held.reverse()) await page.keyboard.up(physical)
+    for (const key of held.reverse()) if (!next?.carry?.includes(key)) await page.keyboard.up(code(key))
   }
 }
 
@@ -151,7 +153,7 @@ export async function walk(browser, html, raw, { onImage = () => {}, progress = 
     for (const [index, step] of plan.steps.entries()) {
       const entry = { index: index + 1, from: result.frame + 1, step }
       try {
-        await act(page, step, result, movie)
+        await act(page, step, result, movie, plan.steps[index + 1])
         entry.error = warnings[0] ?? outcome(step, result.state)
       } catch (e) {
         entry.error = String(e.message ?? e).slice(0, 600)

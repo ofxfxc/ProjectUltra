@@ -15,6 +15,8 @@ export const keys = [
   'Enter',
   'Space',
   'Shift',
+  '[',
+  ']',
 ] as const
 export type Key = (typeof keys)[number]
 export const buttons = ['menu', 'save', 'load'] as const
@@ -38,9 +40,11 @@ export const fields = [
 export type Visible = Record<(typeof fields)[number], string>
 export type Expect = Partial<Visible>
 
-/** @brief 先点击或按键，推进指定帧数，检测结果并按需截图。每步都松开按键。 */
+/** @brief 先点击或按键，推进指定帧数，检测结果并按需截图。默认每步结束时松开按键。 */
 export interface Step {
   keys?: Key[]
+  /** @brief 从上一步持续按住的键。必须同时出现在两步 keys 中，不再触发按下沿。 */
+  carry?: Key[]
   button?: Button
   /** @brief 固定步数，默认 1。等待条件时用 limit 替代。 */
   frames?: number
@@ -100,6 +104,7 @@ function step(raw: unknown, i: number): Step {
   const path = 'steps[' + (i + 1) + ']'
   const s = table(raw, path, [
     'keys',
+    'carry',
     'button',
     'frames',
     'until',
@@ -110,13 +115,17 @@ function step(raw: unknown, i: number): Step {
     'note',
   ])
   const out: Step = {}
-  if (s.keys !== undefined) {
-    if (!Array.isArray(s.keys) || s.keys.length > keys.length) fail(path + '.keys', '需要按键名数组')
-    out.keys = []
-    for (const k of s.keys) {
-      if (!keys.includes(k) || out.keys.includes(k)) fail(path + '.keys', '不支持或重复的按键')
-      out.keys.push(k)
+  for (const name of ['keys', 'carry'] as const) {
+    const input = s[name]
+    if (input === undefined) continue
+    const at = path + '.' + name
+    if (!Array.isArray(input) || input.length > keys.length) fail(at, '需要按键名数组')
+    const list: Key[] = []
+    for (const k of input) {
+      if (!keys.includes(k) || list.includes(k)) fail(at, '不支持或重复的按键')
+      list.push(k)
     }
+    out[name] = list
   }
   if (s.button !== undefined) {
     if (!buttons.includes(s.button as Button) || out.keys?.length)
@@ -164,6 +173,10 @@ export function readTour(raw: unknown): Tour {
     result.sha256 = r.sha256
   }
   const { steps } = result
+  for (const [i, s] of steps.entries()) {
+    if (s.carry?.some((k) => !s.keys?.includes(k) || !steps[i - 1]?.keys?.includes(k)))
+      fail('steps[' + (i + 1) + '].carry', '持续按键需要同时出现在上一步和当前步的 keys 中')
+  }
   if (steps.filter((s) => s.shot).length > 300) fail('shot', '请将 300 张以上的截图分到多条路线')
   if (steps.reduce((n, s) => n + duration(s), 0) > maxFrames)
     fail('steps', '请将最长运行时间控制在 30 分钟内')

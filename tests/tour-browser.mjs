@@ -55,6 +55,15 @@ export async function tourBrowser(browser, packed) {
   assert.deepEqual(replay.changes, run.changes)
   assert.deepEqual(replay.shots, run.shots)
   await assert.rejects(walk(browser, 'different', locked), /SHA-256/)
+  const carried = await walk(browser, packed, {
+    ...locked,
+    steps: [
+      { keys: ['Down'], expect: { focus: 'continue' } },
+      { keys: ['Down', 'V'], carry: ['Down'], expect: { focus: 'continue' } },
+      { keys: ['Down'], expect: { focus: 'rehearsal' } },
+    ],
+  })
+  assert.equal(carried.error, undefined)
   const wrong = await walk(browser, packed, {
     ...locked,
     steps: [{ until: { room: 'wrong' }, limit: 3 }, { keys: ['Z'] }],
