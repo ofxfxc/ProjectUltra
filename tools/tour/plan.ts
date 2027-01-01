@@ -67,6 +67,8 @@ export interface Tour {
   sha256?: string
 }
 
+export const maxSteps = 5000
+export const maxShots = 300
 export const maxFrames = 60 * 60 * 30
 export const waitLimit = 600
 export const duration = (s: Step) => (s.until ? (s.limit ?? waitLimit) : (s.frames ?? 1))
@@ -159,7 +161,7 @@ export function readTour(raw: unknown): Tour {
   if (r.format !== tourVersion) fail('format', tourVersion)
   const locale = text(r.locale, 'locale', 48)
   if (!/^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/.test(locale)) fail('locale', '请填写语言标签')
-  if (!Array.isArray(r.steps) || !r.steps.length || r.steps.length > 5000)
+  if (!Array.isArray(r.steps) || !r.steps.length || r.steps.length > maxSteps)
     fail('steps', '需要 1 至 5000 步')
   const result: Tour = {
     format: tourVersion,
@@ -177,7 +179,7 @@ export function readTour(raw: unknown): Tour {
     if (s.carry?.some((k) => !s.keys?.includes(k) || !steps[i - 1]?.keys?.includes(k)))
       fail('steps[' + (i + 1) + '].carry', '持续按键需要同时出现在上一步和当前步的 keys 中')
   }
-  if (steps.filter((s) => s.shot).length > 300) fail('shot', '请将 300 张以上的截图分到多条路线')
+  if (steps.filter((s) => s.shot).length > maxShots) fail('shot', '每条路线最多保存 300 张截图')
   if (steps.reduce((n, s) => n + duration(s), 0) > maxFrames)
     fail('steps', '请将最长运行时间控制在 30 分钟内')
   return result

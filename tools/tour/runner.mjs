@@ -1,20 +1,10 @@
 /** @file 在全新、断网的 Chromium 上操作作者自己的单页。只采集游戏画布和有限的界面状态。 */
 import { createHash } from 'node:crypto'
+import { physicalCode as code } from './controls.ts'
 import { installClock } from './clock.ts'
 import { difference, duration, readTour } from './plan.ts'
 
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
-const code = (k) =>
-  ({
-    Up: 'ArrowUp',
-    Down: 'ArrowDown',
-    Left: 'ArrowLeft',
-    Right: 'ArrowRight',
-    Esc: 'Escape',
-    Shift: 'ShiftLeft',
-    '[': 'BracketLeft',
-    ']': 'BracketRight',
-  })[k] ?? (k.length === 1 ? 'Key' + k : k)
 
 function screenshot(value) {
   const bytes = Buffer.from(value, 'base64')
