@@ -149,3 +149,26 @@ test('可选的整波文件带初始能力与八拍格。旧文件默认只含�
     )
   }
 })
+
+test('多语波名随整波文件分享。单独轨道与录像物理签名不包含标题，拒绝错向和坏编码', () => {
+  const base = preset('free')
+  const score = {
+    ...base,
+    names: { 'zh-CN': '儿时的桥', en: 'A bridge', ja: 'きみの橋', 'pt-BR': 'A ponte' },
+  }
+  const chart = createChart()
+  const file = readChartFile(shareChart(chart, undefined, score))
+  assert.deepEqual(file.backing.names, score.names)
+  assert.equal(notation(score), notation(base))
+  assert.ok(!('backing' in shareChart(chart)))
+  assert.notEqual(file.backing.names, score.names)
+  for (const names of [
+    { en: 'bad\u202e' },
+    { en: '\udcec' },
+    { en: 124 },
+    { '../p': 'str' },
+    [],
+    { ja: 'b'.repeat(49) },
+  ])
+    assert.throws(() => shareChart(chart, undefined, { ...score, names }))
+})
