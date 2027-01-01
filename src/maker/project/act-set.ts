@@ -1,8 +1,10 @@
 /** @file 可编辑的敌人行动和持续效果。索引只决定显示次序，条件与应答始终引用本地稳定编号。 */
+import type { FlagFilter } from './flags.ts'
 import type { Translation } from './schema.ts'
 import type { Role } from './members.ts'
 
 export const maxActions = 12
+export const maxActFlags = 8
 export const maxStatuses = 8
 export const awareness = ['awake', 'tired'] as const
 export const exits = ['spare', 'pacify', 'peace'] as const
@@ -41,8 +43,8 @@ export interface StatusSpec {
   regen?: number
 }
 
-/** @brief 先核对需要的状态，再解除、施加和结算。lockedHint 留空时隐藏暂不可用行动。 */
-export interface ActSpec {
+/** @brief 先核对剧情标记和敌人状态，再解除、施加和结算。省略 lockedHint 时隐藏暂不可用的行动。 */
+export interface ActSpec extends FlagFilter {
   id: number
   name: Translation
   hint?: Translation

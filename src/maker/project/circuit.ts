@@ -3,6 +3,7 @@ import type { EnemyAgent, Encounter, Plugin } from '../../engine/index.ts'
 import { sfx } from '../../player/index.ts'
 import { soundKeys, onCue } from '../../chart/index.ts'
 import { channels, writes, type Channel, type Write } from './signals.ts'
+import { battleFlag } from './flags.ts'
 import { wire } from './fixtures.ts'
 import { cycleKey, moveKey } from './reactions.ts'
 import { members } from './members.ts'
@@ -97,9 +98,13 @@ export function battleCircuit(draft: Draft): Plugin {
       api.forBattles((battle, scope) => {
         if (!hasLineup(draft, battle.id)) return
         const values = new Map(channels.map((c) => [c, world.has(wire(c))]))
+        const history = (['done', 'safe', 'quiet'] as const).map(
+          (key) => [battleFlag(key), world.has(key)] as const,
+        )
         relays.set(battle, { values, changed: new Set() })
         function copy(agent: EnemyAgent) {
           for (const [channel, value] of values) agent.memory.set(wire(channel), value)
+          for (const [key, value] of history) agent.memory.set(key, value)
         }
         battle.combat.agents.forEach(copy)
         // 只有真实对局接收标记。拖动时间轴和验算回放可读取同一事件，不能发声音或提交剧情。

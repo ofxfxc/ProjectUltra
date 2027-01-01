@@ -1,5 +1,6 @@
 /** @file 行动表的实时画面。预览始终创建短命战斗，既不修改角色设置，也不沿用上一轮输入。 */
 import type { Encounter } from '../../engine/index.ts'
+import { battleFlag } from '../project/flags.ts'
 import { performer } from '../project/act-set.ts'
 import { makeStatus } from '../project/acts.ts'
 import { findRole } from '../project/members.ts'
@@ -42,6 +43,10 @@ export function showAct(b: Encounter, d: Draft, who: string, focus: ActFocus) {
       if (i === required) break
       if (!b.submit({ kind: 'defend', target: 0 })) return
     }
+  }
+  if (focus.meet && choice.tests) {
+    const probes = choice.any ? choice.tests.slice(0, 1) : choice.tests
+    for (const test of probes) b.combat.agents[target].memory.set(battleFlag(test.key), !test.off)
   }
   if (focus.meet && choice.requires) {
     const effect = status(choice.requires.status)

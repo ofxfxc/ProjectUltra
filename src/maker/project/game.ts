@@ -88,6 +88,7 @@ export function makeGame(
   const reels = draft.art && Object.values(draft.art.bindings).some((b) => b.routes?.length)
   if (
     draft.tactics ||
+    draft.actSet?.actions.some((a) => a.tests?.length) ||
     draft.foes?.length ||
     reels ||
     usesMarkers(draft) ||

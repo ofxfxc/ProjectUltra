@@ -16,6 +16,10 @@ export interface FlagFilter {
   any?: boolean
 }
 
+/** @brief 战斗实例有独立的记忆空间，历史标记也使用创作页自己的前缀。 */
+export function battleFlag(key: PatchKey) {
+  return key === 'done' || key === 'safe' || key === 'quiet' ? 'pier.history.' + key : wire(key)
+}
 export function gateName(key: PatchKey) {
   return key === 'done' || key === 'safe' || key === 'quiet' ? key : wire(key)
 }

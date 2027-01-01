@@ -1,6 +1,7 @@
 /** @file 把同一份行动表编译为引擎的 Act、BattleStatus 与字典。状态身份与译文、版面顺序无关。 */
 import { I18n, type Act, type ActEffect, type BattleStatus, type Enemy } from '../../engine/index.ts'
 import type { ActSet, ActSpec, StatusSpec } from './act-set.ts'
+import { battleFlag } from './flags.ts'
 import { performer } from './act-set.ts'
 import { phraseKey, type Role } from './members.ts'
 import type { Locale } from './schema.ts'
@@ -39,6 +40,8 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
     const condition = a.requires ? lookup(a.requires.status) : undefined
     const absent = !!a.requires?.absent
     const by = performer(a)
+    const checks = a.tests?.map((test) => ({ key: battleFlag(test.key), on: !test.off }))
+    const any = !!a.any
     const effect: ActEffect = {
       ...(a.damage && { damage: a.damage }),
       ...(a.fatigue && { fatigue: a.fatigue }),
@@ -57,8 +60,14 @@ export function compileActs(key: string, role: Role): Pick<Enemy, 'acts' | 'open
       ...(a.actor === 'team' && { helpers: 'all' }),
       ...(by !== undefined && { by }),
       ...(a.actor === 'group' && a.group && a.group.length > 1 && { helpers: a.group.slice(1) }),
-      ...(condition && {
-        when: (_, enemy) => enemy.statuses.some((s) => s.id === condition.id) !== absent,
+      ...((condition || checks?.length) && {
+        when: (_, enemy, ctx) => {
+          if (condition && enemy.statuses.some((s) => s.id === condition.id) === absent) return false
+          if (!checks?.length) return true
+          const satisfied = ({ key, on }: (typeof checks)[number]) =>
+            (ctx.readMemory?.(key) === true) === on
+          return any ? checks.some(satisfied) : checks.every(satisfied)
+        },
         ...(a.lockedHint && { lockedHint: word(key, a.id, 'locked') }),
       }),
       ...(Object.keys(effect).length && { perform: () => ({ ...effect }) }),
@@ -93,7 +102,11 @@ export function actWords(set: ActSet, key: string, locale: Locale) {
     map[label('name')] = title
     if (a.message) map[label('message')] = a.message[locale].trim() || title
     map[label('hint')] = a.hint?.[locale].trim() || describe(a) || title
-    if (a.requires && a.lockedHint) {
+    if (a.tests?.length && a.lockedHint) {
+      map[label('locked')] =
+        a.lockedHint[locale].trim() ||
+        (zh ? '尚未满足行动条件' : ja ? 'こうどうの条件を満たしていない' : 'Conditions not met')
+    } else if (a.requires && a.lockedHint) {
       const name = stateName(a.requires.status)
       const fallback = a.requires.absent
         ? zh

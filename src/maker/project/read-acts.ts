@@ -1,8 +1,10 @@
 /** @file 导入行动表。先确认所有可用的效果编号，再检查条件和动作，不允许静默指向替代项。 */
+import { readFilter } from './flags.ts'
 import { seats } from './crew/model.ts'
 import { integer, pick, object, valid, translated } from './schema.ts'
 import {
   maxActions,
+  maxActFlags,
   maxStatuses,
   participants,
   exits,
@@ -73,6 +75,7 @@ export function readActs(value: unknown, who: string): ActSet {
     const k = label + '.actions.' + i + '.'
     const src = object(raw, k)
     const item: ActSpec = {
+      ...readFilter(src, k.slice(0, -1), maxActFlags),
       id: identifier(ids, src.id, k + 'id'),
       name: translated(src.name, actText.name, k + 'name'),
       cost: integer(src.cost, actRanges.cost, k + 'cost'),
