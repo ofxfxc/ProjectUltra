@@ -56,3 +56,13 @@ test('开场导入不接受非法档位、样式或丢失的片段。空白翻�
     assert.throws(() => readDraft({ ...d, opening: { ...d.opening, ...patch } }), /opening/)
   }
 })
+test('暂停开场可保留配置。单页连同未引用封面和私有副标题一并裁去', () => {
+  const d = create()
+  d.opening.paused = true
+  const data = publicDraft(d)
+  assert.equal(data.opening, undefined)
+  assert.equal(data.art, undefined)
+  assert.deepEqual(readDraft(d).opening, d.opening)
+  assert.equal(openingFor(d), undefined)
+  assert.equal(makeGame(d).locales['zh-CN']['opening.caption'], undefined)
+})

@@ -13,6 +13,8 @@ export interface Opening {
   accent: string
   subtitle?: Translation
   still?: boolean
+  /** @brief 暂停时只在私有草稿保留，发行会重新计算引用。 */
+  paused?: true
   art?: { source: string; clip: string; fit: (typeof coverSizes)[number] }
 }
 export const defaultOpening = (): Opening => ({ slots: 3, side: 'left', accent: '#ffdf78' })
@@ -25,6 +27,10 @@ export function readOpening(value: unknown, art?: ArtBook): Opening {
     slots: integer(r.slots, openingLimits.slots, 'opening.slots'),
     side: pick(titleSides, r.side, 'opening.side'),
     accent: r.accent,
+  }
+  if (r.paused !== undefined) {
+    valid(typeof r.paused === 'boolean', 'opening.paused')
+    if (r.paused) out.paused = true
   }
   if (r.subtitle !== undefined) {
     const line = translated(r.subtitle, openingLimits.caption, 'opening.subtitle')
@@ -73,7 +79,7 @@ function cover(d: Draft, a: NonNullable<Opening['art']>): TitleOptions['art'] {
 /** @brief 下载的单页和独立工程共用同一份播放器设置。 */
 export function openingFor(d: Draft): (TitleOptions & { slots: number }) | undefined {
   const o = d.opening
-  if (o)
+  if (o && !o.paused)
     return {
       slots: o.slots,
       style: { side: o.side, accent: o.accent },
