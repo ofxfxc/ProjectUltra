@@ -100,7 +100,7 @@ function refresh() {
   modes(session)
   photos()
 }
-ui.value = language(navigator.language)
+ui.value = language(new URLSearchParams(location.search).get('lang') || navigator.language)
 ui.onchange = () => {
   refresh()
   ui.blur()
