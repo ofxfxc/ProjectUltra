@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ProjectUltra · Playthroughs</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <b>
+          <i aria-hidden="true"></i>
+          ProjectUltra
+        </b>
+        <div class="tools">
+          <a href="routes.csv" download data-t="all"></a>
+          <a href="checks.csv" download data-t="conditions"></a>
+          <select id="lang">
+            <option value="zh-CN">简体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="mast">
+        <div>
+          <p data-t="caption"></p>
+          <h1 data-t="title"></h1>
+        </div>
+        <dl id="metrics"></dl>
+      </div>
+      <div class="desk">
+        <aside>
+          <h2 data-t="list"></h2>
+          <nav id="routes"></nav>
+          <select id="compact"></select>
+        </aside>
+        <section>
+          <div id="route"></div>
+          <div id="gallery">
+            <div class="line">
+              <h2 data-t="gallery"></h2>
+              <output id="count" aria-live="polite"></output>
+            </div>
+            <div class="line filters">
+              <input type="search" id="search" maxlength="120" />
+              <label>
+                <input type="checkbox" id="stop" />
+                <span data-t="errors"></span>
+              </label>
+              <button id="reset" data-t="reset"></button>
+            </div>
+            <div id="frames"></div>
+            <p id="empty" hidden data-t="empty"></p>
+            <button hidden id="more" data-t="more"></button>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <h2 data-t="records"></h2>
+        <div class="links">
+          <a href="results.json" download>results.json</a>
+          <a href="SHA256SUMS" download>SHA256SUMS</a>
+        </div>
+        <code id="hash"></code>
+        <p data-t="details"></p>
+        <p data-t="limits"></p>
+        <p data-t="detached"></p>
+        <details>
+          <summary>ProjectUltra · MIT</summary>
+          <pre><!-- LICENSE --></pre>
+        </details>
+      </footer>
+      <noscript>请直接查看 routes.csv 与 checks.csv。Open routes.csv and checks.csv.</noscript>
+    </main>
+    <dialog id="viewer" aria-labelledby="heading">
+      <div class="line">
+        <span id="number"></span>
+        <button id="close" data-t="close" autofocus></button>
+      </div>
+      <img id="photo" width="768" height="432" alt="" />
+      <div class="line">
+        <h2 id="heading"></h2>
+        <div class="swaps">
+          <button id="prev" data-t="prev"></button>
+          <button id="next" data-t="next"></button>
+        </div>
+      </div>
+      <p id="scene"></p>
+      <p id="note"></p>
+      <div class="links" id="context"></div>
+      <code id="digest"></code>
+    </dialog>
+    <!-- DATA -->
+    <!-- SCRIPT -->
+  </body>
+</html>

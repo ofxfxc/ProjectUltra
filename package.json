@@ -30,6 +30,7 @@
     "export:game": "npm run lib && node tools/edition.mjs",
     "artwork": "node tools/artwork.mjs",
     "tour": "node tools/tour.mjs",
+    "tour:verify": "node tools/verify-tours.mjs",
     "tour:compare": "node tools/compare.mjs",
     "tour:study": "node tools/study.mjs",
     "recorder": "node tools/record.mjs",

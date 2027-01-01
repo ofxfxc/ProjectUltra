@@ -225,6 +225,8 @@ main ブランチで `npm ci` と `npm run plugin` を実行します。`dist/pl
 
 Chromium があれば `npm run tour -- --html=game.html --route=route.json` で再現できます。FFmpeg もあれば `--movie` で音声とチャプター付きの動画を出力できます。元の HTML と JSON は一緒に保管してください。スクリプトを実行するので信頼できる作品だけを開き、画像とメモは共有前に確認してください。録画ツールとプレイヤーは同じリリースから入手してください。[形式と使い方](TOUR.md)も参照できます。
 
+複数のルートをまとめて確認するには、`npm run tour:verify -- --html=game.html --route=one.json --route=two.json` を実行します。新しい `verify-…` フォルダーの `index.html` を開き、部屋やチャプター名で画像を探せます。条件のないルートは `observed` と表示されます。途中で中断した場合はその時点の画像を残し、次のルートを初期状態から開始します。
+
 ## サンプルの仕組みを調べる
 
 リポジトリのルートで `npm ci`、`npm run dev` を実行します。[ひと幕シアター](http://127.0.0.1:5173/maker.html?lang=ja)・[テスト画面](http://127.0.0.1:5173/?lang=ja)・[物語](http://127.0.0.1:5173/adventure.html?lang=ja)・[デバッグ版](http://127.0.0.1:5173/debug.html?lang=ja)を開けます。エディターや同梱のエンジンを変更した後は `npm run maker` を実行し、ひと幕シアターを再読み込みしてください。

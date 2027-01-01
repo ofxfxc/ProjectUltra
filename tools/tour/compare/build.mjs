@@ -1,5 +1,5 @@
 /** @file 只对由作者明确提供的网页运行回归测试。旧版先按原有摘要核实，候选路线与原录制分开保存。 */
-import { mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises'
+import { book } from '../book.mjs'
 import { localPage } from '../local-page.mjs'
 import { join } from 'node:path'
 import { digest } from '../runner.mjs'
@@ -17,19 +17,13 @@ export async function compare(browser, old, next, raw, root, notify = () => {}) 
   if (!plans.length) throw Error('至少需要一条试玩路线')
   const after = digest(next)
   if (!next.length || next.length > 64 * 1024 ** 2) throw Error('候选玩家文件无效')
-  await mkdir(root, { recursive: true, mode: 0o700 })
-  const dir = await mkdtemp(join(root, 'compare-'))
+  const { dir, add, include, publish } = await book(root, 'compare')
   const report = {
     format: 'ultra.compare/1',
     before: digest(old),
     after,
     browser: browser.version(),
     comparisons: [],
-  }
-  const sums = []
-  const add = async (file, bytes) => {
-    await writeFile(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
-    sums.push(digest(bytes) + '  ' + file)
   }
   try {
     for (const [index, plan] of plans.entries()) {
@@ -41,13 +35,7 @@ export async function compare(browser, old, next, raw, root, notify = () => {}) 
             if (entry.step.chapter) notify({ id, side, index: entry.index, frame: entry.to })
           },
         })
-        const dest = join(path, side)
-        await rename(temp, dest)
-        const checksum = await readFile(join(dest, 'SHA256SUMS'))
-        const prefix = id + '/' + side + '/'
-        sums.push(digest(checksum) + '  ' + prefix + 'SHA256SUMS')
-        for (const line of checksum.toString().trimEnd().split('\n'))
-          sums.push(line.replace('  ', '  ' + prefix))
+        await include(temp, id + '/' + side)
         return run
       }
       const a = await play('before', old, plan)
@@ -63,7 +51,7 @@ export async function compare(browser, old, next, raw, root, notify = () => {}) 
     await add('report.json', JSON.stringify(report, null, 2) + '\n')
     await add('shots.csv', sheet(report))
     await add('index.html', await page(report))
-    await writeFile(join(dir, 'SHA256SUMS'), sums.sort().join('\n') + '\n', { flag: 'wx', mode: 0o600 })
+    await publish()
     return { dir, report, match: report.comparisons.every((r) => r.status === 'same') }
   } catch (e) {
     throw Error('对照未完成 · ' + dir + ' · ' + e.message, { cause: e })

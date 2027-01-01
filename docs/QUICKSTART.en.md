@@ -226,6 +226,8 @@ With Node.js 22.18+ in the current source checkout, run `npm ci` and `npm run re
 
 For offline checks, use `npm run tour -- --html=game.html --route=route.json` with Chromium installed. Add `--movie` for an MP4 with audio and chapters using FFmpeg. Keep the exact HTML and route together. Only open trusted files. Scripts run locally, and albums may contain spoilers or private information. The [source guide](TOUR.md) describes the format. Open the blank recorder or the four-route demo in the same release as your player.
 
+Run `npm run tour:verify -- --html=game.html --route=one.json --route=two.json` to check several paths in fresh browser contexts. Open `index.html` in the new `verify-…` folder. Search for a room and open the matching captures. A path with no conditions is marked `observed`. An interrupted run retains its last frame and the next route starts independently.
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.
