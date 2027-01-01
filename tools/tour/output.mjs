@@ -1,6 +1,7 @@
 /** @file 为每次运行新建目录，保留已有的审阅记录。 */
 import { readFile, writeFile, mkdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
+import { WordJournal, wordSheet } from './words/journal.ts'
 import { walk, digest } from './runner.mjs'
 import { checkStills, makeStills } from './stills.mjs'
 import { captureCut } from './cut/capture.mjs'
@@ -15,12 +16,25 @@ export async function record(
   html,
   plan,
   root,
-  { progress, movie: film = false, profile = false, pace = false, peaks, limitUs, shotScale, cut } = {},
+  {
+    progress,
+    movie: film = false,
+    profile = false,
+    pace = false,
+    peaks,
+    limitUs,
+    shotScale,
+    cut,
+    words: collect = false,
+  } = {},
 ) {
   if (peaks !== undefined && (!Number.isInteger(peaks) || peaks < 1 || peaks > 24))
     throw Error('--peaks 需要 1 至 24 的整数')
   const cadence = pace ? { gapUs: [], boundaries: [] } : undefined
   const timings = pace || profile || peaks || limitUs !== undefined ? [] : undefined
+  if (collect && (film || cut !== undefined || timings))
+    throw new Error('文字核对需要独立于录像和性能采样')
+  const words = collect ? new WordJournal() : undefined
   checkStills(shotScale, plan, timings)
   if (film && cut !== undefined) throw Error('请分两次运行完整录像与短片剪辑')
   const edit = cut === undefined ? undefined : readCut(cut, plan)
@@ -39,6 +53,7 @@ export async function record(
   try {
     const run = await walk(browser, html, plan, {
       progress,
+      words,
       movie,
       timings,
       cadence,
@@ -56,6 +71,11 @@ export async function record(
       if (trailer.poster) inventory.push(trailer.poster.sha256 + '  ' + trailer.poster.file)
       await add('trailer.json', json(trailer))
     }
+    const transcript = run.error ? undefined : words?.report(run)
+    if (transcript) {
+      await add('words.json', json(transcript))
+      await add('words.csv', wordSheet(transcript))
+    }
     const { index, events } = tables(run)
     await add('route.json', json({ ...plan, sha256: run.html }))
     await add('walk.json', json(run))
@@ -72,12 +92,13 @@ export async function record(
         intervals = cadenceStats(cadence)
       }
     }
-    await add('index.html', album(run, style, run.locale, !!timings, trailer))
+    await add('index.html', album(run, style, run.locale, !!timings, trailer, !!transcript))
     await prints?.publish(run, inventory, add)
     await add('SHA256SUMS', inventory.sort().join('\n') + '\n')
     return {
       dir,
       run,
+      ...(transcript && { words: { calls: transcript.calls, records: transcript.records.length } }),
       ...(trailer && { trailer }),
       ...(timings && { summary, stills }),
       ...(intervals && { intervals }),

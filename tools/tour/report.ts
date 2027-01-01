@@ -154,6 +154,7 @@ export function album(
   locale = run.locale,
   profile = false,
   trailer?: { poster?: { frame: number } },
+  words = false,
 ) {
   const t = labels(locale)
   const shots = new Map(run.shots.map((s, i) => [s.index, [s, i + 1] as const]))
@@ -207,6 +208,9 @@ export function album(
     (run.error ? '<p role="alert">' + escape(run.error) + '</p>' : '') +
     '</div></header>' +
     '<main>' +
+    (words
+      ? '<p class="links"><a href="words.csv">' + t.words + ' · CSV</a><a href="words.json">JSON</a></p>'
+      : '') +
     (profile ? '<p class="links"><a href="timings.html">' + t.timings + ' →</a></p>' : '') +
     (trailer
       ? '<p class="links"><a href="trailer.mp4">▶ ' +

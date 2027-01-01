@@ -9,7 +9,7 @@ import { checkStills, parseShotScale } from './tour/stills.mjs'
 import { record } from './tour/output.mjs'
 
 const info =
-  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie | --cut=edit.json] [--shot-scale=2|3|4] [(--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
+  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie | --cut=edit.json | --words] [--shot-scale=2|3|4] [(--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
 async function load(file, max) {
   const meta = await stat(file)
   if (!meta.isFile() || meta.size > max) throw new Error('不是文件或文件过大 · ' + file)
@@ -21,6 +21,7 @@ async function main() {
       route: { type: 'string' },
       html: { type: 'string' },
       out: { type: 'string', default: 'dist' },
+      words: { type: 'boolean' },
       movie: { type: 'boolean' },
       cut: { type: 'string' },
       'shot-scale': { type: 'string' },
@@ -38,6 +39,8 @@ async function main() {
     throw Error('--peaks 需要 1 至 24 的整数')
   const profile = v.pace || v.profile || v.peaks !== undefined || limit !== undefined
   const shotScale = parseShotScale(v['shot-scale'])
+  if (v.words && (profile || v.movie || v.cut !== undefined))
+    throw new Error('文字核对需要独立于录像和性能采样')
   if (v.movie && v.cut !== undefined) throw Error('请分两次运行完整录像与短片剪辑')
   if ((v.movie || v.cut !== undefined) && profile) throw Error('请分两次运行录像与性能采样')
   const plan = readTour(
@@ -51,19 +54,26 @@ async function main() {
   const html = await load(v.html, 64 * 1024 ** 2)
   const browser = await openChrome()
   try {
-    const { dir, run, summary, stills, intervals, trailer } = await record(browser, html, plan, v.out, {
-      movie: v.movie,
-      cut,
-      shotScale,
-      profile,
-      pace: v.pace,
-      limitUs: limit,
-      peaks: v.peaks === undefined ? undefined : Number(v.peaks),
-      progress({ index, step, to }) {
-        if (step.chapter)
-          console.log(index + ' / ' + plan.steps.length + ' · ' + step.chapter + ' · ' + to + 'f')
+    const { dir, run, summary, stills, intervals, trailer, words } = await record(
+      browser,
+      html,
+      plan,
+      v.out,
+      {
+        words: v.words,
+        movie: v.movie,
+        cut,
+        shotScale,
+        profile,
+        pace: v.pace,
+        limitUs: limit,
+        peaks: v.peaks === undefined ? undefined : Number(v.peaks),
+        progress({ index, step, to }) {
+          if (step.chapter)
+            console.log(index + ' / ' + plan.steps.length + ' · ' + step.chapter + ' · ' + to + 'f')
+        },
       },
-    })
+    )
     console.log(dir + '/index.html')
     if (profile) {
       console.log(dir + '/timings.html')
@@ -105,6 +115,8 @@ async function main() {
       }
     }
     if (run.error) throw new Error(run.error)
+    if (words)
+      console.log(dir + '/words.csv · ' + words.calls + ' 次文字绘制 · ' + words.records + ' 条核对记录')
     if (trailer) console.log(dir + '/trailer.mp4 · ' + trailer.frames + ' 帧')
     if (trailer?.poster) console.log(dir + '/poster.png · 短片第 ' + trailer.poster.frame + ' 帧')
     if (shotScale) console.log(dir + '/stills-' + shotScale + 'x/ · ' + run.shots.length + ' 张')

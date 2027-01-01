@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { physicalCode as code } from './controls.ts'
 import { isCadence } from './timings/cadence.ts'
 import { valid } from './timings/stats.ts'
+import { installInk } from './words/probe.ts'
 import { installClock } from './clock.ts'
 import { difference, duration, readTour } from './plan.ts'
 
@@ -23,7 +24,7 @@ function screenshot(value, scale = 1) {
 }
 
 /** @brief 重现单步输入。按住期间等待实际状态，超时后保留末帧供定位。 */
-async function act(page, step, result, movie, next, timings, capture, cadence) {
+async function act(page, step, result, movie, next, timings, capture, cadence, words) {
   if (step.button) await page.evaluate((k) => window.ultraTour.button(k), step.button)
   const held = [...(step.carry ?? [])]
   let remaining = duration(step)
@@ -52,6 +53,7 @@ async function act(page, step, result, movie, next, timings, capture, cadence) {
       }
       remaining -= count
       result.frame = batch.frame
+      words?.batch(batch.frame, count, result.state, batch.changes, batch.ink)
       result.state = batch.state
       result.changes.push(...batch.changes)
       if (movie) {
@@ -82,7 +84,7 @@ function outcome(step, state) {
     )
 }
 
-async function prepare(context, html, locale, movie, warnings, profile, pace) {
+async function prepare(context, html, locale, movie, warnings, profile, pace, words) {
   const page = await context.newPage()
   const url = 'https://local.invalid/play?lang=' + encodeURIComponent(locale)
   let served = false
@@ -98,7 +100,8 @@ async function prepare(context, html, locale, movie, warnings, profile, pace) {
     if (warnings.length < 10) warnings.push(e.message.slice(0, 480))
   })
   await context.setOffline(true)
-  await page.addInitScript(installClock, { movie: !!movie, profile, pace })
+  if (words) await page.addInitScript(installInk)
+  await page.addInitScript(installClock, { movie: !!movie, profile, pace, words })
   if (movie) await movie.setup(page)
   else
     await page.addInitScript(() => Object.defineProperty(window, 'AudioContext', { value: undefined }))
@@ -130,7 +133,7 @@ export async function walk(
   browser,
   html,
   raw,
-  { onImage = () => {}, progress = () => {}, movie, timings, capture, cadence, shotScale } = {},
+  { onImage = () => {}, progress = () => {}, movie, timings, capture, cadence, shotScale, words } = {},
 ) {
   if (
     cadence !== undefined &&
@@ -141,6 +144,7 @@ export async function walk(
       cadence.boundaries === timings)
   )
     throw Error('刷新采样需要独立的空列表')
+  if (words && (movie || timings || capture)) throw new Error('文字核对需要独立于录像和性能采样')
   if (capture && (timings || movie)) throw new Error('峰值截图需要单独重演')
   if (timings !== undefined) {
     if (movie) throw new Error('请分两次运行录像与性能采样')
@@ -158,7 +162,16 @@ export async function walk(
   })
   const warnings = []
   try {
-    const page = await prepare(context, html, plan.locale, movie, warnings, !!timings, !!cadence)
+    const page = await prepare(
+      context,
+      html,
+      plan.locale,
+      movie,
+      warnings,
+      !!timings,
+      !!cadence,
+      !!words,
+    )
     const initial = await page.evaluate(() => window.ultraTour.start())
     if (initial.language !== plan.locale)
       throw new Error('当前构建无法切换到 ' + plan.locale + '，实际 ' + initial.language)
@@ -178,7 +191,7 @@ export async function walk(
       const entry = { index: index + 1, from: result.frame + 1, step }
       try {
         movie?.begin?.(entry.index)
-        await act(page, step, result, movie, plan.steps[index + 1], timings, capture, cadence)
+        await act(page, step, result, movie, plan.steps[index + 1], timings, capture, cadence, words)
         entry.error = warnings[0] ?? outcome(step, result.state)
       } catch (e) {
         entry.error = String(e.message ?? e).slice(0, 600)

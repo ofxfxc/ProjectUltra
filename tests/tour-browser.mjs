@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { compareBrowser } from './tour-compare-browser.mjs'
 import { stillsBrowser } from './tour-stills-browser.mjs'
+import { wordsBrowser } from './tour-words-browser.mjs'
 import { profileBrowser } from './tour-timings-browser.mjs'
 import { recorderBrowser } from './tour-desk-browser.mjs'
 import { installMixer } from '../tools/tour/mixer.ts'
@@ -34,6 +35,7 @@ export async function tourBrowser(browser, packed) {
   const locked = { ...plan, sha256: run.html }
   await recorderBrowser(browser, packed, locked, run)
   await stillsBrowser(browser, packed, locked, run)
+  await wordsBrowser(browser, packed, locked, run)
   await profileBrowser(browser, packed, locked, run)
   await compareBrowser(browser)
   // 即使机器上没有外部编码器，仍可复验每帧的原图和真实 Web Audio 输出。

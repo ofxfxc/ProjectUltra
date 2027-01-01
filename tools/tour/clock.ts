@@ -1,4 +1,5 @@
 /** @file 只装入独立的验收浏览器。让播放器按 60 Hz 推进，保留原网页的输入和绘制路径。 */
+import type { Ink } from './words/probe.ts'
 import type { TourMixer } from './mixer.ts'
 import type { Visible, Expect, Button } from './plan.ts'
 
@@ -11,6 +12,7 @@ interface Batch extends Sample {
   timings?: number[]
   /** @brief 浏览器相邻两次 rAF 时间戳之差，与 timings 同一索引。 */
   gapUs?: number[]
+  ink?: Ink[][]
 }
 
 declare global {
@@ -31,10 +33,12 @@ export function installClock({
   movie,
   profile,
   pace,
+  words,
 }: {
   movie: boolean
   profile?: boolean
   pace?: boolean
+  words?: boolean
 }) {
   const queue = new Map<number, FrameRequestCallback>()
   let serial = 0,
@@ -164,6 +168,7 @@ export function installClock({
     async step(n, until) {
       const images: (string | null)[] = [],
         changes: Sample[] = []
+      const ink = words ? ([] as Ink[][]) : undefined
       const timings = profile ? ([] as number[]) : undefined
       const gapUs = pace ? ([] as number[]) : undefined
       const target = Object.entries(until ?? {})
@@ -177,7 +182,8 @@ export function installClock({
           const start = performance.now()
           render()
           timings.push(Math.round((performance.now() - start) * 1000))
-        } else render()
+        } else if (ink) ink.push(window.ultraInk!(canvas, render))
+        else render()
         const next = read()
         if (Object.keys(last).some((k) => last[k as keyof Visible] !== next[k as keyof Visible])) {
           last = next
@@ -201,6 +207,7 @@ export function installClock({
         matched,
         ...(timings && { timings }),
         ...(gapUs && { gapUs }),
+        ...(ink && { ink }),
       }
     },
   }
