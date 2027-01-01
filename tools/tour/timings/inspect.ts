@@ -1,5 +1,6 @@
 /** @file 逐帧查看、峰值定位和同一路线的两次测量对照。 */
 import { frames, type Trace } from './trace.ts'
+import { cadenceStats, isCadence } from './cadence.ts'
 import { summarize, valid } from './stats.ts'
 export const groups = ['chapter', 'room', 'stage', 'state', 'input', 'step'] as const
 export type Group = (typeof groups)[number]
@@ -91,6 +92,21 @@ export function comparison(data: Trace, raw: unknown) {
     (b.browser !== undefined && (typeof b.browser !== 'string' || b.browser.length > 100))
   )
     throw Error('trace')
-  return { sampleUs: b.sampleUs, summary: summarize(b.sampleUs)!, html: b.html, browser: b.browser }
+  const starts = data.cadence?.boundaries
+  if (
+    starts
+      ? !isCadence(b.cadence, b.sampleUs.length) ||
+        starts.length !== b.cadence.boundaries.length ||
+        starts.some((n, i) => n !== b.cadence!.boundaries[i])
+      : b.cadence !== undefined
+  )
+    throw Error('trace')
+  return {
+    sampleUs: b.sampleUs,
+    summary: summarize(b.sampleUs)!,
+    html: b.html,
+    browser: b.browser,
+    ...(b.cadence && { intervals: cadenceStats(b.cadence) }),
+  }
 }
 export type Baseline = ReturnType<typeof comparison>

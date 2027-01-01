@@ -7,7 +7,7 @@ import { exceeded, limitUs, ms } from './tour/timings/stats.ts'
 import { record } from './tour/output.mjs'
 
 const info =
-  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie | --profile [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
+  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie | (--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
 async function load(file, max) {
   const meta = await stat(file)
   if (!meta.isFile() || meta.size > max) throw new Error('不是文件或文件过大 · ' + file)
@@ -21,6 +21,7 @@ async function main() {
       out: { type: 'string', default: 'dist' },
       movie: { type: 'boolean' },
       profile: { type: 'boolean' },
+      pace: { type: 'boolean' },
       peaks: { type: 'string' },
       'limit-p95': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
@@ -31,7 +32,7 @@ async function main() {
   const limit = limitUs(v['limit-p95'])
   if (v.peaks !== undefined && !/^(?:[1-9]|1\d|2[0-4])$/.test(v.peaks))
     throw Error('--peaks 需要 1 至 24 的整数')
-  const profile = v.profile || v.peaks !== undefined || limit !== undefined
+  const profile = v.pace || v.profile || v.peaks !== undefined || limit !== undefined
   if (v.movie && profile) throw Error('请分两次运行录像与性能采样')
   const plan = readTour(
     JSON.parse((await load(v.route, 4 * 1024 ** 2)).toString('utf8').replace(/^\uFEFF/, '')),
@@ -39,9 +40,10 @@ async function main() {
   const html = await load(v.html, 64 * 1024 ** 2)
   const browser = await openChrome()
   try {
-    const { dir, run, summary, stills } = await record(browser, html, plan, v.out, {
+    const { dir, run, summary, stills, intervals } = await record(browser, html, plan, v.out, {
       movie: v.movie,
       profile,
+      pace: v.pace,
       limitUs: limit,
       peaks: v.peaks === undefined ? undefined : Number(v.peaks),
       progress({ index, step, to }) {
@@ -65,6 +67,29 @@ async function main() {
             ' / ' +
             summary.count,
         )
+    }
+    if (intervals) {
+      for (const [label, row] of [
+        ['全程刷新间隔', intervals.all],
+        ['批内刷新间隔', intervals.inside],
+        ['跨批刷新间隔', intervals.cross],
+      ]) {
+        console.log(
+          label +
+            ' · ' +
+            (row
+              ? (row.averageHz ?? '—') +
+                ' Hz · p95 ' +
+                ms(row.p95Us) +
+                ' · 峰值 ' +
+                ms(row.maxUs) +
+                ' · > 25 ms ' +
+                row.slow.length +
+                ' / ' +
+                row.count
+              : '无样本'),
+        )
+      }
     }
     if (run.error) throw new Error(run.error)
     if (stills?.diverged) throw Error('峰值重演未完成或与原记录不符，已保留首轮报告，未保存重演图')

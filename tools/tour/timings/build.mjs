@@ -32,8 +32,10 @@ async function template() {
     .replace('<!-- ENTRY -->', () => '<script>' + code + '</script>')
 }
 /** @brief 即使中途停止也保留已有测量和停止位置。 */
-export async function report(run, values, limit, add, stills) {
-  const data = traceOf(run, values, digest(identity(run)), limit)
+export async function report(run, values, limit, add, stills, cadence) {
+  // 旧版报告只核对轨迹摘要。加前缀可防止其误接纳带有真实刷新等待的记录。
+  const hash = digest((cadence ? 'raf/1\n' : '') + identity(run))
+  const data = traceOf(run, values, hash, limit, cadence)
   if (stills.diverged) data.diverged = true
   data.shots.push(...stills.shots)
   data.shots.sort((a, b) => a.frame - b.frame)

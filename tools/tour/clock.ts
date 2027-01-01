@@ -9,6 +9,8 @@ interface Batch extends Sample {
   matched: boolean
   /** @brief 开启帧采样才返回，单位为微秒。 */
   timings?: number[]
+  /** @brief 浏览器相邻两次 rAF 时间戳之差，与 timings 同一索引。 */
+  gapUs?: number[]
 }
 
 declare global {
@@ -25,10 +27,36 @@ declare global {
   }
 }
 /** @brief 由 Playwright 在页面脚本之前装入。所有函数依赖都在闭包中，不注入引擎对象。 */
-export function installClock({ movie, profile }: { movie: boolean; profile?: boolean }) {
+export function installClock({
+  movie,
+  profile,
+  pace,
+}: {
+  movie: boolean
+  profile?: boolean
+  pace?: boolean
+}) {
   const queue = new Map<number, FrameRequestCallback>()
   let serial = 0,
     frame = 0
+  const request = window.requestAnimationFrame.bind(window)
+  const cancel = window.cancelAnimationFrame.bind(window)
+  let prior: number | undefined
+  // 只用浏览器节奏调度绘制。交给游戏的时间戳仍由固定的逻辑帧号决定。
+  function tick(): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const id = request((time) => {
+        clearTimeout(stalled)
+        const gap = prior === undefined ? 0 : Math.round(1000 * (time - prior))
+        prior = time
+        resolve(gap)
+      })
+      const stalled = setTimeout(() => {
+        cancel(id)
+        reject(new Error('等待浏览器刷新超时'))
+      }, 8000)
+    })
+  }
   window.requestAnimationFrame = (fn) => {
     queue.set(++serial, fn)
     return serial
@@ -113,9 +141,11 @@ export function installClock({ movie, profile }: { movie: boolean; profile?: boo
       const images: (string | null)[] = [],
         changes: Sample[] = []
       const timings = profile ? ([] as number[]) : undefined
+      const gapUs = pace ? ([] as number[]) : undefined
       const target = Object.entries(until ?? {})
       let matched = false
       for (let i = 0; i < n; i++) {
+        if (gapUs) gapUs.push(await tick())
         frame++
         if (window.tourMixer) await window.tourMixer.advance(frame)
         // 只计同步帧回调，不计读状态、导出画面、编码或跨进程传输。
@@ -139,7 +169,15 @@ export function installClock({ movie, profile }: { movie: boolean; profile?: boo
           break
         }
       }
-      return { frame, state: last, changes, images, matched, ...(timings && { timings }) }
+      return {
+        frame,
+        state: last,
+        changes,
+        images,
+        matched,
+        ...(timings && { timings }),
+        ...(gapUs && { gapUs }),
+      }
     },
   }
 }

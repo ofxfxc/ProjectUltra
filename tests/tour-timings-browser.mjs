@@ -19,7 +19,15 @@ export async function profileBrowser(browser, packed, locked, reference) {
     assert.deepEqual(run, reference)
     assert.equal(summary.count, reference.frame)
     assert.ok(!stills.diverged)
-    const file = (n) => join(dir, n)
+    const paced = await record(browser, packed, locked, root, { pace: true, peaks: 1 })
+    assert.deepEqual(paced.run, reference)
+    assert.equal(paced.summary.count, reference.frame)
+    assert.equal(paced.intervals.all.count, reference.frame - 1)
+    assert.equal(paced.intervals.cross.count, reference.steps.length - 1)
+    assert.equal(paced.intervals.inside.count, reference.frame - reference.steps.length)
+    assert.ok(!paced.stills.diverged)
+    let active = dir
+    const file = (n) => join(active, n)
     const read = (n) => readFile(file(n), 'utf8')
     for (const row of (await read('SHA256SUMS')).trim().split('\n')) {
       const [hash, name] = row.split('  ')
@@ -44,6 +52,7 @@ export async function profileBrowser(browser, packed, locked, reference) {
     })
     await page.goto(origin + 'timings.html')
     await page.waitForSelector('#rows tr')
+    assert.equal(await page.isVisible('#cadence'), false)
     assert.equal(await page.inputValue('#slider'), String(peak))
     await page.locator('#image').evaluate((img) => img.decode())
     await page.locator('#slider').press('End')
@@ -78,6 +87,38 @@ export async function profileBrowser(browser, packed, locked, reference) {
     })
     await page.waitForSelector('#compared:text("无法对照")')
     assert.ok(!(await page.textContent('#head')).includes('Δ'))
+    active = paced.dir
+    await page.reload()
+    const refresh = JSON.parse(await read('timings.json'))
+    assert.notEqual(refresh.trace, data.trace)
+    assert.equal(refresh.cadence.gapUs[0], 0)
+    assert.deepEqual(
+      refresh.cadence.boundaries,
+      run.steps.map((step) => step.from),
+    )
+    await page.selectOption('#lang', 'zh-CN')
+    await page.locator('#intervals button').first().click()
+    assert.equal(await page.inputValue('#slider'), String(paced.intervals.all.peak))
+    await page.locator('#slider').press('Home')
+    assert.match(await page.textContent('#gap'), /到本帧 —/)
+    assert.equal(await page.locator('#earlier').isDisabled(), true)
+    if (paced.intervals.all.slow.length) {
+      await page.click('#later')
+      assert.equal(await page.inputValue('#slider'), String(paced.intervals.all.slow[0]))
+    }
+    await page.locator('#slider').press('End')
+    assert.match(await page.textContent('#gap'), /到下帧 —/)
+    assert.equal(await page.locator('#later').isDisabled(), true)
+    await page.locator('#file').setInputFiles(join(dir, 'timings.json'))
+    await page.waitForSelector('#compared:text("无法对照")')
+    await page.locator('#file').setInputFiles(file('timings.json'))
+    await page.waitForSelector('#intervals small:text("Δ")')
+    for (const lang of ['en', 'ja', 'zh-CN']) {
+      await page.selectOption('#lang', lang)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+      assert.equal(await page.locator('#intervals button').count(), 3)
+      assert.ok(!(await page.textContent('#intervals')).includes('undefined'))
+    }
     const stopped = await record(
       browser,
       packed,
@@ -106,7 +147,7 @@ export async function profileBrowser(browser, packed, locked, reference) {
     assert.ok(await page.isVisible('#empty'))
     assert.ok(await page.isVisible('#error'))
     assert.deepEqual(errors, [])
-    console.log('PASS 帧耗时、热点重演、分组跳帧、三语小屏、对照、零帧停止与校验表')
+    console.log('PASS 帧耗时、刷新间隔、热点重演、分组跳帧、三语小屏、对照、零帧停止与校验表')
   } finally {
     await page.close()
     await rm(root, { recursive: true, force: true })

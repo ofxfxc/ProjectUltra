@@ -12,11 +12,12 @@ export async function record(
   html,
   plan,
   root,
-  { progress, movie: film = false, profile = false, peaks, limitUs } = {},
+  { progress, movie: film = false, profile = false, pace = false, peaks, limitUs } = {},
 ) {
   if (peaks !== undefined && (!Number.isInteger(peaks) || peaks < 1 || peaks > 24))
     throw Error('--peaks 需要 1 至 24 的整数')
-  const timings = profile || peaks || limitUs !== undefined ? [] : undefined
+  const cadence = pace ? { gapUs: [], boundaries: [] } : undefined
+  const timings = pace || profile || peaks || limitUs !== undefined ? [] : undefined
   if (timings && film) throw Error('请分两次运行录像与性能采样')
   await mkdir(root, { recursive: true, mode: 0o700 })
   const dir = await mkdtemp(join(root, 'tour-'))
@@ -33,6 +34,7 @@ export async function record(
       progress,
       movie,
       timings,
+      cadence,
       onImage: (s, raw) => add('screens/' + s.file, raw),
     })
     if (run.movie) inventory.push(run.movie.sha256 + '  play.mp4')
@@ -41,16 +43,20 @@ export async function record(
     await add('walk.json', json(run))
     await add('steps.csv', index)
     await add('changes.csv', events)
-    let summary, stills
+    let summary, stills, intervals
     if (timings) {
       const { report } = await import('./timings/build.mjs')
       const { illustrate } = await import('./timings/stills.mjs')
       stills = await illustrate(browser, html, plan, run, timings, peaks, add)
-      summary = await report(run, timings, limitUs, add, stills)
+      summary = await report(run, timings, limitUs, add, stills, cadence)
+      if (cadence) {
+        const { cadenceStats } = await import('./timings/cadence.ts')
+        intervals = cadenceStats(cadence)
+      }
     }
     await add('index.html', album(run, style, run.locale, !!timings))
     await add('SHA256SUMS', inventory.sort().join('\n') + '\n')
-    return { dir, run, ...(timings && { summary, stills }) }
+    return { dir, run, ...(timings && { summary, stills }), ...(intervals && { intervals }) }
   } catch (e) {
     throw new Error('· ' + dir + ' · ' + e.message, { cause: e })
   } finally {

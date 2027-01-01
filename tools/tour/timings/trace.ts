@@ -1,6 +1,7 @@
 /** @file 从已完成的输入和实际状态建立帧索引。开机画面不占样本。 */
 import { csv } from '../../../src/maker/publish/csv.ts'
 import { input, timecode, type Walk } from '../report.ts'
+import { isCadence, type Cadence } from './cadence.ts'
 import { budget, valid, summarize, type Summary } from './stats.ts'
 
 interface Mark {
@@ -27,6 +28,7 @@ export interface Trace {
   error?: string
   browser?: string
   limitUs?: number
+  cadence?: Cadence
   summary: Summary | null
   sampleUs: number[]
   marks: Mark[]
@@ -50,8 +52,15 @@ export function identity(run: Walk) {
   ])
 }
 /** @brief 只为有采样值的帧归属步骤。条件达成立即停步，未能按下的按钮不产生样本。 */
-export function traceOf(run: Walk, sampleUs: number[], trace: string, limitUs?: number): Trace {
+export function traceOf(
+  run: Walk,
+  sampleUs: number[],
+  trace: string,
+  limitUs?: number,
+  cadence?: Cadence,
+): Trace {
   if (!valid(sampleUs, run.frame)) throw Error('耗时与路线帧数不符')
+  if (cadence !== undefined && !isCadence(cadence, run.frame)) throw Error('刷新间隔与路线帧数不符')
   const marks: Mark[] = []
   const scenes: Scene[] = []
   let section = 0,
@@ -93,6 +102,7 @@ export function traceOf(run: Walk, sampleUs: number[], trace: string, limitUs?: 
     sampleUs,
     marks,
     scenes,
+    ...(cadence && { cadence }),
     shots: run.shots.map(({ frame, file, title, sha256 }) => ({ frame, file, title, sha256 })),
   }
 }
@@ -124,6 +134,7 @@ export function sheet(data: Trace) {
         'room',
         'stage',
         'state',
+        ...(data.cadence ? ['raf_interval_us', 'batch_start'] : []),
       ],
     ]),
   ]
@@ -131,6 +142,7 @@ export function sheet(data: Trace) {
     if (rows.length) parts.push(csv(rows).slice(1))
     rows = []
   }
+  const starts = data.cadence ? new Set(data.cadence.boundaries) : undefined
   for (const { frame, cost, mark: m, scene: s } of frames(data)) {
     rows.push([
       String(frame),
@@ -144,6 +156,9 @@ export function sheet(data: Trace) {
       s.room,
       s.stage,
       s.state,
+      ...(data.cadence
+        ? [frame === 1 ? '' : String(data.cadence.gapUs[frame - 1]), starts?.has(frame) ? '1' : '0']
+        : []),
     ])
     if (rows.length >= 2048) flush()
   }

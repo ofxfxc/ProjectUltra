@@ -6,6 +6,7 @@ import { budget, exceeded, ms, type Summary } from './stats.ts'
 import type { Trace } from './trace.ts'
 import { words, type Words } from './labels.ts'
 import { table, delta } from './table.ts'
+import { cadencePanel } from './panel.ts'
 import { plot } from './plot.ts'
 
 const el = (id: string) => document.getElementById(id)!
@@ -96,16 +97,19 @@ function main(summary: Summary) {
   slider.max = String(summary.count)
   write('duration', timecode(summary.count))
   const highlight = plot(el('plot') as HTMLCanvasElement, data.sampleUs, summary, seek)
-  const fill = table(data, (n) => {
+  function locate(n: number) {
     seek(n)
     slider.focus({ preventScroll: true })
     el('timeline').scrollIntoView({ block: 'start' })
-  })
+  }
+  const fill = table(data, locate)
+  const panel = data.cadence && cadencePanel(data.cadence, locate)
   function seek(n: number) {
     frame = n
     slider.value = String(n)
     const { cost, mark: m, scene: s, shot } = inspect(data, n)
     highlight(n)
+    panel?.select(w, n)
     write('cursor', timecode(n))
     write('stamp', '#' + n + ' · ' + timecode(n))
     write('value', ms(cost)).classList.toggle('over', cost > budget)
@@ -134,6 +138,7 @@ function main(summary: Summary) {
   }
   function refresh() {
     metrics(summary, base)
+    panel?.render(w, base?.intervals)
     seek(frame)
     fill(w, base)
     el('comparison').hidden = !!data.error

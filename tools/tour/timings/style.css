@@ -272,6 +272,61 @@ figcaption {
   margin-top: 6px;
   font-size: 0.8rem;
 }
+#gap {
+  font-size: 0.85rem;
+  color: #474353;
+  white-space: pre-line;
+  margin-top: 6px;
+}
+#cadence button:disabled {
+  background: #eeeae1;
+  color: #706d77;
+  border-color: #d4cdc2;
+  cursor: default;
+}
+.intervals {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.intervals > div {
+  border-top: 3px solid #817877;
+  background: #eeede6;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  break-inside: avoid;
+}
+.intervals > div:first-child {
+  border-color: var(--green);
+  background: #e2eee7;
+}
+.intervals > div > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.intervals b,
+.intervals small {
+  font: 700 0.97rem var(--mono);
+  text-align: right;
+}
+.intervals small {
+  grid-column: 1/-1;
+  color: #565361;
+  font: 0.78rem var(--mono);
+}
+.intervals button {
+  margin-top: 5px;
+  align-self: flex-start;
+  color: var(--green);
+}
+.intervals button:hover,
+.intervals button:focus-visible {
+  color: white;
+}
+#cadence,
 #breakdown,
 footer {
   border-top: 2px solid var(--ink);
@@ -411,6 +466,7 @@ footer h2 {
   header,
   .links,
   button#jump,
+  #cadence .row button,
   aside .row button,
   #slider,
   #more {
