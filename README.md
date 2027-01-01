@@ -24,6 +24,8 @@
 
 [物资与商店](docs/ITEMS.md) · [队伍与魔法](docs/CREW.md) · [地图角色、交接与追击](docs/ACTORS.md) · [条件布景](docs/BACKDROP.md) · [分镜与曲线](docs/FILM.md) · [战斗](docs/BATTLE.md) · [事件](docs/EVENTS.md) · [插件](docs/PLUGINS.md)
 
+**[录下自己的试玩路线](docs/TOUR.md)**　用当前分支的源码运行 `npm run recorder`，打开 `dist/recorder.html`。选玩家网页，F7 开始或暂停，F8 给当前帧留图。先打完一个结局，再从选择前的标记接手。录制器与已发布的 v0.18.0 套件分开提供。
+
 ## 给你的作品加一个入口
 
 在「导出 → 标题画面和存档」预览动态封面，选择菜单位置、语言与档位。玩家从「继续旅程 → 存档文件」下载进度或换设备。读档、选项调节、翻页与新页面都可由插件改变。[标题页与文件迁移](docs/OPENING.md)
@@ -195,6 +197,8 @@ npm run dev
 | `npm run locale -- export en fr.json` | 导出完整的 943 个词条，支持[单文件试读、检查与导入](docs/I18N.md) |
 | `npm run records` | 离线准备源文件清单、摘要和前后各 30 页的程序核对稿，见[登记与发行](docs/PUBLISHING.md) |
 | `npm run records:us -- --from=v0.16.0` | 以本机已有的 Git 标签为对比基准，生成[美国程序登记核对材料](docs/MARKETS.md) |
+| `npm run recorder` | 生成独立的中英日[路线录制页](docs/TOUR.md)，可选附带玩家网页与路线 |
+| `npm run tour -- --html=game.html --route=route.json` | 用本机 Chromium 复现输入、导出逐步状态和画面，加 `--movie` 可用 FFmpeg 生成带声音和章节的视频 |
 | `npm test` | 规则、剧情分支、输入、动画、栅格、音频、回放和存档测试 |
 | `npm run smoke` | 对剧情、工作台和调试版执行真实浏览器测试，页面载入后断网 |
 | `npm run test:addons` | 断网加载第三方插件，导出气泡、诊断与翻译，验证卸载和故障恢复 |

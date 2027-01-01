@@ -196,6 +196,12 @@ Open the workshop and press F3. Load trusted, redistributable files from `Plugin
 
 In Pocket Stage, add scripts in the Export dialog. They ship in HTML and ZIP. The editor never runs them and JSON drafts omit them. Select them again when you reopen a draft. Scripts in a game have page permissions. Check the code and keep the required notices.
 
+## Record a decision and try another ending
+
+With Node.js 22.18+ in the current source checkout, run `npm ci` and `npm run recorder`. Open `dist/recorder.html` locally. Choose your own exported player HTML. Press **F7** to record, **F8** to label a frame before a choice, and **F7** to resume. Pause at the ending, save the route and export the album. Use **Resume here** to replay up to the choice and take control. The latest previous route can be downloaded before switching games, resetting or closing the page.
+
+For offline checks, use `npm run tour -- --html=game.html --route=route.json` with Chromium installed. Add `--movie` for an MP4 with audio and chapters using FFmpeg. Keep the exact HTML and route together. Only open trusted files. Scripts run locally, and albums may contain spoilers or private information. The [source guide](TOUR.md) describes the format. The recorder is a separate developer tool for the v0.18 player.
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.
