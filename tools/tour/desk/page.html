@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; frame-src 'self' blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ProjectUltra</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 28" width="32" height="28" aria-hidden="true">
+          <path
+            fill="currentColor"
+            fill-rule="evenodd"
+            d="M0 2H32V26H0ZM3 5V23H29V5ZM7 8H10V11H7ZM7 17H10V20H7ZM22 8H25V11H22ZM22 17H25V20H22ZM13 8L21 14L13 20Z"
+          />
+        </svg>
+        <strong>ProjectUltra</strong>
+        <span data-t="app"></span>
+      </div>
+      <div class="actions">
+        <button id="help" data-t="help"></button>
+        <select id="ui" data-a="language">
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+    </header>
+    <main>
+      <input type="file" id="game" accept=".htm,.html,text/html" hidden />
+      <input type="file" id="inputs" accept=".json,application/json" hidden />
+      <div id="intro">
+        <div class="poster">
+          <svg aria-hidden="true" viewBox="0 0 240 160" shape-rendering="crispEdges">
+            <defs>
+              <pattern id="holes" width="14" height="4" patternUnits="userSpaceOnUse">
+                <rect width="7" height="4" fill="#1a1526" />
+              </pattern>
+              <pattern id="bands" width="3" height="3" patternUnits="userSpaceOnUse">
+                <rect width="3" height="1" fill="#a77fc1" opacity=".15" />
+              </pattern>
+              <path id="shine" d="M-4 0H0V-4H1V0H5V1H1V5H0V1H-4Z" />
+            </defs>
+            <path fill="#171328" d="M0 0H240V160H0z" />
+            <path fill="#55385d" d="M0 35H240V124H0z" />
+            <path fill="#ff9864" d="M0 27H240V35H0z M0 124H240V132H0z" />
+            <path fill="url(#holes)" d="M0 28H240V32H0z M0 126H240V130H0z" />
+            <path fill="#201930" d="M0 35H240V124H0Z" />
+            <path fill="#544575" d="M0 40H34V119H0Z M206 40H240V119H206Z" />
+            <path fill="#34274e" d="M40 40H200V119H40Z" />
+            <path fill="#754467" d="M40 76H200V119H40Z" />
+            <path fill="#bc596b" d="M40 87H200V119H40Z" />
+            <path fill="#ff9971" d="M40 96H200V119H40Z" />
+            <path
+              fill="#35243e"
+              d="M0 93H10V99H17V69H25V83H34V119H0Z M206 65H212V110H220V96H226V75H233V99H240V119H206Z"
+            />
+            <path
+              fill="#ffd890"
+              d="M116 56H132V58H137V60H141V63H144V68H146V72H148V85H146V89H144V94H140V97H137V99H110V97H106V94H104V89H101V85H99V72H101V68H104V63H107V60H111V58H116Z"
+            />
+            <path fill="#fff0be" d="M113 63H119V65H115V67H111V73H108V68H110V65H113Z" />
+            <path fill="#66405d" d="M79 82H153V84H79Z M95 89H174V91H95Z M123 77H186V78H123Z" />
+            <path
+              fill="#362241"
+              d="M40 89H53V77H61V65H64V77H70V86H82V80H85V91H93V99H166V85H172V90H178V72H181V64H183V72H188V88H200V119H40Z"
+            />
+            <path
+              fill="#fbc479"
+              d="M57 81H60V84H57Z M63 81H66V84H63Z M57 88H60V91H57Z M181 78H185V82H181Z M181 85H185V89H181Z M6 100H9V104H6Z M18 75H21V79H18Z M228 80H231V85H228Z"
+            />
+            <path
+              fill="#19132d"
+              d="M40 98H55V94H73V99H93V102H106V106H142V101H154V99H180V94H200V119H40Z"
+            />
+            <path
+              fill="#170f28"
+              d="M119 86H123V77H116V71H120V75H132V71H136V86H131V92H135V102H146V98H149V94H152V103H148V106H117V96H119V91H124V89H119Z"
+            />
+            <path fill="#ffbc82" d="M110 68H115V70H110Z M125 80H127V82H125Z M132 80H134V82H132Z" />
+            <path
+              fill="#91eadb"
+              d="M119 86H134V89H119Z M118 89H123V92H116V94H112V96H102V93H111V91H118Z"
+            />
+            <path fill="url(#bands)" d="M40 40H200V119H40Z" />
+            <g class="twinkle" fill="#fff4c5">
+              <use href="#shine" x="79" y="56" />
+              <use href="#shine" x="159" y="66" />
+              <use href="#shine" x="11" y="52" />
+              <path
+                d="M61 52H63V54H61Z M154 46H156V48H154Z M179 57H181V59H179Z M220 53H222V55H220Z M97 61H99V63H97Z"
+              />
+            </g>
+            <path
+              fill="#fff2c2"
+              d="M44 45H55V47H46V55H44Z M196 45V55H194V47H185V45Z M44 104H46V112H55V114H44Z M196 104V114H185V112H194V104Z"
+            />
+            <path fill="#ff686b" d="M174 49H178V50H179V54H178V55H174V54H173V50H174Z" />
+          </svg>
+        </div>
+        <section class="begin">
+          <span class="eyebrow">PROJECTULTRA　/　TAKE 01</span>
+          <h1 data-t="lead"></h1>
+          <p data-t="intro"></p>
+          <div class="actions">
+            <button id="choose" class="hot" data-t="choose"></button>
+            <button id="sample" data-t="sample" hidden></button>
+          </div>
+          <label>
+            <span data-t="languageGame"></span>
+            <select id="lang">
+              <option value="" data-t="auto"></option>
+              <option value="zh-CN">中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </label>
+          <p class="fine" data-t="supported"></p>
+          <p class="fine" data-t="trust"></p>
+          <div id="loading"></div>
+        </section>
+      </div>
+      <article id="deck" hidden>
+        <div class="line summary">
+          <div>
+            <strong id="project"></strong>
+            <small id="signature"></small>
+          </div>
+          <div class="actions">
+            <button id="reset" data-t="restart"></button>
+            <button id="other" data-t="other"></button>
+          </div>
+        </div>
+        <div class="columns">
+          <section>
+            <div id="screen" class="screen">
+              <img id="paused" hidden alt="" width="768" height="432" />
+            </div>
+            <div class="transport">
+              <div class="line">
+                <div class="mode">
+                  <span id="indicator"></span>
+                  <b id="phase"></b>
+                </div>
+                <time id="time">00:00:00</time>
+              </div>
+              <div class="buttons">
+                <button class="hot" id="go">
+                  <span data-t="go" id="go-text"></span>
+                  <kbd>F7</kbd>
+                </button>
+                <button id="mark">
+                  <span data-t="mark"></span>
+                  <kbd>F8</kbd>
+                </button>
+                <button id="single">
+                  <span data-t="step"></span>
+                  <kbd>.</kbd>
+                </button>
+              </div>
+            </div>
+            <div class="status">
+              <span id="position"></span>
+              <span id="scene"></span>
+              <span id="ticks"></span>
+            </div>
+            <div id="feedback"></div>
+            <div class="actions aux">
+              <button data-game="menu" data-t="menu"></button>
+              <button data-game="save" data-t="store"></button>
+              <button data-game="load" data-t="load"></button>
+              <button id="touch" data-t="touch" aria-controls="pad" aria-expanded="false"></button>
+            </div>
+            <div id="pad" hidden>
+              <div class="arrows">
+                <button data-input="Up" data-a="up">↑</button>
+                <button data-input="Left" data-a="left">←</button>
+                <button data-input="Down" data-a="down">↓</button>
+                <button data-input="Right" data-a="right">→</button>
+              </div>
+              <div class="keys">
+                <button data-input="V">V</button>
+                <button data-input="P">P</button>
+                <button data-input="M">M</button>
+                <button data-input="X">X</button>
+                <button data-input="C">C</button>
+                <button data-input="Z">Z</button>
+              </div>
+            </div>
+            <p class="fine" data-t="pad"></p>
+          </section>
+          <aside>
+            <label for="name" data-t="route"></label>
+            <input id="name" maxlength="120" type="text" autocomplete="off" />
+            <div class="buttons files">
+              <button id="read" data-t="chooseRoute"></button>
+              <button id="replay" data-t="check"></button>
+              <button id="save" data-t="primary"></button>
+              <button id="book" data-t="album" class="blue"></button>
+            </div>
+            <div id="examples" hidden>
+              <label for="presets" data-t="presets"></label>
+              <div class="line">
+                <select id="presets"></select>
+                <button id="inspect" data-t="check"></button>
+              </div>
+            </div>
+            <div class="line heading">
+              <h2 data-t="gallery"></h2>
+              <small id="counts"></small>
+            </div>
+            <div id="photos"></div>
+          </aside>
+        </div>
+      </article>
+      <output id="message" role="status"></output>
+      <footer>
+        <span data-t="local"></span>
+        <span>ProjectUltra　·　60 Hz</span>
+      </footer>
+    </main>
+    <dialog id="guide">
+      <h2 data-t="help"></h2>
+      <p data-t="play"></p>
+      <p data-t="limits"></p>
+      <p data-t="files"></p>
+      <p data-t="movie"></p>
+      <code>npm run tour -- --html=game.html --route=route.json --movie</code>
+      <details>
+        <summary data-t="license"></summary>
+        <pre><!-- LICENSE --></pre>
+      </details>
+      <form method="dialog"><button data-t="goBack" autofocus></button></form>
+    </dialog>
+    <dialog id="shot">
+      <form id="shot-form">
+        <img id="still" width="768" height="432" alt="" />
+        <label for="label" data-t="manual"></label>
+        <input id="label" maxlength="120" required autocomplete="off" />
+        <label for="note" data-t="note"></label>
+        <input id="note" maxlength="600" autocomplete="off" />
+        <label id="fresh">
+          <input type="checkbox" id="chapter" />
+          <span data-t="newChapter"></span>
+        </label>
+        <div class="actions">
+          <button type="submit" class="hot" data-t="accept"></button>
+          <button type="button" id="close" data-t="stop"></button>
+          <button type="button" id="remove" data-t="delete"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="review">
+      <h2 data-t="pick"></h2>
+      <p id="heading"></p>
+      <select id="until"></select>
+      <p class="fine" data-t="verify"></p>
+      <div class="actions">
+        <button class="blue" id="confirm" data-t="check"></button>
+        <button id="dismiss" data-t="stop"></button>
+      </div>
+    </dialog>
+    <dialog id="prompt">
+      <p data-t="protect"></p>
+      <form method="dialog" class="actions">
+        <button class="hot" value="yes" data-t="clear"></button>
+        <button value="no" data-t="goBack" autofocus></button>
+      </form>
+    </dialog>
+    <dialog id="work">
+      <h2 id="job"></h2>
+      <progress id="progress" max="100"></progress>
+      <button id="abort" data-t="stop"></button>
+      <div id="preview"></div>
+    </dialog>
+    <!-- SAMPLE -->
+    <!-- ENTRY -->
+  </body>
+</html>
