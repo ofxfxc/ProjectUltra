@@ -189,6 +189,21 @@ npm run tour -- --html=game.html --route=route.json --out=dist/inspection --shot
 
 [Steam 截图规范](https://partner.steamgames.com/doc/store/assets/standard?l=schinese)要求至少五张实机画面、最低 1920 × 1080。用 3 或 4 倍，筛掉标题、普通菜单、未打完的台词和剧透。逐张检查物料授权和年龄适宜性。按实际语言分别重演，按需给选中的副本命名为 `pier_english.png`、`pier_schinese.png`、`pier_japanese.png`。提交前再看平台最新规定。截图、宣传图和[预告片](https://partner.steamgames.com/doc/store/trailer?l=schinese)的尺寸要求不同。
 
+### 用已核对的相册再导出
+
+拿到试玩同事确认过的路线后，可以单独改选图、标题、章节和说明，或只保留开头若干步。使用包含 `--reference` 的工具，把下面的目录换成原相册目录，里面应有 `SHA256SUMS`、`route.json`、`walk.json` 和原图。批量报告请选其中一条路线的目录，例如 `dist/verify-AAA/01`。
+
+```sh
+npm run tour -- --html=game.html --reference=dist/verify-AAA/01 --shot-scale=3
+npm run tour -- --html=game.html --reference=dist/verify-AAA/01 --route=selection.json --cut=edit.json
+```
+
+第一行直接重演原路线。第二行用复制并编辑的 `selection.json` 录片，剪辑表要对应新选图和保留的步骤。两种用法都要用同一份玩家文件和起始语言。步骤从第一步开始，保持按键、按钮、连按、时长和条件不变。想删去中间片段，请用剪辑表。
+
+工具先对照清单核对路线、记录和原图，然后重演并检查每步时间、画面标记的每次变更和每步结束状态。保留范围内的**旧截图即使取消选用也会重新截取并核对**。输入不合时会在录制前报错。重演中有出入时会定位首次差异，保留停止画面，不输出通过记录、放大图或影片。
+
+成功后查看 `reference.json`。`manifest` 是参考相册清单的 SHA-256，`checked` 是重演时核对的旧图数。`images` 按本次选图列出步号、帧和对应原图。新选的步骤没有旧截图时，`original` 为 `null`。这是对照记录，不能认证素材来源和作者，也没有比对音频和未设截图的每帧像素。原图逐字节检查，字体、浏览器或系统差异也可能导致不符。请使用可信的原资料和一致的录制环境。游戏改版请用[两版对照](#给新版本做一次画面对照)。
+
 ### 为同一批路线准备多种语言
 
 在含 `tour:translate` 的源码中，将匹配当前版本的《少了一寸的影子》玩家网页命名为 `shadow.html`。下面的两条命令分别生成英文操作示范和日文检查记录。

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { book } from '../book.mjs'
 import { localPage } from '../local-page.mjs'
 import { digest } from '../runner.mjs'
-import { reports } from './source.mjs'
+import { reports } from '../evidence.mjs'
 import { align, picture } from './align.ts'
 import { sheet } from './marks.ts'
 const render = localPage(import.meta.url)

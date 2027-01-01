@@ -1,10 +1,10 @@
-/** @file 只读取批量报告的指定数据及原始画布截图，不执行输入中的 HTML 或脚本。 */
+/** @file 只读取相册及批量报告的指定数据及原始画布截图，不执行输入中的 HTML 或脚本。 */
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { isDeepStrictEqual as same } from 'node:util'
-import { difference, duration, fields, readTour } from '../plan.ts'
-import { digest, screenshot } from '../runner.mjs'
-import { review } from '../verify/summary.ts'
+import { difference, duration, fields, readTour } from './plan.ts'
+import { digest, screenshot } from './runner.mjs'
+import { review } from './verify/summary.ts'
 
 const hex = /^[a-f0-9]{64}$/
 const mib = 1024 * 1024
@@ -28,21 +28,35 @@ async function files(root) {
   const manifest = await bytes('SHA256SUMS', 4, false)
   for (const line of text(manifest).trimEnd().split('\n')) {
     const m = /^([a-f0-9]{64})  ([a-zA-Z0-9_.\/-]+)$/.exec(line)
-    if (!m || entries.has(m[2])) throw Error('批量报告的校验清单异常')
+    if (!m || entries.has(m[2])) throw Error('相册校验清单异常')
     entries.set(m[2], m[1])
   }
-  return { bytes, json: async (path, max) => JSON.parse(text(await bytes(path, max))) }
+  return {
+    manifest: digest(manifest),
+    bytes,
+    json: async (path, max) => JSON.parse(text(await bytes(path, max))),
+  }
+}
+
+async function photo(bytes, base, s) {
+  if (!/^\d{3}\.png$/.test(s.file)) throw Error('请使用原始画面编号')
+  const name = base + 'screens/' + s.file
+  const b = screenshot(await bytes(name, 4))
+  if (digest(b) !== s.sha256) throw Error('截图摘要不符 · ' + name)
+  return b
 }
 
 function validate(plan, run, summary) {
-  const at = plan.locale + ' · ' + summary.id
+  const id = summary?.id ?? '01'
+  const at = plan.locale + ' · ' + id
+  const actual = review(id, plan, run, summary?.words)
   if (
     run.format !== 'ultra.walk/1' ||
     run.title !== plan.title ||
     run.locale !== plan.locale ||
     run.changes[0]?.state?.language !== plan.locale ||
     !run.steps.length ||
-    !same(review(summary.id, plan, run, summary.words), summary)
+    (summary && !same(actual, summary))
   )
     throw Error('录像摘要与本轮记录不符 · ' + at)
   let prior = 0,
@@ -119,11 +133,35 @@ export async function reports(path) {
       return { plan, run }
     },
     async image(index, s) {
-      const name = base.routes[index].id + '/screens/' + s.file
-      if (!/^\d{3}\.png$/.test(s.file)) throw Error('请使用原始画面编号')
-      const b = screenshot(await bytes(name, 4))
-      if (digest(b) !== s.sha256) throw Error('截图摘要不符 · ' + name)
-      return b
+      return photo(bytes, base.routes[index].id + '/', s)
     },
   }
+}
+
+/** @brief 重演前核实一份完整相册的计划、时间、逐步记录、状态变化和所有原图。 */
+export async function readAlbum(path) {
+  const { bytes, json, manifest } = await files(path)
+  const plan = readTour(await json('route.json', 4))
+  const run = await json('walk.json', 48)
+  if (run.error) throw Error('参考相册在途中停止，不能用来核对后续成片')
+  validate(plan, run)
+  let event = -1
+  for (const change of run.changes) {
+    if (
+      !Number.isSafeInteger(change.frame) ||
+      change.frame <= event ||
+      change.frame > run.frame ||
+      fields.some((k) => typeof change.state[k] !== 'string')
+    )
+      throw Error('参考相册的状态变化异常')
+    event = change.frame
+  }
+  if (run.changes[0].frame !== 0) throw Error('参考相册缺少初始画面标记')
+  let current = 0
+  for (const e of run.steps) {
+    while (run.changes[current + 1]?.frame <= e.to) current++
+    if (!same(run.changes[current].state, e.state)) throw Error('步骤与状态变化不符 · ' + e.index)
+  }
+  for (const shot of run.shots) await photo(bytes, '', shot)
+  return { manifest, plan, run }
 }

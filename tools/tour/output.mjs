@@ -1,6 +1,7 @@
 /** @file 为每次运行新建目录，保留已有的审阅记录。 */
 import { readFile, writeFile, mkdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
+import { referenceCheck } from './reference.ts'
 import { WordJournal, wordSheet } from './words/journal.ts'
 import { walk, digest } from './runner.mjs'
 import { checkStills, makeStills } from './stills.mjs'
@@ -26,6 +27,7 @@ export async function record(
     shotScale,
     cut,
     words: collect = false,
+    reference,
   } = {},
 ) {
   if (peaks !== undefined && (!Number.isInteger(peaks) || peaks < 1 || peaks > 24))
@@ -39,6 +41,7 @@ export async function record(
   if (film && cut !== undefined) throw Error('请分两次运行完整录像与短片剪辑')
   const edit = cut === undefined ? undefined : readCut(cut, plan)
   if (timings && (film || edit)) throw Error('请分两次运行录像与性能采样')
+  const proof = reference && referenceCheck(reference, plan, digest(html))
   await mkdir(root, { recursive: true, mode: 0o700 })
   const dir = await mkdtemp(join(root, 'tour-'))
   const prints = makeStills(dir, shotScale)
@@ -53,6 +56,7 @@ export async function record(
   try {
     const run = await walk(browser, html, plan, {
       progress,
+      proof,
       words,
       movie,
       timings,
@@ -63,6 +67,7 @@ export async function record(
         if (large) await prints.put(s, large, digest(large))
       },
     })
+    if (proof && !run.error) await add('reference.json', json(proof.report(run)))
     if (run.movie) inventory.push(run.movie.sha256 + '  play.mp4')
     const trailer = movie?.trailer
     if (edit) await add('cut.json', json(edit))

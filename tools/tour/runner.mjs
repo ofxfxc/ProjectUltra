@@ -134,7 +134,17 @@ export async function walk(
   browser,
   html,
   raw,
-  { onImage = () => {}, progress = () => {}, movie, timings, capture, cadence, shotScale, words } = {},
+  {
+    onImage = () => {},
+    progress = () => {},
+    movie,
+    timings,
+    capture,
+    cadence,
+    shotScale,
+    words,
+    proof,
+  } = {},
 ) {
   if (
     cadence !== undefined &&
@@ -200,30 +210,39 @@ export async function walk(
       entry.to = result.frame
       entry.state = result.state
       result.steps.push(entry)
-      if (entry.error)
-        result.error = '第 ' + entry.index + ' 步 · 第 ' + result.frame + ' 帧 · ' + entry.error
-      if (step.shot || result.error) {
+      entry.error ??= proof?.check(entry, result.changes)
+      if (step.shot || entry.error || proof?.captures(entry.index)) {
         const [original, large] =
-          shotScale && !result.error
+          shotScale && step.shot && !entry.error
             ? await page.evaluate(
                 (scale) => [window.ultraTour.snapshot(), window.ultraTour.snapshot(scale)],
                 shotScale,
               )
             : [await page.evaluate(() => window.ultraTour.snapshot())]
         const raw = screenshot(original)
-        const file = String(result.shots.length + 1).padStart(3, '0') + '.png'
-        const shot = {
-          index: entry.index,
-          frame: result.frame,
-          file,
-          sha256: digest(raw),
-          title: step.shot ?? '停止位置',
-          ...(step.note ? { note: step.note } : {}),
+        const sha256 = digest(raw)
+        entry.error ??= proof?.image(entry.index, sha256)
+        if (step.shot || entry.error) {
+          const file = String(result.shots.length + 1).padStart(3, '0') + '.png'
+          const shot = {
+            index: entry.index,
+            frame: result.frame,
+            file,
+            sha256,
+            title: step.shot ?? '停止位置',
+            ...(step.note ? { note: step.note } : {}),
+          }
+          result.shots.push(shot)
+          if (!entry.error) words?.mark(shot.frame, result.shots.length)
+          await onImage(
+            shot,
+            raw,
+            entry.error || large === undefined ? undefined : screenshot(large, shotScale),
+          )
         }
-        result.shots.push(shot)
-        if (!result.error) words?.mark(shot.frame, result.shots.length)
-        await onImage(shot, raw, large === undefined ? undefined : screenshot(large, shotScale))
       }
+      if (entry.error)
+        result.error = '第 ' + entry.index + ' 步 · 第 ' + result.frame + ' 帧 · ' + entry.error
       await progress(entry, result)
       if (result.error) break
     }

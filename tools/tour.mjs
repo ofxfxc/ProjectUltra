@@ -6,10 +6,11 @@ import { readCut } from './tour/cut/sequence.ts'
 import { readTour } from './tour/plan.ts'
 import { exceeded, limitUs, ms } from './tour/timings/stats.ts'
 import { checkStills, parseShotScale } from './tour/stills.mjs'
+import { readAlbum } from './tour/evidence.mjs'
 import { record } from './tour/output.mjs'
 
 const info =
-  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie | --cut=edit.json | --words] [--shot-scale=2|3|4] [(--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
+  'npm run tour -- --html=game.html (--route=steps.json | --reference=album [--route=steps.json]) [--out=dist] [--movie | --cut=edit.json | --words] [--shot-scale=2|3|4] [(--profile | --pace) [--peaks=数量] [--limit-p95=毫秒]]\n请只运行自己制作或完全信任的本地玩家网页。'
 async function load(file, max) {
   const meta = await stat(file)
   if (!meta.isFile() || meta.size > max) throw new Error('不是文件或文件过大 · ' + file)
@@ -19,6 +20,7 @@ async function main() {
   const { values: v } = parseArgs({
     options: {
       route: { type: 'string' },
+      reference: { type: 'string' },
       html: { type: 'string' },
       out: { type: 'string', default: 'dist' },
       words: { type: 'boolean' },
@@ -33,7 +35,8 @@ async function main() {
     },
   })
   if (v.help) return console.log(info)
-  if (!v.route || !v.html || !v.out) throw new Error(info)
+  if ((!v.route && !v.reference) || v.route === '' || v.reference === '' || !v.html || !v.out)
+    throw new Error(info)
   const limit = limitUs(v['limit-p95'])
   if (v.peaks !== undefined && !/^(?:[1-9]|1\d|2[0-4])$/.test(v.peaks))
     throw Error('--peaks 需要 1 至 24 的整数')
@@ -43,9 +46,10 @@ async function main() {
     throw new Error('文字核对需要独立于录像和性能采样')
   if (v.movie && v.cut !== undefined) throw Error('请分两次运行完整录像与短片剪辑')
   if ((v.movie || v.cut !== undefined) && profile) throw Error('请分两次运行录像与性能采样')
-  const plan = readTour(
-    JSON.parse((await load(v.route, 4 * 1024 ** 2)).toString('utf8').replace(/^\uFEFF/, '')),
-  )
+  const reference = v.reference ? await readAlbum(v.reference) : undefined
+  const plan = v.route
+    ? readTour(JSON.parse((await load(v.route, 4 * 1024 ** 2)).toString('utf8').replace(/^\uFEFF/, '')))
+    : reference.plan
   checkStills(shotScale, plan, profile)
   const cut =
     v.cut === undefined
@@ -60,6 +64,7 @@ async function main() {
       plan,
       v.out,
       {
+        reference,
         words: v.words,
         movie: v.movie,
         cut,
@@ -75,6 +80,7 @@ async function main() {
       },
     )
     console.log(dir + '/index.html')
+    if (reference && !run.error) console.log(dir + '/reference.json')
     if (profile) {
       console.log(dir + '/timings.html')
       if (summary)

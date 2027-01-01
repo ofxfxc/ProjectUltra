@@ -241,6 +241,8 @@ For a new story, run `npm run tour:translate -- --route=one.json --route=two.jso
 
 Run `npm run tour:locales -- --report=dist/verify-AAA --report=dist/verify-BBB` with two or more actual report folders in the same route order, one per starting language. In the new `locales-…/index.html`, compare stills by step. A longer speech may change the frame number. Check the on-screen language and mark any wording or layout issue. Save all notes as JSON before closing. Reload it in the matching report, or export a filtered CSV for a translator. This command only reads existing reports.
 
+To export stills from a reviewed run, use `npm run tour -- --html=game.html --reference=dist/verify-AAA/01 --shot-scale=3` with a real album directory. Supply a copy via `--route=selection.json` to change the captions and screenshots or stop earlier. Keep the same player, locale, inputs and conditions. The tool checks timings, state transitions and all original screenshots through the last retained step. See `reference.json` for the matches. A new shot has `original: null`. The byte comparison is sensitive to font and browser differences and skips audio.
+
 ## Work on the full example
 
 Run `npm ci` and `npm run dev` at the repository root. Open [Pocket Stage](http://127.0.0.1:5173/maker.html?lang=en), the [workshop](http://127.0.0.1:5173/?lang=en), [story](http://127.0.0.1:5173/adventure.html?lang=en) or [debug build](http://127.0.0.1:5173/debug.html?lang=en). To refresh Pocket Stage after editing its source or the bundled engine, run `npm run maker` and reload the page.

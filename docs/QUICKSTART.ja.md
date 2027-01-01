@@ -240,6 +240,8 @@ npm run recorder -- --html=shadow.html --stitch --translation=docs/tours/transla
 
 開始言語の違うレポートを用意し、同じ順序でルートを収録します。実際のフォルダー名を使って `npm run tour:locales -- --report=dist/verify-AAA --report=dist/verify-BBB` を実行してください。新しい `locales-…/index.html` で、せりふの長さが異なる画面も同じ手順で比較できます。画面の言語、訳、文字の位置を確認し、閉じる前にメモを JSON で保存します。同じレポートで再開でき、絞り込んだ結果は CSV で渡せます。ゲームの再実行は不要です。
 
+確認済みのアルバムから画像を書き出すには、実際のフォルダー名で `npm run tour -- --html=game.html --reference=dist/verify-AAA/01 --shot-scale=3` を実行します。ルートのコピーを `--route=selection.json` で指定すると、説明や撮影位置を変えたり、途中で終了したりできます。プレイヤー、開始言語、入力と条件は固定です。最後に残した手順までの時間、状態の変化、元の画像を照合します。対応は `reference.json` に記録され、新しく撮った箇所は `original: null` になります。画像はバイト単位で比べるため、ブラウザーやフォントでも違いが出ます。音声は比較しません。
+
 ## サンプルの仕組みを調べる
 
 リポジトリのルートで `npm ci`、`npm run dev` を実行します。[ひと幕シアター](http://127.0.0.1:5173/maker.html?lang=ja)・[テスト画面](http://127.0.0.1:5173/?lang=ja)・[物語](http://127.0.0.1:5173/adventure.html?lang=ja)・[デバッグ版](http://127.0.0.1:5173/debug.html?lang=ja)を開けます。エディターや同梱のエンジンを変更した後は `npm run maker` を実行し、ひと幕シアターを再読み込みしてください。

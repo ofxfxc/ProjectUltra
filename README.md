@@ -209,7 +209,10 @@ npm run dev
 | `npm run artwork -- --example=AStitchShort` | [制作三语商店图](docs/ARTWORK.md)，可换画笔和画幅，离线核对小图与透明标题 |
 | `npm run example` | 按正式版的存档编号与导出方式构建一份样作，默认《少了一寸的影子》 |
 | `npm run tour -- --html=game.html --route=route.json --cut=edit.json` | 按实际步骤[剪辑实机预告片](docs/TOUR.md#用同一条路线剪一支预告片)，可加 `--shot-scale=3` 同时输出高清截图。需要 FFmpeg |
-| `npm run tour:verify -- --html=game.html --route=a.json --route=b.json` | [逐条复查同一玩家页](docs/TOUR.md#批量核对一份玩家网页)上的多个分支，保留停止画面和未执行的条件，可加 `--words` |
+| `npm run tour:verify -- --html=game.html --route=a.json --route=b.json` | [逐条复查同一玩家页](docs/TOUR.md#批量核对一份玩家网页)上的多个分支，保留停止画面和未执行的条件，可加 `--words` 或 [`--timeline`](docs/TOUR.md#从画面标记找到实机片段) |
+| `npm run tour:translate -- --route=one.json` | 生成[解说与语言对照表](docs/TOUR.md#为同一批路线准备多种语言)，保留同一套操作和判定 |
+| `npm run tour:locales -- --report=dist/verify-AAA --report=dist/verify-BBB` | [按步骤并排看多语截图](docs/TOUR.md#并排校对已经录完的不同语言)，保存校对记录和意见 |
+| `npm run tour -- --html=game.html --reference=dist/verify-AAA/01 --shot-scale=3` | 用[已核对的相册](docs/TOUR.md#用已核对的相册再导出)重新取图或剪片，定位帧、状态和原图差异 |
 | `npm run tour:compare -- --before=old.html --after=new.html --route=old.json` | [对照两个版本](docs/TOUR.md)的可见状态和标记图，定位短暂的分歧和画面变化 |
 | `npm run tour:study -- --before=old --after=new` | [比较多轮测量](docs/TOUR.md)的中位数、范围与逐轮数据，可切换场景阶段、回调和刷新间隔 |
 | `npm run tools:pack` | 单独打包录制器和发行准备页。可选附带一份玩家 HTML 与最多 24 条[试玩路线](docs/TOUR.md) |
@@ -234,6 +237,8 @@ npm run dev
 浏览器测试需要 Chromium 或 Chrome，可用环境变量 `CHROME_PATH` 指定可执行文件。提交改动前请运行 `npm run format`、`npm run build` 和 `npm run docs`。请修改 `src/`、`starter/` 和 `tools/` 中的源文件，根目录纳入 Git 的两个 HTML 会自动重建。
 
 ## 准备登记和上架
+
+参考代码前可查[四个研究项目的声明](docs/PUBLISHING.md#四个研究项目的声明)。分别核对源码、人物、图像、字体和音乐的许可范围，尤其留意可编辑模板的再分发条件。
 
 用当前分支源码运行 `npm run launch:guide`，打开 `dist/launch-guide.html`。按产品、国家或地区、商店和实际功能生成[办理清单](docs/LAUNCH.md)，查看官方入口、试算官费，或下载中英文接洽提纲。工作记录只保存在本机。登记和平台要求另见[发行手册](docs/PUBLISHING.md)与[分地区核对](docs/MARKETS.md)。
 

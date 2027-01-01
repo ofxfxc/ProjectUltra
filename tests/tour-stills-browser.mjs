@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { readAlbum } from '../tools/tour/evidence.mjs'
 import { record } from '../tools/tour/output.mjs'
 import { digest } from '../tools/tour/runner.mjs'
 
@@ -84,7 +85,29 @@ export async function stillsBrowser(browser, packed, locked, reference) {
     assert.equal(failed.run.shots.length, 2)
     assert.ok(!(await readdir(failed.dir)).some((p) => p.includes('stills')))
     assert.doesNotMatch(await readFile(join(failed.dir, 'SHA256SUMS'), 'utf8'), /stills/)
-    console.log('PASS 实机大图逐像素校验与失败路线隔离')
+    await assert.rejects(() => readAlbum(failed.dir), /途中停止/)
+    const source = await readAlbum(dir)
+    const edit = structuredClone(locked)
+    delete edit.steps[0].shot
+    edit.steps[1].shot = 'New'
+    edit.steps.at(-2).shot = 'Changed'
+    edit.steps.pop()
+    const good = await record(browser, packed, edit, root, { reference: source, shotScale: 2 })
+    const proof = JSON.parse(await readFile(join(good.dir, 'reference.json'), 'utf8'))
+    assert.equal(proof.manifest, digest(await read('SHA256SUMS')))
+    assert.equal(proof.checked, 2)
+    assert.deepEqual(
+      proof.images.map((r) => r.original),
+      [null, '002.png'],
+    )
+    // 模拟一次相同输入和标记、原图却不同的重演。最早的差异落在未选入宣传图的第一步。
+    source.run.shots[0].sha256 = '0'.repeat(64)
+    const drift = await record(browser, packed, edit, root, { reference: source, shotScale: 2 })
+    assert.match(drift.run.error, /第 1 步.*原图不符/)
+    assert.equal(drift.run.shots.length, 1)
+    assert.equal(drift.run.shots[0].index, 1)
+    assert.ok(!(await readdir(drift.dir)).some((f) => f.includes('stills') || f === 'reference.json'))
+    console.log('PASS 参考相册原图、实机大图逐像素校验与失败路线隔离')
   } finally {
     await page.close()
     await rm(root, { recursive: true, force: true })
