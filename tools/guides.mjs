@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { dirname, join, resolve, relative } from 'node:path'
 import ts from 'typescript'
+import { checkShop } from './guide-demos.mjs'
 import { editions } from './editions.mjs'
 import { project } from '../src/example/project.ts'
 
@@ -86,4 +87,5 @@ for (const d of ts.getPreEmitDiagnostics(program)) {
   )
 }
 if (problems.length) throw Error(problems.join('\n'))
+checkShop(snippets)
 console.log('手册校验通过，共 ' + links + ' 个本地链接，' + snippets.size + ' 段 TypeScript 示例。')
