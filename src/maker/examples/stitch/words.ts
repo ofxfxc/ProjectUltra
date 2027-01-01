@@ -1,4 +1,5 @@
 /** @file 纸样间的账本。角色和未覆盖的系统短句放在一起，长对白跟着场景走。 */
+import { starterLines } from '../../defaults.ts'
 import { languages, type Lines, type Locale } from '../../project/draft.ts'
 import type { Translation } from '../../project/schema.ts'
 import type { ChannelNames } from '../../project/channel-names.ts'
@@ -21,7 +22,7 @@ export const names = {
   silk: t('红线', 'Red thread', '赤い糸'),
   tea: t('梨花茶', 'Pear tea', '梨花茶'),
 }
-const lines: Record<keyof Lines, Translation> = {
+const lines: Record<Exclude<keyof Lines, 'dance' | 'sing'>, Translation> = {
   title,
   guide: names.tuft,
   hero: names.roan,
@@ -37,8 +38,6 @@ const lines: Record<keyof Lines, Translation> = {
     'Measured twice.\nStill an inch short.',
     '二度測っても\n一寸足りない。',
   ),
-  dance: t('拉住线头', 'Hold the end', '糸を持つ'),
-  sing: t('打个活结', 'Slipknot', 'ほどける結び'),
   rain: t('穿针引线', 'Thread the eye', '糸通し'),
   flavor: t(
     '卷先生量了一下你的影子。又把尺子掉了个头。',
@@ -47,7 +46,10 @@ const lines: Record<keyof Lines, Translation> = {
   ),
 }
 export const words = Object.fromEntries(
-  languages.map((tag) => [tag, Object.fromEntries(Object.entries(lines).map(([k, x]) => [k, x[tag]]))]),
+  languages.map((tag) => [
+    tag,
+    { ...starterLines(tag), ...Object.fromEntries(Object.entries(lines).map(([k, x]) => [k, x[tag]])) },
+  ]),
 ) as Record<Locale, Lines>
 
 /** @brief 只有进入战斗时读取 F。过桥 D 是持久结果，摘下扣环也不会让脚底突然塌陷。 */
