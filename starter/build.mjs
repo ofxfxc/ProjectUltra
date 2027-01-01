@@ -58,9 +58,15 @@ async function bundle(modules) {
   const template = await readFile('src/page.html', 'utf8')
   const font = await readFile('vendor/pixel.woff2', 'base64')
   const notices = await readFile('vendor/NOTICES.txt', 'utf8')
+  const credits = await readFile('CREDITS.txt', 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return ''
+    throw error
+  })
+  const escaped = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const html = template
     .replace('ULTRA_FONT', () => font)
-    .replace('<!-- NOTICES -->', () => '<!--\n' + notices + '\n-->')
+    .replace('<!-- NOTICES -->', () => escaped(notices))
+    .replace('<!-- CREDITS -->', () => escaped(credits))
     .replace('<!-- SCRIPT -->', () => tag + script)
   return { html, metafile: source.metafile }
 }

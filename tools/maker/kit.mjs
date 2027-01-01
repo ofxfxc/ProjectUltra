@@ -49,6 +49,7 @@ export async function createKit(tarball) {
       'src/page.html',
       'src/main.ts',
       'src/messages.ts',
+      'src/about.ts',
       'vendor/NOTICES.txt',
       'tsconfig.json',
       '.gitignore',

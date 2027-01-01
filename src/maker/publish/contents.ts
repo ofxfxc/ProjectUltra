@@ -14,7 +14,7 @@ export interface Entry {
 }
 const decode = (s: string) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0))
 
-/** @brief 图集按 QOI 文件，时间轴按发布时的 JSON，插件按原始 UTF-8 文本列出。 */
+/** @brief 只在核对摘要时展开图集、字体和大段 JSON。图集按 QOI 文件，时间轴按发布时的 JSON，插件按原始 UTF-8 文本列出。 */
 export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]): Entry[] {
   const rows: Entry[] = [
     {
@@ -29,14 +29,18 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
       id: 'font',
       label: 'Fusion Pixel',
       credit: 'SIL Open Font License · NOTICES.txt',
-      data: decode(kit.font),
+      get data() {
+        return decode(kit.font)
+      },
     },
     {
       kind: 'game',
       id: d.id,
       label: d.lines[d.locale].title,
       credit: d.imprint?.byline,
-      data: JSON.stringify(d),
+      get data() {
+        return JSON.stringify(d)
+      },
     },
     {
       kind: 'sound',
@@ -50,7 +54,15 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
     },
   ]
   for (const { id, name, asset } of d.art?.sources ?? [])
-    rows.push({ kind: 'art', id, label: name, credit: asset.credit, data: decode(asset.pixels) })
+    rows.push({
+      kind: 'art',
+      id,
+      label: name,
+      credit: asset.credit,
+      get data() {
+        return decode(asset.pixels)
+      },
+    })
   d.waves.forEach(({ chart, mode }, i) => {
     if (chart)
       rows.push({
@@ -58,7 +70,9 @@ export function inventory(d: Draft, kit: Kit, plugins: readonly PluginSource[]):
         id: String(i + 1),
         label: mode,
         credit: chart.credit,
-        data: JSON.stringify(chart),
+        get data() {
+          return JSON.stringify(chart)
+        },
       })
   })
   plugins.forEach((p, i) =>

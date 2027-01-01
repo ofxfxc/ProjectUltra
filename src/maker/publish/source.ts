@@ -2,12 +2,9 @@
 import { strToU8 } from 'fflate'
 import type { Draft } from '../project/draft.ts'
 import type { Kit } from '../files.ts'
-import type { PluginSource } from '../../player/plugin-pack.ts'
-import { credits } from './credits.ts'
-import { inventory } from './contents.ts'
 
 /** @brief 工作目录有自己的作品版本。保留原锁文件的工具、引擎依赖与完整性字段。 */
-export function sourceFiles(data: Draft, kit: Kit, plugins: readonly PluginSource[]) {
+export function sourceFiles(data: Draft, kit: Kit, acknowledgements: string) {
   const files: Record<string, Uint8Array> = {}
   const name = 'game-' + (data.imprint?.slug ?? data.id)
   for (const [path, text] of Object.entries(kit.files)) {
@@ -21,6 +18,6 @@ export function sourceFiles(data: Draft, kit: Kit, plugins: readonly PluginSourc
       files[path] = strToU8(JSON.stringify(config, null, 2) + '\n')
     } else files[path === 'LICENSE' ? 'LICENSE-ProjectUltra.txt' : path] = strToU8(text)
   }
-  files['CREDITS.txt'] = strToU8(credits(data, inventory(data, kit, plugins)))
+  files['CREDITS.txt'] = strToU8(acknowledgements)
   return files
 }

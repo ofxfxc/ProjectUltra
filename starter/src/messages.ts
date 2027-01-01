@@ -23,6 +23,9 @@ const zh = {
   load: '读档',
   pause: '暂停',
   mute: '声音',
+  aboutTitle: '制作与署名',
+  aboutTerms: '引擎和字体许可',
+  aboutClose: '关闭',
 }
 type Lines = Record<keyof typeof zh, string>
 const en: Lines = {
@@ -49,6 +52,9 @@ const en: Lines = {
   load: 'Load',
   pause: 'Pause',
   mute: 'Sound',
+  aboutTitle: 'Credits',
+  aboutTerms: 'Engine and font licenses',
+  aboutClose: 'Close',
 }
 const ja: Lines = {
   title: '桟橋のともしび',
@@ -74,5 +80,8 @@ const ja: Lines = {
   load: 'ロード',
   pause: '一時停止',
   mute: '音',
+  aboutTitle: 'クレジット',
+  aboutTerms: 'エンジン・フォントのライセンス',
+  aboutClose: '閉じる',
 }
 export const messages = { 'zh-CN': zh, en, ja }

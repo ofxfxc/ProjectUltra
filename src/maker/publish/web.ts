@@ -3,8 +3,6 @@ import { strToU8, zipSync } from 'fflate'
 import type { PluginSource } from '../../player/plugin-pack.ts'
 import { preparePage, type Kit } from '../files.ts'
 import type { Draft } from '../project/draft.ts'
-import { inventory } from './contents.ts'
-import { credits } from './credits.ts'
 
 export type WebFiles = Record<string, Uint8Array>
 /** @brief 固定打包时间和顺序，在同一版工具中允许从同一草稿重建并逐字节核对。 */
@@ -12,11 +10,10 @@ export const pack = (files: WebFiles) => zipSync(files, { level: 3, mtime: new D
 
 /** @brief 不会收录源码 ZIP、编辑稿或内部权属表。网页仍然可以被读回。 */
 export function webPackage(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
-  const { data, html } = preparePage(d, kit, plugins)
-  const rows = inventory(data, kit, plugins)
+  const { data, html, rows, acknowledgements } = preparePage(d, kit, plugins)
   const files: WebFiles = {
     'index.html': strToU8(html),
-    'CREDITS.txt': strToU8(credits(data, rows)),
+    'CREDITS.txt': strToU8(acknowledgements),
     'NOTICES.txt': strToU8(kit.files['vendor/NOTICES.txt']),
   }
   return { data, files, rows, zip: pack(files) }

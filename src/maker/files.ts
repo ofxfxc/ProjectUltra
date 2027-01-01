@@ -1,4 +1,6 @@
 /** @file 文件格式与浏览器无关。只对构建时打包的文件生成 ZIP，不读取任意压缩包。 */
+import { credits } from './publish/credits.ts'
+import { inventory } from './publish/contents.ts'
 import { sourceFiles } from './publish/source.ts'
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
@@ -334,20 +336,22 @@ export function preparePage(d: Draft, kit: Kit, plugins: readonly PluginSource[]
   castSpace(data)
   chartSpace(data)
   const raw = JSON.stringify(data).replaceAll('<', '\\u003c')
-  const title = d.lines[d.locale].title
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
+  const rows = inventory(data, kit, plugins)
+  const acknowledgements = credits(data, rows)
+  const escaped = (text: string) =>
+    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const title = escaped(data.lines[data.locale].title)
   const html = kit.files['src/page.html']
     .replace('<html lang="zh-CN">', () => '<html lang="' + d.locale + '">')
     .replace('ULTRA_FONT', () => kit.font)
-    .replace('<!-- NOTICES -->', () => '<!--\n' + kit.files['vendor/NOTICES.txt'] + '\n-->')
+    .replace('<!-- NOTICES -->', () => escaped(kit.files['vendor/NOTICES.txt'] ?? ''))
     .replace(
       '<!-- SCRIPT -->',
       () => prefix + raw + suffix + pluginTag(plugins) + '<script>' + kit.script + suffix,
     )
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>')
-  return { data, html }
+    .replace('<!-- CREDITS -->', () => escaped(acknowledgements))
+  return { data, html, rows, acknowledgements }
 }
 
 /** @brief 独立网页与发行 ZIP 使用同一套内容筛选和脚本处理。 */
@@ -367,8 +371,8 @@ export function draftText(d: Draft): string {
 
 /** @brief 独立工程包含所选语言的剧本、实际引擎、离线字库、预制 HTML 和构建脚本。 */
 export function gameArchive(d: Draft, kit: Kit, plugins: readonly PluginSource[] = []) {
-  const { data, html } = preparePage(d, kit, plugins)
-  const files = sourceFiles(data, kit, plugins)
+  const { data, html, acknowledgements } = preparePage(d, kit, plugins)
+  const files = sourceFiles(data, kit, acknowledgements)
   files['vendor/' + kit.library] = bytes(kit.tgz)
   files['vendor/pixel.woff2'] = bytes(kit.font)
   files['src/draft.json'] = strToU8(draftText(data))

@@ -4,7 +4,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>最后一盏航灯</title>
-    <!-- NOTICES -->
     <style>
       @font-face {
         font-family: UltraPixel;
@@ -67,6 +66,14 @@
         border-color: #ffd657;
         color: #ffd657;
       }
+      [data-key='pause'][aria-pressed='true'] {
+        border-color: #ffdd49;
+        color: #ffdd49;
+      }
+      [data-key='mute'][aria-pressed='false'] {
+        text-decoration: line-through;
+        color: #d7bedc;
+      }
       button:active {
         background: #ffd657;
         color: black;
@@ -128,11 +135,108 @@
           min-height: 38px;
         }
       }
+      h1 {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        flex: 1;
+      }
+      header nav {
+        flex-shrink: 0;
+      }
+      #about {
+        flex: 0 0 auto;
+        padding: 2px;
+        width: 34px;
+        height: 34px;
+        line-height: 0;
+        color: #99f7ff;
+      }
+      #credits {
+        width: min(94vw, 680px);
+        max-height: 88dvh;
+        border: 3px solid white;
+        padding: 0 20px 20px;
+        background: #090718;
+        color: #f4f2ff;
+        overscroll-behavior: contain;
+      }
+      #credits::backdrop {
+        background: #03020bd9;
+      }
+      #credits form {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: sticky;
+        top: 0;
+        background: #090718;
+        border-bottom: 2px solid #433458;
+        padding: 14px 0;
+      }
+      #credits h2 {
+        font: inherit;
+        color: #ffda48;
+        margin: 0;
+      }
+      #credits summary {
+        cursor: pointer;
+        color: #68e4ff;
+        padding: 9px 0;
+      }
+      #credits pre {
+        font:
+          16px/1.7 system-ui,
+          sans-serif;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+      #credits pre:empty {
+        display: none;
+      }
+      #credits details pre {
+        font-size: 14px;
+        color: #d4d0e7;
+      }
+      @media (max-width: 540px) and (min-height: 501px) {
+        header {
+          flex-wrap: wrap;
+        }
+        header nav {
+          width: 100%;
+          justify-content: space-between;
+        }
+        main {
+          width: min(100vw, calc((100dvh - 170px) * 16 / 9));
+        }
+      }
+      @media (max-width: 374px), (orientation: landscape) and (max-height: 295px) {
+        header nav {
+          gap: 2px;
+        }
+        header nav button,
+        select {
+          padding: 4px 2px;
+          font-size: 12px;
+        }
+        #about {
+          width: 28px;
+          height: 28px;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
+        <button id="about" aria-haspopup="dialog" aria-controls="credits">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path fill="currentColor" d="M9 3h4v4H9zM7 9h6v8h3v2H6v-2h3v-6H7z" />
+          </svg>
+        </button>
         <h1 data-text="title"></h1>
         <nav>
           <button data-store="save" data-text="save"></button>
@@ -161,6 +265,17 @@
         </nav>
       </footer>
     </main>
+    <dialog id="credits" aria-labelledby="credits-title">
+      <form method="dialog">
+        <h2 id="credits-title" data-text="aboutTitle"></h2>
+        <button type="submit" data-text="aboutClose" autofocus></button>
+      </form>
+      <pre id="byline"><!-- CREDITS --></pre>
+      <details>
+        <summary data-text="aboutTerms"></summary>
+        <pre id="terms" lang="en"><!-- NOTICES --></pre>
+      </details>
+    </dialog>
     <output></output>
     <!-- SCRIPT -->
   </body>

@@ -3,6 +3,7 @@ import { Player, fitPixels, localSlots, populateLanguages, startPacked } from 'p
 import { createTheme } from 'project-ultra/kit'
 import { project as original } from './project.ts'
 import { worldCamera, type Project } from 'project-ultra'
+import { mountCredits } from './about.ts'
 import { drawMap } from './map.ts'
 
 const canvas = document.querySelector('canvas')!
@@ -22,6 +23,7 @@ function mount(player: Player) {
   const notice = document.querySelector('output')!
   let hide = 0
 
+  const credits = mountCredits(player)
   function localize() {
     tr.use(language.value)
     document.documentElement.lang = tr.locale
@@ -29,6 +31,7 @@ function mount(player: Player) {
     document
       .querySelectorAll<HTMLElement>('[data-text]')
       .forEach((el) => (el.textContent = tr.t(el.dataset.text!)))
+    credits()
     language.blur()
   }
   language.onchange = localize
@@ -58,7 +61,11 @@ function mount(player: Player) {
       button.blur()
     }
   }
+  const pause = document.querySelector<HTMLButtonElement>('[data-key="pause"]')!
+  const sound = document.querySelector<HTMLButtonElement>('[data-key="mute"]')!
   player.start((p) => {
+    if (pause.ariaPressed !== String(p.paused)) pause.ariaPressed = String(p.paused)
+    if (sound.ariaPressed !== String(p.sound)) sound.ariaPressed = String(p.sound)
     // 保留既有 data-state 读法。data-stage 单独区分叠加活动、分镜与普通对白。
     const w = p.game.world
     const state = p.battle?.stage ?? p.story.inventory.active ?? (w.speaking ? 'dialogue' : 'map')
