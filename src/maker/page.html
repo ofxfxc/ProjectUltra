@@ -1419,6 +1419,63 @@
         <input type="file" multiple hidden accept=".js,.mjs" id="modules-file" />
         <div id="modules-error" role="alert" hidden></div>
       </details>
+      <details id="opening-panel">
+        <summary data-t="opening.panel"></summary>
+        <label class="opening-check">
+          <input type="checkbox" id="opening-enable" />
+          <span data-t="opening.enable"></span>
+        </label>
+        <small data-t="opening.help"></small>
+        <div id="opening-body" hidden>
+          <canvas id="opening-preview" width="768" height="432" data-hint="opening.preview"></canvas>
+          <div class="imprint-row">
+            <label>
+              <span data-t="opening.locale"></span>
+              <select id="opening-locale"></select>
+            </label>
+            <label>
+              <span data-t="opening.side"></span>
+              <select id="opening-side"></select>
+            </label>
+            <label>
+              <span data-t="opening.accent"></span>
+              <input type="color" id="opening-accent" />
+            </label>
+            <label>
+              <span data-t="opening.slots"></span>
+              <select id="opening-slots"></select>
+            </label>
+          </div>
+          <label>
+            <span data-t="opening.subtitle"></span>
+            <input
+              type="text"
+              id="opening-subtitle"
+              autocomplete="off"
+              aria-describedby="opening-alert"
+            />
+          </label>
+          <small id="opening-alert" role="alert" data-t="opening.bad" hidden></small>
+          <label>
+            <span data-t="opening.source"></span>
+            <select id="opening-source"></select>
+          </label>
+          <div class="imprint-row" id="opening-art" hidden>
+            <label>
+              <span data-t="opening.clip"></span>
+              <select id="opening-clip"></select>
+            </label>
+            <label>
+              <span data-t="opening.fit"></span>
+              <select id="opening-fit"></select>
+            </label>
+          </div>
+          <label class="opening-check">
+            <input type="checkbox" id="opening-still" />
+            <span data-t="opening.still"></span>
+          </label>
+        </div>
+      </details>
       <details id="imprint">
         <summary data-t="release.profile"></summary>
         <small data-t="release.public"></small>

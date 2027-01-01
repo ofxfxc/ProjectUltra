@@ -10,7 +10,7 @@ import { el, setText } from './dom.ts'
 import type { Session } from './state.ts'
 
 /** @brief 表单使用单独的生命周期。载入作品时才回填，不在翻页、换语言或插件检查时改写光标。 */
-export function imprintForm(s: Session, changed: () => void) {
+export function imprintForm(s: Session, changed: () => void, committed?: () => void) {
   const rows = imprintFields.map((key) => {
     const control = el<HTMLInputElement | HTMLTextAreaElement>('release-' + key)
     control.maxLength = imprintLimits[key]
@@ -54,6 +54,7 @@ export function imprintForm(s: Session, changed: () => void) {
         if (imprint) d.imprint = imprint
         else delete d.imprint
       })
+      committed?.()
     }
     return true
   }

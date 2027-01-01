@@ -714,16 +714,19 @@ dialog small {
   padding: 9px 0;
   border-block: 1px solid #3b354d;
 }
+#opening-panel,
 #imprint,
 #release-tools {
   padding-block: 9px;
   border-bottom: 1px solid var(--edge);
 }
+#opening-panel > small,
 #imprint > small,
 #release-tools > small {
   margin-top: 6px;
   line-height: 1.6;
 }
+#opening-panel summary,
 #imprint summary,
 #release-tools summary,
 #modules summary {
@@ -736,6 +739,41 @@ dialog small {
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
 }
+#opening-panel .opening-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#opening-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid var(--edge);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#opening-panel :is(input, select) {
+  width: 100%;
+  max-width: 100%;
+}
+#opening-panel .opening-check input {
+  width: 17px;
+  height: 17px;
+}
+#opening-panel .opening-check span {
+  margin: 0;
+}
+#opening-panel input[type='color'] {
+  padding: 2px;
+  height: 36px;
+  cursor: pointer;
+}
+#opening-alert {
+  color: #ffbaa2;
+}
+#opening-panel label,
 #imprint label {
   margin-top: 10px;
   min-width: 0;

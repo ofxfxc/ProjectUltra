@@ -1,4 +1,5 @@
 /** @file 文件只在浏览器本地读取和生成。对 HTML 只提取数据，不把输入提供的脚本放进 DOM。 */
+import { openingForm } from './opening.ts'
 import { imprintForm } from './imprint.ts'
 import { reviewPackage } from '../publish/review.ts'
 import { webPackage } from '../publish/web.ts'
@@ -26,7 +27,8 @@ export function files(s: Session, kit: Kit, settle: () => void) {
   const picker = input('file')
   let generation = 0
   const wait = el('release-wait')
-  const imprint = imprintForm(s, refresh)
+  const opening = openingForm(s, dialog, refresh)
+  const imprint = imprintForm(s, refresh, opening.render)
   const modules = attachments(s, refresh)
   let pending = 0
   let notice = 0
@@ -112,7 +114,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
           t(why.reason),
       )
     }
-    const validProfile = imprint.valid()
+    const validProfile = imprint.valid() && opening.valid()
     for (const node of dialog.querySelectorAll<HTMLButtonElement>('[data-download]')) {
       node.disabled = !validProfile || (node.dataset.download !== 'json' && (!!why || modules.busy))
     }
@@ -249,8 +251,9 @@ export function files(s: Session, kit: Kit, settle: () => void) {
     settle()
     imprint.open()
     modules.show()
-    refresh()
     dialog.showModal()
+    opening.open()
+    refresh()
   }
   button('close').onclick = () => dialog.close()
   dialog.addEventListener('close', () => {
@@ -261,7 +264,7 @@ export function files(s: Session, kit: Kit, settle: () => void) {
   })
   for (const node of document.querySelectorAll<HTMLButtonElement>('[data-download]')) {
     node.onclick = async () => {
-      if (dialog.open && !imprint.keep()) return
+      if (dialog.open && (!opening.valid() || !imprint.keep())) return
       const step = ++generation
       const d = s.draft
       const kind = node.dataset.download

@@ -1,6 +1,34 @@
 /** @file 网页发行和本地核对包的界面与说明。 */
 import { languages, type Locale } from '../project/draft.ts'
 export const publishWords = {
+  'opening.panel': ['标题画面和存档', 'Title screen & files', 'タイトルとセーブ'],
+  'opening.enable': ['开场显示标题菜单', 'Start with the title menu', 'タイトル画面から始める'],
+  'opening.help': [
+    '开启后可在游戏里选档、重开、调整音量。关掉后直接进入地图，封面设置只保留在草稿中。',
+    'Enable file selection, restart and volume controls. When off, the game opens on the map and the design stays in the draft.',
+    '有効時はファイル選択・やり直し・音量調整が使えます。無効時はマップから始まり、設定は下書きのみに残ります。',
+  ],
+  'opening.preview': ['标题预览', 'Title preview', 'タイトルのプレビュー'],
+  'opening.locale': ['预览和编辑语言', 'Caption language', '表示・編集言語'],
+  'opening.side': ['菜单位置', 'Menu position', '配置'],
+  'opening.accent': ['强调色', 'Highlight', 'アクセント色'],
+  'opening.slots': ['存档位数', 'Save files', 'ファイル数'],
+  'opening.subtitle': ['副标题（可留空）', 'Subtitle (optional)', '副題（任意）'],
+  'opening.source': ['封面图集', 'Cover sheet', '背景の画像集'],
+  'opening.clip': ['动画片段', 'Animation clip', 'アニメーション'],
+  'opening.fit': ['画面适配', 'Fit', '表示方法'],
+  'opening.still': ['停在第一帧', 'Hold the first frame', '最初のコマで止める'],
+  'opening.left': ['靠左', 'Left', '左'],
+  'opening.right': ['靠右', 'Right', '右'],
+  'opening.center': ['居中', 'Center', '中央'],
+  'opening.default': ['内置 · 月门', 'Moon gate · built in', '内蔵・月の門'],
+  'opening.cover': ['铺满裁边', 'Fill and crop', '画面いっぱい'],
+  'opening.contain': ['完整显示', 'Fit whole image', '全体を表示'],
+  'opening.bad': [
+    '请去除换行和不可见控制符。',
+    'Remove line breaks and control characters.',
+    '改行と制御文字を削除してください。',
+  ],
   'release.profile': ['作品信息与署名', 'Game details & credits', '作品情報とクレジット'],
   'release.public': [
     '选填。下列文字会公开，含在游戏、工程和发行包内。请勿填写真实证件、私人联系方式或合同。',
