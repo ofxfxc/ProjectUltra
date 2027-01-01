@@ -213,6 +213,7 @@ npm run dev
 | `npm run docs` | 从公开声明与 Doxygen 风格的注释生成 [API 手册](docs/API.md)与[事件索引](docs/SIGNALS.md) |
 | `npm run check:guides` | 编译创作指南中的 TypeScript 示例并检查仓库内链接，需要先构建库 |
 | `npm run verify` | 执行格式、构建、文档、测试、浏览器、独立模板和素材接入验收 |
+| `npm run bench:suite` | 在本机依次测量整页、视角切换、弹幕、事件与寻路，生成三轮 JSON 和 CSV |
 | `npm run bench:navigation` | 在三种尺寸的石柱地图中测量寻路时间与路线长度，见[测试条件](docs/PERFORMANCE.md) |
 | `npm run bench:world` | 测量三个视角与三段切换的帧间隔和主线程耗时 |
 | `npm run bench:game` / `npm run bench:browser` / `npm run bench` | 分别测整页、弹幕加画布和独立模拟。见[实测条件](docs/PERFORMANCE.md) |
