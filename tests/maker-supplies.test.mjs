@@ -262,3 +262,96 @@ test('创作页按店铺与物品编号共建配额，原始货架顺序不影�
   delete row.limit
   assert.throws(() => readDraft(d), /returns/)
 })
+function letterShop() {
+  const d = world()
+  const label = words('车票', 'A ticket', '切符')
+  d.supplies.shops[0].front = {
+    hello: words('你好。', 'Welcome.', 'ようこそ。'),
+    voice: 1,
+    rate: 16,
+    storage: true,
+    tales: [
+      {
+        id: 'first',
+        name: label,
+        once: true,
+        text: words('{voice:1}两站。', '{voice:2}Two stops.', '二駅。'),
+        signal: '敲门',
+      },
+      { id: '返程', name: label, after: 'first', text: words('回家。', 'Home.', 'おかえり。') },
+    ],
+    formulas: [
+      {
+        id: 'hot',
+        after: 'first',
+        name: label,
+        pay: [
+          { product: 'tea', units: 1 },
+          { product: 'gold', units: 4 },
+        ],
+        receive: [{ product: 'gear-7', units: 1 }],
+        defer: false,
+        signal: '上车',
+      },
+    ],
+  }
+  return d
+}
+test('店主阅读解锁配方，跨存档有效，消息只在阅读结束和加工成交后到达', () => {
+  const d = letterShop(),
+    g = boot(d)
+  const keys = (...ks) => ks.forEach((k) => g.step(1 / 60, new Set(), new Set([k])))
+  const calls = []
+  g.events.on('user:pier.message', (e) => calls.push([e.data, e.target]))
+  assert.ok(g.world.interact('prop-310'))
+  tap(g)
+  assert.equal(topActivity(g.events)?.id, 'store/shop-1')
+  keys('down', 'down', 'ok', 'ok', 'back')
+  assert.deepEqual(calls, [])
+  keys('ok', 'ok', 'ok')
+  assert.deepEqual(calls, [['敲门', '$hero']])
+  assert.equal(g.world.has('store/shop-1/first'), true)
+  const snapshot = JSON.parse(JSON.stringify(g.save()))
+  const start = g.bag[0].count
+  assert.ok(g.restore(snapshot))
+  keys('down', 'down', 'ok', 'ok', 'back')
+  assert.equal(g.gold, 30)
+  assert.equal(calls.length, 1)
+  keys('ok', 'ok')
+  assert.equal(g.gold, 26)
+  assert.equal(g.bag[0].count, start - 1)
+  assert.equal(g.gear[0], 1)
+  assert.deepEqual(calls, [
+    ['敲门', '$hero'],
+    ['上车', '$hero'],
+  ])
+  assert.deepEqual(g.diagnostics.issues, [])
+})
+test('话题链、图集、材料和消息名均在导入时核对，不会留下永远无法启用的配方', () => {
+  const d = letterShop()
+  assert.deepEqual(readDraft(d).supplies, d.supplies)
+  for (const [fn, key] of [
+    [(f) => (f.tales[0].after = '返程'), /after/],
+    [(f) => (f.tales[1].after = 'missing'), /after/],
+    [(f) => (f.formulas[0].id = 'first'), /id/],
+    [(f) => (f.tales[0].signal = 'bad message'), /signal/],
+    [(f) => (f.art = { source: 'absent', clip: 'idle' }), /source/],
+    [(f) => (f.formulas[0].receive[0].product = 'item-77'), /item-77/],
+    [
+      (f) => {
+        f.formulas[0].pay = []
+        f.formulas[0].receive = []
+      },
+      /trade/,
+    ],
+    [(f) => (f.tales.length = 34), /tales/],
+  ]) {
+    const copy = structuredClone(d)
+    fn(copy.supplies.shops[0].front)
+    assert.throws(() => readDraft(copy), key)
+  }
+  assert.equal(issue(d), undefined)
+  d.supplies.shops[0].front.tales[1].text.en = '{wrong:3}Home.'
+  assert.equal(issue(d)?.key, 'goods.line')
+  assert.equal(issue(d)?.supply, 'shop-1')
+})

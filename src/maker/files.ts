@@ -2,6 +2,7 @@
 import { zipSync, strToU8 } from 'fflate'
 import { artLimits, artBytes } from '../author/index.ts'
 import { pluginTag, type PluginSource } from '../player/plugin-pack.ts'
+import { validSpeechMarkup } from '../engine/index.ts'
 import { supplyPhrases } from './project/supplies/cast.ts'
 import { crewPhrases, playingCrew } from './project/crew/publish.ts'
 import { actPhrases } from './project/act-set.ts'
@@ -155,6 +156,9 @@ export function issue(d: Draft):
         | 'actBook.status'
         | 'goods.name'
         | 'goods.hint'
+        | 'goods.greeting'
+        | 'goods.offer'
+        | 'goods.line'
         | 'crew.memberName'
         | 'crew.spellName'
         | 'crew.spellHint'
@@ -187,9 +191,9 @@ export function issue(d: Draft):
     if (d.supplies)
       for (const { id, words, required, field } of supplyPhrases(d.supplies)) {
         const v = words[locale]
-        const reason = required && !v.trim() ? 'empty' : /[{}]/.test(v) ? 'braces' : undefined
-        if (reason)
-          return { locale, key: field === 'name' ? 'goods.name' : 'goods.hint', supply: id, reason }
+        const bad = field === 'greeting' || field === 'line' ? !validSpeechMarkup(v) : /[{}]/.test(v)
+        const reason = required && !v.trim() ? 'empty' : bad ? 'braces' : undefined
+        if (reason) return { locale, key: `goods.${field}`, supply: id, reason }
       }
     if (d.crew)
       for (const { key, id, words, needed } of crewPhrases(playingCrew(d.crew))) {

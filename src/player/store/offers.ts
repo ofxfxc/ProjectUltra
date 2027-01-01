@@ -1,4 +1,5 @@
 /** @file 动态报价与试穿差值。展示、询价和确认三次读取，确认令牌也包含发货去向。 */
+import { synchronous } from '../../engine/events/diagnostics.ts'
 import { fieldHealing, type Game, type ResourceLine, type Text } from '../../engine/index.ts'
 import { fieldHint } from '../item-hint.ts'
 import type { StoreRecipe, StoreRow } from './model.ts'
@@ -127,7 +128,10 @@ export function recipe(g: Game, r: StoreRecipe): StoreRow {
     confirm: { question: summary + '\n' + tr.t('store.exchange'), token: JSON.stringify(receipt) ?? '' },
     select({ notice }) {
       const ok = !!receipt && g.exchange(receipt)
-      if (ok) notice('@store.crafted')
+      if (ok) {
+        notice('@store.crafted')
+        synchronous(r.done?.(g))
+      }
       return ok
     },
   }

@@ -1,4 +1,5 @@
 /** @file 物资出现在装备、交易、剧情、战斗和掉落中。这里先校验每条记录，再确认所有引用指向正确的目录。 */
+import { readFront } from './front-read.ts'
 import type { InventoryOptions } from '../../../engine/index.ts'
 import { seats } from '../crew/model.ts'
 import { object, integer, pick, translated, valid } from '../schema.ts'
@@ -120,6 +121,7 @@ function readShop(raw: unknown, k: string): Counter {
       }
     }),
   }
+  if (row.front !== undefined) value.front = readFront(row.front, k + '.front')
   if (row.heal !== undefined) value.heal = integer(row.heal, limits.price, k + '.heal')
   return value
 }
@@ -151,7 +153,11 @@ export function readSupplies(raw: unknown): Supplies {
     result.inventory.pocket === undefined || result.inventory.pocket >= used,
     'supplies.inventory.pocket',
   )
-  for (const shop of result.shops)
+  for (const shop of result.shops) {
     for (const sale of shop.stock) requireGift(result, sale.product, 'supplies.' + shop.id + '.stock')
+    for (const rule of shop.front?.formulas ?? [])
+      for (const parcel of [...rule.pay, ...rule.receive])
+        requireGift(result, parcel.product, 'supplies.' + shop.id + '.front.' + rule.id)
+  }
   return result
 }

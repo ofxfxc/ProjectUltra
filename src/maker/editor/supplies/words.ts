@@ -1,5 +1,8 @@
 /** @file goodsWords 的创作页词条。 */
 export const goodsWords = {
+  'goods.greeting': ['进店问候', 'Greeting', 'あいさつ'],
+  'goods.offer': ['选项名称', 'Entry name', '選択肢の名前'],
+  'goods.line': ['店主的话', 'Shopkeeper dialogue', '店主のセリフ'],
   'goods.title': ['物资与商店', 'Items & shops', '持ち物と店'],
   'goods.brief': ['补给、装备与寄存', 'Supplies, gear & storage', '道具・装備・預かり箱'],
   'goods.apply': ['应用到作品', 'Apply to game', '作品に反映'],

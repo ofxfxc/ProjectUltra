@@ -8,6 +8,15 @@ import type { Settlement } from '../settlement.ts'
 import { requireGift } from './refs.ts'
 export function checkSupplies(d: Draft) {
   const book = d.supplies
+  for (const shop of book?.shops ?? []) {
+    const scene = shop.front?.art
+    if (!scene) continue
+    const key = 'supplies.' + shop.id + '.front.art.'
+    const asset = d.art?.sources.find((s) => s.id === scene.source)?.asset
+    valid(!!asset, key + 'source')
+    valid(Object.hasOwn(asset.clips, scene.clip), key + 'clip')
+    if (scene.talk) valid(Object.hasOwn(asset.clips, scene.talk), key + 'talk')
+  }
   for (const garment of book?.gear ?? [])
     for (const wearer of garment.wearers ?? [])
       valid(

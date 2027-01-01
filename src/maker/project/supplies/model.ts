@@ -1,4 +1,5 @@
 /** @file 创作页的库存、装备和商店词条。物品引用跟随编号，拖动、改名和翻译不改变编号。 */
+import type { Parcel } from '../logic/cargo.ts'
 import type { Translation } from '../schema.ts'
 import type { InventoryOptions } from '../../../engine/index.ts'
 import type { seats } from '../crew/model.ts'
@@ -54,9 +55,39 @@ export interface Garment extends Named {
   time?: number
   wearers?: Wearer[]
 }
+/** @brief 店面选用剧情和配方。读完话题后，后续话题和加工服务都能依此解锁。 */
+export interface OfferText {
+  id: string
+  name: Translation
+  after?: string
+  /** @brief 阅读结束或加工成功才由主角发出房间消息。 */
+  signal?: string
+}
+export interface Tale extends OfferText {
+  text: Translation
+  once?: boolean
+}
+export interface Formula extends OfferText {
+  pay: Parcel[]
+  receive: Parcel[]
+  defer: boolean
+}
+export interface Shopfront {
+  hello: Translation
+  voice: number
+  rate: number
+  storage: boolean
+  tales: Tale[]
+  formulas: Formula[]
+  nextId?: number
+  /** @brief 素材库提供一张完整店景，待机和说话可播放不同片段。 */
+  art?: { source: string; clip: string; talk?: string }
+}
+export const frontLimits = { tales: 32, formulas: 32, hello: 420, body: 1600, name: 64 } as const
 /** @brief 定价跟随店铺而非商品。heal 为一次全队恢复的价格。 */
 export interface Counter {
   id: ShopId
+  front?: Shopfront
   name: Translation
   stock: { product: ProductId; price: number; limit?: number; returns?: boolean }[]
   heal?: number

@@ -107,7 +107,14 @@ export function readBackdrop(
     }),
   }
 }
+/** @brief 战斗与店面共用素材引用清单，裁剪资源、重命名和删除都查看同一清单。 */
 export function* backdropRefs(d: Draft) {
+  for (const s of d.supplies?.shops ?? []) {
+    const a = s.front?.art
+    if (!a) continue
+    yield { source: a.source, clip: a.clip }
+    if (a.talk && a.talk !== a.clip) yield { source: a.source, clip: a.talk }
+  }
   for (const g of d.lineups ?? []) for (const row of g.backdrop?.layers ?? []) yield row
 }
 export function layerStyle(l: SceneLayer, active: boolean): BackdropStyle {

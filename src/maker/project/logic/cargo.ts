@@ -46,7 +46,7 @@ export function readQuantity(r: Record<string, unknown>, path: string): Quantity
     ...(place === 'worn' && r.member !== undefined ? { member: member(r, path) } : {}),
   }
 }
-function lines(raw: unknown, path: string): Parcel[] {
+export function parcels(raw: unknown, path: string): Parcel[] {
   valid(Array.isArray(raw) && raw.length <= recipeLimit, path)
   return Array.from(raw, (v, i) => {
     const key = path + '.' + i
@@ -81,8 +81,8 @@ export function readCargo(
         : { type, product, move, units: integer(r.units, stackLimit, path + '.units') }
     }
     case 'exchange': {
-      const pay = lines(r.pay, path + '.pay')
-      const receive = lines(r.receive, path + '.receive')
+      const pay = parcels(r.pay, path + '.pay')
+      const receive = parcels(r.receive, path + '.receive')
       valid(pay.length + receive.length > 0, path + '.exchange')
       valid(typeof r.defer === 'boolean', path + '.defer')
       return { type, pay, receive, defer: r.defer }

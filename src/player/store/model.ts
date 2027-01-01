@@ -20,6 +20,8 @@ export interface StoreRecipe {
   label: Text
   hint?: Text
   trade: Exchange | ((game: Game) => Exchange)
+  /** @brief 只有真正完成整笔交换才执行。 */
+  done?: (game: Game) => void
   visible?: (game: Game) => boolean
 }
 /** @brief 自定义行可嵌入新分页、临时活动和带回调的店主对白。 */

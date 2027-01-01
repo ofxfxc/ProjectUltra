@@ -31,7 +31,7 @@ export function supplyScreen(ui: Form, signal: AbortSignal) {
     const p = g.stock.pocket,
       s = g.stock.storage
     const pending = g.bag.reduce((n, _, i) => n + g.stock.pending(i), 0)
-    view.value = topActivity(g.events)
+    view.value = topActivity(g.events)?.id.startsWith('storage/')
       ? 'storage'
       : g.shop
         ? trial.desk
@@ -108,6 +108,7 @@ export function supplyScreen(ui: Form, signal: AbortSignal) {
     ArrowLeft: 'left',
     KeyZ: 'ok',
     KeyX: 'back',
+    KeyC: 'menu',
     Enter: 'ok',
     Space: 'ok',
     PageUp: 'previous',
@@ -133,9 +134,25 @@ export function supplyScreen(ui: Form, signal: AbortSignal) {
     if (grant.value && trial && !trial.receive(grant.value as ProductId, Number(units.value))) return
     paint()
   }
+  let last = 0
+  const animate = (time: number) => {
+    if (signal.aborted) return
+    if (trial && time - last >= 1000 / 30) {
+      const g = trial.game
+      if (topActivity(g.events)?.id.startsWith('store/')) {
+        g.step(Math.min((time - last) / 1000, 1 / 15), empty, empty)
+        trial.draw(ctx)
+      }
+      last = time
+    }
+    frame = requestAnimationFrame(animate)
+  }
+  const empty = new Set<string>()
+  let frame = requestAnimationFrame(animate)
   signal.addEventListener(
     'abort',
     () => {
+      cancelAnimationFrame(frame)
       trial?.dispose()
       trial = undefined
       canvas.onkeydown = canvas.onclick = null

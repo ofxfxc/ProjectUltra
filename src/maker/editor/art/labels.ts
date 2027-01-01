@@ -83,9 +83,9 @@ export const artLabels = {
   ],
   'art.action': ['触发动作', 'When', '動作'],
   'art.err.backdrop': [
-    '有战斗布景正在使用它。请先在编队里换图或移除该层。',
-    'This is in a battle backdrop. Change or remove that layer first.',
-    '戦闘の背景で使用中です。先に画像を差し替えるかレイヤーを外してください。',
+    '战斗或店铺布景正在使用它。请先替换对应的动作或图像。',
+    'In use by a battle or shop. Change the scene or clip first.',
+    '戦闘か店の背景で使用中です。先に画像や動作を差し替えてください。',
   ],
   'art.err.shot': [
     '弹幕轨道还在使用这份造型。请先改选图集或标签。',

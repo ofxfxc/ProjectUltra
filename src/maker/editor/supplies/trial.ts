@@ -8,6 +8,7 @@ import { messages } from '../../../../starter/src/messages.ts'
 import { compileCrew, crewLines } from '../../project/crew/cast.ts'
 import { costumes } from '../../project/costumes.ts'
 import type { Supplies, ShopId, ProductId } from '../../project/supplies/model.ts'
+import { counterPlugin } from '../../project/supplies/front.ts'
 import { compileSupplies, productReward, supplyLines } from '../../project/supplies/cast.ts'
 
 export type Desk = 'bag' | 'gear' | 'storage' | ShopId
@@ -33,6 +34,7 @@ export class SupplyTrial {
         ...supplyLines(book, locale),
       },
     }
+    const stores = counterPlugin(book, d.art)
     const areas = book.shops.map(({ id }, i) => ({
       id,
       name: id,
@@ -50,7 +52,7 @@ export class SupplyTrial {
         ...compileSupplies(book),
         rooms: [{ id: 'counter', spawn: { x: 100, y: 175 }, npcs: areas }],
         encounters: {},
-        plugins: d.art ? [costumes(d.art)] : [],
+        plugins: [...(d.art ? [costumes(d.art)] : []), ...(stores ? [stores] : [])],
       },
       undefined,
       new I18n(locale, playerMessages, locales),
@@ -77,7 +79,7 @@ export class SupplyTrial {
     } else {
       g.world.interact(to)
       g.step(1 / 60, empty, new Set(['ok']))
-      this.menu.handle(g, empty)
+      if (!topActivity(g.events)) this.menu.handle(g, empty)
     }
   }
   /** @brief 试发奖励，满载时示范可补领的结算。 */

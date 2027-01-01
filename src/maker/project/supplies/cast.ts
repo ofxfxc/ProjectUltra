@@ -1,4 +1,5 @@
 /** @file 从创作目录生成公开队伍经济系统。场景和战后结算通过编号解析到当前目录下标。 */
+import { frontPhrases } from './front.ts'
 import { I18n, describeItem } from '../../../engine/index.ts'
 import { playerMessages } from '../../../player/index.ts'
 import type { Game, GameSave, Gear, Item, Product, Reward, Shop } from '../../../engine/index.ts'
@@ -13,6 +14,7 @@ interface EntryText {
 }
 /** @brief 词条、翻译检查与单语发布共用遍历。 */
 export function* supplyPhrases(book: Supplies) {
+  yield* frontPhrases(book)
   const entries: EntryText[] = [...book.items, ...book.gear, ...book.shops]
   for (const { id, name, hint } of entries) {
     yield { id, field: 'name' as const, words: name, required: true }
@@ -23,6 +25,7 @@ export function supplyLines(book: Supplies | undefined, tag: Locale) {
   const lines: Record<string, string> = {}
   if (!book) return lines
   const tr = new I18n(tag, playerMessages)
+  for (const part of frontPhrases(book)) lines[part.key] = part.words[tag].trim() || part.id
   for (const entry of [...book.items, ...book.gear, ...book.shops]) {
     const k = key(entry.id)
     lines[k] = entry.name[tag].trim() || entry.id

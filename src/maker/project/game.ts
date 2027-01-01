@@ -1,6 +1,7 @@
 /** @file 把可编辑的一幕改编为普通的 Project，不依赖创作页 DOM。 */
 import type { Project, Plugin } from '../../engine/index.ts'
 import { inkForShots } from '../../chart/index.ts'
+import { counterPlugin } from './supplies/front.ts'
 import { compileSupplies, supplyLines } from './supplies/cast.ts'
 import { roomLogic } from './logic/runtime.ts'
 import { lensPlan } from './lens/binding.ts'
@@ -64,6 +65,8 @@ export function makeGame(
     }),
   )
   const plugins: Plugin[] = []
+  const stores = counterPlugin(draft.supplies, draft.art)
+  if (stores) plugins.push(stores)
   const blocking = stageBlocking(draft)
   if (blocking) plugins.push(blocking)
   if (draft.art) {

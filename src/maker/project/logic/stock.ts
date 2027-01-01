@@ -30,7 +30,7 @@ export function available(g: Game, q: Quantity) {
     }
   }
 }
-function resource(g: Game, p: Parcel): ResourceLine {
+export function resource(g: Game, p: Parcel): ResourceLine {
   if (p.product === 'gold') return { gold: p.units }
   return p.product.startsWith('gear-')
     ? { gear: p.product, count: p.units }

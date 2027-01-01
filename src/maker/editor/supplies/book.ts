@@ -67,7 +67,12 @@ export function users(d: Draft, book: Supplies, id: string) {
         for (const product of products(row)) if (product === id) refs.add(room + '/' + rule.id)
     }
   for (const p of scenery(d)) if (p.shop === id || p.gift === id) refs.add(p.id)
-  for (const s of book.shops) if (s.stock.some((p) => p.product === id)) refs.add(s.id)
+  for (const s of book.shops)
+    if (
+      s.stock.some((p) => p.product === id) ||
+      s.front?.formulas.some((f) => [...f.pay, ...f.receive].some((p) => p.product === id))
+    )
+      refs.add(s.id)
   const points = (r?: { gift: Gift }) => r?.gift === id
   for (const g of d.lineups ?? []) {
     if (Object.values(g.settlement ?? {}).some((p) => points(p.reward))) refs.add(g.id)
