@@ -1,4 +1,5 @@
 /** @file 只装入独立的验收浏览器。让播放器按 60 Hz 推进，保留原网页的输入和绘制路径。 */
+import type { TourMixer } from './mixer.ts'
 import type { Visible, Expect, Button } from './plan.ts'
 
 type Sample = { frame: number; state: Visible }
@@ -17,7 +18,7 @@ declare global {
       snapshot(): string
       button(key: Button): void
     }
-    tourMixer?: { advance(frame: number): Promise<void> }
+    tourMixer?: TourMixer
   }
 }
 /** @brief 由 Playwright 在页面脚本之前装入。所有函数依赖都在闭包中，不注入引擎对象。 */

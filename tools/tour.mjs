@@ -6,7 +6,7 @@ import { readTour } from './tour/plan.ts'
 import { record } from './tour/output.mjs'
 
 const info =
-  'npm run tour -- --html=game.html --route=steps.json [--out=dist]\n请只运行自己制作或完全信任的本地玩家网页。'
+  'npm run tour -- --html=game.html --route=steps.json [--out=dist] [--movie]\n请只运行自己制作或完全信任的本地玩家网页。'
 async function load(file, max) {
   const meta = await stat(file)
   if (!meta.isFile() || meta.size > max) throw new Error('不是文件或文件过大 · ' + file)
@@ -18,6 +18,7 @@ async function main() {
       route: { type: 'string' },
       html: { type: 'string' },
       out: { type: 'string', default: 'dist' },
+      movie: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   })
@@ -30,6 +31,7 @@ async function main() {
   const browser = await openChrome()
   try {
     const { dir, run } = await record(browser, html, plan, v.out, {
+      movie: v.movie,
       progress({ index, step, to }) {
         if (step.chapter)
           console.log(index + ' / ' + plan.steps.length + ' · ' + step.chapter + ' · ' + to + 'f')

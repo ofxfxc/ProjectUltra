@@ -55,7 +55,14 @@ export function tables(run) {
 function header(n) {
   return '<span class="number">' + pad(n) + '</span>'
 }
-function figure(shot, entry, n) {
+function jump(run, frame) {
+  const time = '<time>' + timecode(frame) + '</time>'
+  if (!run.movie) return time
+  return (
+    '<a href="play.mp4#t=' + ((frame - 1) / 60).toFixed(3) + '" title="从这里播放">' + time + ' ▶</a>'
+  )
+}
+function figure(shot, entry, n, run) {
   const { state: s, step } = entry
   const mark = [s.room, s.stage, s.activity, s.focus, s.camera]
     .filter(Boolean)
@@ -73,9 +80,8 @@ function figure(shot, entry, n) {
     escape(shot.title) +
     '"></a><div><p class="cap">' +
     header(n) +
-    '<time>' +
-    timecode(shot.frame) +
-    '</time></p><h3>' +
+    jump(run, shot.frame) +
+    '</p><h3>' +
     escape(shot.title) +
     '</h3>' +
     (shot.note ? '<p>' + escape(shot.note) + '</p>' : '') +
@@ -116,7 +122,7 @@ export function album(run, style) {
       )
     }
     const shot = shots.get(entry.index)
-    if (shot) parts.push(figure(shot[0], entry, shot[1]))
+    if (shot) parts.push(figure(shot[0], entry, shot[1], run))
   }
   const lang = escape(run.locale)
   return (
@@ -140,6 +146,9 @@ export function album(run, style) {
     (run.error ? '<p role="alert">' + escape(run.error) + '</p>' : '') +
     '</div></header>' +
     '<main>' +
+    (run.movie
+      ? '<p class="links"><a href="play.mp4">▶ 播放完整录像</a><span>点画面旁的时间码，从该处播放。</span></p>'
+      : '') +
     (nav.length ? '<nav aria-label="章节">' + nav.join('') + '</nav>' : '') +
     parts.join('') +
     '<footer><h2>复核记录</h2><p>以下数据仅对应本次输入经过的游戏画布。时间码为分、秒和帧，画面从第 1 帧开始编号。浏览器按钮、系统弹窗和未走到的分支需另行核查。请勿以此替代授权、平台审查或出版审批。</p><p>Chromium ' +

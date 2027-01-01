@@ -1,5 +1,6 @@
 /** @file 使用打包后的玩家页，让真实插件通过路线检查；失败时核对截图和停止时刻。 */
 import assert from 'node:assert/strict'
+import { installMixer } from '../tools/tour/mixer.ts'
 import { digest, walk } from '../tools/tour/runner.mjs'
 
 export async function tourBrowser(browser, packed) {
@@ -27,6 +28,32 @@ export async function tourBrowser(browser, packed) {
   assert.equal(run.browser, browser.version())
   for (const [shot, sum] of images) assert.equal(shot.sha256, sum)
   const locked = { ...plan, sha256: run.html }
+  // 即使机器上没有外部编码器，仍可复验每帧的原图和真实 Web Audio 输出。
+  let frames = 0
+  const replay = await walk(browser, packed, locked, {
+    movie: {
+      async setup(page) {
+        await page.addInitScript(installMixer, run.frame)
+      },
+      async push(bytes) {
+        if (!frames) assert.ok(bytes?.length)
+        frames++
+      },
+      async finish(page, result) {
+        await page.evaluate(() => window.tourMixer.finish())
+        const audio = Buffer.from(
+          await page.evaluate((n) => window.tourMixer.sample(0, n), result.frame),
+          'base64',
+        )
+        assert.equal(audio.length, frames * 3200)
+        assert.ok(audio.some((b) => b !== 0))
+      },
+    },
+  })
+  assert.equal(replay.error, undefined)
+  assert.equal(frames, run.frame)
+  assert.deepEqual(replay.changes, run.changes)
+  assert.deepEqual(replay.shots, run.shots)
   await assert.rejects(walk(browser, 'different', locked), /SHA-256/)
   const wrong = await walk(browser, packed, {
     ...locked,

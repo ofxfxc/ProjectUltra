@@ -178,7 +178,7 @@ export async function walk(browser, html, raw, { onImage = () => {}, progress = 
       await progress(entry, result)
       if (result.error) break
     }
-    if (movie && !result.error) await movie.finish(page, result.frame)
+    if (movie && !result.error) await movie.finish(page, result)
     return result
   } finally {
     await context.close()

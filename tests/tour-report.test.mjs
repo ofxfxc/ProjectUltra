@@ -41,3 +41,37 @@ test('相册不执行作者文字，步骤表和状态表保留源位置并保�
   }
   assert.ok(index.includes('"\'@hello"'))
 })
+
+import { chapters } from '../tools/tour/movie.mjs'
+test('章节取实际步数，标题中的元数据分隔符保持原样', () => {
+  const run = {
+    title: '开场',
+    frame: 90,
+    steps: [
+      { from: 1, step: {} },
+      { from: 26, step: { chapter: '用 #1=2;' } },
+      { from: 80, step: { chapter: '收工' } },
+    ],
+  }
+  assert.deepEqual(
+    chapters(run)
+      .trim()
+      .split('\n')
+      .filter((s) => !s.startsWith('[') && !s.startsWith(';')),
+    [
+      'title=开场',
+      'TIMEBASE=1/60',
+      'START=0',
+      'END=25',
+      'title=开场',
+      'TIMEBASE=1/60',
+      'START=25',
+      'END=79',
+      'title=用 \\#1\\=2\\;',
+      'TIMEBASE=1/60',
+      'START=79',
+      'END=90',
+      'title=收工',
+    ],
+  )
+})
