@@ -74,6 +74,7 @@ export async function captureCut(dir, plan, cut) {
           'base64',
         )
       info = await assemble(work, run, cut, frames.read, sound)
+      if (info.poster) await rename(join(work, info.poster.file), join(dir, info.poster.file))
       await rename(join(work, info.file), join(dir, info.file))
     },
     get trailer() {

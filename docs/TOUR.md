@@ -93,6 +93,7 @@ npm run tour -- --html=game.html --route=tools/tour/opening.json --cut=tools/tou
 ```json
 {
   "format": "ultra.cut/1",
+  "posterShot": 1,
   "clips": [
     { "start": 5, "end": 7, "skip": 8, "trim": 4 },
     { "start": 1, "end": 1, "skip": 12 }
@@ -102,6 +103,7 @@ npm run tour -- --html=game.html --route=tools/tour/opening.json --cut=tools/tou
 
 `start` 和 `end` 是从 1 开始的**步骤**，两端都包含。可选的 `skip` 和 `trim` 分别从开头和结尾去掉若干**帧**。每秒 60 帧。可以重排或重复片段。每段至少保留一帧，成片上限 30 分钟。根据实际等待时长定位，换语言后仍要检查对白是否完整。调整了路线步骤数时同时检查剪辑表。
 
+- `posterShot` 可选，表示原相册里从 1 开始的截图序号。工具从**实际编码好的短片**取出这一帧为 `poster.png`，尺寸 1920 × 1080。它不叠字、不另画。若所选镜头出现多次，取成片中第一次出现的位置。若该帧被剪掉则报告错误。
 - 在相册里播放 `trailer.mp4`，核对 `trailer.json` 中的原始帧区间 `from…to`、成片帧区间 `first…last` 和文件摘要。所有帧号从 1 开始。`walk.json`、截图和控制台里的总帧数仍然对应完整路线。保留 `cut.json`、`route.json` 和相同版本的游戏，方便复录。
 - 视频采用 H.264、1920 × 1080、60 fps，目标码率 7200 Kbps，AAC 48 kHz 立体声。逐帧读取原始 PNG，单次编码。每段声音两端最多 20 毫秒淡入淡出，不伸缩或重叠画面。没有额外配乐、宣传文案或片尾字卡。录制前确认画面和音频的授权也覆盖宣传用途。
 - 使用与 `--movie` 相同的本机 FFmpeg 和离线混音。两种录像和性能采样请分开运行。可同时指定 `--shot-scale=3`。短片仍需重演整条输入，在临时目录按需缓存入选步骤的 PNG，完整路线越长、变化越多，占用的时间与空间越多。失败时检查终端和保留的停止位置。

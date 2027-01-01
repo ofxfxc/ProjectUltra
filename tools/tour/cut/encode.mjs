@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { join } from 'node:path'
 import { soundtrack } from './audio.mjs'
-import { resolveCut } from './sequence.ts'
+import { extractPoster } from './poster.mjs'
+import { locatePoster, resolveCut } from './sequence.ts'
 
 const options = [
   '-nostdin',
@@ -109,8 +110,10 @@ async function picture(work, spans, read) {
 /** @brief 只接受录制设备交付的帧和声音，命令参数与输入文件名均为工具内部常量。 */
 export async function assemble(work, run, cut, readImage, readSound) {
   const spans = resolveCut(cut, run.steps)
+  const pick = locatePoster(cut, spans, run.shots)
   await soundtrack(join(work, 'sound.pcm'), spans, readSound)
   await picture(work, spans, readImage)
+  const poster = pick ? await extractPoster(work, pick) : undefined
   const hash = createHash('sha256')
   for await (const data of createReadStream(join(work, 'trailer.mp4'))) hash.update(data)
   return {
@@ -124,6 +127,7 @@ export async function assemble(work, run, cut, readImage, readSound) {
     fps: 60,
     rate: 48000,
     frames: spans.at(-1).last,
+    ...(poster && { poster }),
     spans,
   }
 }

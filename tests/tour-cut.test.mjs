@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm, readFile, stat, truncate } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readCut, resolveCut, selectedSteps } from '../tools/tour/cut/sequence.ts'
+import { locatePoster, readCut, resolveCut, selectedSteps } from '../tools/tour/cut/sequence.ts'
 import { framesFile } from '../tools/tour/cut/capture.mjs'
 import { frameBytes, soundtrack } from '../tools/tour/cut/audio.mjs'
 import { record } from '../tools/tour/output.mjs'
@@ -141,4 +141,22 @@ test('声音与成片帧一一对应，交界两侧落到零，内部四秒读�
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+test('视频海报按成片顺序匹配，支持片段重复和换位，排除被剪掉的画面', () => {
+  const planWithPhoto = { ...plan, steps: plan.steps.map((step) => ({ ...step, shot: '同名' })) }
+  const shots = trace.map((s) => ({ frame: s.to }))
+  const spans = resolveCut(cut, trace)
+  const binding = (n) => readCut({ ...cut, posterShot: n }, planWithPhoto)
+  assert.deepEqual(locatePoster(binding(1), spans, shots), { shot: 1, source: 8, frame: 67 })
+  assert.deepEqual(locatePoster(binding(2), spans, shots), { shot: 2, source: 60, frame: 51 })
+  assert.deepEqual(locatePoster(binding(3), spans, shots), { shot: 3, source: 70, frame: 77 })
+  assert.deepEqual(locatePoster(binding(3), spans, [...shots.slice(0, 2), { frame: 66 }]), {
+    shot: 3,
+    source: 66,
+    frame: 57,
+  })
+  assert.throws(() => locatePoster(binding(4), spans, shots), /posterShot/)
+  assert.equal(locatePoster(cut, spans, shots), undefined)
+  for (const n of [0, -1, 1.7, 5, '1', null]) assert.throws(() => binding(n), /posterShot/)
 })

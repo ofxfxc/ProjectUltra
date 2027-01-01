@@ -53,6 +53,7 @@ export async function record(
     if (edit) await add('cut.json', json(edit))
     if (trailer) {
       inventory.push(trailer.sha256 + '  ' + trailer.file)
+      if (trailer.poster) inventory.push(trailer.poster.sha256 + '  ' + trailer.poster.file)
       await add('trailer.json', json(trailer))
     }
     const { index, events } = tables(run)
@@ -71,7 +72,7 @@ export async function record(
         intervals = cadenceStats(cadence)
       }
     }
-    await add('index.html', album(run, style, run.locale, !!timings, !!trailer))
+    await add('index.html', album(run, style, run.locale, !!timings, trailer))
     await prints?.publish(run, inventory, add)
     await add('SHA256SUMS', inventory.sort().join('\n') + '\n')
     return {

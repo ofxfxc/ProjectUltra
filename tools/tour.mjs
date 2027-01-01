@@ -106,6 +106,7 @@ async function main() {
     }
     if (run.error) throw new Error(run.error)
     if (trailer) console.log(dir + '/trailer.mp4 · ' + trailer.frames + ' 帧')
+    if (trailer?.poster) console.log(dir + '/poster.png · 短片第 ' + trailer.poster.frame + ' 帧')
     if (shotScale) console.log(dir + '/stills-' + shotScale + 'x/ · ' + run.shots.length + ' 张')
     if (stills?.diverged) throw Error('峰值重演未完成或与原记录不符，已保留首轮报告，未保存重演图')
     if (v.peaks) console.log('峰值重演图 · ' + stills.shots.length)
