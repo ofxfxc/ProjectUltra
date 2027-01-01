@@ -18,6 +18,7 @@ export interface TitleActions {
   languages?: readonly { id: string; label: string }[]
   language?: (id: string) => void
   credits?: () => void
+  transfer?: () => void
   load: (slot: number) => void
   restart: () => void
 }
@@ -74,9 +75,9 @@ export class TitleMenu {
   get pages() {
     return Math.max(1, Math.ceil(this.count / fileRows))
   }
-  refresh() {
+  refresh(follow = true) {
     this.cache.clear()
-    this.slot = Math.max(0, this.game.checkpoints.selected)
+    if (follow || this.slot >= this.count) this.slot = Math.max(0, this.game.checkpoints.selected)
   }
   private file(index: number) {
     let info = this.cache.get(index)
@@ -113,7 +114,7 @@ export class TitleMenu {
       },
     }
     if (start) items.push(fresh)
-    if (this.count)
+    if (this.count || host.transfer)
       items.push({
         key: 'continue',
         label: start ? '@title.continue' : '@title.load',
@@ -178,6 +179,9 @@ export class TitleMenu {
         }
       },
     }))
+    const transfer = this.host.transfer
+    if (transfer)
+      items.push({ key: 'transfer', label: '@files.name', hint: '@files.hint', accept: transfer })
     return { title: '@title.load', items }
   }
   private ask(): Panel {

@@ -20,7 +20,9 @@ import { paintTitle } from './view.ts'
 
 /** @brief 作者可单独替换画面、排版、声音或用 game.panels 注入自定义流程。 */
 export interface TitleOptions
-  extends Partial<Pick<TitleActions, 'mode' | 'profile' | 'languages' | 'language' | 'credits'>> {
+  extends Partial<
+    Pick<TitleActions, 'mode' | 'profile' | 'languages' | 'language' | 'credits' | 'transfer'>
+  > {
   subtitle?: Text
   version?: string
   style?: TitleStyle
@@ -127,7 +129,7 @@ export function titleScreen(player: Player, options: TitleOptions = {}): Activit
           if (options.profile && slot < options.profile.files.slots) options.profile.select(slot)
           return
         }
-        menu.refresh()
+        menu.refresh(false)
         menu.stack.notice('@title.bad')
         play('error')
       } catch (error) {
