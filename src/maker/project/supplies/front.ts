@@ -14,7 +14,7 @@ const root = (id: string) => 'stock.' + id + '.front.'
 /** @brief 单店内的词条使用完整编号，中文或日文编号也通过 Message.key 读取。 */
 export function* frontPhrases(book: Supplies) {
   for (const { id, front } of book.shops) {
-    if (!front) continue
+    if (!front || front.paused) continue
     const prefix = root(id)
     yield { id, key: prefix + 'hello', field: 'greeting' as const, words: front.hello, required: true }
     for (const t of [...front.tales, ...front.formulas])

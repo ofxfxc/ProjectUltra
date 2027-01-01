@@ -355,3 +355,29 @@ test('话题链、图集、材料和消息名均在导入时核对，不会留�
   assert.equal(issue(d)?.key, 'goods.line')
   assert.equal(issue(d)?.supply, 'shop-1')
 })
+
+test('暂停店主把整套未公开文案留在编辑稿内，重新启用后单语裁剪继续生效', () => {
+  const d = letterShop(),
+    f = d.supplies.shops[0].front
+  const kit = {
+    files: { 'src/page.html': '<body><!-- SCRIPT --></body>', 'vendor/NOTICES.txt': '' },
+    script: '',
+    font: '',
+  }
+  f.paused = true
+  f.hello.en = 'Private greeting'
+  f.tales[1].text.ja = '公開前{broken}'
+  f.formulas[0].name['zh-CN'] = '未发表配方'
+  assert.equal(issue(d), undefined)
+  const html = gamePage(d, kit)
+  assert.doesNotMatch(html, /Private greeting|公開前|未发表配方/)
+  assert.equal(importFile(html).supplies.shops[0].front, undefined)
+  assert.equal(f.tales[1].text.ja, '公開前{broken}')
+  delete f.paused
+  assert.equal(issue(d)?.key, 'goods.line')
+  d.multilingual = false
+  const single = gamePage(d, kit)
+  assert.doesNotMatch(single, /Private greeting|公開前/)
+  assert.match(single, /未发表配方/)
+  assert.equal(importFile(single).supplies.shops[0].front.hello.en, '')
+})

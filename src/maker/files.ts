@@ -268,8 +268,10 @@ export function issue(d: Draft):
 }
 
 /** @brief 单语发行时，未勾选的译文可能包含私稿，不能进入分发给玩家的页面。 */
-function publicDraft(d: Draft) {
+export function publicDraft(d: Draft) {
   const copy = readDraft(d)
+  // 暂停中的柜台可能含尚未发表的对白和店景。先移除，再统计实际引用的图集。
+  for (const shop of copy.supplies?.shops ?? []) if (shop.front?.paused) delete shop.front
   if (copy.crew) {
     copy.crew = playingCrew(copy.crew)
     if (copy.crew.count === 1)
